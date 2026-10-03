@@ -3,12 +3,15 @@
 import sys
 from pathlib import Path
 
+import pudl.logging_helpers
 from pudl import PUDL_DOCS_PATH
 from pudl.docs.templates import get_environment
 from pudl.metadata.classes import DataSource, Resource, all_resources
 from pudl.metadata.ferc import load_compiled_metadata
 from pudl.workspace.datastore import Datastore
 from pudl.workspace.setup import PudlPaths
+
+logger = pudl.logging_helpers.get_logger(__name__)
 
 # When adding a new data source add it here and ALSO in pyproject.toml in the
 # docs-clean pixi task so generated files are removed.
@@ -73,6 +76,11 @@ def _source_resource_groups(
     return groups
 
 
+def data_source_page_paths(docs_dir: Path = PUDL_DOCS_PATH) -> list[Path]:
+    """Return the paths of all generated data source pages."""
+    return [docs_dir / "data_sources" / f"{name}.rst" for name in INCLUDED_SOURCES]
+
+
 def data_source_to_rst(
     source: DataSource,
     docs_dir: Path,
@@ -125,21 +133,26 @@ def data_source_to_rst(
         sys.stdout.write(rendered)
 
 
-def data_sources_metadata_to_rst(app):
+def data_sources_to_rst(
+    docs_dir: Path = PUDL_DOCS_PATH, datastore: Datastore | None = None
+) -> None:
     """Export data source metadata to RST for inclusion in the documentation."""
-    print("Exporting data source metadata to RST.")
+    logger.info("Exporting data source metadata to RST.")
     resources = all_resources()
-    datastore = Datastore(local_cache_path=PudlPaths().pudl_input)
+    if datastore is None:
+        datastore = Datastore(local_cache_path=PudlPaths().pudl_input)
     documented: set[str] = set()
-    for name in INCLUDED_SOURCES:
+    for name, output_path in zip(
+        INCLUDED_SOURCES, data_source_page_paths(docs_dir), strict=True
+    ):
         source = DataSource.from_id(name)
         groups = _source_resource_groups(name, resources)
         documented |= {res.name for group in groups.values() for res in group}
         data_source_to_rst(
             source,
-            docs_dir=PUDL_DOCS_PATH,
-            output_path=str(PUDL_DOCS_PATH / f"data_sources/{name}.rst"),
+            docs_dir=docs_dir,
             resource_groups=groups,
+            output_path=str(output_path),
             datastore=datastore,
         )
     if undocumented := sorted({res.name for res in resources} - documented):
