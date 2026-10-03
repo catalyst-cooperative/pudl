@@ -15,20 +15,18 @@ import os
 import pathlib
 import shutil
 
+import jinja2
+
 from pudl import PUDL_DOCS_PATH
 from pudl.docs.citations import CITATIONS_MEDIA_PAGES, citations_media_to_rst
-from pudl.metadata.classes import (
-    CodeMetadata,
-    DataSource,
-    Package,
-    Resource,
-    all_resources,
+from pudl.docs.data_dictionary import (
+    data_dictionary_metadata_to_rst,
+    static_dfs_to_rst,
 )
-from pudl.metadata.codes import CODE_METADATA
+from pudl.docs.data_sources import INCLUDED_SOURCES, data_sources_metadata_to_rst
+from pudl.metadata.classes import all_resources
 from pudl.metadata.ferc import FERC_FORMS
 from pudl.metadata.ferc.docs import form_page_context
-from pudl.workspace.datastore import Datastore
-from pudl.workspace.setup import PudlPaths
 
 # -- Path setup --------------------------------------------------------------
 # We are building and installing the pudl package in order to get access to
@@ -247,21 +245,6 @@ html_js_files = ["open-details-on-anchor.js"]
 
 
 # -- Custom build operations -------------------------------------------------
-def data_dictionary_metadata_to_rst(app):
-    """Export data dictionary metadata to RST for inclusion in the documentation."""
-    # Create an RST Data Dictionary for the PUDL DB:
-    print("Exporting PUDL DB data dictionary metadata to RST.")
-    names = tuple(sorted(resource.name for resource in all_resources()))
-    package = Package.from_resource_ids(resource_ids=names)
-    # Sort fields within each resource by name:
-    for resource in package.resources:
-        resource.schema.fields = sorted(resource.schema.fields, key=lambda x: x.name)
-    package.to_rst(
-        docs_dir=PUDL_DOCS_PATH,
-        path=PUDL_DOCS_PATH / "data_dictionaries/pudl_db.rst",
-    )
-
-
 def ferc_metadata_to_rst(app):
     """Render each FERC form's compiled schedules and accounts as a data dictionary."""
     print("Exporting FERC schedule and account metadata to RST.")
@@ -279,107 +262,6 @@ def ferc_metadata_to_rst(app):
         (
             PUDL_DOCS_PATH / f"data_dictionaries/ferc{form}_schedules_accounts.rst"
         ).write_text(template.render(**context), encoding="utf-8")
-
-
-# When adding a new data source add it here and ALSO in pyproject.toml in the
-# docs-clean pixi task so generated files are removed.
-INCLUDED_SOURCES = [
-    "pudl",
-    "censusdp1tract",
-    "censuspep",
-    "eiaapi",
-    "eia176",
-    "eia191",
-    "eia860",
-    "eia861",
-    "eia923",
-    "eia930",
-    "eiaaeo",
-    "ferc1",
-    "ferc2",
-    "ferc6",
-    "ferc60",
-    "ferc714",
-    "ferceqr",
-    "ferccid",
-    "epacems",
-    "epamats",
-    "epacamd_eia",
-    "phmsagas",
-    "rus12",
-    "rus7",
-    "sec10k",
-    "gridpathratoolkit",
-    "nrelatb",
-    "vcerare",
-]
-
-
-# Data sources that don't get their own page, mapped to the page they appear on.
-# EIA-860M is archived separately because it's updated monthly, but it's the same form.
-SOURCE_PAGES = {"eia860m": "eia860"}
-
-# Table name prefix -> heading for that processing stage, in display order.
-TABLE_STAGES = {
-    "core_": "Core tables",
-    "out_": "Output tables",
-    "_core_": "Pre-core tables",
-}
-
-
-def _source_resource_groups(
-    name: str, resources: list[Resource]
-) -> dict[str, list[Resource]]:
-    """Group the tables derived from a data source by processing stage."""
-    groups: dict[str, list[Resource]] = {stage: [] for stage in TABLE_STAGES.values()}
-    for res in sorted(resources, key=lambda r: r.name):
-        if name not in {SOURCE_PAGES.get(src.name, src.name) for src in res.sources}:
-            continue
-        for prefix, stage in TABLE_STAGES.items():
-            if res.name.startswith(prefix):
-                groups[stage].append(res)
-                break
-        else:
-            raise ValueError(f"Table {res.name} is not core_, out_ or _core_.")
-    return groups
-
-
-def data_sources_metadata_to_rst(app):
-    """Export data source metadata to RST for inclusion in the documentation."""
-    print("Exporting data source metadata to RST.")
-    resources = all_resources()
-    datastore = Datastore(local_cache_path=PudlPaths().pudl_input)
-    documented: set[str] = set()
-    for name in INCLUDED_SOURCES:
-        source = DataSource.from_id(name)
-        groups = _source_resource_groups(name, resources)
-        documented |= {res.name for group in groups.values() for res in group}
-        source.to_rst(
-            docs_dir=PUDL_DOCS_PATH,
-            output_path=str(PUDL_DOCS_PATH / f"data_sources/{name}.rst"),
-            resource_groups=groups,
-            datastore=datastore,
-        )
-    if undocumented := sorted({res.name for res in resources} - documented):
-        raise ValueError(
-            f"Tables not listed on any data source page: {undocumented}. Check their "
-            "`sources` and the data sources in INCLUDED_SOURCES."
-        )
-
-
-def static_dfs_to_rst(app):
-    """Export static code labeling dataframes to RST for inclusion in documentation."""
-    # Sphinx csv-table directive wants an absolute path relative to source directory,
-    # but pandas to_csv wants a true absolute path
-    csv_subdir = pathlib.Path("data_dictionaries/code_csvs")
-    abs_csv_dir_path = PUDL_DOCS_PATH / csv_subdir
-    abs_csv_dir_path.mkdir(parents=True, exist_ok=True)
-    codemetadata = CodeMetadata.from_code_ids(sorted(CODE_METADATA.keys()))
-    codemetadata.to_rst(
-        top_dir=PUDL_DOCS_PATH,
-        csv_subdir=csv_subdir,
-        rst_path=str(PUDL_DOCS_PATH / "data_dictionaries/codes_and_labels.rst"),
-    )
 
 
 def cleanup_rsts(app, exception):

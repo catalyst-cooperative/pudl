@@ -1,0 +1,91 @@
+"""Generate the data source pages."""
+
+from pudl import PUDL_DOCS_PATH
+from pudl.metadata.classes import DataSource, Resource, all_resources
+from pudl.workspace.datastore import Datastore
+from pudl.workspace.setup import PudlPaths
+
+# When adding a new data source add it here and ALSO in pyproject.toml in the
+# docs-clean pixi task so generated files are removed.
+INCLUDED_SOURCES = [
+    "pudl",
+    "censusdp1tract",
+    "censuspep",
+    "eiaapi",
+    "eia176",
+    "eia191",
+    "eia860",
+    "eia861",
+    "eia923",
+    "eia930",
+    "eiaaeo",
+    "ferc1",
+    "ferc2",
+    "ferc6",
+    "ferc60",
+    "ferc714",
+    "ferceqr",
+    "ferccid",
+    "epacems",
+    "epamats",
+    "epacamd_eia",
+    "phmsagas",
+    "rus12",
+    "rus7",
+    "sec10k",
+    "gridpathratoolkit",
+    "nrelatb",
+    "vcerare",
+]
+
+
+# Data sources that don't get their own page, mapped to the page they appear on.
+# EIA-860M is archived separately because it's updated monthly, but it's the same form.
+SOURCE_PAGES = {"eia860m": "eia860"}
+
+# Table name prefix -> heading for that processing stage, in display order.
+TABLE_STAGES = {
+    "core_": "Core tables",
+    "out_": "Output tables",
+    "_core_": "Pre-core tables",
+}
+
+
+def _source_resource_groups(
+    name: str, resources: list[Resource]
+) -> dict[str, list[Resource]]:
+    """Group the tables derived from a data source by processing stage."""
+    groups: dict[str, list[Resource]] = {stage: [] for stage in TABLE_STAGES.values()}
+    for res in sorted(resources, key=lambda r: r.name):
+        if name not in {SOURCE_PAGES.get(src.name, src.name) for src in res.sources}:
+            continue
+        for prefix, stage in TABLE_STAGES.items():
+            if res.name.startswith(prefix):
+                groups[stage].append(res)
+                break
+        else:
+            raise ValueError(f"Table {res.name} is not core_, out_ or _core_.")
+    return groups
+
+
+def data_sources_metadata_to_rst(app):
+    """Export data source metadata to RST for inclusion in the documentation."""
+    print("Exporting data source metadata to RST.")
+    resources = all_resources()
+    datastore = Datastore(local_cache_path=PudlPaths().pudl_input)
+    documented: set[str] = set()
+    for name in INCLUDED_SOURCES:
+        source = DataSource.from_id(name)
+        groups = _source_resource_groups(name, resources)
+        documented |= {res.name for group in groups.values() for res in group}
+        source.to_rst(
+            docs_dir=PUDL_DOCS_PATH,
+            output_path=str(PUDL_DOCS_PATH / f"data_sources/{name}.rst"),
+            resource_groups=groups,
+            datastore=datastore,
+        )
+    if undocumented := sorted({res.name for res in resources} - documented):
+        raise ValueError(
+            f"Tables not listed on any data source page: {undocumented}. Check their "
+            "`sources` and the data sources in INCLUDED_SOURCES."
+        )
