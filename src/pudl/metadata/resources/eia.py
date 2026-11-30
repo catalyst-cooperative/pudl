@@ -249,11 +249,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
             "fields": ["code", "label", "description"],
             "primary_key": ["code"],
             "foreign_key_rules": {
-                "fields": [
-                    ["firing_type_1"],
-                    ["firing_type_2"],
-                    ["firing_type_3"],
-                ]
+                "fields": [["firing_type_1"], ["firing_type_2"], ["firing_type_3"]]
             },
         },
         "encoder": CODE_METADATA["core_eia__codes_firing_types"],
@@ -353,11 +349,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
             "fields": ["code", "label", "description"],
             "primary_key": ["code"],
             "foreign_key_rules": {
-                "fields": [
-                    ["period_nox"],
-                    ["period_particulate"],
-                    ["period_so2"],
-                ]
+                "fields": [["period_nox"], ["period_particulate"], ["period_so2"]]
             },
         },
         "encoder": CODE_METADATA["core_eia__codes_averaging_periods"],
@@ -713,18 +705,9 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
             "foreign_key_rules": {
                 "fields": [
                     ["plant_id_eia", "generator_id"],
-                    [
-                        "plant_id_eia_direct_support_1",
-                        "generator_id_direct_support_1",
-                    ],
-                    [
-                        "plant_id_eia_direct_support_2",
-                        "generator_id_direct_support_2",
-                    ],
-                    [
-                        "plant_id_eia_direct_support_3",
-                        "generator_id_direct_support_3",
-                    ],
+                    ["plant_id_eia_direct_support_1", "generator_id_direct_support_1"],
+                    ["plant_id_eia_direct_support_2", "generator_id_direct_support_2"],
+                    ["plant_id_eia_direct_support_3", "generator_id_direct_support_3"],
                 ],
                 # exclude core_epa__assn_eia_epacamd_subplant_ids bc there are generator ids in this
                 # glue table that come only from epacamd

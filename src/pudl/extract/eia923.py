@@ -61,10 +61,7 @@ class Extractor(excel.ExcelExtractor):
             assert len(rf_col) == 1, (
                 "We should never have more than 1 reporting_frequency_code_* column."
             )
-            df.loc[
-                df["data_maturity"] == "incremental_ytd",
-                rf_col[0],
-            ] = "M"
+            df.loc[df["data_maturity"] == "incremental_ytd", rf_col[0]] = "M"
         # the 2021 early release data had some ding dang "."'s and nulls in the year column
         if "report_year" in df.columns:
             mask = (df.report_year == ".") | df.report_year.isnull()
