@@ -513,11 +513,11 @@ macros:
         type: list[string]
         description: Case-insensitive SQL LIKE patterns for the allowed units. Defaults to power_unit_patterns() + neutral_unit_patterns().
 
-  - name: test_expect_unique_key_fraction
+  - name: test_expect_mostly_unique_key
     description: >
       Check that a (pseudo) primary key is unique, allowing a fraction of duplicate
       rows. A key that appears n times contributes n - 1 duplicate rows. Fails if the
-      duplicate rows exceed max_fraction of the checked rows. Rows where any key column
+      duplicate rows exceed max_duplicate_fraction of the checked rows. Rows where any key column
       is NULL are skipped. Returns a sample of the most-repeated keys with their row
       counts, plus the number of duplicate rows and the duplicate rate.
     arguments:
@@ -527,7 +527,7 @@ macros:
       - name: key_columns
         type: list[string]
         description: The columns that should uniquely identify a row.
-      - name: max_fraction
+      - name: max_duplicate_fraction
         type: float
         description: Maximum acceptable fraction (between 0 and 1) of checked rows that duplicate an earlier row's key. Defaults to 0, i.e. strict.
       - name: row_condition
@@ -536,6 +536,6 @@ macros:
       - name: partition_column
         type: string
         description: Optional name of one of the key columns. Duplicates are counted within each distinct value of it, one at a time, which keeps memory bounded for huge partitioned tables.
-      - name: sample_size
+      - name: max_rows_reported
         type: integer
         description: Maximum number of duplicated keys to return. Defaults to 20.

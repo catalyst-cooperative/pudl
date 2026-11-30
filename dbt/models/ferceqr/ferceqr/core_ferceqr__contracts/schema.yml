@@ -107,11 +107,11 @@ sources:
                 The minimum rate can't exceed the maximum rate, if a range is specified. Observed 0.16%
                 of contracts where both are given (3,320 of 2.05M), and 0.31% in the worst quarter
                 (2021q3).
-          - expect_unique_key_fraction:
+          - expect_mostly_unique_key:
               arguments:
                 key_columns:
                   - "*"
-                max_fraction: 0.02
+                max_duplicate_fraction: 0.02
               description: |-
                 Contracts have no natural primary key: (year_quarter, seller_company_id_ferc,
                 contract_unique_id) repeats in ~68% of rows, since contract IDs aren't unique. This

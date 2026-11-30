@@ -172,14 +172,14 @@ sources:
                 particular, 5-23% in the quarters checked), so only energy and energy imbalance are
                 checked. Observed ~0.01% of ENERGY rows and ~0.04% of ENERGY IMBALANCE rows off by more
                 than $1 across all 53 quarters, worst in 2013-2014 (up to 1.7% in a single quarter).
-          - expect_unique_key_fraction:
+          - expect_mostly_unique_key:
               arguments:
                 key_columns:
                   - year_quarter
                   - seller_company_id_ferc
                   - transaction_unique_id
                 partition_column: year_quarter
-                max_fraction: 0.002
+                max_duplicate_fraction: 0.002
               description: |-
                 The primary key ought to be (year_quarter, seller_company_id_ferc,
                 transaction_unique_id), but some filers repeat IDs, so there is no enforced primary key.

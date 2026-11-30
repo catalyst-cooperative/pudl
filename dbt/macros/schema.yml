@@ -104,7 +104,7 @@ macros:
         type: string
         description: Optional SQL condition selecting which rows to check, e.g. "product_name = 'CAPACITY'".
   - name: key_checked_filter
-    description: Helper for the expect_unique_key_fraction data test. Returns the SQL condition selecting the rows checked for duplicate keys, which excludes rows with a NULL key column (unless the key is the whole row, ['*']) and applies row_condition.
+    description: Helper for the expect_mostly_unique_key data test. Returns the SQL condition selecting the rows checked for duplicate keys, which excludes rows with a NULL key column (unless the key is the whole row, ['*']) and applies row_condition.
     arguments:
       - name: key_columns
         type: list[string]
@@ -113,7 +113,7 @@ macros:
         type: string
         description: Optional SQL condition restricting which rows are checked.
   - name: duplicate_keys_query
-    description: Helper for the expect_unique_key_fraction data test. Returns a query with one row per key that appears more than once, with its row count.
+    description: Helper for the expect_mostly_unique_key data test. Returns a query with one row per key that appears more than once, with its row count.
     arguments:
       - name: model
         type: string

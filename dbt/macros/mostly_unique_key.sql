@@ -1,4 +1,4 @@
-{# Helpers for the expect_unique_key_fraction data test. #}
+{# Helpers for the expect_mostly_unique_key data test. #}
 
 {% macro key_checked_filter(key_columns, row_condition=None) %}
     {#- SQL condition selecting the rows checked for duplicates: those with no NULL key
