@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[3] / "devtools"))
-import crosswalk_store as cs  # noqa: E402
+import crosswalk_store as cs  # noqa: E402  # type: ignore[missing-import]
 
 FERC_NAMES = pd.Series({1: "Alpha Power", 2: "Beta Electric", 3: "Gamma Co"})
 EIA_NAMES = pd.Series({10: "Alpha Power Co", 11: "Alpha Pwr", 20: "Beta Elec"})
