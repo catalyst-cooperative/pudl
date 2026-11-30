@@ -1160,6 +1160,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "waste_heat_input_mmbtu_per_hour",
                 "wet_dry_bottom_code",
                 "zip_code",
+                "reporting_frequency_code_boiler",
             ],
             "primary_key": ["plant_id_eia", "boiler_id", "report_date"],
         },

@@ -1707,7 +1707,7 @@ def finished_eia_asset_factory(
         res = PUDL_PACKAGE.get_resource(table_name)
         return (
             PUDL_PACKAGE.encode(kwargs[_core_table_name])
-            .pipe(convert_cols_dtypes, data_source="eia")
+            .pipe(convert_cols_dtypes, name=table_name)
             .pipe(res.enforce_schema)
         )
 

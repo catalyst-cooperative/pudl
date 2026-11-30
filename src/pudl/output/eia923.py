@@ -51,19 +51,30 @@ def denorm_by_gen(
     df: pd.DataFrame,
     pu: pd.DataFrame,
     bga: pd.DataFrame,
+    scd_gens: pd.DataFrame,
     first_cols: list[str] | None = None,
 ) -> pd.DataFrame:
     """Denormalize a table that is reported on a per-generator basis."""
     if first_cols is None:
         first_cols = FIRST_COLS + ["generator_id", "unit_id_pudl"]
-    bga_gens = bga.loc[
-        :, ["report_date", "plant_id_eia", "generator_id", "unit_id_pudl"]
-    ].drop_duplicates()
+    idx_gens = ["report_date", "plant_id_eia", "generator_id"]
+    # merge together the annual generator attributes, so we can do one
+    # date_merge
+    bga_rfc_gens = (
+        bga.loc[:, idx_gens + ["unit_id_pudl"]]
+        .drop_duplicates()
+        .merge(
+            scd_gens.loc[:, idx_gens + ["reporting_frequency_code_generator"]],
+            on=idx_gens,
+            how="outer",
+            validate="1:1",
+        )
+    )
     df = denorm_by_plant(df, pu)
     df = (
         pudl.helpers.date_merge(
             left=df,
-            right=bga_gens,
+            right=bga_rfc_gens,
             on=["plant_id_eia", "generator_id"],
             date_on=["year"],
             how="left",
@@ -79,14 +90,23 @@ def denorm_by_boil(
     df: pd.DataFrame,
     pu: pd.DataFrame,
     bga: pd.DataFrame,
+    scd_boil: pd.DataFrame,
     first_cols: list[str] | None = None,
 ) -> pd.DataFrame:
     """Denormalize a table that is reported on a per-boiler basis."""
     if first_cols is None:
         first_cols = FIRST_COLS + ["boiler_id", "unit_id_pudl"]
-    bga_boils = bga.loc[
-        :, ["report_date", "plant_id_eia", "boiler_id", "unit_id_pudl"]
-    ].drop_duplicates()
+    idx_boil = ["report_date", "plant_id_eia", "boiler_id"]
+    bga_boils = (
+        bga.loc[:, idx_boil + ["unit_id_pudl"]]
+        .drop_duplicates()
+        .merge(
+            scd_boil.loc[:, idx_boil + ["reporting_frequency_code_boiler"]],
+            on=idx_boil,
+            how="outer",
+            validate="1:1",
+        )
+    )
     df = denorm_by_plant(df, pu)
     df = (
         pudl.helpers.date_merge(
@@ -99,6 +119,24 @@ def denorm_by_boil(
         .dropna(subset=["plant_id_eia", "utility_id_eia", "boiler_id"])
         .pipe(pudl.helpers.organize_cols, cols=first_cols)
         .pipe(apply_pudl_dtypes, field_namespace="eia")
+    )
+    return df
+
+
+def denorm_by_prime_mover_energy_source(
+    df: pd.DataFrame, scd_pm_esc: pd.DataFrame
+) -> pd.DataFrame:
+    """Denormalize a table that is reported on a per-plant_id_eia/prime_mover_code/energy_source_code basis.
+
+    I know, I know. This is ridiculous. But several of the EIA-923 tables are reported
+    at this somewhat unintuitive level.
+    """
+    df = pudl.helpers.date_merge(
+        left=df,
+        right=scd_pm_esc,
+        on=["plant_id_eia", "prime_mover_code", "energy_source_code"],
+        date_on=["year"],
+        how="left",
     )
     return df
 
@@ -152,12 +190,14 @@ def out_eia923__generation(
     core_eia923__monthly_generation: pd.DataFrame,
     _out_eia__plants_utilities: pd.DataFrame,
     core_eia860__assn_boiler_generator: pd.DataFrame,
+    core_eia860__scd_generators: pd.DataFrame,
 ) -> pd.DataFrame:
     """Denormalize the :ref:`core_eia923__monthly_generation` table."""
     return denorm_by_gen(
         core_eia923__monthly_generation,
         pu=_out_eia__plants_utilities,
         bga=core_eia860__assn_boiler_generator,
+        scd_gens=core_eia860__scd_generators,
     )
 
 
@@ -166,6 +206,7 @@ def out_eia923__generation_fuel_combined(
     core_eia923__monthly_generation_fuel: pd.DataFrame,
     core_eia923__monthly_generation_fuel_nuclear: pd.DataFrame,
     _out_eia__plants_utilities: pd.DataFrame,
+    core_eia860__scd_prime_mover_energy_sources: pd.DataFrame,
 ) -> pd.DataFrame:
     """Denormalize the `generation_fuel_combined_eia923` table.
 
@@ -230,19 +271,28 @@ def out_eia923__generation_fuel_combined(
         pd.concat([gfn_agg, core_eia923__monthly_generation_fuel])
         .sort_values(primary_key)
         .reset_index(drop=True)
+        .pipe(denorm_by_plant, pu=_out_eia__plants_utilities)
+        .pipe(
+            denorm_by_prime_mover_energy_source,
+            scd_pm_esc=core_eia860__scd_prime_mover_energy_sources,
+        )
     )
-    return denorm_by_plant(gf, pu=_out_eia__plants_utilities)
+    return gf
 
 
 @asset(io_manager_key="parquet_io_manager", compute_kind="Python")
 def out_eia923__energy_storage(
     core_eia923__monthly_energy_storage: pd.DataFrame,
     _out_eia__plants_utilities: pd.DataFrame,
+    core_eia860__scd_prime_mover_energy_sources: pd.DataFrame,
 ) -> pd.DataFrame:
     """Denormalize the :ref:`core_eia923__monthly_energy_storage` table."""
     return denorm_by_plant(
         core_eia923__monthly_energy_storage,
         pu=_out_eia__plants_utilities,
+    ).pipe(
+        denorm_by_prime_mover_energy_source,
+        scd_pm_esc=core_eia860__scd_prime_mover_energy_sources,
     )
 
 
@@ -251,6 +301,7 @@ def out_eia923__boiler_fuel(
     core_eia923__monthly_boiler_fuel: pd.DataFrame,
     _out_eia__plants_utilities: pd.DataFrame,
     core_eia860__assn_boiler_generator: pd.DataFrame,
+    core_eia860__scd_boilers: pd.DataFrame,
 ) -> pd.DataFrame:
     """Denormalize the :ref:`core_eia923__monthly_boiler_fuel` table.
 
@@ -265,6 +316,7 @@ def out_eia923__boiler_fuel(
         core_eia923__monthly_boiler_fuel,
         pu=_out_eia__plants_utilities,
         bga=core_eia860__assn_boiler_generator,
+        scd_boil=core_eia860__scd_boilers,
     )
 
 
@@ -293,6 +345,7 @@ def out_eia923__fuel_receipts_costs(
     _out_eia__plants_utilities: pd.DataFrame,
     _out_eia__monthly_state_fuel_prices: pd.DataFrame,
     core_eia__entity_plants: pd.DataFrame,
+    core_eia860__scd_plants: pd.DataFrame,
 ) -> pd.DataFrame:
     """Denormalize the :ref:`core_eia923__fuel_receipts_costs` table."""
     core_eia923__entity_coalmine = core_eia923__entity_coalmine.drop(
@@ -406,6 +459,7 @@ def time_aggregated_eia923_asset_factory(
                     "gross_generation_mwh": pudl.helpers.sum_na,
                     "net_generation_mwh": pudl.helpers.sum_na,
                     "data_maturity": "first",
+                    "reporting_frequency_code_prime_mover_energy_source": "first",
                 }
             )
             .reset_index()
@@ -421,6 +475,7 @@ def time_aggregated_eia923_asset_factory(
         out_eia923__generation: pd.DataFrame,
         _out_eia__plants_utilities: pd.DataFrame,
         core_eia860__assn_boiler_generator: pd.DataFrame,
+        core_eia860__scd_generators: pd.DataFrame,
     ) -> pd.DataFrame:
         """Aggregate :ref:`out_eia923__generation` monthly or annually."""
         return (
@@ -439,6 +494,7 @@ def time_aggregated_eia923_asset_factory(
                 denorm_by_gen,
                 pu=_out_eia__plants_utilities,
                 bga=core_eia860__assn_boiler_generator,
+                scd_gens=core_eia860__scd_generators,
             )
         )
 
@@ -477,6 +533,7 @@ def time_aggregated_eia923_asset_factory(
                     "fuel_consumed_for_electricity_mmbtu": pudl.helpers.sum_na,
                     "net_generation_mwh": pudl.helpers.sum_na,
                     "data_maturity": "first",
+                    "reporting_frequency_code_prime_mover_energy_source": "first",
                 }
             )
         ).reset_index()
@@ -520,6 +577,7 @@ def time_aggregated_eia923_asset_factory(
         out_eia923__boiler_fuel: pd.DataFrame,
         _out_eia__plants_utilities: pd.DataFrame,
         core_eia860__assn_boiler_generator: pd.DataFrame,
+        core_eia860__scd_boilers: pd.DataFrame,
     ) -> pd.DataFrame:
         """Aggregate :ref:`core_eia923__monthly_boiler_fuel` monthly or annually."""
         # In order to calculate the weighted average sulfur
@@ -570,6 +628,7 @@ def time_aggregated_eia923_asset_factory(
                 denorm_by_boil,
                 pu=_out_eia__plants_utilities,
                 bga=core_eia860__assn_boiler_generator,
+                scd_boil=core_eia860__scd_boilers,
             )
         )
 
