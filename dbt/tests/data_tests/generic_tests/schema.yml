@@ -109,16 +109,16 @@ macros:
         description: The name of the column whose values are checked.
       - name: min_value
         type: float
-        description: Optional lower bound; values strictly below this count toward fraction_below. Omit for a one-sided check.
+        description: Lower bound; values strictly below this count toward fraction_below. Omit for a one-sided check. At least one bound is required.
       - name: max_value
         type: float
         description: Optional upper bound; values strictly above this count toward fraction_above. Omit for a one-sided check.
       - name: max_fraction_below
         type: float
-        description: Maximum acceptable fraction of values below min_value (0 to 1, default 0).
+        description: Maximum acceptable fraction of values below min_value (0 to 1, default 0). Requires min_value if not 0.
       - name: max_fraction_above
         type: float
-        description: Maximum acceptable fraction of values above max_value (0 to 1, default 0).
+        description: Maximum acceptable fraction of values above max_value (0 to 1, default 0). Requires max_value if not 0.
       - name: row_condition
         type: string
         description: >
