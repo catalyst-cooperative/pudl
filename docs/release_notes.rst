@@ -58,6 +58,12 @@ New Data Tests & Validations
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+* The previous plant-level column ``reporting_frequency_code`` was determined to be
+  reported at the level of the primary-key of the each original EIA-923 tab. So we have
+  made this column a multi-entity column with a suffix  delineating the entity (ex:
+  ``reporting_frequency_code_plant`` or ``reporting_frequency_code_generator``).
+  See :issue:`1933` and :pr:`5799`.
+
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
