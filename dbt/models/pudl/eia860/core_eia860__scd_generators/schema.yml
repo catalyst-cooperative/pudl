@@ -324,3 +324,4 @@ sources:
           - name: reactive_power_output_mvar
           - name: ferc_qualifying_facility
           - name: data_maturity
+          - name: reporting_frequency_code_generator

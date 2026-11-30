@@ -1,0 +1,35 @@
+version: 2
+sources:
+  - name: pudl
+    tables:
+      - name: core_eia860__scd_prime_mover_energy_sources
+        data_tests:
+          - foreign_key:
+              arguments:
+                fk_column_names:
+                  - energy_source_code
+                pk_table_name: source('pudl', 'core_eia__codes_energy_sources')
+                pk_column_names:
+                  - code
+          - foreign_key:
+              arguments:
+                fk_column_names:
+                  - prime_mover_code
+                pk_table_name: source('pudl', 'core_eia__codes_prime_movers')
+                pk_column_names:
+                  - code
+          - foreign_key:
+              arguments:
+                fk_column_names:
+                  - plant_id_eia
+                  - report_date
+                pk_table_name: source('pudl', 'core_eia860__scd_plants')
+                pk_column_names:
+                  - plant_id_eia
+                  - report_date
+        columns:
+          - name: plant_id_eia
+          - name: report_date
+          - name: prime_mover_code
+          - name: energy_source_code
+          - name: reporting_frequency_code_prime_mover_energy_source

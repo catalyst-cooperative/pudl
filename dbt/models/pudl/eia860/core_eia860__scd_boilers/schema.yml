@@ -577,3 +577,4 @@ sources:
                     min_value: 0.0
                     max_value: 1.0
           - name: data_maturity
+          - name: reporting_frequency_code_boiler

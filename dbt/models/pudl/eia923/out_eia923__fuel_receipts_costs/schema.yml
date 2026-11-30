@@ -473,3 +473,4 @@ sources:
           - name: mine_state
           - name: coalmine_county_id_fips
           - name: mine_type_code
+          - name: reporting_frequency_code_plant

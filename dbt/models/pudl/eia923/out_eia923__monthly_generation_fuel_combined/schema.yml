@@ -116,3 +116,4 @@ sources:
                     min_fraction: 0.0
                     max_fraction: 0.1
           - name: data_maturity
+          - name: reporting_frequency_code_prime_mover_energy_source

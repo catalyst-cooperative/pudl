@@ -61,3 +61,4 @@ sources:
           - name: unit_id_pudl
           - name: net_generation_mwh
           - name: data_maturity
+          - name: reporting_frequency_code_generator

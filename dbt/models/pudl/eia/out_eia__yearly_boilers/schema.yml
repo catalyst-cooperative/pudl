@@ -611,3 +611,4 @@ sources:
           - name: waste_heat_input_mmbtu_per_hour
           - name: wet_dry_bottom_code
           - name: zip_code
+          - name: reporting_frequency_code_boiler

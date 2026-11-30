@@ -118,3 +118,4 @@ sources:
           - name: fuel_consumed_for_electricity_mmbtu
           - name: net_generation_mwh
           - name: data_maturity
+          - name: reporting_frequency_code_prime_mover_energy_source
