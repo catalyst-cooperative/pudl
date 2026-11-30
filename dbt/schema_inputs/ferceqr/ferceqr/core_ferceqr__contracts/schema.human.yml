@@ -66,34 +66,78 @@ sources:
                 the quarter's final month (year, quarter * 3, 1) and LAST_DAY moves it to
                 month end (2024-03-31). The test column is the difference in days from
                 that date.
-          - expect_power_units:
+          - foreign_key:
               arguments:
-                unit_col: rate_units
-                row_condition: product_name = 'CAPACITY'
-                max_failure_rate: 0.001
+                fk_column_names:
+                  - product_name
+                  - rate_units
+                pk_table_name: >-
+                  {{ ferceqr_allowed_unit_pairs('rate_units',
+                  ref('ferceqr_product_unit_classes'), ref('ferceqr_unit_classes')) }}
+                pk_column_names:
+                  - product_name
+                  - unit
+                group_by:
+                  - product_name
+                max_failing_fraction_by_group:
+                  REAL POWER TRANSMISSION LOSS: 0.7
+                  EXCHANGE: 0.15
+                  FUEL CHARGE: 0.08
+                  GENERATOR IMBALANCE: 0.08
+                  EMERGENCY ENERGY: 0.05
+                  ENERGY IMBALANCE: 0.02
+                  ENERGY: 0.004
+                  REGULATION & FREQUENCY RESPONSE: 0.003
+                  CAPACITY: 0.001
               description: |-
-                Capacity is priced per unit of power, not energy (see
-                core_ferceqr__transactions). The `units` column is not tested because
-                contract quantities for ENERGY are often stated in MW, and ~3% of
-                CAPACITY contracts use energy units. Observed CAPACITY with energy rate
-                units: <=0.035%.
-          - expect_energy_units:
+                The same product and rate unit rules as core_ferceqr__transactions (see the seeds
+                ferceqr_unit_classes and ferceqr_product_unit_classes), checked within each product. They hold
+                less well for contracts, whose rates are often stated in power terms even for energy
+                products, so the tolerances are looser, set from the observed share of rows with an
+                unexpected unit: REAL POWER TRANSMISSION LOSS 58% (a small product, 5.8k rows, so this
+                is a baseline more than a check), EXCHANGE 11%, FUEL CHARGE 5.9%, GENERATOR IMBALANCE
+                5.4%, EMERGENCY ENERGY 3.8%, ENERGY IMBALANCE 1.2%, ENERGY 0.26%, REGULATION &
+                FREQUENCY RESPONSE 0.17%, CAPACITY 0.03% ($/RKVA from Virginia Electric and Power,
+                C000196, and CENTS/KWH from Exelon Generation, C000202). Products not listed have to be
+                exact. Rows with NULL rate units (46% of contracts, which are optional) are skipped.
+          - foreign_key:
               arguments:
-                unit_col: rate_units
-                row_condition: product_name = 'ENERGY'
-                max_failure_rate: 0.02
+                fk_column_names:
+                  - product_name
+                  - units
+                pk_table_name: >-
+                  {{ ferceqr_allowed_unit_pairs('units',
+                  ref('ferceqr_product_unit_classes'), ref('ferceqr_unit_classes')) }}
+                pk_column_names:
+                  - product_name
+                  - unit
+                group_by:
+                  - product_name
+                max_failing_fraction_by_group:
+                  BLACK START SERVICE: 0.08
+                  REAL POWER TRANSMISSION LOSS: 0.05
+                  CAPACITY: 0.04
+                  GENERATOR IMBALANCE: 0.04
+                  SCHEDULE SYSTEM CONTROL & DISPATCH: 0.02
+                  REGULATION & FREQUENCY RESPONSE: 0.01
+                  EMERGENCY ENERGY: 0.01
+                  SPINNING RESERVE: 0.01
+                  SUPPLEMENTAL RESERVE: 0.005
+                  ENERGY IMBALANCE: 0.004
               description: |-
-                Energy is priced per unit of energy. Observed power rate units: <=1.1%
-                (2013-2014) and <=0.4% since.
-          - expect_energy_units:
-              arguments:
-                unit_col: rate_units
-                row_condition: product_name = 'ENERGY IMBALANCE'
-                max_failure_rate: 0.03
-              description: |-
-                Energy imbalance is priced per unit of energy. Observed ~1.2% of rows
-                with power units overall, and up to ~10% in a single quarter, so the
-                threshold is loose.
+                The contract quantity's unit should be energy, power (MW or MW over a period), apparent
+                power or flat rate for CAPACITY, and not reactive or voltage units for the energy and
+                ancillary products. Unlike the price units, a contract for energy may state its
+                quantity in MW, so power units are allowed there. See the seeds ferceqr_unit_classes and
+                ferceqr_product_unit_classes. Observed share of rows with an unexpected unit: BLACK START
+                SERVICE 6.3% and REAL POWER TRANSMISSION LOSS 3.9% (KV, a facility voltage rating),
+                CAPACITY 2.8% (MWH and KWH, from Merrill Lynch Commodities, C001801, Evergy Kansas
+                Central and Westar Energy, C000772, and CMS Energy Resource Management, C000384),
+                GENERATOR IMBALANCE 2.8%, SCHEDULE SYSTEM CONTROL & DISPATCH 1.0%, REGULATION &
+                FREQUENCY RESPONSE 0.74%, EMERGENCY ENERGY 0.67%, SPINNING RESERVE 0.47%, SUPPLEMENTAL
+                RESERVE 0.25% and ENERGY IMBALANCE 0.20%. The KV ones are mostly Western Area Power
+                Administration (C000159). Products not listed have to be exact. Rows with NULL units
+                (45% of contracts, which are optional) are skipped.
           - foreign_key:
               arguments:
                 fk_column_names:
@@ -129,31 +173,6 @@ sources:
                 seller_company_id_ferc, contract_unique_id) repeats in ~68% of rows, since
                 contract IDs aren't unique. This instead checks for exact duplicate rows,
                 to set a baseline for the share of them. Observed 1.2% (118k of 9.8M).
-          - expect_energy_units:
-              arguments:
-                unit_col: rate_units
-                row_condition: product_name = 'REQUIREMENTS SERVICE'
-                max_failure_rate: 0.03
-              description: |-
-                Requirements service is priced per unit of energy. Observed ~1.5% with
-                other units.
-          - expect_energy_units:
-              arguments:
-                unit_col: rate_units
-                row_condition: product_name = 'UPLIFT'
-                max_failure_rate: 0.03
-              description: |-
-                Uplift (a make-whole payment by an RTO/ISO) is priced per unit of energy
-                or flat rate. Observed ~1.5% with other units, and ~80% of rows have flat
-                rate or no units at all.
-          - expect_energy_units:
-              arguments:
-                unit_col: rate_units
-                row_condition: product_name = 'EMERGENCY ENERGY'
-                max_failure_rate: 0.08
-              description: |-
-                Emergency energy is priced per unit of energy. Observed ~3.8% with other
-                units, so the threshold is loose.
         columns:
           - name: seller_company_id_ferc
             data_tests:
