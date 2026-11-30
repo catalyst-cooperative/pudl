@@ -42,7 +42,7 @@ New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 * Added ``dbt`` data validation tests for the FERC EQR tables based on the rules in the
-  EQR Data Dictionary (v4.0). The ``foreign_key`` ``dbt`` generic test can now tolerate
+  EQR Data Dictionary (v3.5). The ``foreign_key`` ``dbt`` generic test can now tolerate
   a fraction of failing rows (``max_fraction``, strict by default), restrict the rows
   checked, and returns a sample of failures with the failure rate instead of every
   failing row. Added the ``expect_unique_key_fraction`` generic test, which checks

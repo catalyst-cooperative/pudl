@@ -13,9 +13,10 @@ sources:
                 max_fraction_below: 0.002
                 max_fraction_above: 0.002
               description: |-
-                EQR data dictionary v4.0: Total Transaction Charge is "Transaction Quantity times Price
-                plus Total Transmission Charge". Charges are reported to 2 decimals, so allow $1 of
-                rounding, and a small fraction of filer errors. Observed ~0.06% total in 2013q3-q4.
+                EQR data dictionary v3.5, field 70: Total Transaction Charge is "Transaction Quantity
+                (Field 64) times Price (Field 65) plus Total Transmission Charge (Field 69)". Charges
+                are reported to 2 decimals, so allow $1 of rounding, and a small fraction of filer
+                errors. Observed ~0.06% total in 2013q3-q4.
           - dbt_expectations.expression_is_true:
               arguments:
                 expression: transaction_end_date >= transaction_begin_date
@@ -74,8 +75,8 @@ sources:
                 max_failure_rate: 0.001
               description: |-
                 Capacity is priced per unit of power ($/MW-MO, $/KW-DAY, ...) not energy ($/MWH,
-                CENTS/KWH, ...). Appendix D of the EQR data dictionary lists the allowed rate units.
-                Observed CAPACITY with energy units: <=0.043% (2013-2016 only).
+                CENTS/KWH, ...). Appendix F of the v3.5 EQR data dictionary lists the allowed rate
+                units. Observed CAPACITY with energy units: <=0.043% (2013-2016 only).
           - expect_energy_units:
               arguments:
                 unit_col: rate_units
@@ -182,8 +183,11 @@ sources:
                 max_fraction: 0.002
               description: |-
                 The primary key ought to be (year_quarter, seller_company_id_ferc,
-                transaction_unique_id), but some filers repeat IDs, so there is no enforced primary key.
-                This sets a baseline for the share of duplicate rows so that regressions (and,
+                transaction_unique_id), but it repeats, so there is no enforced primary key. In the
+                quarters inspected (2013q3, 2019q4 and 2024q1) every repeated key had a D-prefixed
+                seller_company_id_ferc and covered more than one seller_company_name: different sellers
+                whose filings carry the same ID (in 2019q4, that of a filing agent) reuse transaction
+                IDs. This sets a baseline for the share of duplicate rows so that regressions (and,
                 eventually, improvements) are visible. In 10 quarters spread over 2013-2026, 0.05% of
                 rows pooled were duplicates, from 0% in 2020q4 and 2022q1 to 0.29% in 2019q4. Duplicates
                 are counted one quarter at a time to bound memory, so this test makes one pass over the
