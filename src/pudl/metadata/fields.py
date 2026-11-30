@@ -12177,7 +12177,8 @@ FIELD_METADATA_BY_RESOURCE: dict[str, dict[str, Any]] = {
                 "enum": PRODUCT_NAMES_FERCEQR_TRANSACTIONS,
             },
         },
-        "rate_units": {"constraints": {"enum": RATE_UNITS_FERCEQR}},
+        # Every transaction reports the units of its price.
+        "rate_units": {"constraints": {"enum": RATE_UNITS_FERCEQR, "required": True}},
         "timezone": {
             "type": "string",
             "description": (
