@@ -518,15 +518,18 @@ macros:
       Check that a (pseudo) primary key is unique, allowing a fraction of duplicate
       rows. A key that appears n times contributes n - 1 duplicate rows. Fails if the
       duplicate rows exceed max_fraction of the checked rows. Rows where any key column
-      is NULL are skipped. Returns a sample of the most-repeated keys with their row
-      counts, plus the number of duplicate rows and the duplicate rate.
+      is NULL are skipped, except in whole-row mode (see key_columns). Without
+      partition_column, returns the most-repeated keys with their row counts, plus the
+      number of duplicate rows and the duplicate rate. With partition_column, returns
+      a single row with those totals and a sample of duplicated keys taken from the
+      partitions in order.
     arguments:
       - name: model
         type: relation
         description: The model (table) the test is applied to.
       - name: key_columns
         type: list[string]
-        description: The columns that should uniquely identify a row.
+        description: The columns that should uniquely identify a row, or ['*'] to check for exact duplicate rows, treating NULLs as equal to each other.
       - name: max_fraction
         type: float
         description: Maximum acceptable fraction (between 0 and 1) of checked rows that duplicate an earlier row's key. Defaults to 0, i.e. strict.
