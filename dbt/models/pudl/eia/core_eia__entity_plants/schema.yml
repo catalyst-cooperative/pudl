@@ -40,6 +40,7 @@ sources:
             data_tests:
               - not_null:
                   config:
+                    enabled: "{{ target.name == 'etl-full' }}"
                     where: "state IS NOT NULL\nAND county NOT IN ('NOT IN FILE', 'Not In File')"
                   description: |-
                     We expect all plant records with a non-null state and a not silly (`not in file`) county
