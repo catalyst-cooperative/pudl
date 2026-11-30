@@ -547,10 +547,14 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
     "core_eia860__scd_prime_mover_energy_sources": {
         "description": {
             "additional_summary_text": (
-                "plant/prime mover/energy source code which may vary from year to year. Compiled from all EIA data."
+                "plant, prime mover and energy source code which may vary from year to year. Compiled from all EIA data."
             ),
-            "additional_details_text": canonical_harvested_details(
-                "prime mover/energy source code", False
+            "additional_details_text": (
+                "This table is where canonical values that may vary from year to year for plant, "
+                "prime_mover_code and energy_source_code."
+                "This is a somewhat unintuitive level of granularity, but several EIA tabs are "
+                "reported at this level and the reporting frequency code is reported at this level. "
+                "All tables downstream of this one inherit the canonical values established here."
             ),
             "usage_warnings": ["harvested"],
         },
