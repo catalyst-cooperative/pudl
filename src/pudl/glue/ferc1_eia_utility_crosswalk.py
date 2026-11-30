@@ -42,7 +42,7 @@ from typing import Any
 
 import pandas as pd
 
-from pudl import PUDL_PACKAGE_DATA_PATH
+from pudl import PUDL_DBT_PATH, PUDL_PACKAGE_DATA_PATH
 
 UTILITY_ID_PUDL_CSV = PUDL_PACKAGE_DATA_PATH / "glue" / "utility_id_pudl.csv"
 """Canonical PUDL utility ID map consumed by :mod:`pudl.glue.ferc1_eia`."""
@@ -51,6 +51,9 @@ CROSSWALK_STATUS_CSV = (
     PUDL_PACKAGE_DATA_PATH / "glue" / "ferc1_utility_crosswalk_status.csv"
 )
 """Promoted mirror of the decision log, including ``skipped`` decisions."""
+
+DBT_STATUS_SEED_CSV = PUDL_DBT_PATH / "seeds" / "ferc1_utility_crosswalk_status.csv"
+"""dbt seed copy of the status CSV, read by the crosswalk validation test."""
 
 STATUS_COLUMNS = (
     "utility_id_ferc1",
@@ -347,6 +350,7 @@ def promote_from_files(
     *,
     map_path: Path = UTILITY_ID_PUDL_CSV,
     status_path: Path = CROSSWALK_STATUS_CSV,
+    seed_path: Path = DBT_STATUS_SEED_CSV,
     names_path: Path | None = None,
 ) -> None:
     """Promote a decision log into the canonical map and status files on disk.
@@ -355,6 +359,7 @@ def promote_from_files(
         decisions_path: Path to ``decisions.csv`` (the labelling workspace).
         map_path: Output path for ``utility_id_pudl.csv``.
         status_path: Output path for ``ferc1_utility_crosswalk_status.csv``.
+        seed_path: Output path for the dbt seed copy of the status CSV.
         names_path: Optional path to ``utility_crosswalk.csv`` for name lookups.
     """
     decisions = load_decisions(decisions_path)
@@ -363,3 +368,5 @@ def promote_from_files(
     updated, status = promote(decisions, existing, names=names)
     updated.to_csv(map_path, index=False)
     status.to_csv(status_path, index=False)
+    seed_path.parent.mkdir(parents=True, exist_ok=True)
+    status.to_csv(seed_path, index=False)
