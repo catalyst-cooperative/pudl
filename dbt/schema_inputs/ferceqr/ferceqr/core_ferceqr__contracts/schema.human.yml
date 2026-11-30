@@ -14,10 +14,10 @@ sources:
                 max_value: 0
                 max_fraction_above: 0.015
               description: |-
-                Date ordering rule implied by the EQR data dictionary v4.0: the contract
-                can't expire before its terms took effect. Filers sometimes get these
-                wrong (or use placeholder dates), so a small fraction of violations is
-                tolerated. Observed <=0.9% in the 8 quarters between 2013q3 and 2026q3
+                Date ordering rule implied by the v3.5 EQR data dictionary (fields 22 and
+                23): the contract can't expire before its terms took effect. Filers
+                sometimes get these wrong (or use placeholder dates), so a small fraction of
+                violations is tolerated. Observed <=0.9% in the 8 quarters between 2013q3 and 2026q3
                 available locally.
           - expect_column_fraction_outside_range:
               arguments:

@@ -14,9 +14,9 @@ A row is a duplicate if an earlier row has the same key, so a key that appears n
 contributes n - 1 duplicate rows. The test fails if duplicate rows are more than
 max_duplicate_fraction of the checked rows. As with foreign_key, rows where any key column is NULL
 are skipped. Pass key_columns=['*'] to instead check for exact duplicate rows, treating
-NULLs as equal to each other. The output is a sample of the most-repeated keys (at most
-max_rows_reported) with their row counts, along with the number of duplicate rows and the
-duplicate rate.
+NULLs as equal to each other. Without partition_column, the output is at most
+max_rows_reported of the most-repeated keys, one per row, with their row counts, the number of
+duplicate rows and the duplicate rate.
 
 If partition_column is given (it should also be one of key_columns), duplicates are
 counted separately within each distinct value of it, using one query per value that is
@@ -24,7 +24,11 @@ run one after another. That's equivalent, since keys with different partition va
 can't collide, but it guarantees that only one partition's keys are held in memory at a
 time, which matters for huge partitioned tables like the FERC EQR transactions (billions
 of rows). It takes one pass per partition, so it's slower, and it can't be exercised
-against the in-memory tables of a macro unit test. #}
+against the in-memory tables of a macro unit test. In this mode the output is a single
+row with the number of duplicate rows, the duplicate rate and a sample_duplicate_keys
+string of at most max_rows_reported keys. The sample is filled one partition at a time in
+partition order (most-repeated first within each), so it needn't include the most
+repeated keys of the whole table. #}
 
 {% set whole_row = key_columns == ['*'] %}
 {% if max_duplicate_fraction < 0.0 or max_duplicate_fraction > 1.0 %}
