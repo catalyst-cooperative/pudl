@@ -54,6 +54,9 @@ New Data Tests & Validations
   other, and list the mapping that is still unfinished. An integration test checks that
   the working and mapped partitions are all in the raw archives. See :issue:`5289` and
   :pr:`5724`.
+* A dbt foreign-key test now requires every FERC1 utility to have been decided as
+  ``matched`` or ``no_match`` in the FERC1-EIA utility crosswalk labelling dashboard;
+  skipped or never-reviewed utilities fail the test.
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -73,6 +76,10 @@ Developer Experience
   by new ``pyrefly-check`` and ``pyrefly-coverage`` pre-commit hooks and a
   ``ci-pyrefly`` GitHub Actions job (pre-commit.ci can't run them). The CI logs also
   summarize the baselined errors and remaining typing gaps. See :pr:`5783`.
+* The ``auto_match_utilities`` script has been replaced by the FERC1-EIA utility
+  crosswalk labelling dashboard (``devtools/utility_crosswalk_dashboard.py``) and a
+  promote step (``pudl.glue.ferc1_eia_utility_crosswalk``) that folds human decisions
+  into ``utility_id_pudl.csv`` and a status CSV.
 
 .. _release-v2026.11.0:
 

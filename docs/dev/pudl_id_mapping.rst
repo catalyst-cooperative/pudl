@@ -206,22 +206,32 @@ datasets.
 Linking FERC1-EIA Records
 #########################
 
-.. note::
-    The following section needs to be updated to include new steps for mapping FERC1
-    XBRL utilities with DBF utilities.
+Matching FERC1 utilities to EIA utilities is done with the FERC1-EIA utility
+crosswalk labelling dashboard, ``devtools/utility_crosswalk_dashboard.py``. For
+each FERC1 utility the dashboard presents a set of automatically generated EIA
+candidate matches (built from names, addresses, sizes and an unsupervised
+statistical model). You review each FERC1 utility and pick the EIA utilities that
+are the same entity, or mark it **No match** (the FERC1 utility has no EIA record
+at all) or **Skip** (come back later). Decisions are saved to
+``devtools/ferc1-eia-glue/utility_crosswalk/decisions.csv`` as you go.
 
-Copy the information output to the ``missing_utility_id_in_utilities_eia/ferc1.csv``
-files and paste it in the appropriate columns at the bottom of the
-``utility_id_pudl.csv``  sheet. Note that FERC 1 utility information goes in the
-left-hand columns and EIA utility information goes in the right-hand columns.
+Once you have finished labelling (or want to snapshot progress), press the
+**Promote to package_data/glue** button in the dashboard. This folds the decisions
+into the canonical, ETL-facing files:
 
-Next, you'll have to manually assign ``utility_id_pudl`` values to each row. There is no
-formula you can drag down, so just find the largest ``utility_id_pudl`` and create new
-values incrementing from there.
+* ``src/pudl/package_data/glue/utility_id_pudl.csv`` -- only ``matched`` decisions
+  are written here, by merging the FERC1 utility and its matched EIA utilities into
+  a single ``utility_id_pudl``. ``skipped`` and ``no_match`` decisions never write a
+  link, so a skipped utility stays unmatched.
+* ``src/pudl/package_data/glue/ferc1_utility_crosswalk_status.csv``, together with
+  the matching dbt seed ``dbt/seeds/ferc1_utility_crosswalk_status.csv`` -- a record
+  of every decision (including ``skipped``), used by the validation check below.
 
-Matching FERC1 utilities to EIA utilities is now done with the FERC1-EIA utility
-crosswalk labelling dashboard (``devtools/utility_crosswalk_dashboard.py``) followed by
-a promote step that folds the results into ``utility_id_pudl.csv``.
+The promote step is idempotent, so it can be re-run freely.
+
+EIA utilities that never match any FERC1 utility continue to receive
+``utility_id_pudl`` values through the unmapped-IDs workflow above
+(``missing_utility_id_eia_in_utilities_eia``), unchanged by the dashboard.
 
 
 Testing Newly Mapped Records
@@ -230,6 +240,12 @@ Testing Newly Mapped Records
 Before you integrate these newly mapped records into the PUDL database, rematerialize
 the unmapped-IDs assets described above to make sure you've covered all of the unmapped
 entities -- each asset check should now pass with zero unmapped IDs.
+
+A dbt foreign-key test on ``core_pudl__assn_ferc1_pudl_utilities`` also ensures that
+every FERC1 utility has been decided in the crosswalk dashboard as either ``matched`` or
+``no_match`` -- any utility left ``skipped`` (or never reviewed) fails the test. Run it
+after promoting the dashboard decisions, using :ref:`dbt_build` against your Parquet
+outputs.
 
 Integrating Newly Mapped Records into PUDL
 ------------------------------------------
