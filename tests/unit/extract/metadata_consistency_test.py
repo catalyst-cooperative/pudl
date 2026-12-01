@@ -139,7 +139,9 @@ class MetadataView:
 
     def listed_partitions(self) -> dict[str, list[str]]:
         """List the partitions that each file has rows for, before they are expanded."""
-        names = [f"column_maps/{p.name}" for p in (self.path / "column_maps").glob("*")]
+        names = [
+            f"column_maps/{p.name}" for p in (self.path / "column_maps").glob("*.csv")
+        ]
         if self.is_excel:
             names += ["page_map.csv", "skiprows.csv", "skipfooter.csv"]
         return {
@@ -200,7 +202,7 @@ def _repeated_column_headers(view: MetadataView) -> list:
     Pandas gives the second of them a different name, so the metadata has a column that
     no one meant.
     """
-    names = [f"column_maps/{p.name}" for p in (view.path / "column_maps").glob("*")]
+    names = [f"column_maps/{p.name}" for p in (view.path / "column_maps").glob("*.csv")]
     if view.is_excel:
         names += ["page_map.csv", "skiprows.csv", "skipfooter.csv"]
     return [
