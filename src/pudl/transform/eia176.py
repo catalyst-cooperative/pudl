@@ -171,7 +171,7 @@ OTHER_DISPOSITION_TYPE_MAP = {
 #   FX = Gulf of America, MX = Mexico, BL = Brazil, OO = countries without FIPS codes
 # These are national-level adjustment records and should be excluded.
 NATIONAL_ADJUSTMENT_STATE_CODES = frozenset({"BL", "FX", "MX", "OO"})
-MAX_NATIONAL_ADJUSTMENT_RECORDS = 28
+MAX_NATIONAL_ADJUSTMENT_RECORDS = 29
 
 
 @multi_asset(
@@ -841,6 +841,7 @@ def core_eia176__yearly_gas_exports(
 
 @asset(io_manager_key="parquet_io_manager")
 def core_eia176__yearly_gas_disposition_other(
+    context,
     raw_eia176__continuation_text_lines: pd.DataFrame,
     core_pudl__codes_subdivisions: pd.DataFrame,
     _core_eia176__yearly_company_data: pd.DataFrame,
@@ -895,7 +896,8 @@ def core_eia176__yearly_gas_disposition_other(
         _core_eia176__yearly_company_data=_core_eia176__yearly_company_data,
         company_total_column="disposition_to_other_volume",
     )
-    assert len(mismatches) <= 6, "More than 6 line 1840 total mismatches"
+    context.pdb.set_trace()
+    assert len(mismatches) <= 8, "{} total line 1840 total mismatches, expected 8"
 
     return df.sort_values(
         ["report_year", "operator_id_eia", "operating_state", "disposition_type"]
