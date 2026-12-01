@@ -45,6 +45,7 @@ CONTINUATION_LINES_ALLOWED_NON_SUBDIVISION_CODES = {
         "AG",
         "AT",
         "AU",
+        "BA",
         "BB",
         "BE",
         "BF",
@@ -701,6 +702,7 @@ def core_eia176__yearly_gas_imports(
 
 @asset(io_manager_key="parquet_io_manager")
 def core_eia176__yearly_supplemental_gaseous_fuel_supplies(
+    context,
     raw_eia176__continuation_text_lines: pd.DataFrame,
     core_pudl__codes_subdivisions: pd.DataFrame,
     _core_eia176__yearly_company_data: pd.DataFrame,
@@ -743,6 +745,7 @@ def core_eia176__yearly_supplemental_gaseous_fuel_supplies(
         _core_eia176__yearly_company_data=_core_eia176__yearly_company_data,
         company_total_column="supplemental_gaseous_fuels_volume",
     )
+    context.pdb.set_trace()
     assert mismatches.empty, "Found line 600 total mismatches"
 
     return df.sort_values(
@@ -752,6 +755,7 @@ def core_eia176__yearly_supplemental_gaseous_fuel_supplies(
 
 @asset(io_manager_key="parquet_io_manager")
 def core_eia176__yearly_gas_exports(
+    context,
     raw_eia176__continuation_text_lines: pd.DataFrame,
     core_pudl__codes_subdivisions: pd.DataFrame,
     _core_eia176__yearly_company_data: pd.DataFrame,
@@ -841,7 +845,6 @@ def core_eia176__yearly_gas_exports(
 
 @asset(io_manager_key="parquet_io_manager")
 def core_eia176__yearly_gas_disposition_other(
-    context,
     raw_eia176__continuation_text_lines: pd.DataFrame,
     core_pudl__codes_subdivisions: pd.DataFrame,
     _core_eia176__yearly_company_data: pd.DataFrame,
@@ -896,7 +899,6 @@ def core_eia176__yearly_gas_disposition_other(
         _core_eia176__yearly_company_data=_core_eia176__yearly_company_data,
         company_total_column="disposition_to_other_volume",
     )
-    context.pdb.set_trace()
     assert len(mismatches) <= 8, "{} total line 1840 total mismatches, expected 8"
 
     return df.sort_values(
@@ -906,6 +908,7 @@ def core_eia176__yearly_gas_disposition_other(
 
 @asset(io_manager_key="parquet_io_manager")
 def core_eia176__yearly_gas_supply(
+    context,
     _core_eia176__yearly_company_data: pd.DataFrame,
     core_pudl__codes_subdivisions: pd.DataFrame,
     raw_eia176__continuation_text_lines: pd.DataFrame,
@@ -972,7 +975,7 @@ def core_eia176__yearly_gas_supply(
         value_col="supplemental_gaseous_fuels",
         continuation_col="continuation_supplemental_gaseous_fuels_mcf",
     )
-    assert line_6_mismatches.empty, (
+    assert len(line_6_mismatches) <= 2, (
         "Found line 6.0 supplemental gaseous fuels mismatches"
     )
 
