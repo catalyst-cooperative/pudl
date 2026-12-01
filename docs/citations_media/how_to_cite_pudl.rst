@@ -16,11 +16,46 @@ PUDL using a version-specific DOI. If you want, you can also
 software <cite-software>` if you reference or modify the code as part of your
 analysis.
 
-.. _cite-why-versioned:
+.. _cite-versioned-release:
 
 -------------------------------------------------------------------------------
-Why Cite a Versioned Release?
+Citing a Versioned Data Release
 -------------------------------------------------------------------------------
+
+To find the version-specific DOI for a release:
+
+#. Go to the `latest PUDL data release on Zenodo
+   <https://doi.org/10.5281/zenodo.3653158>`__.
+#. In the **Versions** panel on the right-hand side of the page, select the version you
+   used (``View all versions`` lists older releases).
+#. Copy the DOI shown on that version's page. Zenodo's **Citation** panel will also
+   generate a full citation in many formats, including BibTeX, APA, and Chicago that
+   you can copy and use.
+
+**Example Citation for ``v2026.11.0``:**
+
+    Selvans, Z., Gosnell, C., Sharpe, A., Schira, Z., Xia, D., Belfer, E., & Mazaitis,
+    K. (2026). *The Public Utility Data Liberation (PUDL) Project* (v2026.11.0) [Data
+    set]. Catalyst Cooperative. https://doi.org/10.5281/zenodo.24119965
+
+.. code-block:: bibtex
+
+   @dataset{pudl_v2026_11_0,
+     author    = {Selvans, Zane and Gosnell, Christina and Sharpe, Austen and
+                  Schira, Zachary and Xia, Dazhong and Belfer, Ella and
+                  Mazaitis, Kathryn},
+     title     = {The Public Utility Data Liberation (PUDL) Project},
+     version   = {v2026.11.0},
+     year      = {2026},
+     publisher = {Catalyst Cooperative},
+     doi       = {10.5281/zenodo.24119965},
+     url       = {https://doi.org/10.5281/zenodo.24119965},
+   }
+
+.. _cite-why-versioned:
+
+Why Cite a Versioned Release?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Every versioned PUDL release is archived permanently on Zenodo with its own DOI. Anyone
 reading your work can use that DOI to download exactly the data you used, even years
@@ -37,9 +72,8 @@ it's from the nightly builds.
 
 .. _cite-dois:
 
--------------------------------------------------------------------------------
 Concept DOIs vs. Version-specific DOIs
--------------------------------------------------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 We archive every versioned PUDL data and software release on
 `Zenodo <https://zenodo.org>`__, which assigns each archive a `Digital Object
@@ -65,42 +99,6 @@ Version-specific DOI
    analyzed. The concept DOI is useful when you want to refer to PUDL in
    general, or point someone to the latest release.
 
-.. _cite-versioned-release:
-
--------------------------------------------------------------------------------
-Citing a Versioned Data Release
--------------------------------------------------------------------------------
-
-To find the version-specific DOI for a release:
-
-#. Go to the `latest PUDL data release on Zenodo
-   <https://doi.org/10.5281/zenodo.3653158>`__.
-#. In the **Versions** panel on the right-hand side of the page, select the version you
-   used (``View all versions`` lists older releases).
-#. Copy the DOI shown on that version's page. Zenodo's **Citation** panel will also
-   generate a full citation in many formats, including BibTeX, APA, and Chicago that
-   you can copy and use.
-
-**Example Citation for v2026.11.0:**
-
-    Selvans, Z., Gosnell, C., Sharpe, A., Schira, Z., Xia, D., Belfer, E., & Mazaitis,
-    K. (2026). *The Public Utility Data Liberation (PUDL) Project* (v2026.11.0) [Data
-    set]. Catalyst Cooperative. https://doi.org/10.5281/zenodo.24119965
-
-.. code-block:: bibtex
-
-   @dataset{pudl_v2026_11_0,
-     author    = {Selvans, Zane and Gosnell, Christina and Sharpe, Austen and
-                  Schira, Zachary and Xia, Dazhong and Belfer, Ella and
-                  Mazaitis, Kathryn},
-     title     = {The Public Utility Data Liberation (PUDL) Project},
-     version   = {v2026.11.0},
-     year      = {2026},
-     publisher = {Catalyst Cooperative},
-     doi       = {10.5281/zenodo.24119965},
-     url       = {https://doi.org/10.5281/zenodo.24119965},
-   }
-
 .. _cite-table:
 
 -------------------------------------------------------------------------------
@@ -115,8 +113,8 @@ table's full name as it appears in the :doc:`/data_dictionaries/pudl_db`, e.g.
 matters because many PUDL tables contain similar information at different levels of
 processing or aggregation.
 
-For example, to cite the ``out_eia__yearly_generators`` table from the v2026.11.0
-release:
+For example, to cite the ``out_eia__yearly_generators`` table from the
+``v2026.11.0`` release:
 
     Selvans, Z., Gosnell, C., Sharpe, A., Schira, Z., Xia, D., Belfer, E., & Mazaitis,
     K. (2026). out_eia__yearly_generators. In *The Public Utility Data Liberation (PUDL)
