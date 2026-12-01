@@ -1,12 +1,9 @@
 # Data Resources
 
 * [PUDL Data Viewer](https://data.catalyst.coop)
-* [Data Dictionaries](data_dictionaries/index.md)
-  * [Data Processed & Cleaned by PUDL](data_dictionaries/index.md#data-processed-cleaned-by-pudl)
-  * [Raw, Unprocessed Data](data_dictionaries/index.md#raw-unprocessed-data)
-  * [Code Descriptions](data_dictionaries/index.md#code-descriptions)
-  * [Usage Warnings](data_dictionaries/index.md#usage-warnings)
-* [Data Sources](data_sources/index.md)
+* [PUDL Data Dictionary](data_dictionaries/pudl_db.md)
+
+* [PUDL Data Sources](data_sources/index.md)
   * [Census DP1 – Profile of General Demographic Characteristics](data_sources/censusdp1tract.md)
   * [Population Estimates Program's (PEP) Federal Information Processing Series (FIPS) Codes](data_sources/censuspep.md)
   * [EIA Bulk API Data](data_sources/eiaapi.md)
@@ -32,6 +29,10 @@
   * [Vibrant Clean Energy Resource Adequacy Renewable Energy (RARE) Power Dataset](data_sources/vcerare.md)
   * [Other Data in PUDL](data_sources/other_data.md)
   * [High Priority Target Datasets](data_sources/future_data.md)
+* [Other Data Dictionaries](data_dictionaries/index.md)
+  * [Raw, Unprocessed Data](data_dictionaries/index.md#raw-unprocessed-data)
+  * [Code Descriptions](data_dictionaries/index.md#code-descriptions)
+  * [Usage Warnings](data_dictionaries/index.md#usage-warnings)
 * [Data Access](data_access.md)
   * [Quick Reference](data_access.md#quick-reference)
   * [How Should You Access PUDL Data?](data_access.md#how-should-you-access-pudl-data)

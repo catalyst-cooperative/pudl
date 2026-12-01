@@ -1,6 +1,6 @@
 # PUDL
 
-> PUDL 2026.11.1.dev22 documentation
+> PUDL 2026.11.1.dev23 documentation
 
 
 2016-2026, Catalyst Cooperative, CC-BY-4.0
@@ -9,11 +9,7 @@
 
 - [The Public Utility Data Liberation Project](index.html.md): PUDL (pronounced puddle) is a data processing pipeline created by Catalyst Cooperative that cleans, ...
 - [Data Resources](data.html.md): &#42; PUDL Data Viewer
-- [Data Dictionaries](data_dictionaries/index.html.md): The PUDL data dictionary provides detailed metadata for the tables
-- [PUDL Data Dictionary](data_dictionaries/pudl_db.html.md): The following data tables have been cleaned and transformed by our ETL process.
-- [Raw FERC Form 1 Data Dictionary](data_dictionaries/ferc1_db.html.md): We have mapped the Visual FoxPro DBF files to their corresponding FERC Form 1
-- [PUDL Code Metadata](data_dictionaries/codes_and_labels.html.md): The following tables map from codes used in raw data to labels used in the PUDL database.
-- [PUDL Usage Warnings](data_dictionaries/usage_warnings.html.md): The following warnings apply to one or more tables in PUDL. This page tabulates
+- [PUDL Data Dictionary](data_dictionaries/pudl_db.html.md): The PUDL data dictionary provides detailed metadata for the tables in the PUDL database.
 - [Data Sources](data_sources/index.html.md): The following data sources serve as the foundation for our data pipeline.
 - [Census DP1 – Profile of General Demographic Characteristics](data_sources/censusdp1tract.html.md): | Source URL                      | https://www.census.gov/geographies/mapping-files/2010/geo/tiger-...
 - [Population Estimates Program's (PEP) Federal Information Processing Series (FIPS) Codes](data_sources/censuspep.html.md): | Source URL                      | https://www.census.gov/geographies/reference-files/2023/demo/pop...
@@ -40,6 +36,10 @@
 - [Vibrant Clean Energy Resource Adequacy Renewable Energy (RARE) Power Dataset](data_sources/vcerare.html.md): | Source URL                      | https://vibrantcleanenergy.com/products/datasets/               ...
 - [Other Data in PUDL](data_sources/other_data.html.md): This page describes minor datasets that are included in PUDL, datasets from which we’ve
 - [High Priority Target Datasets](data_sources/future_data.html.md): This page lists datasets that we’ve identified for future integration into PUDL,
+- [Other Data Dictionaries](data_dictionaries/index.html.md): Certain raw datasets (e.g. FERC Form 1) require additional effort to process.
+- [Raw FERC Form 1 Data Dictionary](data_dictionaries/ferc1_db.html.md): We have mapped the Visual FoxPro DBF files to their corresponding FERC Form 1
+- [PUDL Code Metadata](data_dictionaries/codes_and_labels.html.md): The following tables map from codes used in raw data to labels used in the PUDL database.
+- [PUDL Usage Warnings](data_dictionaries/usage_warnings.html.md): The following warnings apply to one or more tables in PUDL. This page tabulates
 - [Data Access](data_access.html.md): We publish the PUDL pipeline outputs in several ways to serve different users and use
 - [Methodology](methodology/index.html.md): This section of the PUDL documentation describes our methodologies for more involved
 - [Entity Resolution](methodology/entity_resolution.html.md): Many of the datasets PUDL processes report the same information about individual
