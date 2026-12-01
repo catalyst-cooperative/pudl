@@ -497,6 +497,7 @@ cmd = "npx skills experimental_install"
 description = "Install skills from lockfile"
 
 [project.scripts]
+ferc_eia_utility_crosswalk_helper = "pudl.scripts.ferc_eia_utility_crosswalk_helper:main"
 metadata_to_rst = "pudl.scripts.metadata_to_rst:main"
 pudl_datastore = "pudl.scripts.pudl_datastore:main"
 pudl_deploy = "pudl.scripts.pudl_deploy:main"

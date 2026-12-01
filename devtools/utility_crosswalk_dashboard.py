@@ -8,16 +8,14 @@ app = marimo.App(width="full")
 @app.cell
 def _():
     import os
-    import sys
     from pathlib import Path
 
     import marimo as mo
     import pandas as pd
 
-    # The helper modules live next to this notebook.
-    sys.path.insert(0, str(mo.notebook_dir()))
-    import crosswalk_candidates as cc
-    import crosswalk_store as cs
+    from pudl.scripts import ferc_eia_utility_crosswalk_helper
+
+    cc = cs = ferc_eia_utility_crosswalk_helper
 
     CROSSWALK_DIR = Path(
         os.environ.get(

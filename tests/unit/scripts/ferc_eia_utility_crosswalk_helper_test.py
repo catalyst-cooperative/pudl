@@ -1,14 +1,11 @@
 """Unit tests for the crosswalk labelling dashboard's storage and queue logic."""
 
-import sys
 from datetime import UTC, datetime
-from pathlib import Path
 
 import pandas as pd
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parents[3] / "devtools"))
-import crosswalk_store as cs  # noqa: E402  # type: ignore[missing-import]
+from pudl.scripts import ferc_eia_utility_crosswalk_helper as cs
 
 FERC_NAMES = pd.Series({1: "Alpha Power", 2: "Beta Electric", 3: "Gamma Co"})
 EIA_NAMES = pd.Series({10: "Alpha Power Co", 11: "Alpha Pwr", 20: "Beta Elec"})

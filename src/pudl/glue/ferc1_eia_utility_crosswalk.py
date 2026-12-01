@@ -259,7 +259,7 @@ def promote(
     """Fold ``matched`` decisions into the canonical utility ID map.
 
     Args:
-        decisions: Decision log (as produced by ``devtools/crosswalk_store.py``), with
+        decisions: Decision log (as produced by the labelling dashboard), with
             columns ``utility_id_ferc1``, ``outcome``, ``utility_ids_eia``,
             ``uncertain``, ``numeric_informed``, ``notes`` and ``decided_at``.
         existing: The current ``utility_id_pudl.csv`` as a DataFrame.

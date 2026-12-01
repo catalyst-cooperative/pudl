@@ -1,29 +1,23 @@
-"""Build and cache the candidate EIA utilities for every FERC1 utility.
+"""Helpers for the FERC1-EIA utility crosswalk labelling dashboard.
 
-The labelling dashboard (``utility_crosswalk_dashboard.py``) reads this cache. It is
-written to ``$PUDL_OUTPUT/ferc1_eia_utility_candidates/<source>/``, where ``<source>`` is
-``local`` (parquet files in ``$PUDL_OUTPUT``) or ``s3`` (the nightly build):
+Combines the two devtools helpers the dashboard used to depend on:
 
-- ``candidates.parquet``: one row per (FERC1, EIA) candidate pair, with the sources that
-  found it and the unsupervised Splink match probability.
-- ``ferc_info.parquet`` / ``eia_info.parquet``: names, addresses, active years and the
-  numeric features for every utility, used for display and for the name search.
+* decision persistence and queue logic (formerly ``crosswalk_store.py``), and
+* candidate cache building and the candidate sources (formerly
+  ``crosswalk_candidates.py``).
 
-Candidate sources: exact cleaned name, Jaro-Winkler and token-set name similarity,
-shared location, agreement of customers and sales, and an **unsupervised** Splink model
-(expectation maximisation, no labels) that uses the numeric features. No existing labels
-or crosswalk are used.
+The candidate builder is also exposed as a CLI::
 
-Usage::
-
-    pixi run -e dev python devtools/crosswalk_candidates.py            # local data
-    pixi run -e dev python devtools/crosswalk_candidates.py --nightly  # S3 nightly
+    ferc_eia_utility_crosswalk_helper --nightly              # build the cache
+    ferc_eia_utility_crosswalk_helper --info-only --nightly  # refresh display info
 """
 
 import os
 import re
 from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import click
 import duckdb
@@ -39,6 +33,172 @@ from pudl.helpers import get_parquet_table
 from pudl.logging_helpers import get_logger
 
 logger = get_logger(__name__)
+
+##############################################
+# Decision persistence and review queue logic
+##############################################
+
+OUTCOMES = ("matched", "no_match", "skipped")
+DECISION_COLS = [
+    "utility_id_ferc1",
+    "outcome",
+    "utility_ids_eia",
+    "uncertain",
+    "numeric_informed",
+    "notes",
+    "decided_at",
+]
+CROSSWALK_COLS = [
+    "utility_id_ferc1",
+    "name_ferc1",
+    "utility_id_eia",
+    "name_eia",
+    "uncertain",
+    "numeric_informed",
+    "notes",
+    "decided_at",
+]
+
+
+def _atomic_write(df: pd.DataFrame, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    df.to_csv(tmp, index=False)
+    Path(tmp).replace(path)
+
+
+def empty_decisions() -> pd.DataFrame:
+    """An empty decisions table with the right columns and dtypes."""
+    return pd.DataFrame(
+        {
+            "utility_id_ferc1": pd.Series(dtype="int64"),
+            "outcome": pd.Series(dtype="string"),
+            "utility_ids_eia": pd.Series(dtype="string"),
+            "uncertain": pd.Series(dtype="bool"),
+            "numeric_informed": pd.Series(dtype="bool"),
+            "notes": pd.Series(dtype="string"),
+            "decided_at": pd.Series(dtype="string"),
+        }
+    )
+
+
+def _normalise(df: pd.DataFrame) -> pd.DataFrame:
+    """Cast a decisions table to the canonical column order and dtypes."""
+    return df[DECISION_COLS].astype(empty_decisions().dtypes.to_dict())
+
+
+def load_decisions(path: Path) -> pd.DataFrame:
+    """Read the decisions file, or return an empty table if it does not exist."""
+    if not path.exists():
+        return empty_decisions()
+    df = pd.read_csv(path, dtype={"utility_ids_eia": "string", "notes": "string"})
+    for col in ("uncertain", "numeric_informed"):
+        df[col] = df[col].astype(str).str.lower() == "true"
+    df["utility_ids_eia"] = df["utility_ids_eia"].fillna("")
+    df["notes"] = df["notes"].fillna("")
+    return _normalise(df)
+
+
+def record_decision(
+    decisions: pd.DataFrame,
+    ferc_id: int,
+    outcome: str,
+    eia_ids: list[int] | None = None,
+    *,
+    uncertain: bool = False,
+    numeric_informed: bool = False,
+    notes: str = "",
+    now: datetime | None = None,
+) -> pd.DataFrame:
+    """Return ``decisions`` with ``ferc_id`` decided (replacing any earlier decision)."""
+    if outcome not in OUTCOMES:
+        raise ValueError(f"outcome must be one of {OUTCOMES}, got {outcome!r}")
+    eia_ids = sorted({int(i) for i in (eia_ids or [])})
+    if outcome == "matched" and not eia_ids:
+        raise ValueError("A matched decision needs at least one EIA utility ID.")
+    if outcome != "matched" and eia_ids:
+        raise ValueError(f"A {outcome} decision cannot have EIA utility IDs.")
+    stamp = (now or datetime.now(UTC)).isoformat(timespec="seconds")
+    row = pd.DataFrame(
+        [
+            {
+                "utility_id_ferc1": int(ferc_id),
+                "outcome": outcome,
+                "utility_ids_eia": ";".join(str(i) for i in eia_ids),
+                "uncertain": bool(uncertain),
+                "numeric_informed": bool(numeric_informed),
+                "notes": notes.strip(),
+                "decided_at": stamp,
+            }
+        ]
+    )
+    kept = decisions[decisions["utility_id_ferc1"] != int(ferc_id)]
+    return _normalise(pd.concat([kept, row], ignore_index=True))
+
+
+def undo_last(decisions: pd.DataFrame) -> tuple[pd.DataFrame, int | None]:
+    """Remove the most recent decision. Returns the new table and the FERC ID undone."""
+    if decisions.empty:
+        return decisions, None
+    last = decisions["decided_at"].idxmax()
+    # Ties (same second) resolve to the later row in file order.
+    ties = decisions.index[
+        decisions["decided_at"] == decisions.loc[last, "decided_at"]  # type: ignore[bad-index]
+    ]
+    last = ties[-1]
+    ferc_id = int(decisions.loc[last, "utility_id_ferc1"])
+    return decisions.drop(index=last).reset_index(drop=True), ferc_id
+
+
+def build_crosswalk(
+    decisions: pd.DataFrame, ferc_names: pd.Series, eia_names: pd.Series
+) -> pd.DataFrame:
+    """Expand matched decisions into one row per FERC1-EIA pair."""
+    rows = []
+    for row in decisions[decisions["outcome"] == "matched"].itertuples():
+        for eia_id in str(row.utility_ids_eia).split(";"):
+            rows.append(
+                {
+                    "utility_id_ferc1": row.utility_id_ferc1,
+                    "name_ferc1": ferc_names.get(row.utility_id_ferc1, ""),
+                    "utility_id_eia": int(eia_id),
+                    "name_eia": eia_names.get(int(eia_id), ""),
+                    "uncertain": row.uncertain,
+                    "numeric_informed": row.numeric_informed,
+                    "notes": row.notes,
+                    "decided_at": row.decided_at,
+                }
+            )
+    return pd.DataFrame(rows, columns=CROSSWALK_COLS).sort_values(
+        ["utility_id_ferc1", "utility_id_eia"], ignore_index=True
+    )
+
+
+def save(
+    decisions: pd.DataFrame,
+    decisions_path: Path,
+    crosswalk_path: Path,
+    ferc_names: pd.Series,
+    eia_names: pd.Series,
+) -> None:
+    """Write the decisions and the crosswalk derived from them."""
+    _atomic_write(decisions, decisions_path)
+    _atomic_write(build_crosswalk(decisions, ferc_names, eia_names), crosswalk_path)
+
+
+def pending_queue(
+    ferc_order: list[int], decisions: pd.DataFrame, *, include_skipped: bool = True
+) -> list[int]:
+    """FERC utilities still to review: undecided first, then skipped ones."""
+    outcome = decisions.set_index("utility_id_ferc1")["outcome"]
+    undecided = [i for i in ferc_order if i not in outcome.index]
+    skipped = [i for i in ferc_order if outcome.get(i) == "skipped"]
+    return undecided + (skipped if include_skipped else [])
+
+
+###############################################
+# Candidate generation and cache construction
+###############################################
 
 CACHE_DIRNAME = "ferc1_eia_utility_candidates"
 
@@ -227,7 +387,9 @@ def prepare_records(
     df["record_id"] = df.index.astype("string")
     for col in MATCH_COLS:
         df[f"{col}_raw"] = df[col]
-        df[col] = df[col].astype("string").str.strip().str.lower().replace("", pd.NA)
+        df[col] = (
+            df[col].astype("string").str.strip().str.lower().replace("", pd.NA)  # type: ignore[no-matching-overload]
+        )
     df["utility_name"] = CompanyNameCleaner(
         handle_legal_terms=HandleLegalTerms.REMOVE
     ).clean_series(df["utility_name"])
@@ -386,7 +548,7 @@ def numeric_agreement_pairs(
     ).df()
 
 
-def tokenize(name: str) -> list[str]:
+def tokenize(name: Any) -> list[str]:
     """Split a cleaned name into sorted unique tokens, expanding abbreviations."""
     tokens: set[str] = set()
     for word in re.findall(r"[a-z0-9]+", str(name).lower()):
@@ -396,7 +558,7 @@ def tokenize(name: str) -> list[str]:
     return sorted(tokens)
 
 
-def normalise_street(street: object) -> str | None:
+def normalise_street(street: Any) -> str | None:
     """Lowercase a street address and abbreviate common words, or return None."""
     if pd.isna(street):
         return None
@@ -504,16 +666,20 @@ def model_pairs(
     seed: int,
 ) -> pd.DataFrame:
     """Utility pairs scored by two unsupervised Splink models."""
-    out = None
+    parts: list[pd.DataFrame] = []
     for column, numeric in (("model_numeric", True), ("model_name_address", False)):
         predictions = predict_unsupervised(
             eia_df, ferc_df, min_probability, seed, numeric=numeric
         )
         scored = aggregate_to_utility_pairs(predictions, eia_df, ferc_df)
-        scored = scored[scored["utility_id_ferc1"].isin(ferc_ids)][
-            [*PAIR_KEY, "match_probability"]
-        ].rename(columns={"match_probability": column})
-        out = scored if out is None else out.merge(scored, on=PAIR_KEY, how="outer")
+        parts.append(
+            scored[scored["utility_id_ferc1"].isin(ferc_ids)][
+                [*PAIR_KEY, "match_probability"]
+            ].rename(columns={"match_probability": column})
+        )
+    out = parts[0]
+    for scored in parts[1:]:
+        out = out.merge(scored, on=PAIR_KEY, how="outer")
     return out
 
 
@@ -521,12 +687,13 @@ def collect_candidates(
     sources: dict[str, pd.DataFrame], top_per_source: int, max_candidates: int
 ) -> pd.DataFrame:
     """Combine the sources, flag which found each pair, and select what to review."""
-    merged = None
-    for frame in sources.values():
-        frame = frame.astype({"utility_id_ferc1": "int64", "utility_id_eia": "int64"})
-        merged = (
-            frame if merged is None else merged.merge(frame, on=PAIR_KEY, how="outer")
-        )
+    frames = [
+        frame.astype({"utility_id_ferc1": "int64", "utility_id_eia": "int64"})
+        for frame in sources.values()
+    ]
+    merged = frames[0]
+    for frame in frames[1:]:
+        merged = merged.merge(frame, on=PAIR_KEY, how="outer")
     for col in ("model_numeric", "model_name_address"):
         if col not in merged:
             merged[col] = float("nan")
