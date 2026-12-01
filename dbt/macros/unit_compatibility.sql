@@ -1,6 +1,6 @@
 {# Units that measure energy (``$/MWH``, ``CENTS/KWH``, ...) and power or capacity
 (``$/MW``, ``$/KW-MO``, ``$/MW-DAY``, ...), as case-insensitive SQL LIKE patterns. The
-defaults follow the allowable rate units in Appendix D of the FERC EQR data dictionary.
+defaults follow the allowable rate units in Appendix F of the v3.5 FERC EQR data dictionary.
 Neutral units, such as ``FLAT RATE``, don't specify a dimension and are allowed by
 default alongside whichever dimension a test expects. #}
 {% macro energy_unit_patterns() %}
