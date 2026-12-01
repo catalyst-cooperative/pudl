@@ -15,11 +15,11 @@ sources:
                   - year_quarter
                   - company_id_ferc
                 row_condition: transactions_reported_to_index_price_publishers
-                max_failing_fraction: 0.1
+                max_failing_fraction: 0.08
               description: |-
                 Filers saying they reported transactions to index price publishers should mostly have
                 index price publisher records for the quarter. Observed 4.0% of such identity rows
-                without one overall, and up to 5.9% in a quarter.
+                without one (112 of 2,809), worst 5.9% (2014q1).
           - expect_mostly_unique_key:
               arguments:
                 key_columns:
@@ -27,21 +27,21 @@ sources:
                   - company_id_ferc
                   - filer_unique_id
                 row_condition: filer_unique_id LIKE 'FS%'
-                max_duplicate_fraction: 0.0005
+                max_duplicate_fraction: 0.0002
               description: |-
                 The primary key ought to be (year_quarter, company_id_ferc, filer_unique_id). For seller
-                (FS) filers it nearly is: observed 10 duplicate rows out of ~156k (0.006%).
+                (FS) filers it nearly is: observed 10 duplicate rows out of 156k (0.0064%).
           - expect_mostly_unique_key:
               arguments:
                 key_columns:
                   - year_quarter
                   - company_id_ferc
                   - filer_unique_id
-                max_duplicate_fraction: 0.025
+                max_duplicate_fraction: 0.04
               description: |-
-                Across all filers, including agent (FA) filers who list several contacts under one filer
-                ID, ~1.7% of rows (5,225 of 306k) duplicate an earlier key. This is a baseline for
-                future improvement.
+                Across all filers, 1.7% of rows (5,225 of 306k) duplicate an earlier key, nearly all
+                from agent (FA) filers, for whom it is 3.5%. About 90% of the duplicate rows are exact
+                copies of another row. This is a baseline for future improvement.
         columns:
           - name: year_quarter
           - name: company_id_ferc

@@ -1,4 +1,7 @@
 version: 2
+# Tolerances are about twice the share of failures observed in all of the FERC EQR data
+# from 2013q3 through 2026q3, rounded up to one significant figure. Tests with no
+# observed failures are strict. "Observed" figures in descriptions cover the same data.
 sources:
   - name: ferceqr
     tables:
@@ -12,19 +15,19 @@ sources:
                   - (transaction_quantity * price + COALESCE(total_transmission_charge, 0))
                 min_value: -1
                 max_value: 1
-                max_fraction_below: 0.002
-                max_fraction_above: 0.002
+                max_fraction_below: 0.00007
+                max_fraction_above: 0.00007
               description: |-
                 EQR data dictionary v3.5, field 70: Total Transaction Charge is
                 "Transaction Quantity (Field 64) times Price (Field 65) plus Total
                 Transmission Charge (Field 69)". Charges are reported to 2 decimals, so
-                allow $1 of rounding, and a small fraction of filer errors. Observed ~0.06%
-                total in 2013q3-q4.
+                allow $1 of rounding. Observed more than $1 low in 0.0031% of rows and
+                more than $1 high in 0.0032%, worst in 2013q3 (0.063% in total).
           - dbt_expectations.expression_is_true:
               arguments:
                 expression: transaction_end_date >= transaction_begin_date
               description: |-
-                Transactions can't end before they begin.
+                Transactions can't end before they begin. No violations observed.
           - expect_column_fraction_outside_range:
               arguments:
                 column_name: >-
@@ -32,24 +35,25 @@ sources:
                   QUARTER(transaction_begin_date)) AS INTEGER)
                 min_value: 0
                 max_value: 0
-                max_fraction_above: 0.000001
+                max_fraction_above: 0.0000002
               description: |-
-                Transactions should begin in the quarter they were filed for. A midnight
-                start on the first day of the next quarter is a boundary case (seen once
-                in 2016q4), so allow a vanishingly small fraction.
+                Transactions should begin in the quarter they were filed for. Observed
+                351 rows (0.0000065%) that don't, in 17 quarters, all starting at
+                midnight on the first day of the next quarter. 241 of them are in
+                2019q4.
           - expect_column_fraction_outside_range:
               arguments:
                 column_name: trade_date - CAST(transaction_begin_date AS DATE)
                 min_value: -3650
                 max_value: 0
-                max_fraction_below: 0.01
+                max_fraction_below: 0.009
                 max_fraction_above: 0.02
               description: |-
                 The trade date is when the price was agreed, so it should not follow the
-                transaction begin date. The dictionary says to fall back to the contract
-                execution date when unknown, so some filers violate this: observed
-                0.9-1.3% after the begin date and 0.4-0.7% more than 10 years before it
-                (mostly placeholder dates like 0001-01-01) in 2013-2016 quarters.
+                transaction begin date, or precede it by more than 10 years. Observed
+                0.99% of rows after the begin date (worst 3.7%, 2024q1) and 0.42% more
+                than 10 years before it (worst 0.95%, 2014q1). 38% of the latter are the
+                placeholder date 0001-01-01.
           - expect_column_fraction_outside_range:
               arguments:
                 column_name: >-
@@ -57,28 +61,27 @@ sources:
                   AS INTEGER)
                 min_value: 0
                 max_value: 0
-                max_fraction_above: 0.001
+                max_fraction_above: 0.00003
                 row_condition: standardized_quantity != 0 AND transaction_quantity != 0
               description: |-
-                Quantities and prices can legitimately be negative (some filers report
-                all of their sales with negative quantities, and RTO/ISO prices can be
-                negative), so we don't test for non-negativity. But the standardized
-                values are just unit conversions of the reported ones, so their signs
-                should agree. Observed mismatch rate is at most 0.04% across the
-                2013-2026 quarters we have locally.
+                Quantities and prices can legitimately be negative (23% of rows have a
+                negative quantity and 4.0% a negative price), so we don't test for
+                non-negativity. But the standardized values are just unit conversions of
+                the reported ones, so their signs should agree. Observed mismatches in
+                0.0013% of rows, worst 0.074% (2017q3).
           - expect_column_fraction_outside_range:
               arguments:
                 column_name: >-
                   CAST(SIGN(standardized_price) != SIGN(price) AS INTEGER)
                 min_value: 0
                 max_value: 0
-                max_fraction_above: 0.0001
+                max_fraction_above: 0.00002
                 row_condition: standardized_price != 0 AND price != 0
               description: |-
                 Standardized prices are just unit conversions of the reported prices, so
                 their signs should agree (negative prices can be legitimate, so we don't
-                test for non-negativity). Observed mismatch rate is at most 0.002%
-                across the 2013-2026 quarters we have locally.
+                test for non-negativity). Observed mismatches in 0.00093% of rows, worst
+                0.075% (2017q3).
           - foreign_key:
               arguments:
                 fk_column_names:
@@ -93,37 +96,42 @@ sources:
                 group_by:
                   - product_name
                 max_failing_fraction_by_group:
-                  BOOKED OUT POWER: 0.01
-                  FUEL CHARGE: 0.01
+                  BOOKED OUT POWER: 0.02
+                  FUEL CHARGE: 0.02
                   EXCHANGE: 0.002
-                  REAL POWER TRANSMISSION LOSS: 0.001
-                  GENERATOR IMBALANCE: 0.001
-                  CAPACITY: 0.0001
-                  ENERGY: 0.00003
-                  ENERGY IMBALANCE: 0.00001
-                  REGULATION & FREQUENCY RESPONSE: 0.000001
+                  REAL POWER TRANSMISSION LOSS: 0.0006
+                  GENERATOR IMBALANCE: 0.0005
+                  CAPACITY: 0.00008
+                  ENERGY: 0.00001
+                  ENERGY IMBALANCE: 0.0000007
+                  REGULATION & FREQUENCY RESPONSE: 0.00000006
               description: |-
-                Each product's rate units should have a dimension that makes sense for it: energy
-                products ($/MWH, $/KWH, CENTS/KWH) for ENERGY, ENERGY IMBALANCE, GENERATOR IMBALANCE,
-                REAL POWER TRANSMISSION LOSS, EXCHANGE, EMERGENCY ENERGY, FUEL CHARGE and BOOKED OUT
-                POWER; power units ($/MW, $/KW-MO, $/MW-DAY, $/KVA, ...) for CAPACITY; and neither
-                reactive, voltage nor bare cents for the ancillary and settlement products. FLAT RATE is
-                always allowed. The seeds ferceqr_unit_classes and ferceqr_product_unit_classes spell out
-                these rules. REACTIVE SUPPLY & VOLTAGE CONTROL and OTHER are not constrained. The v3.5
-                dictionary doesn't pair products with units, so the pairs come from the product
+                Each product's rate units should have a dimension that makes sense for
+                it: energy ($/MWH, $/KWH, CENTS/KWH) for ENERGY, ENERGY IMBALANCE,
+                GENERATOR IMBALANCE, REAL POWER TRANSMISSION LOSS, EXCHANGE, EMERGENCY
+                ENERGY, FUEL CHARGE and BOOKED OUT POWER; power ($/MW, $/KW-MO,
+                $/MW-DAY, $/KVA, ...) for CAPACITY; and neither reactive, voltage nor
+                bare cents for the ancillary and settlement products. FLAT RATE is
+                always allowed. The seeds ferceqr_unit_classes and
+                ferceqr_product_unit_classes spell out these rules. REACTIVE SUPPLY &
+                VOLTAGE CONTROL and OTHER are not constrained. The v3.5 dictionary
+                doesn't pair products with units, so the pairs come from the product
                 definitions and the observed data.
 
-                The failure rate is evaluated within each product, so a small product can't hide
-                behind ENERGY, and any product not listed has to be exact. The tolerances are the
-                observed share of rows with an unexpected unit, with some room: BOOKED OUT POWER 0.70%
-                (99% $/MW-MO from Boston Energy Trading and Marketing, C001386), FUEL CHARGE 0.51%
-                (power units from ALLETE, C001673, and Frederickson Power, C000467), EXCHANGE 0.09%
-                (PacifiCorp, C001646), REAL POWER TRANSMISSION LOSS 0.03% (NextEra Energy Power
-                Marketing, C000740), GENERATOR IMBALANCE 0.02% (Avangrid Renewables, C001526, all
-                $/KW-MO), CAPACITY 0.004% (CENTS/KWH, mostly Oak Creek Wind Power, C002061), ENERGY
-                0.0005% ($/MW-DAY from Chambersburg Energy, C007572, and others), ENERGY IMBALANCE
-                0.00003%, REGULATION & FREQUENCY RESPONSE 0.000003% (reactive units from Fortistar
-                North Tonawanda, C003936). Rows with NULL units are skipped and tested separately.
+                The failure rate is evaluated within each product, so a small product
+                can't hide behind ENERGY, and any product not listed has to be exact.
+                Observed share of rows with an unexpected unit: BOOKED OUT POWER 0.70%
+                (99% $/MW-MO from Boston Energy Trading and Marketing, C001386), FUEL
+                CHARGE 0.51% (power units, 54% from ALLETE, C001673, and 42% from
+                Frederickson Power, C000467), EXCHANGE 0.088% (93% PacifiCorp, C001646),
+                REAL POWER TRANSMISSION LOSS 0.026% (99% NextEra Energy Power Marketing,
+                C000740, in 2014q1), GENERATOR IMBALANCE 0.022% ($/KW-MO, all from
+                Avangrid Renewables, C001526), CAPACITY 0.0040% (CENTS/KWH, 71% Oak
+                Creek Wind Power, C002061), ENERGY 0.00050% (95% $/MW-DAY from
+                Chambersburg Energy, C007572, in 2018q3), ENERGY IMBALANCE 0.000031%
+                (87% Amazon Energy, C004848) and REGULATION & FREQUENCY RESPONSE
+                0.0000028% (7 rows of reactive units from Fortistar North Tonawanda,
+                C003936). rate_units is never NULL, as the table schema requires.
           - foreign_key:
               arguments:
                 fk_column_names:
@@ -135,9 +143,9 @@ sources:
                   - company_id_ferc
               description: |-
                 Every non-null seller in a quarter's transactions should have filed an
-                identity record for that quarter. This holds exactly in the full data
-                once NULL sellers are excluded (foreign_key skips NULL keys; their share
-                is checked separately on seller_company_id_ferc).
+                identity record for that quarter. No violations observed. foreign_key
+                skips NULL keys, whose share is checked separately on
+                seller_company_id_ferc.
           - foreign_key:
               arguments:
                 fk_column_names:
@@ -151,9 +159,9 @@ sources:
                   - contract_service_agreement_id
               description: |-
                 Every (seller, contract service agreement ID) pair should appear in that
-                quarter's contracts. This holds exactly in the full data once NULL
-                sellers are excluded (foreign_key skips NULL keys; their share is
-                checked separately on seller_company_id_ferc).
+                quarter's contracts. No violations observed. foreign_key skips NULL
+                keys, and the share of NULL sellers is checked separately on
+                seller_company_id_ferc.
           - expect_column_fraction_outside_range:
               arguments:
                 column_name: >-
@@ -161,18 +169,17 @@ sources:
                   - price * transaction_quantity
                 min_value: -1
                 max_value: 1
-                max_fraction_below: 0.0005
-                max_fraction_above: 0.0005
+                max_fraction_below: 0.0002
+                max_fraction_above: 0.00007
                 row_condition: product_name IN ('ENERGY', 'ENERGY IMBALANCE')
               description: |-
-                For energy products the standardized price and quantity (in $/MWh and MWh)
-                are unit conversions of the reported ones, so their product should equal
-                the reported price times quantity, to within $1 of rounding. This fails
-                for other products (reserves in particular, 5-23% in the quarters
-                checked), so only energy and energy imbalance are checked. Observed
-                ~0.01% of ENERGY rows and ~0.04% of ENERGY IMBALANCE rows off by more
-                than $1 across all 53 quarters, worst in 2013-2014 (up to 1.7% in a
-                single quarter).
+                For energy products the standardized price and quantity (in $/MWh and
+                MWh) are unit conversions of the reported ones, so their product should
+                equal the reported price times quantity, to within $1 of rounding. This
+                fails for some other products (17% of spinning and supplemental reserve
+                rows), so only energy and energy imbalance are checked. Observed more
+                than $1 low in 0.010% of these rows and more than $1 high in 0.0033%,
+                worst in 2014q1 (1.1% in total).
           - expect_mostly_unique_key:
               arguments:
                 key_columns:
@@ -184,16 +191,21 @@ sources:
               description: |-
                 The primary key ought to be (year_quarter, seller_company_id_ferc,
                 transaction_unique_id), but it repeats, so there is no enforced primary
-                key. In the quarters inspected (2013q3, 2019q4 and 2024q1) every repeated
-                key had a D-prefixed seller_company_id_ferc and covered more than one
-                seller_company_name: different sellers whose filings carry the same ID (in
-                2019q4, that of a filing agent) reuse transaction IDs. This sets a baseline
-                for the share of duplicate rows so that regressions (and, eventually,
-                improvements) are visible.
-                In 10 quarters spread over 2013-2026, 0.05% of rows pooled were
-                duplicates, from 0% in 2020q4 and 2022q1 to 0.29% in 2019q4. Duplicates
-                are counted one quarter at a time to bound memory, so this test makes
-                one pass over the table per quarter and is slow on the full table.
+                key. This sets a baseline for the share of duplicate rows so that
+                regressions (and, eventually, improvements) are visible. Observed 0.089%
+                (4.8 million of 5.4 billion rows), worst 0.71% (2024q3), and none in 11
+                quarters.
+
+                There are two kinds. 75% of the duplicate rows are in keys with a
+                D-prefixed seller_company_id_ferc, every one of which covers more than
+                one seller_company_name: different sellers filed under the same ID (in
+                2019q4, that of a filing agent) reuse transaction IDs. The other 25% are
+                exact copies of rows, from DTE Electric in 2024q3 and PacifiCorp in
+                2026q3.
+
+                Duplicates are counted one quarter at a time to bound memory, so this
+                test makes one pass over the table per quarter and is slow on the full
+                table.
         columns:
           - name: seller_company_id_ferc
             data_tests:
@@ -201,5 +213,5 @@ sources:
                   arguments:
                     at_least: 0.9998
                   description: |-
-                    The seller CID is required by the data dictionary. Observed 0.007%
-                    NULL.
+                    The seller CID is required by the data dictionary. Observed 0.0068%
+                    NULL, in 7 quarters, worst 0.47% (2013q3).

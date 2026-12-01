@@ -18,9 +18,9 @@ sources:
               description: |-
                 Index price publisher records only exist for filers that filed an identity record for
                 the quarter, and only if that identity record says transactions were reported to index
-                price publishers (both observed to hold exactly). filer_unique_id is *not* a shared key
-                across the two tables: index_pub uses FS2, FS3, ... for additional publishers where
-                identity has FS1 or FA1.
+                price publishers. No violations observed. filer_unique_id is *not* a shared key across
+                the two tables: index_pub numbers additional publishers FS2, FS3, ... while identity
+                records are almost all FS1 or FA1.
           - expect_mostly_unique_key:
               arguments:
                 key_columns:
@@ -29,7 +29,7 @@ sources:
                   - filer_unique_id
               description: |-
                 The primary key is (year_quarter, company_id_ferc, filer_unique_id). No duplicates
-                observed across all 53 quarters.
+                observed.
         columns:
           - name: year_quarter
           - name: company_id_ferc

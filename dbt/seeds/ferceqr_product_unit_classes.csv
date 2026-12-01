@@ -55,9 +55,9 @@ CAPACITY,units,power,Contract quantity of capacity; some filers report MWH or KW
 CAPACITY,units,power-period,Contract quantity of capacity; some filers report MWH or KWH here
 CAPACITY,units,apparent,Contract quantity of capacity; some filers report MWH or KWH here
 CAPACITY,units,flat,Contract quantity of capacity; some filers report MWH or KWH here
-NEGOTIATED-RATE TRANSMISSION,rate_units,power,Merchant transmission priced per MW-month (100% of observed rows)
-NEGOTIATED-RATE TRANSMISSION,rate_units,power-period,Merchant transmission priced per MW-month (100% of observed rows)
-NEGOTIATED-RATE TRANSMISSION,rate_units,flat,Merchant transmission priced per MW-month (100% of observed rows)
+NEGOTIATED-RATE TRANSMISSION,rate_units,power,Merchant transmission priced per MW- or kW-month (all observed rows)
+NEGOTIATED-RATE TRANSMISSION,rate_units,power-period,Merchant transmission priced per MW- or kW-month (all observed rows)
+NEGOTIATED-RATE TRANSMISSION,rate_units,flat,Merchant transmission priced per MW- or kW-month (all observed rows)
 NEGOTIATED-RATE TRANSMISSION,units,power,Merchant transmission quantity in MW or MW-month
 NEGOTIATED-RATE TRANSMISSION,units,power-period,Merchant transmission quantity in MW or MW-month
 NEGOTIATED-RATE TRANSMISSION,units,flat,Merchant transmission quantity in MW or MW-month
