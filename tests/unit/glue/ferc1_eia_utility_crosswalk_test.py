@@ -83,7 +83,7 @@ def test_promote_merges_ferc_and_eia_components():
         [{"utility_id_ferc1": 100, "utility_ids_eia": "200", "outcome": "matched"}]
     )
 
-    updated, status = promote(decisions, existing)
+    updated, status, _ = promote(decisions, existing)
 
     # Both utilities now share the smallest PUDL ID (5).
     assert updated.loc[updated[FERC] == 100, PUDL].iloc[0] == 5
@@ -98,8 +98,8 @@ def test_promote_is_idempotent():
         [{"utility_id_ferc1": 100, "utility_ids_eia": "200", "outcome": "matched"}]
     )
 
-    once, _ = promote(decisions, existing)
-    twice, _ = promote(decisions, once)
+    once, _, _ = promote(decisions, existing)
+    twice, _, _ = promote(decisions, once)
 
     tm.assert_frame_equal(once, twice)
 
@@ -108,7 +108,7 @@ def test_promote_skipped_leaves_utility_unmatched():
     existing = _map([_ferc(5, 100), _eia(9, 200)])
     decisions = _decisions([{"utility_id_ferc1": 100, "outcome": "skipped"}])
 
-    updated, status = promote(decisions, existing)
+    updated, status, _ = promote(decisions, existing)
 
     # No link added: FERC 100 stays at PUDL 5, EIA 200 stays at PUDL 9.
     assert updated.loc[updated[FERC] == 100, PUDL].iloc[0] == 5
@@ -122,7 +122,7 @@ def test_promote_no_match_is_recorded_but_not_linked():
     existing = _map([_ferc(5, 100), _eia(9, 200)])
     decisions = _decisions([{"utility_id_ferc1": 100, "outcome": "no_match"}])
 
-    updated, status = promote(decisions, existing)
+    updated, status, _ = promote(decisions, existing)
 
     assert updated[PUDL].nunique() == 2
     assert list(status["outcome"]) == ["no_match"]
@@ -141,7 +141,7 @@ def test_promote_uncertain_match_is_still_promoted():
         ]
     )
 
-    updated, status = promote(decisions, existing)
+    updated, status, _ = promote(decisions, existing)
 
     assert (updated[PUDL] == 5).all()
     assert bool(status.loc[0, "uncertain"]) is True
@@ -154,7 +154,7 @@ def test_promote_merges_existing_multi_eia_group():
         [{"utility_id_ferc1": 100, "utility_ids_eia": "200", "outcome": "matched"}]
     )
 
-    updated, _ = promote(decisions, existing)
+    updated, _, _ = promote(decisions, existing)
 
     # The whole EIA group (200 *and* 201) follows 200 into FERC 100's PUDL ID.
     assert updated.loc[updated[EIA] == 200, PUDL].iloc[0] == 5
@@ -169,7 +169,7 @@ def test_promote_adds_brand_new_utilities():
         [{"utility_id_ferc1": 100, "utility_ids_eia": "300", "outcome": "matched"}]
     )
 
-    updated, _ = promote(decisions, existing, names=names)
+    updated, _, _ = promote(decisions, existing, names=names)
 
     # EIA 300 did not exist yet; it is added and linked to FERC 100's PUDL ID.
     assert (updated[EIA] == 300).any()
@@ -191,7 +191,7 @@ def test_promote_merges_many_ferc_and_eia_utilities():
         ]
     )
 
-    updated, _ = promote(decisions, existing)
+    updated, _, _ = promote(decisions, existing)
 
     # Everything collapses into the single smallest PUDL ID (5).
     assert (updated[PUDL] == 5).all()
@@ -203,7 +203,7 @@ def test_promote_preserves_unrelated_rows():
         [{"utility_id_ferc1": 100, "utility_ids_eia": "200", "outcome": "matched"}]
     )
 
-    updated, _ = promote(decisions, existing)
+    updated, _, _ = promote(decisions, existing)
 
     # FERC 101 (PUDL 7) and EIA 201 (PUDL 11) are untouched.
     assert updated.loc[updated[FERC] == 101, PUDL].iloc[0] == 7
@@ -224,7 +224,7 @@ def test_promote_marks_many_to_many_components_in_notes():
         ]
     )
 
-    updated, _ = promote(decisions, existing)
+    updated, _, _ = promote(decisions, existing)
 
     assert (updated[PUDL] == 5).all()
     assert updated[NOTES].str.contains("many-to-many crosswalk match").all()
@@ -243,8 +243,8 @@ def test_promote_many_to_many_note_is_idempotent():
         ]
     )
 
-    once, _ = promote(decisions, existing)
-    twice, _ = promote(decisions, once)
+    once, _, _ = promote(decisions, existing)
+    twice, _, _ = promote(decisions, once)
 
     tm.assert_frame_equal(once, twice)
     # The marker appears exactly once per note, even after re-promoting.
@@ -258,7 +258,7 @@ def test_promote_does_not_mark_one_to_many_components():
         [{"utility_id_ferc1": 100, "utility_ids_eia": "200;201", "outcome": "matched"}]
     )
 
-    updated, _ = promote(decisions, existing)
+    updated, _, _ = promote(decisions, existing)
 
     assert (updated[NOTES] == "").all()
 
@@ -280,3 +280,21 @@ def test_promote_logs_many_to_many_warning(caplog):
         promote(decisions, existing)
 
     assert "many-to-many crosswalk match" in caplog.text.lower()
+
+
+def test_promote_returns_complex_components():
+    existing = _map([_ferc(5, 100), _ferc(6, 101), _eia(9, 200), _eia(10, 201)])
+    decisions = _decisions(
+        [
+            {
+                "utility_id_ferc1": 100,
+                "utility_ids_eia": "200;201",
+                "outcome": "matched",
+            },
+            {"utility_id_ferc1": 101, "utility_ids_eia": "200", "outcome": "matched"},
+        ]
+    )
+
+    _, _, complex_components = promote(decisions, existing)
+
+    assert complex_components == {5: ([100, 101], [200, 201])}

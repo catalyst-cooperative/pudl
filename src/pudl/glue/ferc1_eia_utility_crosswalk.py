@@ -293,7 +293,7 @@ def promote(
     existing: pd.DataFrame,
     *,
     names: pd.DataFrame | None = None,
-) -> tuple[pd.DataFrame, pd.DataFrame]:
+) -> tuple[pd.DataFrame, pd.DataFrame, dict[int, tuple[list[int], list[int]]]]:
     """Fold ``matched`` decisions into the canonical utility ID map.
 
     Args:
@@ -306,8 +306,9 @@ def promote(
             ``matched`` decision but not yet in ``existing``.
 
     Returns:
-        A ``(updated_map, status)`` tuple: the new ``utility_id_pudl.csv`` and the
-        ``ferc1_utility_crosswalk_status.csv`` content.
+        A ``(updated_map, status, complex_components)`` tuple: the new
+        ``utility_id_pudl.csv``, the ``ferc1_utility_crosswalk_status.csv`` content, and
+        the many-to-many components (PUDL ID -> ``(ferc_ids, eia_ids)``).
     """
     decisions = _normalise_decisions(decisions)
     ferc_to_pudl, eia_to_pudl, ferc_to_name, eia_to_name = _build_lookups(
@@ -374,7 +375,7 @@ def promote(
         na_position="last",
         ignore_index=True,
     )
-    return updated, build_status(decisions)
+    return updated, build_status(decisions), complex_components
 
 
 def load_decisions(path: Path) -> pd.DataFrame:
@@ -401,7 +402,7 @@ def promote_from_files(
     status_path: Path = CROSSWALK_STATUS_CSV,
     seed_path: Path = DBT_STATUS_SEED_CSV,
     names_path: Path | None = None,
-) -> None:
+) -> dict[int, tuple[list[int], list[int]]]:
     """Promote a decision log into the canonical map and status files on disk.
 
     Args:
@@ -410,12 +411,17 @@ def promote_from_files(
         status_path: Output path for ``ferc1_utility_crosswalk_status.csv``.
         seed_path: Output path for the dbt seed copy of the status CSV.
         names_path: Optional path to ``utility_crosswalk.csv`` for name lookups.
+
+    Returns:
+        The many-to-many components (PUDL ID -> ``(ferc_ids, eia_ids)``), so callers can
+        surface a warning to the reviewer.
     """
     decisions = load_decisions(decisions_path)
     existing = pd.read_csv(map_path)
     names = pd.read_csv(names_path) if names_path else None
-    updated, status = promote(decisions, existing, names=names)
+    updated, status, complex_components = promote(decisions, existing, names=names)
     updated.to_csv(map_path, index=False)
     status.to_csv(status_path, index=False)
     seed_path.parent.mkdir(parents=True, exist_ok=True)
     status.to_csv(seed_path, index=False)
+    return complex_components

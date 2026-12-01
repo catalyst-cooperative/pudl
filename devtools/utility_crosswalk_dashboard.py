@@ -499,26 +499,44 @@ def _(CROSSWALK_PATH, DECISIONS_PATH, mo):
         promote_from_files,
     )
 
+    get_complex, set_complex = mo.state(None)
+
     def _promote(_) -> None:
-        promote_from_files(DECISIONS_PATH, names_path=CROSSWALK_PATH)
+        set_complex(promote_from_files(DECISIONS_PATH, names_path=CROSSWALK_PATH))
 
     promote_button = mo.ui.button(
         label="Promote to package_data/glue",
         kind="warn",
         on_click=_promote,
     )
-    mo.vstack(
-        [
-            mo.md("### Promote to the canonical crosswalk"),
-            mo.md(
-                f"Fold the decisions in `{DECISIONS_PATH}` into "
-                f"`{UTILITY_ID_PUDL_CSV}` and `{CROSSWALK_STATUS_CSV}`. "
-                "Only *matched* decisions are written into `utility_id_pudl.csv`; "
-                "`skipped`/`no_match` are recorded in the status CSV only."
-            ),
-            promote_button,
-        ]
-    )
+
+    _items = [
+        mo.md("### Promote to the canonical crosswalk"),
+        mo.md(
+            f"Fold the decisions in `{DECISIONS_PATH}` into "
+            f"`{UTILITY_ID_PUDL_CSV}` and `{CROSSWALK_STATUS_CSV}`. "
+            "Only *matched* decisions are written into `utility_id_pudl.csv`; "
+            "`skipped`/`no_match` are recorded in the status CSV only."
+        ),
+        promote_button,
+    ]
+    _complex = get_complex()
+    if _complex:
+        for _pudl, (_fercs, _eias) in sorted(_complex.items()):
+            _items.append(
+                mo.callout(
+                    f"**Many-to-many match**: `utility_id_pudl {_pudl}` now links "
+                    f"**{len(_fercs)} FERC1** and **{len(_eias)} EIA** utilities "
+                    f"(FERC {_fercs}, EIA {_eias}). This may be an over-merge, "
+                    "so review it.",
+                    kind="warn",
+                )
+            )
+    elif _complex is not None:
+        _items.append(
+            mo.callout("Promoted with no many-to-many matches.", kind="success")
+        )
+    mo.vstack(_items)
     return (promote_button,)
 
 
