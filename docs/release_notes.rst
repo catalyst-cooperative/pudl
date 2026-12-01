@@ -59,7 +59,8 @@ New Data Tests & Validations
   ``expect_column_fraction_outside_range`` now accepts a one-sided range. FERC company
   IDs now have a ``[CD]\d{6}`` pattern constraint, and ``rate_units`` is required in
   ``core_ferceqr__transactions``. The lists of valid FERC EQR products and units now
-  live in :mod:`pudl.metadata.enums`. See :issue:`5770` and :pr:`5772`.
+  live in :mod:`pudl.metadata.enums`. See :issue:`5770` and
+  PRs :pr:`5772,5807`.
 * Added accounting validation tests for ``core_rus12__yearly_balance_sheet_assets`` and
   ``out_rus12__yearly_balance_sheet_assets`` to check that balance sheet components sum
   to their reported totals. See issue :issue:`5728` and PR :pr:`5749`.
