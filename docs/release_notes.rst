@@ -25,6 +25,8 @@ EIA-860M
   See issue :issue:`5370` and PR :pr:`5769`.
   The EIA-860 data source page now notes that the August through November 2018
   EIA-860M spreadsheets lack a Puerto Rico retired generators tab.
+* Added :doc:`EIA-860m <data_sources/eia860>` data through October 2026. See issue
+  :issue:`5803` and PR :pr:`5808`.
 
 EIA-861
 ~~~~~~~~
