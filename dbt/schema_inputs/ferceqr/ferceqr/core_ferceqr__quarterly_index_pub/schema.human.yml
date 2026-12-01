@@ -1,7 +1,8 @@
 version: 2
-# Tolerances are about twice the share of failures observed in all of the FERC EQR data
-# from 2013q3 through 2026q3, rounded up to one significant figure. Tests with no
-# observed failures are strict. "Observed" figures in descriptions cover the same data.
+# Tolerances are judgment calls, set a little above the share of failures observed in
+# all of the data from 2013q3 through 2026q3 (usually 20-50% above, more where only a
+# handful of rows fail), so that a substantial change in the data fails the test and
+# ordinary variation doesn't. "Observed" figures in descriptions cover the same data.
 sources:
   - name: ferceqr
     tables:

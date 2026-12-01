@@ -1,7 +1,8 @@
 version: 2
-# Tolerances are about twice the share of failures observed in all of the FERC EQR data
-# from 2013q3 through 2026q3, rounded up to one significant figure. Tests with no
-# observed failures are strict. "Observed" figures in descriptions cover the same data.
+# Tolerances are judgment calls, set a little above the share of failures observed in
+# all of the data from 2013q3 through 2026q3 (usually 20-50% above, more where only a
+# handful of rows fail), so that a substantial change in the data fails the test and
+# ordinary variation doesn't. "Observed" figures in descriptions cover the same data.
 sources:
   - name: ferceqr
     tables:
@@ -15,8 +16,8 @@ sources:
                   - (transaction_quantity * price + COALESCE(total_transmission_charge, 0))
                 min_value: -1
                 max_value: 1
-                max_fraction_below: 0.00007
-                max_fraction_above: 0.00007
+                max_fraction_below: 0.00004
+                max_fraction_above: 0.00004
               description: |-
                 EQR data dictionary v3.5, field 70: Total Transaction Charge is
                 "Transaction Quantity (Field 64) times Price (Field 65) plus Total
@@ -35,7 +36,7 @@ sources:
                   QUARTER(transaction_begin_date)) AS INTEGER)
                 min_value: 0
                 max_value: 0
-                max_fraction_above: 0.0000002
+                max_fraction_above: 0.0000001
               description: |-
                 Transactions should begin in the quarter they were filed for. Observed
                 351 rows (0.0000065%) that don't, in 17 quarters, all starting at
@@ -46,8 +47,8 @@ sources:
                 column_name: trade_date - CAST(transaction_begin_date AS DATE)
                 min_value: -3650
                 max_value: 0
-                max_fraction_below: 0.009
-                max_fraction_above: 0.02
+                max_fraction_below: 0.005
+                max_fraction_above: 0.012
               description: |-
                 The trade date is when the price was agreed, so it should not follow the
                 transaction begin date, or precede it by more than 10 years. Observed
@@ -61,7 +62,7 @@ sources:
                   AS INTEGER)
                 min_value: 0
                 max_value: 0
-                max_fraction_above: 0.00003
+                max_fraction_above: 0.000016
                 row_condition: standardized_quantity != 0 AND transaction_quantity != 0
               description: |-
                 Quantities and prices can legitimately be negative (23% of rows have a
@@ -75,7 +76,7 @@ sources:
                   CAST(SIGN(standardized_price) != SIGN(price) AS INTEGER)
                 min_value: 0
                 max_value: 0
-                max_fraction_above: 0.00002
+                max_fraction_above: 0.000012
                 row_condition: standardized_price != 0 AND price != 0
               description: |-
                 Standardized prices are just unit conversions of the reported prices, so
@@ -96,15 +97,15 @@ sources:
                 group_by:
                   - product_name
                 max_failing_fraction_by_group:
-                  BOOKED OUT POWER: 0.02
-                  FUEL CHARGE: 0.02
-                  EXCHANGE: 0.002
-                  REAL POWER TRANSMISSION LOSS: 0.0006
-                  GENERATOR IMBALANCE: 0.0005
-                  CAPACITY: 0.00008
-                  ENERGY: 0.00001
-                  ENERGY IMBALANCE: 0.0000007
-                  REGULATION & FREQUENCY RESPONSE: 0.00000006
+                  BOOKED OUT POWER: 0.009
+                  FUEL CHARGE: 0.007
+                  EXCHANGE: 0.0013
+                  REAL POWER TRANSMISSION LOSS: 0.00035
+                  GENERATOR IMBALANCE: 0.0003
+                  CAPACITY: 0.00006
+                  ENERGY: 0.000007
+                  ENERGY IMBALANCE: 0.0000005
+                  REGULATION & FREQUENCY RESPONSE: 0.0000001
               description: |-
                 Each product's rate units should have a dimension that makes sense for
                 it: energy ($/MWH, $/KWH, CENTS/KWH) for ENERGY, ENERGY IMBALANCE,
@@ -169,8 +170,8 @@ sources:
                   - price * transaction_quantity
                 min_value: -1
                 max_value: 1
-                max_fraction_below: 0.0002
-                max_fraction_above: 0.00007
+                max_fraction_below: 0.00013
+                max_fraction_above: 0.00004
                 row_condition: product_name IN ('ENERGY', 'ENERGY IMBALANCE')
               description: |-
                 For energy products the standardized price and quantity (in $/MWh and
@@ -187,7 +188,7 @@ sources:
                   - seller_company_id_ferc
                   - transaction_unique_id
                 partition_column: year_quarter
-                max_duplicate_fraction: 0.002
+                max_duplicate_fraction: 0.0012
               description: |-
                 The primary key ought to be (year_quarter, seller_company_id_ferc,
                 transaction_unique_id), but it repeats, so there is no enforced primary
@@ -211,7 +212,7 @@ sources:
             data_tests:
               - dbt_utils.not_null_proportion:
                   arguments:
-                    at_least: 0.9998
+                    at_least: 0.9999
                   description: |-
                     The seller CID is required by the data dictionary. Observed 0.0068%
                     NULL, in 7 quarters, worst 0.47% (2013q3).

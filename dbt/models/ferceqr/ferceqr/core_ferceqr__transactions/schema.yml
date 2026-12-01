@@ -10,8 +10,8 @@ sources:
                 column_name: total_transaction_charge - (transaction_quantity * price + COALESCE(total_transmission_charge, 0))
                 min_value: -1
                 max_value: 1
-                max_fraction_below: 7.0e-05
-                max_fraction_above: 7.0e-05
+                max_fraction_below: 4.0e-05
+                max_fraction_above: 4.0e-05
               description: |-
                 EQR data dictionary v3.5, field 70: Total Transaction Charge is "Transaction Quantity
                 (Field 64) times Price (Field 65) plus Total Transmission Charge (Field 69)". Charges
@@ -26,7 +26,7 @@ sources:
                 column_name: CAST(year_quarter != CONCAT(YEAR(transaction_begin_date), 'q', QUARTER(transaction_begin_date)) AS INTEGER)
                 min_value: 0
                 max_value: 0
-                max_fraction_above: 2.0e-07
+                max_fraction_above: 1.0e-07
               description: |-
                 Transactions should begin in the quarter they were filed for. Observed 351 rows
                 (0.0000065%) that don't, in 17 quarters, all starting at midnight on the first day of
@@ -36,8 +36,8 @@ sources:
                 column_name: trade_date - CAST(transaction_begin_date AS DATE)
                 min_value: -3650
                 max_value: 0
-                max_fraction_below: 0.009
-                max_fraction_above: 0.02
+                max_fraction_below: 0.005
+                max_fraction_above: 0.012
               description: |-
                 The trade date is when the price was agreed, so it should not follow the transaction
                 begin date, or precede it by more than 10 years. Observed 0.99% of rows after the begin
@@ -48,7 +48,7 @@ sources:
                 column_name: CAST(SIGN(standardized_quantity) != SIGN(transaction_quantity) AS INTEGER)
                 min_value: 0
                 max_value: 0
-                max_fraction_above: 3.0e-05
+                max_fraction_above: 1.6e-05
                 row_condition: standardized_quantity != 0 AND transaction_quantity != 0
               description: |-
                 Quantities and prices can legitimately be negative (23% of rows have a negative quantity
@@ -60,7 +60,7 @@ sources:
                 column_name: CAST(SIGN(standardized_price) != SIGN(price) AS INTEGER)
                 min_value: 0
                 max_value: 0
-                max_fraction_above: 2.0e-05
+                max_fraction_above: 1.2e-05
                 row_condition: standardized_price != 0 AND price != 0
               description: |-
                 Standardized prices are just unit conversions of the reported prices, so their signs
@@ -78,15 +78,15 @@ sources:
                 group_by:
                   - product_name
                 max_failing_fraction_by_group:
-                  BOOKED OUT POWER: 0.02
-                  FUEL CHARGE: 0.02
-                  EXCHANGE: 0.002
-                  REAL POWER TRANSMISSION LOSS: 0.0006
-                  GENERATOR IMBALANCE: 0.0005
-                  CAPACITY: 8.0e-05
-                  ENERGY: 1.0e-05
-                  ENERGY IMBALANCE: 7.0e-07
-                  REGULATION & FREQUENCY RESPONSE: 6.0e-08
+                  BOOKED OUT POWER: 0.009
+                  FUEL CHARGE: 0.007
+                  EXCHANGE: 0.0013
+                  REAL POWER TRANSMISSION LOSS: 0.00035
+                  GENERATOR IMBALANCE: 0.0003
+                  CAPACITY: 6.0e-05
+                  ENERGY: 7.0e-06
+                  ENERGY IMBALANCE: 5.0e-07
+                  REGULATION & FREQUENCY RESPONSE: 1.0e-07
               description: |-
                 Each product's rate units should have a dimension that makes sense for it: energy
                 ($/MWH, $/KWH, CENTS/KWH) for ENERGY, ENERGY IMBALANCE, GENERATOR IMBALANCE, REAL POWER
@@ -141,8 +141,8 @@ sources:
                 column_name: standardized_price * standardized_quantity - price * transaction_quantity
                 min_value: -1
                 max_value: 1
-                max_fraction_below: 0.0002
-                max_fraction_above: 7.0e-05
+                max_fraction_below: 0.00013
+                max_fraction_above: 4.0e-05
                 row_condition: product_name IN ('ENERGY', 'ENERGY IMBALANCE')
               description: |-
                 For energy products the standardized price and quantity (in $/MWh and MWh) are unit
@@ -158,7 +158,7 @@ sources:
                   - seller_company_id_ferc
                   - transaction_unique_id
                 partition_column: year_quarter
-                max_duplicate_fraction: 0.002
+                max_duplicate_fraction: 0.0012
               description: |-
                 The primary key ought to be (year_quarter, seller_company_id_ferc,
                 transaction_unique_id), but it repeats, so there is no enforced primary key. This sets a
@@ -177,7 +177,7 @@ sources:
             data_tests:
               - dbt_utils.not_null_proportion:
                   arguments:
-                    at_least: 0.9998
+                    at_least: 0.9999
                   description: |-
                     The seller CID is required by the data dictionary. Observed 0.0068% NULL, in 7 quarters,
                     worst 0.47% (2013q3).

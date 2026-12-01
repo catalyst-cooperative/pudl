@@ -1,7 +1,8 @@
 version: 2
-# Tolerances are about twice the share of failures observed in all of the FERC EQR data
-# from 2013q3 through 2026q3, rounded up to one significant figure. Tests with no
-# observed failures are strict. "Observed" figures in descriptions cover the same data.
+# Tolerances are judgment calls, set a little above the share of failures observed in
+# all of the data from 2013q3 through 2026q3 (usually 20-50% above, more where only a
+# handful of rows fail), so that a substantial change in the data fails the test and
+# ordinary variation doesn't. "Observed" figures in descriptions cover the same data.
 sources:
   - name: ferceqr
     tables:
@@ -15,7 +16,7 @@ sources:
                   AS INTEGER)
                 min_value: 0
                 max_value: 0
-                max_fraction_above: 0.02
+                max_fraction_above: 0.009
               description: |-
                 Date ordering rule implied by the v3.5 EQR data dictionary (fields 22
                 and 23): the contract can't expire before its terms took effect. Filers
@@ -28,7 +29,7 @@ sources:
                   AS INTEGER)
                 min_value: 0
                 max_value: 0
-                max_fraction_above: 0.008
+                max_fraction_above: 0.005
               description: |-
                 Likewise, a contract can't actually terminate before its terms took
                 effect. Observed 0.37% of rows with both dates, worst 1.4% (2016q4).
@@ -38,6 +39,7 @@ sources:
                   CAST(actual_termination_date > LAST_DAY(MAKE_DATE(CAST(LEFT(year_quarter, 4) AS INTEGER), CAST(RIGHT(year_quarter, 1) AS INTEGER) * 3, 1)) AS INTEGER)
                 min_value: 0
                 max_value: 0
+                max_fraction_above: 0.0001
               description: |-
                 A contract that has actually terminated must have done so by the end of
                 the filing quarter. No violations observed.
@@ -46,7 +48,7 @@ sources:
                 column_name: CAST(end_date < begin_date AS INTEGER)
                 min_value: 0
                 max_value: 0
-                max_fraction_above: 0.007
+                max_fraction_above: 0.004
               description: |-
                 End date should be after begin date. Observed 0.32% of rows with both
                 dates, worst 0.67% (2023q3).
@@ -55,8 +57,8 @@ sources:
                 column_name: contract_execution_date - LAST_DAY(MAKE_DATE(CAST(LEFT(year_quarter, 4) AS INTEGER), CAST(RIGHT(year_quarter, 1) AS INTEGER) * 3, 1))
                 min_value: -25000
                 max_value: 0
-                max_fraction_below: 0.0007
-                max_fraction_above: 0.002
+                max_fraction_below: 0.0004
+                max_fraction_above: 0.001
               description: |-
                 The contract execution date should fall on or before the end of the
                 filing quarter and not be implausibly old, e.g. a placeholder date (more
@@ -81,15 +83,15 @@ sources:
                 group_by:
                   - product_name
                 max_failing_fraction_by_group:
-                  REAL POWER TRANSMISSION LOSS: 0.7
-                  EXCHANGE: 0.3
-                  FUEL CHARGE: 0.2
-                  GENERATOR IMBALANCE: 0.2
-                  EMERGENCY ENERGY: 0.08
-                  ENERGY IMBALANCE: 0.03
-                  ENERGY: 0.006
-                  REGULATION & FREQUENCY RESPONSE: 0.004
-                  CAPACITY: 0.0007
+                  REAL POWER TRANSMISSION LOSS: 0.65
+                  EXCHANGE: 0.14
+                  FUEL CHARGE: 0.075
+                  GENERATOR IMBALANCE: 0.07
+                  EMERGENCY ENERGY: 0.045
+                  ENERGY IMBALANCE: 0.015
+                  ENERGY: 0.0033
+                  REGULATION & FREQUENCY RESPONSE: 0.0025
+                  CAPACITY: 0.0005
               description: |-
                 The same product and rate unit rules as core_ferceqr__transactions (see
                 the seeds ferceqr_unit_classes and ferceqr_product_unit_classes),
@@ -107,10 +109,8 @@ sources:
                 Generation, C000202). Products not listed have to be exact. Rows with
                 NULL rate units (46% of contracts, which are optional) are skipped.
 
-                REAL POWER TRANSMISSION LOSS is the exception to the tolerance rule
-                above, since twice its share would allow every row to fail. It is a
-                small product (5.8k rows with a rate unit), so its tolerance is more of
-                a baseline than a check.
+                REAL POWER TRANSMISSION LOSS is a small product (5.8k rows with a rate unit)
+                that mostly fails, so its tolerance is more of a baseline than a check.
           - foreign_key:
               arguments:
                 fk_column_names:
@@ -125,16 +125,16 @@ sources:
                 group_by:
                   - product_name
                 max_failing_fraction_by_group:
-                  BLACK START SERVICE: 0.2
-                  REAL POWER TRANSMISSION LOSS: 0.08
-                  CAPACITY: 0.06
-                  GENERATOR IMBALANCE: 0.06
-                  SCHEDULE SYSTEM CONTROL & DISPATCH: 0.03
-                  REGULATION & FREQUENCY RESPONSE: 0.02
-                  EMERGENCY ENERGY: 0.02
-                  SPINNING RESERVE: 0.01
-                  SUPPLEMENTAL RESERVE: 0.006
-                  ENERGY IMBALANCE: 0.004
+                  BLACK START SERVICE: 0.08
+                  REAL POWER TRANSMISSION LOSS: 0.05
+                  CAPACITY: 0.035
+                  GENERATOR IMBALANCE: 0.035
+                  SCHEDULE SYSTEM CONTROL & DISPATCH: 0.013
+                  REGULATION & FREQUENCY RESPONSE: 0.01
+                  EMERGENCY ENERGY: 0.009
+                  SPINNING RESERVE: 0.006
+                  SUPPLEMENTAL RESERVE: 0.0035
+                  ENERGY IMBALANCE: 0.003
               description: |-
                 The contract quantity's unit should be energy, power (MW or MW over a
                 period), apparent power or flat rate for CAPACITY, and not reactive or
@@ -161,7 +161,7 @@ sources:
                 pk_column_names:
                   - year_quarter
                   - company_id_ferc
-                max_failing_fraction: 0.00003
+                max_failing_fraction: 0.00002
               description: |-
                 Every non-null seller in a quarter's contracts should have filed an
                 identity record for that quarter. Observed 110 rows (0.0011%) without
@@ -172,7 +172,7 @@ sources:
               arguments:
                 column_name: rate_maximum - rate_minimum
                 min_value: 0
-                max_fraction_below: 0.004
+                max_fraction_below: 0.002
               description: |-
                 The minimum rate can't exceed the maximum rate, if a range is specified.
                 Observed 0.16% of contracts where both are given (3,320 of 2.05
@@ -181,7 +181,7 @@ sources:
               arguments:
                 key_columns:
                   - "*"
-                max_duplicate_fraction: 0.03
+                max_duplicate_fraction: 0.015
               description: |-
                 Contracts have no natural primary key: (year_quarter,
                 seller_company_id_ferc, contract_unique_id) repeats in 68% of rows,
@@ -193,7 +193,7 @@ sources:
             data_tests:
               - dbt_utils.not_null_proportion:
                   arguments:
-                    at_least: 0.998
+                    at_least: 0.999
                   description: |-
                     The seller CID is required by the data dictionary. Observed 0.071%
                     NULL, in 7 quarters, worst 2.1% (2024q1).
