@@ -403,7 +403,7 @@ CITATIONS_MEDIA_PAGES = [
     },
     {
         "name": "cooperative_mentions",
-        "title": "References to Catalyst as a Worker Cooperative",
+        "title": "Media Mentions of Catalyst as a Worker Cooperative",
         "bibfile": "cooperative_mentions.bib",
         "description": (
             "Academic, policy, and industry publications referencing Catalyst's "
