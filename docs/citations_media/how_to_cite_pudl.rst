@@ -43,7 +43,7 @@ Concept DOIs vs. Version-specific DOIs
 
 We archive every versioned PUDL data and software release on
 `Zenodo <https://zenodo.org>`__, which assigns each archive a `Digital Object
-Identifier (DOI) <https://www.doi.org/>`__. Zenodo issues two kinds of DOI:
+Identifier (DOI) <https://www.doi.org/>`__. Zenodo issues two kinds of DOIs:
 
 Concept DOI
     A single DOI that represents *all* versions of the PUDL data or software
