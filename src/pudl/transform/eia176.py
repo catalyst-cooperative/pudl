@@ -702,7 +702,6 @@ def core_eia176__yearly_gas_imports(
 
 @asset(io_manager_key="parquet_io_manager")
 def core_eia176__yearly_supplemental_gaseous_fuel_supplies(
-    context,
     raw_eia176__continuation_text_lines: pd.DataFrame,
     core_pudl__codes_subdivisions: pd.DataFrame,
     _core_eia176__yearly_company_data: pd.DataFrame,
@@ -745,7 +744,6 @@ def core_eia176__yearly_supplemental_gaseous_fuel_supplies(
         _core_eia176__yearly_company_data=_core_eia176__yearly_company_data,
         company_total_column="supplemental_gaseous_fuels_volume",
     )
-    context.pdb.set_trace()
     assert mismatches.empty, "Found line 600 total mismatches"
 
     return df.sort_values(
@@ -755,7 +753,6 @@ def core_eia176__yearly_supplemental_gaseous_fuel_supplies(
 
 @asset(io_manager_key="parquet_io_manager")
 def core_eia176__yearly_gas_exports(
-    context,
     raw_eia176__continuation_text_lines: pd.DataFrame,
     core_pudl__codes_subdivisions: pd.DataFrame,
     _core_eia176__yearly_company_data: pd.DataFrame,
@@ -908,7 +905,6 @@ def core_eia176__yearly_gas_disposition_other(
 
 @asset(io_manager_key="parquet_io_manager")
 def core_eia176__yearly_gas_supply(
-    context,
     _core_eia176__yearly_company_data: pd.DataFrame,
     core_pudl__codes_subdivisions: pd.DataFrame,
     raw_eia176__continuation_text_lines: pd.DataFrame,
