@@ -491,7 +491,7 @@ def _(CROSSWALK_PATH, cs, decisions, eia_names, ferc_names, mo):
 
 @app.cell(hide_code=True)
 def _(CROSSWALK_PATH, DECISIONS_PATH, mo):
-    from pudl.glue.ferc1_eia_utility_crosswalk import (
+    from pudl.scripts.ferc_eia_utility_crosswalk_helper import (
         UTILITY_ID_PUDL_CSV,
         promote_from_files,
     )

@@ -78,8 +78,8 @@ Developer Experience
   summarize the baselined errors and remaining typing gaps. See :pr:`5783`.
 * The ``auto_match_utilities`` script has been replaced by the FERC1-EIA utility
   crosswalk labelling dashboard (``devtools/utility_crosswalk_dashboard.py``) and a
-  promote step (``pudl.glue.ferc1_eia_utility_crosswalk``) that folds human decisions
-  into ``utility_id_pudl.csv``.
+  promote step (``pudl.scripts.ferc_eia_utility_crosswalk_helper``) that folds
+  human decisions into ``utility_id_pudl.csv``.
 
 .. _release-v2026.11.0:
 
