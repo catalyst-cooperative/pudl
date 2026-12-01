@@ -1570,6 +1570,8 @@ def harvested_entity_asset_factory(
         | {"_core_censuspep__yearly_geocodes": AssetIn()},
         outs={
             f"core_eia__entity_{entity.value}": AssetOut(
+                # the pm-esc entity has no static entity columns, so
+                # we don't publish this table
                 io_manager_key=(
                     io_manager_key
                     if entity != EiaEntity.PRIME_MOVER_ENERGY_SOURCES
@@ -1708,7 +1710,7 @@ def finished_eia_asset_factory(
         res = PUDL_PACKAGE.get_resource(table_name)
         return (
             PUDL_PACKAGE.encode(kwargs[_core_table_name])
-            .pipe(convert_cols_dtypes, name=table_name)
+            .pipe(convert_cols_dtypes, data_source="eia")
             .pipe(res.enforce_schema)
         )
 

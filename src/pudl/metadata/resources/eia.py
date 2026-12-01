@@ -482,19 +482,17 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
     },
     "core_eia__codes_reporting_frequencies": {
         "description": {
-            "additional_summary_text": "the reporting frequencies used by plants in the EIA-923.",
+            "additional_summary_text": "the reporting frequencies used by entities (plants, generators, boilers and prime-mover/energy-source's) in the EIA-923.",
         },
         "schema": {
             "fields": ["code", "label", "description"],
             "primary_key": ["code"],
             "foreign_key_rules": {
                 "fields": [
-                    [
-                        "reporting_frequency_code_plant",
-                        "reporting_frequency_code_generator",
-                        "reporting_frequency_code_boiler",
-                        "reporting_frequency_code_prime_mover_energy_source",
-                    ]
+                    ["reporting_frequency_code_plant"],
+                    ["reporting_frequency_code_generator"],
+                    ["reporting_frequency_code_boiler"],
+                    ["reporting_frequency_code_prime_mover_energy_source"],
                 ]
             },
         },

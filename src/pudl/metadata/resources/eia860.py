@@ -550,7 +550,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "plant, prime mover and energy source code which may vary from year to year. Compiled from all EIA data."
             ),
             "additional_details_text": (
-                "This table is where canonical values that may vary from year to year for plant, "
+                "This table is the home for canonical values that may vary from year to year for each plant_id_eia, "
                 "prime_mover_code and energy_source_code."
                 "This is a somewhat unintuitive level of granularity, but several EIA tabs are "
                 "reported at this level and the reporting frequency code is reported at this level. "
