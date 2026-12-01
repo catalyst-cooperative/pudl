@@ -146,12 +146,14 @@ Unit Validation
 ^^^^^^^^^^^^^^^
 
 Contracts report the ``units`` a product's quantity is measured in and the
-``rate_units`` it is priced in, while transactions report only ``rate_units``. The
-`FERC EQR Data Dictionary <https://www.ferc.gov/industries-data/electric/power-sales-and-markets/electric-quarterly-reports-eqr>`__
-lists the allowed values of each, but not which of them make sense for which product,
-so a capacity charge filed in dollars per megawatt-hour uses an allowed value that
-makes no sense. Each unit column is constrained to the allowed values in our table schemas, and our data validation
-tests also check that each unit has a plausible *dimension* for its product.
+``rate_units`` it is priced in, while transactions report only ``rate_units``. Version
+3.5 of the
+:download:`FERC EQR Data Dictionary <ferceqr/ferceqr_data_dictionary_v35_2020-11-23.pdf>`
+lists the allowed values of each, but not which of them make sense for which product, so
+a capacity charge filed in dollars per megawatt-hour uses an allowed value that makes no
+sense. Each unit column is constrained to the allowed values in our table schemas, and
+our data validation tests also check that each unit has a plausible *dimension* for its
+product.
 
 The rules are two small tables in the ``dbt/seeds`` directory of the PUDL repository:
 
@@ -200,9 +202,9 @@ Keep in mind when using the data:
 
 * These rules are our judgment, based on the product definitions and the reported data,
   and not FERC requirements.
-* We don't correct or remove rows with unexpected units.
-* Only dimensions are checked, not magnitudes: a price in plausible units may still be
-  wrong by a factor of a thousand.
+* We don't currently correct or remove rows with unexpected units.
+* Only dimensions are currently checked, not magnitudes: a price in plausible units may
+  still be wrong by a factor of a thousand.
 * Rows with no unit aren't checked. Many contracts leave ``units`` or ``rate_units``
   empty.
 
