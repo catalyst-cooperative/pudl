@@ -17,6 +17,18 @@ New Data
 Expanded Data Coverage
 ^^^^^^^^^^^^^^^^^^^^^^
 
+EIA-176
+~~~~~~~
+
+* Updated :doc:`EIA-176 <data_sources/eia176>` with 2025 data. See issue
+  :issue:`5805` and PR :pr:`5809`.
+
+EIA-191
+~~~~~~~
+
+* Updated :doc:`EIA-191 <data_sources/eia191>` data through September 2026. See issue
+  :issue:`5806` and PR :pr:`5809`.
+
 EIA-860M
 ~~~~~~~~
 
