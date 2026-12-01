@@ -494,7 +494,6 @@ def _(CROSSWALK_PATH, cs, decisions, eia_names, ferc_names, mo):
 @app.cell(hide_code=True)
 def _(CROSSWALK_PATH, DECISIONS_PATH, mo):
     from pudl.glue.ferc1_eia_utility_crosswalk import (
-        CROSSWALK_STATUS_CSV,
         UTILITY_ID_PUDL_CSV,
         promote_from_files,
     )
@@ -514,9 +513,8 @@ def _(CROSSWALK_PATH, DECISIONS_PATH, mo):
         mo.md("### Promote to the canonical crosswalk"),
         mo.md(
             f"Fold the decisions in `{DECISIONS_PATH}` into "
-            f"`{UTILITY_ID_PUDL_CSV}` and `{CROSSWALK_STATUS_CSV}`. "
-            "Only *matched* decisions are written into `utility_id_pudl.csv`; "
-            "`skipped`/`no_match` are recorded in the status CSV only."
+            f"`{UTILITY_ID_PUDL_CSV}`. Only *matched* decisions are written; "
+            "`skipped`/`no_match` leave the utility unmatched."
         ),
         promote_button,
     ]

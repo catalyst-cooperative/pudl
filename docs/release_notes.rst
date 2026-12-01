@@ -54,9 +54,9 @@ New Data Tests & Validations
   other, and list the mapping that is still unfinished. An integration test checks that
   the working and mapped partitions are all in the raw archives. See :issue:`5289` and
   :pr:`5724`.
-* A dbt foreign-key test now requires every FERC1 utility to have been decided as
-  ``matched`` or ``no_match`` in the FERC1-EIA utility crosswalk labelling dashboard;
-  skipped or never-reviewed utilities fail the test.
+* A dbt tripwire test now checks that the fraction of FERC1 utilities matched to an
+  EIA utility stays within a narrow band, flagging unexpected changes to the FERC1-EIA
+  utility crosswalk.
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -79,7 +79,7 @@ Developer Experience
 * The ``auto_match_utilities`` script has been replaced by the FERC1-EIA utility
   crosswalk labelling dashboard (``devtools/utility_crosswalk_dashboard.py``) and a
   promote step (``pudl.glue.ferc1_eia_utility_crosswalk``) that folds human decisions
-  into ``utility_id_pudl.csv`` and a status CSV.
+  into ``utility_id_pudl.csv``.
 
 .. _release-v2026.11.0:
 

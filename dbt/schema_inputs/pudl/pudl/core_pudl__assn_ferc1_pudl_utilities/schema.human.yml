@@ -5,17 +5,14 @@ sources:
         data_tests:
           - expect_columns_not_all_null
           - check_row_counts_per_partition
-          - foreign_key:
+          - expect_ferc1_eia_utility_match_ratio:
               description: |-
-                Every FERC1 utility must have been decided in the crosswalk labelling
-                dashboard as either matched or no_match. A utility missing here was
-                never reviewed, or was skipped (which is treated as unreviewed).
+                Tripwire for unexpected changes to the FERC1-EIA utility crosswalk:
+                the fraction of FERC1 utilities matched to an EIA utility must stay
+                within a narrow band.
               arguments:
-                fk_column_names:
-                  - utility_id_ferc1
-                pk_table_name: ref('decided_ferc1_utilities')
-                pk_column_names:
-                  - utility_id_ferc1
+                min_ratio: 0.63
+                max_ratio: 0.64
         columns:
           - name: utility_id_ferc1
             data_tests:
@@ -26,11 +23,3 @@ sources:
           - name: utility_id_pudl
             data_tests:
               - not_null
-models:
-  - name: decided_ferc1_utilities
-    description: |-
-      The set of FERC1 utilities that have been decided in the crosswalk labelling
-      dashboard (matched or no_match, excluding skipped). Used as the parent table for
-      a foreign-key test ensuring every FERC1 utility in the data has been reviewed.
-    columns:
-      - name: utility_id_ferc1

@@ -7,19 +7,13 @@ in which every FERC1 utility is labelled ``matched`` (with the matching EIA util
 read by the ETL.
 
 This module contains the promote step that folds those decisions into the canonical,
-ETL-facing artifacts stored under ``src/pudl/package_data/glue/``:
+ETL-facing ``src/pudl/package_data/glue/utility_id_pudl.csv`` map consumed by
+:mod:`pudl.glue.ferc1_eia`. Only ``matched`` decisions are folded in here (as merges of
+the utilities that share a ``utility_id_pudl``); ``skipped`` and ``no_match`` decisions
+never write a link, so a skipped FERC1 utility stays unmatched.
 
-* ``utility_id_pudl.csv`` -- the PUDL utility ID map consumed by
-  :mod:`pudl.glue.ferc1_eia`. Only ``matched`` decisions are folded in here (as merges
-  of the utilities that share a :ref:`utility_id_pudl`). ``skipped`` and ``no_match``
-  decisions never write a link here, so a skipped FERC1 utility stays unmatched.
-* ``ferc1_utility_crosswalk_status.csv`` -- a promoted mirror of the decision log
-  (one row per decided FERC1 utility, including ``skipped``). The dbt validation test
-  reads this (via a seed and model) to tell ``no_match`` (fine) from ``skipped`` /
-  never-reviewed (a failure).
-
-The promote step is idempotent: it is a deterministic recompute of the two outputs from
-the decision log and the existing ``utility_id_pudl.csv``, so it can be re-run safely.
+The promote step is idempotent: it is a deterministic recompute of the map from the
+decision log and the existing ``utility_id_pudl.csv``, so it can be re-run safely.
 
 Design notes:
 
@@ -28,13 +22,15 @@ Design notes:
   of a merged group is the smallest existing PUDL ID in the group, so the result is
   stable across re-runs.
 * It only ever adds merges. It never removes an existing FERC1-EIA link, so a
-  ``no_match`` decision that contradicts a pre-existing match is recorded in the status
-  CSV but left in place until resolved by hand. New matches and corrections of
-  previously-unmatched utilities are the common case.
+  ``no_match`` decision that contradicts a pre-existing match is left in place until
+  resolved by hand. New matches and corrections of previously-unmatched utilities are
+  the common case.
 * EIA-only utilities (those that never appear in a decision) are left untouched: their
   PUDL IDs and any existing EIA-to-EIA grouping are preserved.
 * ``uncertain`` is provenance only: an uncertain ``matched`` decision is still promoted
   into the crosswalk.
+* A component that ends up holding more than one FERC1 *and* more than one EIA utility
+  (a many-to-many match) is flagged with a warning and a note in the ``notes`` column.
 """
 
 from pathlib import Path
@@ -42,33 +38,12 @@ from typing import Any
 
 import pandas as pd
 
-from pudl import PUDL_DBT_PATH, PUDL_PACKAGE_DATA_PATH, logging_helpers
+from pudl import PUDL_PACKAGE_DATA_PATH, logging_helpers
 
 logger = logging_helpers.get_logger(__name__)
 
 UTILITY_ID_PUDL_CSV = PUDL_PACKAGE_DATA_PATH / "glue" / "utility_id_pudl.csv"
 """Canonical PUDL utility ID map consumed by :mod:`pudl.glue.ferc1_eia`."""
-
-CROSSWALK_STATUS_CSV = (
-    PUDL_PACKAGE_DATA_PATH / "glue" / "ferc1_utility_crosswalk_status.csv"
-)
-"""Promoted mirror of the decision log, including ``skipped`` decisions."""
-
-DBT_STATUS_SEED_CSV = PUDL_DBT_PATH / "seeds" / "ferc1_utility_crosswalk_status.csv"
-"""dbt seed copy of the status CSV, read by the crosswalk validation test."""
-
-STATUS_COLUMNS = (
-    "utility_id_ferc1",
-    "outcome",
-    "utility_ids_eia",
-    "uncertain",
-    "numeric_informed",
-    "notes",
-    "decided_at",
-)
-"""Columns of the status CSV (a pruned copy of ``decisions.csv``)."""
-
-OUTCOMES = ("matched", "no_match", "skipped")
 
 # Column names in ``utility_id_pudl.csv``
 _PUDL_COL = "utility_id_pudl"
@@ -127,19 +102,6 @@ def _normalise_decisions(decisions: pd.DataFrame) -> pd.DataFrame:
     decisions["notes"] = decisions["notes"].fillna("").astype(str)
     decisions["outcome"] = decisions["outcome"].astype(str).str.strip().str.lower()
     return decisions
-
-
-def build_status(decisions: pd.DataFrame) -> pd.DataFrame:
-    """Build the promoted status CSV from a decision log.
-
-    This is a pruned, deterministically sorted copy of ``decisions.csv``: one row per
-    decided FERC1 utility, with all outcomes (``matched``, ``no_match`` and ``skipped``)
-    preserved so the validation test can tell ``no_match`` from ``skipped``.
-    """
-    decisions = _normalise_decisions(decisions)
-    return decisions[list(STATUS_COLUMNS)].sort_values(
-        "utility_id_ferc1", ignore_index=True
-    )
 
 
 def _build_lookups(
@@ -293,7 +255,7 @@ def promote(
     existing: pd.DataFrame,
     *,
     names: pd.DataFrame | None = None,
-) -> tuple[pd.DataFrame, pd.DataFrame, dict[int, tuple[list[int], list[int]]]]:
+) -> tuple[pd.DataFrame, dict[int, tuple[list[int], list[int]]]]:
     """Fold ``matched`` decisions into the canonical utility ID map.
 
     Args:
@@ -306,9 +268,8 @@ def promote(
             ``matched`` decision but not yet in ``existing``.
 
     Returns:
-        A ``(updated_map, status, complex_components)`` tuple: the new
-        ``utility_id_pudl.csv``, the ``ferc1_utility_crosswalk_status.csv`` content, and
-        the many-to-many components (PUDL ID -> ``(ferc_ids, eia_ids)``).
+        A ``(updated_map, complex_components)`` tuple: the new ``utility_id_pudl.csv``
+        and the many-to-many components (PUDL ID -> ``(ferc_ids, eia_ids)``).
     """
     decisions = _normalise_decisions(decisions)
     ferc_to_pudl, eia_to_pudl, ferc_to_name, eia_to_name = _build_lookups(
@@ -375,7 +336,7 @@ def promote(
         na_position="last",
         ignore_index=True,
     )
-    return updated, build_status(decisions), complex_components
+    return updated, complex_components
 
 
 def load_decisions(path: Path) -> pd.DataFrame:
@@ -399,17 +360,13 @@ def promote_from_files(
     decisions_path: Path,
     *,
     map_path: Path = UTILITY_ID_PUDL_CSV,
-    status_path: Path = CROSSWALK_STATUS_CSV,
-    seed_path: Path = DBT_STATUS_SEED_CSV,
     names_path: Path | None = None,
 ) -> dict[int, tuple[list[int], list[int]]]:
-    """Promote a decision log into the canonical map and status files on disk.
+    """Promote a decision log into the canonical utility ID map on disk.
 
     Args:
         decisions_path: Path to ``decisions.csv`` (the labelling workspace).
         map_path: Output path for ``utility_id_pudl.csv``.
-        status_path: Output path for ``ferc1_utility_crosswalk_status.csv``.
-        seed_path: Output path for the dbt seed copy of the status CSV.
         names_path: Optional path to ``utility_crosswalk.csv`` for name lookups.
 
     Returns:
@@ -419,9 +376,6 @@ def promote_from_files(
     decisions = load_decisions(decisions_path)
     existing = pd.read_csv(map_path)
     names = pd.read_csv(names_path) if names_path else None
-    updated, status, complex_components = promote(decisions, existing, names=names)
+    updated, complex_components = promote(decisions, existing, names=names)
     updated.to_csv(map_path, index=False)
-    status.to_csv(status_path, index=False)
-    seed_path.parent.mkdir(parents=True, exist_ok=True)
-    status.to_csv(seed_path, index=False)
     return complex_components

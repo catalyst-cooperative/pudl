@@ -217,15 +217,12 @@ at all) or **Skip** (come back later). Decisions are saved to
 
 Once you have finished labelling (or want to snapshot progress), press the
 **Promote to package_data/glue** button in the dashboard. This folds the decisions
-into the canonical, ETL-facing files:
+into the canonical ETL-facing map:
 
 * ``src/pudl/package_data/glue/utility_id_pudl.csv`` -- only ``matched`` decisions
   are written here, by merging the FERC1 utility and its matched EIA utilities into
   a single ``utility_id_pudl``. ``skipped`` and ``no_match`` decisions never write a
   link, so a skipped utility stays unmatched.
-* ``src/pudl/package_data/glue/ferc1_utility_crosswalk_status.csv``, together with
-  the matching dbt seed ``dbt/seeds/ferc1_utility_crosswalk_status.csv`` -- a record
-  of every decision (including ``skipped``), used by the validation check below.
 
 The promote step is idempotent, so it can be re-run freely.
 
@@ -249,11 +246,11 @@ Before you integrate these newly mapped records into the PUDL database, remateri
 the unmapped-IDs assets described above to make sure you've covered all of the unmapped
 entities -- each asset check should now pass with zero unmapped IDs.
 
-A dbt foreign-key test on ``core_pudl__assn_ferc1_pudl_utilities`` also ensures that
-every FERC1 utility has been decided in the crosswalk dashboard as either ``matched`` or
-``no_match`` -- any utility left ``skipped`` (or never reviewed) fails the test. Run it
-after promoting the dashboard decisions, using :ref:`dbt_build` against your Parquet
-outputs.
+A dbt tripwire test on ``core_pudl__assn_ferc1_pudl_utilities`` checks that the
+fraction of FERC1 utilities matched to an EIA utility stays within a narrow band
+(configured as ``min_ratio``/``max_ratio`` in its ``schema.yml``). If the crosswalk
+changes unexpectedly -- for example a large batch of utilities is de-linked -- the test
+fails. Update the threshold after finishing a labelling pass.
 
 Integrating Newly Mapped Records into PUDL
 ------------------------------------------
