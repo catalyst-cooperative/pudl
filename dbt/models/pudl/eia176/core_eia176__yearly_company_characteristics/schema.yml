@@ -20,8 +20,8 @@ sources:
                 error_if: ">2"
               description: |-
                 Residential customers eligible for customer choice should be greater than or equal to
-                participating customers. One known California record currently violates this
-                expectation in 2022 and 2025.
+                participating customers. One known California record currently violates this expectation
+                in 2022 and 2025.
           - dbt_utils.expression_is_true:
               arguments:
                 expression: alternative_fleet_size IS NULL OR has_alternative_fuel_fleet IS DISTINCT FROM FALSE
