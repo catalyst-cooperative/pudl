@@ -42,7 +42,9 @@ from typing import Any
 
 import pandas as pd
 
-from pudl import PUDL_DBT_PATH, PUDL_PACKAGE_DATA_PATH
+from pudl import PUDL_DBT_PATH, PUDL_PACKAGE_DATA_PATH, logging_helpers
+
+logger = logging_helpers.get_logger(__name__)
 
 UTILITY_ID_PUDL_CSV = PUDL_PACKAGE_DATA_PATH / "glue" / "utility_id_pudl.csv"
 """Canonical PUDL utility ID map consumed by :mod:`pudl.glue.ferc1_eia`."""
@@ -79,6 +81,9 @@ _NOTES_COL = "notes"
 # Kind tags for union-find nodes; the ID spaces of FERC1 and EIA utilities are distinct.
 _FERC = "ferc"
 _EIA = "eia"
+
+_MANY_TO_MANY_NOTE = "many-to-many crosswalk match"
+"""Note marker for utilities in a component with multiple FERC1 and EIA members."""
 
 
 class _UnionFind:
@@ -204,13 +209,22 @@ def _resolve_pudl_ids(
     ferc_to_pudl: dict[int, int],
     eia_to_pudl: dict[int, int],
     matched_pairs: list[tuple[int, int]],
-) -> tuple[dict[int, int], dict[int, int]]:
+) -> tuple[
+    dict[int, int],
+    dict[int, int],
+    dict[int, tuple[list[int], list[int]]],
+]:
     """Apply matched decisions as merges, returning the new PUDL ID for every utility.
 
     Existing groupings are preserved (utilities already sharing a PUDL ID stay one
     entity), then each matched FERC1-EIA pair is unioned. Each connected component keeps
     the smallest PUDL ID already present in it; components made up only of brand-new
     utilities get fresh, incrementing IDs.
+
+    Returns:
+        A ``(ferc_to_new, eia_to_new, complex_components)`` tuple. ``complex_components``
+        maps the final PUDL ID of every many-to-many component (more than one FERC1 and
+        more than one EIA utility) to its sorted ``(ferc_ids, eia_ids)`` members.
     """
     uf = _seed_union_find(ferc_to_pudl, eia_to_pudl)
     all_ferc = set(ferc_to_pudl)
@@ -234,10 +248,30 @@ def _resolve_pudl_ids(
             next_pudl_id[0] += 1
         return component_to_pudl[root]
 
-    return (
-        {ferc: canonical((_FERC, ferc)) for ferc in all_ferc},
-        {eia: canonical((_EIA, eia)) for eia in all_eia},
-    )
+    ferc_to_new = {ferc: canonical((_FERC, ferc)) for ferc in all_ferc}
+    eia_to_new = {eia: canonical((_EIA, eia)) for eia in all_eia}
+
+    ferc_per_pudl: dict[int, set[int]] = {}
+    eia_per_pudl: dict[int, set[int]] = {}
+    for ferc, pudl in ferc_to_new.items():
+        ferc_per_pudl.setdefault(pudl, set()).add(ferc)
+    for eia, pudl in eia_to_new.items():
+        eia_per_pudl.setdefault(pudl, set()).add(eia)
+
+    complex_components = {
+        pudl: (sorted(ferc_per_pudl[pudl]), sorted(eia_per_pudl[pudl]))
+        for pudl in ferc_per_pudl.keys() & eia_per_pudl.keys()
+        if len(ferc_per_pudl[pudl]) > 1 and len(eia_per_pudl[pudl]) > 1
+    }
+    return ferc_to_new, eia_to_new, complex_components
+
+
+def _mark_complex(note: Any) -> str:
+    """Append the many-to-many marker to a note, idempotently."""
+    note_str = "" if pd.isna(note) else str(note).strip()
+    if _MANY_TO_MANY_NOTE in note_str:
+        return note_str
+    return _MANY_TO_MANY_NOTE if not note_str else f"{note_str}; {_MANY_TO_MANY_NOTE}"
 
 
 def _min_pudl_per_component(
@@ -280,7 +314,16 @@ def promote(
         existing, names
     )
     matched = _matched_pairs(decisions)
-    ferc_to_new, eia_to_new = _resolve_pudl_ids(ferc_to_pudl, eia_to_pudl, matched)
+    ferc_to_new, eia_to_new, complex_components = _resolve_pudl_ids(
+        ferc_to_pudl, eia_to_pudl, matched
+    )
+
+    for pudl, (fercs, eias) in complex_components.items():
+        logger.warning(
+            f"Many-to-many crosswalk match: utility_id_pudl {pudl} links "
+            f"{len(fercs)} FERC1 and {len(eias)} EIA utilities (FERC {fercs}, "
+            f"EIA {eias})."
+        )
 
     # Rewrite each row's PUDL ID, and add utilities that only exist in the decisions.
     updated = existing.copy()
@@ -317,6 +360,12 @@ def promote(
             )
     if new_rows:
         updated = pd.concat([updated, pd.DataFrame(new_rows)], ignore_index=True)
+
+    # Flag many-to-many components in the notes column.
+    complex_mask = updated[_PUDL_COL].isin(set(complex_components))
+    updated.loc[complex_mask, _NOTES_COL] = updated.loc[complex_mask, _NOTES_COL].map(
+        _mark_complex
+    )
 
     # Deterministic ordering keeps the diff minimal and the output idempotent.
     updated = updated.sort_values(

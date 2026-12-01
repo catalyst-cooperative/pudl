@@ -208,3 +208,75 @@ def test_promote_preserves_unrelated_rows():
     # FERC 101 (PUDL 7) and EIA 201 (PUDL 11) are untouched.
     assert updated.loc[updated[FERC] == 101, PUDL].iloc[0] == 7
     assert updated.loc[updated[EIA] == 201, PUDL].iloc[0] == 11
+
+
+def test_promote_marks_many_to_many_components_in_notes():
+    # FERC 100 & 101 both match EIA 200 & 201 -> one many-to-many component.
+    existing = _map([_ferc(5, 100), _ferc(6, 101), _eia(9, 200), _eia(10, 201)])
+    decisions = _decisions(
+        [
+            {
+                "utility_id_ferc1": 100,
+                "utility_ids_eia": "200;201",
+                "outcome": "matched",
+            },
+            {"utility_id_ferc1": 101, "utility_ids_eia": "200", "outcome": "matched"},
+        ]
+    )
+
+    updated, _ = promote(decisions, existing)
+
+    assert (updated[PUDL] == 5).all()
+    assert updated[NOTES].str.contains("many-to-many crosswalk match").all()
+
+
+def test_promote_many_to_many_note_is_idempotent():
+    existing = _map([_ferc(5, 100), _ferc(6, 101), _eia(9, 200), _eia(10, 201)])
+    decisions = _decisions(
+        [
+            {
+                "utility_id_ferc1": 100,
+                "utility_ids_eia": "200;201",
+                "outcome": "matched",
+            },
+            {"utility_id_ferc1": 101, "utility_ids_eia": "200", "outcome": "matched"},
+        ]
+    )
+
+    once, _ = promote(decisions, existing)
+    twice, _ = promote(decisions, once)
+
+    tm.assert_frame_equal(once, twice)
+    # The marker appears exactly once per note, even after re-promoting.
+    assert once[NOTES].str.count("many-to-many crosswalk match").eq(1).all()
+
+
+def test_promote_does_not_mark_one_to_many_components():
+    # One FERC matched to two EIA utilities is one-to-many, not many-to-many.
+    existing = _map([_ferc(5, 100), _eia(9, 200), _eia(9, 201)])
+    decisions = _decisions(
+        [{"utility_id_ferc1": 100, "utility_ids_eia": "200;201", "outcome": "matched"}]
+    )
+
+    updated, _ = promote(decisions, existing)
+
+    assert (updated[NOTES] == "").all()
+
+
+def test_promote_logs_many_to_many_warning(caplog):
+    existing = _map([_ferc(5, 100), _ferc(6, 101), _eia(9, 200), _eia(10, 201)])
+    decisions = _decisions(
+        [
+            {
+                "utility_id_ferc1": 100,
+                "utility_ids_eia": "200;201",
+                "outcome": "matched",
+            },
+            {"utility_id_ferc1": 101, "utility_ids_eia": "200", "outcome": "matched"},
+        ]
+    )
+
+    with caplog.at_level("WARNING"):
+        promote(decisions, existing)
+
+    assert "many-to-many crosswalk match" in caplog.text.lower()
