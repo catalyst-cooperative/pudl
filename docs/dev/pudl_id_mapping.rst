@@ -229,6 +229,14 @@ into the canonical, ETL-facing files:
 
 The promote step is idempotent, so it can be re-run freely.
 
+Because "same entity" is treated as an equivalence relation, the promote step links
+*transitively*: if two FERC1 utilities match the same EIA utility (directly or
+indirectly), they all collapse into one ``utility_id_pudl``. When a component ends up
+holding more than one FERC1 *and* more than one EIA utility -- a many-to-many match --
+the promote step logs a warning and writes ``many-to-many crosswalk match`` into the
+``notes`` column of every affected row of ``utility_id_pudl.csv``. These are the matches
+most likely to be an over-merge, so review them closely before relying on the linkage.
+
 EIA utilities that never match any FERC1 utility continue to receive
 ``utility_id_pudl`` values through the unmapped-IDs workflow above
 (``missing_utility_id_eia_in_utilities_eia``), unchanged by the dashboard.
