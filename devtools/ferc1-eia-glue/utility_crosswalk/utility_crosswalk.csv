@@ -1,6 +1,10 @@
 utility_id_ferc1,name_ferc1,utility_id_eia,name_eia,uncertain,numeric_informed,notes,decided_at
+3,Boston Edison Company,1998,Boston Edison Co,False,False,,2026-11-30T22:06:57+00:00
+20,Illinois Power Company,9208,Illinois Power Co,False,False,,2026-11-30T22:11:03+00:00
+26,Midwest Power Systems Inc.,23333,"Midwest Power Systems, Inc",False,False,,2026-12-01T17:41:24+00:00
 40,TXU Electric Company,44372,TXU Electric Co,False,False,,2026-11-23T03:25:16+00:00
 155,Southern California Edison Company,17609,Southern California Edison Co,False,False,,2026-11-23T03:17:50+00:00
+157,Tampa Electric Company,18454,Tampa Electric Co,False,False,,2026-11-30T22:02:39+00:00
 159,"Consolidated Edison Company of New York, Inc.",4226,Consolidated Edison Co-NY Inc,False,False,,2026-11-23T03:23:30+00:00
 160,"Duke Energy Progress, LLC",3046,Duke Energy Progress - (NC),False,False,,2026-11-23T03:28:22+00:00
 161,"Duke Energy Florida, LLC",6455,"Duke Energy Florida, LLC",False,False,,2026-11-23T03:27:39+00:00
@@ -10,39 +14,97 @@ utility_id_ferc1,name_ferc1,utility_id_eia,name_eia,uncertain,numeric_informed,n
 165,Commonwealth Edison Company,4110,Commonwealth Edison Co,False,False,,2026-11-23T03:19:26+00:00
 165,Commonwealth Edison Company,4111,Commonwealth Edison Co IN Inc,False,False,,2026-11-23T03:19:26+00:00
 167,PECO Energy Company,14940,PECO Energy Co,False,False,,2026-11-23T03:28:40+00:00
+168,"Dominion Energy South Carolina, Inc.",17539,"Dominion Energy South Carolina, Inc",False,False,,2026-11-30T22:03:01+00:00
+169,"Duke Energy Indiana, LLC",15470,"Duke Energy Indiana, LLC",False,False,,2026-11-30T22:02:26+00:00
 170,"Duke Energy Carolinas, LLC",5416,"Duke Energy Carolinas, LLC",False,False,,2026-11-23T03:23:58+00:00
 170,"Duke Energy Carolinas, LLC",54905,Duke Energy Carolinas LLC,False,False,,2026-11-23T03:23:58+00:00
+172,"Duke Energy Ohio, Inc.",3542,Duke Energy Ohio Inc,False,False,,2026-11-30T22:03:06+00:00
 173,Jersey Central Power & Light Company,9726,Jersey Central Power & Lt Co,False,False,,2026-11-23T03:31:56+00:00
 174,Ohio Edison Company,13998,Ohio Edison Co,False,False,,2026-11-23T03:33:25+00:00
+175,The Cleveland Electric Illuminating Company,3755,Cleveland Electric Illum Co,False,False,,2026-11-30T22:03:12+00:00
+178,Pennsylvania Electric Company,14711,Pennsylvania Electric Co,False,False,,2026-11-30T22:13:40+00:00
+179,Metropolitan Edison Company,12390,Metropolitan Edison Co,False,True,,2026-11-30T22:19:22+00:00
+182,Avista Corporation,20169,Avista Corp,False,False,,2026-12-01T17:40:48+00:00
 183,PACIFIC GAS AND ELECTRIC COMPANY,14328,Pacific Gas & Electric Co.,False,False,,2026-11-23T03:17:25+00:00
 184,DTE Electric Company,5109,DTE Electric Company,False,False,,2026-11-23T03:26:46+00:00
+186,El Paso Electric Company,5701,El Paso Electric Co,False,False,,2026-11-30T22:28:22+00:00
+187,Wisconsin Public Service Corporation,20860,Wisconsin Public Service Corp,False,False,,2026-11-30T22:28:04+00:00
+198,AEP Texas Central Company,3278,AEP Texas Central Company,False,True,,2026-11-30T22:09:08+00:00
+198,AEP Texas Central Company,55130,AEP Texas Central Company,False,True,,2026-11-30T22:09:08+00:00
 200,Appalachian Power Company,733,Appalachian Power Co,False,False,,2026-11-23T03:42:13+00:00
+201,Indiana Michigan Power Company,9249,Indiana Michigan Power Co,False,True,,2026-11-30T22:11:42+00:00
+201,Indiana Michigan Power Company,9324,Indiana Michigan Power Co,False,True,,2026-11-30T22:11:42+00:00
 204,Ohio Power Company,14006,Ohio Power Co,False,False,,2026-11-23T03:29:26+00:00
+205,Public Service Company of Oklahoma,15474,Public Service Co of Oklahoma,False,False,,2026-11-30T22:13:47+00:00
+206,Southwestern Electric Company,17698,Southwestern Electric Power Co,False,False,,2026-11-30T22:20:21+00:00
+208,Northern Indiana Public Service Company LLC,13756,Northern Indiana Pub Serv Co,False,False,,2026-11-30T22:27:45+00:00
+209,Louisville Gas and Electric Company,11249,Louisville Gas & Electric Co,False,False,,2026-12-01T17:40:25+00:00
+210,Kentucky Utilities Company,10171,Kentucky Utilities Co,False,False,,2026-11-30T22:19:31+00:00
+211,The Dayton Power and Light Company,4922,Dayton Power & Light Co,False,False,,2026-11-30T22:21:01+00:00
+212,Central Maine Power Company,3266,Central Maine Power Co,False,False,,2026-11-30T22:10:33+00:00
+215,New York State Electric & Gas Corporation,13511,New York State Elec & Gas Corp,False,False,,2026-11-30T22:02:20+00:00
+216,Idaho Power Company,9191,Idaho Power Co,False,False,,2026-11-30T22:10:42+00:00
 218,San Diego Gas & Electric Company,16609,San Diego Gas & Electric Co,False,False,,2026-11-23T03:29:55+00:00
+219,Wisconsin Power and Light Company,20856,Wisconsin Power & Light Co,False,True,,2026-11-30T22:27:15+00:00
+219,Wisconsin Power and Light Company,61646,Wisconsin Power and Light Co,False,True,,2026-11-30T22:27:15+00:00
+220,Interstate Power and Light Company,9162,Interstate Power and Light,False,True,,2026-11-30T22:23:45+00:00
+220,Interstate Power and Light Company,9417,Interstate Power and Light Co,False,True,,2026-11-30T22:23:45+00:00
 221,Union Electric Company,19436,Union Electric Co - (MO),False,False,,2026-11-23T03:30:43+00:00
 222,Ameren Illinois Company,56697,Ameren Illinois Company,False,False,,2026-11-23T03:31:43+00:00
 222,Ameren Illinois Company,61576,Ameren Illinois,False,False,,2026-11-23T03:31:43+00:00
+225,"Evergy Kansas Central, Inc.",22500,Westar Energy Inc,False,True,,2026-12-01T17:43:27+00:00
+225,"Evergy Kansas Central, Inc.",55329,Westar Energy Inc.,False,True,,2026-12-01T17:43:27+00:00
+226,"Entergy Arkansas, LLC",814,Entergy Arkansas LLC,False,False,,2026-11-30T22:06:48+00:00
 227,Public Service Company of Colorado,15466,Public Service Co of Colorado,False,False,,2026-11-23T03:28:49+00:00
 229,Northern States Power Company (Minnesota),13781,Northern States Power Co - Minnesota,False,False,,2026-11-23T03:28:59+00:00
+230,Southwestern Public Service Company,17718,Southwestern Public Service Co,False,False,,2026-12-01T17:42:13+00:00
+231,"Entergy Gulf States Louisiana, L.L.C.",7806,Entergy Gulf States Inc,False,True,,2026-11-30T22:04:30+00:00
+231,"Entergy Gulf States Louisiana, L.L.C.",55936,Entergy Gulf States - LA LLC,False,True,,2026-11-30T22:04:30+00:00
+234,"Entergy Texas, Inc.",55937,Entergy Texas Inc.,False,False,,2026-11-30T22:23:56+00:00
+237,West Penn Power Company,20387,West Penn Power Co,False,False,,2026-11-30T22:04:43+00:00
+238,Monongahela Power Company,12796,Monongahela Power Co,False,False,,2026-12-01T17:42:22+00:00
+240,The Potomac Edison Company,15263,Potomac Edison Co,False,False,,2026-11-30T22:27:52+00:00
 243,The Connecticut Light and Power Company,4176,Connecticut Light & Power Co,False,False,,2026-11-23T03:30:21+00:00
+244,Public Service Company of New Hampshire,15472,Public Service Co of NH,False,False,,2026-11-30T22:20:51+00:00
 247,Florida Power & Light Company,6452,Florida Power & Light Co,False,False,,2026-11-23T03:16:08+00:00
 248,Baltimore Gas and Electric Company,1167,Baltimore Gas & Electric Co,False,False,,2026-11-23T03:30:09+00:00
+250,Portland General Electric Company,15248,Portland General Electric Co,False,False,,2026-11-30T20:32:14+00:00
+251,MidAmerican Energy Company,12341,MidAmerican Energy Co,False,False,,2026-11-30T22:02:48+00:00
+254,"Evergy Metro, Inc.",10000,Kansas City Power & Light Co,False,True,,2026-11-30T22:13:35+00:00
+255,"Evergy Missouri West, Inc.",12698,Evergy Missouri West,False,False,,2026-11-30T22:28:30+00:00
+257,Tucson Electric Power Company,24211,Tucson Electric Power Co,False,False,,2026-12-01T17:40:06+00:00
 260,Public Service Electric and Gas Company,15477,Public Service Elec & Gas Co,False,True,,2026-11-23T03:26:34+00:00
+263,Public Service Company of New Mexico,15473,Public Service Co of NM,False,False,,2026-11-30T22:20:44+00:00
 267,PPL Electric Utilities Corporation,14715,PP&L Inc,False,False,,2026-11-23T03:29:37+00:00
 271,NSTAR Electric Company,54913,NSTAR Electric Company,False,False,,2026-11-23T03:29:46+00:00
 275,Niagara Mohawk Power Corporation,13573,Niagara Mohawk Power Corp.,False,False,,2026-11-23T03:29:10+00:00
 277,Massachusetts Electric Company,11804,Massachusetts Electric Co,False,False,,2026-11-23T03:30:14+00:00
+278,The Narragansett Electric Company,13214,The Narragansett Electric Co,False,False,,2026-11-30T22:26:54+00:00
+279,Indianapolis Power & Light Company,9273,Indianapolis Power & Light Co,False,False,,2026-11-30T22:26:14+00:00
+279,Indianapolis Power & Light Company,55304,Indianapolis Power & Light Co,False,False,,2026-11-30T22:26:14+00:00
+279,Indianapolis Power & Light Company,55305,Indianapolis Power & Light Co,False,False,,2026-11-30T22:26:14+00:00
 280,Wisconsin Electric Power Company,20847,Wisconsin Electric Power Co,False,False,,2026-11-23T03:33:03+00:00
 281,National Grid Generation LLC,11172,Long Island Lighting Co,False,False,,2026-11-23T03:41:57+00:00
 281,National Grid Generation LLC,26751,KeySpan Generation LLC,False,False,,2026-11-23T03:41:57+00:00
 281,National Grid Generation LLC,56505,National Grid Generation LLC,False,False,,2026-11-23T03:41:57+00:00
+284,Duquesne Light Company,5487,Duquesne Light Co,False,False,,2026-11-30T22:12:00+00:00
 286,Arizona Public Service Company,803,Arizona Public Service Co,False,False,,2026-11-23T03:30:03+00:00
+290,Potomac Electric Power Company,15270,Potomac Electric Power Co,False,True,,2026-11-30T20:32:09+00:00
+291,Delmarva Power & Light Company,5027,Delmarva Power & Light Co,False,False,,2026-11-30T22:20:02+00:00
+292,Atlantic City Electric Company,963,Atlantic City Electric Co,False,False,,2026-11-30T22:19:39+00:00
 293,Oncor Electric Delivery Company LLC,44372,TXU Electric Co,False,False,,2026-11-23T03:23:08+00:00
 293,Oncor Electric Delivery Company LLC,55998,Oncor,False,False,,2026-11-23T03:23:08+00:00
 294,ALABAMA POWER COMPANY,195,Alabama Power Co,False,False,,2026-11-23T03:29:16+00:00
 295,Georgia Power Company,7140,Georgia Power Co,False,False,,2026-11-23T03:24:44+00:00
+296,Gulf Power Company,7801,Gulf Power Co,False,False,,2026-11-30T22:27:59+00:00
 301,"Nevada Power Company, d/b/a NV Energy",13407,Nevada Power Co,False,False,,2026-11-23T03:34:11+00:00
 301,"Nevada Power Company, d/b/a NV Energy",63603,Nevada Power Company DBA NV Energy,False,False,,2026-11-23T03:34:11+00:00
 303,PacifiCorp,14354,PacifiCorp,False,False,,2026-11-23T03:26:54+00:00
+314,Oklahoma Gas and Electric Company,14063,Oklahoma Gas & Electric Co,False,False,,2026-11-30T22:02:35+00:00
+315,NorthWestern Corporation,12825,Montana Power Co,False,True,,2026-11-30T22:47:54+00:00
+315,NorthWestern Corporation,13902,NorthWestern Energy,False,True,,2026-11-30T22:47:54+00:00
 318,"CenterPoint Energy Houston Electric, LLC",8901,"CenterPoint Energy Houston Electric, LLC",False,False,,2026-11-23T03:24:35+00:00
 362,"Entergy Louisiana, LLC",11241,Entergy Louisiana LLC,False,False,,2026-11-23T03:33:16+00:00
+382,"Entergy Mississippi, LLC",12685,Entergy Mississippi LLC,False,False,,2026-12-01T17:39:35+00:00
+406,Columbus Southern Power Company,4062,Columbus Southern Power Co,False,False,,2026-11-30T22:04:37+00:00
+411,EL Investment Company,11241,Entergy Louisiana LLC,False,True,,2026-11-30T22:10:28+00:00
