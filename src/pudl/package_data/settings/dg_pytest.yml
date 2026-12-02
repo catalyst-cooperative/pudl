@@ -12,6 +12,10 @@ loggers:
     config:
       log_level: INFO
 ops:
+  pudl_diff:
+    config:
+      run: true
+      compare_to_self: true
   out_epacems__yearly_operational_characteristics:
     config:
       num_quarters: 1
