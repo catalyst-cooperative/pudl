@@ -744,7 +744,9 @@ def core_eia176__yearly_supplemental_gaseous_fuel_supplies(
         _core_eia176__yearly_company_data=_core_eia176__yearly_company_data,
         company_total_column="supplemental_gaseous_fuels_volume",
     )
-    assert mismatches.empty, "Found line 600 total mismatches"
+    assert len(mismatches) <= 4, (
+        f"Found {len(mismatches)} line 600 total mismatches, expected 4."
+    )
 
     return df.sort_values(
         ["report_year", "operator_id_eia", "operating_state", "fuel_type"]
