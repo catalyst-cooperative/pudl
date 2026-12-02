@@ -24861,7 +24861,7 @@ Annual time series of a company's operational and ownership characteristics.
 
 
 Most-recent data:
-  2024
+  2025
 
 
 Processing:
@@ -25052,7 +25052,7 @@ Annual time series of a company's natural and supplemental gas disposition for t
 
 
 Most-recent data:
-  2024
+  2025
 
 
 Processing:
@@ -25246,7 +25246,7 @@ Annual time series of a company's natural gas deliveries to end-use consumers wi
 
 
 Most-recent data:
-  2024
+  2025
 
 
 Processing:
@@ -25360,7 +25360,7 @@ Annual time series of a company's detailed other natural gas disposition within 
 
 
 Most-recent data:
-  2024
+  2025
 
 
 Processing:
@@ -25478,7 +25478,7 @@ Annual time series of a company's detailed natural gas deliveries out of the rep
 
 
 Most-recent data:
-  2024
+  2025
 
 
 Processing:
@@ -25601,7 +25601,7 @@ Annual time series of a company's detailed natural gas receipts from another sta
 
 
 Most-recent data:
-  2024
+  2025
 
 
 Processing:
@@ -25724,7 +25724,7 @@ Annual time series of a company's natural and supplemental gas supply for the re
 
 
 Most-recent data:
-  2024
+  2025
 
 
 Processing:
@@ -25846,7 +25846,7 @@ Annual time series of an operator's LNG storage volume and capacity.
 
 
 Most-recent data:
-  2024
+  2025
 
 
 Processing:
@@ -25952,7 +25952,7 @@ Annual time series of a company's detailed supplemental gaseous fuel supplies by
 
 
 Most-recent data:
-  2024
+  2025
 
 
 Processing:

@@ -13574,7 +13574,7 @@ Noticed any irregularities with this table? [File a report.](https://github.com/
 Annual time series of a company’s operational and ownership characteristics.
 
 Most-recent data:
-: 2024
+: 2025
 
 Processing:
 : Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
@@ -13672,7 +13672,7 @@ Noticed any irregularities with this table? [File a report.](https://github.com/
 Annual time series of a company’s natural and supplemental gas disposition for the report state.
 
 Most-recent data:
-: 2024
+: 2025
 
 Processing:
 : Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
@@ -13779,7 +13779,7 @@ Noticed any irregularities with this table? [File a report.](https://github.com/
 Annual time series of a company’s natural gas deliveries to end-use consumers within the report state.
 
 Most-recent data:
-: 2024
+: 2025
 
 Processing:
 : Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
@@ -13856,7 +13856,7 @@ Noticed any irregularities with this table? [File a report.](https://github.com/
 Annual time series of a company’s detailed other natural gas disposition within the report state.
 
 Most-recent data:
-: 2024
+: 2025
 
 Processing:
 : Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
@@ -13938,7 +13938,7 @@ Noticed any irregularities with this table? [File a report.](https://github.com/
 Annual time series of a company’s detailed natural gas deliveries out of the report state.
 
 Most-recent data:
-: 2024
+: 2025
 
 Processing:
 : Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
@@ -14020,7 +14020,7 @@ Noticed any irregularities with this table? [File a report.](https://github.com/
 Annual time series of a company’s detailed natural gas receipts from another state or a U.S. border.
 
 Most-recent data:
-: 2024
+: 2025
 
 Processing:
 : Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
@@ -14102,7 +14102,7 @@ Noticed any irregularities with this table? [File a report.](https://github.com/
 Annual time series of a company’s natural and supplemental gas supply for the report state.
 
 Most-recent data:
-: 2024
+: 2025
 
 Processing:
 : Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
@@ -14188,7 +14188,7 @@ Noticed any irregularities with this table? [File a report.](https://github.com/
 Annual time series of an operator’s LNG storage volume and capacity.
 
 Most-recent data:
-: 2024
+: 2025
 
 Processing:
 : Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
@@ -14263,7 +14263,7 @@ Noticed any irregularities with this table? [File a report.](https://github.com/
 Annual time series of a company’s detailed supplemental gaseous fuel supplies by fuel type.
 
 Most-recent data:
-: 2024
+: 2025
 
 Processing:
 : Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.

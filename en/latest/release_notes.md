@@ -10,6 +10,16 @@
 
 ### Expanded Data Coverage
 
+#### EIA-176
+
+* Updated [EIA-176](data_sources/eia176.md) with 2025 data. See issue
+  [#5805](https://github.com/catalyst-cooperative/pudl/issues/5805) and PR [#5809](https://github.com/catalyst-cooperative/pudl/pull/5809).
+
+#### EIA-191
+
+* Updated [EIA-191](data_sources/eia191.md) data through September 2026. See issue
+  [#5806](https://github.com/catalyst-cooperative/pudl/issues/5806) and PR [#5809](https://github.com/catalyst-cooperative/pudl/pull/5809).
+
 #### EIA-860M
 
 * Added Puerto Rico generators to the [core_eia860m_\_changelog_generators](data_dictionaries/pudl_db.md#core-eia860m-changelog-generators) table.
