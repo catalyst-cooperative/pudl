@@ -19,7 +19,7 @@
 <link rel="alternate" type="text/markdown" title="Markdown version of this page" href="data_access.html.md" />
 <link rel="alternate" type="text/markdown" href="data_access.html.md">
 <link rel="describedby" href="llms.txt">
-    <title>Data Access &#8212; PUDL 2026.11.1.dev26 documentation</title>
+    <title>Data Access &#8212; PUDL 2026.11.1.dev27 documentation</title>
   
   
   
@@ -52,7 +52,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=249f067b"></script>
+    <script src="_static/documentation_options.js?v=8ddf721d"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
@@ -144,8 +144,8 @@
       
     
     
-    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev26 documentation - Home"/>
-    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev26 documentation - Home"/>
+    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev27 documentation - Home"/>
+    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev27 documentation - Home"/>
   
   
 </a></div>
@@ -522,9 +522,11 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="citations_media/index.html">Citations &amp; Media</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="citations_media/how_to_cite_pudl.html">How to Cite PUDL</a></li>
+<li class="toctree-l2"><a class="reference internal" href="citations_media/pudl_citations.html">Work Citing PUDL and other Catalyst Analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="citations_media/pudl_mentions.html">Media Mentions of PUDL or Catalyst</a></li>
 <li class="toctree-l2"><a class="reference internal" href="citations_media/catalyst_publications.html">Catalyst Publications</a></li>
-<li class="toctree-l2"><a class="reference internal" href="citations_media/citing_pudl.html">Work Citing PUDL and other Catalyst Analyses</a></li>
-<li class="toctree-l2"><a class="reference internal" href="citations_media/citing_cooperative.html">Work Citing Catalyst Cooperative</a></li>
+<li class="toctree-l2"><a class="reference internal" href="citations_media/cooperative_mentions.html">Media Mentions of Catalyst as a Worker Cooperative</a></li>
 <li class="toctree-l2"><a class="reference internal" href="citations_media/further_reading.html">Further Reading</a></li>
 </ul>
 </details></li>
@@ -642,9 +644,10 @@ Integrates well with Pandas, Polars, DuckDB, and other dataframe libraries.</p><
 <td><p>Parquet, DuckDB, SQLite</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">stable</span></code></p></td>
 <td><p>Researcher, Publisher, Archivist</p></td>
-<td><p>Access a specific, immutable version of the PUDL data by DOI for citation in
-academic publications or other applications where long-term reproducibility is
-needed. Web-based bulk download of data for local analysis.</p></td>
+<td><p>Access a specific, immutable version of the PUDL data by DOI for
+<a class="reference internal" href="citations_media/how_to_cite_pudl.html"><span class="doc">citation</span></a> in academic publications or
+other applications where long-term reproducibility is needed. Web-based bulk
+download of data for local analysis.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#access-agent-skill"><span class="std std-ref">Coding Agents (PUDL Agent Skill)</span></a></p></td>
 <td><p>Parquet</p></td>
@@ -722,10 +725,11 @@ be downloaded from S3 (see <a class="reference internal" href="#access-cloud"><s
 identified. These versions are based on the date of publication. For example,
 <code class="docutils literal notranslate"><span class="pre">v2024.11.0</span></code> would be the first release of the data that happened in November 2024.
 These are referred to as <code class="docutils literal notranslate"><span class="pre">stable</span></code> releases, and are archived for long-term access and
-citation.</p>
+<a class="reference internal" href="citations_media/how_to_cite_pudl.html"><span class="doc">citation</span></a>.</p>
 <p>We also provide access to a <code class="docutils literal notranslate"><span class="pre">nightly</span></code> development build of the data, which is updated
 most weekday mornings. These builds are useful for beta testing new outputs, but are
-ephemeral and may not be as well validated as the <code class="docutils literal notranslate"><span class="pre">stable</span></code> releases.</p>
+ephemeral and may not be as well validated as the <code class="docutils literal notranslate"><span class="pre">stable</span></code> releases. Nightly builds
+are not archived and can’t be cited. See <a class="reference internal" href="citations_media/how_to_cite_pudl.html#cite-why-versioned"><span class="std std-ref">Why Cite a Versioned Release?</span></a>.</p>
 </section>
 </section>
 <section id="pudl-data-viewer">
@@ -1111,6 +1115,8 @@ all <a class="reference external" href="https://zenodo.org/doi/10.5281/zenodo.36
 long-lived DOIs to each archive, suitable for citation in academic journals and other
 publications. The most recent versioned PUDL data release can always be found using this
 Concept DOI: <a class="reference external" href="https://doi.org/10.5281/zenodo.3653158">https://doi.org/10.5281/zenodo.3653158</a></p>
+<p>When you cite PUDL, use the DOI for the specific version you used, not the Concept DOI.
+See <a class="reference internal" href="citations_media/how_to_cite_pudl.html"><span class="doc">How to Cite PUDL</span></a> for details and example citations.</p>
 <p>From Zenodo you can download the <code class="docutils literal notranslate"><span class="pre">pudl.duckdb</span></code> database, individual SQLite databases,
 a zipfile containing all the Parquet files bundled together (<code class="docutils literal notranslate"><span class="pre">pudl_parquet.zip</span></code>, which
 includes a <code class="docutils literal notranslate"><span class="pre">datapackage.json</span></code> descriptor), and the standalone
