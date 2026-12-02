@@ -39,6 +39,11 @@ class Extractor(CsvExtractor):
             Full name of the CSV file within the ZIP archive as a string.
         """
         partition_selection = self._metadata._get_partition_selection(partition)
+        # Company list doesn't exist in certain years
+        if page == "company_list" and (
+            int(partition_selection[0:4]) in [2000, 2001, 2019, 2025]
+        ):
+            return "-1"
         return f"{self._dataset_name}_{partition_selection}_{page}.csv"
 
     def process_raw(
@@ -52,42 +57,6 @@ class Extractor(CsvExtractor):
             selection = self._metadata._get_partition_selection(partition)
             df = df.assign(report_year=selection)
             self.cols_added.append("report_year")
-        return df
-
-    def load_source(self, page: str, **partition: PartitionSelection) -> pd.DataFrame:
-        """Produce the dataframe object for the given partition.
-
-        Args:
-            page: pudl name for the dataset contents, eg "boiler_generator_assn" or
-                "data"
-            partition: partition to load. Examples:
-                {'year': 2009}
-                {'year_month': '2020-08'}
-
-        Returns:
-            pd.DataFrame instance containing CSV data
-        """
-        filename = self.source_filename(page, **partition)
-
-        try:
-            with (
-                self.ds.get_zipfile_resource(self._dataset_name, **partition) as zf,
-                zf.open(filename) as f,
-            ):
-                df = pd.read_csv(f, **self.READ_CSV_KWARGS)
-        except (
-            KeyError,
-            pd.errors.ParserError,
-        ) as err:  # Give more context to parsing errors
-            # We don't expect the company list to exist in certain years,
-            # so if the data isn't found there don't freak out.
-            if page == "company_list" and (
-                int(self._metadata._get_partition_selection(partition)[0:4])
-                in [2000, 2001, 2019, 2025]
-            ):
-                return pd.DataFrame()
-            raise ValueError(f"Error parsing {filename}:\n{err}") from err
-
         return df
 
 
