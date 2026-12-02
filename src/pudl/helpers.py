@@ -121,6 +121,10 @@ def run_git(args: list[str], cwd: Path | None = None) -> str:
         raise
 
 
+STABLE_TAG_REGEX = re.compile(r"v(\d{4})\.(\d{1,2})\.(\d{1,2})")
+"""A stable release tag, e.g. ``v2026.12.0``, capturing its three numbers."""
+
+
 class DeploymentType(Enum):
     """Deployments can be 'nightly', 'branch', or 'stable'."""
 
@@ -131,7 +135,7 @@ class DeploymentType(Enum):
 
 def get_deployment_type_from_tag(git_tag: str) -> DeploymentType:
     """Check if tag looks like a 'nightly', 'branch', or 'stable' tag."""
-    if re.match(r"v\d{4}\.\d{1,2}\.\d{1,2}", git_tag):
+    if STABLE_TAG_REGEX.fullmatch(git_tag):
         deploy_type = DeploymentType.STABLE
     elif re.match(r"nightly-\d{4}-\d{2}-\d{2}", git_tag):
         deploy_type = DeploymentType.NIGHTLY
