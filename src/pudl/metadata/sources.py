@@ -82,7 +82,7 @@ SOURCES: dict[str, Any] = {
             ),
             "source_format": "Comma Separated Value (.csv)",
         },
-        "working_partitions": {"years": sorted(set(range(1997, 2025)))},
+        "working_partitions": {"years": sorted(set(range(1997, 2026)))},
         "contributors": [
             CONTRIBUTORS["catalyst-cooperative"],
             CONTRIBUTORS["switchbox"],
