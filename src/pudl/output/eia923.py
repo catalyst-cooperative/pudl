@@ -206,7 +206,7 @@ def out_eia923__generation_fuel_combined(
     core_eia923__monthly_generation_fuel: pd.DataFrame,
     core_eia923__monthly_generation_fuel_nuclear: pd.DataFrame,
     _out_eia__plants_utilities: pd.DataFrame,
-    core_eia860__scd_prime_mover_energy_sources: pd.DataFrame,
+    core_eia923__scd_prime_mover_energy_sources: pd.DataFrame,
 ) -> pd.DataFrame:
     """Denormalize the `generation_fuel_combined_eia923` table.
 
@@ -274,7 +274,7 @@ def out_eia923__generation_fuel_combined(
         .pipe(denorm_by_plant, pu=_out_eia__plants_utilities)
         .pipe(
             denorm_by_prime_mover_energy_source,
-            scd_pm_esc=core_eia860__scd_prime_mover_energy_sources,
+            scd_pm_esc=core_eia923__scd_prime_mover_energy_sources,
         )
     )
     return gf
@@ -284,7 +284,7 @@ def out_eia923__generation_fuel_combined(
 def out_eia923__energy_storage(
     core_eia923__monthly_energy_storage: pd.DataFrame,
     _out_eia__plants_utilities: pd.DataFrame,
-    core_eia860__scd_prime_mover_energy_sources: pd.DataFrame,
+    core_eia923__scd_prime_mover_energy_sources: pd.DataFrame,
 ) -> pd.DataFrame:
     """Denormalize the :ref:`core_eia923__monthly_energy_storage` table."""
     return denorm_by_plant(
@@ -292,7 +292,7 @@ def out_eia923__energy_storage(
         pu=_out_eia__plants_utilities,
     ).pipe(
         denorm_by_prime_mover_energy_source,
-        scd_pm_esc=core_eia860__scd_prime_mover_energy_sources,
+        scd_pm_esc=core_eia923__scd_prime_mover_energy_sources,
     )
 
 
