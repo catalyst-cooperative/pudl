@@ -15,7 +15,7 @@
         gtag('config', 'G-EXWBBTVMWK');
     </script>
     
-    <title>pudl.scripts.dbt_helper &#8212; PUDL 2026.11.1.dev25 documentation</title>
+    <title>pudl.scripts.dbt_helper &#8212; PUDL 2026.11.1.dev26 documentation</title>
   
   
   
@@ -48,7 +48,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=042e9c90"></script>
+    <script src="../../../_static/documentation_options.js?v=249f067b"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -496,8 +496,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev25 documentation - Home"/>
-    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev25 documentation - Home"/>
+    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev26 documentation - Home"/>
+    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev26 documentation - Home"/>
   
   
 </a></div>
@@ -1429,7 +1429,9 @@ window.runMermaid = runMermaid;</script>
         <span class="s2">"node_selection"</span><span class="p">:</span> <span class="n">node_selection</span><span class="p">,</span>
         <span class="s2">"node_exclusion"</span><span class="p">:</span> <span class="n">exclude</span><span class="p">,</span>
         <span class="s2">"dbt_target"</span><span class="p">:</span> <span class="n">override_target</span> <span class="k">if</span> <span class="n">override_target</span> <span class="k">else</span> <span class="s2">"etl-full"</span><span class="p">,</span>
-        <span class="s2">"parquet_base_path"</span><span class="p">:</span> <span class="n">parquet_base_path</span><span class="p">,</span>
+        <span class="s2">"parquet_base_path"</span><span class="p">:</span> <span class="n">parquet_base_path</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">parquet_base_path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">}</span>
 
     <span class="k">if</span> <span class="n">dry_run</span><span class="p">:</span>

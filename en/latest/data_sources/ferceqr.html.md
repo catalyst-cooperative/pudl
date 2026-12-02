@@ -43,6 +43,7 @@ organized wholesale markets.
 > * [`Ferceqr Data Dictionary V30 2014-03-10`](_downloads/db13fc3953f677cac1995f2d3674014f/ferceqr_data_dictionary_v30_2014-03-10.pdf)
 > * [`Ferceqr Data Dictionary V34 2017-01-12`](_downloads/c903304c9702fbd58a807b22e8b8748f/ferceqr_data_dictionary_v34_2017-01-12.pdf)
 > * [`Ferceqr Data Dictionary V35 2020-11-23`](_downloads/9aeea8d4e53377dae719d40559c31490/ferceqr_data_dictionary_v35_2020-11-23.pdf)
+> * [`Ferceqr Data Dictionary V40 2026-03-19`](_downloads/f73d163ada7105c0b855a5e9813d3824/ferceqr_data_dictionary_v40_2026-03-19.pdf)
 > * [`Ferceqr Filing Requirements 2023-11-08`](_downloads/23d48956b7b5ab74ad7ebeb26eb5422c/ferceqr_filing_requirements_2023-11-08.pdf)
 
 ### Data available through PUDL
@@ -161,3 +162,50 @@ to prepare it for programmatic usage. This includes:
   `company_id` to `seller_company_id_ferc` to make it explicit which company in the
   transaction the ID refers to, and to differentiate it from the many other company IDs
   that appear elsewhere in PUDL.
+
+## Unit Validation
+
+Contracts report the `units` a product’s quantity is measured in and the
+`rate_units` it is priced in, while transactions report only `rate_units`. Version
+3.5 of the
+[`FERC EQR Data Dictionary`](_downloads/9aeea8d4e53377dae719d40559c31490/ferceqr_data_dictionary_v35_2020-11-23.pdf)
+lists the allowed values of each, but not which of them make sense for which product, so
+a capacity charge filed in dollars per megawatt-hour uses an allowed value that makes no
+sense. Each unit column is constrained to the allowed values in our table schemas, and
+our data validation tests also check that each unit has a plausible *dimension* for its
+product.
+
+The rules are two small tables in the `dbt/seeds` directory of the PUDL repository:
+
+* `ferceqr_unit_classes.csv` assigns each unit a class. For example, `$/MWH` is
+  `energy`, `$/MW` is `power`, `$/KW-MO` is `power-period`, and `$/KVR` is
+  `reactive`. The other classes are `apparent`, `voltage`, `cents` (with no
+  quantity) and `flat` (a flat rate).
+* `ferceqr_product_unit_classes.csv` lists the classes each product may use in each
+  unit column, and the reason.
+
+Broadly, the rules are:
+
+| Products                                                                                                                   | Allowed `rate_units`                | Allowed `units`                     |
+|----------------------------------------------------------------------------------------------------------------------------|-------------------------------------|-------------------------------------|
+| Energy products, e.g. energy, energy imbalance, exchange, fuel charge and<br/>booked out power                             | energy, flat                        | energy, power, power-period, flat   |
+| Ancillary, settlement and bundled products, e.g. reserves, regulation, uplift,<br/>requirements service and tolling energy | energy, power, power-period, flat   | energy, power, power-period, flat   |
+| Capacity                                                                                                                   | power, power-period, apparent, flat | power, power-period, apparent, flat |
+| Negotiated-rate transmission                                                                                               | power, power-period, flat           | power, power-period, flat           |
+| Reactive supply and voltage control, other, and products which only appear in<br/>contracts                                | any                                 | any                                 |
+
+The allowed (product, unit) pairs from these tables are checked by our `foreign_key`
+data test. Filers don’t follow these rules perfectly, so the test tolerates a small
+share of unexpected units, set separately for each product from what we observe in the
+data. A test fails when that share grows substantially, or when a product with no
+history of unexpected units gains one.
+
+Keep in mind when using the data:
+
+* These rules are our judgment, based on the product definitions and the reported data,
+  and not FERC requirements.
+* We don’t currently correct or remove rows with unexpected units.
+* Only dimensions are currently checked, not magnitudes: a price in plausible units may
+  still be wrong by a factor of a thousand.
+* Rows with no unit aren’t checked. Many contracts leave `units` or `rate_units`
+  empty.

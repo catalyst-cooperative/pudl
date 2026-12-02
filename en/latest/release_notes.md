@@ -40,6 +40,26 @@
 
 ### New Data Tests & Validations
 
+* Added `dbt` data validation tests for the FERC EQR tables based on the rules in the
+  EQR Data Dictionary (v3.5, which the data follows; v4.0 is a draft). The
+  `foreign_key` `dbt` generic test can now tolerate a fraction of failing rows
+  (`max_failing_fraction`, strict by default), restrict the rows checked, and returns
+  a sample of failures with the failure rate instead of every failing row. With
+  `group_by` it first counts the distinct combinations of the key columns, which is
+  fast on billions of rows, evaluates the failure rate within each group (with
+  per-group tolerances in `max_failing_fraction_by_group`), and reports each failing
+  combination with its row count and reproducible example rows. We use that to check
+  that each FERC EQR product is priced in units of a plausible dimension (energy,
+  power, …). The allowed relationships are in the `ferceqr_unit_classes` and
+  `ferceqr_product_unit_classes` `dbt` seeds. Added the
+  `expect_mostly_unique_key` generic test, which checks that a key is unique up to
+  a tolerated fraction of duplicate rows (`max_duplicate_fraction`), to set baselines
+  for FERC EQR tables with no enforced primary key.
+  `expect_column_fraction_outside_range` now accepts a one-sided range. FERC company
+  IDs now have a `[CD]\d{6}` pattern constraint, and `rate_units` is required in
+  `core_ferceqr__transactions`. The lists of valid FERC EQR products and units now
+  live in [`pudl.metadata.enums`](autoapi/pudl/metadata/enums/index.md#module-pudl.metadata.enums). See [#5770](https://github.com/catalyst-cooperative/pudl/issues/5770) and
+  PRs [#5772](https://github.com/catalyst-cooperative/pudl/pull/5772), [#5807](https://github.com/catalyst-cooperative/pudl/pull/5807).
 * Added accounting validation tests for `core_rus12__yearly_balance_sheet_assets` and
   `out_rus12__yearly_balance_sheet_assets` to check that balance sheet components sum
   to their reported totals. See issue [#5728](https://github.com/catalyst-cooperative/pudl/issues/5728) and PR [#5749](https://github.com/catalyst-cooperative/pudl/pull/5749).
@@ -57,6 +77,11 @@
 ### Bug Fixes & Data Cleaning
 
 ### Performance Improvements
+
+* Fixed `persist_table_as_parquet` writing a row group for every tiny batch DuckDB
+  emitted, which bloated FERC EQR files (e.g. 437 MB to 8 MB for
+  `core_ferceqr__quarterly_identity`) and made them memory-hungry to read. See PR
+  [#5772](https://github.com/catalyst-cooperative/pudl/pull/5772).
 
 ### Developer Experience
 

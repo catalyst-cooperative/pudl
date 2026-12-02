@@ -72,6 +72,10 @@ Enumerations of valid field values.
 | [`DEPRECIATION_CHANGES_GROUP_RUS12`](#pudl.metadata.enums.DEPRECIATION_CHANGES_GROUP_RUS12)       |                                                                                 |
 | [`DEPRECIATION_CHANGES_ITEMS_RUS12`](#pudl.metadata.enums.DEPRECIATION_CHANGES_ITEMS_RUS12)       |                                                                                 |
 | [`DEPRECIATION_ITEMS_MISC_RUS12`](#pudl.metadata.enums.DEPRECIATION_ITEMS_MISC_RUS12)          |                                                                                 |
+| [`UNITS_FERCEQR`](#pudl.metadata.enums.UNITS_FERCEQR)                          | Units of the contract quantity in FERC EQR (v3.5 data dictionary, Appendix E).  |
+| [`RATE_UNITS_FERCEQR`](#pudl.metadata.enums.RATE_UNITS_FERCEQR)                     | Units of the price in FERC EQR (v3.5 data dictionary, Appendix F). The v4.0     |
+| [`PRODUCT_NAMES_FERCEQR_CONTRACTS`](#pudl.metadata.enums.PRODUCT_NAMES_FERCEQR_CONTRACTS)        | Product names allowed in the FERC EQR contracts table (v3.5 data dictionary,    |
+| [`PRODUCT_NAMES_FERCEQR_TRANSACTIONS`](#pudl.metadata.enums.PRODUCT_NAMES_FERCEQR_TRANSACTIONS)     | Product names allowed in the FERC EQR transactions table (v3.5 data dictionary, |
 
 ## Module Contents
 
@@ -290,3 +294,22 @@ Functional status codes for Census geographic entities.
 ### pudl.metadata.enums.DEPRECIATION_CHANGES_ITEMS_RUS12 *= ['depreciation_distribution_plant', 'depreciation_general_plant',...*
 
 ### pudl.metadata.enums.DEPRECIATION_ITEMS_MISC_RUS12 *= ['annual_accrual_charged_to_expense', 'annual_accrual_charged_to_other_accounts',...*
+
+### pudl.metadata.enums.UNITS_FERCEQR *: [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= ['KV', 'KVA', 'KVR', 'KW', 'KWH', 'KW-DAY', 'KW-MO', 'KW-WK', 'KW-YR', 'MVAR-YR', 'MW', 'MWH',...*
+
+Units of the contract quantity in FERC EQR (v3.5 data dictionary, Appendix E).
+
+### pudl.metadata.enums.RATE_UNITS_FERCEQR *: [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= ['$/KV', '$/KVA', '$/KVR', '$/KW', '$/KWH', '$/KW-DAY', '$/KW-MO', '$/KW-WK', '$/KW-YR', '$/MW',...*
+
+Units of the price in FERC EQR (v3.5 data dictionary, Appendix F). The v4.0
+draft adds `MILLS/KWH`, `MW/MIN` and `MW/0.1 HZ`, which we don’t yet accept.
+
+### pudl.metadata.enums.PRODUCT_NAMES_FERCEQR_CONTRACTS *: [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= ['BLACK START SERVICE', 'CAPACITY', 'CUSTOMER CHARGE', 'DIRECT ASSIGNMENT FACILITIES CHARGE',...*
+
+Product names allowed in the FERC EQR contracts table (v3.5 data dictionary,
+Appendix A).
+
+### pudl.metadata.enums.PRODUCT_NAMES_FERCEQR_TRANSACTIONS *: [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= ['BLACK START SERVICE', 'BOOKED OUT POWER', 'CAPACITY', 'CUSTOMER CHARGE', 'ENERGY', 'ENERGY...*
+
+Product names allowed in the FERC EQR transactions table (v3.5 data dictionary,
+Appendix A).
