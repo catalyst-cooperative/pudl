@@ -675,7 +675,7 @@ def test_get_deployment_type_from_tag(git_tag, expected_type):
 
 @pytest.mark.parametrize(
     "git_tag",
-    ["not-a-real-tag", "2026-07-05", "v2026", "nightly-2026-07"],
+    ["not-a-real-tag", "2026-07-05", "v2026", "nightly-2026-07", "v2026.7.0-rc1"],
 )
 def test_get_deployment_type_from_tag_rejects_unrecognized_tags(git_tag):
     """Tags that don't match any known shape should raise."""
@@ -771,6 +771,11 @@ def test_deployment_plan(
     assert plan.deploy_type == expected_deploy_type
     assert plan.path_suffixes == expected_suffixes
     assert plan.zenodo_source_suffix == expected_zenodo_suffix
+    assert plan.versioned_path_suffix == (
+        expected_zenodo_suffix
+        if expected_deploy_type == DeploymentType.STABLE
+        else None
+    )
     assert plan.immutable_suffixes == expected_immutable_suffixes
     assert plan.redeploy_eel_hole == expect_eel_hole
     assert plan.update_git_branch == expect_git
