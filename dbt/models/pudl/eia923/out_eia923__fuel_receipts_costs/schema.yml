@@ -7,6 +7,13 @@ sources:
           - foreign_key:
               arguments:
                 fk_column_names:
+                  - reporting_frequency_code_plant
+                pk_table_name: source('pudl', 'core_eia__codes_reporting_frequencies')
+                pk_column_names:
+                  - code
+          - foreign_key:
+              arguments:
+                fk_column_names:
                   - mine_type_code
                 pk_table_name: source('pudl', 'core_eia__codes_coalmine_types')
                 pk_column_names:
