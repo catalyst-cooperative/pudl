@@ -1,8 +1,13 @@
+import json
 import logging
 import os
+from pathlib import Path
 
+import polars as pl
 import pytest
+from pudl_diff.dataset import PudlDiffDataset
 
+from pudl.deploy.pudl import PARQUET_DATAPACKAGE_NAME
 from pudl.workspace.setup import PudlPaths
 
 logger = logging.getLogger(__name__)
@@ -62,3 +67,32 @@ def suppress_sqlalchemy_pool_noise():
     sa_pool_logger.setLevel(logging.CRITICAL)
     yield
     sa_pool_logger.setLevel(original_level)
+
+
+@pytest.fixture
+def write_diff_dataset():
+    """Write a one-table PUDL Diff dataset, with table ``t`` keyed on ``x``."""
+
+    def write(
+        root: Path, ys: list[str], git_tags: list[str] | None = None
+    ) -> PudlDiffDataset:
+        root.mkdir(parents=True, exist_ok=True)
+        resource = {
+            "name": "t",
+            "schema": {
+                "fields": [
+                    {"name": "x", "type": "integer"},
+                    {"name": "y", "type": "string"},
+                ],
+                "primaryKey": ["x"],
+            },
+        }
+        descriptor = {"resources": [resource], "git_tags": git_tags}
+        descriptor_name = PARQUET_DATAPACKAGE_NAME
+        (root / descriptor_name).write_text(json.dumps(descriptor))
+        pl.DataFrame({"x": list(range(len(ys))), "y": ys}).write_parquet(
+            root / "t.parquet"
+        )
+        return PudlDiffDataset(root, descriptor_name=descriptor_name)
+
+    return write
