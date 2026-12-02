@@ -1,6 +1,12 @@
 # PUDL Data Dictionary
 
-The following data tables have been cleaned and transformed by our ETL process.
+The PUDL data dictionary provides detailed metadata for the tables in the PUDL database.
+This includes table descriptions, field names, field descriptions, and field datatypes.
+
+#### NOTE
+You can find this data at the [PUDL Data
+Viewer](https://data.catalyst.coop) if you want interactive search, filtering,
+and CSV export.
 
 <a id="out-censusdp1tract-counties"></a>
 
