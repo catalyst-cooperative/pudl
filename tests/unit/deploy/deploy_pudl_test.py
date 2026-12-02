@@ -13,7 +13,6 @@ from upath import UPath
 
 from pudl.deploy.pudl import (
     DeploymentPlan,
-    DeploymentType,
     DeployStage,
     StageResult,
     StageStatus,
@@ -21,7 +20,6 @@ from pudl.deploy.pudl import (
     clear_deployment_path,
     download_build_outputs,
     get_build_from_tag,
-    get_deployment_type_from_tag,
     new_deploy_stage_results,
     prepare_outputs_for_distribution,
     run_stage,
@@ -30,6 +28,7 @@ from pudl.deploy.pudl import (
     update_git_branch,
     upload_outputs,
 )
+from pudl.helpers import DeploymentType, get_deployment_type_from_tag
 
 
 def test_download_build_outputs_copies_raw_files(tmp_path):

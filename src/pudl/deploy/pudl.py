@@ -29,18 +29,10 @@ from upath import UPath
 from pudl import PUDL_ROOT_PATH
 from pudl.deploy.github import dispatch_github_workflow
 from pudl.deploy.zenodo_metadata import get_latest_release_tag
-from pudl.helpers import run_git
+from pudl.helpers import DeploymentType, get_deployment_type_from_tag, run_git
 from pudl.logging_helpers import configure_root_logger, get_logger
 
 logger = get_logger(__name__)
-
-
-class DeploymentType(Enum):
-    """Deployments can be 'nightly', 'branch', or 'stable'."""
-
-    NIGHTLY = "nightly"
-    STABLE = "stable"
-    BRANCH = "branch"
 
 
 class DeploymentPlan(BaseModel):
@@ -680,21 +672,6 @@ def get_build_from_tag(tag: str) -> UPath:
         f"Most recent build associated with tag {tag}: {most_recent_build_path.as_uri()}"
     )
     return check_build_success(most_recent_build_path)
-
-
-def get_deployment_type_from_tag(git_tag: str) -> DeploymentType:
-    """Check if tag looks like a 'nightly', 'branch', or 'stable' tag."""
-    if re.match(r"v\d{4}\.\d{1,2}\.\d{1,2}", git_tag):
-        deploy_type = DeploymentType.STABLE
-    elif re.match(r"nightly-\d{4}-\d{2}-\d{2}", git_tag):
-        deploy_type = DeploymentType.NIGHTLY
-    elif re.match(r"branch-\d{4}-\d{2}-\d{2}-\d{4}-.*-.*", git_tag):
-        deploy_type = DeploymentType.BRANCH
-    else:
-        raise RuntimeError(
-            f"Git tag does not look like a stable or nightly tag. Input tag: {git_tag}"
-        )
-    return deploy_type
 
 
 @dataclass(frozen=True)

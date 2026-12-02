@@ -19,6 +19,7 @@ import time
 from collections import defaultdict
 from collections.abc import Callable, Generator, Iterable
 from contextlib import contextmanager
+from enum import Enum
 from functools import partial
 from io import BytesIO
 from pathlib import Path
@@ -118,6 +119,29 @@ def run_git(args: list[str], cwd: Path | None = None) -> str:
     except subprocess.CalledProcessError as exc:
         logger.error(f"Command failed: {' '.join(cmd)}\n{exc.stderr}")
         raise
+
+
+class DeploymentType(Enum):
+    """Deployments can be 'nightly', 'branch', or 'stable'."""
+
+    NIGHTLY = "nightly"
+    STABLE = "stable"
+    BRANCH = "branch"
+
+
+def get_deployment_type_from_tag(git_tag: str) -> DeploymentType:
+    """Check if tag looks like a 'nightly', 'branch', or 'stable' tag."""
+    if re.match(r"v\d{4}\.\d{1,2}\.\d{1,2}", git_tag):
+        deploy_type = DeploymentType.STABLE
+    elif re.match(r"nightly-\d{4}-\d{2}-\d{2}", git_tag):
+        deploy_type = DeploymentType.NIGHTLY
+    elif re.match(r"branch-\d{4}-\d{2}-\d{2}-\d{4}-.*-.*", git_tag):
+        deploy_type = DeploymentType.BRANCH
+    else:
+        raise RuntimeError(
+            f"Git tag does not look like a stable or nightly tag. Input tag: {git_tag}"
+        )
+    return deploy_type
 
 
 def label_map(
