@@ -41,7 +41,7 @@ class Extractor(CsvExtractor):
         partition_selection = self._metadata._get_partition_selection(partition)
         # Company list doesn't exist in certain years
         if page == "company_list" and (
-            int(partition_selection[0:4]) in [2000, 2001, 2019]
+            int(partition_selection[0:4]) in [2000, 2001, 2019, 2025]
         ):
             return "-1"
         return f"{self._dataset_name}_{partition_selection}_{page}.csv"
