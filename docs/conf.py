@@ -430,7 +430,7 @@ CITATION_TYPE_LABELS = {
     "phdthesis": "PhD Thesis",
     "mastersthesis": "Master's Thesis",
     "book": "Book",
-    "article": "Journal or News Article",
+    "article": "Journal Article",
     "inproceedings": "Conference Paper",
     "techreport": "Report",
     "misc": "Other",
