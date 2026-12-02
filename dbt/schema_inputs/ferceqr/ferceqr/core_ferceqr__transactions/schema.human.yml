@@ -83,75 +83,56 @@ sources:
                 their signs should agree (negative prices can be legitimate, so we don't
                 test for non-negativity). Observed mismatches in 0.00093% of rows, worst
                 0.075% (2017q3).
-          - expect_power_units:
+          - foreign_key:
               arguments:
-                unit_col: rate_units
-                row_condition: product_name = 'CAPACITY'
-                max_failure_rate: 0.00006
+                fk_column_names:
+                  - product_name
+                  - rate_units
+                pk_table_name: >-
+                  {{ ferceqr_allowed_unit_pairs('rate_units',
+                  ref('ferceqr_product_unit_classes'), ref('ferceqr_unit_classes')) }}
+                pk_column_names:
+                  - product_name
+                  - unit
+                group_by:
+                  - product_name
+                max_failing_fraction_by_group:
+                  BOOKED OUT POWER: 0.009
+                  FUEL CHARGE: 0.007
+                  EXCHANGE: 0.0013
+                  REAL POWER TRANSMISSION LOSS: 0.00035
+                  GENERATOR IMBALANCE: 0.0003
+                  CAPACITY: 0.00006
+                  ENERGY: 0.000007
+                  ENERGY IMBALANCE: 0.0000005
+                  REGULATION & FREQUENCY RESPONSE: 0.0000001
               description: |-
-                Capacity is priced per unit of power ($/MW-MO, $/KW-DAY, ...) not energy
-                ($/MWH, CENTS/KWH, ...). Appendix F of the v3.5 EQR data dictionary
-                lists the allowed rate units. Observed other units in 0.0040% of rows
-                (all CENTS/KWH), worst 0.063% (2016q3).
-          - expect_energy_units:
-              arguments:
-                unit_col: rate_units
-                row_condition: product_name = 'ENERGY'
-                max_failure_rate: 0.000007
-              description: |-
-                Energy is priced per unit of energy. Observed other units in 0.00050% of
-                rows, worst 0.019% (2018q3), when Chambersburg Energy priced in
-                $/MW-DAY. That is 95% of all of them.
-          - expect_energy_units:
-              arguments:
-                unit_col: rate_units
-                row_condition: product_name = 'ENERGY IMBALANCE'
-                max_failure_rate: 0.0000005
-              description: |-
-                Energy imbalance is priced per unit of energy. Observed other units in
-                0.000031% of rows (mostly $/MW), worst 0.00085% (2023q3).
-          - expect_energy_units:
-              arguments:
-                unit_col: rate_units
-                row_condition: product_name = 'REAL POWER TRANSMISSION LOSS'
-                max_failure_rate: 0.00035
-              description: |-
-                Real power transmission loss is priced per unit of energy. Observed
-                other units in 0.026% of rows (mostly $/MW), worst 9.9% (2014q1).
-          - expect_energy_units:
-              arguments:
-                unit_col: rate_units
-                row_condition: product_name = 'GENERATOR IMBALANCE'
-                max_failure_rate: 0.0003
-              description: |-
-                Generator imbalance is priced per unit of energy. Observed other units
-                in 0.022% of rows, all $/KW-MO. In 2024q2 all 45 rows are affected.
-          - expect_energy_units:
-              arguments:
-                unit_col: rate_units
-                row_condition: product_name = 'TOLLING ENERGY'
-                max_failure_rate: 0.0015
-              description: |-
-                Tolling energy is priced per unit of energy. Observed other units in
-                0.11% of rows (mostly $/MW-MO and $/KW-MO), worst 1.4% (2014q1).
-          - expect_energy_units:
-              arguments:
-                unit_col: rate_units
-                row_condition: product_name = 'EXCHANGE'
-                max_failure_rate: 0.0013
-              description: |-
-                Exchange is priced per unit of energy. Observed other units in 0.088% of
-                rows (mostly $/MW-MO and $/KW-MO), worst 0.45% (2023q4).
-          - expect_energy_units:
-              arguments:
-                unit_col: rate_units
-                row_condition: product_name = 'BOOKED OUT POWER'
-                max_failure_rate: 0.009
-              description: |-
-                Booked out power is energy that was committed but not delivered, so it
-                should also be priced per unit of energy. Observed other units in 0.70%
-                of rows, worst 18% (2022q1). 99% of them are $/MW-MO prices from Boston
-                Energy Trading and Marketing in 2022q1 through 2023q1.
+                Each product's rate units should have a dimension that makes sense for
+                it: energy ($/MWH, $/KWH, CENTS/KWH) for ENERGY, ENERGY IMBALANCE,
+                GENERATOR IMBALANCE, REAL POWER TRANSMISSION LOSS, EXCHANGE, EMERGENCY
+                ENERGY, FUEL CHARGE and BOOKED OUT POWER; power ($/MW, $/KW-MO,
+                $/MW-DAY, $/KVA, ...) for CAPACITY; and neither reactive, voltage nor
+                bare cents for the ancillary and settlement products. FLAT RATE is
+                always allowed. The seeds ferceqr_unit_classes and
+                ferceqr_product_unit_classes spell out these rules. REACTIVE SUPPLY &
+                VOLTAGE CONTROL and OTHER are not constrained. The v3.5 dictionary
+                doesn't pair products with units, so the pairs come from the product
+                definitions and the observed data.
+
+                The failure rate is evaluated within each product, so a small product
+                can't hide behind ENERGY, and any product not listed has to be exact.
+                Observed share of rows with an unexpected unit: BOOKED OUT POWER 0.70%
+                (99% $/MW-MO from Boston Energy Trading and Marketing, C001386), FUEL
+                CHARGE 0.51% (power units, 54% from ALLETE, C001673, and 42% from
+                Frederickson Power, C000467), EXCHANGE 0.088% (93% PacifiCorp, C001646),
+                REAL POWER TRANSMISSION LOSS 0.026% (99% NextEra Energy Power Marketing,
+                C000740, in 2014q1), GENERATOR IMBALANCE 0.022% ($/KW-MO, all from
+                Avangrid Renewables, C001526), CAPACITY 0.0040% (CENTS/KWH, 71% Oak
+                Creek Wind Power, C002061), ENERGY 0.00050% (95% $/MW-DAY from
+                Chambersburg Energy, C007572, in 2018q3), ENERGY IMBALANCE 0.000031%
+                (87% Amazon Energy, C004848) and REGULATION & FREQUENCY RESPONSE
+                0.0000028% (7 rows of reactive units from Fortistar North Tonawanda,
+                C003936). rate_units is never NULL, as the table schema requires.
           - foreign_key:
               arguments:
                 fk_column_names:
@@ -200,14 +181,14 @@ sources:
                 rows), so only energy and energy imbalance are checked. Observed more
                 than $1 low in 0.010% of these rows and more than $1 high in 0.0033%,
                 worst in 2014q1 (1.1% in total).
-          - expect_unique_key_fraction:
+          - expect_mostly_unique_key:
               arguments:
                 key_columns:
                   - year_quarter
                   - seller_company_id_ferc
                   - transaction_unique_id
                 partition_column: year_quarter
-                max_fraction: 0.0012
+                max_duplicate_fraction: 0.0012
               description: |-
                 The primary key ought to be (year_quarter, seller_company_id_ferc,
                 transaction_unique_id), but it repeats, so there is no enforced primary
@@ -226,24 +207,6 @@ sources:
                 Duplicates are counted one quarter at a time to bound memory, so this
                 test makes one pass over the table per quarter and is slow on the full
                 table.
-          - expect_energy_units:
-              arguments:
-                unit_col: rate_units
-                row_condition: product_name = 'UPLIFT'
-                max_failure_rate: 0.006
-              description: |-
-                Uplift (a make-whole payment by an RTO/ISO) is priced per unit of energy
-                or flat rate. Observed other units in 0.46% of rows with a rate unit
-                (mostly $/MW-DAY, $/MW and $/MW-MO), worst 4.0% (2015q3). 60% of rows
-                are flat rate.
-          - expect_energy_units:
-              arguments:
-                unit_col: rate_units
-                row_condition: product_name = 'REQUIREMENTS SERVICE'
-                max_failure_rate: 0.0011
-              description: |-
-                Requirements service is priced per unit of energy. Observed other units
-                in 0.083% of rows (mostly $/MW-MO and $/MW), worst 2.6% (2023q4).
         columns:
           - name: seller_company_id_ferc
             data_tests:

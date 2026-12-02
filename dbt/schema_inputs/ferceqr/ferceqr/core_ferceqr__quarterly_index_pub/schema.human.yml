@@ -26,7 +26,7 @@ sources:
                 observed. filer_unique_id is *not* a shared key across the two tables:
                 index_pub numbers additional publishers FS2, FS3, ... while identity
                 records are almost all FS1 or FA1.
-          - expect_unique_key_fraction:
+          - expect_mostly_unique_key:
               arguments:
                 key_columns:
                   - year_quarter

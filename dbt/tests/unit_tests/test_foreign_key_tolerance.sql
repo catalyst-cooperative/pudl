@@ -27,22 +27,22 @@ cases AS (
     SELECT 'tolerance_fail', 1, COUNT(*)
     FROM ({{ test_foreign_key(
         'child_table', ['child_quarter', 'child_id'],
-        'parent_table', ['parent_quarter', 'parent_id'], max_fraction=0.2
+        'parent_table', ['parent_quarter', 'parent_id'], max_failing_fraction=0.2
     ) }})
     UNION ALL
     SELECT 'tolerance_pass', 0, COUNT(*)
     FROM ({{ test_foreign_key(
         'child_table', ['child_quarter', 'child_id'],
-        'parent_table', ['parent_quarter', 'parent_id'], max_fraction=0.3
+        'parent_table', ['parent_quarter', 'parent_id'], max_failing_fraction=0.3
     ) }})
     UNION ALL
     -- Restricting the parent to flagged rows makes C2 missing too (2 of 4), and the
-    -- output is capped by sample_size.
+    -- output is capped by max_rows_reported.
     SELECT 'parent_condition_sample', 1, COUNT(*)
     FROM ({{ test_foreign_key(
         'child_table', ['child_quarter', 'child_id'],
         'parent_table', ['parent_quarter', 'parent_id'],
-        max_fraction=0.4, parent_row_condition='parent_flag', sample_size=1
+        max_failing_fraction=0.4, parent_row_condition='parent_flag', max_rows_reported=1
     ) }})
     UNION ALL
     -- Restricting the child to rows with child_n <= 3 leaves nothing missing.
@@ -68,7 +68,7 @@ rate_check AS (
     FROM ({{ test_foreign_key(
         'child_table', ['child_quarter', 'child_id'],
         'parent_table', ['parent_quarter', 'parent_id'],
-        parent_row_condition='parent_flag', sample_size=1
+        parent_row_condition='parent_flag', max_rows_reported=1
     ) }})
 )
 
