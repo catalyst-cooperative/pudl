@@ -62,8 +62,9 @@ def prepare_diff_reports(local_path: Path, plan: DeploymentPlan) -> None:
     """Get the PUDL Diff reports in prepared outputs ready to be distributed.
 
     A stable release replaces whatever reports its build carried with a comparison
-    against the previous stable release, which fails the deployment if it can't be
-    made, since a release's permanent record can't be added to later. Reports from a
+    against the previous stable release. The deployment fails if that report can't be
+    made, or any table can't be compared, since a release's permanent record can't be
+    added to later. Differences between the releases don't fail it. Reports from a
     branch or nightly build are kept as they are. Either way they are archived.
 
     Args:
@@ -72,7 +73,8 @@ def prepare_diff_reports(local_path: Path, plan: DeploymentPlan) -> None:
         plan: What's being deployed.
 
     Raises:
-        RuntimeError: If a stable release's report can't be made.
+        RuntimeError: If a stable release's report can't be made, or any table in it
+            can't be compared.
     """
     if plan.deploy_type == DeploymentType.STABLE:
         _replace_with_stable_report(local_path, plan)
@@ -99,11 +101,17 @@ def _replace_with_stable_report(local_path: Path, plan: DeploymentPlan) -> None:
         right_label=plan.git_tag,
     )
     report = diff_plan.run(right, local_path / PUDL_DIFF_DIRNAME)
-    if report is None:
-        raise RuntimeError(f"Couldn't read the previous release, {previous}.")
+    # Only a baseline that has to be looked up or named can be skipped, and here
+    # both the previous release's versioned path and its name are given.
+    assert report is not None  # noqa: S101
     if report.error is not None:
         raise RuntimeError(f"The PUDL Diff against {previous} failed: {report.error}")
+    if report.summary.failed_table_count:
+        raise RuntimeError(
+            f"The PUDL Diff against {previous} failed to compare these tables: "
+            f"{', '.join(report.summary.failed_tables)}"
+        )
     logger.info(
         f"PUDL Diff against {previous}: {report.summary.changed_table_count} tables "
-        f"changed, {report.summary.failed_table_count} failed."
+        f"changed."
     )

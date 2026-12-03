@@ -138,3 +138,18 @@ def test_prepare_diff_reports_fails_a_stable_release_if_the_diff_fails(
 
     with pytest.raises(RuntimeError, match="failed"):
         prepare_diff_reports(tmp_path / "outputs", stable_plan)
+
+
+def test_prepare_diff_reports_fails_a_stable_release_if_a_table_fails(
+    tmp_path: Path, mocker, stable_plan: DeploymentPlan, write_diff_dataset
+):
+    write_diff_dataset(tmp_path / "outputs", ["a"])
+    baseline = write_diff_dataset(tmp_path / "previous", ["a"])
+    (tmp_path / "previous" / "t.parquet").write_text("not a Parquet file")
+    mocker.patch.object(
+        pudl_diff, "list_stable_release_tags", return_value=["v2026.9.0"]
+    )
+    _patch_public_dataset(mocker, baseline)
+
+    with pytest.raises(RuntimeError, match=r"failed to compare these tables: t$"):
+        prepare_diff_reports(tmp_path / "outputs", stable_plan)
