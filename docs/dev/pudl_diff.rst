@@ -50,9 +50,10 @@ The baselines depend on the build's git tag:
 * **Untagged builds**, such as local runs, compare against the last nightly build only.
 * **Stable release builds** make no report in the ETL. Instead ``pudl_deploy``
   compares the prepared outputs against the previous stable release. This is a durable
-  record of how the data changed from release to release, so if it can't be made the
-  deployment fails. Any reports carried in the build outputs, such as those of a
-  nightly build being redeployed as a stable release, are replaced.
+  record of how the data changed from release to release, so if it can't be made, or
+  any table can't be compared, the deployment fails. Differences don't fail it. Any
+  reports carried in the build outputs, such as those of a nightly build being
+  redeployed as a stable release, are replaced.
 
 Stable releases are always read from, and recorded as, their versioned paths, e.g.
 ``s3://pudl.catalyst.coop/v2026.9.0/``, since the contents of
