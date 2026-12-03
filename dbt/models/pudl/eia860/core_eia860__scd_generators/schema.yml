@@ -7,6 +7,13 @@ sources:
           - foreign_key:
               arguments:
                 fk_column_names:
+                  - reporting_frequency_code_generator
+                pk_table_name: source('pudl', 'core_eia__codes_reporting_frequencies')
+                pk_column_names:
+                  - code
+          - foreign_key:
+              arguments:
+                fk_column_names:
                   - operational_status_code
                 pk_table_name: source('pudl', 'core_eia__codes_operational_status')
                 pk_column_names:
@@ -324,3 +331,4 @@ sources:
           - name: reactive_power_output_mvar
           - name: ferc_qualifying_facility
           - name: data_maturity
+          - name: reporting_frequency_code_generator

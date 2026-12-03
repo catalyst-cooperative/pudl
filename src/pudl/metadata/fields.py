@@ -93,10 +93,13 @@ from pudl.metadata.patterns import (
 )
 from pudl.metadata.sources import SOURCES
 
-# from pudl.transform.params.ferc1 import (
-#    PLANT_TYPE_CATEGORIES,
-#    PLANT_TYPE_CATEGORIES_HYDRO,
-# )
+REPORTING_FREQUENCY_CODE_DESCRIPTION: str = (
+    "level code that specifies what how often and what time period data has to be "
+    "reported for this entity (i.e. monthly data or annual totals). "
+    "See core_eia__codes_reporting_frequencies for more details. "
+    "Be aware that different EIA entities have different reporting frequency codes."
+)
+
 
 FIELD_METADATA: dict[str, dict[str, Any]] = {
     "delivered_gas_heat_content_mmbtu_per_mcf": {
@@ -7067,11 +7070,43 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
             "activities are reported on Schedule 6 of another company’s form."
         ),
     },
-    "reporting_frequency_code": {
+    "reporting_frequency_code_plant": {
         "type": "string",
-        "description": (
-            "Code that specifies what time period data has to be reported (i.e. monthly data or annual totals) and how often the power plant reports this data to EIA. See reporting_frequencies_eia for more details."
-        ),
+        "description": "Plant " + REPORTING_FREQUENCY_CODE_DESCRIPTION,
+        "constraints": {
+            "enum": sorted(
+                set(
+                    CODE_METADATA["core_eia__codes_reporting_frequencies"]["df"]["code"]
+                )
+            )
+        },
+    },
+    "reporting_frequency_code_generator": {
+        "type": "string",
+        "description": "Generator " + REPORTING_FREQUENCY_CODE_DESCRIPTION,
+        "constraints": {
+            "enum": sorted(
+                set(
+                    CODE_METADATA["core_eia__codes_reporting_frequencies"]["df"]["code"]
+                )
+            )
+        },
+    },
+    "reporting_frequency_code_boiler": {
+        "type": "string",
+        "description": "Boiler " + REPORTING_FREQUENCY_CODE_DESCRIPTION,
+        "constraints": {
+            "enum": sorted(
+                set(
+                    CODE_METADATA["core_eia__codes_reporting_frequencies"]["df"]["code"]
+                )
+            )
+        },
+    },
+    "reporting_frequency_code_prime_mover_energy_source": {
+        "type": "string",
+        "description": "Prime mover and energy source"
+        + REPORTING_FREQUENCY_CODE_DESCRIPTION,
         "constraints": {
             "enum": sorted(
                 set(
