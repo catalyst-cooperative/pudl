@@ -37,6 +37,7 @@ from typing import Literal
 
 import click
 
+from pudl import PUDL_PUBLIC_BUCKET
 from pudl.deploy.github import redeploy_eel_hole
 from pudl.deploy.pudl import (
     DeploymentPlan,
@@ -124,7 +125,7 @@ def _deploy_outputs(
         )
 
     if plan.gcs_temporary_hold:
-        gcs_path = f"gs://pudl.catalyst.coop/{plan.git_tag}/"
+        gcs_path = f"gs://{PUDL_PUBLIC_BUCKET}/{plan.git_tag}/"
         run_stage(
             stage_fn=set_gcs_temporary_hold,
             stage_name=DeployStage.GCS_TEMPORARY_HOLD,

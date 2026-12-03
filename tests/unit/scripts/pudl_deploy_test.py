@@ -10,7 +10,7 @@ from pudl.deploy.pudl import (
     ResolvedBuild,
     new_deploy_stage_results,
 )
-from pudl.helpers import DeploymentType
+from pudl.releases import DeploymentType
 from pudl.scripts import pudl_deploy
 from pudl.scripts.pudl_deploy import _deploy_outputs
 
