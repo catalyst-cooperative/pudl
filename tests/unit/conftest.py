@@ -8,6 +8,7 @@ import polars as pl
 import pytest
 from pudl_diff.dataset import PudlDiffDataset
 
+from pudl import diff
 from pudl.deploy.pudl import PARQUET_DATAPACKAGE_NAME
 from pudl.workspace.setup import PudlPaths
 
@@ -105,3 +106,25 @@ def write_diff_dataset() -> Callable[..., PudlDiffDataset]:
         return PudlDiffDataset(root, descriptor_name=descriptor_name)
 
     return write
+
+
+@pytest.fixture
+def publish_baseline(mocker) -> Callable[[PudlDiffDataset], None]:
+    """Stand in a local dataset for whatever baseline a PUDL Diff asks to read.
+
+    Reports still record the requested root as the baseline's location, so tests can
+    check which baseline was chosen without reading from the public buckets.
+    """
+
+    def publish(baseline: PudlDiffDataset) -> None:
+        mocker.patch.object(
+            diff,
+            "public_dataset",
+            side_effect=lambda root: PudlDiffDataset(
+                baseline.root,
+                descriptor_name=baseline.descriptor_name,
+                display_root=root,
+            ),
+        )
+
+    return publish

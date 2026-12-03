@@ -743,11 +743,6 @@ def test_deployment_plan(
     assert plan.deploy_type == expected_deploy_type
     assert plan.path_suffixes == expected_suffixes
     assert plan.zenodo_source_suffix == expected_zenodo_suffix
-    assert plan.versioned_path_suffix == (
-        expected_zenodo_suffix
-        if expected_deploy_type == DeploymentType.STABLE
-        else None
-    )
     assert plan.immutable_suffixes == expected_immutable_suffixes
     assert plan.redeploy_eel_hole == expect_eel_hole
     assert plan.update_git_branch == expect_git

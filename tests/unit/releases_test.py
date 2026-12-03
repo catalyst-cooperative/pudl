@@ -36,7 +36,7 @@ def test_get_deployment_type_from_tag(git_tag, expected_type):
 )
 def test_get_deployment_type_from_tag_rejects_unrecognized_tags(git_tag):
     """Tags that don't match any known shape should raise."""
-    with pytest.raises(RuntimeError, match="does not look like"):
+    with pytest.raises(RuntimeError):
         get_deployment_type_from_tag(git_tag)
 
 

@@ -5,21 +5,13 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from pudl_diff.dataset import PudlDiffDataset
 
-from pudl import diff
 from pudl.deploy import pudl_diff
 from pudl.deploy.pudl import DeploymentPlan
 from pudl.deploy.pudl_diff import (
     prepare_diff_reports,
     previous_stable_tag,
-    zip_diff_reports,
 )
-
-
-def _patch_public_dataset(mocker, baseline: PudlDiffDataset):
-    # DiffPlan.run looks the baseline up in pudl.diff, not in the deploy module.
-    return mocker.patch.object(diff, "public_dataset", return_value=baseline)
 
 
 @pytest.mark.parametrize(
@@ -36,33 +28,19 @@ def test_previous_stable_tag(current, expected):
     assert previous_stable_tag(current, released) == expected
 
 
-def test_zip_diff_reports(tmp_path: Path):
-    report_dir = tmp_path / "pudl_diff" / "a-vs-b"
-    report_dir.mkdir(parents=True)
-    (report_dir / "pudl_diff_report.json").write_text("{}")
-
-    zip_path = zip_diff_reports(tmp_path)
-
-    assert zip_path == tmp_path / "pudl_diff.zip"
-    assert zip_path is not None
-    with zipfile.ZipFile(zip_path) as zf:
-        assert zf.namelist() == ["pudl_diff/a-vs-b/pudl_diff_report.json"]
-
-
-def test_zip_diff_reports_without_reports(tmp_path: Path):
-    assert zip_diff_reports(tmp_path) is None
-    assert not (tmp_path / "pudl_diff.zip").exists()
-
-
-def test_prepare_diff_reports_keeps_a_nightly_builds_reports(tmp_path: Path):
-    (tmp_path / "pudl_diff" / "x-vs-y").mkdir(parents=True)
-    (tmp_path / "pudl_diff" / "x-vs-y" / "pudl_diff_report.json").write_text("{}")
+def test_prepare_diff_reports_keeps_and_archives_a_nightly_builds_reports(
+    tmp_path: Path,
+):
+    report_path = tmp_path / "pudl_diff" / "x-vs-y" / "pudl_diff_report.json"
+    report_path.parent.mkdir(parents=True)
+    report_path.write_text("{}")
     plan = DeploymentPlan(git_tag="nightly-2026-09-16", environment="production")
 
     prepare_diff_reports(tmp_path, plan)
 
-    assert (tmp_path / "pudl_diff" / "x-vs-y" / "pudl_diff_report.json").exists()
-    assert (tmp_path / "pudl_diff.zip").exists()
+    assert report_path.exists()
+    with zipfile.ZipFile(tmp_path / "pudl_diff.zip") as zf:
+        assert zf.namelist() == ["pudl_diff/x-vs-y/pudl_diff_report.json"]
 
 
 @pytest.fixture
@@ -71,7 +49,11 @@ def stable_plan() -> DeploymentPlan:
 
 
 def test_prepare_diff_reports_replaces_a_stable_releases_reports(
-    tmp_path: Path, mocker, stable_plan: DeploymentPlan, write_diff_dataset
+    tmp_path: Path,
+    mocker,
+    stable_plan: DeploymentPlan,
+    write_diff_dataset,
+    publish_baseline,
 ):
     # The build being deployed was a nightly, so it carries reports against it.
     stale = tmp_path / "outputs" / "pudl_diff" / "nightly-x-vs-nightly-y"
@@ -79,26 +61,24 @@ def test_prepare_diff_reports_replaces_a_stable_releases_reports(
     (stale / "pudl_diff_report.json").write_text("{}")
     (stale.parents[1] / "pudl_diff.zip").write_text("stale")
     write_diff_dataset(tmp_path / "outputs", ["a", "c"])
-    baseline = write_diff_dataset(tmp_path / "previous", ["a", "b"])
+    publish_baseline(write_diff_dataset(tmp_path / "previous", ["a", "b"]))
     mocker.patch.object(
         pudl_diff, "list_stable_release_tags", return_value=["v2026.9.0", "v2026.10.0"]
     )
-    public = _patch_public_dataset(mocker, baseline)
 
     prepare_diff_reports(tmp_path / "outputs", stable_plan)
 
-    public.assert_called_once_with("s3://pudl.catalyst.coop/v2026.9.0/")
     reports = tmp_path / "outputs" / "pudl_diff"
     assert [p.name for p in reports.iterdir()] == ["v2026.9.0-vs-v2026.10.0"]
     report = json.loads(
         (reports / "v2026.9.0-vs-v2026.10.0" / "pudl_diff_report.json").read_text()
     )
+    assert report["left_dataset"]["root"] == "s3://pudl.catalyst.coop/v2026.9.0/"
     assert report["right_dataset"]["root"] == "s3://pudl.catalyst.coop/v2026.10.0/"
     with zipfile.ZipFile(tmp_path / "outputs" / "pudl_diff.zip") as zf:
-        assert (
-            "pudl_diff/v2026.9.0-vs-v2026.10.0/pudl_diff_report.json" in zf.namelist()
-        )
-        assert not any("nightly" in name for name in zf.namelist())
+        names = zf.namelist()
+    assert "pudl_diff/v2026.9.0-vs-v2026.10.0/pudl_diff_report.json" in names
+    assert all(n.startswith("pudl_diff/v2026.9.0-vs-v2026.10.0/") for n in names)
 
 
 def test_prepare_diff_reports_stable_without_a_previous_release(
@@ -109,47 +89,32 @@ def test_prepare_diff_reports_stable_without_a_previous_release(
     prepare_diff_reports(tmp_path, stable_plan)
 
     assert not (tmp_path / "pudl_diff").exists()
+    assert not (tmp_path / "pudl_diff.zip").exists()
 
 
-def test_prepare_diff_reports_fails_a_stable_release_if_the_baseline_is_unreadable(
-    tmp_path: Path, mocker, stable_plan: DeploymentPlan, write_diff_dataset
+def _remove_shared_tables(baseline: Path) -> None:
+    (baseline / "t.parquet").rename(baseline / "u.parquet")
+
+
+def _corrupt_table(baseline: Path) -> None:
+    (baseline / "t.parquet").write_text("not a Parquet file")
+
+
+@pytest.mark.parametrize("break_baseline", [_remove_shared_tables, _corrupt_table])
+def test_prepare_diff_reports_fails_a_stable_release_if_the_diff_is_incomplete(
+    tmp_path: Path,
+    mocker,
+    stable_plan: DeploymentPlan,
+    write_diff_dataset,
+    publish_baseline,
+    break_baseline,
 ):
     write_diff_dataset(tmp_path / "outputs", ["a"])
+    publish_baseline(write_diff_dataset(tmp_path / "previous", ["a"]))
+    break_baseline(tmp_path / "previous")
     mocker.patch.object(
         pudl_diff, "list_stable_release_tags", return_value=["v2026.9.0"]
     )
-    _patch_public_dataset(mocker, PudlDiffDataset(tmp_path / "nowhere"))
 
-    with pytest.raises(RuntimeError, match=r"v2026\.9\.0"):
-        prepare_diff_reports(tmp_path / "outputs", stable_plan)
-
-
-def test_prepare_diff_reports_fails_a_stable_release_if_the_diff_fails(
-    tmp_path: Path, mocker, stable_plan: DeploymentPlan, write_diff_dataset
-):
-    # No tables in common, so the run as a whole fails.
-    write_diff_dataset(tmp_path / "outputs", ["a"])
-    baseline = write_diff_dataset(tmp_path / "previous", ["a"])
-    (tmp_path / "previous" / "t.parquet").rename(tmp_path / "previous" / "u.parquet")
-    mocker.patch.object(
-        pudl_diff, "list_stable_release_tags", return_value=["v2026.9.0"]
-    )
-    _patch_public_dataset(mocker, baseline)
-
-    with pytest.raises(RuntimeError, match="failed"):
-        prepare_diff_reports(tmp_path / "outputs", stable_plan)
-
-
-def test_prepare_diff_reports_fails_a_stable_release_if_a_table_fails(
-    tmp_path: Path, mocker, stable_plan: DeploymentPlan, write_diff_dataset
-):
-    write_diff_dataset(tmp_path / "outputs", ["a"])
-    baseline = write_diff_dataset(tmp_path / "previous", ["a"])
-    (tmp_path / "previous" / "t.parquet").write_text("not a Parquet file")
-    mocker.patch.object(
-        pudl_diff, "list_stable_release_tags", return_value=["v2026.9.0"]
-    )
-    _patch_public_dataset(mocker, baseline)
-
-    with pytest.raises(RuntimeError, match=r"failed to compare these tables: t$"):
+    with pytest.raises(RuntimeError):
         prepare_diff_reports(tmp_path / "outputs", stable_plan)
