@@ -36,10 +36,11 @@ The ETL runs PUDL Diff in the ``pudl_diff`` asset, which depends only on
   ``$PUDL_OUTPUT/pudl_diff/local-vs-local/``.
 * ``dg_nightly.yml``, used by builds on Google Batch, compares against earlier builds.
 
-To compare a local build against earlier builds in the ETL, launch it with a config
-that sets ``run: true`` and ``compare_to_self: false`` for ``pudl_diff``, and
-``left_root`` too if you want to choose the baseline. Without any config the asset is
-off.
+Without any config, as when materializing assets from the Dagster UI, the asset
+compares the outputs against themselves. To compare a local build against earlier
+builds instead, launch it with a config that sets ``compare_to_self: false`` for
+``pudl_diff``, and ``left_root`` too if you want to choose the baseline. Set
+``run: false`` to turn the asset off.
 
 FERC EQR tables are never compared.
 

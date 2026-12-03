@@ -5,7 +5,8 @@ The asset has two modes, chosen by its run config:
 * With ``compare_to_self``, the outputs are compared against themselves. This is a
   smoke test of PUDL Diff on the data that was just built, which downloads nothing.
   The only correct answer is that every table is identical, so anything else fails
-  the asset. ``dg_fast.yml``, ``dg_full.yml``, and ``dg_pytest.yml`` use this.
+  the asset. This is the default, and ``dg_fast.yml``, ``dg_full.yml``, and
+  ``dg_pytest.yml`` use it.
 * Otherwise, they are compared against earlier builds, as decided by
   :func:`pudl.diff.plan_build_diffs`. Differences are expected, so this never fails.
   ``dg_nightly.yml`` uses this for builds on Google Batch.
@@ -37,13 +38,13 @@ logger = get_logger(__name__)
 class PudlDiffConfig(dg.Config):
     """Whether to run PUDL Diff, and what to compare against."""
 
-    run: bool = False
+    run: bool = True
     """Run PUDL Diff."""
-    compare_to_self: bool = False
+    compare_to_self: bool = True
     """Compare the outputs against themselves, and fail unless they're identical."""
     left_root: str | None = None
-    """Compare only against the dataset at this root. Can't be used with
-    ``compare_to_self``."""
+    """Compare only against the dataset at this root. Requires setting
+    ``compare_to_self`` to false."""
 
     @pydantic.model_validator(mode="after")
     def _only_one_baseline(self) -> PudlDiffConfig:

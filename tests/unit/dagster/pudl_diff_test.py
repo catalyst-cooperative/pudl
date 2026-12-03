@@ -45,8 +45,8 @@ def _reports(context) -> list[Path]:
     return list(reports_dir.glob("*/pudl_diff_report.json"))
 
 
-def test_pudl_diff_is_skipped_by_default(context):
-    _invoke(context)
+def test_pudl_diff_can_be_turned_off(context):
+    _invoke(context, run=False)
 
     assert not _reports(context)
 
@@ -61,7 +61,7 @@ def test_pudl_diff_compares_against_the_configured_baseline(
     _write_dataset(context.resources.pudl_paths.parquet_path(), table, ["x"])
     _write_dataset(tmp_path / "baseline", table, ["x"])
 
-    _invoke(context, run=True, left_root=str(tmp_path / "baseline"))
+    _invoke(context, compare_to_self=False, left_root=str(tmp_path / "baseline"))
 
     assert len(_reports(context)) == 1
 
@@ -74,16 +74,16 @@ def test_pudl_diff_never_fails_the_build_against_a_baseline(context, mocker):
     )
     run = mocker.patch.object(DiffPlan, "run", side_effect=OSError("boom"))
 
-    _invoke(context, run=True)
+    _invoke(context, compare_to_self=False)
 
     assert run.call_count == 2
 
 
-def test_pudl_diff_self_comparison_passes_on_identical_outputs(context):
+def test_pudl_diff_compares_outputs_to_themselves_by_default(context):
     parquet_path = context.resources.pudl_paths.parquet_path()
     _write_dataset(parquet_path, pl.DataFrame({"x": [1, 2]}), ["x"])
 
-    _invoke(context, run=True, compare_to_self=True)
+    _invoke(context)
 
     [report] = _reports(context)
     assert report.parent.name == "local-vs-local"
@@ -102,9 +102,9 @@ def test_pudl_diff_self_comparison_fails(context, primary_key):
         _write_dataset(parquet_path, pl.DataFrame({"x": [1, 2]}), primary_key)
 
     with pytest.raises(RuntimeError):
-        _invoke(context, run=True, compare_to_self=True)
+        _invoke(context)
 
 
 def test_pudl_diff_config_rejects_two_baselines():
     with pytest.raises(pydantic.ValidationError):
-        PudlDiffConfig(compare_to_self=True, left_root="/a")
+        PudlDiffConfig(left_root="/a")
