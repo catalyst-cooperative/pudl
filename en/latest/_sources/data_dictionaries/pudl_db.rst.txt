@@ -3595,6 +3595,10 @@ Columns
     - date
     - 
     - Date reported.
+  * - reporting_frequency_code_prime_mover_energy_source
+    - string
+    - 
+    - Prime mover and energy sourcelevel code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia__codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.
   * - utility_id_eia
     - integer
     - 
@@ -3851,6 +3855,10 @@ Columns
     - date
     - 
     - Date reported.
+  * - reporting_frequency_code_plant
+    - string
+    - 
+    - Plant level code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia__codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.
   * - secondary_transportation_mode_code
     - string
     - 
@@ -4035,6 +4043,10 @@ Columns
     - date
     - 
     - Date reported.
+  * - reporting_frequency_code_generator
+    - string
+    - 
+    - Generator level code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia__codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.
   * - unit_id_pudl
     - integer
     - 
@@ -4240,6 +4252,10 @@ Columns
     - date
     - 
     - Date reported.
+  * - reporting_frequency_code_prime_mover_energy_source
+    - string
+    - 
+    - Prime mover and energy sourcelevel code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia__codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.
   * - utility_id_eia
     - integer
     - 
@@ -4606,6 +4622,10 @@ Columns
     - date
     - 
     - Date reported.
+  * - reporting_frequency_code_prime_mover_energy_source
+    - string
+    - 
+    - Prime mover and energy sourcelevel code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia__codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.
   * - utility_id_eia
     - integer
     - 
@@ -4802,6 +4822,10 @@ Columns
     - date
     - 
     - Date reported.
+  * - reporting_frequency_code_plant
+    - string
+    - 
+    - Plant level code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia__codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.
   * - state
     - string
     - 
@@ -4978,6 +5002,10 @@ Columns
     - date
     - 
     - Date reported.
+  * - reporting_frequency_code_generator
+    - string
+    - 
+    - Generator level code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia__codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.
   * - unit_id_pudl
     - integer
     - 
@@ -5535,6 +5563,10 @@ Columns
     - date
     - 
     - Date reported.
+  * - reporting_frequency_code_prime_mover_energy_source
+    - string
+    - 
+    - Prime mover and energy sourcelevel code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia__codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.
   * - utility_id_eia
     - integer
     - 
@@ -5901,6 +5933,10 @@ Columns
     - date
     - 
     - Date reported.
+  * - reporting_frequency_code_prime_mover_energy_source
+    - string
+    - 
+    - Prime mover and energy sourcelevel code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia__codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.
   * - utility_id_eia
     - integer
     - 
@@ -6097,6 +6133,10 @@ Columns
     - date
     - 
     - Date reported.
+  * - reporting_frequency_code_plant
+    - string
+    - 
+    - Plant level code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia__codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.
   * - state
     - string
     - 
@@ -6273,6 +6313,10 @@ Columns
     - date
     - 
     - Date reported.
+  * - reporting_frequency_code_generator
+    - string
+    - 
+    - Generator level code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia__codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.
   * - unit_id_pudl
     - integer
     - 
@@ -7022,6 +7066,10 @@ Columns
     - date
     - 
     - Date reported.
+  * - reporting_frequency_code_prime_mover_energy_source
+    - string
+    - 
+    - Prime mover and energy sourcelevel code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia__codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.
   * - utility_id_eia
     - integer
     - 
@@ -8605,6 +8653,10 @@ Columns
     - date
     - 
     - Date reported.
+  * - reporting_frequency_code_boiler
+    - string
+    - 
+    - Boiler level code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia__codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.
   * - so2_control_existing_caaa_compliance_strategy_1
     - string
     - 
@@ -10177,10 +10229,10 @@ Columns
     - date
     - 
     - Date reported.
-  * - reporting_frequency_code
+  * - reporting_frequency_code_plant
     - string
     - 
-    - Code that specifies what time period data has to be reported (i.e. monthly data or annual totals) and how often the power plant reports this data to EIA. See reporting_frequencies_eia for more details.
+    - Plant level code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia__codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.
   * - sector_id_eia
     - integer
     - 
@@ -27042,6 +27094,10 @@ Columns
     - date
     - 
     - Date reported.
+  * - reporting_frequency_code_boiler
+    - string
+    - 
+    - Boiler level code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia__codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.
   * - so2_control_existing_caaa_compliance_strategy_1
     - string
     - 
@@ -27623,6 +27679,10 @@ Columns
     - date
     - 
     - Date reported.
+  * - reporting_frequency_code_generator
+    - string
+    - 
+    - Generator level code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia__codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.
   * - startup_source_code_1
     - string
     - 
@@ -28903,10 +28963,10 @@ Columns
     - date
     - 
     - Date reported.
-  * - reporting_frequency_code
+  * - reporting_frequency_code_plant
     - string
     - 
-    - Code that specifies what time period data has to be reported (i.e. monthly data or annual totals) and how often the power plant reports this data to EIA. See reporting_frequencies_eia for more details.
+    - Plant level code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia__codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.
   * - sector_id_eia
     - integer
     - 
@@ -34699,6 +34759,124 @@ Columns
     - 
     - Date reported.
 
+.. _core_eia923__scd_prime_mover_energy_sources:
+
+-------------------------------------------------------------------------------
+core_eia923__scd_prime_mover_energy_sources
+-------------------------------------------------------------------------------
+Noticed any irregularities with this table? `File a report. <https://github.com/catalyst-cooperative/pudl/issues/new?template=data_bug_report.yml&table=core_eia923__scd_prime_mover_energy_sources>`__
+
+Slowly changing dimension (SCD) table describing attributes of plant, prime mover and energy source code which may vary from year to year. Compiled from all EIA data, but mostly EIA-923.
+
+
+Most-recent data:
+  2026
+
+
+Processing:
+  Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
+
+Source:
+  EIA Form 923 -- Power Plant Operations Report
+
+Primary key:
+  plant_id_eia, report_date, prime_mover_code, energy_source_code
+
+
+Usage Warnings
+^^^^^^^^^^^^^^
+
+
+* Data has been drawn from several EIA sources which are not always consistent with each other, and PUDL chooses the most consistent or relevant value to facilitate cross-referencing even if that means some values will differ from the raw sources. See `Harvesting <https://docs.catalyst.coop/pudl/en/latest/data_dictionaries/usage_warnings.html#harvested>`__ for details, and see `Entity Resolution Methodology <https://docs.catalyst.coop/pudl/en/latest/methodology/entity_resolution.html>`__ for a fuller conceptual overview.
+
+
+
+
+
+Additional Details
+^^^^^^^^^^^^^^^^^^
+
+  This table is the home for canonical values that may vary from year to year for each plant_id_eia, prime_mover_code and energy_source_code.This is a somewhat unintuitive level of granularity, but several EIA-923 tabs are reported at this level and the reporting frequency code is reported at this level. All tables downstream of this one inherit the canonical values established here.
+
+Access methods
+^^^^^^^^^^^^^^^
+
+* `Browse and query this table online <https://data.catalyst.coop/preview/pudl/core_eia923__scd_prime_mover_energy_sources>`__
+* `Download this table as a Parquet file <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/core_eia923__scd_prime_mover_energy_sources.parquet>`__
+
+.. tab-set::
+
+   .. tab-item:: pandas
+
+      .. code-block:: python
+
+         import pandas as pd
+         df = pd.read_parquet(
+               "s3://pudl.catalyst.coop/nightly/core_eia923__scd_prime_mover_energy_sources.parquet",
+               dtype_backend="pyarrow",
+         )
+
+   .. tab-item:: polars
+
+      .. code-block:: python
+
+         import polars as pl
+         df = pl.read_parquet(
+               "s3://pudl.catalyst.coop/nightly/core_eia923__scd_prime_mover_energy_sources.parquet",
+               storage_options={"aws_region": "us-west-2", "aws_skip_signature": "True"},
+         )
+
+   .. tab-item:: SQL (DuckDB)
+
+      .. code-block:: sql
+
+         INSTALL httpfs;
+         LOAD httpfs;
+         -- Path-style S3 addressing is required because our bucket name contains dots.
+         CREATE SECRET (TYPE s3, PROVIDER config, REGION 'us-west-2', URL_STYLE 'path');
+         SELECT * FROM 's3://pudl.catalyst.coop/nightly/core_eia923__scd_prime_mover_energy_sources.parquet';
+
+   .. tab-item:: R
+
+      .. code-block:: r
+
+         library(arrow)
+         df <- read_parquet(
+               "s3://pudl.catalyst.coop/nightly/core_eia923__scd_prime_mover_energy_sources.parquet"
+         )
+
+Columns
+^^^^^^^
+
+.. list-table::
+  :widths: auto
+  :header-rows: 1
+
+  * - **Field Name**
+    - **Type**
+    - **Unit**
+    - **Description**
+  * - energy_source_code
+    - string
+    - 
+    - A 2-3 letter code indicating the energy source (e.g. fuel type) associated with the record.
+  * - plant_id_eia
+    - integer
+    - 
+    - The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.
+  * - prime_mover_code
+    - string
+    - 
+    - Code for the type of prime mover (e.g. CT, CG)
+  * - report_date
+    - date
+    - 
+    - Date reported.
+  * - reporting_frequency_code_prime_mover_energy_source
+    - string
+    - 
+    - Prime mover and energy sourcelevel code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia__codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.
+
 .. _core_eia930__hourly_interchange:
 
 -------------------------------------------------------------------------------
@@ -37939,7 +38117,7 @@ core_eia__codes_reporting_frequencies
 -------------------------------------------------------------------------------
 Noticed any irregularities with this table? `File a report. <https://github.com/catalyst-cooperative/pudl/issues/new?template=data_bug_report.yml&table=core_eia__codes_reporting_frequencies>`__
 
-Code table containing descriptions of categorical codes for the reporting frequencies used by plants in the EIA-923.
+Code table containing descriptions of categorical codes for the reporting frequencies used by entities (plants, generators, boilers and prime-mover/energy-source's) in the EIA-923.
 
 
 Most-recent data:
@@ -58046,6 +58224,152 @@ Columns
     - integer
     - 
     - The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.
+  * - record_occurrences
+    - integer
+    - count
+    - The number of times this particular ``record_value`` occurs across the pre-entity resolution tables in association with this particular entity.
+  * - record_value
+    - string
+    - 
+    - The original values found in PUDL _core table records that were used as ingredients to the entity resolution process.
+  * - report_date
+    - date
+    - 
+    - Date reported.
+  * - valid_until_date
+    - date
+    - 
+    - The record in the changelog is valid until this date. The record is valid from the report_date up until but not including the valid_until_date.
+
+.. _i_core_eia__forensics_entity_resolution_prime_mover_energy_sources:
+
+-------------------------------------------------------------------------------
+_core_eia__forensics_entity_resolution_prime_mover_energy_sources
+-------------------------------------------------------------------------------
+Noticed any irregularities with this table? `File a report. <https://github.com/catalyst-cooperative/pudl/issues/new?template=data_bug_report.yml&table=_core_eia__forensics_entity_resolution_prime_mover_energy_sources>`__
+
+Forensic table of the statistics determining how we choose a single consistent value during entity resolution for plant_id_eia, prime_mover_code, energy_source_code.
+
+
+
+Processing:
+  Data has been cleaned but not tidied/normalized. Published only temporarily and may be removed without notice.
+
+Source:
+  EIA -- Mix of multiple EIA Forms
+
+Primary key:
+  This table has no primary key.
+
+
+Usage Warnings
+^^^^^^^^^^^^^^
+
+
+* This table is meant for forensic purposes only. It contains all values which were used to choose canonical or golden-record. See `Entity Resolution Methodology <https://docs.catalyst.coop/pudl/en/latest/methodology/entity_resolution.html>`__ for a fuller conceptual overview.
+
+* Contains information from multiple raw inputs.
+
+
+
+
+
+Additional Details
+^^^^^^^^^^^^^^^^^^
+
+  This is a forensic table containing the input values used to
+  choose canonical values during entity resolution. It is not a cleaned up table - it
+  is meant for forensic purposes only. If you have a question about why a value is
+  reported in an ``scd``, ``entity`` or ``out`` table, you can find out all of the inputs
+  that were used as ingredients to find the canonical value. You can filter by the
+  column_name and the entity id to find all of the possible input values.
+
+Access methods
+^^^^^^^^^^^^^^^
+
+* `Browse and query this table online <https://data.catalyst.coop/preview/pudl/_core_eia__forensics_entity_resolution_prime_mover_energy_sources>`__
+* `Download this table as a Parquet file <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/_core_eia__forensics_entity_resolution_prime_mover_energy_sources.parquet>`__
+
+.. tab-set::
+
+   .. tab-item:: pandas
+
+      .. code-block:: python
+
+         import pandas as pd
+         df = pd.read_parquet(
+               "s3://pudl.catalyst.coop/nightly/_core_eia__forensics_entity_resolution_prime_mover_energy_sources.parquet",
+               dtype_backend="pyarrow",
+         )
+
+   .. tab-item:: polars
+
+      .. code-block:: python
+
+         import polars as pl
+         df = pl.read_parquet(
+               "s3://pudl.catalyst.coop/nightly/_core_eia__forensics_entity_resolution_prime_mover_energy_sources.parquet",
+               storage_options={"aws_region": "us-west-2", "aws_skip_signature": "True"},
+         )
+
+   .. tab-item:: SQL (DuckDB)
+
+      .. code-block:: sql
+
+         INSTALL httpfs;
+         LOAD httpfs;
+         -- Path-style S3 addressing is required because our bucket name contains dots.
+         CREATE SECRET (TYPE s3, PROVIDER config, REGION 'us-west-2', URL_STYLE 'path');
+         SELECT * FROM 's3://pudl.catalyst.coop/nightly/_core_eia__forensics_entity_resolution_prime_mover_energy_sources.parquet';
+
+   .. tab-item:: R
+
+      .. code-block:: r
+
+         library(arrow)
+         df <- read_parquet(
+               "s3://pudl.catalyst.coop/nightly/_core_eia__forensics_entity_resolution_prime_mover_energy_sources.parquet"
+         )
+
+Columns
+^^^^^^^
+
+.. list-table::
+  :widths: auto
+  :header-rows: 1
+
+  * - **Field Name**
+    - **Type**
+    - **Unit**
+    - **Description**
+  * - column_name
+    - string
+    - 
+    - The name of the column.
+  * - consistent_rate
+    - number
+    - 
+    - What portion of the entity's records were reported with this particular ``record_value``. This is calculated by dividing the ``record_occurrences`` by the ``entity_occurrences``.
+  * - energy_source_code
+    - string
+    - 
+    - A 2-3 letter code indicating the energy source (e.g. fuel type) associated with the record.
+  * - entity_occurrences
+    - integer
+    - count
+    - The number of times this entity - aka this particular utility, plant, etc - occurs across the pre-entity resolution tables.
+  * - is_candidate
+    - boolean
+    - 
+    - Is this record a candidate for being the canonical value? This is based on ``consistent_rate``. By default PUDL requires values to be at least 70 percent consistent to pass this consistency check. There are exceptions to the default 70 percent consistency check for columns like plant or utility names when we always want a value - for those instances we choose the most frequently occurring value regardless of how consistently it was reported.
+  * - plant_id_eia
+    - integer
+    - 
+    - The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.
+  * - prime_mover_code
+    - string
+    - 
+    - Code for the type of prime mover (e.g. CT, CG)
   * - record_occurrences
     - integer
     - count

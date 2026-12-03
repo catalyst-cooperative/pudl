@@ -15,7 +15,7 @@
         gtag('config', 'G-EXWBBTVMWK');
     </script>
     
-    <title>pudl.metadata.fields &#8212; PUDL 2026.11.1.dev27 documentation</title>
+    <title>pudl.metadata.fields &#8212; PUDL 2026.11.1.dev28 documentation</title>
   
   
   
@@ -48,7 +48,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=8ddf721d"></script>
+    <script src="../../../_static/documentation_options.js?v=2fa8835a"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -496,8 +496,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev27 documentation - Home"/>
-    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev27 documentation - Home"/>
+    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev28 documentation - Home"/>
+    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev28 documentation - Home"/>
   
   
 </a></div>
@@ -965,10 +965,16 @@ window.runMermaid = runMermaid;</script>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pudl.metadata.sources</span><span class="w"> </span><span class="kn">import</span> <span class="n">SOURCES</span>
 
-<span class="c1"># from pudl.transform.params.ferc1 import (</span>
-<span class="c1">#    PLANT_TYPE_CATEGORIES,</span>
-<span class="c1">#    PLANT_TYPE_CATEGORIES_HYDRO,</span>
-<span class="c1"># )</span>
+<div class="viewcode-block" id="REPORTING_FREQUENCY_CODE_DESCRIPTION">
+<a class="viewcode-back" href="../../../autoapi/pudl/metadata/fields/index.html#pudl.metadata.fields.REPORTING_FREQUENCY_CODE_DESCRIPTION">[docs]</a>
+<span class="n">REPORTING_FREQUENCY_CODE_DESCRIPTION</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"level code that specifies what how often and what time period data has to be "</span>
+    <span class="s2">"reported for this entity (i.e. monthly data or annual totals). "</span>
+    <span class="s2">"See core_eia__codes_reporting_frequencies for more details. "</span>
+    <span class="s2">"Be aware that different EIA entities have different reporting frequency codes."</span>
+<span class="p">)</span></div>
+
+
 
 <div class="viewcode-block" id="FIELD_METADATA">
 <a class="viewcode-back" href="../../../autoapi/pudl/metadata/fields/index.html#pudl.metadata.fields.FIELD_METADATA">[docs]</a>
@@ -7941,11 +7947,43 @@ window.runMermaid = runMermaid;</script>
             <span class="s2">"activities are reported on Schedule 6 of another company’s form."</span>
         <span class="p">),</span>
     <span class="p">},</span>
-    <span class="s2">"reporting_frequency_code"</span><span class="p">:</span> <span class="p">{</span>
+    <span class="s2">"reporting_frequency_code_plant"</span><span class="p">:</span> <span class="p">{</span>
         <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">,</span>
-        <span class="s2">"description"</span><span class="p">:</span> <span class="p">(</span>
-            <span class="s2">"Code that specifies what time period data has to be reported (i.e. monthly data or annual totals) and how often the power plant reports this data to EIA. See reporting_frequencies_eia for more details."</span>
-        <span class="p">),</span>
+        <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Plant "</span> <span class="o">+</span> <span class="n">REPORTING_FREQUENCY_CODE_DESCRIPTION</span><span class="p">,</span>
+        <span class="s2">"constraints"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"enum"</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span>
+                <span class="nb">set</span><span class="p">(</span>
+                    <span class="n">CODE_METADATA</span><span class="p">[</span><span class="s2">"core_eia__codes_reporting_frequencies"</span><span class="p">][</span><span class="s2">"df"</span><span class="p">][</span><span class="s2">"code"</span><span class="p">]</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+        <span class="p">},</span>
+    <span class="p">},</span>
+    <span class="s2">"reporting_frequency_code_generator"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">,</span>
+        <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Generator "</span> <span class="o">+</span> <span class="n">REPORTING_FREQUENCY_CODE_DESCRIPTION</span><span class="p">,</span>
+        <span class="s2">"constraints"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"enum"</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span>
+                <span class="nb">set</span><span class="p">(</span>
+                    <span class="n">CODE_METADATA</span><span class="p">[</span><span class="s2">"core_eia__codes_reporting_frequencies"</span><span class="p">][</span><span class="s2">"df"</span><span class="p">][</span><span class="s2">"code"</span><span class="p">]</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+        <span class="p">},</span>
+    <span class="p">},</span>
+    <span class="s2">"reporting_frequency_code_boiler"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">,</span>
+        <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Boiler "</span> <span class="o">+</span> <span class="n">REPORTING_FREQUENCY_CODE_DESCRIPTION</span><span class="p">,</span>
+        <span class="s2">"constraints"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"enum"</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span>
+                <span class="nb">set</span><span class="p">(</span>
+                    <span class="n">CODE_METADATA</span><span class="p">[</span><span class="s2">"core_eia__codes_reporting_frequencies"</span><span class="p">][</span><span class="s2">"df"</span><span class="p">][</span><span class="s2">"code"</span><span class="p">]</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+        <span class="p">},</span>
+    <span class="p">},</span>
+    <span class="s2">"reporting_frequency_code_prime_mover_energy_source"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">,</span>
+        <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Prime mover and energy source"</span>
+        <span class="o">+</span> <span class="n">REPORTING_FREQUENCY_CODE_DESCRIPTION</span><span class="p">,</span>
         <span class="s2">"constraints"</span><span class="p">:</span> <span class="p">{</span>
             <span class="s2">"enum"</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span>
                 <span class="nb">set</span><span class="p">(</span>

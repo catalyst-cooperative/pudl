@@ -76,6 +76,13 @@
 
 ### Bug Fixes & Data Cleaning
 
+* The previous plant-level column `reporting_frequency_code` was determined to be
+  reported at the level of the primary-key of each original EIA-923 tab, with some
+  plants reporting sub-plant data at more than one reporting frequency. We have made
+  this column a multi-entity column with a suffix delineating the entity (ex:
+  `reporting_frequency_code_plant` or `reporting_frequency_code_generator`).
+  See [#1933](https://github.com/catalyst-cooperative/pudl/issues/1933) and [#5799](https://github.com/catalyst-cooperative/pudl/pull/5799).
+
 ### Performance Improvements
 
 * Fixed `persist_table_as_parquet` writing a row group for every tiny batch DuckDB

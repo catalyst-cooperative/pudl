@@ -19,7 +19,7 @@
 <link rel="alternate" type="text/markdown" title="Markdown version of this page" href="release_notes.html.md" />
 <link rel="alternate" type="text/markdown" href="release_notes.html.md">
 <link rel="describedby" href="llms.txt">
-    <title>PUDL Release Notes &#8212; PUDL 2026.11.1.dev27 documentation</title>
+    <title>PUDL Release Notes &#8212; PUDL 2026.11.1.dev28 documentation</title>
   
   
   
@@ -52,7 +52,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=8ddf721d"></script>
+    <script src="_static/documentation_options.js?v=2fa8835a"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
@@ -143,8 +143,8 @@
       
     
     
-    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev27 documentation - Home"/>
-    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev27 documentation - Home"/>
+    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev28 documentation - Home"/>
+    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev28 documentation - Home"/>
   
   
 </a></div>
@@ -605,6 +605,14 @@ the working and mapped partitions are all in the raw archives. See <a class="ref
 </section>
 <section id="bug-fixes-data-cleaning">
 <h3>Bug Fixes &amp; Data Cleaning<a class="headerlink" href="#bug-fixes-data-cleaning" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>The previous plant-level column <code class="docutils literal notranslate"><span class="pre">reporting_frequency_code</span></code> was determined to be
+reported at the level of the primary-key of each original EIA-923 tab, with some
+plants reporting sub-plant data at more than one reporting frequency. We have made
+this column a multi-entity column with a suffix delineating the entity (ex:
+<code class="docutils literal notranslate"><span class="pre">reporting_frequency_code_plant</span></code> or <code class="docutils literal notranslate"><span class="pre">reporting_frequency_code_generator</span></code>).
+See <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/1933">#1933</a> and <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5799">#5799</a>.</p></li>
+</ul>
 </section>
 <section id="performance-improvements">
 <h3>Performance Improvements<a class="headerlink" href="#performance-improvements" title="Link to this heading">#</a></h3>

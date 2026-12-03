@@ -15,7 +15,7 @@
         gtag('config', 'G-EXWBBTVMWK');
     </script>
     
-    <title>pudl.transform.eia &#8212; PUDL 2026.11.1.dev27 documentation</title>
+    <title>pudl.transform.eia &#8212; PUDL 2026.11.1.dev28 documentation</title>
   
   
   
@@ -48,7 +48,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=8ddf721d"></script>
+    <script src="../../../_static/documentation_options.js?v=2fa8835a"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -496,8 +496,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev27 documentation - Home"/>
-    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev27 documentation - Home"/>
+    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev28 documentation - Home"/>
+    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev28 documentation - Home"/>
   
   
 </a></div>
@@ -2503,8 +2503,18 @@ window.runMermaid = runMermaid;</script>
         <span class="n">ins</span><span class="o">=</span><span class="p">{</span><span class="n">table_name</span><span class="p">:</span> <span class="n">AssetIn</span><span class="p">()</span> <span class="k">for</span> <span class="n">table_name</span> <span class="ow">in</span> <span class="n">HARVESTABLE_ASSETS</span><span class="p">}</span>
         <span class="o">|</span> <span class="p">{</span><span class="s2">"_core_censuspep__yearly_geocodes"</span><span class="p">:</span> <span class="n">AssetIn</span><span class="p">()},</span>
         <span class="n">outs</span><span class="o">=</span><span class="p">{</span>
-            <span class="sa">f</span><span class="s2">"core_eia__entity_</span><span class="si">{</span><span class="n">entity</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="n">AssetOut</span><span class="p">(</span><span class="n">io_manager_key</span><span class="o">=</span><span class="n">io_manager_key</span><span class="p">),</span>
-            <span class="sa">f</span><span class="s2">"core_eia860__scd_</span><span class="si">{</span><span class="n">entity</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="n">AssetOut</span><span class="p">(</span><span class="n">io_manager_key</span><span class="o">=</span><span class="n">io_manager_key</span><span class="p">),</span>
+            <span class="sa">f</span><span class="s2">"core_eia__entity_</span><span class="si">{</span><span class="n">entity</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="n">AssetOut</span><span class="p">(</span>
+                <span class="c1"># the pm-esc entity has no static entity columns, so</span>
+                <span class="c1"># we don't publish this table</span>
+                <span class="n">io_manager_key</span><span class="o">=</span><span class="p">(</span>
+                    <span class="n">io_manager_key</span>
+                    <span class="k">if</span> <span class="n">entity</span> <span class="o">!=</span> <span class="n">EiaEntity</span><span class="o">.</span><span class="n">PRIME_MOVER_ENERGY_SOURCES</span>
+                    <span class="k">else</span> <span class="s2">"io_manager"</span>
+                <span class="p">)</span>
+            <span class="p">),</span>
+            <span class="sa">f</span><span class="s2">"core_eia</span><span class="si">{</span><span class="s1">'860'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">entity</span><span class="o">.</span><span class="n">value</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">EiaEntity</span><span class="o">.</span><span class="n">PRIME_MOVER_ENERGY_SOURCES</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'923'</span><span class="si">}</span><span class="s2">__scd_</span><span class="si">{</span><span class="n">entity</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="n">AssetOut</span><span class="p">(</span>
+                <span class="n">io_manager_key</span><span class="o">=</span><span class="n">io_manager_key</span>
+            <span class="p">),</span>
             <span class="sa">f</span><span class="s2">"_core_eia__forensics_entity_resolution_</span><span class="si">{</span><span class="n">entity</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="n">AssetOut</span><span class="p">(</span>
                 <span class="n">io_manager_key</span><span class="o">=</span><span class="n">io_manager_key</span>
             <span class="p">),</span>
@@ -2596,7 +2606,10 @@ window.runMermaid = runMermaid;</script>
 
         <span class="k">return</span> <span class="p">(</span>
             <span class="n">Output</span><span class="p">(</span><span class="n">output_name</span><span class="o">=</span><span class="sa">f</span><span class="s2">"core_eia__entity_</span><span class="si">{</span><span class="n">entity</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">entity_df</span><span class="p">),</span>
-            <span class="n">Output</span><span class="p">(</span><span class="n">output_name</span><span class="o">=</span><span class="sa">f</span><span class="s2">"core_eia860__scd_</span><span class="si">{</span><span class="n">entity</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">annual_df</span><span class="p">),</span>
+            <span class="n">Output</span><span class="p">(</span>
+                <span class="n">output_name</span><span class="o">=</span><span class="sa">f</span><span class="s2">"core_eia</span><span class="si">{</span><span class="s1">'860'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">entity</span><span class="o">.</span><span class="n">value</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">EiaEntity</span><span class="o">.</span><span class="n">PRIME_MOVER_ENERGY_SOURCES</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'923'</span><span class="si">}</span><span class="s2">__scd_</span><span class="si">{</span><span class="n">entity</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                <span class="n">value</span><span class="o">=</span><span class="n">annual_df</span><span class="p">,</span>
+            <span class="p">),</span>
             <span class="n">Output</span><span class="p">(</span>
                 <span class="n">output_name</span><span class="o">=</span><span class="sa">f</span><span class="s2">"_core_eia__forensics_entity_resolution_</span><span class="si">{</span><span class="n">entity</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
                 <span class="n">value</span><span class="o">=</span><span class="n">forensics</span><span class="p">,</span>

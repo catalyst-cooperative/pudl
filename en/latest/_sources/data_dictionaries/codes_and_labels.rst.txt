@@ -739,7 +739,7 @@ Code table containing descriptions of categorical codes for levels of statutes a
 core_eia__codes_reporting_frequencies
 ---------------------------------------------------------------
 
-Code table containing descriptions of categorical codes for the reporting frequencies used by plants in the EIA-923.
+Code table containing descriptions of categorical codes for the reporting frequencies used by entities (plants, generators, boilers and prime-mover/energy-source&#39;s) in the EIA-923.
 
 .. csv-table:: Code Mappings
   :file: /data_dictionaries/code_csvs/core_eia__codes_reporting_frequencies.csv
