@@ -7,6 +7,8 @@ import s3fs
 
 from pudl import PUDL_PUBLIC_BUCKET
 
+# The release.yml and build-pudl.yml GitHub workflows repeat this pattern, since they
+# run without PUDL installed. If it changes, change it there too.
 STABLE_TAG_REGEX = re.compile(r"v(\d{4})\.(\d{1,2})\.(\d{1,2})")
 """A stable release tag, e.g. ``v2026.12.0``, capturing its three numbers."""
 
