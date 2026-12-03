@@ -19,7 +19,7 @@
 <link rel="alternate" type="text/markdown" title="Markdown version of this page" href="index.html.md" />
 <link rel="alternate" type="text/markdown" href="index.html.md">
 <link rel="describedby" href="llms.txt">
-    <title>pudl.metadata.patterns &#8212; PUDL 2026.11.1.dev23 documentation</title>
+    <title>pudl.metadata.patterns &#8212; PUDL 2026.11.1.dev28 documentation</title>
   
   
   
@@ -52,7 +52,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=454da946"></script>
+    <script src="../../../../_static/documentation_options.js?v=2fa8835a"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -144,8 +144,8 @@
       
     
     
-    <img src="../../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev23 documentation - Home"/>
-    <img src="../../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev23 documentation - Home"/>
+    <img src="../../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev28 documentation - Home"/>
+    <img src="../../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev28 documentation - Home"/>
   
   
 </a></div>
@@ -834,13 +834,16 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#pudl.metadata.patterns.TAXPAYER_ID" title="pudl.metadata.patterns.TAXPAYER_ID"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TAXPAYER_ID</span></code></a></p></td>
 <td><p>Regex pattern for 9-digit company taxpayer ID numbers (TINs).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pudl.metadata.patterns.YEAR_QUARTER" title="pudl.metadata.patterns.YEAR_QUARTER"><code class="xref py py-obj docutils literal notranslate"><span class="pre">YEAR_QUARTER</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pudl.metadata.patterns.CID_FERC" title="pudl.metadata.patterns.CID_FERC"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CID_FERC</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">C</span></code> or <code class="docutils literal notranslate"><span class="pre">D</span></code> plus 6 digits.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pudl.metadata.patterns.YEAR_QUARTER" title="pudl.metadata.patterns.YEAR_QUARTER"><code class="xref py py-obj docutils literal notranslate"><span class="pre">YEAR_QUARTER</span></code></a></p></td>
 <td><p>Regex pattern for year and quarter in the format YYYYqX.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pudl.metadata.patterns.ZIP4" title="pudl.metadata.patterns.ZIP4"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ZIP4</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pudl.metadata.patterns.ZIP4" title="pudl.metadata.patterns.ZIP4"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ZIP4</span></code></a></p></td>
 <td><p>Regex pattern for 4-digit ZIP+4 codes.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pudl.metadata.patterns.ZIP5" title="pudl.metadata.patterns.ZIP5"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ZIP5</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pudl.metadata.patterns.ZIP5" title="pudl.metadata.patterns.ZIP5"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ZIP5</span></code></a></p></td>
 <td><p>Regex pattern for 5-digit ZIP codes.</p></td>
 </tr>
 </tbody>
@@ -895,6 +898,19 @@
 <dt class="sig sig-object py" id="pudl.metadata.patterns.TAXPAYER_ID">
 <span class="sig-prename descclassname"><span class="pre">pudl.metadata.patterns.</span></span><span class="sig-name descname"><span class="pre">TAXPAYER_ID</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'\\d{2}-\\d{7}'</span></span><a class="reference internal" href="../../../../_modules/pudl/metadata/patterns.html#TAXPAYER_ID"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pudl.metadata.patterns.TAXPAYER_ID" title="Link to this definition">#</a></dt>
 <dd><p>Regex pattern for 9-digit company taxpayer ID numbers (TINs).</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pudl.metadata.patterns.CID_FERC">
+<span class="sig-prename descclassname"><span class="pre">pudl.metadata.patterns.</span></span><span class="sig-name descname"><span class="pre">CID_FERC</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'^[CD]\\d{6}$'</span></span><a class="reference internal" href="../../../../_modules/pudl/metadata/patterns.html#CID_FERC"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pudl.metadata.patterns.CID_FERC" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">C</span></code> or <code class="docutils literal notranslate"><span class="pre">D</span></code> plus 6 digits.</p>
+<p>The EQR data dictionary describes CIDs as <code class="docutils literal notranslate"><span class="pre">C</span></code> followed by 6 digits, but some legacy
+filers have <code class="docutils literal notranslate"><span class="pre">D</span></code>-prefixed CIDs, e.g. <code class="docutils literal notranslate"><span class="pre">D004308</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Regex pattern for FERC Company Identifiers (CIDs)</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py data">
@@ -975,6 +991,7 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pudl.metadata.patterns.INSTALL_DECADE_PHMSAGAS"><code class="docutils literal notranslate"><span class="pre">INSTALL_DECADE_PHMSAGAS</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pudl.metadata.patterns.STATE_ID_FIPS"><code class="docutils literal notranslate"><span class="pre">STATE_ID_FIPS</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pudl.metadata.patterns.TAXPAYER_ID"><code class="docutils literal notranslate"><span class="pre">TAXPAYER_ID</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pudl.metadata.patterns.CID_FERC"><code class="docutils literal notranslate"><span class="pre">CID_FERC</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pudl.metadata.patterns.YEAR_QUARTER"><code class="docutils literal notranslate"><span class="pre">YEAR_QUARTER</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pudl.metadata.patterns.ZIP4"><code class="docutils literal notranslate"><span class="pre">ZIP4</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pudl.metadata.patterns.ZIP5"><code class="docutils literal notranslate"><span class="pre">ZIP5</span></code></a></li>

@@ -22,6 +22,7 @@ Attributes
    pudl.metadata.patterns.INSTALL_DECADE_PHMSAGAS
    pudl.metadata.patterns.STATE_ID_FIPS
    pudl.metadata.patterns.TAXPAYER_ID
+   pudl.metadata.patterns.CID_FERC
    pudl.metadata.patterns.YEAR_QUARTER
    pudl.metadata.patterns.ZIP4
    pudl.metadata.patterns.ZIP5
@@ -77,6 +78,17 @@ Module Contents
 
 
    Regex pattern for 9-digit company taxpayer ID numbers (TINs).
+
+.. py:data:: CID_FERC
+   :value: '^[CD]\\d{6}$'
+
+
+   ``C`` or ``D`` plus 6 digits.
+
+   The EQR data dictionary describes CIDs as ``C`` followed by 6 digits, but some legacy
+   filers have ``D``-prefixed CIDs, e.g. ``D004308``.
+
+   :type: Regex pattern for FERC Company Identifiers (CIDs)
 
 .. py:data:: YEAR_QUARTER
    :value: '\\d{4}q[1-4]'

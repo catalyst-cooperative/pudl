@@ -15,7 +15,7 @@
         gtag('config', 'G-EXWBBTVMWK');
     </script>
     
-    <title>pudl.metadata.patterns &#8212; PUDL 2026.11.1.dev23 documentation</title>
+    <title>pudl.metadata.patterns &#8212; PUDL 2026.11.1.dev28 documentation</title>
   
   
   
@@ -48,7 +48,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=454da946"></script>
+    <script src="../../../_static/documentation_options.js?v=2fa8835a"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -496,8 +496,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev23 documentation - Home"/>
-    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev23 documentation - Home"/>
+    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev28 documentation - Home"/>
+    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev28 documentation - Home"/>
   
   
 </a></div>
@@ -919,6 +919,16 @@ window.runMermaid = runMermaid;</script>
 <span class="n">TAXPAYER_ID</span> <span class="o">=</span> <span class="sa">r</span><span class="s2">"\d</span><span class="si">{2}</span><span class="s2">-\d</span><span class="si">{7}</span><span class="s2">"</span></div>
 
 <span class="sd">"""Regex pattern for 9-digit company taxpayer ID numbers (TINs)."""</span>
+
+<div class="viewcode-block" id="CID_FERC">
+<a class="viewcode-back" href="../../../autoapi/pudl/metadata/patterns/index.html#pudl.metadata.patterns.CID_FERC">[docs]</a>
+<span class="n">CID_FERC</span> <span class="o">=</span> <span class="sa">r</span><span class="s2">"^[CD]\d</span><span class="si">{6}</span><span class="s2">$"</span></div>
+
+<span class="sd">"""Regex pattern for FERC Company Identifiers (CIDs): ``C`` or ``D`` plus 6 digits.</span>
+
+<span class="sd">The EQR data dictionary describes CIDs as ``C`` followed by 6 digits, but some legacy</span>
+<span class="sd">filers have ``D``-prefixed CIDs, e.g. ``D004308``.</span>
+<span class="sd">"""</span>
 
 <div class="viewcode-block" id="YEAR_QUARTER">
 <a class="viewcode-back" href="../../../autoapi/pudl/metadata/patterns/index.html#pudl.metadata.patterns.YEAR_QUARTER">[docs]</a>

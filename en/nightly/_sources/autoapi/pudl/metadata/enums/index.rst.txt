@@ -81,6 +81,10 @@ Attributes
    pudl.metadata.enums.DEPRECIATION_CHANGES_GROUP_RUS12
    pudl.metadata.enums.DEPRECIATION_CHANGES_ITEMS_RUS12
    pudl.metadata.enums.DEPRECIATION_ITEMS_MISC_RUS12
+   pudl.metadata.enums.UNITS_FERCEQR
+   pudl.metadata.enums.RATE_UNITS_FERCEQR
+   pudl.metadata.enums.PRODUCT_NAMES_FERCEQR_CONTRACTS
+   pudl.metadata.enums.PRODUCT_NAMES_FERCEQR_TRANSACTIONS
 
 
 Module Contents
@@ -443,4 +447,35 @@ Module Contents
 .. py:data:: DEPRECIATION_ITEMS_MISC_RUS12
    :value: ['annual_accrual_charged_to_expense', 'annual_accrual_charged_to_other_accounts',...
 
+
+.. py:data:: UNITS_FERCEQR
+   :type:  list[str]
+   :value: ['KV', 'KVA', 'KVR', 'KW', 'KWH', 'KW-DAY', 'KW-MO', 'KW-WK', 'KW-YR', 'MVAR-YR', 'MW', 'MWH',...
+
+
+   Units of the contract quantity in FERC EQR (v3.5 data dictionary, Appendix E).
+
+.. py:data:: RATE_UNITS_FERCEQR
+   :type:  list[str]
+   :value: ['$/KV', '$/KVA', '$/KVR', '$/KW', '$/KWH', '$/KW-DAY', '$/KW-MO', '$/KW-WK', '$/KW-YR', '$/MW',...
+
+
+   Units of the price in FERC EQR (v3.5 data dictionary, Appendix F). The v4.0
+   draft adds ``MILLS/KWH``, ``MW/MIN`` and ``MW/0.1 HZ``, which we don't yet accept.
+
+.. py:data:: PRODUCT_NAMES_FERCEQR_CONTRACTS
+   :type:  list[str]
+   :value: ['BLACK START SERVICE', 'CAPACITY', 'CUSTOMER CHARGE', 'DIRECT ASSIGNMENT FACILITIES CHARGE',...
+
+
+   Product names allowed in the FERC EQR contracts table (v3.5 data dictionary,
+   Appendix A).
+
+.. py:data:: PRODUCT_NAMES_FERCEQR_TRANSACTIONS
+   :type:  list[str]
+   :value: ['BLACK START SERVICE', 'BOOKED OUT POWER', 'CAPACITY', 'CUSTOMER CHARGE', 'ENERGY', 'ENERGY...
+
+
+   Product names allowed in the FERC EQR transactions table (v3.5 data dictionary,
+   Appendix A).
 

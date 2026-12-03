@@ -15,7 +15,7 @@
         gtag('config', 'G-EXWBBTVMWK');
     </script>
     
-    <title>pudl.extract.eia923 &#8212; PUDL 2026.11.1.dev23 documentation</title>
+    <title>pudl.extract.eia923 &#8212; PUDL 2026.11.1.dev28 documentation</title>
   
   
   
@@ -48,7 +48,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=454da946"></script>
+    <script src="../../../_static/documentation_options.js?v=2fa8835a"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -496,8 +496,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev23 documentation - Home"/>
-    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev23 documentation - Home"/>
+    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev28 documentation - Home"/>
+    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev28 documentation - Home"/>
   
   
 </a></div>
@@ -938,11 +938,12 @@ window.runMermaid = runMermaid;</script>
             <span class="k">if</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
                 <span class="n">df</span> <span class="o">=</span> <span class="n">remove_leading_zeros_from_numeric_strings</span><span class="p">(</span><span class="n">df</span><span class="o">=</span><span class="n">df</span><span class="p">,</span> <span class="n">col_name</span><span class="o">=</span><span class="n">col</span><span class="p">)</span>
         <span class="n">df</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">add_data_maturity</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">page</span><span class="p">,</span> <span class="o">**</span><span class="n">partition</span><span class="p">)</span>
-        <span class="c1"># Fill in blank reporting_frequency_code for monthly data</span>
-        <span class="k">if</span> <span class="s2">"reporting_frequency_code"</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
-            <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span>
-                <span class="n">df</span><span class="p">[</span><span class="s2">"data_maturity"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"incremental_ytd"</span><span class="p">,</span> <span class="s2">"reporting_frequency_code"</span>
-            <span class="p">]</span> <span class="o">=</span> <span class="s2">"M"</span>
+        <span class="c1"># Fill in blank reporting_frequency_code_* for monthly data</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">rf_col</span> <span class="o">:=</span> <span class="n">df</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">like</span><span class="o">=</span><span class="s2">"reporting_frequency_code"</span><span class="p">)</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+            <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">rf_col</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="p">(</span>
+                <span class="s2">"We should never have more than 1 reporting_frequency_code_* column."</span>
+            <span class="p">)</span>
+            <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s2">"data_maturity"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"incremental_ytd"</span><span class="p">,</span> <span class="n">rf_col</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">=</span> <span class="s2">"M"</span>
         <span class="c1"># the 2021 early release data had some ding dang "."'s and nulls in the year column</span>
         <span class="k">if</span> <span class="s2">"report_year"</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
             <span class="n">mask</span> <span class="o">=</span> <span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">report_year</span> <span class="o">==</span> <span class="s2">"."</span><span class="p">)</span> <span class="o">|</span> <span class="n">df</span><span class="o">.</span><span class="n">report_year</span><span class="o">.</span><span class="n">isnull</span><span class="p">()</span>

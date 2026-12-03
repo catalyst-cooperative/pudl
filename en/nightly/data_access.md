@@ -16,7 +16,7 @@ types of tables, read through [PUDL’s naming conventions](dev/naming_conventio
 | [PUDL Data Viewer](#access-viewer)                 | Parquet, CSV                                            | `nightly`                                                | Data Explorer, Spreadsheet Analyst, Jupyter Notebook User          | Explore PUDL data interactively in a web browser, including hourly<br/>timeseries data. Select data to download as CSVs for local analysis in<br/>spreadsheets. Download full tables as Parquet files to play with<br/>programmatically.                                                                                                |
 | [Kaggle](#access-kaggle)                           | Parquet, DuckDB, SQLite                                 | `nightly`                                                | Data Scientist, Data Analyst, Jupyter Notebook User                | Work with PUDL data products in Jupyter Notebooks via the web with minimal setup.<br/>Explore curated and contributed analyses and visualizations using PUDL data.<br/>notebooks.<br/>Create and share your own interactive notebooks using PUDL data.                                                                                  |
 | [Cloud Storage](#access-cloud)                    | Parquet, DuckDB, SQLite                                 | `nightly`, `stable`                                      | Data Scientist, Analytics Engineer, Data Engineer, Cloud Developer | Performant remote queries of clearly versioned PUDL Parquet outputs from cloud<br/>computing platforms or GitHub Actions.<br/>Fast bulk download of outputs for local use.<br/>Parquet based data warehouse for large-scale data analysis in the cloud.<br/>Integrates well with Pandas, Polars, DuckDB, and other dataframe libraries. |
-| [Zenodo Archives](#access-zenodo)                  | Parquet, DuckDB, SQLite                                 | `stable`                                                 | Researcher, Publisher, Archivist                                   | Access a specific, immutable version of the PUDL data by DOI for citation in<br/>academic publications or other applications where long-term reproducibility is<br/>needed. Web-based bulk download of data for local analysis.                                                                                                         |
+| [Zenodo Archives](#access-zenodo)                  | Parquet, DuckDB, SQLite                                 | `stable`                                                 | Researcher, Publisher, Archivist                                   | Access a specific, immutable version of the PUDL data by DOI for<br/>[citation](citations_media/how_to_cite_pudl.md) in academic publications or<br/>other applications where long-term reproducibility is needed. Web-based bulk<br/>download of data for local analysis.                                                      |
 | [Coding Agents (PUDL Agent Skill)](#access-agent-skill) | Parquet                                                 | `nightly`, `stable`                                      | Coding Agent User                                                  | Let an AI coding agent (Claude Code, OpenCode, Pi, etc.) discover PUDL tables,<br/>look up column meanings and data-quality caveats, and load the Parquet outputs<br/>into a notebook or script.                                                                                                                                        |
 
 <a id="access-modes"></a>
@@ -91,11 +91,12 @@ We assign a version number to our quarterly data releases so they can be easily
 identified. These versions are based on the date of publication. For example,
 `v2024.11.0` would be the first release of the data that happened in November 2024.
 These are referred to as `stable` releases, and are archived for long-term access and
-citation.
+[citation](citations_media/how_to_cite_pudl.md).
 
 We also provide access to a `nightly` development build of the data, which is updated
 most weekday mornings. These builds are useful for beta testing new outputs, but are
-ephemeral and may not be as well validated as the `stable` releases.
+ephemeral and may not be as well validated as the `stable` releases. Nightly builds
+are not archived and can’t be cited. See [Why Cite a Versioned Release?](citations_media/how_to_cite_pudl.md#cite-why-versioned).
 
 <a id="access-viewer"></a>
 
@@ -491,6 +492,9 @@ all [here on Zenodo](https://zenodo.org/doi/10.5281/zenodo.3653158). Zenodo assi
 long-lived DOIs to each archive, suitable for citation in academic journals and other
 publications. The most recent versioned PUDL data release can always be found using this
 Concept DOI: [https://doi.org/10.5281/zenodo.3653158](https://doi.org/10.5281/zenodo.3653158)
+
+When you cite PUDL, use the DOI for the specific version you used, not the Concept DOI.
+See [How to Cite PUDL](citations_media/how_to_cite_pudl.md) for details and example citations.
 
 From Zenodo you can download the `pudl.duckdb` database, individual SQLite databases,
 a zipfile containing all the Parquet files bundled together (`pudl_parquet.zip`, which

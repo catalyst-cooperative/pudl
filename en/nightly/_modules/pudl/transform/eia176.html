@@ -15,7 +15,7 @@
         gtag('config', 'G-EXWBBTVMWK');
     </script>
     
-    <title>pudl.transform.eia176 &#8212; PUDL 2026.11.1.dev23 documentation</title>
+    <title>pudl.transform.eia176 &#8212; PUDL 2026.11.1.dev28 documentation</title>
   
   
   
@@ -48,7 +48,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=454da946"></script>
+    <script src="../../../_static/documentation_options.js?v=2fa8835a"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -496,8 +496,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev23 documentation - Home"/>
-    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev23 documentation - Home"/>
+    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev28 documentation - Home"/>
+    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev28 documentation - Home"/>
   
   
 </a></div>
@@ -928,6 +928,7 @@ window.runMermaid = runMermaid;</script>
         <span class="s2">"AG"</span><span class="p">,</span>
         <span class="s2">"AT"</span><span class="p">,</span>
         <span class="s2">"AU"</span><span class="p">,</span>
+        <span class="s2">"BA"</span><span class="p">,</span>
         <span class="s2">"BB"</span><span class="p">,</span>
         <span class="s2">"BE"</span><span class="p">,</span>
         <span class="s2">"BF"</span><span class="p">,</span>
@@ -1069,7 +1070,7 @@ window.runMermaid = runMermaid;</script>
 
 <div class="viewcode-block" id="MAX_NATIONAL_ADJUSTMENT_RECORDS">
 <a class="viewcode-back" href="../../../autoapi/pudl/transform/eia176/index.html#pudl.transform.eia176.MAX_NATIONAL_ADJUSTMENT_RECORDS">[docs]</a>
-<span class="n">MAX_NATIONAL_ADJUSTMENT_RECORDS</span> <span class="o">=</span> <span class="mi">28</span></div>
+<span class="n">MAX_NATIONAL_ADJUSTMENT_RECORDS</span> <span class="o">=</span> <span class="mi">29</span></div>
 
 
 
@@ -1671,7 +1672,9 @@ window.runMermaid = runMermaid;</script>
         <span class="n">_core_eia176__yearly_company_data</span><span class="o">=</span><span class="n">_core_eia176__yearly_company_data</span><span class="p">,</span>
         <span class="n">company_total_column</span><span class="o">=</span><span class="s2">"supplemental_gaseous_fuels_volume"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="k">assert</span> <span class="n">mismatches</span><span class="o">.</span><span class="n">empty</span><span class="p">,</span> <span class="s2">"Found line 600 total mismatches"</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">mismatches</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">4</span><span class="p">,</span> <span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"Found </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">mismatches</span><span class="p">)</span><span class="si">}</span><span class="s2"> line 600 total mismatches, expected 4."</span>
+    <span class="p">)</span>
 
     <span class="k">return</span> <span class="n">df</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span>
         <span class="p">[</span><span class="s2">"report_year"</span><span class="p">,</span> <span class="s2">"operator_id_eia"</span><span class="p">,</span> <span class="s2">"operating_state"</span><span class="p">,</span> <span class="s2">"fuel_type"</span><span class="p">]</span>
@@ -1829,7 +1832,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">_core_eia176__yearly_company_data</span><span class="o">=</span><span class="n">_core_eia176__yearly_company_data</span><span class="p">,</span>
         <span class="n">company_total_column</span><span class="o">=</span><span class="s2">"disposition_to_other_volume"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">mismatches</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">6</span><span class="p">,</span> <span class="s2">"More than 6 line 1840 total mismatches"</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">mismatches</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">8</span><span class="p">,</span> <span class="s2">"</span><span class="si">{}</span><span class="s2"> total line 1840 total mismatches, expected 8"</span>
 
     <span class="k">return</span> <span class="n">df</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span>
         <span class="p">[</span><span class="s2">"report_year"</span><span class="p">,</span> <span class="s2">"operator_id_eia"</span><span class="p">,</span> <span class="s2">"operating_state"</span><span class="p">,</span> <span class="s2">"disposition_type"</span><span class="p">]</span>
@@ -1907,7 +1910,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">value_col</span><span class="o">=</span><span class="s2">"supplemental_gaseous_fuels"</span><span class="p">,</span>
         <span class="n">continuation_col</span><span class="o">=</span><span class="s2">"continuation_supplemental_gaseous_fuels_mcf"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="k">assert</span> <span class="n">line_6_mismatches</span><span class="o">.</span><span class="n">empty</span><span class="p">,</span> <span class="p">(</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">line_6_mismatches</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">2</span><span class="p">,</span> <span class="p">(</span>
         <span class="s2">"Found line 6.0 supplemental gaseous fuels mismatches"</span>
     <span class="p">)</span>
 

@@ -1,0 +1,35 @@
+===============================================================================
+Media Mentions of PUDL or Catalyst
+===============================================================================
+Media such as news or magazine articles, blogs, interviews, podcasts, or videos that mention PUDL or Catalyst.
+
+Blog
+----
+.. bibliography:: /pudl_mentions.bib
+    :list: enumerated
+
+    baranko_open-source_2020
+
+
+News Article
+------------
+.. bibliography:: /pudl_mentions.bib
+    :list: enumerated
+
+    aditya_am_interview_2025
+    gaffney_science_2025
+    henno_datas_2025
+    mulligan_inside_2025
+    zwarenstein_trump_2025
+
+
+Recorded Talk or Podcast
+------------------------
+.. bibliography:: /pudl_mentions.bib
+    :list: enumerated
+
+    colorado_renewable_energy_society_cres_set_2026
+    energy_nerd_show_catalyst_2026
+    kleinman_energy_exploring_2026
+    switch_finding_2026
+

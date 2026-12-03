@@ -15,7 +15,7 @@
         gtag('config', 'G-EXWBBTVMWK');
     </script>
     
-    <title>pudl.metadata.resources &#8212; PUDL 2026.11.1.dev23 documentation</title>
+    <title>pudl.metadata.resources &#8212; PUDL 2026.11.1.dev28 documentation</title>
   
   
   
@@ -48,7 +48,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=454da946"></script>
+    <script src="../../../_static/documentation_options.js?v=2fa8835a"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -496,8 +496,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev23 documentation - Home"/>
-    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev23 documentation - Home"/>
+    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev28 documentation - Home"/>
+    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev28 documentation - Home"/>
   
   
 </a></div>
@@ -921,6 +921,10 @@ window.runMermaid = runMermaid;</script>
 <div class="viewcode-block" id="EiaEntity.GENERATORS">
 <a class="viewcode-back" href="../../../autoapi/pudl/metadata/resources/index.html#pudl.metadata.resources.EiaEntity.GENERATORS">[docs]</a>
     <span class="n">GENERATORS</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span></div>
+
+<div class="viewcode-block" id="EiaEntity.PRIME_MOVER_ENERGY_SOURCES">
+<a class="viewcode-back" href="../../../autoapi/pudl/metadata/resources/index.html#pudl.metadata.resources.EiaEntity.PRIME_MOVER_ENERGY_SOURCES">[docs]</a>
+    <span class="n">PRIME_MOVER_ENERGY_SOURCES</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span></div>
 </div>
 
 
@@ -1013,7 +1017,7 @@ window.runMermaid = runMermaid;</script>
             <span class="s2">"pipeline_notes"</span><span class="p">,</span>
             <span class="s2">"primary_purpose_id_naics"</span><span class="p">,</span>
             <span class="s2">"regulatory_status_code"</span><span class="p">,</span>
-            <span class="s2">"reporting_frequency_code"</span><span class="p">,</span>
+            <span class="s2">"reporting_frequency_code_plant"</span><span class="p">,</span>
             <span class="s2">"sector_id_eia"</span><span class="p">,</span>
             <span class="s2">"sector_name_eia"</span><span class="p">,</span>
             <span class="s2">"service_area"</span><span class="p">,</span>
@@ -1120,6 +1124,7 @@ window.runMermaid = runMermaid;</script>
             <span class="s2">"data_maturity"</span><span class="p">,</span>
             <span class="s2">"energy_storage_capacity_mwh"</span><span class="p">,</span>
             <span class="s2">"net_capacity_mwdc"</span><span class="p">,</span>
+            <span class="s2">"reporting_frequency_code_generator"</span><span class="p">,</span>
         <span class="p">],</span>
         <span class="s2">"mapped_schemas"</span><span class="p">:</span> <span class="p">[</span>
             <span class="p">{</span><span class="s2">"operator_utility_id_eia"</span><span class="p">:</span> <span class="s2">"utility_id_eia"</span><span class="p">},</span>
@@ -1232,6 +1237,7 @@ window.runMermaid = runMermaid;</script>
             <span class="s2">"so2_control_proposed_strategy_3"</span><span class="p">,</span>
             <span class="s2">"standard_so2_scrubbed_fraction"</span><span class="p">,</span>
             <span class="s2">"data_maturity"</span><span class="p">,</span>
+            <span class="s2">"reporting_frequency_code_boiler"</span><span class="p">,</span>
         <span class="p">],</span>
     <span class="p">},</span>
     <span class="n">EiaEntity</span><span class="o">.</span><span class="n">UTILITIES</span><span class="p">:</span> <span class="p">{</span>
@@ -1278,6 +1284,12 @@ window.runMermaid = runMermaid;</script>
                 <span class="s2">"operator_state"</span><span class="p">:</span> <span class="s2">"state"</span><span class="p">,</span>
             <span class="p">},</span>
         <span class="p">],</span>
+    <span class="p">},</span>
+    <span class="n">EiaEntity</span><span class="o">.</span><span class="n">PRIME_MOVER_ENERGY_SOURCES</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"id_cols"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"plant_id_eia"</span><span class="p">,</span> <span class="s2">"prime_mover_code"</span><span class="p">,</span> <span class="s2">"energy_source_code"</span><span class="p">],</span>
+        <span class="s2">"static_cols"</span><span class="p">:</span> <span class="p">[],</span>
+        <span class="s2">"annual_cols"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"reporting_frequency_code_prime_mover_energy_source"</span><span class="p">],</span>
+        <span class="s2">"mapped_schemas"</span><span class="p">:</span> <span class="p">[],</span>
     <span class="p">},</span>
     <span class="c1"># THIS IS A RUS ENTITY (everything above is from EIA)</span>
     <span class="n">RusEntity</span><span class="o">.</span><span class="n">BORROWERS</span><span class="p">:</span> <span class="p">{</span>

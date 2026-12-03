@@ -159,6 +159,9 @@ Package Contents
    .. py:attribute:: GENERATORS
 
 
+   .. py:attribute:: PRIME_MOVER_ENERGY_SOURCES
+
+
 .. py:class:: RusEntity
 
    Bases: :py:obj:`enum.StrEnum`

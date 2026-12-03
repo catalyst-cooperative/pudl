@@ -55,7 +55,7 @@ Module to perform data cleaning functions on EIA176 data tables.
 
 ### pudl.transform.eia176.NATIONAL_ADJUSTMENT_STATE_CODES
 
-### pudl.transform.eia176.MAX_NATIONAL_ADJUSTMENT_RECORDS *= 28*
+### pudl.transform.eia176.MAX_NATIONAL_ADJUSTMENT_RECORDS *= 29*
 
 ### pudl.transform.eia176.\_core_eia176_\_numeric_data(raw_eia176_\_numeric_data: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)) → [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[dagster.Output](https://dagster.io/docs/api/dagster/ops/#dagster.Output), [dagster.Output](https://dagster.io/docs/api/dagster/ops/#dagster.Output)]
 

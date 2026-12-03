@@ -13,7 +13,7 @@ Other research and publications relevant to the work we do.
 
 1. Nithya Sambasivan, Shivani Kapania, Hannah Highfill, Diana Akrong, Praveen Paritosh, and Lora M Aroyo. “Everyone wants to do the model work, not the data work”: Data Cascades in High-Stakes AI. In *Proceedings of the 2021 CHI Conference on Human Factors in Computing Systems*. New York, NY, USA, 2021. Association for Computing Machinery. URL: [https://doi.org/10.1145/3411764.3445518](https://doi.org/10.1145/3411764.3445518), [doi:10.1145/3411764.3445518](https://doi.org/10.1145/3411764.3445518).
 
-## Journal or News Article
+## Journal Article
 
 1. Ryan P. Abernathey, Tom Augspurger, Anderson Banihirwe, Charles C. Blackmon-Luca, Timothy J. Crone, Chelle L. Gentemann, Joseph J. Hamman, Naomi Henderson, Chiara Lepore, Theo A. McCaie, Niall H. Robinson, and Richard P. Signell. Cloud-Native Repositories for Big Scientific Data. *Computing in Science & Engineering*, 23(2):26–35, March 2021. URL: [https://doi.org/10.1109/MCSE.2021.3059437](https://doi.org/10.1109/MCSE.2021.3059437), [doi:10.1109/MCSE.2021.3059437](https://doi.org/10.1109/MCSE.2021.3059437).
 2. Jeff D. Colgan, Jessica F. Green, and Thomas N. Hale. Asset Revaluation and the Existential Politics of Climate Change. *International Organization*, 75(2):586–610, 2021. URL: [https://doi.org/10.1017/S0020818320000296](https://doi.org/10.1017/S0020818320000296), [doi:10.1017/S0020818320000296](https://doi.org/10.1017/S0020818320000296).

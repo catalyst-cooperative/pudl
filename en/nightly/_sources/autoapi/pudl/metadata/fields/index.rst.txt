@@ -14,6 +14,7 @@ Attributes
 
 .. autoapisummary::
 
+   pudl.metadata.fields.REPORTING_FREQUENCY_CODE_DESCRIPTION
    pudl.metadata.fields.FIELD_METADATA
    pudl.metadata.fields.FIELD_METADATA_BY_NAMESPACE
    pudl.metadata.fields.FIELD_METADATA_BY_RESOURCE
@@ -21,6 +22,11 @@ Attributes
 
 Module Contents
 ---------------
+
+.. py:data:: REPORTING_FREQUENCY_CODE_DESCRIPTION
+   :type:  str
+   :value: 'level code that specifies what how often and what time period data has to be reported for this...
+
 
 .. py:data:: FIELD_METADATA
    :type:  dict[str, dict[str, Any]]

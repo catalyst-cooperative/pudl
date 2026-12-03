@@ -15,7 +15,7 @@
         gtag('config', 'G-EXWBBTVMWK');
     </script>
     
-    <title>pudl.helpers &#8212; PUDL 2026.11.1.dev23 documentation</title>
+    <title>pudl.helpers &#8212; PUDL 2026.11.1.dev28 documentation</title>
   
   
   
@@ -48,7 +48,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=454da946"></script>
+    <script src="../../_static/documentation_options.js?v=2fa8835a"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -496,8 +496,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev23 documentation - Home"/>
-    <img src="../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev23 documentation - Home"/>
+    <img src="../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev28 documentation - Home"/>
+    <img src="../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev28 documentation - Home"/>
   
   
 </a></div>
@@ -901,6 +901,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pyarrow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pa</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pyarrow.parquet</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pq</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sqlalchemy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sa</span>
@@ -3797,12 +3798,32 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">compression</span><span class="o">=</span><span class="n">compression_options</span><span class="p">[</span><span class="s2">"compression"</span><span class="p">],</span>
             <span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">reader</span> <span class="o">=</span> <span class="n">table_data</span><span class="o">.</span><span class="n">to_arrow_reader</span><span class="p">(</span><span class="n">batch_size</span><span class="o">=</span><span class="mi">100_000</span><span class="p">)</span>
+            <span class="n">row_group_size</span> <span class="o">=</span> <span class="mi">100_000</span>
+            <span class="n">reader</span> <span class="o">=</span> <span class="n">table_data</span><span class="o">.</span><span class="n">to_arrow_reader</span><span class="p">(</span><span class="n">batch_size</span><span class="o">=</span><span class="n">row_group_size</span><span class="p">)</span>
             <span class="k">with</span> <span class="n">pq</span><span class="o">.</span><span class="n">ParquetWriter</span><span class="p">(</span>
                 <span class="nb">str</span><span class="p">(</span><span class="n">parquet_data</span><span class="o">.</span><span class="n">parquet_path</span><span class="p">),</span> <span class="n">reader</span><span class="o">.</span><span class="n">schema</span><span class="p">,</span> <span class="o">**</span><span class="n">compression_options</span>
             <span class="p">)</span> <span class="k">as</span> <span class="n">writer</span><span class="p">:</span>
+                <span class="c1"># DuckDB can emit very small batches, and every write_batch() call produces</span>
+                <span class="c1"># its own row group. Thousands of tiny row groups bloat the file and the</span>
+                <span class="c1"># metadata that readers must hold in memory. This block will accumulate</span>
+                <span class="c1"># batches into a buffer, then write to the final parquet file once we've</span>
+                <span class="c1"># reached the desired row_group_size</span>
+                <span class="n">buffered</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">pa</span><span class="o">.</span><span class="n">RecordBatch</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+                <span class="n">buffered_rows</span> <span class="o">=</span> <span class="mi">0</span>
                 <span class="k">for</span> <span class="n">batch</span> <span class="ow">in</span> <span class="n">reader</span><span class="p">:</span>
-                    <span class="n">writer</span><span class="o">.</span><span class="n">write_batch</span><span class="p">(</span><span class="n">batch</span><span class="p">)</span>
+                    <span class="n">buffered</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">batch</span><span class="p">)</span>
+                    <span class="n">buffered_rows</span> <span class="o">+=</span> <span class="n">batch</span><span class="o">.</span><span class="n">num_rows</span>
+                    <span class="c1"># Write batches parquet all at once</span>
+                    <span class="k">if</span> <span class="n">buffered_rows</span> <span class="o">&gt;=</span> <span class="n">row_group_size</span><span class="p">:</span>
+                        <span class="n">writer</span><span class="o">.</span><span class="n">write_table</span><span class="p">(</span>
+                            <span class="n">pa</span><span class="o">.</span><span class="n">Table</span><span class="o">.</span><span class="n">from_batches</span><span class="p">(</span><span class="n">buffered</span><span class="p">,</span> <span class="n">schema</span><span class="o">=</span><span class="n">reader</span><span class="o">.</span><span class="n">schema</span><span class="p">)</span>
+                        <span class="p">)</span>
+                        <span class="n">buffered</span><span class="p">,</span> <span class="n">buffered_rows</span> <span class="o">=</span> <span class="p">[],</span> <span class="mi">0</span>
+                <span class="c1"># If there are any unwritten batches still in the buffer, write them now</span>
+                <span class="k">if</span> <span class="n">buffered</span><span class="p">:</span>
+                    <span class="n">writer</span><span class="o">.</span><span class="n">write_table</span><span class="p">(</span>
+                        <span class="n">pa</span><span class="o">.</span><span class="n">Table</span><span class="o">.</span><span class="n">from_batches</span><span class="p">(</span><span class="n">buffered</span><span class="p">,</span> <span class="n">schema</span><span class="o">=</span><span class="n">reader</span><span class="o">.</span><span class="n">schema</span><span class="p">)</span>
+                    <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
             <span class="s2">"table_data must be of type pd.DataFrame, pl.LazyFrame or duckdb.DuckDBPyRelation."</span>

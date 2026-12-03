@@ -5,23 +5,36 @@ Data, software, and analyses that we have published for public use. We self-arch
 
 Conference Paper
 ----------------
-.. bibliography:: /catalyst_pubs.bib
+.. bibliography:: /catalyst_publications.bib
     :list: enumerated
 
     lamb_public_2024
 
 
-Other
------
-.. bibliography:: /catalyst_pubs.bib
+Conference Talk
+---------------
+.. bibliography:: /catalyst_publications.bib
+    :list: enumerated
+
+    selvans_distributing_2021
+    selvans_open_2024
+    selvans_workplace_2024
+
+
+Data
+----
+.. bibliography:: /catalyst_publications.bib
     :list: enumerated
 
     noauthor_catalyst_2026
+    selvans_pudl_2025
+
+
+Software
+--------
+.. bibliography:: /catalyst_publications.bib
+    :list: enumerated
+
     schira_catalyst-cooperativeferc-xbrl-extractor_2025
     selvans_catalyst-cooperativepudl_2025
-    selvans_distributing_2021
-    selvans_open_2024
-    selvans_public_2019
-    selvans_pudl_2025
-    selvans_workplace_2024
 

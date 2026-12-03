@@ -131,6 +131,8 @@ Enum for the different types of EIA entities.
 
 #### GENERATORS
 
+#### PRIME_MOVER_ENERGY_SOURCES
+
 ### *class* pudl.metadata.resources.RusEntity
 
 Bases: [`enum.StrEnum`](https://docs.python.org/3/library/enum.html#enum.StrEnum)
