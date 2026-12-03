@@ -14,20 +14,22 @@ import shutil
 import zipfile
 from pathlib import Path
 
+from pudl import PUDL_PUBLIC_BUCKET
 from pudl.deploy.pudl import PARQUET_DATAPACKAGE_NAME, DeploymentPlan
 from pudl.diff import (
-    PUBLIC_BUCKET,
     PUDL_DIFF_DIRNAME,
     PUDL_DIFF_ZIP_NAME,
     DiffPlan,
     PudlDataset,
+    run_diff_plan,
+)
+from pudl.logging_helpers import get_logger
+from pudl.releases import (
+    DeploymentType,
     latest_stable_tag,
     list_stable_release_tags,
-    run_diff_plan,
     stable_version,
 )
-from pudl.helpers import DeploymentType
-from pudl.logging_helpers import get_logger
 
 logger = get_logger(__name__)
 
@@ -90,10 +92,10 @@ def _replace_with_stable_report(local_path: Path, plan: DeploymentPlan) -> None:
     right = PudlDataset(
         local_path,
         descriptor_name=PARQUET_DATAPACKAGE_NAME,
-        display_root=f"s3://{PUBLIC_BUCKET}/{plan.versioned_path_suffix}/",
+        display_root=f"s3://{PUDL_PUBLIC_BUCKET}/{plan.versioned_path_suffix}/",
     )
     diff_plan = DiffPlan(
-        left_root=f"s3://{PUBLIC_BUCKET}/{previous}/",
+        left_root=f"s3://{PUDL_PUBLIC_BUCKET}/{previous}/",
         left_label=previous,
         right_label=plan.git_tag,
     )

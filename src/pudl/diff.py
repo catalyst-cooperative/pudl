@@ -11,20 +11,22 @@ import sys
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-import s3fs
 from pudl_diff.dataset import PudlDiffDataset
 from pudl_diff.dataset_report import REPORT_FILENAME, PudlDiffReport
 from pudl_diff.runner import run_dataset_diff
 from pudl_diff.table_report import DiffOptions
 from upath import UPath
 
-from pudl.helpers import (
+from pudl import PUDL_PUBLIC_BUCKET
+from pudl.logging_helpers import get_logger
+from pudl.metadata.classes import FERCEQR_PACKAGE
+from pudl.releases import (
     STABLE_TAG_REGEX,
     DeploymentType,
     get_deployment_type_from_tag,
+    latest_stable_tag,
+    list_stable_release_tags,
 )
-from pudl.logging_helpers import get_logger
-from pudl.metadata.classes import FERCEQR_PACKAGE
 
 logger = get_logger(__name__)
 
@@ -32,9 +34,8 @@ PUDL_DIFF_DIRNAME = "pudl_diff"
 """Directory of PUDL Diff reports within a build's outputs."""
 PUDL_DIFF_ZIP_NAME = "pudl_diff.zip"
 """Archive of the PUDL Diff reports, distributed alongside the other outputs."""
-PUBLIC_BUCKET = "pudl.catalyst.coop"
-NIGHTLY_ROOT = f"s3://{PUBLIC_BUCKET}/nightly/"
-STABLE_ROOT = f"s3://{PUBLIC_BUCKET}/stable/"
+NIGHTLY_ROOT = f"s3://{PUDL_PUBLIC_BUCKET}/nightly/"
+STABLE_ROOT = f"s3://{PUDL_PUBLIC_BUCKET}/stable/"
 ALL_ROWS = DiffOptions(max_compare_rows=sys.maxsize)
 """Never skip the row-level comparison of a table for having too many rows."""
 _PREFERRED_TAG_PREFIXES = ("v20", "nightly-", "branch-")
@@ -42,7 +43,7 @@ _PREFERRED_TAG_PREFIXES = ("v20", "nightly-", "branch-")
 _LOCAL_RIGHT_LABEL = "local"
 """Names the build in a report on outputs that have no build tag."""
 _RELEASE_ROOT_REGEX = re.compile(
-    rf"(?P<scheme>s3|gs)://{re.escape(PUBLIC_BUCKET)}/(?P<release>[^/]+)/?"
+    rf"(?P<scheme>s3|gs)://{re.escape(PUDL_PUBLIC_BUCKET)}/(?P<release>[^/]+)/?"
 )
 """The root of a top level directory in PUDL's public buckets."""
 _EXCLUDED_TABLES = frozenset(r.name for r in FERCEQR_PACKAGE.resources)
@@ -80,25 +81,6 @@ def public_dataset(root: str, **kwargs) -> PudlDataset:
     return PudlDataset(location, **kwargs)
 
 
-def list_stable_release_tags(fs: s3fs.S3FileSystem | None = None) -> list[str]:
-    """The versions of all stable releases in PUDL's public S3 bucket."""
-    fs = fs or s3fs.S3FileSystem(anon=True)
-    names = (path.rstrip("/").rsplit("/", 1)[-1] for path in fs.ls(PUBLIC_BUCKET))
-    return [name for name in names if STABLE_TAG_REGEX.fullmatch(name)]
-
-
-def stable_version(tag: str) -> tuple[int, ...]:
-    """The version numbers in a stable release tag, for putting releases in order."""
-    match = STABLE_TAG_REGEX.fullmatch(tag)
-    assert match is not None  # noqa: S101
-    return tuple(int(part) for part in match.groups())
-
-
-def latest_stable_tag(released_tags: list[str]) -> str | None:
-    """The latest of the releases in ``released_tags``, if there are any."""
-    return max(released_tags, key=stable_version, default=None)
-
-
 def _versioned_release_plan(plan: DiffPlan) -> DiffPlan | None:
     """Refer to a baseline that's a stable release by its version.
 
@@ -130,7 +112,7 @@ def _versioned_release_plan(plan: DiffPlan) -> DiffPlan | None:
         return plan
     return replace(
         plan,
-        left_root=f"{match['scheme']}://{PUBLIC_BUCKET}/{release}/",
+        left_root=f"{match['scheme']}://{PUDL_PUBLIC_BUCKET}/{release}/",
         left_label=plan.left_label or release,
     )
 

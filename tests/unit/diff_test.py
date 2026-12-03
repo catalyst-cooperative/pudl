@@ -166,18 +166,6 @@ def test_pudl_dataset_never_offers_ferc_eqr_tables(tmp_path: Path):
     ]
 
 
-def test_list_stable_release_tags(mocker):
-    fs = mocker.MagicMock()
-    fs.ls.return_value = [
-        "pudl.catalyst.coop/nightly",
-        "pudl.catalyst.coop/v2026.9.0",
-        "pudl.catalyst.coop/v2025.12.0/",
-        "pudl.catalyst.coop/stable",
-    ]
-
-    assert diff.list_stable_release_tags(fs) == ["v2026.9.0", "v2025.12.0"]
-
-
 @pytest.mark.parametrize("root", [STABLE_ROOT, STABLE_ROOT.rstrip("/")])
 def test_run_diff_plan_reads_stable_from_the_latest_versioned_path(
     tmp_path: Path, mocker, write_diff_dataset, root
