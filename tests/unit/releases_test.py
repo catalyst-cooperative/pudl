@@ -1,9 +1,15 @@
 """Unit tests for pudl.releases."""
 
+import re
+
 import pytest
 
-from pudl import releases
-from pudl.releases import DeploymentType, get_deployment_type_from_tag
+from pudl import PUDL_ROOT_PATH, releases
+from pudl.releases import (
+    STABLE_TAG_REGEX,
+    DeploymentType,
+    get_deployment_type_from_tag,
+)
 
 
 @pytest.mark.parametrize(
@@ -44,3 +50,25 @@ def test_list_stable_release_tags(mocker):
     ]
 
     assert releases.list_stable_release_tags(fs) == ["v2026.9.0", "v2025.12.0"]
+
+
+@pytest.mark.parametrize("workflow", ["build-pudl.yml", "release.yml"])
+def test_workflow_release_tag_pattern_matches_stable_tag_regex(workflow):
+    """The workflows' copies of the pattern must agree with STABLE_TAG_REGEX."""
+    text = (PUDL_ROOT_PATH / ".github/workflows" / workflow).read_text()
+    [pattern] = re.findall(r'"\$TAG" =~ (\S+) \]\]', text)
+
+    for tag in [
+        "v2026.1.0",
+        "v2026.12.10",
+        "v2026.12",
+        "v2026.123.0",
+        "v2026.12.100",
+        "v26.1.0",
+        "v2026-1-0",
+        "v2026.1.0rc1",
+        "v2026.1.0.1",
+        "xv2026.1.0",
+    ]:
+        # The workflow's pattern is anchored, so search() is what bash does.
+        assert bool(re.search(pattern, tag)) == bool(STABLE_TAG_REGEX.fullmatch(tag))
