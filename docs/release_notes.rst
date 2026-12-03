@@ -17,6 +17,18 @@ New Data
 Expanded Data Coverage
 ^^^^^^^^^^^^^^^^^^^^^^
 
+EIA-176
+~~~~~~~
+
+* Updated :doc:`EIA-176 <data_sources/eia176>` with 2025 data. See issue
+  :issue:`5805` and PR :pr:`5809`.
+
+EIA-191
+~~~~~~~
+
+* Updated :doc:`EIA-191 <data_sources/eia191>` data through September 2026. See issue
+  :issue:`5806` and PR :pr:`5809`.
+
 EIA-860M
 ~~~~~~~~
 
@@ -43,6 +55,26 @@ Documentation
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+* Added ``dbt`` data validation tests for the FERC EQR tables based on the rules in the
+  EQR Data Dictionary (v3.5, which the data follows; v4.0 is a draft). The
+  ``foreign_key`` ``dbt`` generic test can now tolerate a fraction of failing rows
+  (``max_failing_fraction``, strict by default), restrict the rows checked, and returns
+  a sample of failures with the failure rate instead of every failing row. With
+  ``group_by`` it first counts the distinct combinations of the key columns, which is
+  fast on billions of rows, evaluates the failure rate within each group (with
+  per-group tolerances in ``max_failing_fraction_by_group``), and reports each failing
+  combination with its row count and reproducible example rows. We use that to check
+  that each FERC EQR product is priced in units of a plausible dimension (energy,
+  power, ...). The allowed relationships are in the ``ferceqr_unit_classes`` and
+  ``ferceqr_product_unit_classes`` ``dbt`` seeds. Added the
+  ``expect_mostly_unique_key`` generic test, which checks that a key is unique up to
+  a tolerated fraction of duplicate rows (``max_duplicate_fraction``), to set baselines
+  for FERC EQR tables with no enforced primary key.
+  ``expect_column_fraction_outside_range`` now accepts a one-sided range. FERC company
+  IDs now have a ``[CD]\d{6}`` pattern constraint, and ``rate_units`` is required in
+  ``core_ferceqr__transactions``. The lists of valid FERC EQR products and units now
+  live in :mod:`pudl.metadata.enums`. See :issue:`5770` and
+  PRs :pr:`5772,5807`.
 * Added accounting validation tests for ``core_rus12__yearly_balance_sheet_assets`` and
   ``out_rus12__yearly_balance_sheet_assets`` to check that balance sheet components sum
   to their reported totals. See issue :issue:`5728` and PR :pr:`5749`.
@@ -60,8 +92,20 @@ New Data Tests & Validations
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+* The previous plant-level column ``reporting_frequency_code`` was determined to be
+  reported at the level of the primary-key of each original EIA-923 tab, with some
+  plants reporting sub-plant data at more than one reporting frequency. We have made
+  this column a multi-entity column with a suffix delineating the entity (ex:
+  ``reporting_frequency_code_plant`` or ``reporting_frequency_code_generator``).
+  See :issue:`1933` and :pr:`5799`.
+
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
+
+* Fixed ``persist_table_as_parquet`` writing a row group for every tiny batch DuckDB
+  emitted, which bloated FERC EQR files (e.g. 437 MB to 8 MB for
+  ``core_ferceqr__quarterly_identity``) and made them memory-hungry to read. See PR
+  :pr:`5772`.
 
 Developer Experience
 ^^^^^^^^^^^^^^^^^^^^

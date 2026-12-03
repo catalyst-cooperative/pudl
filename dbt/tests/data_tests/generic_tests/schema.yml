@@ -33,8 +33,22 @@ macros:
   - name: test_foreign_key
     description: >
       Check whether FK is valid.
-      Fails when non-null key tuple does not exist in parent. Rows with any
-      foreign key column null are skipped, matching SQLite behavior.
+      Fails when a non-null key tuple does not exist in the parent. Rows with any
+      foreign key column null are skipped, matching SQLite behavior, so test for NULL
+      keys separately if they matter. Strict by default; set max_failing_fraction to tolerate a
+      share of failing rows. Any relation with the allowed combinations of values in
+      some columns can be the parent, e.g. a product and the units it may be priced in,
+      or a country and its subdivisions. Without group_by the failure rate is pooled over
+      all checked rows, and the output is at most max_rows_reported of the failing child rows
+      plus the number of failures, the number of rows checked and the failure rate. With
+      group_by the child rows are counted by the distinct combinations of the group_by
+      and key columns first, which is fast even on billions of rows if the keys have few
+      distinct values, and the failure rate is evaluated within each group. The output
+      is then one row per failing example, from the groups over their tolerance: up to
+      max_rows_reported reproducible examples (those with the smallest hash) with one of each
+      failing combination before any has a second, the number of rows with each failing
+      combination, and the failure counts and rate of its group. The examples are only
+      read if a group fails.
     arguments:
       - name: model
         type: relation
@@ -44,10 +58,28 @@ macros:
         description: Ordered list of child key columns.
       - name: pk_table_name
         type: string
-        description: Parent relation to validate against, typically from ref().
+        description: Parent relation to validate against, typically from ref() or source(), or a subquery such as the one ferceqr_allowed_unit_pairs returns.
       - name: pk_column_names
         type: list[string]
         description: Ordered list of parent key columns.
+      - name: max_failing_fraction
+        type: float
+        description: Maximum acceptable fraction (between 0 and 1) of checked child rows missing from the parent, or of each group's rows if group_by is given. Defaults to 0, i.e. strict.
+      - name: row_condition
+        type: string
+        description: Optional SQL condition restricting which child rows are checked.
+      - name: parent_row_condition
+        type: string
+        description: Optional SQL condition restricting which parent rows count as present.
+      - name: max_rows_reported
+        type: integer
+        description: Maximum number of rows to return, which are failing child rows, or failing examples if group_by is given. Defaults to 20.
+      - name: group_by
+        type: list[string]
+        description: Optional child columns to evaluate the failure rate within, e.g. product_name. Use it when the key columns have few distinct values, so a small group can't hide among a large one.
+      - name: max_failing_fraction_by_group
+        type: dict[string, float]
+        description: Optional tolerances for particular groups, as a mapping from the value of the group_by column to its max_failing_fraction. Groups not listed use max_failing_fraction. Requires exactly one group_by column.
 
   - name: test_expect_column_fraction_with_condition
     description: >
@@ -94,16 +126,16 @@ macros:
         description: The name of the column whose values are checked.
       - name: min_value
         type: float
-        description: Lower bound; values strictly below this count toward fraction_below.
+        description: Lower bound; values strictly below this count toward fraction_below. Omit for a one-sided check. At least one bound is required.
       - name: max_value
         type: float
-        description: Upper bound; values strictly above this count toward fraction_above.
+        description: Optional upper bound; values strictly above this count toward fraction_above. Omit for a one-sided check.
       - name: max_fraction_below
         type: float
-        description: Maximum acceptable fraction of values below min_value (0 to 1, default 0).
+        description: Maximum acceptable fraction of values below min_value (0 to 1, default 0). Requires min_value if not 0.
       - name: max_fraction_above
         type: float
-        description: Maximum acceptable fraction of values above max_value (0 to 1, default 0).
+        description: Maximum acceptable fraction of values above max_value (0 to 1, default 0). Requires max_value if not 0.
       - name: row_condition
         type: string
         description: >
@@ -451,3 +483,33 @@ macros:
           Optional distance in meters. A point within this distance of its reported county
           passes, even if it is outside it, which accounts for imprecise
           coordinates and boundaries. Defaults to 0 (no tolerance).
+
+  - name: test_expect_mostly_unique_key
+    description: >
+      Check that a (pseudo) primary key is unique, allowing a fraction of duplicate
+      rows. A key that appears n times contributes n - 1 duplicate rows. Fails if the
+      duplicate rows exceed max_duplicate_fraction of the checked rows. Rows where any key column
+      is NULL are skipped, except in whole-row mode (see key_columns). Without
+      partition_column, returns the most-repeated keys with their row counts, plus the
+      number of duplicate rows and the duplicate rate. With partition_column, returns
+      a single row with those totals and a sample of duplicated keys taken from the
+      partitions in order.
+    arguments:
+      - name: model
+        type: relation
+        description: The model (table) the test is applied to.
+      - name: key_columns
+        type: list[string]
+        description: The columns that should uniquely identify a row, or ['*'] to check for exact duplicate rows, treating NULLs as equal to each other.
+      - name: max_duplicate_fraction
+        type: float
+        description: Maximum acceptable fraction (between 0 and 1) of checked rows that duplicate an earlier row's key. Defaults to 0, i.e. strict.
+      - name: row_condition
+        type: string
+        description: Optional SQL condition restricting which rows are checked.
+      - name: partition_column
+        type: string
+        description: Optional name of one of the key columns. Duplicates are counted within each distinct value of it, one at a time, which keeps memory bounded for huge partitioned tables.
+      - name: max_rows_reported
+        type: integer
+        description: Maximum number of duplicated keys to return. Defaults to 20.

@@ -619,7 +619,7 @@ def plants_eia923(
             "plant_state",
             "sector_id_eia",
             "naics_code",
-            "reporting_frequency_code",
+            "reporting_frequency_code_plant",
             "census_region",
             "nerc_region",
             "capacity_mw",
@@ -951,8 +951,6 @@ def _core_eia923__boiler_fuel(raw_eia923__boiler_fuel: pd.DataFrame) -> pd.DataF
         "total_fuel_consumption_quantity",
         "balancing_authority_code_eia",
         "early_release",
-        "reporting_frequency_code",
-        # "data_maturity",
     ]
     bf_df = bf_df.drop(cols_to_drop, axis=1)
 

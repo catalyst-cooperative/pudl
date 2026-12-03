@@ -1569,8 +1569,18 @@ def harvested_entity_asset_factory(
         ins={table_name: AssetIn() for table_name in HARVESTABLE_ASSETS}
         | {"_core_censuspep__yearly_geocodes": AssetIn()},
         outs={
-            f"core_eia__entity_{entity.value}": AssetOut(io_manager_key=io_manager_key),
-            f"core_eia860__scd_{entity.value}": AssetOut(io_manager_key=io_manager_key),
+            f"core_eia__entity_{entity.value}": AssetOut(
+                # the pm-esc entity has no static entity columns, so
+                # we don't publish this table
+                io_manager_key=(
+                    io_manager_key
+                    if entity != EiaEntity.PRIME_MOVER_ENERGY_SOURCES
+                    else "io_manager"
+                )
+            ),
+            f"core_eia{'860' if entity.value != EiaEntity.PRIME_MOVER_ENERGY_SOURCES else '923'}__scd_{entity.value}": AssetOut(
+                io_manager_key=io_manager_key
+            ),
             f"_core_eia__forensics_entity_resolution_{entity.value}": AssetOut(
                 io_manager_key=io_manager_key
             ),
@@ -1662,7 +1672,10 @@ def harvested_entity_asset_factory(
 
         return (
             Output(output_name=f"core_eia__entity_{entity.value}", value=entity_df),
-            Output(output_name=f"core_eia860__scd_{entity.value}", value=annual_df),
+            Output(
+                output_name=f"core_eia{'860' if entity.value != EiaEntity.PRIME_MOVER_ENERGY_SOURCES else '923'}__scd_{entity.value}",
+                value=annual_df,
+            ),
             Output(
                 output_name=f"_core_eia__forensics_entity_resolution_{entity.value}",
                 value=forensics,

@@ -470,6 +470,7 @@ def _out_eia__plants_utilities(
             "balancing_authority_code_eia",
             "balancing_authority_name_eia",
             "data_maturity",
+            "reporting_frequency_code_plant",
         ],
     ].dropna(subset=["report_date", "plant_id_eia", "utility_id_eia"])
     return out_df

@@ -1366,6 +1366,7 @@ EXPECT_NO_AVAILABILITY = {
     "_core_eia__forensics_entity_resolution_plants",
     "_core_eia__forensics_entity_resolution_generators",
     "_core_eia__forensics_entity_resolution_utilities",
+    "_core_eia__forensics_entity_resolution_prime_mover_energy_sources",
 }
 
 
@@ -1433,7 +1434,7 @@ def test_description_compliance() -> None:
             )
             if resource_id not in EXPECT_NO_AVAILABILITY:
                 assert resolved.availability.type == "True", (
-                    f"Missing availability for {resource_id}"
+                    f"Missing metadata on availability for {resource_id}"
                 )
         except AssertionError as exc:
             failures.append(f"  {exc}")

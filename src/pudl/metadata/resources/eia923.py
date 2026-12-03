@@ -504,6 +504,7 @@ is for those supplies."""
                 "mine_state",
                 "coalmine_county_id_fips",
                 "mine_type_code",
+                "reporting_frequency_code_plant",
             ],
         },
         "field_namespace": "eia",
@@ -543,6 +544,7 @@ is for those supplies."""
                 "moisture_content_pct",
                 "chlorine_content_ppm",
                 "data_maturity",
+                "reporting_frequency_code_plant",
             ],
             "primary_key": [
                 "plant_id_eia",
@@ -587,6 +589,7 @@ is for those supplies."""
                 "moisture_content_pct",
                 "chlorine_content_ppm",
                 "data_maturity",
+                "reporting_frequency_code_plant",
             ],
             "primary_key": [
                 "plant_id_eia",
@@ -640,6 +643,7 @@ is for those supplies."""
                 "unit_id_pudl",
                 "net_generation_mwh",
                 "data_maturity",
+                "reporting_frequency_code_generator",
             ],
             "primary_key": ["plant_id_eia", "generator_id", "report_date"],
         },
@@ -670,6 +674,7 @@ is for those supplies."""
                 "unit_id_pudl",
                 "net_generation_mwh",
                 "data_maturity",
+                "reporting_frequency_code_generator",
             ],
             "primary_key": ["plant_id_eia", "generator_id", "report_date"],
         },
@@ -700,6 +705,7 @@ is for those supplies."""
                 "unit_id_pudl",
                 "net_generation_mwh",
                 "data_maturity",
+                "reporting_frequency_code_generator",
             ],
             "primary_key": ["plant_id_eia", "generator_id", "report_date"],
         },
@@ -768,6 +774,7 @@ is for those supplies."""
                 "fuel_consumed_for_electricity_mmbtu",
                 "net_generation_mwh",
                 "data_maturity",
+                "reporting_frequency_code_prime_mover_energy_source",
             ],
             "primary_key": [
                 "plant_id_eia",
@@ -809,6 +816,7 @@ is for those supplies."""
                 "fuel_consumed_for_electricity_mmbtu",
                 "net_generation_mwh",
                 "data_maturity",
+                "reporting_frequency_code_prime_mover_energy_source",
             ],
             "primary_key": [
                 "plant_id_eia",
@@ -850,6 +858,7 @@ is for those supplies."""
                 "fuel_consumed_for_electricity_mmbtu",
                 "net_generation_mwh",
                 "data_maturity",
+                "reporting_frequency_code_prime_mover_energy_source",
             ],
             "primary_key": [
                 "plant_id_eia",
@@ -1032,6 +1041,7 @@ is for those supplies."""
                 "gross_generation_mwh",
                 "net_generation_mwh",
                 "data_maturity",
+                "reporting_frequency_code_prime_mover_energy_source",
             ],
             "primary_key": [
                 "plant_id_eia",
@@ -1071,6 +1081,7 @@ is for those supplies."""
                 "gross_generation_mwh",
                 "net_generation_mwh",
                 "data_maturity",
+                "reporting_frequency_code_prime_mover_energy_source",
             ],
             "primary_key": [
                 "plant_id_eia",
@@ -1110,6 +1121,7 @@ is for those supplies."""
                 "gross_generation_mwh",
                 "net_generation_mwh",
                 "data_maturity",
+                "reporting_frequency_code_prime_mover_energy_source",
             ],
             "primary_key": [
                 "plant_id_eia",
@@ -1319,6 +1331,39 @@ is for those supplies."""
             "primary_key": [
                 "report_date",
                 "census_division_and_state",
+            ],
+        },
+        "field_namespace": "eia",
+        "sources": ["eia923"],
+        "etl_group": "eia923",
+    },
+    "core_eia923__scd_prime_mover_energy_sources": {
+        "description": {
+            "additional_summary_text": (
+                "plant, prime mover and energy source code which may vary from year to year. Compiled from all EIA data, but mostly EIA-923."
+            ),
+            "additional_details_text": (
+                "This table is the home for canonical values that may vary from year to year for each plant_id_eia, "
+                "prime_mover_code and energy_source_code."
+                "This is a somewhat unintuitive level of granularity, but several EIA-923 tabs are "
+                "reported at this level and the reporting frequency code is reported at this level. "
+                "All tables downstream of this one inherit the canonical values established here."
+            ),
+            "usage_warnings": ["harvested"],
+        },
+        "schema": {
+            "fields": [
+                "plant_id_eia",
+                "report_date",
+                "prime_mover_code",
+                "energy_source_code",
+                "reporting_frequency_code_prime_mover_energy_source",
+            ],
+            "primary_key": [
+                "plant_id_eia",
+                "report_date",
+                "prime_mover_code",
+                "energy_source_code",
             ],
         },
         "field_namespace": "eia",
