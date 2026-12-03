@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+from collections.abc import Callable
 from pathlib import Path
 
 import polars as pl
@@ -70,8 +71,16 @@ def suppress_sqlalchemy_pool_noise():
 
 
 @pytest.fixture
-def write_diff_dataset():
-    """Write a one-table PUDL Diff dataset, with table ``t`` keyed on ``x``."""
+def write_diff_dataset() -> Callable[..., PudlDiffDataset]:
+    """A factory for writing small PUDL Diff datasets to compare.
+
+    The returned function is called as ``write(root, ys, git_tags=None)``. It writes
+    to the directory ``root`` a table ``t`` and the datapackage descriptor for it, and
+    returns the dataset. ``ys`` are the values of the table's string column ``y``, one
+    per row, and its integer primary key ``x`` numbers the rows from zero. So datasets
+    written with different ``ys`` differ. ``git_tags`` are the tags recorded in the
+    descriptor.
+    """
 
     def write(
         root: Path, ys: list[str], git_tags: list[str] | None = None
