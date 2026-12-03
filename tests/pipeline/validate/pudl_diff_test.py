@@ -13,16 +13,18 @@ from pudl_diff.table import run_table_diff
 
 from pudl.workspace.setup import PudlPaths
 
-#: core_*/out_* pairs verified (by reading pudl.output.eia) to be purely additive:
-#: each out_ table left-joins the core_ table against entity/assn tables keyed
-#: uniquely on the join columns, with no dropna/fillna touching the core table's
-#: own columns. Not every core_*/out_* pair has this property - several out_ tables
-#: backfill or drop rows relative to their core_ table - so this list is deliberately
-#: short rather than exhaustive.
 CORE_OUT_ADDITIVE_PAIRS = [
     ("core_eia860__scd_utilities", "out_eia__yearly_utilities"),
     ("core_eia860__scd_boilers", "out_eia__yearly_boilers"),
 ]
+"""Pairs of ``core_*`` and ``out_*`` tables where ``out_*`` only adds columns.
+
+Verified by reading :mod:`pudl.output.eia`: each ``out_*`` table left-joins its
+``core_*`` table against entity and association tables keyed uniquely on the join
+columns, with no ``dropna`` or ``fillna`` touching the core table's own columns. Not
+every ``core_*``/``out_*`` pair has this property, since several ``out_*`` tables
+backfill or drop rows, so this list is deliberately short rather than exhaustive.
+"""
 
 
 @pytest.fixture

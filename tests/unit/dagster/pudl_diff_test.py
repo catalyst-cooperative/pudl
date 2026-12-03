@@ -55,7 +55,7 @@ def test_pudl_diff_compares_against_the_configured_baseline(context, mocker):
         "plan_build_diffs",
         return_value=[DiffPlan("/my/baseline", "local")],
     )
-    run = mocker.patch.object(asset_module, "run_diff_plan", return_value=None)
+    run = mocker.patch.object(DiffPlan, "run", return_value=None)
 
     result = _invoke(context, run=True, left_root="/my/baseline")
 
@@ -72,7 +72,7 @@ def test_pudl_diff_never_fails_the_build_against_a_baseline(context, mocker):
         "plan_build_diffs",
         return_value=[DiffPlan("/a", "r"), DiffPlan("/b", "r")],
     )
-    mocker.patch.object(asset_module, "run_diff_plan", side_effect=OSError("boom"))
+    mocker.patch.object(DiffPlan, "run", side_effect=OSError("boom"))
 
     result = _invoke(context, run=True)
 
@@ -111,6 +111,6 @@ def test_pudl_diff_self_comparison_fails_with_nothing_to_compare(context):
         _invoke(context, run=True, compare_to_self=True)
 
 
-def test_pudl_diff_rejects_two_baselines(context):
+def test_pudl_diff_config_rejects_two_baselines():
     with pytest.raises(ValueError, match="only one"):
-        _invoke(context, run=True, compare_to_self=True, left_root="/a")
+        PudlDiffConfig(compare_to_self=True, left_root="/a")

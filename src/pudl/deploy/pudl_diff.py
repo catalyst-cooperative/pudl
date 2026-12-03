@@ -21,7 +21,6 @@ from pudl.diff import (
     PUDL_DIFF_ZIP_NAME,
     DiffPlan,
     PudlDataset,
-    run_diff_plan,
 )
 from pudl.logging_helpers import get_logger
 from pudl.releases import (
@@ -99,7 +98,7 @@ def _replace_with_stable_report(local_path: Path, plan: DeploymentPlan) -> None:
         left_label=previous,
         right_label=plan.git_tag,
     )
-    report = run_diff_plan(diff_plan, right, local_path / PUDL_DIFF_DIRNAME)
+    report = diff_plan.run(right, local_path / PUDL_DIFF_DIRNAME)
     if report is None:
         raise RuntimeError(f"Couldn't read the previous release, {previous}.")
     if report.error is not None:

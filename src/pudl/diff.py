@@ -1,8 +1,8 @@
-"""Plan and run PUDL Diff comparisons of PUDL's Parquet outputs.
+"""Compare PUDL's Parquet outputs against earlier builds.
 
-This is what the ETL (``pudl.dagster.assets.output.pudl_diff``) and deployments
-(:mod:`pudl.deploy.pudl_diff`) share: which baselines a build compares against, how
-its reports are named, and how a comparison is run. It must not depend on either.
+Both the ETL (``pudl.dagster.assets.output.pudl_diff``) and deployments
+(:mod:`pudl.deploy.pudl_diff`) use this module to choose baselines, name reports and
+run comparisons. It must not depend on either of them.
 """
 
 import re
@@ -32,7 +32,7 @@ logger = get_logger(__name__)
 
 PUDL_DIFF_DIRNAME = "pudl_diff"
 """Directory of PUDL Diff reports within a build's outputs."""
-PUDL_DIFF_ZIP_NAME = "pudl_diff.zip"
+PUDL_DIFF_ZIP_NAME = f"{PUDL_DIFF_DIRNAME}.zip"
 """Archive of the PUDL Diff reports, distributed alongside the other outputs."""
 NIGHTLY_ROOT = f"s3://{PUDL_PUBLIC_BUCKET}/nightly/"
 STABLE_ROOT = f"s3://{PUDL_PUBLIC_BUCKET}/stable/"
@@ -60,7 +60,12 @@ class PudlDataset(PudlDiffDataset):
 
 @dataclass(frozen=True)
 class DiffPlan:
-    """One comparison of a build's outputs against a baseline dataset."""
+    """One comparison of a build's outputs against a baseline dataset.
+
+    A plan says what to compare against and how to name the report. It doesn't hold
+    the build's outputs (the right dataset): each caller constructs that dataset to
+    suit where its outputs are, and passes it to :meth:`run`.
+    """
 
     left_root: str
     """Root of the baseline (left) dataset."""
@@ -74,6 +79,80 @@ class DiffPlan:
     """Names the baseline in the report's directory name. If not given, a stable
     release is named by its version, and anything else from its own datapackage."""
 
+    def _versioned(self) -> DiffPlan | None:
+        """Refer to a baseline that's a stable release by its version.
+
+        A release's versioned path never changes, so its version names the report,
+        whatever git tags its datapackage records. The contents of ``stable/`` change
+        with every release, so it is replaced by the latest release's versioned path.
+        Plans against anything but a release are returned unchanged.
+
+        Returns:
+            The plan to run, or ``None`` if the latest release couldn't be
+            determined, which is logged as a warning.
+        """
+        match = _RELEASE_ROOT_REGEX.fullmatch(self.left_root)
+        if match is None:
+            return self
+        release = match["release"]
+        if release == "stable":
+            try:
+                release = latest_stable_tag(list_stable_release_tags())
+            except OSError as e:
+                logger.warning(
+                    f"Skipping the PUDL Diff: couldn't list stable releases: {e!r}"
+                )
+                return None
+            if release is None:
+                logger.warning("Skipping the PUDL Diff: found no stable releases.")
+                return None
+        elif not STABLE_TAG_REGEX.fullmatch(release):
+            return self
+        return replace(
+            self,
+            left_root=f"{match['scheme']}://{PUDL_PUBLIC_BUCKET}/{release}/",
+            left_label=self.left_label or release,
+        )
+
+    def run(self, right: PudlDiffDataset, reports_dir: Path) -> PudlDiffReport | None:
+        """Compare ``right`` against this plan's baseline, and save the report.
+
+        The report and its Parquet outputs are written to a directory named for the two
+        datasets, within ``reports_dir``, replacing any earlier report of the same name.
+        Each dataset is named by this plan's label for it. Without one, a stable release
+        in PUDL's public buckets is named by its version, and anything else from its own
+        datapackage (see :func:`dataset_label`). The rolling stable path is read from the
+        latest release's versioned path.
+
+        Every table is compared row by row, however large, since streaming keeps the
+        memory needed bounded.
+
+        Returns:
+            The report, or ``None`` if the baseline couldn't be found or read, which is
+            logged as a warning.
+        """
+        plan = self._versioned()
+        if plan is None:
+            return None
+        left = public_dataset(plan.left_root)
+        try:
+            left_label = plan.left_label or dataset_label(left)
+        except (OSError, ValueError) as e:
+            logger.warning(
+                f"Skipping the PUDL Diff against {plan.left_root}: couldn't read its "
+                f"datapackage descriptor: {e!r}"
+            )
+            return None
+        right_label = plan.right_label or dataset_label(right)
+        output_path = reports_dir / report_dir_name(left_label, right_label)
+        logger.info(f"Comparing against {plan.left_root}; writing to {output_path}.")
+        # Don't let files left over from an earlier run linger in the new report.
+        shutil.rmtree(output_path, ignore_errors=True)
+        report = run_dataset_diff(left, right, output_path, options=ALL_ROWS)
+        output_path.mkdir(parents=True, exist_ok=True)
+        (output_path / REPORT_FILENAME).write_text(report.model_dump_json(indent=2))
+        return report
+
 
 def public_dataset(root: str, **kwargs) -> PudlDataset:
     """A dataset at ``root``, read anonymously if it's in PUDL's public S3 bucket."""
@@ -81,47 +160,11 @@ def public_dataset(root: str, **kwargs) -> PudlDataset:
     return PudlDataset(location, **kwargs)
 
 
-def _versioned_release_plan(plan: DiffPlan) -> DiffPlan | None:
-    """Refer to a baseline that's a stable release by its version.
-
-    A release's versioned path is a permalink, so it names the report, whatever tags
-    its outputs carry. The rolling stable path's contents change with every release, so
-    a plan against it is pointed at the latest release's versioned path instead. Plans
-    against anything else are returned unchanged.
-
-    Returns:
-        The plan to run, or ``None`` if the latest release couldn't be determined,
-        which is logged as a warning.
-    """
-    match = _RELEASE_ROOT_REGEX.fullmatch(plan.left_root)
-    if match is None:
-        return plan
-    release = match["release"]
-    if release == "stable":
-        try:
-            release = latest_stable_tag(list_stable_release_tags())
-        except OSError as e:
-            logger.warning(
-                f"Skipping the PUDL Diff: couldn't list stable releases: {e!r}"
-            )
-            return None
-        if release is None:
-            logger.warning("Skipping the PUDL Diff: found no stable releases.")
-            return None
-    elif not STABLE_TAG_REGEX.fullmatch(release):
-        return plan
-    return replace(
-        plan,
-        left_root=f"{match['scheme']}://{PUDL_PUBLIC_BUCKET}/{release}/",
-        left_label=plan.left_label or release,
-    )
-
-
 def plan_build_diffs(
     *,
     git_tag: str | None,
     build_id: str | None,
-    gcs_output: str | None = None,
+    published_output_root: str | None = None,
     left_root: str | None = None,
 ) -> list[DiffPlan]:
     """Decide which reports the ETL should produce for a build.
@@ -130,10 +173,10 @@ def plan_build_diffs(
         git_tag: The build's tag, e.g. ``nightly-2026-09-16`` or ``v2026.10.0``, or
             ``None`` if this isn't a tagged build (e.g. a local run).
         build_id: The unique ID of the build.
-        gcs_output: Where the build's outputs are saved, if they are; the report
-            records this as the location of the right dataset.
-        left_root: A baseline to compare against instead of the defaults. This is
-            always the only comparison, whatever the build type.
+        published_output_root: Where the build's outputs will be saved, if anywhere,
+            e.g. ``gs://builds.catalyst.coop/<build-id>``. The comparison doesn't read
+            from it; the report records it as the location of the right dataset.
+        left_root: A baseline to compare against instead of the defaults.
 
     Returns:
         One plan per baseline. Branch and nightly builds compare against the last
@@ -151,7 +194,11 @@ def plan_build_diffs(
         right_label = build_id or git_tag or _LOCAL_RIGHT_LABEL
     else:
         right_label = git_tag or _LOCAL_RIGHT_LABEL
-    right_display_root = f"{gcs_output.rstrip('/')}/parquet" if gcs_output else None
+    right_display_root = (
+        f"{published_output_root.rstrip('/')}/parquet"
+        if published_output_root
+        else None
+    )
 
     if left_root is not None:
         left_roots = [left_root]
@@ -173,32 +220,20 @@ def _sanitize(label: str) -> str:
     return re.sub(r"[^\w.\-]+", "-", label).strip("-")
 
 
-def _tag_preference(tag: str) -> int:
-    """Rank a tag for naming a dataset: lower is more legible, so preferred."""
-    for rank, prefix in enumerate(_PREFERRED_TAG_PREFIXES):
-        if tag.startswith(prefix):
-            return rank
-    return len(_PREFERRED_TAG_PREFIXES)
-
-
-def _preferred_tag(dataset: PudlDiffDataset) -> str | None:
-    """The most legible of a dataset's git tags, if it has any.
+def dataset_label(dataset: PudlDiffDataset) -> str:
+    """Name a dataset by the most legible of its git tags.
 
     A dataset can have several tags on its git commit. Prefer versioned release tags,
     then nightly build tags, then branch build tags, then any other tag, and otherwise
-    take the first of those in the order the dataset lists them.
+    take the first of those in the order the dataset lists them. A dataset with no
+    tags is named by a short form of its datapackage ID.
     """
     tags = dataset.provenance().git_tags or []
-    return min(tags, key=_tag_preference) if tags else None
-
-
-def dataset_label(dataset: PudlDiffDataset) -> str:
-    """Name a dataset by its preferred git tag.
-
-    Failing that, use a short form of its datapackage ID.
-    """
-    if label := _preferred_tag(dataset):
-        return _sanitize(label)
+    # Every tag starts with the empty string, which catches any other kind of tag.
+    for prefix in (*_PREFERRED_TAG_PREFIXES, ""):
+        for tag in tags:
+            if tag.startswith(prefix):
+                return _sanitize(tag)
     if dataset_id := dataset.provenance().id:
         return f"datapackage-id-{_sanitize(dataset_id[:8])}"
     return "baseline"
@@ -207,48 +242,3 @@ def dataset_label(dataset: PudlDiffDataset) -> str:
 def report_dir_name(left_label: str, right_label: str) -> str:
     """Name the directory holding the report on ``left_label`` vs ``right_label``."""
     return f"{_sanitize(left_label)}-vs-{_sanitize(right_label)}"
-
-
-def run_diff_plan(
-    plan: DiffPlan,
-    right: PudlDiffDataset,
-    reports_dir: Path,
-) -> PudlDiffReport | None:
-    """Compare ``right`` against a plan's baseline, and save the report.
-
-    The report and its Parquet outputs are written to a directory named for the two
-    datasets, within ``reports_dir``, replacing any earlier report of the same name.
-    Each dataset is named by the plan's label for it. Without one, a stable release
-    in PUDL's public buckets is named by its version, and anything else from its own
-    datapackage (see :func:`dataset_label`). The rolling stable path is read from the
-    latest release's versioned path.
-
-    Every table is compared row by row, however large, since streaming keeps the
-    memory needed bounded.
-
-    Returns:
-        The report, or ``None`` if the baseline couldn't be found or read, which is
-        logged as a warning.
-    """
-    versioned_plan = _versioned_release_plan(plan)
-    if versioned_plan is None:
-        return None
-    plan = versioned_plan
-    left = public_dataset(plan.left_root)
-    try:
-        left_label = plan.left_label or dataset_label(left)
-    except (OSError, ValueError) as e:
-        logger.warning(
-            f"Skipping the PUDL Diff against {plan.left_root}: couldn't read its "
-            f"datapackage descriptor: {e!r}"
-        )
-        return None
-    right_label = plan.right_label or dataset_label(right)
-    output_path = reports_dir / report_dir_name(left_label, right_label)
-    logger.info(f"Comparing against {plan.left_root}; writing to {output_path}.")
-    # Don't let files left over from an earlier run linger in the new report.
-    shutil.rmtree(output_path, ignore_errors=True)
-    report = run_dataset_diff(left, right, output_path, options=ALL_ROWS)
-    output_path.mkdir(parents=True, exist_ok=True)
-    (output_path / REPORT_FILENAME).write_text(report.model_dump_json(indent=2))
-    return report

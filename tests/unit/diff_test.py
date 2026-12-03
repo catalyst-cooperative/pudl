@@ -16,7 +16,6 @@ from pudl.diff import (
     dataset_label,
     plan_build_diffs,
     report_dir_name,
-    run_diff_plan,
 )
 
 BRANCH_TAG = "branch-2026-10-31-1939-3e5887d46-my-branch"
@@ -35,7 +34,7 @@ def test_plan_build_diffs_by_build_type(git_tag, expected_lefts, expected_right)
     plans = plan_build_diffs(
         git_tag=git_tag,
         build_id="the-build-id",
-        gcs_output="gs://builds.catalyst.coop/the-build-id",
+        published_output_root="gs://builds.catalyst.coop/the-build-id",
     )
 
     assert [p.left_root for p in plans] == expected_lefts
@@ -84,7 +83,7 @@ def _patch_public_dataset(mocker, baseline: PudlDiffDataset):
     return mocker.patch.object(diff, "public_dataset", return_value=baseline)
 
 
-def test_run_diff_plan_writes_a_report_named_for_both_datasets(
+def test_diff_plan_run_writes_a_report_named_for_both_datasets(
     tmp_path: Path, mocker, write_diff_dataset
 ):
     baseline = write_diff_dataset(tmp_path / "left", ["a", "b"], ["nightly-2026-09-15"])
@@ -92,7 +91,7 @@ def test_run_diff_plan_writes_a_report_named_for_both_datasets(
     _patch_public_dataset(mocker, baseline)
     plan = DiffPlan(left_root="s3://pudl.catalyst.coop/nightly/", right_label="mine")
 
-    report = run_diff_plan(plan, right, tmp_path / "reports")
+    report = plan.run(right, tmp_path / "reports")
 
     assert report is not None
     assert report.summary.changed_table_count == 1
@@ -100,7 +99,7 @@ def test_run_diff_plan_writes_a_report_named_for_both_datasets(
     assert (report_dir / "pudl_diff_report.json").exists()
 
 
-def test_run_diff_plan_names_unlabeled_datasets_by_their_preferred_tags(
+def test_diff_plan_run_names_unlabeled_datasets_by_their_preferred_tags(
     tmp_path: Path, mocker, write_diff_dataset
 ):
     baseline = write_diff_dataset(
@@ -112,7 +111,7 @@ def test_run_diff_plan_names_unlabeled_datasets_by_their_preferred_tags(
     _patch_public_dataset(mocker, baseline)
     plan = DiffPlan(left_root="s3://pudl.catalyst.coop/nightly/")
 
-    run_diff_plan(plan, right, tmp_path / "reports")
+    plan.run(right, tmp_path / "reports")
 
     assert (
         tmp_path
@@ -122,7 +121,7 @@ def test_run_diff_plan_names_unlabeled_datasets_by_their_preferred_tags(
     ).exists()
 
 
-def test_run_diff_plan_compares_the_rows_of_tables_of_any_size(
+def test_diff_plan_run_compares_the_rows_of_tables_of_any_size(
     tmp_path: Path, mocker, write_diff_dataset
 ):
     baseline = write_diff_dataset(tmp_path / "left", ["a"], ["nightly-2026-09-15"])
@@ -130,7 +129,7 @@ def test_run_diff_plan_compares_the_rows_of_tables_of_any_size(
     _patch_public_dataset(mocker, baseline)
     plan = DiffPlan(left_root="s3://pudl.catalyst.coop/nightly/", right_label="mine")
 
-    report = run_diff_plan(plan, right, tmp_path / "reports")
+    report = plan.run(right, tmp_path / "reports")
 
     assert report is not None
     assert report.options is not None
@@ -139,14 +138,14 @@ def test_run_diff_plan_compares_the_rows_of_tables_of_any_size(
     assert max_rows > 10**12
 
 
-def test_run_diff_plan_skips_an_unreadable_baseline(
+def test_diff_plan_run_skips_an_unreadable_baseline(
     tmp_path: Path, mocker, write_diff_dataset
 ):
     right = write_diff_dataset(tmp_path / "right", ["a"])
     _patch_public_dataset(mocker, PudlDiffDataset(tmp_path / "nowhere"))
     plan = DiffPlan(left_root="s3://pudl.catalyst.coop/nightly/", right_label="mine")
 
-    assert run_diff_plan(plan, right, tmp_path / "reports") is None
+    assert plan.run(right, tmp_path / "reports") is None
     assert not (tmp_path / "reports").exists()
 
 
@@ -167,7 +166,7 @@ def test_pudl_dataset_never_offers_ferc_eqr_tables(tmp_path: Path):
 
 
 @pytest.mark.parametrize("root", [STABLE_ROOT, STABLE_ROOT.rstrip("/")])
-def test_run_diff_plan_reads_stable_from_the_latest_versioned_path(
+def test_diff_plan_run_reads_stable_from_the_latest_versioned_path(
     tmp_path: Path, mocker, write_diff_dataset, root
 ):
     baseline = write_diff_dataset(tmp_path / "left", ["a"])
@@ -178,14 +177,14 @@ def test_run_diff_plan_reads_stable_from_the_latest_versioned_path(
     )
     plan = DiffPlan(left_root=root, right_label="mine")
 
-    assert run_diff_plan(plan, right, tmp_path / "reports") is not None
+    assert plan.run(right, tmp_path / "reports") is not None
 
     public.assert_called_once_with("s3://pudl.catalyst.coop/v2026.10.0/")
     assert [p.name for p in (tmp_path / "reports").iterdir()] == ["v2026.10.0-vs-mine"]
 
 
 @pytest.mark.parametrize("listing", [{"return_value": []}, {"side_effect": OSError}])
-def test_run_diff_plan_skips_stable_if_no_release_can_be_found(
+def test_diff_plan_run_skips_stable_if_no_release_can_be_found(
     tmp_path: Path, mocker, write_diff_dataset, listing
 ):
     right = write_diff_dataset(tmp_path / "right", ["a"])
@@ -193,11 +192,11 @@ def test_run_diff_plan_skips_stable_if_no_release_can_be_found(
     mocker.patch.object(diff, "list_stable_release_tags", **listing)
     plan = DiffPlan(left_root=STABLE_ROOT, right_label="mine")
 
-    assert run_diff_plan(plan, right, tmp_path / "reports") is None
+    assert plan.run(right, tmp_path / "reports") is None
     public.assert_not_called()
 
 
-def test_run_diff_plan_replaces_an_earlier_report_of_the_same_name(
+def test_diff_plan_run_replaces_an_earlier_report_of_the_same_name(
     tmp_path: Path, mocker, write_diff_dataset
 ):
     baseline = write_diff_dataset(tmp_path / "left", ["a"])
@@ -210,7 +209,7 @@ def test_run_diff_plan_replaces_an_earlier_report_of_the_same_name(
         path.parent.mkdir(parents=True)
         path.touch()
 
-    assert run_diff_plan(plan, right, tmp_path / "reports") is not None
+    assert plan.run(right, tmp_path / "reports") is not None
 
     assert not stale.exists()
     assert other.exists()
@@ -224,7 +223,7 @@ def test_run_diff_plan_replaces_an_earlier_report_of_the_same_name(
         ("gs://pudl.catalyst.coop/stable/", "gs://pudl.catalyst.coop/v2026.10.0/"),
     ],
 )
-def test_run_diff_plan_names_a_release_by_its_version_not_its_tags(
+def test_diff_plan_run_names_a_release_by_its_version_not_its_tags(
     tmp_path: Path, mocker, write_diff_dataset, root, expected_root
 ):
     baseline = write_diff_dataset(tmp_path / "left", ["a"], [BRANCH_TAG])
@@ -235,7 +234,7 @@ def test_run_diff_plan_names_a_release_by_its_version_not_its_tags(
     )
     plan = DiffPlan(left_root=root, right_label="mine")
 
-    assert run_diff_plan(plan, right, tmp_path / "reports") is not None
+    assert plan.run(right, tmp_path / "reports") is not None
 
     public.assert_called_once_with(expected_root)
     version = expected_root.rstrip("/").rsplit("/", 1)[-1]

@@ -20,6 +20,7 @@ import os
 from pathlib import Path
 
 import dagster as dg
+import pydantic
 from pudl_diff.dataset_report import PudlDiffReport
 
 from pudl.diff import (
@@ -27,7 +28,6 @@ from pudl.diff import (
     DiffPlan,
     PudlDataset,
     plan_build_diffs,
-    run_diff_plan,
 )
 from pudl.logging_helpers import get_logger
 
@@ -44,6 +44,12 @@ class PudlDiffConfig(dg.Config):
     left_root: str | None = None
     """Compare only against the dataset at this root. Can't be used with
     ``compare_to_self``."""
+
+    @pydantic.model_validator(mode="after")
+    def _only_one_baseline(self) -> PudlDiffConfig:
+        if self.compare_to_self and self.left_root is not None:
+            raise ValueError("Set only one of compare_to_self and left_root.")
+        return self
 
 
 def _report_metadata(report: PudlDiffReport) -> dg.MetadataValue:
@@ -68,7 +74,7 @@ def _compare_to_self(parquet_path: Path, reports_dir: Path) -> dg.MaterializeRes
         left_label="local",
         right_label="local",
     )
-    report = run_diff_plan(plan, PudlDataset(parquet_path), reports_dir)
+    report = plan.run(PudlDataset(parquet_path), reports_dir)
     if report is None:
         raise RuntimeError(f"PUDL Diff couldn't read the outputs in {parquet_path}.")
     if report.error is not None:
@@ -102,8 +108,6 @@ def pudl_diff(
     context: dg.AssetExecutionContext, config: PudlDiffConfig
 ) -> dg.MaterializeResult:
     """Compare this build against its baselines, and save a report on each."""
-    if config.compare_to_self and config.left_root is not None:
-        raise ValueError("Set only one of compare_to_self and left_root.")
     if not config.run:
         logger.info("Skipping PUDL Diff: its run config doesn't turn it on.")
         return dg.MaterializeResult(metadata={"skipped": True})
@@ -116,7 +120,7 @@ def pudl_diff(
     plans = plan_build_diffs(
         git_tag=os.environ.get("GIT_TAG"),
         build_id=os.environ.get("BUILD_ID"),
-        gcs_output=os.environ.get("PUDL_GCS_OUTPUT"),
+        published_output_root=os.environ.get("PUDL_GCS_OUTPUT"),
         left_root=config.left_root,
     )
     if not plans:
@@ -125,15 +129,15 @@ def pudl_diff(
 
     metadata: dict[str, dg.MetadataValue] = {}
     for plan in plans:
-        # The right dataset's provenance is cached, so it needs a fresh instance
-        # for each plan; it records the build's outputs' durable location, if known.
+        # A dataset's display root is fixed when it's created, and comes from the
+        # plan. It records the durable location of the build's outputs, if known.
         right = PudlDataset(
             pudl_paths.parquet_path(), display_root=plan.right_display_root
         )
         # A failed comparison must never fail the build: differences are expected,
         # and this report is informational.
         try:
-            report = run_diff_plan(plan, right, reports_dir)
+            report = plan.run(right, reports_dir)
         except Exception:
             logger.exception(f"PUDL Diff against {plan.left_root} failed.")
             metadata[f"{plan.left_root} error"] = dg.MetadataValue.bool(True)

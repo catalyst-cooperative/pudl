@@ -18,7 +18,7 @@ from pudl.deploy.pudl_diff import (
 
 
 def _patch_public_dataset(mocker, baseline: PudlDiffDataset):
-    # run_diff_plan looks the baseline up in pudl.diff, not in the deploy module.
+    # DiffPlan.run looks the baseline up in pudl.diff, not in the deploy module.
     return mocker.patch.object(diff, "public_dataset", return_value=baseline)
 
 
