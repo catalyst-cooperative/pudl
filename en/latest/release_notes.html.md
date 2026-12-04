@@ -27,6 +27,8 @@
   See issue [#5370](https://github.com/catalyst-cooperative/pudl/issues/5370) and PR [#5769](https://github.com/catalyst-cooperative/pudl/pull/5769).
   The EIA-860 data source page now notes that the August through November 2018
   EIA-860M spreadsheets lack a Puerto Rico retired generators tab.
+* Added [EIA-860m](data_sources/eia860.html.md) data through October 2026. See issue
+  [#5803](https://github.com/catalyst-cooperative/pudl/issues/5803) and PR [#5808](https://github.com/catalyst-cooperative/pudl/pull/5808).
 
 #### EIA-861
 
