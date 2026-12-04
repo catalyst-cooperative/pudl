@@ -36,12 +36,20 @@ PUDL_DBT_PATH: Path = PUDL_ROOT_PATH / "dbt"
 """Resolved absolute path to the dbt directory."""
 PUDL_DOCS_PATH: Path = PUDL_ROOT_PATH / "docs"
 """Resolved absolute path to the docs directory."""
+PUDL_PUBLIC_BUCKET: str = "pudl.catalyst.coop"
+"""Name of the bucket, on both S3 and GCS, that PUDL's outputs are published to."""
+PUDL_BUILDS_BUCKET: str = "builds.catalyst.coop"
+"""Name of the GCS bucket that holds the raw outputs and logs of PUDL's builds."""
 PUDL_NIGHTLY_BUILDS_BASE_PATH: UPath = UPath(
-    "s3://pudl.catalyst.coop/nightly/", anon=True
+    f"s3://{PUDL_PUBLIC_BUCKET}/nightly/", anon=True
 )
-FERCEQR_BUILDS_BASE_PATH: UPath = UPath("s3://pudl.catalyst.coop/ferceqr/", anon=True)
+FERCEQR_BUILDS_BASE_PATH: UPath = UPath(
+    f"s3://{PUDL_PUBLIC_BUCKET}/ferceqr/", anon=True
+)
 """Base path to PUDL nightly builds outputs."""
-PUDL_EEL_HOLE_BASE_PATH: UPath = UPath("s3://pudl.catalyst.coop/eel-hole/", anon=True)
+PUDL_EEL_HOLE_BASE_PATH: UPath = UPath(
+    f"s3://{PUDL_PUBLIC_BUCKET}/eel-hole/", anon=True
+)
 """Base path to eel-hole s3 outputs."""
 
 # How PUDL writes Parquet files. Every writer reads these when it writes, so this is the
