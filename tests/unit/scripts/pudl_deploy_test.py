@@ -137,6 +137,22 @@ def test_main_exits_nonzero_when_a_best_effort_stage_fails(
     assert result.exit_code == 1
 
 
+def test_main_uploads_nothing_if_the_pudl_diff_reports_fail(
+    mocker, mock_deploy_dependencies
+):
+    """A stable release without its PUDL Diff report must not be published."""
+    mocker.patch(
+        "pudl.scripts.pudl_deploy.prepare_diff_reports",
+        side_effect=RuntimeError("no report"),
+    )
+    upload = mocker.patch("pudl.scripts.pudl_deploy.upload_outputs")
+
+    result = CliRunner().invoke(pudl_deploy.main, ["nightly-2026-07-04"])
+
+    assert result.exit_code != 0
+    upload.assert_not_called()
+
+
 def test_main_sends_zulip_notification_when_build_resolution_fails(mocker):
     """A failure to resolve the build must still notify Zulip and exit nonzero.
 

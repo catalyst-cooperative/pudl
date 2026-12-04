@@ -756,6 +756,7 @@ class DeployStage(Enum):
     RESOLVE_BUILD = "Resolve build"
     DOWNLOAD_BUILD_OUTPUTS = "Download build outputs"
     PREPARE_OUTPUTS = "Prepare outputs"
+    PUDL_DIFF_REPORTS = "PUDL Diff reports"
     UPLOAD_OUTPUTS = "Upload outputs"
     REDEPLOY_EEL_HOLE = "Redeploy Eel Hole"
     UPDATE_GIT_BRANCH = "Update Git Branch"
