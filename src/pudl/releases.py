@@ -31,7 +31,7 @@ def get_deployment_type_from_tag(git_tag: str) -> DeploymentType:
         deploy_type = DeploymentType.BRANCH
     else:
         raise RuntimeError(
-            f"Git tag does not look like a stable or nightly tag. Input tag: {git_tag}"
+            f"Git tag does not look like a stable, nightly, or branch tag. Input tag: {git_tag}"
         )
     return deploy_type
 

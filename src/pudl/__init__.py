@@ -43,10 +43,11 @@ PUDL_BUILDS_BUCKET: str = "builds.catalyst.coop"
 PUDL_NIGHTLY_BUILDS_BASE_PATH: UPath = UPath(
     f"s3://{PUDL_PUBLIC_BUCKET}/nightly/", anon=True
 )
+"""Base path to PUDL nightly builds outputs."""
 FERCEQR_BUILDS_BASE_PATH: UPath = UPath(
     f"s3://{PUDL_PUBLIC_BUCKET}/ferceqr/", anon=True
 )
-"""Base path to PUDL nightly builds outputs."""
+"""Base path to deployed FERC EQR outputs."""
 PUDL_EEL_HOLE_BASE_PATH: UPath = UPath(
     f"s3://{PUDL_PUBLIC_BUCKET}/eel-hole/", anon=True
 )
