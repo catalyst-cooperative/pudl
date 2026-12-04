@@ -494,6 +494,44 @@ SOURCES: dict[str, Any] = {
         "license_raw": LICENSES["us-govt"],
         "license_pudl": LICENSES["cc-by-4.0"],
     },
+    "epacampdfacility": {
+        "title": "EPA Clean Air Markets Program Facility Data",
+        "path": "https://campd.epa.gov/",
+        "description": (
+            "US EPA CAMPD facility/unit attribute data, including stack IDs, "
+            "program codes, emission control equipment, and operational status "
+            "for facilities reporting data under one of the EPA's federal emissions "
+            "trading programs."
+        ),
+        # "concept_doi": "10.5281/zenodo.10233185",
+        "source_file_dict": {
+            "source_format": "Comma Separated Value (.csv)",
+        },
+        # "working_partitions": { # Not yet integrated
+        #     {"years": sorted(set(range(1985, 2027)))},
+        # },
+        "contributors": [
+            CONTRIBUTORS["catalyst-cooperative"],
+        ],
+        "keywords": sorted(
+            set(
+                [
+                    "continuous emissions monitoring system",
+                    "cems",
+                    "air markets program data",
+                    "ampd",
+                    "facility",
+                    "unit",
+                ]
+                + KEYWORDS["epa"]
+                + KEYWORDS["us_govt"]
+                + KEYWORDS["electricity"]
+                + KEYWORDS["environment"]
+            )
+        ),
+        "license_raw": LICENSES["us-govt"],
+        "license_pudl": LICENSES["cc-by-4.0"],
+    },
     "epamats": {
         "title": "EPA MATS -- Mercury and Air Toxics Standards",
         "path": "https://www.epa.gov/stationary-sources-air-pollution/mercury-and-air-toxics-standards",

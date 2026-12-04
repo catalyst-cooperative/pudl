@@ -47,6 +47,18 @@ EIA-861
   onward. The raw files were always in the archives, but our metadata marked them as
   missing, so about 5,900 rows were never extracted. See :issue:`5289` and :pr:`5724`.
 
+FERC EQR
+~~~~~~~~
+
+* Refreshed the `raw FERC EQR archives <https://doi.org/10.5281/zenodo.24795564>`__ and
+  processed outputs. Only 2022 and later quarters had data changes, but all of the
+  published zipfiles appear to have been regenerated, including new timestamps, so every
+  file in the archive was updated. Data still runs through 2026Q3, but that last
+  quarter grew by about 265 MB (several percent). Issues with the FERC EQR server led
+  us to make some robustness improvements to the archiving workflow. See
+  `this PR <https://github.com/catalyst-cooperative/pudl-archiver/pull/1496>`__ in the
+  PUDL archiver repo. Zenodo DOI update here in :pr:`5818`.
+
 Documentation
 ^^^^^^^^^^^^^
 
