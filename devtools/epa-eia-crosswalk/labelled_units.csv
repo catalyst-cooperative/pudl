@@ -283,3 +283,6 @@ unit_key,camd_plant_id,camd_unit_id,camd_facility_name,camd_state,eia_plant_ids,
 4048|4,4048,4,Blackhawk,WI,4048,"3, 4",4,match,"2018, 2019, 2020, 2021, 2022, 2023, 2024",,2026-12-03T18:00:06
 2709|6,2709,6,H F Lee Steam Electric Plant,NC,2709,GT3,,match,"2018, 2019, 2020, 2021, 2022, 2023, 2024",,2026-12-03T18:00:10
 675|**8,675,**8,Charles Larsen Memorial Power Plant,FL,675,"5, 8",,match,"2018, 2019, 2020, 2021, 2022, 2023, 2024",,2026-12-03T18:00:12
+9|CTG-1,9,CTG-1,Copper Station,TX,9,1,,match,"2018, 2019, 2020, 2021, 2022, 2023, 2024",,2026-12-03T21:47:33
+3250|3,3250,3,Darlington County,SC,3250,3,,match,"2018, 2019, 2020, 2021, 2022, 2023, 2024",,2026-12-03T21:47:38
+2836|10,2836,10,Avon Lake Power Plant,OH,2836,7,10,match,"2018, 2019, 2020, 2021, 2022",,2026-12-03T21:47:41
