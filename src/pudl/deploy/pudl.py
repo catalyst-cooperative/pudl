@@ -35,6 +35,9 @@ from pudl.releases import DeploymentType, get_deployment_type_from_tag
 
 logger = get_logger(__name__)
 
+PARQUET_DATAPACKAGE_NAME = "pudl_parquet_datapackage.json"
+"""Name of the PUDL Parquet datapackage descriptor in distributed outputs."""
+
 
 class DeploymentPlan(BaseModel):
     """Fully resolved, validated deployment behavior for one git tag and environment.
@@ -129,14 +132,20 @@ class DeploymentPlan(BaseModel):
         return suffixes
 
     @property
+    def versioned_path_suffix(self) -> str | None:
+        """The version-tagged path suffix, which only stable releases have."""
+        if self.deploy_type != DeploymentType.STABLE:
+            return None
+        if self.environment == "staging":
+            return f"staging/{self.git_tag}"
+        return self.git_tag
+
+    @property
     def zenodo_source_suffix(self) -> str:
         """The single path suffix Zenodo should pull outputs from."""
-        suffix = (
-            self.git_tag if self.deploy_type == DeploymentType.STABLE else "nightly"
-        )
-        if self.environment == "staging":
-            suffix = f"staging/{suffix}"
-        return suffix
+        if self.versioned_path_suffix is not None:
+            return self.versioned_path_suffix
+        return "staging/nightly" if self.environment == "staging" else "nightly"
 
     @property
     def gcs_temporary_hold(self) -> bool:
@@ -308,7 +317,7 @@ def prepare_outputs_for_distribution(local_path: Path, build_path: UPath) -> Non
 
     # Move parquet datapackage to base directory
     datapackage = pudl_parquet_dir / "datapackage.json"
-    shutil.move(str(datapackage), str(local_path / "pudl_parquet_datapackage.json"))
+    shutil.move(str(datapackage), str(local_path / PARQUET_DATAPACKAGE_NAME))
 
     # Remove parquet directory
     shutil.rmtree(pudl_parquet_dir)
