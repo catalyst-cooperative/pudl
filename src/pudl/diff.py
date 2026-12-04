@@ -5,14 +5,18 @@ Both the ETL (``pudl.dagster.assets.output.pudl_diff``) and deployments
 run comparisons. It must not depend on either of them.
 """
 
+import contextlib
+import os
 import re
 import shutil
 import sys
+import zipfile
 from dataclasses import dataclass, replace
 from pathlib import Path
 
 from pudl_diff.dataset import PudlDiffDataset
 from pudl_diff.dataset_report import REPORT_FILENAME, PudlDiffReport
+from pudl_diff.download import download
 from pudl_diff.runner import run_dataset_diff
 from pudl_diff.table_report import DiffOptions
 from upath import UPath
@@ -40,6 +44,8 @@ ALL_ROWS = DiffOptions(max_compare_rows=sys.maxsize)
 """Never skip the row-level comparison of a table for having too many rows."""
 _PREFERRED_TAG_PREFIXES = ("v20", "nightly-", "branch-")
 """Prefixes of the tags that name a dataset, in decreasing order of preference."""
+_PARQUET_ZIP_NAME = "pudl_parquet.zip"
+"""Archive of all the Parquet outputs, in each directory of PUDL's public buckets."""
 _LOCAL_RIGHT_LABEL = "local"
 """Names the build in a report on outputs that have no build tag."""
 _RELEASE_ROOT_REGEX = re.compile(
@@ -124,34 +130,65 @@ class DiffPlan:
         datapackage (see :func:`dataset_label`). The rolling stable path is read from the
         latest release's versioned path.
 
+        A baseline in PUDL's public buckets is downloaded as its
+        ``pudl_parquet.zip`` archive and extracted into a temporary directory, which is
+        removed afterwards. Comparing tables in place would transfer much of each one
+        more than once. If ``GCP_BILLING_PROJECT`` is set, the archive comes from the
+        GCS copy of the bucket, and that project is billed for the requests. The report
+        still records the baseline's requested directory as its root. Any other
+        baseline is read where it is.
+
         Every table is compared row by row, however large, since streaming keeps the
         memory needed bounded.
 
         Returns:
-            The report, or ``None`` if the baseline couldn't be found or read, which is
-            logged as a warning.
+            The report, or ``None`` if the baseline couldn't be found, downloaded or
+            read, which is logged as a warning.
         """
         plan = self._versioned()
         if plan is None:
             return None
-        left = public_dataset(plan.left_root)
-        try:
-            left_label = plan.left_label or dataset_label(left)
-        except (OSError, ValueError) as e:
-            logger.warning(
-                f"Skipping the PUDL Diff against {plan.left_root}: couldn't read its "
-                f"datapackage descriptor: {e!r}"
+        with contextlib.ExitStack() as cleanup:
+            try:
+                left = public_dataset(plan.left_root)
+                if _RELEASE_ROOT_REGEX.fullmatch(plan.left_root):
+                    left = cleanup.enter_context(download(_parquet_archive(left)))
+                left_label = plan.left_label or dataset_label(left)
+            except (OSError, ValueError, zipfile.BadZipFile) as e:
+                logger.warning(
+                    f"Skipping the PUDL Diff against {plan.left_root}: couldn't get "
+                    f"the baseline: {type(e).__name__}: {e}"
+                )
+                return None
+            right_label = plan.right_label or dataset_label(right)
+            output_path = reports_dir / report_dir_name(left_label, right_label)
+            logger.info(
+                f"Comparing against {plan.left_root}; writing to {output_path}."
             )
-            return None
-        right_label = plan.right_label or dataset_label(right)
-        output_path = reports_dir / report_dir_name(left_label, right_label)
-        logger.info(f"Comparing against {plan.left_root}; writing to {output_path}.")
-        # Don't let files left over from an earlier run linger in the new report.
-        shutil.rmtree(output_path, ignore_errors=True)
-        report = run_dataset_diff(left, right, output_path, options=ALL_ROWS)
+            # Don't let files left over from an earlier run linger in the new report.
+            shutil.rmtree(output_path, ignore_errors=True)
+            report = run_dataset_diff(left, right, output_path, options=ALL_ROWS)
         output_path.mkdir(parents=True, exist_ok=True)
         (output_path / REPORT_FILENAME).write_text(report.model_dump_json(indent=2))
         return report
+
+
+def _parquet_archive(dataset: PudlDiffDataset) -> PudlDataset:
+    """The Parquet archive of a published dataset, recorded as the dataset itself.
+
+    PUDL publishes the same outputs to S3 and to a requester-pays GCS bucket. With a
+    project to bill, the archive is read from GCS, which is where our builds and
+    deployments run, and keeps them out of our S3 usage metrics. Without one, it's
+    read from wherever ``dataset`` is.
+    """
+    root = dataset.root
+    match = _RELEASE_ROOT_REGEX.fullmatch(str(root))
+    if match and (billing_project := os.environ.get("GCP_BILLING_PROJECT")):
+        root = UPath(
+            f"gs://{PUDL_PUBLIC_BUCKET}/{match['release']}",
+            requester_pays=billing_project,
+        )
+    return PudlDataset(root / _PARQUET_ZIP_NAME, display_root=dataset.display_root)
 
 
 def public_dataset(root: str, **kwargs) -> PudlDataset:

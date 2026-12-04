@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import zipfile
 from collections.abc import Callable
 from pathlib import Path
 
@@ -113,10 +114,20 @@ def publish_baseline(mocker) -> Callable[[PudlDiffDataset], None]:
     """Stand in a local dataset for whatever baseline a PUDL Diff asks to read.
 
     Reports still record the requested root as the baseline's location, so tests can
-    check which baseline was chosen without reading from the public buckets.
+    check which baseline was chosen without reading from the public buckets. Like a
+    published dataset, the stand-in also has a ``pudl_parquet.zip`` archive of itself,
+    made when it's published.
     """
 
     def publish(baseline: PudlDiffDataset) -> None:
+        root = Path(str(baseline.root))
+        if root.is_dir():
+            with zipfile.ZipFile(root / "pudl_parquet.zip", "w") as zf:
+                for path in root.glob("*.parquet"):
+                    zf.write(path, arcname=path.name)
+                descriptor = root / baseline.descriptor_name
+                if descriptor.exists():
+                    zf.write(descriptor, arcname="datapackage.json")
         mocker.patch.object(
             diff,
             "public_dataset",

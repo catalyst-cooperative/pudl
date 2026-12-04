@@ -44,6 +44,18 @@ builds instead, launch it with a config that sets ``compare_to_self: false`` for
 
 FERC EQR tables are never compared.
 
+A baseline in PUDL's public buckets is downloaded as its ``pudl_parquet.zip``
+archive, rather than read in place, since comparing a large table reads much of it
+more than once. If ``GCP_BILLING_PROJECT`` is set, as it is in builds and
+deployments, the archive is downloaded from ``gs://pudl.catalyst.coop`` and that
+project is billed for the requests. Otherwise it comes from S3, which needs no
+credentials. Either way the report records the S3 path. This needs about 25 GB of
+free space in the temporary directory (set by ``TMPDIR``) while each comparison
+runs, and the copy is removed afterwards. Any other baseline, such as a local
+directory given as ``left_root``, is read where it is. If the archive can't be
+downloaded, that report is skipped, except in a stable release deployment, which
+fails.
+
 The baselines depend on the build's git tag:
 
 * **Branch and nightly builds** compare against the last nightly build

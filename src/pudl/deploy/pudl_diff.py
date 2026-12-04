@@ -101,9 +101,8 @@ def _replace_with_stable_report(local_path: Path, plan: DeploymentPlan) -> None:
         right_label=plan.git_tag,
     )
     report = diff_plan.run(right, local_path / PUDL_DIFF_DIRNAME)
-    # Only a baseline that has to be looked up or named can be skipped, and here
-    # both the previous release's versioned path and its name are given.
-    assert report is not None  # noqa: S101
+    if report is None:
+        raise RuntimeError(f"Couldn't get {previous} to run the PUDL Diff against it.")
     if report.error is not None:
         raise RuntimeError(f"The PUDL Diff against {previous} failed: {report.error}")
     if report.summary.failed_table_count:

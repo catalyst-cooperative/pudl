@@ -6,6 +6,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 from pudl_diff.dataset import PudlDiffDataset
+from upath import UPath
 
 from pudl import diff
 from pudl.diff import (
@@ -167,3 +168,44 @@ def test_diff_plan_run_names_a_release_by_its_version_not_its_tags(
     assert report.left_dataset.root == expected_root
     version = expected_root.rstrip("/").rsplit("/", 1)[-1]
     assert [p.name for p in (tmp_path / "reports").iterdir()] == [f"{version}-vs-mine"]
+
+
+def test_diff_plan_run_compares_against_a_published_baselines_archive(
+    tmp_path: Path, write_diff_dataset, publish_baseline
+):
+    publish_baseline(write_diff_dataset(tmp_path / "left", ["a", "b"]))
+    right = write_diff_dataset(tmp_path / "right", ["a", "b"])
+    # Only the archive still matches, so reading the baseline in place would differ.
+    write_diff_dataset(tmp_path / "changed", ["c"])
+    (tmp_path / "changed" / "t.parquet").replace(tmp_path / "left" / "t.parquet")
+    plan = DiffPlan(left_root=NIGHTLY_ROOT, left_label="old", right_label="new")
+
+    report = plan.run(right, tmp_path / "reports")
+
+    assert report is not None
+    assert report.is_identical
+    assert report.left_dataset.root == NIGHTLY_ROOT
+
+
+@pytest.mark.parametrize(
+    ("billing_project", "expected_archive", "expected_options"),
+    [
+        (
+            "my-project",
+            "gs://pudl.catalyst.coop/nightly/pudl_parquet.zip",
+            {"requester_pays": "my-project"},
+        ),
+        ("", "s3://pudl.catalyst.coop/nightly/pudl_parquet.zip", {"anon": True}),
+    ],
+)
+def test_parquet_archive_comes_from_gcs_if_there_is_a_project_to_bill(
+    mocker, billing_project, expected_archive, expected_options
+):
+    mocker.patch.dict("os.environ", {"GCP_BILLING_PROJECT": billing_project})
+    dataset = PudlDataset(UPath(NIGHTLY_ROOT, anon=True))
+
+    archive = diff._parquet_archive(dataset)
+
+    assert str(archive.root) == expected_archive
+    assert dict(archive.root.storage_options) == expected_options
+    assert archive.display_root == dataset.display_root

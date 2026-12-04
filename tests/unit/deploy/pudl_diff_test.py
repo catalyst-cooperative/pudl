@@ -1,6 +1,7 @@
 """Unit tests for pudl.deploy.pudl_diff."""
 
 import json
+import shutil
 import zipfile
 from pathlib import Path
 
@@ -92,6 +93,10 @@ def test_prepare_diff_reports_stable_without_a_previous_release(
     assert not (tmp_path / "pudl_diff.zip").exists()
 
 
+def _remove_the_baseline(baseline: Path) -> None:
+    shutil.rmtree(baseline)
+
+
 def _remove_shared_tables(baseline: Path) -> None:
     (baseline / "t.parquet").rename(baseline / "u.parquet")
 
@@ -100,7 +105,9 @@ def _corrupt_table(baseline: Path) -> None:
     (baseline / "t.parquet").write_text("not a Parquet file")
 
 
-@pytest.mark.parametrize("break_baseline", [_remove_shared_tables, _corrupt_table])
+@pytest.mark.parametrize(
+    "break_baseline", [_remove_the_baseline, _remove_shared_tables, _corrupt_table]
+)
 def test_prepare_diff_reports_fails_a_stable_release_if_the_diff_is_incomplete(
     tmp_path: Path,
     mocker,
@@ -110,8 +117,9 @@ def test_prepare_diff_reports_fails_a_stable_release_if_the_diff_is_incomplete(
     break_baseline,
 ):
     write_diff_dataset(tmp_path / "outputs", ["a"])
-    publish_baseline(write_diff_dataset(tmp_path / "previous", ["a"]))
+    previous = write_diff_dataset(tmp_path / "previous", ["a"])
     break_baseline(tmp_path / "previous")
+    publish_baseline(previous)
     mocker.patch.object(
         pudl_diff, "list_stable_release_tags", return_value=["v2026.9.0"]
     )

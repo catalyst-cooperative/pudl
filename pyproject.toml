@@ -68,7 +68,6 @@ botocore = ">=1.35"
 bottleneck = ">=1.5.0"
 "catalystcoop.dbfread" = ">=3.0,<3.1"
 "catalystcoop.ferc_xbrl_extractor" = ">=1.11,<1.12"
-"catalystcoop.pudl_diff" = ">=0.1.2,<0.2"
 click = ">=8.5"
 coloredlogs = ">=14.0"
 coverage = ">=7.15"
@@ -171,6 +170,8 @@ xlsxwriter = ">=3.2"
 # above in [tools.pixi.dependenccies] (for conda packages) or in this section, if they
 # happen to only be available via PyPI.
 "catalystcoop.pudl" = { path = ".", editable = true }
+# From PyPI until the release we need is on conda-forge.
+"catalystcoop.pudl_diff" = ">=0.1.3,<0.2"
 detect-secrets = ">=1.5"
 # conda-forge's duckdb-engine recipe pins duckdb<=1.0.0; PyPI's own metadata has no
 # such upper bound, and works fine with the newer python-duckdb pinned above.
