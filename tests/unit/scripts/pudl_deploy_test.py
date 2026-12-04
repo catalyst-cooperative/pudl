@@ -7,10 +7,10 @@ from click.testing import CliRunner
 
 from pudl.deploy.pudl import (
     DeploymentPlan,
-    DeploymentType,
     ResolvedBuild,
     new_deploy_stage_results,
 )
+from pudl.releases import DeploymentType
 from pudl.scripts import pudl_deploy
 from pudl.scripts.pudl_deploy import _deploy_outputs
 
