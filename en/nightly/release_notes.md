@@ -27,12 +27,25 @@
   See issue [#5370](https://github.com/catalyst-cooperative/pudl/issues/5370) and PR [#5769](https://github.com/catalyst-cooperative/pudl/pull/5769).
   The EIA-860 data source page now notes that the August through November 2018
   EIA-860M spreadsheets lack a Puerto Rico retired generators tab.
+* Added [EIA-860m](data_sources/eia860.md) data through October 2026. See issue
+  [#5803](https://github.com/catalyst-cooperative/pudl/issues/5803) and PR [#5808](https://github.com/catalyst-cooperative/pudl/pull/5808).
 
 #### EIA-861
 
 * [core_eia861_\_yearly_distribution_systems](data_dictionaries/pudl_db.md#core-eia861-yearly-distribution-systems) now covers 2013-2015 as well as 2016
   onward. The raw files were always in the archives, but our metadata marked them as
   missing, so about 5,900 rows were never extracted. See [#5289](https://github.com/catalyst-cooperative/pudl/issues/5289) and [#5724](https://github.com/catalyst-cooperative/pudl/pull/5724).
+
+#### FERC EQR
+
+* Refreshed the [raw FERC EQR archives](https://doi.org/10.5281/zenodo.24795564) and
+  processed outputs. Only 2022 and later quarters had data changes, but all of the
+  published zipfiles appear to have been regenerated, including new timestamps, so every
+  file in the archive was updated. Data still runs through 2026Q3, but that last
+  quarter grew by about 265 MB (several percent). Issues with the FERC EQR server led
+  us to make some robustness improvements to the archiving workflow. See
+  [this PR](https://github.com/catalyst-cooperative/pudl-archiver/pull/1496) in the
+  PUDL archiver repo. Zenodo DOI update here in [#5818](https://github.com/catalyst-cooperative/pudl/pull/5818).
 
 ### Documentation
 
