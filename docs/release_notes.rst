@@ -110,7 +110,7 @@ Bug Fixes & Data Cleaning
   utility with whichever utility already held the maximum ID. Records that kept an
   existing ID also consumed group numbers, leaving gaps between new IDs. New IDs are
   now numbered only among the records that need one, so they are unique, contiguous,
-  and start one past the current maximum. See :issue:`5823`.
+  and start one past the current maximum. See :issue:`5823` and :pr:`5824`.
 
 * The previous plant-level column ``reporting_frequency_code`` was determined to be
   reported at the level of the primary-key of each original EIA-923 tab, with some
