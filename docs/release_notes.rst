@@ -104,6 +104,14 @@ New Data Tests & Validations
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+* Fixed the ``utility_id_pudl`` auto-assignment in
+  ``add_new_matches_to_dataframe()``: the first newly created ID was set to the
+  *current maximum* existing ID rather than one past it, silently merging the new
+  utility with whichever utility already held the maximum ID. Records that kept an
+  existing ID also consumed group numbers, leaving gaps between new IDs. New IDs are
+  now numbered only among the records that need one, so they are unique, contiguous,
+  and start one past the current maximum. See :issue:`5823`.
+
 * The previous plant-level column ``reporting_frequency_code`` was determined to be
   reported at the level of the primary-key of each original EIA-923 tab, with some
   plants reporting sub-plant data at more than one reporting frequency. We have made
