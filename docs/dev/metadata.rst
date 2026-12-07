@@ -75,7 +75,7 @@ to allow the archiving repository to find the metadata:
 * Add your dataset's metadata as an entry into
   :py:const:`pudl.metadata.sources.SOURCES`.
 * Until the data is integrated into PUDL, add your metadata as an entry into the
-  :py:const:`pudl.metadata.classes.PUDL_SOURCES_WITHOUT_TABLES` dictionary.
+  :py:const:`pudl.metadata.classes.PUDL_SOURCES_WITHOUT_TABLES` listing.
 * Re-generate the ``pudl_datapackage`` asset and inspect it to confirm that the
   source is present with the expected metadata. The nightly
   ``pudl_parquet_datapackage.json`` is generated from PUDL's main branch, so a
