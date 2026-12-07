@@ -29,6 +29,7 @@ is a goal, so the ``unfinished`` ones are a list of the mapping work that is lef
 import csv
 import io
 import re
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import cache, cached_property
@@ -69,6 +70,16 @@ def _row(column_map: pd.DataFrame, partition: str) -> pd.Series:
 def _mapped(row: pd.Series) -> pd.Series:
     """Select the columns of a row of a column map that are in the partition."""
     return row[row != ABSENT]
+
+
+def _repeated_raw_columns(values: list[str]) -> list[str]:
+    """Sort the raw columns that are mapped more than once in a row of a column map.
+
+    Args:
+        values: the cells of the row, in which :data:`ABSENT` means no raw column.
+    """
+    counts = Counter(value for value in values if value != ABSENT)
+    return sorted(value for value, count in counts.items() if count > 1)
 
 
 @dataclass
@@ -188,11 +199,10 @@ def _raw_columns_mapped_twice(view: MetadataView) -> list:
     """
     found = []
     for page, column_map in view.column_maps.items():
-        for partition, row in column_map.iterrows():
-            mapped = _mapped(row)
-            repeated = mapped[mapped.duplicated(keep=False)]
-            if len(repeated):
-                found.append((page, partition, sorted(set(repeated))[0]))
+        for partition, *values in column_map.itertuples(name=None):
+            repeated = _repeated_raw_columns(values)
+            if repeated:
+                found.append((page, partition, repeated[0]))
     return found
 
 

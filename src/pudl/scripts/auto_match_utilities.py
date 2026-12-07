@@ -175,25 +175,21 @@ def add_new_matches_to_dataframe(
     multiple EIA utilities are matched together. These are uncommon cases and benefit
     from manual review to ensure that no unexpected connections have been created.
     """
-    final_updates = []
-    matches_new["utility_id_pudl"] = pd.NA
-
-    for _i, match in matches_new.iterrows():
-        if match.utility_id_ferc1 in set(existing_glue_df.utility_id_ferc1):
-            if match.utility_id_eia in set(existing_glue_df.utility_id_eia):
-                raise ValueError(
-                    f"Found a complex match that connects to different FERC and EIA utilities. This will require manual debugging: {match}"
-                )
-            match["utility_id_pudl"] = match.utility_id_pudl_ferc1
-        elif match.utility_id_eia in set(existing_glue_df.utility_id_eia):
-            if match.utility_id_ferc1 in set(existing_glue_df.utility_id_ferc1):
-                raise ValueError(
-                    f"Found a complex match that connects to different FERC and EIA utilities. This will require manual debugging: {match}"
-                )
-            match["utility_id_pudl"] = match.utility_id_pudl_eia
-        final_updates.append(match)
-
-    updates_df = pd.DataFrame(final_updates)
+    ferc_known = matches_new.utility_id_ferc1.isin(existing_glue_df.utility_id_ferc1)
+    eia_known = matches_new.utility_id_eia.isin(existing_glue_df.utility_id_eia)
+    complex_matches = matches_new[ferc_known & eia_known]
+    if not complex_matches.empty:
+        raise ValueError(
+            "Found a complex match that connects to different FERC and EIA utilities. "
+            f"This will require manual debugging:\n{complex_matches}"
+        )
+    # A match keeps the PUDL ID of whichever side is already in the glue, and is
+    # otherwise left blank to be assigned a new ID below.
+    updates_df = matches_new.assign(
+        utility_id_pudl=matches_new.utility_id_pudl_ferc1.where(
+            ferc_known, matches_new.utility_id_pudl_eia.where(eia_known)
+        )
+    )
 
     if updates_df.empty:  # If no updates, do nothing
         logger.info("No new matches found.")
