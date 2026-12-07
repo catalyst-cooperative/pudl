@@ -69,6 +69,20 @@ Additional fields relating to the source data are tracked under a nested
   `New Data Source Issue Template
   <https://github.com/catalyst-cooperative/pudl/blob/main/.github/ISSUE_TEMPLATE/data_source_page.md>`__.
 
+If your source will be integrated directly into PUDL, you'll need to follow three steps
+to allow the archiving repository to find the metadata:
+
+* Add your dataset's metadata as an entry into
+  :py:const:`pudl.metadata.sources.SOURCES`.
+* Until the data is integrated into PUDL, add your metadata as an entry into the
+  :py:const:`pudl.metadata.classes.PUDL_SOURCES_WITHOUT_TABLES` listing.
+* Re-generate the ``pudl_datapackage`` asset and inspect it to confirm that the
+  source is present with the expected metadata. The nightly
+  ``pudl_parquet_datapackage.json`` is generated from PUDL's main branch, so a
+  source added in code *will not be available to downstream consumers such as the
+  pudl-archiver repository until any changes are merged and there is a successful
+  nightly build.*
+
 Updating metadata for an existing dataset
 .........................................
 
