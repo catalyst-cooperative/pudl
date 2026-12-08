@@ -19,7 +19,7 @@ sources:
                 rtol: 0.01
                 require_reference_match: true
               config:
-                error_if: ">116"
+                error_if: ">110"
               description: |-
                 Miles of main summed over decades of installation (Part B4) must match the total
                 miles of main reported by material (Part B1) for the same report.
@@ -35,7 +35,7 @@ sources:
                 rtol: 0.01
                 require_reference_match: true
               config:
-                error_if: ">215"
+                error_if: ">210"
               description: |-
                 Number of services summed over decades of installation (Part B4) must match the
                 total number of services reported by material (Part B1) for the same report.

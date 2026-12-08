@@ -67,13 +67,18 @@ is NULL for every report from 1970-1977, nearly every report from 1978-1979, and
 19,500 reports in all up to 1999. Totals by state are therefore only reliable from
 2004 onward.
 
-Some reports also appear twice under different ``report_id`` values: the same operator,
-state and year, with identical miles of main and number of services (793 such groups,
-usually an initial and a supplemental filing). They are concentrated in 1978-1981 and
-1997; in 1997 they add about 51,000 miles of main, which is why national miles of main
-jump from about 1,002,000 in 1996 to 1,075,000 in 1997 and fall back to 1,022,000 in
-1998. Since 2010, an operator only files more than one report for a state when it
-distributes more than one commodity (e.g. natural gas and propane), which is legitimate.
+Some systems appear in two reports with different ``report_id`` values: the same
+operator, state and year, with identical total miles of main and number of services,
+usually an initial filing and a later correction, both kept in the raw data. They are
+concentrated in 1978-1981 and 1997; in 1997 they added about 51,000 miles of main to the
+national total. PUDL keeps only the most recently filed report of each such set (674
+reports are dropped; see :func:`pudl.transform.phmsagas._drop_duplicate_reports`), so
+national miles of main now go from 1,001,744 in 1996 to 1,023,432 in 1997 and 1,014,618
+in 1998. For the placeholder operator id 0, which pools unidentified operators, a report
+is only dropped when its whole contents duplicate another; 176 sets of operator-0
+reports with identical totals but different details remain. Since 2010, an operator only
+files more than one report for a state when it distributes more than one commodity (e.g.
+natural gas and propane), which is legitimate.
 
 ``report_id`` does not encode the report year: from 2010 onward it starts with the year
 the report was filed (usually the following year), and in 1979-1982 the same
@@ -87,13 +92,13 @@ Miles of main are reported three times: by material (Part B1, in
 ``_core_phmsagas__yearly_distribution_by_material_and_size``) and by decade of
 installation (Part B4, in :ref:`core_phmsagas__yearly_distribution_by_install_decade`).
 
-* Parts B1 and B3 disagree by more than 1 mile and 1% for 1,435 reports from 1984-2006;
+* Parts B1 and B3 disagree by more than 1 mile and 1% for 1,424 reports from 1984-2006;
   in 1993 the material-and-size total is about 71,000 miles larger nationally. They
   agree in every report from 2007 onward.
-* Parts B1 and B4 disagree on miles of main for 116 reports, all from 2004-2012, and on
-  the number of services for 215 reports, all but 5 of them from 2004-2012.
+* Parts B1 and B4 disagree on miles of main for 110 reports, all from 2004-2012, and on
+  the number of services for 210 reports, all but 5 of them from 2004-2012.
 * Within Part B1, the materials add up to the reported total in every report from 1984
-  onward except 6 (miles of main) and 8 (services). One 1993 report (operator 7248, CO)
+  onward except 5 (miles of main) and 8 (services). One 1993 report (operator 7248, CO)
   gives a total of 20,343 miles but only 3 miles by material.
 * Before 1984 the form only broke out cathodically protected steel; the other
   materials were included in the total only, so the materials do not add up to the
