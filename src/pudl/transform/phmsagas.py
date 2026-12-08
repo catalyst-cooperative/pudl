@@ -301,8 +301,10 @@ def _drop_duplicate_reports(df: pd.DataFrame) -> pd.DataFrame:
     unknown_operator = df["operator_id_phmsa"] == 0
     filed = pd.concat(
         [
-            pd.to_datetime(df.get("filing_correction_date"), errors="coerce"),
-            pd.to_datetime(df.get("filing_date"), errors="coerce"),
+            pd.to_datetime(df[col], errors="coerce")
+            if col in df.columns
+            else pd.Series(pd.NaT, index=df.index)
+            for col in ["filing_correction_date", "filing_date"]
         ],
         axis=1,
     ).max(axis=1)

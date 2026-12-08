@@ -112,6 +112,15 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "fields": [
                     ["report_id", "report_date", "operator_id_phmsa"],
                 ],
+                # Gas transmission reports are numbered separately.
+                "exclude": [
+                    "core_phmsagas__yearly_transmission_operators",
+                    "core_phmsagas__yearly_transmission_miles_by_install_decade",
+                    "core_phmsagas__yearly_transmission_miles_by_material",
+                    "core_phmsagas__yearly_transmission_miles_by_class_location",
+                    "core_phmsagas__yearly_transmission_miles_by_nps",
+                    "core_phmsagas__yearly_transmission_leaks",
+                ],
             },
         },
         "sources": ["phmsagas"],

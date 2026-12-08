@@ -1,0 +1,33 @@
+version: 2
+sources:
+  - name: pudl
+    tables:
+      - name: core_phmsagas__yearly_transmission_operators
+        data_tests:
+          - expect_columns_not_all_null
+          - check_row_counts_per_partition:
+              arguments:
+                partition_expr: EXTRACT(YEAR FROM report_date)
+        columns:
+          - name: report_id
+          - name: report_date
+          - name: operator_id_phmsa
+          - name: commodity_group
+          - name: operator_name_phmsa
+          - name: operator_parent_name_phmsa
+          - name: office_street_address
+          - name: office_city
+          - name: office_county
+          - name: office_state
+          - name: office_zip
+          - name: headquarters_street_address
+          - name: headquarters_city
+          - name: headquarters_county
+          - name: headquarters_state
+          - name: headquarters_zip
+          - name: interstate_states
+          - name: intrastate_states
+          - name: report_filing_type
+          - name: filing_date
+          - name: filing_correction_date
+          - name: form_revision_id
