@@ -2400,7 +2400,7 @@ Module Contents
 
 .. py:data:: PUDL_SOURCES_WITHOUT_TABLES
    :type:  tuple[str, ...]
-   :value: ('eia757a', 'ferc2', 'ferc6', 'ferc60')
+   :value: ('eia757a', 'epacampdfacility', 'ferc2', 'ferc6', 'ferc60')
 
 
    Data sources that are part of PUDL but have no tables in the PUDL package (yet).

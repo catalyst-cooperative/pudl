@@ -1716,7 +1716,7 @@ when the package was built (see `extra_source_ids` in
 
 ### pudl.metadata.classes.FERCEQR_PACKAGE
 
-### pudl.metadata.classes.PUDL_SOURCES_WITHOUT_TABLES *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]* *= ('eia757a', 'ferc2', 'ferc6', 'ferc60')*
+### pudl.metadata.classes.PUDL_SOURCES_WITHOUT_TABLES *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]* *= ('eia757a', 'epacampdfacility', 'ferc2', 'ferc6', 'ferc60')*
 
 Data sources that are part of PUDL but have no tables in the PUDL package (yet).
 
