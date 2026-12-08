@@ -113,7 +113,7 @@ YEARLY_DISTRIBUTION_IDX_ISH = [
     "operating_state",
 ]
 
-# The most reports _drop_duplicate_reports is expected to drop. The full ETL drops 642.
+# The most reports _drop_duplicate_reports is expected to drop. The full ETL drops 674.
 DUPLICATE_REPORTS_MAX = 700
 
 INSTALL_DECADE_TOTAL_MISMATCHES = {

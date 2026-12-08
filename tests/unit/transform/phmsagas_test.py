@@ -100,7 +100,8 @@ def test_core_yearly_distribution_strips_operating_state():
             "operator_name_phmsa": ["Gas Co", "Other Gas Co", "Third Gas Co"],
             "commodity": [pd.NA, pd.NA, "Natural Gas"],
             "operating_state": ["TX" + " " * 38, "TX OK" + " " * 35, "CO"],
-            "mains_total": [10.0, 20.0, 30.0],
+            "main_total_miles": [10.0, 20.0, 30.0],
+            "services_total": [100, 200, 300],
         }
     )
     out = cast(pd.DataFrame, _core_phmsagas__yearly_distribution(raw)).sort_values(
