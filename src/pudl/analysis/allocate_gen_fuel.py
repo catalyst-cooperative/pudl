@@ -965,7 +965,7 @@ def _identify_transitioning_generators(
        is decades in the past, but whose annual status was simply never updated to
        match, qualifies here just as readily as one that genuinely transitioned
        mid-year, OR
-    B) it reports generator-specific generation data in the g table, OR
+    B) it reports non-zero generator-specific generation data in the g table, OR
     C) it has non-zero generation or fuel reported in the gf table for a PM/ESC combo
        that is unique to that generator at the plant.
 
@@ -991,13 +991,17 @@ def _identify_transitioning_generators(
     has_stale_status = operator.le if operational_status == "retired" else operator.ge
     gen_assoc = gen_assoc.assign(report_year=lambda x: x.report_date.dt.year)
     # identify the complete set of generator ids that are transitioning mid year
-    # or have fuel or generation use while being labeled as operational_status.
+    # or have non-zero fuel or generation use while being labeled as
+    # operational_status.
     transitioning_generator_ids = gen_assoc.loc[
         (gen_assoc.operational_status == operational_status)
         & (
             has_stale_status(gen_assoc.report_date, gen_assoc[transition_date_col])
             | (
-                gen_assoc.net_generation_mwh_g_tbl.notnull()
+                (
+                    gen_assoc.net_generation_mwh_g_tbl.notnull()
+                    & (gen_assoc.net_generation_mwh_g_tbl != 0)
+                )
                 | (
                     gen_assoc["gf_unique_to_gen"]
                     & (

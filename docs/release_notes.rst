@@ -124,6 +124,16 @@ Bug Fixes & Data Cleaning
   all months and distributed evenly, rather than assuming the total appears only in
   January or December. Thanks to :user:`grgmiller` for identifying and fixing this.
   See :issue:`5420`.
+* Fixed ``allocate_gen_fuel.py`` keeping a retired generator's capacity-based share
+  of its plant's fuel and generation allocation when the generator table reported a
+  literal ``0.0`` for that generator, rather than treating a reported zero the same
+  as a reported non-zero value. A generator must now report *non-zero*
+  generator-specific generation to be rescued from removal once its annual status
+  says "retired" or "proposed" (mirroring the non-zero check already applied to
+  less granular generation-fuel-table data). This is a first, narrowly-scoped fix
+  for :issue:`5810`; the issue's other two patterns (generators receiving an
+  allocation share for months before their recorded operating date or after their
+  recorded retirement date within the same year) are still open.
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
