@@ -30,7 +30,7 @@ sources:
                 tolerance: 1.0
                 row_condition: EXTRACT(year FROM report_date) >= 1984
               config:
-                error_if: ">6"
+                error_if: ">5"
               description: |-
                 Miles of main by material must add up to the reported total. Only checked from 1984,
                 because before then the form only broke out cathodically protected steel and the
@@ -63,12 +63,12 @@ sources:
                 id_column: report_id
                 row_condition: material = 'total' AND mains_miles > 0
               config:
-                error_if: ">793"
+                error_if: ">176"
               description: |-
-                Two reports from the same operator, state and year with identical total miles of
-                main and services are almost certainly the same filing kept twice (e.g. an initial
-                and a supplemental report), and double-count the system when the table is summed.
-                Known duplicates are concentrated in 1978-1981 and 1997.
+                Two reports from the same operator, state and year with identical total miles of main
+                and services are the same filing kept twice and double-count the system. The transform
+                keeps the latest of each; the known remaining cases are reports with the placeholder
+                operator id 0, whose contents differ, so they cannot be told apart from other operators.
           - expect_no_single_period_spikes:
               arguments:
                 entity_columns:

@@ -117,6 +117,11 @@ New Data Tests & Validations
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+* PHMSA gas distribution reports that duplicate a later filing for the same operator,
+  state and year (identical total miles of main and services) are now dropped, keeping
+  the most recent filing. 674 reports were kept twice in the raw data, mostly from
+  1978-1981 and 1997, and double-counted their systems; 1997 national miles of main fall
+  by about 51,000.
 * Stripped the padding from ``operating_state`` in the PHMSA gas distribution tables.
   Every state in the 1994-1997 data was padded to 40 characters (``"TX"`` followed by
   38 spaces), so grouping or joining those years by state silently failed.

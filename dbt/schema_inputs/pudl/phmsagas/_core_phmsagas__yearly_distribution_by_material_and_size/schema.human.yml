@@ -30,7 +30,7 @@ sources:
                 atol: 1.0
                 rtol: 0.01
               config:
-                error_if: ">1435"
+                error_if: ">1424"
               description: |-
                 Total miles of main in the material-and-size breakdown (Part B3) must match the
                 total miles of main reported by material (Part B1) for the same report. The two
