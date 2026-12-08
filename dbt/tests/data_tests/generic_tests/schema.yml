@@ -513,3 +513,142 @@ macros:
       - name: max_rows_reported
         type: integer
         description: Maximum number of duplicated keys to return. Defaults to 20.
+
+  - name: test_expect_grouped_sum_matches_reference
+    description: >
+      Check that two tables which describe the same quantity agree with each other. The
+      model's value column and the reference table's value column are each summed within
+      the groups given by join_columns, and the sums are compared group by group. A group
+      fails when the absolute difference is larger than both atol and rtol times the larger
+      of the two sums. Join columns are matched with IS NOT DISTINCT FROM, so NULL keys
+      match NULL keys. Returns one row per failing group with both sums, their difference,
+      the tolerance applied and the failure type.
+    arguments:
+      - name: model
+        type: relation
+        description: The model (table) the test is applied to.
+      - name: join_columns
+        type: list[string]
+        description: Columns, present in both tables, that identify the group within which the two sums should agree, e.g. [report_id, operating_state].
+      - name: value_column
+        type: string
+        description: Numeric column of the model to sum.
+      - name: reference_table_name
+        type: string
+        description: The table to compare with, e.g. "source('pudl', 'core_table_name')".
+      - name: reference_value_column
+        type: string
+        description: Numeric column of the reference table to sum. Defaults to value_column.
+      - name: row_condition
+        type: string
+        description: Optional SQL condition restricting which model rows are summed.
+      - name: reference_row_condition
+        type: string
+        description: Optional SQL condition restricting which reference rows are summed, e.g. "material = 'total'".
+      - name: atol
+        type: float
+        description: Absolute tolerance, in the units of the value columns. Defaults to 1.0.
+      - name: rtol
+        type: float
+        description: Relative tolerance, as a fraction of the larger of the two sums. Defaults to 0.01.
+      - name: require_reference_match
+        type: bool
+        description: If true, model groups with no matching reference group also fail. Defaults to false.
+
+  - name: test_expect_no_duplicate_value_records
+    description: >
+      Find records that are probably the same report entered twice. Within each group (e.g.
+      one operator, state and year), fails when two or more distinct ids carry exactly the
+      same values in every one of value_columns. A primary key test cannot catch these,
+      because the records have different ids. NULLs are treated as equal to each other, as
+      in GROUP BY. Returns one row per duplicated set of values, with the number of ids and
+      the list of ids that share them.
+    arguments:
+      - name: model
+        type: relation
+        description: The model (table) the test is applied to.
+      - name: group_by_columns
+        type: list[string]
+        description: Columns identifying the entity and period within which a report should appear once, e.g. [operator_id_phmsa, operating_state, report_date].
+      - name: value_columns
+        type: list[string]
+        description: Columns whose values together identify a duplicate, e.g. [mains_miles, services].
+      - name: id_column
+        type: string
+        description: The column identifying a record or report, e.g. report_id.
+      - name: row_condition
+        type: string
+        description: Optional SQL condition restricting which rows are checked, e.g. to leave out empty reports whose values are trivially equal.
+
+  - name: test_expect_no_single_period_spikes
+    description: >
+      Find one-period spikes or dips in each entity's time series: a value that differs from
+      both the previous and the next period by more than max_ratio, in the same direction,
+      while the previous and next periods agree with each other to within max_ratio. This
+      flags typos, unit errors and misattributed reports in slowly changing stocks (like
+      miles of pipe), while ignoring real permanent step changes such as acquisitions. The
+      value column is summed within each entity and period, only periods with both
+      neighbours present (period - 1 and period + 1) are checked, and values are assumed to
+      be non-negative; a zero next to a positive value counts as an infinite ratio.
+    arguments:
+      - name: model
+        type: relation
+        description: The model (table) the test is applied to.
+      - name: entity_columns
+        type: list[string]
+        description: Columns identifying one time series, e.g. [operator_id_phmsa, operating_state].
+      - name: period_expr
+        type: string
+        description: Integer-valued SQL expression for the period, e.g. "EXTRACT(year FROM report_date)".
+      - name: value_column
+        type: string
+        description: Non-negative numeric column to check.
+      - name: max_ratio
+        type: float
+        description: Largest allowed ratio (larger / smaller) between a value and each of its neighbours. Defaults to 5.
+      - name: min_magnitude
+        type: float
+        description: Spikes in which none of the three values reaches this magnitude are ignored. Defaults to 0.
+      - name: row_condition
+        type: string
+        description: Optional SQL condition restricting which rows are included in the series.
+
+  - name: spike_ratio
+    description: Helper for test_expect_no_single_period_spikes. Renders the SQL ratio of the larger to the smaller of two non-negative values, which is infinite when only one of them is zero and 1 when both are.
+    arguments:
+      - name: a
+        type: string
+        description: SQL expression for the first value.
+      - name: b
+        type: string
+        description: SQL expression for the second value.
+
+  - name: test_expect_category_value_not_exceeding
+    description: >
+      In a long table where a categorical column labels what each record counts, check that
+      the value for a subset category never exceeds the value for the category that
+      contains it within each group, e.g. hazardous leaks never exceed all leaks for the
+      same report and cause. Groups where either category is missing or NULL are not
+      checked. Returns one row per failing group with both values and the excess.
+    arguments:
+      - name: model
+        type: relation
+        description: The model (table) the test is applied to.
+      - name: group_by_columns
+        type: list[string]
+        description: Columns identifying the group within which the two categories are compared, e.g. [report_id, operating_state, leak_source].
+      - name: category_column
+        type: string
+        description: The categorical column, e.g. leak_severity.
+      - name: subset_label
+        type: string
+        description: Value of category_column for the subset, e.g. hazardous_leaks.
+      - name: superset_label
+        type: string
+        description: Value of category_column for the containing category, e.g. all_leaks.
+      - name: value_column
+        type: string
+        description: Numeric column to compare.
+      - name: row_condition
+        type: string
+        description: Optional SQL condition restricting which rows are checked.
