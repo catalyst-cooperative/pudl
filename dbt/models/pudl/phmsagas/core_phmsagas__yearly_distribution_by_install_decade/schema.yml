@@ -33,8 +33,8 @@ sources:
               config:
                 error_if: ">116"
               description: |-
-                Miles of main summed over decades of installation (Part B4) must match the total
-                miles of main reported by material (Part B1) for the same report.
+                Miles of main summed over decades of installation (Part B4) must match the total miles
+                of main reported by material (Part B1) for the same report.
           - expect_grouped_sum_matches_reference:
               arguments:
                 join_columns:
@@ -49,8 +49,8 @@ sources:
               config:
                 error_if: ">219"
               description: |-
-                Number of services summed over decades of installation (Part B4) must match the
-                total number of services reported by material (Part B1) for the same report.
+                Number of services summed over decades of installation (Part B4) must match the total
+                number of services reported by material (Part B1) for the same report.
         columns:
           - name: report_id
           - name: report_date

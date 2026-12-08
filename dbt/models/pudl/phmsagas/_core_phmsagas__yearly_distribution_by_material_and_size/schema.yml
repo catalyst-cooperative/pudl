@@ -44,17 +44,16 @@ sources:
               config:
                 error_if: ">1435"
               description: |-
-                Total miles of main in the material-and-size breakdown (Part B3) must match the
-                total miles of main reported by material (Part B1) for the same report. The two
-                disagree often in 1984-2003 (by 70,000 net miles nationally in 1993) and almost
-                never after 2006.
+                Total miles of main in the material-and-size breakdown (Part B3) must match the total
+                miles of main reported by material (Part B1) for the same report. The two disagree often
+                in 1984-2003 (by 70,000 net miles nationally in 1993) and almost never after 2006.
           - dbt_utils.expression_is_true:
               arguments:
                 expression: operating_state = TRIM(operating_state)
               description: |-
-                operating_state must not carry padding. The raw 1994-1997 files pad every state
-                code to 40 characters ("TX" followed by 38 spaces), which silently breaks joins and
-                group-bys on state.
+                operating_state must not carry padding. The raw 1994-1997 files pad every state code to
+                40 characters ("TX" followed by 38 spaces), which silently breaks joins and group-bys on
+                state.
         columns:
           - name: report_date
           - name: report_id
