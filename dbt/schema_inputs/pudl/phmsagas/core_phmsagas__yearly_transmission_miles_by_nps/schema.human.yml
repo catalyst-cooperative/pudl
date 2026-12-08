@@ -1,0 +1,23 @@
+sources:
+  - name: pudl
+    tables:
+      - name: core_phmsagas__yearly_transmission_miles_by_nps
+        data_tests:
+          - expect_columns_not_all_null
+          - check_row_counts_per_partition:
+              arguments:
+                partition_expr: EXTRACT(YEAR FROM report_date)
+          - subcomponents_sum_to_total:
+              arguments:
+                group_by_columns:
+                  - report_id
+                  - report_date
+                  - operating_state
+                  - pipeline_location
+                  - pipeline_system_type
+                categorical_column: nominal_pipe_size
+                value_column: miles
+                total_label: total
+                tolerance: 1.0
+              description: |-
+                Miles by nominal pipe size must add up to the reported total for each report, state, location and type of system.

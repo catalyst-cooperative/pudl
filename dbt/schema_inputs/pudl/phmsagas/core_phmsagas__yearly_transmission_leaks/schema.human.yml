@@ -1,0 +1,25 @@
+sources:
+  - name: pudl
+    tables:
+      - name: core_phmsagas__yearly_transmission_leaks
+        data_tests:
+          - expect_columns_not_all_null
+          - check_row_counts_per_partition:
+              arguments:
+                partition_expr: EXTRACT(YEAR FROM report_date)
+          - subcomponents_sum_to_total:
+              arguments:
+                group_by_columns:
+                  - report_id
+                  - report_date
+                  - operating_state
+                  - incident_type
+                  - pipeline_location
+                  - pipeline_system_type
+                  - consequence_area
+                categorical_column: leak_cause
+                value_column: leaks
+                total_label: total
+                tolerance: 0
+              description: |-
+                Leaks by cause must add up to the reported total for each report, state, location, type of system and type of area.
