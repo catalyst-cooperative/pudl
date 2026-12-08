@@ -100,9 +100,26 @@ New Data Tests & Validations
   other, and list the mapping that is still unfinished. An integration test checks that
   the working and mapped partitions are all in the raw archives. See :issue:`5289` and
   :pr:`5724`.
+* Added consistency and plausibility tests for the PHMSA gas distribution tables, which
+  previously only had row-count, non-null, uniqueness and foreign key tests. Miles of
+  main must agree between the by-material, by-install-decade and by-material-and-size
+  tables of the same report; materials must add up to the reported total; hazardous
+  leaks cannot exceed all leaks; unaccounted-for gas must be a fraction between -1 and
+  1; and an operator's miles of main must not spike for a single year. Four new
+  ``dbt`` generic tests make these checks reusable:
+  ``expect_grouped_sum_matches_reference`` (two tables agree on a grouped total),
+  ``expect_no_duplicate_value_records`` (the same report kept under two ids),
+  ``expect_no_single_period_spikes`` and ``expect_category_value_not_exceeding``. The
+  known violations are tolerated with ``error_if`` thresholds and described in the
+  Notable Irregularities section of the :doc:`PHMSA data source page
+  <data_sources/phmsagas>`.
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* Stripped the padding from ``operating_state`` in the PHMSA gas distribution tables.
+  Every state in the 1994-1997 data was padded to 40 characters (``"TX"`` followed by
+  38 spaces), so grouping or joining those years by state silently failed.
 
 * The previous plant-level column ``reporting_frequency_code`` was determined to be
   reported at the level of the primary-key of each original EIA-923 tab, with some

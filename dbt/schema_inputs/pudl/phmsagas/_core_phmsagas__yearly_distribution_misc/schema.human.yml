@@ -30,6 +30,30 @@ sources:
           - check_row_counts_per_partition:
               arguments:
                 partition_expr: EXTRACT(YEAR FROM report_date)
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: unaccounted_for_gas_fraction BETWEEN -1 AND 1
+              config:
+                error_if: ">21"
+              description: |-
+                Unaccounted-for gas is a fraction of gas received, so values above 1 (more than
+                100% lost) or below -1 are not physically meaningful; most look like a percentage
+                entered as a fraction or another unit error.
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: services_efv_installed <= services_efv_in_system
+              config:
+                error_if: ">15"
+              description: |-
+                Excess flow valves installed during the year are also in the system at the end
+                of the year, so the first cannot exceed the second.
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: operating_state = TRIM(operating_state)
+              description: |-
+                operating_state must not carry padding. The raw 1994-1997 files pad every state
+                code to 40 characters ("TX" followed by 38 spaces), which silently breaks joins and
+                group-bys on state.
         columns:
           - name: unaccounted_for_gas_fraction
             data_tests:

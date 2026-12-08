@@ -19,6 +19,38 @@ sources:
           - check_row_counts_per_partition:
               arguments:
                 partition_expr: EXTRACT(YEAR FROM report_date)
+          - expect_grouped_sum_matches_reference:
+              arguments:
+                join_columns:
+                  - report_id
+                  - operating_state
+                value_column: mains_miles
+                reference_table_name: source('pudl', '_core_phmsagas__yearly_distribution_by_material')
+                reference_row_condition: material = 'total'
+                atol: 1.0
+                rtol: 0.01
+                require_reference_match: true
+              config:
+                error_if: ">116"
+              description: |-
+                Miles of main summed over decades of installation (Part B4) must match the total
+                miles of main reported by material (Part B1) for the same report.
+          - expect_grouped_sum_matches_reference:
+              arguments:
+                join_columns:
+                  - report_id
+                  - operating_state
+                value_column: services
+                reference_table_name: source('pudl', '_core_phmsagas__yearly_distribution_by_material')
+                reference_row_condition: material = 'total'
+                atol: 1.0
+                rtol: 0.01
+                require_reference_match: true
+              config:
+                error_if: ">219"
+              description: |-
+                Number of services summed over decades of installation (Part B4) must match the
+                total number of services reported by material (Part B1) for the same report.
         columns:
           - name: report_id
           - name: report_date

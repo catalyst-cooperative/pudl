@@ -30,6 +30,43 @@ sources:
                 description: |-
                   There are a NULL operating_state values across several years of data, so this cannot be
                   used as a natural primary key.
+          - expect_category_value_not_exceeding:
+              arguments:
+                group_by_columns:
+                  - report_id
+                  - operating_state
+                  - leak_source
+                category_column: leak_severity
+                subset_label: hazardous_leaks
+                superset_label: all_leaks
+                value_column: mains
+              config:
+                error_if: ">44"
+              description: |-
+                Hazardous leaks on mains are a subset of all leaks on mains, so for any report and
+                leak cause they cannot exceed them. Known violations are confined to 2011-2014.
+          - expect_category_value_not_exceeding:
+              arguments:
+                group_by_columns:
+                  - report_id
+                  - operating_state
+                  - leak_source
+                category_column: leak_severity
+                subset_label: hazardous_leaks
+                superset_label: all_leaks
+                value_column: services
+              config:
+                error_if: ">58"
+              description: |-
+                Hazardous leaks on services cannot exceed all leaks on services for the same
+                report and leak cause.
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: operating_state = TRIM(operating_state)
+              description: |-
+                operating_state must not carry padding. The raw 1994-1997 files pad every state
+                code to 40 characters ("TX" followed by 38 spaces), which silently breaks joins and
+                group-bys on state.
         columns:
           - name: report_id
           - name: report_date
