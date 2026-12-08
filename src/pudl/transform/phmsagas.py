@@ -113,6 +113,9 @@ YEARLY_DISTRIBUTION_IDX_ISH = [
     "operating_state",
 ]
 
+# The most reports _drop_duplicate_reports is expected to drop. The full ETL drops 642.
+DUPLICATE_REPORTS_MAX = 700
+
 INSTALL_DECADE_TOTAL_MISMATCHES = {
     "mains_miles": {"expected_mismatches": 43, "tolerance": 0.001},
     "services": {"expected_mismatches": 162, "tolerance": 0},
@@ -261,6 +264,87 @@ def _assign_cols_from_patterns(
     return df
 
 
+def _report_data_columns(df: pd.DataFrame) -> list[str]:
+    """The columns of a yearly distribution report that hold reported quantities."""
+    cols = set(YEARLY_DISTRIBUTION_MISC_COLUMNS) & set(df.columns)
+    for patterns in MELT_PATTERNS.values():
+        for pattern in patterns.values():
+            cols |= set(df.filter(regex=pattern).columns)
+    return sorted(cols)
+
+
+def _drop_duplicate_reports(df: pd.DataFrame) -> pd.DataFrame:
+    """Keep one report per distribution system, operator, state and year.
+
+    Some systems appear in two reports with different ``report_id`` values: usually an
+    initial filing and a later supplemental or corrected one, both kept in the raw data.
+    Summing them double counts the system. In 1997 alone they add about 51,000 miles of
+    main to the national total.
+
+    Two reports are treated as the same system when they share the operator, report year
+    and operating state and report exactly the same total miles of main and number of
+    services (with some mains reported). A second, different system with identical totals
+    to the mile and the service is implausible. For the placeholder operator id 0, which
+    pools unidentified operators, the whole report must be identical as well.
+
+    Of each set, the most recently filed report is kept, since a later filing supersedes
+    an earlier one: the latest of ``filing_correction_date`` and ``filing_date``, then the
+    highest ``report_id`` (PHMSA's report ids increase with filing order within a year,
+    and before 1984 no filing dates were recorded). Reports that differ in any total are
+    left alone, as are reports with no miles of main.
+    """
+    totals = df[["main_total_miles", "services_total"]].apply(
+        pd.to_numeric, errors="coerce"
+    )
+    data_cols = _report_data_columns(df)
+    content = pd.util.hash_pandas_object(df[data_cols].astype("string"), index=False)
+    unknown_operator = df["operator_id_phmsa"] == 0
+    filed = pd.concat(
+        [
+            pd.to_datetime(df.get("filing_correction_date"), errors="coerce"),
+            pd.to_datetime(df.get("filing_date"), errors="coerce"),
+        ],
+        axis=1,
+    ).max(axis=1)
+    systems = pd.DataFrame(
+        {
+            "operator_id_phmsa": df["operator_id_phmsa"],
+            "report_date": df["report_date"],
+            "operating_state": df["operating_state"],
+            "main_total_miles": totals["main_total_miles"],
+            "services_total": totals["services_total"],
+            # Only reports of unidentified operators also need identical contents.
+            "content": content.where(unknown_operator, 0),
+            "filed": filed,
+            "report_id": pd.to_numeric(df["report_id"], errors="coerce"),
+        },
+        index=df.index,
+    )[totals["main_total_miles"] > 0]
+    superseded = systems.sort_values(
+        ["filed", "report_id"], ascending=False, na_position="last"
+    ).duplicated(
+        subset=[
+            "operator_id_phmsa",
+            "report_date",
+            "operating_state",
+            "main_total_miles",
+            "services_total",
+            "content",
+        ],
+        keep="first",
+    )
+    dropped = superseded[superseded].index
+    assert len(dropped) <= DUPLICATE_REPORTS_MAX, (
+        f"Found {len(dropped)} duplicate reports, expected at most "
+        f"{DUPLICATE_REPORTS_MAX}."
+    )
+    logger.info(
+        f"Dropping {len(dropped)} reports that duplicate a later filing for the same "
+        "operator, state and year."
+    )
+    return df.drop(index=dropped)
+
+
 def backfill_zero_operator_id_phmsa(df: pd.DataFrame) -> pd.DataFrame:
     """Backfill some of the 0's in the operator_id_phmsa.
 
@@ -301,7 +385,9 @@ def _core_phmsagas__yearly_distribution(
 ) -> pd.DataFrame:
     """Clean up the raw yearly distribution table for future transforms.
 
-    This function mostly deduplicates the records on the core primary key.
+    This function mostly deduplicates the records on the core primary key, and drops
+    reports that duplicate a later filing for the same system (see
+    :func:`_drop_duplicate_reports`).
     """
     # there are a small number of records in the older years with a null operator id...
     # sigh. there are already a bunch of records with a placeholder id of 0. so we
@@ -329,6 +415,7 @@ def _core_phmsagas__yearly_distribution(
         .pipe(standardize_na_values)
         .pipe(backfill_zero_operator_id_phmsa)
         .pipe(_dedupe_year_distribution_idx)
+        .pipe(_drop_duplicate_reports)
     )
 
     return cleaned_raw
