@@ -19,7 +19,7 @@
 <link rel="alternate" type="text/markdown" title="Markdown version of this page" href="release_notes.html.md" />
 <link rel="alternate" type="text/markdown" href="release_notes.html.md">
 <link rel="describedby" href="llms.txt">
-    <title>PUDL Release Notes &#8212; PUDL 2026.11.1.dev37 documentation</title>
+    <title>PUDL Release Notes &#8212; PUDL 2026.11.1.dev38 documentation</title>
   
   
   
@@ -52,7 +52,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=29a7f604"></script>
+    <script src="_static/documentation_options.js?v=8bd00743"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
@@ -143,8 +143,8 @@
       
     
     
-    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev37 documentation - Home"/>
-    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev37 documentation - Home"/>
+    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev38 documentation - Home"/>
+    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev38 documentation - Home"/>
   
   
 </a></div>
@@ -516,13 +516,30 @@
                   
   <section id="pudl-release-notes">
 <h1>PUDL Release Notes<a class="headerlink" href="#pudl-release-notes" title="Link to this heading">#</a></h1>
-<section id="v2026-12-x-2026-12-xx">
-<span id="release-v2026-12-0"></span><h2>v2026.12.X (2026-12-XX)<a class="headerlink" href="#v2026-12-x-2026-12-xx" title="Link to this heading">#</a></h2>
+<section id="v2026-12-0-2026-12-08">
+<span id="release-v2026-12-0"></span><h2>v2026.12.0 (2026-12-08)<a class="headerlink" href="#v2026-12-0-2026-12-08" title="Link to this heading">#</a></h2>
+<p>This is a regular monthly PUDL data release, primarily motivated by
+updating the EIA-860M monthly data through October 2026. We also
+include 2025 data for EIA-176, fresh data for FERC EQR,
+previously-mistakenly-excluded data for EIA-861, and the usual fresh
+data for EIA-191.</p>
+<p><strong>Due to reduced funding, 2027 will return to quarterly releases only.</strong>
+If your work relies on having monthly releases available,
+<a class="reference external" href="mailto:hello&#37;&#52;&#48;catalyst&#46;coop">get in touch!</a></p>
 <section id="enhancements">
 <h3>Enhancements<a class="headerlink" href="#enhancements" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Updated the configured log retention period of PUDL’s data viewer to match what
+we say it is in the privacy policy (5 years). See PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5780">#5780</a>.</p></li>
+</ul>
 </section>
 <section id="new-data">
 <h3>New Data<a class="headerlink" href="#new-data" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Added EPA CAMPD facility data as a new data source, in preparation for moving
+the EPA-EIA crosswalk pipeline into PUDL. See issue <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5705">#5705</a> and
+PRs <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5816">#5816</a>, <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5826">#5826</a>.</p></li>
+</ul>
 </section>
 <section id="expanded-data-coverage">
 <h3>Expanded Data Coverage<a class="headerlink" href="#expanded-data-coverage" title="Link to this heading">#</a></h3>
@@ -530,14 +547,14 @@
 <h4>EIA-176<a class="headerlink" href="#eia-176" title="Link to this heading">#</a></h4>
 <ul class="simple">
 <li><p>Updated <a class="reference internal" href="data_sources/eia176.html"><span class="doc">EIA-176</span></a> with 2025 data. See issue
-<a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5805">#5805</a> and PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5809">#5809</a>.</p></li>
+<a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5806">#5806</a> and PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5809">#5809</a>.</p></li>
 </ul>
 </section>
 <section id="eia-191">
 <h4>EIA-191<a class="headerlink" href="#eia-191" title="Link to this heading">#</a></h4>
 <ul class="simple">
 <li><p>Updated <a class="reference internal" href="data_sources/eia191.html"><span class="doc">EIA-191</span></a> data through September 2026. See issue
-<a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5806">#5806</a> and PRs <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5809">#5809</a>, <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5829">#5829</a>.</p></li>
+<a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5805">#5805</a> and PRs <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5809">#5809</a>, <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5829">#5829</a>.</p></li>
 </ul>
 </section>
 <section id="eia-860m">
@@ -612,7 +629,14 @@ See PR <a class="reference external" href="https://github.com/catalyst-cooperati
 <section id="documentation">
 <h3>Documentation<a class="headerlink" href="#documentation" title="Link to this heading">#</a></h3>
 <ul class="simple">
-<li><p>Added data source page for <a class="reference internal" href="data_sources/epamats.html"><span class="doc">EPA MATS</span></a>.</p></li>
+<li><p>Added data source page for <a class="reference internal" href="data_sources/epamats.html"><span class="doc">EPA MATS</span></a>. See PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5567">#5567</a>.</p></li>
+<li><p>Fixed spacing issue in <code class="docutils literal notranslate"><span class="pre">is_technology_mature</span></code>. See PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5794">#5794</a>.</p></li>
+<li><p>Made the PUDL Data Dictionary more prominent in the data documentation.
+See issue <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5708">#5708</a> and PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5798">#5798</a>.</p></li>
+<li><p>Fixed formatting issue in table metadata front matter. See issue <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5517">#5517</a> and
+PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5796">#5796</a>.</p></li>
+<li><p>Cleaned up citations, made them easier to navigate, and updated old preprints to
+their peer-reviewed versions. See PRs <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5781">#5781</a>, <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5804">#5804</a>.</p></li>
 </ul>
 </section>
 <section id="new-data-tests-validations">
@@ -636,7 +660,7 @@ for FERC EQR tables with no enforced primary key.
 <code class="docutils literal notranslate"><span class="pre">expect_column_fraction_outside_range</span></code> now accepts a one-sided range. FERC company
 IDs now have a <code class="docutils literal notranslate"><span class="pre">[CD]\d{6}</span></code> pattern constraint, and <code class="docutils literal notranslate"><span class="pre">rate_units</span></code> is required in
 <code class="docutils literal notranslate"><span class="pre">core_ferceqr__transactions</span></code>. The lists of valid FERC EQR products and units now
-live in <a class="reference internal" href="autoapi/pudl/metadata/enums/index.html#module-pudl.metadata.enums" title="pudl.metadata.enums"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pudl.metadata.enums</span></code></a>. See <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5770">#5770</a> and
+live in <a class="reference internal" href="autoapi/pudl/metadata/enums/index.html#module-pudl.metadata.enums" title="pudl.metadata.enums"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pudl.metadata.enums</span></code></a>. See issue <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5770">#5770</a> and
 PRs <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5772">#5772</a>, <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5807">#5807</a>.</p></li>
 <li><p>Added accounting validation tests for <code class="docutils literal notranslate"><span class="pre">core_rus12__yearly_balance_sheet_assets</span></code> and
 <code class="docutils literal notranslate"><span class="pre">out_rus12__yearly_balance_sheet_assets</span></code> to check that balance sheet components sum
@@ -649,8 +673,8 @@ subcomponents. Unapplied payments are subtracted from total long-term debt. See
 issue <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5760">#5760</a> and PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5762">#5762</a>.</p></li>
 <li><p>Unit tests check that the mapping files of each CSV and Excel dataset agree with each
 other, and list the mapping that is still unfinished. An integration test checks that
-the working and mapped partitions are all in the raw archives. See <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5289">#5289</a> and
-<a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5724">#5724</a>.</p></li>
+the working and mapped partitions are all in the raw archives. See issue <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5289">#5289</a>
+and PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5724">#5724</a>.</p></li>
 </ul>
 </section>
 <section id="bug-fixes-data-cleaning">
@@ -661,7 +685,9 @@ reported at the level of the primary-key of each original EIA-923 tab, with some
 plants reporting sub-plant data at more than one reporting frequency. We have made
 this column a multi-entity column with a suffix delineating the entity (ex:
 <code class="docutils literal notranslate"><span class="pre">reporting_frequency_code_plant</span></code> or <code class="docutils literal notranslate"><span class="pre">reporting_frequency_code_generator</span></code>).
-See <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/1933">#1933</a> and <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5799">#5799</a>.</p></li>
+See issue <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/1933">#1933</a> and PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5799">#5799</a>.</p></li>
+<li><p>Fixed entries in EIA-860 tables where the wrong county name was specified.
+See issue <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5786">#5786</a> and PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5787">#5787</a>.</p></li>
 </ul>
 </section>
 <section id="performance-improvements">
@@ -680,11 +706,15 @@ emitted, which bloated FERC EQR files (e.g. 437 MB to 8 MB for
 change logs: a year only needs a row if its layout differs from the year before. Only
 working partitions are filled in, <code class="docutils literal notranslate"><span class="pre">file_map.csv</span></code> lists every year that is mapped,
 and <code class="docutils literal notranslate"><span class="pre">-1</span></code> marks data that doesn’t exist. Extractors now take their metadata as a
-constructor argument. See <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5289">#5289</a> and <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5724">#5724</a>.</p></li>
+constructor argument. See issue <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5289">#5289</a> and PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5724">#5724</a>.</p></li>
 <li><p>Pyrefly type checking and a minimum of 80% type coverage are now required, enforced
 by new <code class="docutils literal notranslate"><span class="pre">pyrefly-check</span></code> and <code class="docutils literal notranslate"><span class="pre">pyrefly-coverage</span></code> pre-commit hooks and a
 <code class="docutils literal notranslate"><span class="pre">ci-pyrefly</span></code> GitHub Actions job (pre-commit.ci can’t run them). The CI logs also
-summarize the baselined errors and remaining typing gaps. See <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5783">#5783</a>.</p></li>
+summarize the baselined errors and remaining typing gaps. See PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5783">#5783</a>.</p></li>
+<li><p>Updated our community development workflow to permit it to be called from other
+repositories without having to maintain manual copies. See PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5793">#5793</a>.</p></li>
+<li><p>Fixed bug in metadata tests causing erroneous failures on irrelevant files. See PR
+<a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5802">#5802</a>.</p></li>
 </ul>
 </section>
 </section>
@@ -5976,7 +6006,7 @@ there are users relying on this setup who need access to a well defined release.
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#v2026-12-x-2026-12-xx">v2026.12.X (2026-12-XX)</a><ul class="nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#v2026-12-0-2026-12-08">v2026.12.0 (2026-12-08)</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#enhancements">Enhancements</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#new-data">New Data</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#expanded-data-coverage">Expanded Data Coverage</a><ul class="nav section-nav flex-column">
