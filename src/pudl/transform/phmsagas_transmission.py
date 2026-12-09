@@ -6,7 +6,18 @@ of the report broken down by state. PUDL extracts 14 pages of these reports
 (:mod:`pudl.extract.phmsagas`); this module turns some of them into tidy tables:
 
 * :func:`core_phmsagas__yearly_transmission_operators`: one row per report.
+* :func:`core_phmsagas__yearly_transmission_miles_by_nps` (Parts H and I): miles of
+  pipe by onshore or offshore location, type of system and nominal pipe size.
+
+The raw pages are wide, with one column per combination of location, system and
+category, e.g. ``onshore_type_a_gathering_pipe_plastic_miles``. Each table is melted
+with a regular expression that names the parts of the column name. Columns that only
+add up others (onshore plus offshore, or all systems) are dropped; each table keeps the
+operator's reported total over its own category, so the categories can be checked
+against it.
 """
+
+import re
 
 import pandas as pd
 from dagster import asset
@@ -62,6 +73,18 @@ INTERSTATE_OR_INTRASTATE = {
     "intra": "intrastate",
 }
 
+# The location, the type of system and, for gathering pipe reported on the 2022 and
+# later forms, the type of gathering line (A, B or C), as they appear in column names.
+LOCATION = r"(?P<location>onshore|offshore|total)"
+GATHERING_TYPE = r"(?:(?P<gathering_type>type_[abc])_)?"
+SYSTEM = r"(?P<system>transmission|gathering|total)"
+
+NPS_PATTERN = (
+    rf"^{LOCATION}_{GATHERING_TYPE}{SYSTEM}_pipe_"
+    r"(?P<category>unknown_size|nps_\d+(?:_or_less|_to_\d+|_and_over)?"
+    r"|other_size_total|other_size|total)_miles$"
+)
+
 
 def clean_report_columns(raw: pd.DataFrame) -> pd.DataFrame:
     """Standardize the columns that identify a report on every transmission page."""
@@ -116,6 +139,59 @@ def clean_report_columns(raw: pd.DataFrame) -> pd.DataFrame:
             )
         df["operating_state"] = states
     return df
+
+
+def melt_quantities(df: pd.DataFrame, pattern: str, value_name: str) -> pd.DataFrame:
+    """Melt the wide columns matching pattern into one row per named part.
+
+    The pattern's named groups become columns of the result. Empty cells are dropped:
+    a column that a form version does not have is empty for that year.
+    """
+    regex = re.compile(pattern)
+    value_cols = [c for c in df.columns if regex.match(c)]
+    id_cols = [c for c in REPORT_COLUMNS if c in df.columns]
+    long = df[id_cols + value_cols].melt(
+        id_vars=id_cols, var_name="source_column", value_name=value_name
+    )
+    long[value_name] = pd.to_numeric(long[value_name], errors="coerce")
+    long = long.dropna(subset=[value_name])
+    parts = long["source_column"].str.extract(regex)
+    return pd.concat(
+        [
+            long.drop(columns="source_column").reset_index(drop=True),
+            parts.reset_index(drop=True),
+        ],
+        axis=1,
+    )
+
+
+def system_type(parts: pd.DataFrame) -> pd.Series:
+    """Transmission, gathering, or gathering of type A, B or C (2022 form onward)."""
+    gathering_type = parts["gathering_type"].astype("string")
+    return (
+        parts["system"]
+        .astype("string")
+        .where(gathering_type.isna(), "gathering_" + gathering_type)
+    )
+
+
+def tidy_miles(
+    long: pd.DataFrame, category_name: str, categories: dict[str, str] | None = None
+) -> pd.DataFrame:
+    """Drop the aggregate rows and name the columns of a miles-of-pipe table."""
+    long = long[(long["location"] != "total") & (long["system"] != "total")].copy()
+    long["pipeline_location"] = long["location"].astype("string")
+    long["pipeline_system_type"] = system_type(long)
+    long[category_name] = long["category"].replace(categories or {}).astype("string")
+    return long[
+        [
+            *REPORT_COLUMNS,
+            "pipeline_location",
+            "pipeline_system_type",
+            category_name,
+            "miles",
+        ]
+    ].reset_index(drop=True)
 
 
 REPORT_KEY = [
@@ -212,3 +288,40 @@ def core_phmsagas__yearly_transmission_operators(
         .first()
     )
     return out.convert_dtypes()
+
+
+@asset(io_manager_key="parquet_io_manager", compute_kind="pandas")
+def core_phmsagas__yearly_transmission_miles_by_nps(
+    raw_phmsagas__yearly_transmission_pipe_miles_by_nps: pd.DataFrame,
+    raw_phmsagas__yearly_gathering_pipe_miles_by_nps: pd.DataFrame,
+) -> pd.DataFrame:
+    """Miles of pipe by nominal pipe size (Part H transmission, Part I gathering).
+
+    Nominal pipe size (NPS) is the pipe's diameter in inches. Before 2010 the form used
+    five size ranges; since then it lists each size. ``other`` is pipe of a size the
+    form does not list, which the operator describes separately.
+    """
+    long = pd.concat(
+        [
+            melt_quantities(_report_frame(raw), NPS_PATTERN, "miles")
+            for raw in (
+                raw_phmsagas__yearly_transmission_pipe_miles_by_nps,
+                raw_phmsagas__yearly_gathering_pipe_miles_by_nps,
+            )
+        ],
+        ignore_index=True,
+    )
+    # Type C gathering pipe has both an "other size" and an "other size total" column on
+    # some forms; keep the total where both are reported.
+    long["category"] = long["category"].replace({"other_size_total": "other"})
+    long = long.sort_values("category").drop_duplicates(
+        subset=[*REPORT_COLUMNS, "location", "gathering_type", "system", "category"]
+    )
+    long["category"] = long["category"].replace({"other_size": "other"})
+    long = long.drop_duplicates(
+        subset=[*REPORT_COLUMNS, "location", "gathering_type", "system", "category"],
+        keep="first",
+    )
+    sizes = long["category"].str.replace(r"^nps_", "", regex=True)
+    long["category"] = sizes.replace({"unknown_size": "unknown"})
+    return tidy_miles(long, "nominal_pipe_size")

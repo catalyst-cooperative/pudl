@@ -14,6 +14,10 @@ New Data
 * Began integrating the PHMSA gas transmission and gathering annual report (Form
   F 7100.2-1) with :ref:`core_phmsagas__yearly_transmission_operators`: the reports
   filed since 1990 and the operators that filed them (Part A).
+* Added :ref:`core_phmsagas__yearly_transmission_miles_by_nps`, miles of gas
+  transmission and gathering pipe by nominal pipe size since 1990 (Parts H and I),
+  by state, onshore or offshore, and transmission or gathering pipe (types A, B and C
+  from 2022), with dbt tests that check the sizes against the reported total.
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^

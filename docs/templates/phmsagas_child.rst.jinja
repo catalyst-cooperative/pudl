@@ -121,6 +121,24 @@ from 1990. Things to know:
   state and, from 2010, once per interstate or intrastate part, so the first
   non-empty value of each column is kept. Office addresses are only reported in
   1990-2009 and parent company names in 2010-2011.
+* The tables of miles of pipe break each report down by state, onshore or offshore,
+  and type of system. They are keyed on ``report_id``, ``report_date``,
+  ``operator_id_phmsa``, ``interstate_or_intrastate`` and ``operating_state``: from
+  2010 a report is split into interstate and intrastate parts (before 2010
+  ``interstate_or_intrastate`` is ``all``), and in 1990-1993 some report ids are
+  shared by more than one operator.
+* States are reported as names, postal codes or, offshore, outer continental shelf
+  regions (``OCS_GULF``, which covers both the Gulf of Mexico and its 2025 name, Gulf of
+  America, ``OCS_PACIFIC`` and ``OCS_ATLANTIC``). Before 2001 a report could list several
+  states, kept as a space-separated list. On each page that goes back to 1990, about 700
+  rows from the 1990s whose state could not be read (e.g. ``NB``, ``TS``, ``OFFSHORE`` or
+  a ZIP code) are dropped, as are about 20 rows from 1990-1993 and 2000 that repeat a
+  report and state.
+* Onshore gathering pipe is split into types A, B and C (49 CFR 192.8). Type C, the
+  newly regulated rural gathering lines, is reported from 2022 and adds about 95,000
+  miles, a third of the size of the transmission system (about 300,000 miles).
+* :ref:`core_phmsagas__yearly_transmission_miles_by_nps` uses five size ranges before
+  2010 and lists each size since then.
 
 Inconsistent categories
 -----------------------

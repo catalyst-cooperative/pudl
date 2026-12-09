@@ -5426,6 +5426,14 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
         "type": "string",
         "description": "New Source Review permit number.",
     },
+    "nominal_pipe_size": {
+        "type": "string",
+        "description": (
+            "Nominal pipe size (NPS), the diameter of the pipe in inches, or a range of "
+            "sizes (e.g. 4_to_10), unknown, other (a size the form does not list), or "
+            "total over all sizes."
+        ),
+    },
     "non_amr_ami": {
         "type": "integer",
         "description": (
@@ -6415,9 +6423,31 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
         "type": "string",
         "description": "Phone number for utility contact 2.",
     },
+    "pipeline_location": {
+        "type": "string",
+        "description": "Whether the pipe is onshore or offshore, or all for both together.",
+        "constraints": {"enum": ["onshore", "offshore", "all"]},
+    },
     "pipeline_notes": {
         "type": "string",
         "description": "Additional owner or operator of natural gas pipeline.",
+    },
+    "pipeline_system_type": {
+        "type": "string",
+        "description": (
+            "Type of gas pipeline: transmission, or gathering. From 2022 onshore gathering "
+            "pipe is reported as type A, B or C (gathering_type_a, gathering_type_b, "
+            "gathering_type_c), as defined in 49 CFR 192.8."
+        ),
+        "constraints": {
+            "enum": [
+                "transmission",
+                "gathering",
+                "gathering_type_a",
+                "gathering_type_b",
+                "gathering_type_c",
+            ]
+        },
     },
     "place_name": {
         "type": "string",
@@ -10300,6 +10330,14 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
             }
         },
     },
+    "interstate_or_intrastate": {
+        "type": "string",
+        "description": (
+            "Whether a gas transmission or gathering report covers interstate or "
+            "intrastate pipelines, or all for reports before 2010, which were not split."
+        ),
+        "constraints": {"enum": ["interstate", "intrastate", "all"]},
+    },
     "interstate_states": {
         "type": "string",
         "description": "States crossed by the interstate pipelines a gas transmission or gathering report covers, as reported.",
@@ -10977,6 +11015,19 @@ elements which should be overridden need to be specified.
 """
 
 FIELD_METADATA_BY_RESOURCE: dict[str, dict[str, Any]] = {
+    "core_phmsagas__yearly_transmission_miles_by_nps": {
+        "operating_state": {
+            "description": (
+                "Two-letter postal abbreviation for the state or territory the pipe is "
+                "in, an outer continental shelf region for offshore pipe (OCS_GULF, "
+                "OCS_PACIFIC, OCS_ATLANTIC), or before 2001 a space-separated list of "
+                "states."
+            ),
+        },
+        "miles": {
+            "description": "Miles of pipe at the end of the year.",
+        },
+    },
     "core_phmsagas__yearly_distribution_by_install_decade": {
         "commodity": {
             "constraints": {"enum": COMMODITY_TYPES_PHMSAGAS},

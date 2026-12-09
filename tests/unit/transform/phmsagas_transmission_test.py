@@ -6,6 +6,7 @@ import pandas as pd
 
 from pudl.transform.phmsagas_transmission import (
     clean_report_columns,
+    core_phmsagas__yearly_transmission_miles_by_nps,
     core_phmsagas__yearly_transmission_operators,
 )
 
@@ -100,3 +101,32 @@ def test_operators():
     assert row["office_zip"] == "07702"
     assert row["headquarters_zip"] == "77002"
     assert row["report_filing_type"] == "Original"
+
+
+def test_miles_by_nps():
+    """Sizes lose their nps_ prefix; type C gathering keeps its "other size" total."""
+    transmission = _report(
+        onshore_transmission_pipe_nps_4_or_less_miles=10.0,
+        onshore_transmission_pipe_nps_36_miles=5.0,
+        onshore_transmission_pipe_unknown_size_miles=1.0,
+        onshore_transmission_pipe_total_miles=16.0,
+        total_transmission_pipe_total_miles=16.0,  # onshore + offshore: dropped
+    )
+    gathering = _report(
+        onshore_type_c_gathering_pipe_other_size_miles=2.0,
+        onshore_type_c_gathering_pipe_other_size_total_miles=3.0,
+    )
+    out = cast(
+        pd.DataFrame,
+        core_phmsagas__yearly_transmission_miles_by_nps(transmission, gathering),
+    )
+    got = set(
+        zip(out.pipeline_system_type, out.nominal_pipe_size, out.miles, strict=True)
+    )
+    assert got == {
+        ("transmission", "4_or_less", 10.0),
+        ("transmission", "36", 5.0),
+        ("transmission", "unknown", 1.0),
+        ("transmission", "total", 16.0),
+        ("gathering_type_c", "other", 3.0),
+    }
