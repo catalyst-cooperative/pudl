@@ -29,6 +29,79 @@ sources:
                 description: |-
                   There are a handful of NULL operating_state values in this table, so this cannot be used
                   as a natural primary key.
+          - subcomponents_sum_to_total:
+              arguments:
+                group_by_columns:
+                  - report_id
+                  - operator_id_phmsa
+                  - operating_state
+                  - commodity
+                categorical_column: material
+                value_column: mains_miles
+                total_label: total
+                tolerance: 1.0
+                row_condition: EXTRACT(year FROM report_date) >= 1984
+              config:
+                error_if: ">6"
+              description: |-
+                Miles of main by material must add up to the reported total. Only checked from 1984,
+                because before then the form only broke out cathodically protected steel and the
+                remaining materials were reported as part of the total alone.
+          - subcomponents_sum_to_total:
+              arguments:
+                group_by_columns:
+                  - report_id
+                  - operator_id_phmsa
+                  - operating_state
+                  - commodity
+                categorical_column: material
+                value_column: services
+                total_label: total
+                tolerance: 1.0
+                row_condition: EXTRACT(year FROM report_date) >= 1984
+              config:
+                error_if: ">8"
+              description: Number of services by material must add up to the reported total (1984 onward).
+          - expect_no_duplicate_value_records:
+              arguments:
+                group_by_columns:
+                  - operator_id_phmsa
+                  - operating_state
+                  - report_date
+                value_columns:
+                  - mains_miles
+                  - services
+                id_column: report_id
+                row_condition: material = 'total' AND mains_miles > 0
+              config:
+                error_if: ">793"
+              description: |-
+                Two reports from the same operator, state and year with identical total miles of main
+                and services are almost certainly the same filing kept twice (e.g. an initial and a
+                supplemental report), and double-count the system when the table is summed. Known
+                duplicates are concentrated in 1978-1981 and 1997.
+          - expect_no_single_period_spikes:
+              arguments:
+                entity_columns:
+                  - operator_id_phmsa
+                  - operating_state
+                period_expr: EXTRACT(year FROM report_date)
+                value_column: mains_miles
+                max_ratio: 5
+                min_magnitude: 100
+                row_condition: material = 'total' AND operator_id_phmsa > 0 AND EXTRACT(year FROM report_date) >= 2004
+              config:
+                error_if: ">2"
+              description: |-
+                An operator's total miles of main in a state should not jump or drop by more than 5x for
+                a single year and then return. Checked from 2004, when reports became one per state.
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: operating_state = TRIM(operating_state)
+              description: |-
+                operating_state must not carry padding. The raw 1994-1997 files pad every state code to
+                40 characters ("TX" followed by 38 spaces), which silently breaks joins and group-bys on
+                state.
         columns:
           - name: report_id
           - name: report_date

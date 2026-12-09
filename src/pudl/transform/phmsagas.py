@@ -320,7 +320,10 @@ def _core_phmsagas__yearly_distribution(
 
     cleaned_raw = (
         raw_phmsagas__yearly_distribution.assign(
-            report_date=lambda x: pd.to_datetime(x["report_year"], format="%Y")
+            report_date=lambda x: pd.to_datetime(x["report_year"], format="%Y"),
+            # The 1994-1997 raw files pad every operating_state to 40 characters
+            # ("TX" followed by 38 spaces), which breaks joins and group-bys on state.
+            operating_state=lambda x: x["operating_state"].str.strip(),
         )
         .drop(columns=["report_year"])
         .pipe(standardize_na_values)

@@ -112,6 +112,13 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "fields": [
                     ["report_id", "report_date", "operator_id_phmsa"],
                 ],
+                # Gas transmission reports are numbered separately.
+                "exclude": [
+                    "core_phmsagas__yearly_transmission_operators",
+                    "core_phmsagas__yearly_transmission_miles_by_material",
+                    "core_phmsagas__yearly_transmission_miles_by_class_location",
+                    "core_phmsagas__yearly_transmission_miles_by_nps",
+                ],
             },
         },
         "sources": ["phmsagas"],
@@ -330,6 +337,193 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "excavation_tickets",
             ],
             # "primary_key": ["report_id", "operating_state", "operator_id_phmsa"],
+        },
+        "sources": ["phmsagas"],
+        "field_namespace": "phmsagas",
+        "etl_group": "phmsagas",
+    },
+    "core_phmsagas__yearly_transmission_operators": {
+        "description": {
+            "additional_summary_text": (
+                "gas transmission and gathering annual reports and the operators that "
+                "filed them."
+            ),
+            "additional_source_text": "(Part A - Operator Information)",
+            "additional_details_text": (
+                "Each report covers one operator and commodity group. The other "
+                "transmission tables break each report down by state."
+            ),
+        },
+        "schema": {
+            "fields": [
+                "report_id",
+                "report_date",
+                "operator_id_phmsa",
+                "commodity_group",
+                "operator_name_phmsa",
+                "operator_parent_name_phmsa",
+                "office_street_address",
+                "office_city",
+                "office_county",
+                "office_state",
+                "office_zip",
+                "headquarters_street_address",
+                "headquarters_city",
+                "headquarters_county",
+                "headquarters_state",
+                "headquarters_zip",
+                "interstate_states",
+                "intrastate_states",
+                "report_filing_type",
+                "filing_date",
+                "filing_correction_date",
+                "form_revision_id",
+            ],
+            "primary_key": ["report_id", "report_date"],
+        },
+        "sources": ["phmsagas"],
+        "field_namespace": "phmsagas",
+        "etl_group": "phmsagas",
+    },
+    "core_phmsagas__yearly_transmission_miles_by_material": {
+        "description": {
+            "additional_summary_text": (
+                "miles of gas transmission and gathering pipe by material and corrosion protection."
+            ),
+            "additional_source_text": "(Part D - Miles of Pipe by Material and Corrosion Prevention Status)",
+            "usage_warnings": [
+                {
+                    "type": "custom",
+                    "description": (
+                        "The rows labelled total are the operator's reported total over "
+                        "the other categories of the same location and type of system. "
+                        "Leave them out when summing."
+                    ),
+                },
+            ],
+            "additional_details_text": (
+                "Each report covers one operator, commodity group and interstate or intrastate system; the miles are broken down by state, onshore or offshore, and by type of system: transmission, or gathering (split into types A, B and C on the 2022 and later forms). Reported on its own page of the form since 2010."
+            ),
+        },
+        "schema": {
+            "fields": [
+                "report_id",
+                "report_date",
+                "operator_id_phmsa",
+                "commodity_group",
+                "interstate_or_intrastate",
+                "operating_state",
+                "pipeline_location",
+                "pipeline_system_type",
+                "material",
+                "miles",
+            ],
+            "primary_key": [
+                "report_id",
+                "report_date",
+                "operator_id_phmsa",
+                "interstate_or_intrastate",
+                "operating_state",
+                "pipeline_location",
+                "pipeline_system_type",
+                "material",
+            ],
+        },
+        "sources": ["phmsagas"],
+        "field_namespace": "phmsagas",
+        "etl_group": "phmsagas",
+    },
+    "core_phmsagas__yearly_transmission_miles_by_class_location": {
+        "description": {
+            "additional_summary_text": (
+                "miles of gas transmission and gathering pipe by class location."
+            ),
+            "additional_source_text": "(Part L - Miles of Pipe by Class Location)",
+            "usage_warnings": [
+                {
+                    "type": "custom",
+                    "description": (
+                        "The rows labelled total are the operator's reported total over "
+                        "the other categories of the same location and type of system. "
+                        "Leave them out when summing."
+                    ),
+                },
+            ],
+            "additional_details_text": (
+                "Each report covers one operator, commodity group and interstate or intrastate system; the miles are broken down by state, onshore or offshore, and by type of system: transmission, or gathering (split into types A, B and C on the 2022 and later forms). Class locations 1 to 4 describe the population density along the pipe, from rural (class 1) to dense urban (class 4), as defined in 49 CFR 192.5. Reported since 2001."
+            ),
+        },
+        "schema": {
+            "fields": [
+                "report_id",
+                "report_date",
+                "operator_id_phmsa",
+                "commodity_group",
+                "interstate_or_intrastate",
+                "operating_state",
+                "pipeline_location",
+                "pipeline_system_type",
+                "class_location",
+                "miles",
+            ],
+            "primary_key": [
+                "report_id",
+                "report_date",
+                "operator_id_phmsa",
+                "interstate_or_intrastate",
+                "operating_state",
+                "pipeline_location",
+                "pipeline_system_type",
+                "class_location",
+            ],
+        },
+        "sources": ["phmsagas"],
+        "field_namespace": "phmsagas",
+        "etl_group": "phmsagas",
+    },
+    "core_phmsagas__yearly_transmission_miles_by_nps": {
+        "description": {
+            "additional_summary_text": (
+                "miles of gas transmission and gathering pipe by nominal pipe size."
+            ),
+            "additional_source_text": "(Part H - Transmission Pipe by Nominal Pipe Size; Part I - Gathering Pipe by Nominal Pipe Size)",
+            "usage_warnings": [
+                {
+                    "type": "custom",
+                    "description": (
+                        "The rows labelled total are the operator's reported total over "
+                        "the other categories of the same location and type of system. "
+                        "Leave them out when summing."
+                    ),
+                },
+            ],
+            "additional_details_text": (
+                "Each report covers one operator, commodity group and interstate or intrastate system; the miles are broken down by state, onshore or offshore, and by type of system: transmission, or gathering (split into types A, B and C on the 2022 and later forms). Nominal pipe size (NPS) is the pipe's diameter in inches. Before 2010 the form used five size ranges; since then it lists each size."
+            ),
+        },
+        "schema": {
+            "fields": [
+                "report_id",
+                "report_date",
+                "operator_id_phmsa",
+                "commodity_group",
+                "interstate_or_intrastate",
+                "operating_state",
+                "pipeline_location",
+                "pipeline_system_type",
+                "nominal_pipe_size",
+                "miles",
+            ],
+            "primary_key": [
+                "report_id",
+                "report_date",
+                "operator_id_phmsa",
+                "interstate_or_intrastate",
+                "operating_state",
+                "pipeline_location",
+                "pipeline_system_type",
+                "nominal_pipe_size",
+            ],
         },
         "sources": ["phmsagas"],
         "field_namespace": "phmsagas",
