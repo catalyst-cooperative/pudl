@@ -215,8 +215,8 @@ EIA-923
 EIA-930
 ~~~~~~~
 
-* Updated :doc:`EIA-930 <data_sources/eia930>` data through the beginning of November
-  1.    See issue :issue:`5742` and PR :pr:`5743`.
+* Updated :doc:`EIA-930 <data_sources/eia930>` data through the beginning of
+  November 2026. See issue :issue:`5742` and PR :pr:`5743`.
 
 EIA API Bulk Electricity Data
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
