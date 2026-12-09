@@ -1,0 +1,43 @@
+version: 2
+sources:
+  - name: pudl
+    tables:
+      - name: core_phmsagas__yearly_transmission_operators
+        data_tests:
+          - expect_columns_not_all_null:
+              arguments:
+                row_conditions:
+                  operator_parent_name_phmsa: EXTRACT(year FROM report_date) BETWEEN 2010 AND 2011
+                  office_street_address: EXTRACT(year FROM report_date) BETWEEN 1990 AND 2009
+                  office_city: EXTRACT(year FROM report_date) BETWEEN 1990 AND 2009
+                  office_county: EXTRACT(year FROM report_date) BETWEEN 1990 AND 2009
+                  office_state: EXTRACT(year FROM report_date) BETWEEN 1990 AND 2009
+                  office_zip: EXTRACT(year FROM report_date) BETWEEN 1990 AND 2009
+                  headquarters_county: EXTRACT(year FROM report_date) BETWEEN 1990 AND 2009
+                  filing_correction_date: EXTRACT(year FROM report_date) BETWEEN 1990 AND 1999
+          - check_row_counts_per_partition:
+              arguments:
+                partition_expr: EXTRACT(YEAR FROM report_date)
+        columns:
+          - name: report_id
+          - name: report_date
+          - name: operator_id_phmsa
+          - name: commodity_group
+          - name: operator_name_phmsa
+          - name: operator_parent_name_phmsa
+          - name: office_street_address
+          - name: office_city
+          - name: office_county
+          - name: office_state
+          - name: office_zip
+          - name: headquarters_street_address
+          - name: headquarters_city
+          - name: headquarters_county
+          - name: headquarters_state
+          - name: headquarters_zip
+          - name: interstate_states
+          - name: intrastate_states
+          - name: report_filing_type
+          - name: filing_date
+          - name: filing_correction_date
+          - name: form_revision_id

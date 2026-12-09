@@ -13,3 +13,10 @@ sources:
                   - report_id
                   - damage_type
                   - damage_sub_type
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: operating_state = TRIM(operating_state)
+              description: |-
+                operating_state must not carry padding. The raw 1994-1997 files pad every state
+                code to 40 characters ("TX" followed by 38 spaces), which silently breaks joins and
+                group-bys on state.
