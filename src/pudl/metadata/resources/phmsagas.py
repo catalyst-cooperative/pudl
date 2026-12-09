@@ -119,6 +119,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                     "core_phmsagas__yearly_transmission_miles_by_material",
                     "core_phmsagas__yearly_transmission_miles_by_class_location",
                     "core_phmsagas__yearly_transmission_miles_by_nps",
+                    "core_phmsagas__yearly_transmission_leaks",
                 ],
             },
         },
@@ -572,6 +573,70 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "pipeline_location",
                 "pipeline_system_type",
                 "nominal_pipe_size",
+            ],
+        },
+        "sources": ["phmsagas"],
+        "field_namespace": "phmsagas",
+        "etl_group": "phmsagas",
+    },
+    "core_phmsagas__yearly_transmission_leaks": {
+        "description": {
+            "additional_summary_text": (
+                "leaks and failures on gas transmission and gathering pipe that were "
+                "eliminated or repaired during the year, by cause."
+            ),
+            "additional_source_text": "(Part M1 - All Leaks Eliminated/Repaired in Calendar Year; Failures in HCA Segments)",
+            "usage_warnings": [
+                {
+                    "type": "custom",
+                    "description": (
+                        "Rows with leak_cause total, or consequence_area total, are the "
+                        "operator's reported totals over the other rows. Leave them out "
+                        "when summing."
+                    ),
+                },
+                {
+                    "type": "custom",
+                    "description": (
+                        "The types of area changed with the form: transmission leaks "
+                        "were split between high consequence areas (HCA) and the rest "
+                        "until 2021, and between HCAs, moderate consequence areas (MCA), "
+                        "other class 3 or 4 locations and other class 1 or 2 locations "
+                        "from 2022."
+                    ),
+                },
+            ],
+            "additional_details_text": (
+                "Failures are counted only in high consequence areas, for transmission "
+                "pipe, onshore and offshore together, and have pipeline_location all."
+            ),
+        },
+        "schema": {
+            "fields": [
+                "report_id",
+                "report_date",
+                "operator_id_phmsa",
+                "commodity_group",
+                "interstate_or_intrastate",
+                "operating_state",
+                "incident_type",
+                "pipeline_location",
+                "pipeline_system_type",
+                "consequence_area",
+                "leak_cause",
+                "leaks",
+            ],
+            "primary_key": [
+                "report_id",
+                "report_date",
+                "operator_id_phmsa",
+                "interstate_or_intrastate",
+                "operating_state",
+                "incident_type",
+                "pipeline_location",
+                "pipeline_system_type",
+                "consequence_area",
+                "leak_cause",
             ],
         },
         "sources": ["phmsagas"],

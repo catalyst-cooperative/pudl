@@ -6,6 +6,7 @@ import pandas as pd
 
 from pudl.transform.phmsagas_transmission import (
     clean_report_columns,
+    core_phmsagas__yearly_transmission_leaks,
     core_phmsagas__yearly_transmission_miles_by_class_location,
     core_phmsagas__yearly_transmission_miles_by_install_decade,
     core_phmsagas__yearly_transmission_miles_by_material,
@@ -102,6 +103,37 @@ def test_miles_by_class_location():
         ("class_1", 80.0),
         ("total", 80.0),
     ]
+
+
+def test_leaks():
+    """Leaks by cause and area; failures are counted in HCAs; typos are fixed."""
+    raw = _report(
+        repaired_leaks_transmission_external_corrosion_onshore_hca=2,
+        repaired_leaks_transmission_other_outside_force_damange_onshore_nonhca=1,
+        repaired_leaks_transmission_excavation_damage_offshore=4,
+        repaired_leaks_gathering_vandalism_onshore_type_b=3,
+        repaired_failures_transmission_external_corrosion=1,
+        known_leaks_transmission_total_total=9,  # not part of this table
+    )
+    out = cast(pd.DataFrame, core_phmsagas__yearly_transmission_leaks(raw))
+    got = set(
+        zip(
+            out.incident_type,
+            out.pipeline_location,
+            out.pipeline_system_type,
+            out.consequence_area,
+            out.leak_cause,
+            out.leaks,
+            strict=True,
+        )
+    )
+    assert got == {
+        ("leak", "onshore", "transmission", "hca", "external_corrosion", 2),
+        ("leak", "onshore", "transmission", "non_hca", "other_outside_force_damage", 1),
+        ("leak", "offshore", "transmission", "total", "excavation_damage", 4),
+        ("leak", "onshore", "gathering_type_b", "total", "vandalism", 3),
+        ("failure", "all", "transmission", "hca", "external_corrosion", 1),
+    }
 
 
 def test_clean_report_states_years_and_commodities():

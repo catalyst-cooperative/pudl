@@ -27,6 +27,9 @@ New Data
   gas transmission and gathering pipe by decade of installation since 2001 (Part J),
   with dbt tests that check its totals against the miles by material, class location
   and pipe size.
+* Added :ref:`core_phmsagas__yearly_transmission_leaks`, leaks and failures on gas
+  transmission and gathering pipe repaired during the year, by cause, since 1990
+  (Part M1).
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^

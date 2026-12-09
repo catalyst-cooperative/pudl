@@ -4249,6 +4249,11 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
             "customers used to determine SAIDI and SAIFI."
         ),
     },
+    "incident_type": {
+        "type": "string",
+        "description": "Whether a pipeline incident was a leak or a failure.",
+        "constraints": {"enum": ["leak", "failure"]},
+    },
     "include_generator": {
         "type": "boolean",
         "description": (
@@ -4657,6 +4662,10 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
             "maximum": 72.0,
         },
     },
+    "leak_cause": {
+        "type": "string",
+        "description": "Cause of a pipeline leak or failure, as categorized on the PHMSA annual report, or total over all causes.",
+    },
     "leak_severity": {
         "type": "string",
         "description": (
@@ -4668,6 +4677,10 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
         "type": "string",
         "description": "The cause of the leaks.",
         "constraints": {"enum": LEAK_SOURCE_PHMSAGAS},
+    },
+    "leaks": {
+        "type": "integer",
+        "description": "Number of leaks or failures.",
     },
     "lending_organization": {
         "type": "string",
@@ -10898,6 +10911,25 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
         ),
         "unit": "count",
     },
+    "consequence_area": {
+        "type": "string",
+        "description": (
+            "Type of area a pipeline leak was in: high consequence area (hca), moderate "
+            "consequence area (mca, from 2022), other class 3 or 4 location "
+            "(class_3_4_other), other class 1 or 2 location (class_1_2_other), outside a "
+            "high consequence area (non_hca, until 2021), or total over all of them."
+        ),
+        "constraints": {
+            "enum": [
+                "hca",
+                "mca",
+                "non_hca",
+                "class_3_4_other",
+                "class_1_2_other",
+                "total",
+            ]
+        },
+    },
     "consistent_rate": {
         "type": "number",
         "description": (
@@ -11085,6 +11117,16 @@ FIELD_METADATA_BY_RESOURCE: dict[str, dict[str, Any]] = {
         },
         "miles": {
             "description": "Miles of pipe at the end of the year.",
+        },
+    },
+    "core_phmsagas__yearly_transmission_leaks": {
+        "operating_state": {
+            "description": (
+                "Two-letter postal abbreviation for the state or territory the pipe is "
+                "in, an outer continental shelf region for offshore pipe (OCS_GULF, "
+                "OCS_PACIFIC, OCS_ATLANTIC), or before 2001 a space-separated list of "
+                "states."
+            ),
         },
     },
     "core_phmsagas__yearly_distribution_by_install_decade": {

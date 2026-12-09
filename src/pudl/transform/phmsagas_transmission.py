@@ -14,6 +14,8 @@ of the report broken down by state. PUDL extracts 14 pages of these reports
   pipe by onshore or offshore location, type of system and material.
 * :func:`core_phmsagas__yearly_transmission_miles_by_install_decade` (Part J): miles
   of pipe by onshore or offshore location, type of system and decade installed.
+* :func:`core_phmsagas__yearly_transmission_leaks` (Part M1): leaks and failures
+  repaired during the year by cause, location and type of area.
 
 The raw pages are wide, with one column per combination of location, system and
 category, e.g. ``onshore_type_a_gathering_pipe_plastic_miles``. Each table is melted
@@ -25,6 +27,7 @@ against it.
 
 import re
 
+import numpy as np
 import pandas as pd
 from dagster import asset
 
@@ -105,11 +108,27 @@ NPS_PATTERN = (
     r"(?P<category>unknown_size|nps_\d+(?:_or_less|_to_\d+|_and_over)?"
     r"|other_size_total|other_size|total)_miles$"
 )
+LEAK_PATTERN = (
+    r"^repaired_(?P<incident_type>leaks|failures)_(?P<system>transmission|gathering)_"
+    r"(?P<category>[a-z_]+?)(?:_(?P<location>onshore|offshore))?"
+    r"(?:_(?P<gathering_type>type_[abc]))?"
+    r"(?:_(?P<area>hca|mca|nonhca|class_3_class_4_other|class_1_class_2_other|total))?$"
+)
+
 MATERIALS = {
     "steel_cathodically_protected_bare": "cathodically_protected_steel_bare",
     "steel_cathodically_protected_coated": "cathodically_protected_steel_coated",
     "steel_cathodically_unprotected_bare": "unprotected_steel_bare",
     "steel_cathodically_unprotected_coated": "unprotected_steel_coated",
+}
+# The raw column name is misspelled in PHMSA's files.
+LEAK_CAUSES = {
+    "other_outside_force_damange": "other_outside_force_damage"  # spellchecker:ignore
+}
+LEAK_AREAS = {
+    "nonhca": "non_hca",
+    "class_3_class_4_other": "class_3_4_other",
+    "class_1_class_2_other": "class_1_2_other",
 }
 
 
@@ -410,3 +429,48 @@ def core_phmsagas__yearly_transmission_miles_by_nps(
     sizes = long["category"].str.replace(r"^nps_", "", regex=True)
     long["category"] = sizes.replace({"unknown_size": "unknown"})
     return tidy_miles(long, "nominal_pipe_size")
+
+
+@asset(io_manager_key="parquet_io_manager", compute_kind="pandas")
+def core_phmsagas__yearly_transmission_leaks(
+    raw_phmsagas__yearly_transmission_gathering_failures_leaks_repairs: pd.DataFrame,
+) -> pd.DataFrame:
+    """Leaks and failures repaired during the year, by cause (Part M1).
+
+    Leaks are counted by cause, onshore or offshore, and, for transmission pipe, by the
+    type of area: high consequence areas (HCA), moderate consequence areas (MCA, from
+    2022), other class 3 or 4 locations, other class 1 or 2 locations, or not in an HCA
+    (``non_hca``, before 2022). Failures are counted only in high consequence areas,
+    for transmission pipe, onshore and offshore together.
+    """
+    long = melt_quantities(
+        _report_frame(
+            raw_phmsagas__yearly_transmission_gathering_failures_leaks_repairs
+        ),
+        LEAK_PATTERN,
+        "leaks",
+    )
+    failure = long["incident_type"] == "failures"
+    long["incident_type"] = np.where(failure, "failure", "leak")
+    long["pipeline_location"] = long["location"].astype("string").mask(failure, "all")
+    long["consequence_area"] = (
+        long["area"]
+        .astype("string")
+        .mask(failure, "hca")
+        .fillna("total")
+        .replace(LEAK_AREAS)
+    )
+    long["pipeline_system_type"] = system_type(long)
+    long["leak_cause"] = long["category"].replace(LEAK_CAUSES).astype("string")
+    long["leaks"] = long["leaks"].round().astype("Int64")
+    return long[
+        [
+            *REPORT_COLUMNS,
+            "incident_type",
+            "pipeline_location",
+            "pipeline_system_type",
+            "consequence_area",
+            "leak_cause",
+            "leaks",
+        ]
+    ].reset_index(drop=True)
