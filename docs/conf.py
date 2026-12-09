@@ -159,6 +159,7 @@ autoapi_add_toctree_entry = False
 # dynamic file generation and cleanup, this results in a race condition and
 # conflicts between the two builds, so we disable the parallel build.
 llms_txt_build_parallel = False
+llms_txt_suffix_mode = "append"
 # Not every Sphinx node type (especially those added via extensions) can be rendered by
 # the markdown builder. This is expected. Suppress warnings about those nodes.
 llms_txt_suppress_unknown_node_warnings = True
@@ -555,7 +556,7 @@ def add_markdown_alternate_link(app, pagename, templatename, context, doctree):
     """Advertise the sphinx_llm.txt markdown twin of each page via <link rel="alternate">.
 
     sphinx_llm.txt generates a ``<page>.html.md`` file alongside every HTML
-    page (see llms_txt_suffix_mode="auto" default), but doesn't add any
+    page (see ``llms_txt_suffix_mode`` above), but doesn't add any
     in-page signal pointing to it. This makes that markdown version
     discoverable to crawlers/agents that check for standard alternate-format
     links, without requiring them to already know the llms.txt convention.
