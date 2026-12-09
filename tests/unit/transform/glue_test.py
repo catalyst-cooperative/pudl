@@ -665,6 +665,391 @@ def test_subplant_id_is_one_indexed_and_contiguous_per_plant():
     )
 
 
+class _FakeLogger:
+    """Minimal stand-in for a dagster ``context.log``, recording calls for assertions."""
+
+    def __init__(self):
+        self.infos: list[str] = []
+        self.warnings: list[str] = []
+
+    def info(self, msg: str) -> None:
+        self.infos.append(msg)
+
+    def warning(self, msg: str) -> None:
+        self.warnings.append(msg)
+
+
+class _FakeContext:
+    """Minimal stand-in for a dagster asset's ``context``, enough for the functions
+    under test, which only log and record output metadata."""
+
+    def __init__(self):
+        self.log = _FakeLogger()
+        self.output_metadata: dict = {}
+
+    def add_output_metadata(self, metadata: dict) -> None:
+        self.output_metadata.update(metadata)
+
+
+def _manual_override_row(
+    plant_id_epa: int,
+    emissions_unit_id_epa: str,
+    plant_id_eia: int,
+    generator_id: str,
+    mapping_type: str = "correction",
+    start_year: int | None = None,
+    end_year: int | None = None,
+    notes: str = "test row",
+) -> dict:
+    return {
+        "plant_id_epa": plant_id_epa,
+        "emissions_unit_id_epa": emissions_unit_id_epa,
+        "plant_id_eia": plant_id_eia,
+        "generator_id": generator_id,
+        "start_year": start_year,
+        "end_year": end_year,
+        "mapping_type": mapping_type,
+        "notes": notes,
+    }
+
+
+def _manual_overrides_df(rows: list[dict]) -> pd.DataFrame:
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "plant_id_epa",
+            "emissions_unit_id_epa",
+            "plant_id_eia",
+            "generator_id",
+            "start_year",
+            "end_year",
+            "mapping_type",
+            "notes",
+        ],
+    ).astype({"start_year": "Int64", "end_year": "Int64"})
+
+
+def test_manual_crosswalk_override_corrects_an_existing_row():
+    """A "correction" row should overwrite the crosswalk's existing (wrong) mapping.
+
+    Mirrors the real Tait plant case (#5776): plant_id_epa 55248's unit CT4 is wrongly
+    left mapped to plant_id_eia 55248 instead of 2847.
+    """
+    crosswalk = pd.DataFrame(
+        {
+            "report_year": [2020],
+            "plant_id_epa": [55248],
+            "emissions_unit_id_epa": ["CT4"],
+            "generator_id_epa": ["CT4"],
+            "plant_id_eia": [55248],
+            "boiler_id": [pd.NA],
+            "generator_id": ["GT4"],
+        }
+    )
+    manual = _manual_overrides_df(
+        [_manual_override_row(55248, "CT4", 2847, "GT4", start_year=2019)]
+    )
+
+    actual = glue_assets.apply_manual_crosswalk_overrides(
+        _FakeContext(), crosswalk, manual
+    )
+
+    assert len(actual) == 1, (
+        f"Expected the one row to be corrected in place: \n{actual}"
+    )
+    assert actual.iloc[0]["plant_id_eia"] == 2847
+    assert actual.iloc[0]["generator_id"] == "GT4"
+
+
+def test_manual_crosswalk_override_adds_a_missing_row():
+    """An "addition" row should add a new row for a unit the raw crosswalk lacks.
+
+    Mirrors the "38 units with no row at all" case from #5776.
+    """
+    crosswalk = pd.DataFrame(
+        {
+            "report_year": [2020],
+            "plant_id_epa": [1],
+            "emissions_unit_id_epa": ["A"],
+            "generator_id_epa": ["A"],
+            "plant_id_eia": [1],
+            "boiler_id": [pd.NA],
+            "generator_id": ["A"],
+        }
+    )
+    manual = _manual_overrides_df(
+        [_manual_override_row(999, "U1", 999, "G1", mapping_type="addition")]
+    )
+
+    actual = glue_assets.apply_manual_crosswalk_overrides(
+        _FakeContext(), crosswalk, manual
+    )
+
+    added = actual[actual["plant_id_epa"] == 999]
+    assert len(added) == 1, f"Expected exactly one added row: \n{actual}"
+    assert added.iloc[0]["plant_id_eia"] == 999
+    assert added.iloc[0]["generator_id"] == "G1"
+    # The pre-existing, unrelated row must survive untouched.
+    assert len(actual[actual["plant_id_epa"] == 1]) == 1
+
+
+def test_manual_crosswalk_override_respects_year_range():
+    """A manual row should only apply to report_years inside [start_year, end_year].
+
+    Mirrors the real Tait case: pre-2019 rows must keep plant_id_eia 55248, and
+    2019-onward rows must become 2847 -- a single unconditional override (like the
+    hardcoded fix this replaced) would get the earlier years wrong.
+    """
+    crosswalk = pd.DataFrame(
+        {
+            "report_year": [2018, 2019, 2020],
+            "plant_id_epa": [55248, 55248, 55248],
+            "emissions_unit_id_epa": ["CT4", "CT4", "CT4"],
+            "generator_id_epa": ["CT4", "CT4", "CT4"],
+            "plant_id_eia": [55248, 55248, 55248],
+            "boiler_id": [pd.NA, pd.NA, pd.NA],
+            "generator_id": ["GT4", "GT4", "GT4"],
+        }
+    )
+    manual = _manual_overrides_df(
+        [
+            _manual_override_row(55248, "CT4", 55248, "GT4", end_year=2018),
+            _manual_override_row(55248, "CT4", 2847, "GT4", start_year=2019),
+        ]
+    )
+
+    actual = glue_assets.apply_manual_crosswalk_overrides(
+        _FakeContext(), crosswalk, manual
+    ).set_index("report_year")
+
+    assert actual.loc[2018, "plant_id_eia"] == 55248
+    assert actual.loc[2019, "plant_id_eia"] == 2847
+    assert actual.loc[2020, "plant_id_eia"] == 2847
+
+
+def test_manual_crosswalk_override_supports_one_unit_feeding_two_generators():
+    """One EPA unit can simultaneously map to two different EIA generators.
+
+    Real reviewed data has units shared by a combustion turbine and a steam turbine
+    (e.g. plant 55524 unit "5" -> both CTG5 and STG2), so two manual rows for the same
+    (plant_id_epa, emissions_unit_id_epa) with overlapping year ranges but different
+    targets is a legitimate simultaneous fan-out, not an ambiguous conflict -- both
+    must survive, replacing whichever (possibly incomplete) automated rows existed.
+    """
+    crosswalk = pd.DataFrame(
+        {
+            "report_year": [2020],
+            "plant_id_epa": [1],
+            "emissions_unit_id_epa": ["A"],
+            "generator_id_epa": ["A"],
+            "plant_id_eia": [1],
+            "boiler_id": [pd.NA],
+            "generator_id": ["ONLY_ONE"],  # The automated match only found one.
+        }
+    )
+    manual = _manual_overrides_df(
+        [
+            _manual_override_row(1, "A", 1, "GEN_B"),
+            _manual_override_row(1, "A", 1, "GEN_C"),
+        ]
+    )
+
+    actual = glue_assets.apply_manual_crosswalk_overrides(
+        _FakeContext(), crosswalk, manual
+    )
+
+    assert set(actual["generator_id"]) == {"GEN_B", "GEN_C"}, (
+        f"Expected both manually reviewed generators to survive, got: \n{actual}"
+    )
+
+
+def test_stale_correction_override_is_flagged_as_redundant():
+    """A "correction" whose mapping the raw crosswalk now already matches should warn.
+
+    This is the review-over-time mechanism from #5776/#5777: as EPA republishes its
+    crosswalk, a manual fix can become unnecessary, and that should be surfaced
+    instead of the override silently sitting in the table forever.
+    """
+    crosswalk = pd.DataFrame(
+        {
+            "report_year": [2024],
+            "plant_id_epa": [55248],
+            "emissions_unit_id_epa": ["CT4"],
+            "generator_id_epa": ["CT4"],
+            "plant_id_eia": [2847],  # Upstream now agrees with the manual override.
+            "boiler_id": [pd.NA],
+            "generator_id": ["GT4"],
+        }
+    )
+    manual = _manual_overrides_df(
+        [_manual_override_row(55248, "CT4", 2847, "GT4", start_year=2019)]
+    )
+    context = _FakeContext()
+
+    glue_assets.apply_manual_crosswalk_overrides(context, crosswalk, manual)
+
+    assert any("safe to remove" in w for w in context.log.warnings), (
+        f"Expected a 'safe to remove' warning about the now-redundant correction, "
+        f"got: {context.log.warnings}"
+    )
+
+
+def test_stale_addition_override_is_flagged_for_review():
+    """An "addition" the raw crosswalk now has *some* row for should warn, even if the
+    new upstream row disagrees with the manual mapping.
+
+    The addition's original justification -- no upstream data at all -- no longer
+    holds, regardless of whether upstream's new answer happens to agree.
+    """
+    crosswalk = pd.DataFrame(
+        {
+            "report_year": [2024],
+            "plant_id_epa": [999],
+            "emissions_unit_id_epa": ["U1"],
+            "generator_id_epa": ["U1"],
+            "plant_id_eia": [111],  # Disagrees with the manual addition below.
+            "boiler_id": [pd.NA],
+            "generator_id": ["G_OTHER"],
+        }
+    )
+    manual = _manual_overrides_df(
+        [_manual_override_row(999, "U1", 999, "G1", mapping_type="addition")]
+    )
+    context = _FakeContext()
+
+    glue_assets.apply_manual_crosswalk_overrides(context, crosswalk, manual)
+
+    assert any("worth reviewing" in w for w in context.log.warnings), (
+        f"Expected a 'worth reviewing' warning about the now-stale addition, got: "
+        f"{context.log.warnings}"
+    )
+
+
+def test_manual_crosswalk_override_validation_rejects_unknown_generator():
+    """A manual row for a (plant_id_eia, generator_id) EIA doesn't know about should
+    raise, rather than silently feeding a typo'd generator_id into the crosswalk."""
+    manual = _manual_overrides_df([_manual_override_row(1, "A", 1, "DOES_NOT_EXIST")])
+    core_eia__entity_generators = pd.DataFrame(
+        {"plant_id_eia": [1], "generator_id": ["A"]}
+    )
+    raw_pudl__assn_eia_epacamd = pd.DataFrame(
+        {"camd_plant_id": [1], "camd_unit_id": ["A"]}
+    )
+
+    with pytest.raises(AssertionError, match="core_eia__entity_generators"):
+        glue_assets._validate_manual_crosswalk_overrides(
+            manual, raw_pudl__assn_eia_epacamd, core_eia__entity_generators
+        )
+
+
+def test_manual_crosswalk_override_validation_rejects_correction_with_no_raw_match():
+    """A "correction" row for an EPA unit the raw crosswalk never mentions at all
+    should raise -- it has nothing to correct, so it's probably mislabeled and should
+    be mapping_type="addition" instead."""
+    manual = _manual_overrides_df(
+        [_manual_override_row(1, "NEVER_IN_RAW", 1, "A", mapping_type="correction")]
+    )
+    core_eia__entity_generators = pd.DataFrame(
+        {"plant_id_eia": [1], "generator_id": ["A"]}
+    )
+    raw_pudl__assn_eia_epacamd = pd.DataFrame(
+        {"camd_plant_id": [1], "camd_unit_id": ["SOME_OTHER_UNIT"]}
+    )
+
+    with pytest.raises(AssertionError, match="mapping_type='addition'"):
+        glue_assets._validate_manual_crosswalk_overrides(
+            manual, raw_pudl__assn_eia_epacamd, core_eia__entity_generators
+        )
+
+
+def test_manual_crosswalk_override_validation_rejects_bad_year_range():
+    """A row with start_year after end_year should raise."""
+    manual = _manual_overrides_df(
+        [_manual_override_row(1, "A", 1, "A", start_year=2022, end_year=2020)]
+    )
+    core_eia__entity_generators = pd.DataFrame(
+        {"plant_id_eia": [1], "generator_id": ["A"]}
+    )
+    raw_pudl__assn_eia_epacamd = pd.DataFrame(
+        {"camd_plant_id": [1], "camd_unit_id": ["A"]}
+    )
+
+    with pytest.raises(AssertionError, match="start_year <= end_year"):
+        glue_assets._validate_manual_crosswalk_overrides(
+            manual, raw_pudl__assn_eia_epacamd, core_eia__entity_generators
+        )
+
+
+def test_unique_crosswalk_collapses_manual_override_to_latest_year():
+    """A manual-override-explained year/plant_id_eia split shouldn't raise.
+
+    Mirrors the real Tait case: once the manual override table (#5776) legitimately
+    maps the same EPA unit to different plant_id_eia values across years (#5777), that
+    split must not trip the narrow sanity checks meant to catch an *unreviewed* change
+    in the automated crosswalk -- it should just collapse to the latest year's mapping.
+    """
+    crosswalk = pd.DataFrame(
+        {
+            "report_year": [2018, 2019, 2020],
+            "plant_id_epa": [55248, 55248, 55248],
+            "emissions_unit_id_epa": ["CT4", "CT4", "CT4"],
+            "generator_id_epa": ["CT4", "CT4", "CT4"],
+            "plant_id_eia": [55248, 2847, 2847],
+            "boiler_id": [pd.NA, pd.NA, pd.NA],
+            "generator_id": ["GT4", "GT4", "GT4"],
+        }
+    )
+    manual = _manual_overrides_df(
+        [_manual_override_row(55248, "CT4", 2847, "GT4", start_year=2019)]
+    )
+
+    # dg.asset-decorated functions type-check as returning `object`, not their
+    # declared return type, when called directly.
+    actual: pd.DataFrame = glue_assets._core_epa__assn_eia_epacamd_unique(  # type: ignore[bad-return]
+        core_epa__assn_eia_epacamd=crosswalk,
+        _core_epa__assn_eia_epacamd_manual=manual,
+    )
+
+    assert len(actual) == 1, (
+        f"Expected only the latest year's row to survive: \n{actual}"
+    )
+    assert actual.iloc[0]["plant_id_eia"] == 2847
+    assert "report_year" not in actual.columns
+
+
+def test_unique_crosswalk_still_raises_on_unexplained_mismatch():
+    """A year/plant_id_eia split with no matching manual override should still raise.
+
+    This is the pre-existing safety net: an unreviewed change in the *automated*
+    crosswalk (not backed by a reviewed manual override row) must still be caught
+    loudly rather than silently collapsed, since it could be a real upstream error.
+    """
+    crosswalk = pd.DataFrame(
+        {
+            "report_year": [2020, 2021, 2022, 2023, 2024],
+            "plant_id_epa": [1, 1, 1, 1, 1],
+            "emissions_unit_id_epa": ["A", "A", "A", "A", "A"],
+            "generator_id_epa": ["A", "A", "A", "A", "A"],
+            "plant_id_eia": [1, 1, 2, 2, 2],
+            "boiler_id": [pd.NA] * 5,
+            "generator_id": ["A", "A", "A", "A", "A"],
+        }
+    )
+    # No manual override at all for (plant_id_epa=1, emissions_unit_id_epa="A").
+    manual = _manual_overrides_df([])
+
+    # The pre-existing hardcoded check (`unexplained.plant_id_eia.unique() == 63628`)
+    # raises a plain ValueError instead of AssertionError whenever more than one
+    # unexplained plant_id_eia value is involved, rather than a clean assertion
+    # message -- a pre-existing wart this test doesn't attempt to fix, only confirms
+    # still fails loudly one way or another.
+    with pytest.raises((AssertionError, ValueError)):
+        glue_assets._core_epa__assn_eia_epacamd_unique(  # type: ignore[bad-return]
+            core_epa__assn_eia_epacamd=crosswalk,
+            _core_epa__assn_eia_epacamd_manual=manual,
+        )
+
+
 def test_epacamd_eia_subplant_ids():
     """Ensure subplant_id gets applied appropriately to example plants."""
     epacamd_eia_test = pd.read_csv(
