@@ -580,6 +580,58 @@ def add_markdown_alternate_link(app, pagename, templatename, context, doctree):
     context["metatags"] = context.get("metatags", "") + link_tag
 
 
+def use_page_relative_download_links(app):
+    """Make ``:download:`` links in the markdown mirror relative to their own page.
+
+    sphinx_llm.txt builds the markdown mirror in a sub-build (``sphinx -b
+    llms-markdown -t sphinx_llm_markdown``) whose builder returns opaque link tokens
+    from ``get_target_uri()``, which are resolved to real paths after the fact. The
+    parent markdown translator computes a download link as
+    ``relative_uri(get_target_uri(current_doc), "_downloads/<hash>/<file>")``. With a
+    token in place of the page's URI there is no directory to be relative to, so every
+    link comes out as ``_downloads/...`` regardless of how deeply the page is nested.
+    That is only correct for pages at the top level: from ``data_sources/ferc1.html.md``
+    it resolves to ``data_sources/_downloads/...``, which 404s. The HTML builder
+    correctly emits ``../_downloads/...`` for the same link.
+
+    The mirror file is published next to its HTML page, so the right target is the
+    download path relative to the directory containing the document. Setting
+    ``refuri`` makes the parent translator emit it verbatim.
+    """
+    # The markdown translator is only used by the markdown sub-build, which sphinx_llm
+    # distinguishes from the primary build with this tag. sphinx_markdown_builder is a
+    # hard dependency of sphinx_llm, so it is importable whenever sphinx_llm is.
+    if not app.tags.has("sphinx_llm_markdown"):
+        return
+
+    import posixpath
+
+    from sphinx_llm.markdown_builder import (
+        SphinxLlmMarkdownBuilder,
+        SphinxLlmMarkdownTranslator,
+    )
+    from sphinx_markdown_builder.translator import pushing_context
+
+    class PageRelativeDownloadTranslator(SphinxLlmMarkdownTranslator):
+        # The decorator marks the method so that the matching depart_download_reference
+        # pops the context the parent pushes. Without it the link text is never closed.
+        @pushing_context
+        def visit_download_reference(self, node):
+            if "refuri" not in node and "filename" in node:
+                # current_doc_name is typed Optional, but is always set while a
+                # document is being written, which is the only time this runs.
+                doc_dir = posixpath.dirname(self.builder.current_doc_name or "")
+                node["refuri"] = posixpath.relpath(
+                    posixpath.join(self.builder.download_dir, node["filename"]),
+                    start=doc_dir or ".",
+                )
+            super().visit_download_reference(node)
+
+    app.set_translator(
+        SphinxLlmMarkdownBuilder.name, PageRelativeDownloadTranslator, override=True
+    )
+
+
 def _create_readme_image_symlink(app):
     """Create docs/docs/images symlink so README.rst image paths resolve.
 
@@ -602,6 +654,8 @@ def setup(app):
     app.connect("builder-inited", data_sources_metadata_to_rst)
     app.connect("builder-inited", citations_media_to_rst)
     app.connect("builder-inited", static_dfs_to_rst)
+    if "sphinx_llm.txt" in app.extensions:
+        use_page_relative_download_links(app)
     # Only advertise markdown alternates if sphinx_llm.txt is actually
     # installed, loaded, and not explicitly disabled via llms_txt_enabled.
     if "sphinx_llm.txt" in app.extensions and getattr(
