@@ -881,6 +881,7 @@ MATERIAL_TYPES_PHMSAGAS = [
     "cast_iron",
     "all_materials",
     "total",
+    "composite",
 ]
 
 MAIN_PIPE_SIZES_PHMSAGAS = [

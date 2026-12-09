@@ -1,0 +1,38 @@
+version: 2
+sources:
+  - name: pudl
+    tables:
+      - name: core_phmsagas__yearly_transmission_miles_by_material
+        data_tests:
+          - expect_columns_not_all_null
+          - check_row_counts_per_partition:
+              arguments:
+                partition_expr: EXTRACT(YEAR FROM report_date)
+          - subcomponents_sum_to_total:
+              arguments:
+                group_by_columns:
+                  - report_id
+                  - report_date
+                  - operator_id_phmsa
+                  - interstate_or_intrastate
+                  - operating_state
+                  - pipeline_location
+                  - pipeline_system_type
+                categorical_column: material
+                value_column: miles
+                total_label: total
+                tolerance: 1.0
+              description: |-
+                Miles by material must add up to the reported total for each report, state, location and
+                type of system.
+        columns:
+          - name: report_id
+          - name: report_date
+          - name: operator_id_phmsa
+          - name: commodity_group
+          - name: interstate_or_intrastate
+          - name: operating_state
+          - name: pipeline_location
+          - name: pipeline_system_type
+          - name: material
+          - name: miles
