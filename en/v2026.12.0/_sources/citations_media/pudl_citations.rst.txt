@@ -1,0 +1,170 @@
+===============================================================================
+Work Citing PUDL and other Catalyst Analyses
+===============================================================================
+Academic, policy, and industry publications that cite PUDL and/or analyses done by Catalyst Cooperative.
+
+Blog
+----
+.. bibliography:: /pudl_citations.bib
+    :list: enumerated
+
+    hausfather_mapped_2018
+    ruggles_comparing_2020
+
+
+Book
+----
+.. bibliography:: /pudl_citations.bib
+    :list: enumerated
+
+    basseches_owning_2026
+    ofallon_quantifying_2021
+
+
+Conference Paper
+----------------
+.. bibliography:: /pudl_citations.bib
+    :list: enumerated
+
+    dao_selecting_2026
+    hanna_leveraging_2024
+    landsborough_database_2025
+
+
+Dataset
+-------
+.. bibliography:: /pudl_citations.bib
+    :list: enumerated
+
+    bommarito_openmpsc_2026
+    dotson_storing_2024
+
+
+Expert Testimony
+----------------
+.. bibliography:: /pudl_citations.bib
+    :list: enumerated
+
+    william_d_kenworthy_direct_2025
+
+
+Journal Article
+---------------
+.. bibliography:: /pudl_citations.bib
+    :list: enumerated
+
+    bistline_parameterizing_2020
+    charles_information_2026
+    cicala_restructuring_2025
+    davis_transmission_2023
+    decarolis_leveraging_2020
+    donti_machine_2021
+    elwakeel_decarbonizing_nodate
+    gowrisankaran_policy_2025
+    huppmann_pyam_2021
+    jacobson_quantifying_2024
+    jagt_understanding_2024
+    johnson_power_2026
+    jordan_climate_2024
+    kassel_method_2025-1
+    kassel_method_2026
+    law_decarbonization_2026
+    law_role_2025
+    manocha_reducing_2025
+    mccormack_life_2026
+    miller_evaluating_2023
+    peskoe_is_2021
+    schivley_process_2025
+    schwartz_value_2023
+    singh_wires_2025
+    tehranchi_costs_2026
+    vanatta_past_2026
+    wang_cross-border_2026
+    zhang_review_2022
+    zhao_scalable_nodate
+
+
+Master's Thesis
+---------------
+.. bibliography:: /pudl_citations.bib
+    :list: enumerated
+
+    ganesamoorthy_least-cost_2026
+    ittner_coal_2026
+    seidel_investigating_2025
+
+
+PhD Thesis
+----------
+.. bibliography:: /pudl_citations.bib
+    :list: enumerated
+
+    charles_three_2026
+    hanna_leveraging_2025
+    jacobson_structural_2025
+    jordan_energy_2024
+    mckinley_short_2025
+
+
+Preprint
+--------
+.. bibliography:: /pudl_citations.bib
+    :list: enumerated
+
+    ai_delineating_2026
+    ai_economic_2026
+    barnes_near-term_2026
+    craig_resolving_2026
+    dahlke_electricity_2026
+    derakhshani_koshki_electric_2026
+    derakhshani_koshki_electric_vehicles_2026
+    johannsen_temperature_2025
+    pitman_distributional_2025
+    pitman_impact_2025
+    singh_trends_2024
+    tehranchi_pypsa-usa_2024
+    watten_have_2026
+    zhao_burnout_2026
+    zheng_optimal_2024
+
+
+Report
+------
+.. bibliography:: /pudl_citations.bib
+    :list: enumerated
+
+    argosino_renewables_2025
+    buchsbaum_whats_2025
+    chougule_affording_2026
+    dahlke_economics_2020
+    dahlke_power_2026
+    fitch_carbon_2021
+    gimon_coal_2019
+    gimon_coal_2021
+    henry_construction_2023
+    lehr_utility_2018
+    liu_market_2025
+    moynihan_new_2026
+    oboyle_making_nodate
+    palta_blending_2025
+    scalera_large-load_2026
+    sims_put_2021
+    wilson_era_2023
+    wilson_strategic_2024
+
+
+Software
+--------
+.. bibliography:: /pudl_citations.bib
+    :list: enumerated
+
+    schivley_powergenomepowergenome_2024
+
+
+Undergraduate Thesis
+--------------------
+.. bibliography:: /pudl_citations.bib
+    :list: enumerated
+
+    zheng_mandates_2026
+

@@ -1,0 +1,20 @@
+# PUDL
+
+> PUDL 2026.12.0 documentation
+
+
+2016-2026, Catalyst Cooperative, CC-BY-4.0
+
+## Pages in this subsection
+
+- [Citations &amp; Media](index.html.md): &#42; How to Cite PUDL
+- [How to Cite PUDL](how_to_cite_pudl.html.md): If you use PUDL data or software in a publication, report, or analysis, please
+- [Work Citing PUDL and other Catalyst Analyses](pudl_citations.html.md): Academic, policy, and industry publications that cite PUDL and/or analyses done by Catalyst Cooperat...
+- [Media Mentions of PUDL or Catalyst](pudl_mentions.html.md): Media such as news or magazine articles, blogs, interviews, podcasts, or videos that mention PUDL or...
+- [Catalyst Publications](catalyst_publications.html.md): Data, software, and analyses that we have published for public use. We self-archive all of our publi...
+- [Media Mentions of Catalyst as a Worker Cooperative](cooperative_mentions.html.md): Academic, policy, and industry publications referencing Catalyst’s role as a worker-owned software c...
+- [Further Reading](further_reading.html.md): Other research and publications relevant to the work we do.
+
+## Optional
+
+- [Top-level llms.txt](../llms.txt): Complete documentation index.

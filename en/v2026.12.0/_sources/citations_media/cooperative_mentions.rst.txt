@@ -1,0 +1,28 @@
+===============================================================================
+Media Mentions of Catalyst as a Worker Cooperative
+===============================================================================
+Academic, policy, and industry publications referencing Catalyst's role as a worker-owned software cooperative.
+
+Book
+----
+.. bibliography:: /cooperative_mentions.bib
+    :list: enumerated
+
+    j_digital_2025
+
+
+Conference Paper
+----------------
+.. bibliography:: /cooperative_mentions.bib
+    :list: enumerated
+
+    scholten_democratising_2026
+
+
+Recorded Talk or Podcast
+------------------------
+.. bibliography:: /cooperative_mentions.bib
+    :list: enumerated
+
+    catalyst_cooperative_tech_2025
+
