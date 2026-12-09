@@ -14,6 +14,18 @@ Enhancements
 New Data
 ^^^^^^^^
 
+* Integrated the PHMSA gas transmission and gathering annual report (Form F 7100.2-1)
+  from 1990 into six new tables: :ref:`core_phmsagas__yearly_transmission_operators` and
+  miles of pipe by decade of installation, material, class location and nominal pipe
+  size, and leaks and failures by cause
+  (:ref:`core_phmsagas__yearly_transmission_miles_by_install_decade`,
+  :ref:`core_phmsagas__yearly_transmission_miles_by_material`,
+  :ref:`core_phmsagas__yearly_transmission_miles_by_class_location`,
+  :ref:`core_phmsagas__yearly_transmission_miles_by_nps`,
+  :ref:`core_phmsagas__yearly_transmission_leaks`). Each is broken down by state, onshore
+  or offshore, and transmission or gathering pipe (types A, B and C from 2022), with dbt
+  tests that check every breakdown against its reported total and against the others.
+
 Expanded Data Coverage
 ^^^^^^^^^^^^^^^^^^^^^^
 

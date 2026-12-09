@@ -116,6 +116,37 @@ Implausible values
   reports 0 miles in 2007 between 465 and 245, and operator 17660 (TX) reports 268 miles
   in 2012 between 31.5 and 31.5 (its decade breakdown that year also sums to 31.5).
 
+Gas transmission and gathering tables
+-------------------------------------
+The transmission and gathering annual report (Form F 7100.2-1) is integrated from 1990 in
+:ref:`core_phmsagas__yearly_transmission_operators`,
+:ref:`core_phmsagas__yearly_transmission_miles_by_install_decade`,
+:ref:`core_phmsagas__yearly_transmission_miles_by_material`,
+:ref:`core_phmsagas__yearly_transmission_miles_by_class_location`,
+:ref:`core_phmsagas__yearly_transmission_miles_by_nps` and
+:ref:`core_phmsagas__yearly_transmission_leaks`. Things to know:
+
+* From 2010 a report is split into interstate and intrastate parts, and in 1990-1993 some
+  report ids are shared by more than one operator, so the tables are keyed on
+  ``report_id``, ``report_date``, ``operator_id_phmsa``, ``interstate_or_intrastate``
+  and ``operating_state``. Before 2010 ``interstate_or_intrastate`` is ``all``.
+* States are reported as names, postal codes or, offshore, outer continental shelf
+  regions (``OCS_GULF``, which covers both the Gulf of Mexico and its 2025 name, Gulf of
+  America, ``OCS_PACIFIC`` and ``OCS_ATLANTIC``). Before 2001 a report could list several
+  states, kept as a space-separated list. On each page that goes back to 1990, about 700
+  rows from the 1990s whose state could not be read (e.g. ``NB``, ``TS``, ``OFFSHORE`` or
+  a ZIP code) are dropped, as are about 20 rows from 1990-1993 and 2000 that repeat a
+  report and state.
+* Miles by material come from their own page of the form from 2010, but that page is
+  nearly empty for 2010 and 2011; per-report miles by material from 1990 are on the
+  summary page of the raw data, not yet in PUDL.
+* Onshore gathering pipe is split into types A, B and C (49 CFR 192.8). Type C, the
+  newly regulated rural gathering lines, is reported from 2022 and adds about 95,000
+  miles, a third of the size of the transmission system (about 300,000 miles).
+* The parts of the form disagree here too: total miles by decade of installation differ
+  from total miles by class location for 369 report parts, by nominal pipe size for 120
+  and by material for 12, and leaks by cause do not add up to the reported total for 88.
+
 Inconsistent categories
 -----------------------
 ``commodity`` is mapped to snake_case values (with ``all`` when missing) in
