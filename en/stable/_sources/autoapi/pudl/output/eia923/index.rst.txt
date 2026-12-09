@@ -27,6 +27,7 @@ Functions
    pudl.output.eia923.denorm_by_plant
    pudl.output.eia923.denorm_by_gen
    pudl.output.eia923.denorm_by_boil
+   pudl.output.eia923.denorm_by_prime_mover_energy_source
    pudl.output.eia923._fill_fuel_costs_by_state
    pudl.output.eia923.drop_ytd_for_annual_tables
    pudl.output.eia923.out_eia923__generation
@@ -51,14 +52,22 @@ Module Contents
    Denormalize a table that is reported on a per-plant basis.
 
 
-.. py:function:: denorm_by_gen(df: pandas.DataFrame, pu: pandas.DataFrame, bga: pandas.DataFrame, first_cols: list[str] | None = None) -> pandas.DataFrame
+.. py:function:: denorm_by_gen(df: pandas.DataFrame, pu: pandas.DataFrame, bga: pandas.DataFrame, scd_gens: pandas.DataFrame, first_cols: list[str] | None = None) -> pandas.DataFrame
 
    Denormalize a table that is reported on a per-generator basis.
 
 
-.. py:function:: denorm_by_boil(df: pandas.DataFrame, pu: pandas.DataFrame, bga: pandas.DataFrame, first_cols: list[str] | None = None) -> pandas.DataFrame
+.. py:function:: denorm_by_boil(df: pandas.DataFrame, pu: pandas.DataFrame, bga: pandas.DataFrame, scd_boil: pandas.DataFrame, first_cols: list[str] | None = None) -> pandas.DataFrame
 
    Denormalize a table that is reported on a per-boiler basis.
+
+
+.. py:function:: denorm_by_prime_mover_energy_source(df: pandas.DataFrame, scd_pm_esc: pandas.DataFrame) -> pandas.DataFrame
+
+   Denormalize a table that is reported on a per-plant_id_eia/prime_mover_code/energy_source_code basis.
+
+   I know, I know. This is ridiculous. But several of the EIA-923 tables are reported
+   at this somewhat unintuitive level.
 
 
 .. py:function:: _fill_fuel_costs_by_state(frc_df: pandas.DataFrame, fuel_costs: pandas.DataFrame) -> pandas.DataFrame
@@ -83,12 +92,12 @@ Module Contents
    :rtype: pd.DataFrame
 
 
-.. py:function:: out_eia923__generation(core_eia923__monthly_generation: pandas.DataFrame, _out_eia__plants_utilities: pandas.DataFrame, core_eia860__assn_boiler_generator: pandas.DataFrame) -> pandas.DataFrame
+.. py:function:: out_eia923__generation(core_eia923__monthly_generation: pandas.DataFrame, _out_eia__plants_utilities: pandas.DataFrame, core_eia860__assn_boiler_generator: pandas.DataFrame, core_eia860__scd_generators: pandas.DataFrame) -> pandas.DataFrame
 
    Denormalize the :ref:`core_eia923__monthly_generation` table.
 
 
-.. py:function:: out_eia923__generation_fuel_combined(core_eia923__monthly_generation_fuel: pandas.DataFrame, core_eia923__monthly_generation_fuel_nuclear: pandas.DataFrame, _out_eia__plants_utilities: pandas.DataFrame) -> pandas.DataFrame
+.. py:function:: out_eia923__generation_fuel_combined(core_eia923__monthly_generation_fuel: pandas.DataFrame, core_eia923__monthly_generation_fuel_nuclear: pandas.DataFrame, _out_eia__plants_utilities: pandas.DataFrame, core_eia923__scd_prime_mover_energy_sources: pandas.DataFrame) -> pandas.DataFrame
 
    Denormalize the `generation_fuel_combined_eia923` table.
 
@@ -102,12 +111,12 @@ Module Contents
    so it's outside of :func:`time_aggregated_eia923_asset_factory`.
 
 
-.. py:function:: out_eia923__energy_storage(core_eia923__monthly_energy_storage: pandas.DataFrame, _out_eia__plants_utilities: pandas.DataFrame) -> pandas.DataFrame
+.. py:function:: out_eia923__energy_storage(core_eia923__monthly_energy_storage: pandas.DataFrame, _out_eia__plants_utilities: pandas.DataFrame, core_eia923__scd_prime_mover_energy_sources: pandas.DataFrame) -> pandas.DataFrame
 
    Denormalize the :ref:`core_eia923__monthly_energy_storage` table.
 
 
-.. py:function:: out_eia923__boiler_fuel(core_eia923__monthly_boiler_fuel: pandas.DataFrame, _out_eia__plants_utilities: pandas.DataFrame, core_eia860__assn_boiler_generator: pandas.DataFrame) -> pandas.DataFrame
+.. py:function:: out_eia923__boiler_fuel(core_eia923__monthly_boiler_fuel: pandas.DataFrame, _out_eia__plants_utilities: pandas.DataFrame, core_eia860__assn_boiler_generator: pandas.DataFrame, core_eia860__scd_boilers: pandas.DataFrame) -> pandas.DataFrame
 
    Denormalize the :ref:`core_eia923__monthly_boiler_fuel` table.
 
@@ -115,7 +124,7 @@ Module Contents
    required later to calculate average heat content per unit of fuel.
 
 
-.. py:function:: out_eia923__fuel_receipts_costs(context, core_eia923__fuel_receipts_costs: pandas.DataFrame, core_eia923__entity_coalmine: pandas.DataFrame, _out_eia__plants_utilities: pandas.DataFrame, _out_eia__monthly_state_fuel_prices: pandas.DataFrame, core_eia__entity_plants: pandas.DataFrame) -> pandas.DataFrame
+.. py:function:: out_eia923__fuel_receipts_costs(context, core_eia923__fuel_receipts_costs: pandas.DataFrame, core_eia923__entity_coalmine: pandas.DataFrame, _out_eia__plants_utilities: pandas.DataFrame, _out_eia__monthly_state_fuel_prices: pandas.DataFrame, core_eia__entity_plants: pandas.DataFrame, core_eia860__scd_plants: pandas.DataFrame) -> pandas.DataFrame
 
    Denormalize the :ref:`core_eia923__fuel_receipts_costs` table.
 

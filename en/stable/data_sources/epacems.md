@@ -2,11 +2,11 @@
 
 | Source URL                      | [https://campd.epa.gov/](https://campd.epa.gov/)                                                                                                                                 |
 |---------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Source Description              | US EPA hourly Continuous Emissions Monitoring System (CEMS) data.Hourly CO2, SO2, NOx emissions and gross load.                                                                  |
+| Source Description              | US EPA hourly Continuous Emissions Monitoring System (CEMS) data. Hourly CO2, SO2, NOx emissions and gross load.                                                                 |
 | Respondents                     | Coal and high-sulfur fueled plants over 25MW                                                                                                                                     |
 | Records Liberated               | ~1 billion                                                                                                                                                                       |
 | Source Format                   | Comma Separated Value (.csv)                                                                                                                                                     |
-| Download Size                   | 10303 MB                                                                                                                                                                         |
+| Download Size                   | 10304 MB                                                                                                                                                                         |
 | Temporal Coverage               | 1995q1-2026q3                                                                                                                                                                    |
 | PUDL Code                       | `epacems`                                                                                                                                                                        |
 | Unprocessed Source Data Archive | [10.5281/zenodo.10233185](https://doi.org/10.5281/zenodo.10233185)                                                                                                               |
@@ -85,6 +85,8 @@ SQLite.
 Check out the [PUDL data access example notebook on Kaggle](https://www.kaggle.com/code/catalystcooperative/01-pudl-data-access) or in our
 [pudl-examples repository](https://github.com/catalyst-cooperative/pudl-examples) on
 GitHub for pointers on how to access this dataset efficiently using `polars`.
+
+<a id="epa-units-vs-eia-units"></a>
 
 ### EPA units vs. EIA units
 

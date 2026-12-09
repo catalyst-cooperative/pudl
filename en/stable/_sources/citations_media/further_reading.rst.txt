@@ -22,8 +22,8 @@ Conference Paper
     sambasivan_everyone_2021
 
 
-Journal or News Article
------------------------
+Journal Article
+---------------
 .. bibliography:: /further_reading.bib
     :list: enumerated
 

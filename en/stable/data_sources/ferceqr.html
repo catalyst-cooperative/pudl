@@ -19,7 +19,7 @@
 <link rel="alternate" type="text/markdown" title="Markdown version of this page" href="ferceqr.html.md" />
 <link rel="alternate" type="text/markdown" href="ferceqr.html.md">
 <link rel="describedby" href="llms.txt">
-    <title>FERC Form 920 – Electric Quarterly Report (EQR) &#8212; PUDL 2026.11.0 documentation</title>
+    <title>FERC Form 920 – Electric Quarterly Report (EQR) &#8212; PUDL 2026.12.0 documentation</title>
   
   
   
@@ -43,8 +43,8 @@
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7e24c9f5" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=5e2a037b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
@@ -52,10 +52,10 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=a27ecc43"></script>
+    <script src="../_static/documentation_options.js?v=0f2ebc8f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'data_sources/ferceqr';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
@@ -144,8 +144,8 @@
       
     
     
-    <img src="../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.0 documentation - Home"/>
-    <img src="../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.0 documentation - Home"/>
+    <img src="../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.0 documentation - Home"/>
+    <img src="../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.0 documentation - Home"/>
   
   
 </a></div>
@@ -474,16 +474,12 @@
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+  <div class="bd-toc-item navbar-nav"><ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference external" href="https://data.catalyst.coop">PUDL Data Viewer</a></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../data_dictionaries/index.html">Data Dictionaries</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../data_dictionaries/pudl_db.html">PUDL Data Dictionary</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../data_dictionaries/ferc1_db.html">Raw FERC Form 1 Data Dictionary</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../data_dictionaries/codes_and_labels.html">PUDL Code Metadata</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../data_dictionaries/usage_warnings.html">PUDL Usage Warnings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../data_dictionaries/pudl_db.html">PUDL Data Dictionary</a></li>
 </ul>
-</details></li>
-<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Data Sources</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">PUDL Data Sources</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="censusdp1tract.html">Census DP1 – Profile of General Demographic Characteristics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="censuspep.html">Population Estimates Program's (PEP) Federal Information Processing Series (FIPS) Codes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="eiaapi.html">EIA Bulk API Data</a></li>
@@ -496,6 +492,7 @@
 <li class="toctree-l2"><a class="reference internal" href="eiaaeo.html">EIA Annual Energy Outlook (AEO)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="epacamd_eia.html">EPA CAMD to EIA Power Sector Data Crosswalk</a></li>
 <li class="toctree-l2"><a class="reference internal" href="epacems.html">EPA Hourly Continuous Emission Monitoring System (CEMS)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="epamats.html">EPA MATS – Mercury and Air Toxics Standards</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ferc1.html">FERC Form 1 – Annual Report of Major Electric Utilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ferc714.html">FERC Form 714 – Annual Electric Balancing Authority Area and Planning Area Report</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">FERC Form 920 – Electric Quarterly Report (EQR)</a></li>
@@ -510,6 +507,12 @@
 <li class="toctree-l2"><a class="reference internal" href="future_data.html">High Priority Target Datasets</a></li>
 </ul>
 </details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../data_dictionaries/index.html">Other Data Dictionaries</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../data_dictionaries/ferc1_db.html">Raw FERC Form 1 Data Dictionary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../data_dictionaries/codes_and_labels.html">PUDL Code Metadata</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../data_dictionaries/usage_warnings.html">PUDL Usage Warnings</a></li>
+</ul>
+</details></li>
 <li class="toctree-l1"><a class="reference internal" href="../data_access.html">Data Access</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../methodology/index.html">Methodology</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../methodology/entity_resolution.html">Entity Resolution</a></li>
@@ -519,9 +522,11 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../citations_media/index.html">Citations &amp; Media</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../citations_media/how_to_cite_pudl.html">How to Cite PUDL</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../citations_media/pudl_citations.html">Work Citing PUDL and other Catalyst Analyses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../citations_media/pudl_mentions.html">Media Mentions of PUDL or Catalyst</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../citations_media/catalyst_publications.html">Catalyst Publications</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../citations_media/citing_pudl.html">Work Citing PUDL and other Catalyst Analyses</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../citations_media/citing_cooperative.html">Work Citing Catalyst Cooperative</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../citations_media/cooperative_mentions.html">Media Mentions of Catalyst as a Worker Cooperative</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../citations_media/further_reading.html">Further Reading</a></li>
 </ul>
 </details></li>
@@ -600,10 +605,10 @@
 <td><p>The Electric Quarterly Report (EQR) is submitted by sellers participating in bilateral electricity market transactions. The reports summarize the contractual terms and conditions in agreements for all jurisdictional services, including cost-based sales, market-based rate sales, and transmission service, as well as transaction information for short-term and long-term market-based power sales and cost-based power sales.</p></td>
 </tr>
 <tr class="row-odd"><th class="stub"><p>Download Size</p></th>
-<td><p>120633 MB</p></td>
+<td><p>124868 MB</p></td>
 </tr>
 <tr class="row-even"><th class="stub"><p>Temporal Coverage</p></th>
-<td><p>2013q3-2026q2</p></td>
+<td><p>2013q3-2026q3</p></td>
 </tr>
 <tr class="row-odd"><th class="stub"><p>PUDL Code</p></th>
 <td><p><code class="docutils literal notranslate"><span class="pre">ferceqr</span></code></p></td>
@@ -666,6 +671,7 @@ organized wholesale markets.</p>
 <li><p><a class="reference download internal" download="" href="../_downloads/db13fc3953f677cac1995f2d3674014f/ferceqr_data_dictionary_v30_2014-03-10.pdf"><code class="xref download docutils literal notranslate"><span class="pre">Ferceqr</span> <span class="pre">Data</span> <span class="pre">Dictionary</span> <span class="pre">V30</span> <span class="pre">2014-03-10</span></code></a></p></li>
 <li><p><a class="reference download internal" download="" href="../_downloads/c903304c9702fbd58a807b22e8b8748f/ferceqr_data_dictionary_v34_2017-01-12.pdf"><code class="xref download docutils literal notranslate"><span class="pre">Ferceqr</span> <span class="pre">Data</span> <span class="pre">Dictionary</span> <span class="pre">V34</span> <span class="pre">2017-01-12</span></code></a></p></li>
 <li><p><a class="reference download internal" download="" href="../_downloads/9aeea8d4e53377dae719d40559c31490/ferceqr_data_dictionary_v35_2020-11-23.pdf"><code class="xref download docutils literal notranslate"><span class="pre">Ferceqr</span> <span class="pre">Data</span> <span class="pre">Dictionary</span> <span class="pre">V35</span> <span class="pre">2020-11-23</span></code></a></p></li>
+<li><p><a class="reference download internal" download="" href="../_downloads/f73d163ada7105c0b855a5e9813d3824/ferceqr_data_dictionary_v40_2026-03-19.pdf"><code class="xref download docutils literal notranslate"><span class="pre">Ferceqr</span> <span class="pre">Data</span> <span class="pre">Dictionary</span> <span class="pre">V40</span> <span class="pre">2026-03-19</span></code></a></p></li>
 <li><p><a class="reference download internal" download="" href="../_downloads/23d48956b7b5ab74ad7ebeb26eb5422c/ferceqr_filing_requirements_2023-11-08.pdf"><code class="xref download docutils literal notranslate"><span class="pre">Ferceqr</span> <span class="pre">Filing</span> <span class="pre">Requirements</span> <span class="pre">2023-11-08</span></code></a></p></li>
 </ul>
 </div></blockquote>
@@ -796,6 +802,82 @@ transaction the ID refers to, and to differentiate it from the many other compan
 that appear elsewhere in PUDL.</p></li>
 </ul>
 </section>
+<section id="unit-validation">
+<h2>Unit Validation<a class="headerlink" href="#unit-validation" title="Link to this heading">#</a></h2>
+<p>Contracts report the <code class="docutils literal notranslate"><span class="pre">units</span></code> a product’s quantity is measured in and the
+<code class="docutils literal notranslate"><span class="pre">rate_units</span></code> it is priced in, while transactions report only <code class="docutils literal notranslate"><span class="pre">rate_units</span></code>. Version
+3.5 of the
+<a class="reference download internal" download="" href="../_downloads/9aeea8d4e53377dae719d40559c31490/ferceqr_data_dictionary_v35_2020-11-23.pdf"><code class="xref download docutils literal notranslate"><span class="pre">FERC</span> <span class="pre">EQR</span> <span class="pre">Data</span> <span class="pre">Dictionary</span></code></a>
+lists the allowed values of each, but not which of them make sense for which product, so
+a capacity charge filed in dollars per megawatt-hour uses an allowed value that makes no
+sense. Each unit column is constrained to the allowed values in our table schemas, and
+our data validation tests also check that each unit has a plausible <em>dimension</em> for its
+product.</p>
+<p>The rules are two small tables in the <code class="docutils literal notranslate"><span class="pre">dbt/seeds</span></code> directory of the PUDL repository:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ferceqr_unit_classes.csv</span></code> assigns each unit a class. For example, <code class="docutils literal notranslate"><span class="pre">$/MWH</span></code> is
+<code class="docutils literal notranslate"><span class="pre">energy</span></code>, <code class="docutils literal notranslate"><span class="pre">$/MW</span></code> is <code class="docutils literal notranslate"><span class="pre">power</span></code>, <code class="docutils literal notranslate"><span class="pre">$/KW-MO</span></code> is <code class="docutils literal notranslate"><span class="pre">power-period</span></code>, and <code class="docutils literal notranslate"><span class="pre">$/KVR</span></code> is
+<code class="docutils literal notranslate"><span class="pre">reactive</span></code>. The other classes are <code class="docutils literal notranslate"><span class="pre">apparent</span></code>, <code class="docutils literal notranslate"><span class="pre">voltage</span></code>, <code class="docutils literal notranslate"><span class="pre">cents</span></code> (with no
+quantity) and <code class="docutils literal notranslate"><span class="pre">flat</span></code> (a flat rate).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ferceqr_product_unit_classes.csv</span></code> lists the classes each product may use in each
+unit column, and the reason.</p></li>
+</ul>
+<p>Broadly, the rules are:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 40.0%" />
+<col style="width: 30.0%" />
+<col style="width: 30.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Products</p></th>
+<th class="head"><p>Allowed <code class="docutils literal notranslate"><span class="pre">rate_units</span></code></p></th>
+<th class="head"><p>Allowed <code class="docutils literal notranslate"><span class="pre">units</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Energy products, e.g. energy, energy imbalance, exchange, fuel charge and
+booked out power</p></td>
+<td><p>energy, flat</p></td>
+<td><p>energy, power, power-period, flat</p></td>
+</tr>
+<tr class="row-odd"><td><p>Ancillary, settlement and bundled products, e.g. reserves, regulation, uplift,
+requirements service and tolling energy</p></td>
+<td><p>energy, power, power-period, flat</p></td>
+<td><p>energy, power, power-period, flat</p></td>
+</tr>
+<tr class="row-even"><td><p>Capacity</p></td>
+<td><p>power, power-period, apparent, flat</p></td>
+<td><p>power, power-period, apparent, flat</p></td>
+</tr>
+<tr class="row-odd"><td><p>Negotiated-rate transmission</p></td>
+<td><p>power, power-period, flat</p></td>
+<td><p>power, power-period, flat</p></td>
+</tr>
+<tr class="row-even"><td><p>Reactive supply and voltage control, other, and products which only appear in
+contracts</p></td>
+<td><p>any</p></td>
+<td><p>any</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The allowed (product, unit) pairs from these tables are checked by our <code class="docutils literal notranslate"><span class="pre">foreign_key</span></code>
+data test. Filers don’t follow these rules perfectly, so the test tolerates a small
+share of unexpected units, set separately for each product from what we observe in the
+data. A test fails when that share grows substantially, or when a product with no
+history of unexpected units gains one.</p>
+<p>Keep in mind when using the data:</p>
+<ul class="simple">
+<li><p>These rules are our judgment, based on the product definitions and the reported data,
+and not FERC requirements.</p></li>
+<li><p>We don’t currently correct or remove rows with unexpected units.</p></li>
+<li><p>Only dimensions are currently checked, not magnitudes: a price in plausible units may
+still be wrong by a factor of a thousand.</p></li>
+<li><p>Rows with no unit aren’t checked. Many contracts leave <code class="docutils literal notranslate"><span class="pre">units</span></code> or <code class="docutils literal notranslate"><span class="pre">rate_units</span></code>
+empty.</p></li>
+</ul>
+</section>
 </section>
 
 
@@ -854,6 +936,7 @@ that appear elsewhere in PUDL.</p></li>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#notable-irregularities">Notable Irregularities</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pudl-data-transformations">PUDL Data Transformations</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unit-validation">Unit Validation</a></li>
 </ul>
   </nav></div>
 

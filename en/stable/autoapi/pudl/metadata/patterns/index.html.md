@@ -13,6 +13,7 @@ Reusable regex pattern constraints for fields in the PUDL metadata.
 | [`INSTALL_DECADE_PHMSAGAS`](#pudl.metadata.patterns.INSTALL_DECADE_PHMSAGAS)     | Regex pattern for installation decades in the PHMSA GAS dataset.                              |
 | [`STATE_ID_FIPS`](#pudl.metadata.patterns.STATE_ID_FIPS)               | Regex pattern for 2-digit FIPS state codes.                                                   |
 | [`TAXPAYER_ID`](#pudl.metadata.patterns.TAXPAYER_ID)                 | Regex pattern for 9-digit company taxpayer ID numbers (TINs).                                 |
+| [`CID_FERC`](#pudl.metadata.patterns.CID_FERC)                    | `C` or `D` plus 6 digits.                                                                     |
 | [`YEAR_QUARTER`](#pudl.metadata.patterns.YEAR_QUARTER)                | Regex pattern for year and quarter in the format YYYYqX.                                      |
 | [`ZIP4`](#pudl.metadata.patterns.ZIP4)                        | Regex pattern for 4-digit ZIP+4 codes.                                                        |
 | [`ZIP5`](#pudl.metadata.patterns.ZIP5)                        | Regex pattern for 5-digit ZIP codes.                                                          |
@@ -50,6 +51,16 @@ Regex pattern for 2-digit FIPS state codes.
 ### pudl.metadata.patterns.TAXPAYER_ID *= '\\\\d{2}-\\\\d{7}'*
 
 Regex pattern for 9-digit company taxpayer ID numbers (TINs).
+
+### pudl.metadata.patterns.CID_FERC *= '^[CD]\\\\d{6}$'*
+
+`C` or `D` plus 6 digits.
+
+The EQR data dictionary describes CIDs as `C` followed by 6 digits, but some legacy
+filers have `D`-prefixed CIDs, e.g. `D004308`.
+
+* **Type:**
+  Regex pattern for FERC Company Identifiers (CIDs)
 
 ### pudl.metadata.patterns.YEAR_QUARTER *= '\\\\d{4}q[1-4]'*
 

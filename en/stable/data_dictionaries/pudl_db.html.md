@@ -1,6 +1,12 @@
 # PUDL Data Dictionary
 
-The following data tables have been cleaned and transformed by our ETL process.
+The PUDL data dictionary provides detailed metadata for the tables in the PUDL database.
+This includes table descriptions, field names, field descriptions, and field datatypes.
+
+#### NOTE
+You can find this data at the [PUDL Data
+Viewer](https://data.catalyst.coop) if you want interactive search, filtering,
+and CSV export.
 
 <a id="out-censusdp1tract-counties"></a>
 
@@ -28,7 +34,7 @@ Primary key:
 
 ### Additional Details
 
-Based on the 2010 Census. Used as a convenient source of geospatial information within PUDL, but should not be treated as authoritative.
+> Based on the 2010 Census. Used as a convenient source of geospatial information within PUDL, but should not be treated as authoritative.
 
 ### Access methods
 
@@ -301,7 +307,7 @@ Primary key:
 
 ### Additional Details
 
-Based on the 2010 Census. Used as a convenient source of geospatial information within PUDL, but should not be treated as authoritative.
+> Based on the 2010 Census. Used as a convenient source of geospatial information within PUDL, but should not be treated as authoritative.
 
 ### Access methods
 
@@ -574,7 +580,7 @@ Primary key:
 
 ### Additional Details
 
-Based on the 2010 Census. Used as a convenient source of geospatial information within PUDL, but should not be treated as authoritative.
+> Based on the 2010 Census. Used as a convenient source of geospatial information within PUDL, but should not be treated as authoritative.
 
 ### Access methods
 
@@ -842,11 +848,11 @@ Primary key:
 
 ### Additional Details
 
-Includes control ids for sulfur dioxide
-(SO2), particulate matter, mercury, nitrogen oxide (NOX), and acid (HCl) gas monitoring.
+> Includes control ids for sulfur dioxide
+> (SO2), particulate matter, mercury, nitrogen oxide (NOX), and acid (HCl) gas monitoring.
 
-This denormalized version includes plant name, utility id, pudl id, and utility name
-columns.
+> This denormalized version includes plant name, utility id, pudl id, and utility name
+> columns.
 
 ### Access methods
 
@@ -939,7 +945,7 @@ Primary key:
 
 ### Additional Details
 
-Denormalized to include plant and utility names and other associated IDs.
+> Denormalized to include plant and utility names and other associated IDs.
 
 ### Access methods
 
@@ -1026,6 +1032,10 @@ Source:
 Primary key:
 : balancing_authority_id_eia, report_date, county_id_fips, county
 
+### Usage Warnings
+
+* Contains information from multiple raw inputs.
+
 ### Access methods
 
 * [Browse and query this table online](https://data.catalyst.coop/preview/pudl/out_eia861__yearly_balancing_authority_service_territory)
@@ -1104,9 +1114,13 @@ Source:
 Primary key:
 : utility_id_eia, report_date, county_id_fips
 
+### Usage Warnings
+
+* Contains information from multiple raw inputs.
+
 ### Additional Details
 
-Contains additional information about counties.
+> Contains additional information about counties.
 
 ### Access methods
 
@@ -1194,27 +1208,27 @@ Primary key:
 
 ### Additional Details
 
-Reports the quantity of each type of fuel consumed by each boiler on a monthly basis, as
-well as the sulfur and ash content of those fuels. Fuel quantity is reported in standard
-EIA fuel units (tons, barrels, Mcf). Heat content per unit of fuel is also reported,
-making this table useful for calculating the thermal efficiency (heat rate) of various
-generation units.
+> Reports the quantity of each type of fuel consumed by each boiler on a monthly basis, as
+> well as the sulfur and ash content of those fuels. Fuel quantity is reported in standard
+> EIA fuel units (tons, barrels, Mcf). Heat content per unit of fuel is also reported,
+> making this table useful for calculating the thermal efficiency (heat rate) of various
+> generation units.
 
-This table provides better coverage of the entire fleet of generators than the
-`core_eia923__monthly_generation_fuel` table, but the fuel consumption reported here is not directly
-associated with a generator. This complicates the heat rate calculation, since the
-associations between individual boilers and generators are incomplete and can be
-complex.
+> This table provides better coverage of the entire fleet of generators than the
+> `core_eia923__monthly_generation_fuel` table, but the fuel consumption reported here is not directly
+> associated with a generator. This complicates the heat rate calculation, since the
+> associations between individual boilers and generators are incomplete and can be
+> complex.
 
-This table inherits canonicalized values for plants and utilities.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for plants and utilities.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -1310,19 +1324,19 @@ Primary key:
 
 ### Additional Details
 
-The total MWh discharged from the energy storage unit during the
-reporting period is the gross generation and the difference between gross generation
-and consumption is the net generation.
+> The total MWh discharged from the energy storage unit during the
+> reporting period is the gross generation and the difference between gross generation
+> and consumption is the net generation.
 
-This table inherits canonicalized values for plants and utilities.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for plants and utilities.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -1370,23 +1384,24 @@ df <- read_parquet(
 
 ### Columns
 
-| **Field Name**                      | **Type**   | **Unit**   | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-|-------------------------------------|------------|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| data_maturity                       | string     |            | Maturity of the source data published by EIA that is reflected in this record. EIA releases data incrementally over time, including monthly updates, annual year-to-date updates, provisional early releases of annual data, and final annual release data that is not expected to change further. Records sourced from multiple upstream EIA datasets may have no well defined data maturity. Records whose values have been inferred within PUDL will also have no data maturity. |
-| energy_source_code                  | string     |            | A 2-3 letter code indicating the energy source (e.g. fuel type) associated with the record.                                                                                                                                                                                                                                                                                                                                                                                         |
-| fuel_consumed_for_electricity_units | number     |            | Consumption for electric generation of the fuel type in physical unit.                                                                                                                                                                                                                                                                                                                                                                                                              |
-| fuel_consumed_units                 | number     |            | Consumption of the fuel type in physical unit. Note: this is the total quantity consumed for both electricity and, in the case of combined heat and power plants, process steam production.                                                                                                                                                                                                                                                                                         |
-| fuel_units                          | string     |            | Reported unit of measure for fuel.                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| gross_generation_mwh                | number     | MWh        | Gross electricity generation for the specified period in megawatt-hours (MWh).                                                                                                                                                                                                                                                                                                                                                                                                      |
-| net_generation_mwh                  | number     | MWh        | Net electricity generation for the specified period in megawatt-hours (MWh).                                                                                                                                                                                                                                                                                                                                                                                                        |
-| plant_id_eia                        | integer    |            | The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.                                                                                                                                                                                                                                                                                                                                                      |
-| plant_id_pudl                       | integer    |            | A manually assigned PUDL plant ID. May not be constant over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| plant_name_eia                      | string     |            | Plant name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| prime_mover_code                    | string     |            | Code for the type of prime mover (e.g. CT, CG)                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| report_date                         | date       |            | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| utility_id_eia                      | integer    |            | The EIA Utility Identification number.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| utility_id_pudl                     | integer    |            | A manually assigned PUDL utility ID. May not be stable over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| utility_name_eia                    | string     |            | The name of the utility.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Field Name**                                     | **Type**   | **Unit**   | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+|----------------------------------------------------|------------|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| data_maturity                                      | string     |            | Maturity of the source data published by EIA that is reflected in this record. EIA releases data incrementally over time, including monthly updates, annual year-to-date updates, provisional early releases of annual data, and final annual release data that is not expected to change further. Records sourced from multiple upstream EIA datasets may have no well defined data maturity. Records whose values have been inferred within PUDL will also have no data maturity. |
+| energy_source_code                                 | string     |            | A 2-3 letter code indicating the energy source (e.g. fuel type) associated with the record.                                                                                                                                                                                                                                                                                                                                                                                         |
+| fuel_consumed_for_electricity_units                | number     |            | Consumption for electric generation of the fuel type in physical unit.                                                                                                                                                                                                                                                                                                                                                                                                              |
+| fuel_consumed_units                                | number     |            | Consumption of the fuel type in physical unit. Note: this is the total quantity consumed for both electricity and, in the case of combined heat and power plants, process steam production.                                                                                                                                                                                                                                                                                         |
+| fuel_units                                         | string     |            | Reported unit of measure for fuel.                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| gross_generation_mwh                               | number     | MWh        | Gross electricity generation for the specified period in megawatt-hours (MWh).                                                                                                                                                                                                                                                                                                                                                                                                      |
+| net_generation_mwh                                 | number     | MWh        | Net electricity generation for the specified period in megawatt-hours (MWh).                                                                                                                                                                                                                                                                                                                                                                                                        |
+| plant_id_eia                                       | integer    |            | The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.                                                                                                                                                                                                                                                                                                                                                      |
+| plant_id_pudl                                      | integer    |            | A manually assigned PUDL plant ID. May not be constant over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| plant_name_eia                                     | string     |            | Plant name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| prime_mover_code                                   | string     |            | Code for the type of prime mover (e.g. CT, CG)                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| report_date                                        | date       |            | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| reporting_frequency_code_prime_mover_energy_source | string     |            | Prime mover and energy sourcelevel code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia_\_codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.                                                                                                                                                                |
+| utility_id_eia                                     | integer    |            | The EIA Utility Identification number.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| utility_id_pudl                                    | integer    |            | A manually assigned PUDL utility ID. May not be stable over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| utility_name_eia                                   | string     |            | The name of the utility.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 <a id="out-eia923-fuel-receipts-costs"></a>
 
@@ -1418,33 +1433,33 @@ Primary key:
 
 ### Additional Details
 
-There can be a significant delay between the receipt of fuel and its consumption, so
-using this table to infer monthly attributes associated with power generation may not be
-entirely accurate. However, this is the most granular data we have describing fuel
-costs, and we use it in calculating the marginal cost of electricity for individual
-generation units.
+> There can be a significant delay between the receipt of fuel and its consumption, so
+> using this table to infer monthly attributes associated with power generation may not be
+> entirely accurate. However, this is the most granular data we have describing fuel
+> costs, and we use it in calculating the marginal cost of electricity for individual
+> generation units.
 
-Under some circumstances utilities are allowed to treat the price of fuel as proprietary
-business data, meaning it is redacted from the publicly available spreadsheets. It’s
-still reported to EIA and influences the aggregated (state, region, annual, etc.) fuel
-prices they publish. From 2009-2021 about 1/3 of all prices are redacted. The missing
-data is not randomly distributed. Deregulated markets dominated by merchant generators
-(independent power producers) redact much more data, and natural gas is by far the most
-likely fuel to have its price redacted. This means, for instance, that the entire
-Northeastern US reports essentially no fine-grained data about its natural gas prices.
+> Under some circumstances utilities are allowed to treat the price of fuel as proprietary
+> business data, meaning it is redacted from the publicly available spreadsheets. It’s
+> still reported to EIA and influences the aggregated (state, region, annual, etc.) fuel
+> prices they publish. From 2009-2021 about 1/3 of all prices are redacted. The missing
+> data is not randomly distributed. Deregulated markets dominated by merchant generators
+> (independent power producers) redact much more data, and natural gas is by far the most
+> likely fuel to have its price redacted. This means, for instance, that the entire
+> Northeastern US reports essentially no fine-grained data about its natural gas prices.
 
-Additional data which we haven’t yet integrated is available in a similar format from
-2002-2008 via the EIA-423, and going back as far as 1972 from the FERC-423.
+> Additional data which we haven’t yet integrated is available in a similar format from
+> 2002-2008 via the EIA-423, and going back as far as 1972 from the FERC-423.
 
-This table inherits canonicalized values for plants and utilities.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for plants and utilities.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -1522,6 +1537,7 @@ df <- read_parquet(
 | plant_name_eia                          | string     |             | Plant name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | primary_transportation_mode_code        | string     |             | Transportation mode for the longest distance transported.                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | report_date                             | date       |             | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| reporting_frequency_code_plant          | string     |             | Plant level code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia_\_codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.                                                                                                                                                                                       |
 | secondary_transportation_mode_code      | string     |             | Transportation mode for the second longest distance transported.                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | state                                   | string     |             | Two letter US state abbreviation.                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | sulfur_content_pct                      | number     | percent     | Sulfur content percentage by weight to the nearest 0.01 percent.                                                                                                                                                                                                                                                                                                                                                                                                                    |
@@ -1561,25 +1577,25 @@ Primary key:
 
 ### Additional Details
 
-This is the most granular information we have about how much electricity individual
-generators are producing, but only about half of all the generation reported in the
-`core_eia923__monthly_generation_fuel` appears in this table due to the different reporting
-requirements imposed on different types and sizes of generators.
+> This is the most granular information we have about how much electricity individual
+> generators are producing, but only about half of all the generation reported in the
+> `core_eia923__monthly_generation_fuel` appears in this table due to the different reporting
+> requirements imposed on different types and sizes of generators.
 
-Whenever possible, we use this generator-level net generation to estimate the heat rates
-of generation units and the marginal cost of electricity on a per-generator basis, but
-those calculations depend on plant-level fuel costs and sometimes uncertain or
-incomplete boiler-generator associations.
+> Whenever possible, we use this generator-level net generation to estimate the heat rates
+> of generation units and the marginal cost of electricity on a per-generator basis, but
+> those calculations depend on plant-level fuel costs and sometimes uncertain or
+> incomplete boiler-generator associations.
 
-This table inherits canonicalized values for plants and utilities.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for plants and utilities.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -1627,19 +1643,20 @@ df <- read_parquet(
 
 ### Columns
 
-| **Field Name**     | **Type**   | **Unit**   | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-|--------------------|------------|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| data_maturity      | string     |            | Maturity of the source data published by EIA that is reflected in this record. EIA releases data incrementally over time, including monthly updates, annual year-to-date updates, provisional early releases of annual data, and final annual release data that is not expected to change further. Records sourced from multiple upstream EIA datasets may have no well defined data maturity. Records whose values have been inferred within PUDL will also have no data maturity. |
-| generator_id       | string     |            | Generator ID is usually numeric, but sometimes includes letters. Make sure you treat it as a string!                                                                                                                                                                                                                                                                                                                                                                                |
-| net_generation_mwh | number     | MWh        | Net electricity generation for the specified period in megawatt-hours (MWh).                                                                                                                                                                                                                                                                                                                                                                                                        |
-| plant_id_eia       | integer    |            | The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.                                                                                                                                                                                                                                                                                                                                                      |
-| plant_id_pudl      | integer    |            | A manually assigned PUDL plant ID. May not be constant over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| plant_name_eia     | string     |            | Plant name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| report_date        | date       |            | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| unit_id_pudl       | integer    |            | Dynamically assigned PUDL unit id. WARNING: This ID is not guaranteed to be static long term as the input data and algorithm may evolve over time.                                                                                                                                                                                                                                                                                                                                  |
-| utility_id_eia     | integer    |            | The EIA Utility Identification number.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| utility_id_pudl    | integer    |            | A manually assigned PUDL utility ID. May not be stable over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| utility_name_eia   | string     |            | The name of the utility.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Field Name**                     | **Type**   | **Unit**   | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+|------------------------------------|------------|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| data_maturity                      | string     |            | Maturity of the source data published by EIA that is reflected in this record. EIA releases data incrementally over time, including monthly updates, annual year-to-date updates, provisional early releases of annual data, and final annual release data that is not expected to change further. Records sourced from multiple upstream EIA datasets may have no well defined data maturity. Records whose values have been inferred within PUDL will also have no data maturity. |
+| generator_id                       | string     |            | Generator ID is usually numeric, but sometimes includes letters. Make sure you treat it as a string!                                                                                                                                                                                                                                                                                                                                                                                |
+| net_generation_mwh                 | number     | MWh        | Net electricity generation for the specified period in megawatt-hours (MWh).                                                                                                                                                                                                                                                                                                                                                                                                        |
+| plant_id_eia                       | integer    |            | The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.                                                                                                                                                                                                                                                                                                                                                      |
+| plant_id_pudl                      | integer    |            | A manually assigned PUDL plant ID. May not be constant over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| plant_name_eia                     | string     |            | Plant name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| report_date                        | date       |            | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| reporting_frequency_code_generator | string     |            | Generator level code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia_\_codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.                                                                                                                                                                                   |
+| unit_id_pudl                       | integer    |            | Dynamically assigned PUDL unit id. WARNING: This ID is not guaranteed to be static long term as the input data and algorithm may evolve over time.                                                                                                                                                                                                                                                                                                                                  |
+| utility_id_eia                     | integer    |            | The EIA Utility Identification number.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| utility_id_pudl                    | integer    |            | A manually assigned PUDL utility ID. May not be stable over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| utility_name_eia                   | string     |            | The name of the utility.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 <a id="out-eia923-generation-fuel-combined"></a>
 
@@ -1669,33 +1686,33 @@ Primary key:
 
 ### Additional Details
 
-Denormalized, combined data from the `core_eia923__monthly_generation_fuel` and
-`core_eia923__monthly_generation_fuel_nuclear` with nuclear generation aggregated from the nuclear
-generation unit level up to the plant prime mover level, so as to be compatible with
-fossil fuel generation data.
+> Denormalized, combined data from the `core_eia923__monthly_generation_fuel` and
+> `core_eia923__monthly_generation_fuel_nuclear` with nuclear generation aggregated from the nuclear
+> generation unit level up to the plant prime mover level, so as to be compatible with
+> fossil fuel generation data.
 
-This data can’t be easily linked to individual boilers, generators, and
-generation units, but it is provides the most complete coverage
-of fuel consumption and electricity generation for the entire generation fleet. We use
-the primary fuels and prime movers reported for each generator along with their
-capacities to attribute fuel consumption and generation when it isn’t directly reported
-in the `core_eia923__monthly_generation` and `core_eia923__monthly_boiler_fuel` tables in order to calculate
-capacity factors, heat rates, and the marginal cost of electricity.
+> This data can’t be easily linked to individual boilers, generators, and
+> generation units, but it is provides the most complete coverage
+> of fuel consumption and electricity generation for the entire generation fleet. We use
+> the primary fuels and prime movers reported for each generator along with their
+> capacities to attribute fuel consumption and generation when it isn’t directly reported
+> in the `core_eia923__monthly_generation` and `core_eia923__monthly_boiler_fuel` tables in order to calculate
+> capacity factors, heat rates, and the marginal cost of electricity.
 
-The table makes a distinction between all fuel consumed and fuel consumed for
-electricity generation because some units are also combined heat and power (CHP) units,
-and also provide high temperature process heat at the expense of net electricity
-generation.
+> The table makes a distinction between all fuel consumed and fuel consumed for
+> electricity generation because some units are also combined heat and power (CHP) units,
+> and also provide high temperature process heat at the expense of net electricity
+> generation.
 
-This table inherits canonicalized values for plants and utilities.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for plants and utilities.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -1743,26 +1760,27 @@ df <- read_parquet(
 
 ### Columns
 
-| **Field Name**                      | **Type**   | **Unit**   | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-|-------------------------------------|------------|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| data_maturity                       | string     |            | Maturity of the source data published by EIA that is reflected in this record. EIA releases data incrementally over time, including monthly updates, annual year-to-date updates, provisional early releases of annual data, and final annual release data that is not expected to change further. Records sourced from multiple upstream EIA datasets may have no well defined data maturity. Records whose values have been inferred within PUDL will also have no data maturity. |
-| energy_source_code                  | string     |            | A 2-3 letter code indicating the energy source (e.g. fuel type) associated with the record.                                                                                                                                                                                                                                                                                                                                                                                         |
-| fuel_consumed_for_electricity_mmbtu | number     | MMBtu      | Total consumption of fuel to produce electricity, in physical unit, year to date.                                                                                                                                                                                                                                                                                                                                                                                                   |
-| fuel_consumed_for_electricity_units | number     |            | Consumption for electric generation of the fuel type in physical unit.                                                                                                                                                                                                                                                                                                                                                                                                              |
-| fuel_consumed_mmbtu                 | number     | MMBtu      | Total consumption of fuel in physical unit, year to date. Note: this is the total quantity consumed for both electricity and, in the case of combined heat and power plants, process steam production.                                                                                                                                                                                                                                                                              |
-| fuel_consumed_units                 | number     |            | Consumption of the fuel type in physical unit. Note: this is the total quantity consumed for both electricity and, in the case of combined heat and power plants, process steam production.                                                                                                                                                                                                                                                                                         |
-| fuel_mmbtu_per_unit                 | number     |            | Heat content of the fuel in millions of Btus per physical unit. Note that units vary by fuel type (solid: short_ton, liquid: oil_barrel, gas: Mcf).                                                                                                                                                                                                                                                                                                                                 |
-| fuel_type_code_agg                  | string     |            | A partial aggregation of the reported fuel type codes into larger categories used by EIA in, for example, the Annual Energy Review (AER) or Monthly Energy Review (MER). Two or three letter alphanumeric.                                                                                                                                                                                                                                                                          |
-| fuel_type_code_pudl                 | string     |            | Simplified fuel type code used in PUDL                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| net_generation_mwh                  | number     | MWh        | Net electricity generation for the specified period in megawatt-hours (MWh).                                                                                                                                                                                                                                                                                                                                                                                                        |
-| plant_id_eia                        | integer    |            | The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.                                                                                                                                                                                                                                                                                                                                                      |
-| plant_id_pudl                       | integer    |            | A manually assigned PUDL plant ID. May not be constant over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| plant_name_eia                      | string     |            | Plant name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| prime_mover_code                    | string     |            | Code for the type of prime mover (e.g. CT, CG)                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| report_date                         | date       |            | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| utility_id_eia                      | integer    |            | The EIA Utility Identification number.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| utility_id_pudl                     | integer    |            | A manually assigned PUDL utility ID. May not be stable over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| utility_name_eia                    | string     |            | The name of the utility.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Field Name**                                     | **Type**   | **Unit**   | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+|----------------------------------------------------|------------|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| data_maturity                                      | string     |            | Maturity of the source data published by EIA that is reflected in this record. EIA releases data incrementally over time, including monthly updates, annual year-to-date updates, provisional early releases of annual data, and final annual release data that is not expected to change further. Records sourced from multiple upstream EIA datasets may have no well defined data maturity. Records whose values have been inferred within PUDL will also have no data maturity. |
+| energy_source_code                                 | string     |            | A 2-3 letter code indicating the energy source (e.g. fuel type) associated with the record.                                                                                                                                                                                                                                                                                                                                                                                         |
+| fuel_consumed_for_electricity_mmbtu                | number     | MMBtu      | Total consumption of fuel to produce electricity, in physical unit, year to date.                                                                                                                                                                                                                                                                                                                                                                                                   |
+| fuel_consumed_for_electricity_units                | number     |            | Consumption for electric generation of the fuel type in physical unit.                                                                                                                                                                                                                                                                                                                                                                                                              |
+| fuel_consumed_mmbtu                                | number     | MMBtu      | Total consumption of fuel in physical unit, year to date. Note: this is the total quantity consumed for both electricity and, in the case of combined heat and power plants, process steam production.                                                                                                                                                                                                                                                                              |
+| fuel_consumed_units                                | number     |            | Consumption of the fuel type in physical unit. Note: this is the total quantity consumed for both electricity and, in the case of combined heat and power plants, process steam production.                                                                                                                                                                                                                                                                                         |
+| fuel_mmbtu_per_unit                                | number     |            | Heat content of the fuel in millions of Btus per physical unit. Note that units vary by fuel type (solid: short_ton, liquid: oil_barrel, gas: Mcf).                                                                                                                                                                                                                                                                                                                                 |
+| fuel_type_code_agg                                 | string     |            | A partial aggregation of the reported fuel type codes into larger categories used by EIA in, for example, the Annual Energy Review (AER) or Monthly Energy Review (MER). Two or three letter alphanumeric.                                                                                                                                                                                                                                                                          |
+| fuel_type_code_pudl                                | string     |            | Simplified fuel type code used in PUDL                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| net_generation_mwh                                 | number     | MWh        | Net electricity generation for the specified period in megawatt-hours (MWh).                                                                                                                                                                                                                                                                                                                                                                                                        |
+| plant_id_eia                                       | integer    |            | The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.                                                                                                                                                                                                                                                                                                                                                      |
+| plant_id_pudl                                      | integer    |            | A manually assigned PUDL plant ID. May not be constant over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| plant_name_eia                                     | string     |            | Plant name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| prime_mover_code                                   | string     |            | Code for the type of prime mover (e.g. CT, CG)                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| report_date                                        | date       |            | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| reporting_frequency_code_prime_mover_energy_source | string     |            | Prime mover and energy sourcelevel code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia_\_codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.                                                                                                                                                                |
+| utility_id_eia                                     | integer    |            | The EIA Utility Identification number.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| utility_id_pudl                                    | integer    |            | A manually assigned PUDL utility ID. May not be stable over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| utility_name_eia                                   | string     |            | The name of the utility.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 <a id="out-eia923-monthly-boiler-fuel"></a>
 
@@ -1792,27 +1810,27 @@ Primary key:
 
 ### Additional Details
 
-Reports the quantity of each type of fuel consumed by each boiler on a monthly basis, as
-well as the sulfur and ash content of those fuels. Fuel quantity is reported in standard
-EIA fuel units (tons, barrels, Mcf). Heat content per unit of fuel is also reported,
-making this table useful for calculating the thermal efficiency (heat rate) of various
-generation units.
+> Reports the quantity of each type of fuel consumed by each boiler on a monthly basis, as
+> well as the sulfur and ash content of those fuels. Fuel quantity is reported in standard
+> EIA fuel units (tons, barrels, Mcf). Heat content per unit of fuel is also reported,
+> making this table useful for calculating the thermal efficiency (heat rate) of various
+> generation units.
 
-This table provides better coverage of the entire fleet of generators than the
-`core_eia923__monthly_generation_fuel` table, but the fuel consumption reported here is not directly
-associated with a generator. This complicates the heat rate calculation, since the
-associations between individual boilers and generators are incomplete and can be
-complex.
+> This table provides better coverage of the entire fleet of generators than the
+> `core_eia923__monthly_generation_fuel` table, but the fuel consumption reported here is not directly
+> associated with a generator. This complicates the heat rate calculation, since the
+> associations between individual boilers and generators are incomplete and can be
+> complex.
 
-This table inherits canonicalized values for plants and utilities.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for plants and utilities.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -1908,19 +1926,19 @@ Primary key:
 
 ### Additional Details
 
-The total MWh discharged from the energy storage unit during the
-reporting period is the gross generation and the difference between gross generation
-and consumption is the net generation.
+> The total MWh discharged from the energy storage unit during the
+> reporting period is the gross generation and the difference between gross generation
+> and consumption is the net generation.
 
-This table inherits canonicalized values for plants and utilities.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for plants and utilities.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -1968,23 +1986,24 @@ df <- read_parquet(
 
 ### Columns
 
-| **Field Name**                      | **Type**   | **Unit**   | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-|-------------------------------------|------------|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| data_maturity                       | string     |            | Maturity of the source data published by EIA that is reflected in this record. EIA releases data incrementally over time, including monthly updates, annual year-to-date updates, provisional early releases of annual data, and final annual release data that is not expected to change further. Records sourced from multiple upstream EIA datasets may have no well defined data maturity. Records whose values have been inferred within PUDL will also have no data maturity. |
-| energy_source_code                  | string     |            | A 2-3 letter code indicating the energy source (e.g. fuel type) associated with the record.                                                                                                                                                                                                                                                                                                                                                                                         |
-| fuel_consumed_for_electricity_units | number     |            | Consumption for electric generation of the fuel type in physical unit.                                                                                                                                                                                                                                                                                                                                                                                                              |
-| fuel_consumed_units                 | number     |            | Consumption of the fuel type in physical unit. Note: this is the total quantity consumed for both electricity and, in the case of combined heat and power plants, process steam production.                                                                                                                                                                                                                                                                                         |
-| fuel_units                          | string     |            | Reported unit of measure for fuel.                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| gross_generation_mwh                | number     | MWh        | Gross electricity generation for the specified period in megawatt-hours (MWh).                                                                                                                                                                                                                                                                                                                                                                                                      |
-| net_generation_mwh                  | number     | MWh        | Net electricity generation for the specified period in megawatt-hours (MWh).                                                                                                                                                                                                                                                                                                                                                                                                        |
-| plant_id_eia                        | integer    |            | The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.                                                                                                                                                                                                                                                                                                                                                      |
-| plant_id_pudl                       | integer    |            | A manually assigned PUDL plant ID. May not be constant over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| plant_name_eia                      | string     |            | Plant name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| prime_mover_code                    | string     |            | Code for the type of prime mover (e.g. CT, CG)                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| report_date                         | date       |            | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| utility_id_eia                      | integer    |            | The EIA Utility Identification number.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| utility_id_pudl                     | integer    |            | A manually assigned PUDL utility ID. May not be stable over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| utility_name_eia                    | string     |            | The name of the utility.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Field Name**                                     | **Type**   | **Unit**   | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+|----------------------------------------------------|------------|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| data_maturity                                      | string     |            | Maturity of the source data published by EIA that is reflected in this record. EIA releases data incrementally over time, including monthly updates, annual year-to-date updates, provisional early releases of annual data, and final annual release data that is not expected to change further. Records sourced from multiple upstream EIA datasets may have no well defined data maturity. Records whose values have been inferred within PUDL will also have no data maturity. |
+| energy_source_code                                 | string     |            | A 2-3 letter code indicating the energy source (e.g. fuel type) associated with the record.                                                                                                                                                                                                                                                                                                                                                                                         |
+| fuel_consumed_for_electricity_units                | number     |            | Consumption for electric generation of the fuel type in physical unit.                                                                                                                                                                                                                                                                                                                                                                                                              |
+| fuel_consumed_units                                | number     |            | Consumption of the fuel type in physical unit. Note: this is the total quantity consumed for both electricity and, in the case of combined heat and power plants, process steam production.                                                                                                                                                                                                                                                                                         |
+| fuel_units                                         | string     |            | Reported unit of measure for fuel.                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| gross_generation_mwh                               | number     | MWh        | Gross electricity generation for the specified period in megawatt-hours (MWh).                                                                                                                                                                                                                                                                                                                                                                                                      |
+| net_generation_mwh                                 | number     | MWh        | Net electricity generation for the specified period in megawatt-hours (MWh).                                                                                                                                                                                                                                                                                                                                                                                                        |
+| plant_id_eia                                       | integer    |            | The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.                                                                                                                                                                                                                                                                                                                                                      |
+| plant_id_pudl                                      | integer    |            | A manually assigned PUDL plant ID. May not be constant over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| plant_name_eia                                     | string     |            | Plant name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| prime_mover_code                                   | string     |            | Code for the type of prime mover (e.g. CT, CG)                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| report_date                                        | date       |            | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| reporting_frequency_code_prime_mover_energy_source | string     |            | Prime mover and energy sourcelevel code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia_\_codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.                                                                                                                                                                |
+| utility_id_eia                                     | integer    |            | The EIA Utility Identification number.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| utility_id_pudl                                    | integer    |            | A manually assigned PUDL utility ID. May not be stable over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| utility_name_eia                                   | string     |            | The name of the utility.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 <a id="out-eia923-monthly-fuel-receipts-costs"></a>
 
@@ -2016,25 +2035,25 @@ Primary key:
 
 ### Additional Details
 
-This table is an aggregation of the more detailed data in the
-[core_eia923_\_fuel_receipts_costs](#core-eia923-fuel-receipts-costs) table. It provides a tidy timeseries
-of deliveries by fuel type for each plant. However, not all values in the
-original table can be aggregated meaningfully, so this table contains only a
-subset of the source table columns – primarily numerical values and a
-handful of categorical variables, plus additional attributes that are
-constant within each plant-fuel-time period grouping and associated with the
-plant or utility. When aggregating numerical values any sum that contains an
-NA value is treated as NA.
+> This table is an aggregation of the more detailed data in the
+> [core_eia923_\_fuel_receipts_costs](#core-eia923-fuel-receipts-costs) table. It provides a tidy timeseries
+> of deliveries by fuel type for each plant. However, not all values in the
+> original table can be aggregated meaningfully, so this table contains only a
+> subset of the source table columns – primarily numerical values and a
+> handful of categorical variables, plus additional attributes that are
+> constant within each plant-fuel-time period grouping and associated with the
+> plant or utility. When aggregating numerical values any sum that contains an
+> NA value is treated as NA.
 
-This table inherits canonicalized values for plants and utilities.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for plants and utilities.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -2082,29 +2101,30 @@ df <- read_parquet(
 
 ### Columns
 
-| **Field Name**             | **Type**   | **Unit**    | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-|----------------------------|------------|-------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| ash_content_pct            | number     | percent     | Ash content percentage by weight to the nearest 0.1 percent.                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| chlorine_content_ppm       | number     | ppm         | For coal only: the chlorine content in parts per million (ppm) to the nearest 0.001 ppm. If lab tests of the coal do not include the chlorine content, this field contains the amount specified in the contract with the supplier.                                                                                                                                                                                                                                                  |
-| data_maturity              | string     |             | Maturity of the source data published by EIA that is reflected in this record. EIA releases data incrementally over time, including monthly updates, annual year-to-date updates, provisional early releases of annual data, and final annual release data that is not expected to change further. Records sourced from multiple upstream EIA datasets may have no well defined data maturity. Records whose values have been inferred within PUDL will also have no data maturity. |
-| fuel_cost_per_mmbtu        | number     | USD / MMBtu | Average fuel cost per MMBTU of heat content in nominal USD.                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| fuel_cost_per_mmbtu_source | string     |             | Indicates the source of the values in the fuel_cost_per_mmbtu column. The fuel cost either comes directly from the EIA forms (original), was filled in from the EIA’s API using state-level averages (eiaapi), was filled in using a rolling average (rolling_avg) or When the records get aggregated together and contain multiple sources (mixed).                                                                                                                                |
-| fuel_mmbtu_per_unit        | number     |             | Heat content of the fuel in millions of Btus per physical unit. Note that units vary by fuel type (solid: short_ton, liquid: oil_barrel, gas: Mcf).                                                                                                                                                                                                                                                                                                                                 |
-| fuel_received_mmbtu        | number     | MMBtu       | Aggregated fuel receipts, in MMBTU, in EIA bulk electricity data.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| fuel_received_units        | number     |             | Quantity of fuel received. The unit varies by fuel type: short_ton for coal, oil_barrel for petroleum, and Mcf for natural gas. See the associated fuel_units column to determine which unit applies to each row.                                                                                                                                                                                                                                                                   |
-| fuel_type_code_pudl        | string     |             | Simplified fuel type code used in PUDL                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| mercury_content_ppm        | number     | ppm         | Mercury content in parts per million (ppm) to the nearest 0.001 ppm.                                                                                                                                                                                                                                                                                                                                                                                                                |
-| moisture_content_pct       | number     | percent     | For coal only: the moisture content of the fuel in terms of moisture percentage by weight. Reported to the nearest 0.01 percent.                                                                                                                                                                                                                                                                                                                                                    |
-| plant_id_eia               | integer    |             | The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.                                                                                                                                                                                                                                                                                                                                                      |
-| plant_id_pudl              | integer    |             | A manually assigned PUDL plant ID. May not be constant over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| plant_name_eia             | string     |             | Plant name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| report_date                | date       |             | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| state                      | string     |             | Two letter US state abbreviation.                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| sulfur_content_pct         | number     | percent     | Sulfur content percentage by weight to the nearest 0.01 percent.                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| total_fuel_cost            | number     | USD         | Total annual reported fuel costs for the plant part. Includes costs from all fuels.                                                                                                                                                                                                                                                                                                                                                                                                 |
-| utility_id_eia             | integer    |             | The EIA Utility Identification number.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| utility_id_pudl            | integer    |             | A manually assigned PUDL utility ID. May not be stable over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| utility_name_eia           | string     |             | The name of the utility.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Field Name**                 | **Type**   | **Unit**    | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+|--------------------------------|------------|-------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ash_content_pct                | number     | percent     | Ash content percentage by weight to the nearest 0.1 percent.                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| chlorine_content_ppm           | number     | ppm         | For coal only: the chlorine content in parts per million (ppm) to the nearest 0.001 ppm. If lab tests of the coal do not include the chlorine content, this field contains the amount specified in the contract with the supplier.                                                                                                                                                                                                                                                  |
+| data_maturity                  | string     |             | Maturity of the source data published by EIA that is reflected in this record. EIA releases data incrementally over time, including monthly updates, annual year-to-date updates, provisional early releases of annual data, and final annual release data that is not expected to change further. Records sourced from multiple upstream EIA datasets may have no well defined data maturity. Records whose values have been inferred within PUDL will also have no data maturity. |
+| fuel_cost_per_mmbtu            | number     | USD / MMBtu | Average fuel cost per MMBTU of heat content in nominal USD.                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| fuel_cost_per_mmbtu_source     | string     |             | Indicates the source of the values in the fuel_cost_per_mmbtu column. The fuel cost either comes directly from the EIA forms (original), was filled in from the EIA’s API using state-level averages (eiaapi), was filled in using a rolling average (rolling_avg) or When the records get aggregated together and contain multiple sources (mixed).                                                                                                                                |
+| fuel_mmbtu_per_unit            | number     |             | Heat content of the fuel in millions of Btus per physical unit. Note that units vary by fuel type (solid: short_ton, liquid: oil_barrel, gas: Mcf).                                                                                                                                                                                                                                                                                                                                 |
+| fuel_received_mmbtu            | number     | MMBtu       | Aggregated fuel receipts, in MMBTU, in EIA bulk electricity data.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| fuel_received_units            | number     |             | Quantity of fuel received. The unit varies by fuel type: short_ton for coal, oil_barrel for petroleum, and Mcf for natural gas. See the associated fuel_units column to determine which unit applies to each row.                                                                                                                                                                                                                                                                   |
+| fuel_type_code_pudl            | string     |             | Simplified fuel type code used in PUDL                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| mercury_content_ppm            | number     | ppm         | Mercury content in parts per million (ppm) to the nearest 0.001 ppm.                                                                                                                                                                                                                                                                                                                                                                                                                |
+| moisture_content_pct           | number     | percent     | For coal only: the moisture content of the fuel in terms of moisture percentage by weight. Reported to the nearest 0.01 percent.                                                                                                                                                                                                                                                                                                                                                    |
+| plant_id_eia                   | integer    |             | The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.                                                                                                                                                                                                                                                                                                                                                      |
+| plant_id_pudl                  | integer    |             | A manually assigned PUDL plant ID. May not be constant over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| plant_name_eia                 | string     |             | Plant name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| report_date                    | date       |             | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| reporting_frequency_code_plant | string     |             | Plant level code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia_\_codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.                                                                                                                                                                                       |
+| state                          | string     |             | Two letter US state abbreviation.                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| sulfur_content_pct             | number     | percent     | Sulfur content percentage by weight to the nearest 0.01 percent.                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| total_fuel_cost                | number     | USD         | Total annual reported fuel costs for the plant part. Includes costs from all fuels.                                                                                                                                                                                                                                                                                                                                                                                                 |
+| utility_id_eia                 | integer    |             | The EIA Utility Identification number.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| utility_id_pudl                | integer    |             | A manually assigned PUDL utility ID. May not be stable over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| utility_name_eia               | string     |             | The name of the utility.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 <a id="out-eia923-monthly-generation"></a>
 
@@ -2136,25 +2156,25 @@ Primary key:
 
 ### Additional Details
 
-This is the most granular information we have about how much electricity individual
-generators are producing, but only about half of all the generation reported in the
-`core_eia923__monthly_generation_fuel` appears in this table due to the different reporting
-requirements imposed on different types and sizes of generators.
+> This is the most granular information we have about how much electricity individual
+> generators are producing, but only about half of all the generation reported in the
+> `core_eia923__monthly_generation_fuel` appears in this table due to the different reporting
+> requirements imposed on different types and sizes of generators.
 
-Whenever possible, we use this generator-level net generation to estimate the heat rates
-of generation units and the marginal cost of electricity on a per-generator basis, but
-those calculations depend on plant-level fuel costs and sometimes uncertain or
-incomplete boiler-generator associations.
+> Whenever possible, we use this generator-level net generation to estimate the heat rates
+> of generation units and the marginal cost of electricity on a per-generator basis, but
+> those calculations depend on plant-level fuel costs and sometimes uncertain or
+> incomplete boiler-generator associations.
 
-This table inherits canonicalized values for plants and utilities.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for plants and utilities.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -2202,19 +2222,20 @@ df <- read_parquet(
 
 ### Columns
 
-| **Field Name**     | **Type**   | **Unit**   | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-|--------------------|------------|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| data_maturity      | string     |            | Maturity of the source data published by EIA that is reflected in this record. EIA releases data incrementally over time, including monthly updates, annual year-to-date updates, provisional early releases of annual data, and final annual release data that is not expected to change further. Records sourced from multiple upstream EIA datasets may have no well defined data maturity. Records whose values have been inferred within PUDL will also have no data maturity. |
-| generator_id       | string     |            | Generator ID is usually numeric, but sometimes includes letters. Make sure you treat it as a string!                                                                                                                                                                                                                                                                                                                                                                                |
-| net_generation_mwh | number     | MWh        | Net electricity generation for the specified period in megawatt-hours (MWh).                                                                                                                                                                                                                                                                                                                                                                                                        |
-| plant_id_eia       | integer    |            | The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.                                                                                                                                                                                                                                                                                                                                                      |
-| plant_id_pudl      | integer    |            | A manually assigned PUDL plant ID. May not be constant over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| plant_name_eia     | string     |            | Plant name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| report_date        | date       |            | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| unit_id_pudl       | integer    |            | Dynamically assigned PUDL unit id. WARNING: This ID is not guaranteed to be static long term as the input data and algorithm may evolve over time.                                                                                                                                                                                                                                                                                                                                  |
-| utility_id_eia     | integer    |            | The EIA Utility Identification number.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| utility_id_pudl    | integer    |            | A manually assigned PUDL utility ID. May not be stable over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| utility_name_eia   | string     |            | The name of the utility.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Field Name**                     | **Type**   | **Unit**   | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+|------------------------------------|------------|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| data_maturity                      | string     |            | Maturity of the source data published by EIA that is reflected in this record. EIA releases data incrementally over time, including monthly updates, annual year-to-date updates, provisional early releases of annual data, and final annual release data that is not expected to change further. Records sourced from multiple upstream EIA datasets may have no well defined data maturity. Records whose values have been inferred within PUDL will also have no data maturity. |
+| generator_id                       | string     |            | Generator ID is usually numeric, but sometimes includes letters. Make sure you treat it as a string!                                                                                                                                                                                                                                                                                                                                                                                |
+| net_generation_mwh                 | number     | MWh        | Net electricity generation for the specified period in megawatt-hours (MWh).                                                                                                                                                                                                                                                                                                                                                                                                        |
+| plant_id_eia                       | integer    |            | The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.                                                                                                                                                                                                                                                                                                                                                      |
+| plant_id_pudl                      | integer    |            | A manually assigned PUDL plant ID. May not be constant over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| plant_name_eia                     | string     |            | Plant name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| report_date                        | date       |            | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| reporting_frequency_code_generator | string     |            | Generator level code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia_\_codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.                                                                                                                                                                                   |
+| unit_id_pudl                       | integer    |            | Dynamically assigned PUDL unit id. WARNING: This ID is not guaranteed to be static long term as the input data and algorithm may evolve over time.                                                                                                                                                                                                                                                                                                                                  |
+| utility_id_eia                     | integer    |            | The EIA Utility Identification number.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| utility_id_pudl                    | integer    |            | A manually assigned PUDL utility ID. May not be stable over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| utility_name_eia                   | string     |            | The name of the utility.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 <a id="out-eia923-monthly-generation-fuel-by-generator"></a>
 
@@ -2247,39 +2268,39 @@ Primary key:
 
 ### Additional Details
 
-Based on allocating net electricity generation and fuel consumption reported in the EIA-923 generation and generation_fuel tables to individual generators.
+> Based on allocating net electricity generation and fuel consumption reported in the EIA-923 generation and generation_fuel tables to individual generators.
 
-The net generation and fuel consumption allocation
-method PUDL employs begins with the following context of the originally reported
-EIA-860 and EIA-923 data:
+> The net generation and fuel consumption allocation
+> method PUDL employs begins with the following context of the originally reported
+> EIA-860 and EIA-923 data:
 
-* The [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table is the authoritative source of
-  information about how much generation and fuel consumption is attributable to an
-  entire plant. This table has the most complete data coverage, but it is not the most
-  granular data reported.
-* The [core_eia923_\_monthly_generation](#core-eia923-monthly-generation) table contains the most granular net
-  generation data. It is reported at the `plant_id_eia`, `generator_id` and
-  `report_date` level. This table includes only ~40% of the total MWhs reported in
-  the [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
-* The [core_eia923_\_monthly_boiler_fuel](#core-eia923-monthly-boiler-fuel) table contains the most granular fuel
-  consumption data.  It is reported at the boiler/prime mover/energy source level. This
-  table includes only ~40% of the total MMBTUs reported in the
-  [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
-* The [core_eia860_\_scd_generators](#core-eia860-scd-generators) table provides an exhaustive list of all
-  generators whose generation is being reported in the
-  [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
+> * The [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table is the authoritative source of
+>   information about how much generation and fuel consumption is attributable to an
+>   entire plant. This table has the most complete data coverage, but it is not the most
+>   granular data reported.
+> * The [core_eia923_\_monthly_generation](#core-eia923-monthly-generation) table contains the most granular net
+>   generation data. It is reported at the `plant_id_eia`, `generator_id` and
+>   `report_date` level. This table includes only ~40% of the total MWhs reported in
+>   the [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
+> * The [core_eia923_\_monthly_boiler_fuel](#core-eia923-monthly-boiler-fuel) table contains the most granular fuel
+>   consumption data.  It is reported at the boiler/prime mover/energy source level. This
+>   table includes only ~40% of the total MMBTUs reported in the
+>   [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
+> * The [core_eia860_\_scd_generators](#core-eia860-scd-generators) table provides an exhaustive list of all
+>   generators whose generation is being reported in the
+>   [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
 
-In this table, PUDL aggregates the net generation and fuel consumption that has been allocated to the `generator_id`/`energy_source_code`/`prime_mover_code` level in the:ref:out_eia923_\_monthly_generation_fuel_by_generator_energy_source to the generator level.This process does not distinguish between primary and secondary energy_sources for generators. Net generation is allocated equally between energy source codes, so if a plant has multiple generators with the same prime_mover_code but different energy source codes the core_eia923_\_monthly_generation_fuel records will be associated similarly between these two generators. Allocated net generation will still be proportional to each generator’s net generation or capacity.
+> In this table, PUDL aggregates the net generation and fuel consumption that has been allocated to the `generator_id`/`energy_source_code`/`prime_mover_code` level in the:ref:out_eia923_\_monthly_generation_fuel_by_generator_energy_source to the generator level.This process does not distinguish between primary and secondary energy_sources for generators. Net generation is allocated equally between energy source codes, so if a plant has multiple generators with the same prime_mover_code but different energy source codes the core_eia923_\_monthly_generation_fuel records will be associated similarly between these two generators. Allocated net generation will still be proportional to each generator’s net generation or capacity.
 
-This table inherits canonicalized values for generators, plants, and utilities.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for generators, plants, and utilities.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -2372,29 +2393,29 @@ Primary key:
 
 ### Additional Details
 
-The net generation and fuel consumption allocation
-method PUDL employs begins with the following context of the originally reported
-EIA-860 and EIA-923 data:
+> The net generation and fuel consumption allocation
+> method PUDL employs begins with the following context of the originally reported
+> EIA-860 and EIA-923 data:
 
-* The [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table is the authoritative source of
-  information about how much generation and fuel consumption is attributable to an
-  entire plant. This table has the most complete data coverage, but it is not the most
-  granular data reported.
-* The [core_eia923_\_monthly_generation](#core-eia923-monthly-generation) table contains the most granular net
-  generation data. It is reported at the `plant_id_eia`, `generator_id` and
-  `report_date` level. This table includes only ~40% of the total MWhs reported in
-  the [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
-* The [core_eia923_\_monthly_boiler_fuel](#core-eia923-monthly-boiler-fuel) table contains the most granular fuel
-  consumption data.  It is reported at the boiler/prime mover/energy source level. This
-  table includes only ~40% of the total MMBTUs reported in the
-  [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
-* The [core_eia860_\_scd_generators](#core-eia860-scd-generators) table provides an exhaustive list of all
-  generators whose generation is being reported in the
-  [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
+> * The [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table is the authoritative source of
+>   information about how much generation and fuel consumption is attributable to an
+>   entire plant. This table has the most complete data coverage, but it is not the most
+>   granular data reported.
+> * The [core_eia923_\_monthly_generation](#core-eia923-monthly-generation) table contains the most granular net
+>   generation data. It is reported at the `plant_id_eia`, `generator_id` and
+>   `report_date` level. This table includes only ~40% of the total MWhs reported in
+>   the [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
+> * The [core_eia923_\_monthly_boiler_fuel](#core-eia923-monthly-boiler-fuel) table contains the most granular fuel
+>   consumption data.  It is reported at the boiler/prime mover/energy source level. This
+>   table includes only ~40% of the total MMBTUs reported in the
+>   [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
+> * The [core_eia860_\_scd_generators](#core-eia860-scd-generators) table provides an exhaustive list of all
+>   generators whose generation is being reported in the
+>   [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
 
-In this table, PUDL has allocated the net electricity generation and fuel consumption from [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) to the `generator_id`/`energy_source_code`/`prime_mover_code` level.
+> In this table, PUDL has allocated the net electricity generation and fuel consumption from [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) to the `generator_id`/`energy_source_code`/`prime_mover_code` level.
 
-The allocation process entails generating a fraction for each record based on the net generation in the [core_eia923_\_monthly_generation](#core-eia923-monthly-generation) table and the capacity from the [core_eia860_\_scd_generators](#core-eia860-scd-generators) table. This process does not distinguish between primary and secondary energy_sources for generators. Net generation is allocated equally between energy source codes, so if a plant has multiple generators with the same prime_mover_code but different energy source codes the core_eia923_\_monthly_generation_fuel records will be associated similarly between these two generators. Allocated net generation will still be proportional to each generator’s net generation or capacity.
+> The allocation process entails generating a fraction for each record based on the net generation in the [core_eia923_\_monthly_generation](#core-eia923-monthly-generation) table and the capacity from the [core_eia860_\_scd_generators](#core-eia860-scd-generators) table. This process does not distinguish between primary and secondary energy_sources for generators. Net generation is allocated equally between energy source codes, so if a plant has multiple generators with the same prime_mover_code but different energy source codes the core_eia923_\_monthly_generation_fuel records will be associated similarly between these two generators. Allocated net generation will still be proportional to each generator’s net generation or capacity.
 
 ### Access methods
 
@@ -2482,33 +2503,33 @@ Primary key:
 
 ### Additional Details
 
-Denormalized, combined data from the `core_eia923__monthly_generation_fuel` and
-`core_eia923__monthly_generation_fuel_nuclear` with nuclear generation aggregated from the nuclear
-generation unit level up to the plant prime mover level, so as to be compatible with
-fossil fuel generation data.
+> Denormalized, combined data from the `core_eia923__monthly_generation_fuel` and
+> `core_eia923__monthly_generation_fuel_nuclear` with nuclear generation aggregated from the nuclear
+> generation unit level up to the plant prime mover level, so as to be compatible with
+> fossil fuel generation data.
 
-This data can’t be easily linked to individual boilers, generators, and
-generation units, but it is provides the most complete coverage
-of fuel consumption and electricity generation for the entire generation fleet. We use
-the primary fuels and prime movers reported for each generator along with their
-capacities to attribute fuel consumption and generation when it isn’t directly reported
-in the `core_eia923__monthly_generation` and `core_eia923__monthly_boiler_fuel` tables in order to calculate
-capacity factors, heat rates, and the marginal cost of electricity.
+> This data can’t be easily linked to individual boilers, generators, and
+> generation units, but it is provides the most complete coverage
+> of fuel consumption and electricity generation for the entire generation fleet. We use
+> the primary fuels and prime movers reported for each generator along with their
+> capacities to attribute fuel consumption and generation when it isn’t directly reported
+> in the `core_eia923__monthly_generation` and `core_eia923__monthly_boiler_fuel` tables in order to calculate
+> capacity factors, heat rates, and the marginal cost of electricity.
 
-The table makes a distinction between all fuel consumed and fuel consumed for
-electricity generation because some units are also combined heat and power (CHP) units,
-and also provide high temperature process heat at the expense of net electricity
-generation.
+> The table makes a distinction between all fuel consumed and fuel consumed for
+> electricity generation because some units are also combined heat and power (CHP) units,
+> and also provide high temperature process heat at the expense of net electricity
+> generation.
 
-This table inherits canonicalized values for plants and utilities.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for plants and utilities.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -2556,25 +2577,26 @@ df <- read_parquet(
 
 ### Columns
 
-| **Field Name**                      | **Type**   | **Unit**   | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-|-------------------------------------|------------|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| data_maturity                       | string     |            | Maturity of the source data published by EIA that is reflected in this record. EIA releases data incrementally over time, including monthly updates, annual year-to-date updates, provisional early releases of annual data, and final annual release data that is not expected to change further. Records sourced from multiple upstream EIA datasets may have no well defined data maturity. Records whose values have been inferred within PUDL will also have no data maturity. |
-| energy_source_code                  | string     |            | A 2-3 letter code indicating the energy source (e.g. fuel type) associated with the record.                                                                                                                                                                                                                                                                                                                                                                                         |
-| fuel_consumed_for_electricity_mmbtu | number     | MMBtu      | Total consumption of fuel to produce electricity, in physical unit, year to date.                                                                                                                                                                                                                                                                                                                                                                                                   |
-| fuel_consumed_for_electricity_units | number     |            | Consumption for electric generation of the fuel type in physical unit.                                                                                                                                                                                                                                                                                                                                                                                                              |
-| fuel_consumed_mmbtu                 | number     | MMBtu      | Total consumption of fuel in physical unit, year to date. Note: this is the total quantity consumed for both electricity and, in the case of combined heat and power plants, process steam production.                                                                                                                                                                                                                                                                              |
-| fuel_consumed_units                 | number     |            | Consumption of the fuel type in physical unit. Note: this is the total quantity consumed for both electricity and, in the case of combined heat and power plants, process steam production.                                                                                                                                                                                                                                                                                         |
-| fuel_mmbtu_per_unit                 | number     |            | Heat content of the fuel in millions of Btus per physical unit. Note that units vary by fuel type (solid: short_ton, liquid: oil_barrel, gas: Mcf).                                                                                                                                                                                                                                                                                                                                 |
-| fuel_type_code_pudl                 | string     |            | Simplified fuel type code used in PUDL                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| net_generation_mwh                  | number     | MWh        | Net electricity generation for the specified period in megawatt-hours (MWh).                                                                                                                                                                                                                                                                                                                                                                                                        |
-| plant_id_eia                        | integer    |            | The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.                                                                                                                                                                                                                                                                                                                                                      |
-| plant_id_pudl                       | integer    |            | A manually assigned PUDL plant ID. May not be constant over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| plant_name_eia                      | string     |            | Plant name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| prime_mover_code                    | string     |            | Code for the type of prime mover (e.g. CT, CG)                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| report_date                         | date       |            | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| utility_id_eia                      | integer    |            | The EIA Utility Identification number.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| utility_id_pudl                     | integer    |            | A manually assigned PUDL utility ID. May not be stable over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| utility_name_eia                    | string     |            | The name of the utility.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Field Name**                                     | **Type**   | **Unit**   | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+|----------------------------------------------------|------------|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| data_maturity                                      | string     |            | Maturity of the source data published by EIA that is reflected in this record. EIA releases data incrementally over time, including monthly updates, annual year-to-date updates, provisional early releases of annual data, and final annual release data that is not expected to change further. Records sourced from multiple upstream EIA datasets may have no well defined data maturity. Records whose values have been inferred within PUDL will also have no data maturity. |
+| energy_source_code                                 | string     |            | A 2-3 letter code indicating the energy source (e.g. fuel type) associated with the record.                                                                                                                                                                                                                                                                                                                                                                                         |
+| fuel_consumed_for_electricity_mmbtu                | number     | MMBtu      | Total consumption of fuel to produce electricity, in physical unit, year to date.                                                                                                                                                                                                                                                                                                                                                                                                   |
+| fuel_consumed_for_electricity_units                | number     |            | Consumption for electric generation of the fuel type in physical unit.                                                                                                                                                                                                                                                                                                                                                                                                              |
+| fuel_consumed_mmbtu                                | number     | MMBtu      | Total consumption of fuel in physical unit, year to date. Note: this is the total quantity consumed for both electricity and, in the case of combined heat and power plants, process steam production.                                                                                                                                                                                                                                                                              |
+| fuel_consumed_units                                | number     |            | Consumption of the fuel type in physical unit. Note: this is the total quantity consumed for both electricity and, in the case of combined heat and power plants, process steam production.                                                                                                                                                                                                                                                                                         |
+| fuel_mmbtu_per_unit                                | number     |            | Heat content of the fuel in millions of Btus per physical unit. Note that units vary by fuel type (solid: short_ton, liquid: oil_barrel, gas: Mcf).                                                                                                                                                                                                                                                                                                                                 |
+| fuel_type_code_pudl                                | string     |            | Simplified fuel type code used in PUDL                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| net_generation_mwh                                 | number     | MWh        | Net electricity generation for the specified period in megawatt-hours (MWh).                                                                                                                                                                                                                                                                                                                                                                                                        |
+| plant_id_eia                                       | integer    |            | The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.                                                                                                                                                                                                                                                                                                                                                      |
+| plant_id_pudl                                      | integer    |            | A manually assigned PUDL plant ID. May not be constant over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| plant_name_eia                                     | string     |            | Plant name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| prime_mover_code                                   | string     |            | Code for the type of prime mover (e.g. CT, CG)                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| report_date                                        | date       |            | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| reporting_frequency_code_prime_mover_energy_source | string     |            | Prime mover and energy sourcelevel code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia_\_codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.                                                                                                                                                                |
+| utility_id_eia                                     | integer    |            | The EIA Utility Identification number.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| utility_id_pudl                                    | integer    |            | A manually assigned PUDL utility ID. May not be stable over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| utility_name_eia                                   | string     |            | The name of the utility.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 <a id="out-eia923-yearly-boiler-fuel"></a>
 
@@ -2604,27 +2626,27 @@ Primary key:
 
 ### Additional Details
 
-Reports the quantity of each type of fuel consumed by each boiler on a monthly basis, as
-well as the sulfur and ash content of those fuels. Fuel quantity is reported in standard
-EIA fuel units (tons, barrels, Mcf). Heat content per unit of fuel is also reported,
-making this table useful for calculating the thermal efficiency (heat rate) of various
-generation units.
+> Reports the quantity of each type of fuel consumed by each boiler on a monthly basis, as
+> well as the sulfur and ash content of those fuels. Fuel quantity is reported in standard
+> EIA fuel units (tons, barrels, Mcf). Heat content per unit of fuel is also reported,
+> making this table useful for calculating the thermal efficiency (heat rate) of various
+> generation units.
 
-This table provides better coverage of the entire fleet of generators than the
-`core_eia923__monthly_generation_fuel` table, but the fuel consumption reported here is not directly
-associated with a generator. This complicates the heat rate calculation, since the
-associations between individual boilers and generators are incomplete and can be
-complex.
+> This table provides better coverage of the entire fleet of generators than the
+> `core_eia923__monthly_generation_fuel` table, but the fuel consumption reported here is not directly
+> associated with a generator. This complicates the heat rate calculation, since the
+> associations between individual boilers and generators are incomplete and can be
+> complex.
 
-This table inherits canonicalized values for plants and utilities.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for plants and utilities.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -2720,19 +2742,19 @@ Primary key:
 
 ### Additional Details
 
-The total MWh discharged from the energy storage unit during the
-reporting period is the gross generation and the difference between gross generation
-and consumption is the net generation.
+> The total MWh discharged from the energy storage unit during the
+> reporting period is the gross generation and the difference between gross generation
+> and consumption is the net generation.
 
-This table inherits canonicalized values for plants and utilities.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for plants and utilities.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -2780,23 +2802,24 @@ df <- read_parquet(
 
 ### Columns
 
-| **Field Name**                      | **Type**   | **Unit**   | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-|-------------------------------------|------------|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| data_maturity                       | string     |            | Maturity of the source data published by EIA that is reflected in this record. EIA releases data incrementally over time, including monthly updates, annual year-to-date updates, provisional early releases of annual data, and final annual release data that is not expected to change further. Records sourced from multiple upstream EIA datasets may have no well defined data maturity. Records whose values have been inferred within PUDL will also have no data maturity. |
-| energy_source_code                  | string     |            | A 2-3 letter code indicating the energy source (e.g. fuel type) associated with the record.                                                                                                                                                                                                                                                                                                                                                                                         |
-| fuel_consumed_for_electricity_units | number     |            | Consumption for electric generation of the fuel type in physical unit.                                                                                                                                                                                                                                                                                                                                                                                                              |
-| fuel_consumed_units                 | number     |            | Consumption of the fuel type in physical unit. Note: this is the total quantity consumed for both electricity and, in the case of combined heat and power plants, process steam production.                                                                                                                                                                                                                                                                                         |
-| fuel_units                          | string     |            | Reported unit of measure for fuel.                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| gross_generation_mwh                | number     | MWh        | Gross electricity generation for the specified period in megawatt-hours (MWh).                                                                                                                                                                                                                                                                                                                                                                                                      |
-| net_generation_mwh                  | number     | MWh        | Net electricity generation for the specified period in megawatt-hours (MWh).                                                                                                                                                                                                                                                                                                                                                                                                        |
-| plant_id_eia                        | integer    |            | The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.                                                                                                                                                                                                                                                                                                                                                      |
-| plant_id_pudl                       | integer    |            | A manually assigned PUDL plant ID. May not be constant over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| plant_name_eia                      | string     |            | Plant name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| prime_mover_code                    | string     |            | Code for the type of prime mover (e.g. CT, CG)                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| report_date                         | date       |            | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| utility_id_eia                      | integer    |            | The EIA Utility Identification number.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| utility_id_pudl                     | integer    |            | A manually assigned PUDL utility ID. May not be stable over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| utility_name_eia                    | string     |            | The name of the utility.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Field Name**                                     | **Type**   | **Unit**   | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+|----------------------------------------------------|------------|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| data_maturity                                      | string     |            | Maturity of the source data published by EIA that is reflected in this record. EIA releases data incrementally over time, including monthly updates, annual year-to-date updates, provisional early releases of annual data, and final annual release data that is not expected to change further. Records sourced from multiple upstream EIA datasets may have no well defined data maturity. Records whose values have been inferred within PUDL will also have no data maturity. |
+| energy_source_code                                 | string     |            | A 2-3 letter code indicating the energy source (e.g. fuel type) associated with the record.                                                                                                                                                                                                                                                                                                                                                                                         |
+| fuel_consumed_for_electricity_units                | number     |            | Consumption for electric generation of the fuel type in physical unit.                                                                                                                                                                                                                                                                                                                                                                                                              |
+| fuel_consumed_units                                | number     |            | Consumption of the fuel type in physical unit. Note: this is the total quantity consumed for both electricity and, in the case of combined heat and power plants, process steam production.                                                                                                                                                                                                                                                                                         |
+| fuel_units                                         | string     |            | Reported unit of measure for fuel.                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| gross_generation_mwh                               | number     | MWh        | Gross electricity generation for the specified period in megawatt-hours (MWh).                                                                                                                                                                                                                                                                                                                                                                                                      |
+| net_generation_mwh                                 | number     | MWh        | Net electricity generation for the specified period in megawatt-hours (MWh).                                                                                                                                                                                                                                                                                                                                                                                                        |
+| plant_id_eia                                       | integer    |            | The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.                                                                                                                                                                                                                                                                                                                                                      |
+| plant_id_pudl                                      | integer    |            | A manually assigned PUDL plant ID. May not be constant over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| plant_name_eia                                     | string     |            | Plant name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| prime_mover_code                                   | string     |            | Code for the type of prime mover (e.g. CT, CG)                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| report_date                                        | date       |            | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| reporting_frequency_code_prime_mover_energy_source | string     |            | Prime mover and energy sourcelevel code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia_\_codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.                                                                                                                                                                |
+| utility_id_eia                                     | integer    |            | The EIA Utility Identification number.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| utility_id_pudl                                    | integer    |            | A manually assigned PUDL utility ID. May not be stable over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| utility_name_eia                                   | string     |            | The name of the utility.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 <a id="out-eia923-yearly-fuel-receipts-costs"></a>
 
@@ -2828,25 +2851,25 @@ Primary key:
 
 ### Additional Details
 
-This table is an aggregation of the more detailed data in the
-[core_eia923_\_fuel_receipts_costs](#core-eia923-fuel-receipts-costs) table. It provides a tidy timeseries
-of deliveries by fuel type for each plant. However, not all values in the
-original table can be aggregated meaningfully, so this table contains only a
-subset of the source table columns – primarily numerical values and a
-handful of categorical variables, plus additional attributes that are
-constant within each plant-fuel-time period grouping and associated with the
-plant or utility. When aggregating numerical values any sum that contains an
-NA value is treated as NA.
+> This table is an aggregation of the more detailed data in the
+> [core_eia923_\_fuel_receipts_costs](#core-eia923-fuel-receipts-costs) table. It provides a tidy timeseries
+> of deliveries by fuel type for each plant. However, not all values in the
+> original table can be aggregated meaningfully, so this table contains only a
+> subset of the source table columns – primarily numerical values and a
+> handful of categorical variables, plus additional attributes that are
+> constant within each plant-fuel-time period grouping and associated with the
+> plant or utility. When aggregating numerical values any sum that contains an
+> NA value is treated as NA.
 
-This table inherits canonicalized values for plants and utilities.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for plants and utilities.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -2894,29 +2917,30 @@ df <- read_parquet(
 
 ### Columns
 
-| **Field Name**             | **Type**   | **Unit**    | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-|----------------------------|------------|-------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| ash_content_pct            | number     | percent     | Ash content percentage by weight to the nearest 0.1 percent.                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| chlorine_content_ppm       | number     | ppm         | For coal only: the chlorine content in parts per million (ppm) to the nearest 0.001 ppm. If lab tests of the coal do not include the chlorine content, this field contains the amount specified in the contract with the supplier.                                                                                                                                                                                                                                                  |
-| data_maturity              | string     |             | Maturity of the source data published by EIA that is reflected in this record. EIA releases data incrementally over time, including monthly updates, annual year-to-date updates, provisional early releases of annual data, and final annual release data that is not expected to change further. Records sourced from multiple upstream EIA datasets may have no well defined data maturity. Records whose values have been inferred within PUDL will also have no data maturity. |
-| fuel_cost_per_mmbtu        | number     | USD / MMBtu | Average fuel cost per MMBTU of heat content in nominal USD.                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| fuel_cost_per_mmbtu_source | string     |             | Indicates the source of the values in the fuel_cost_per_mmbtu column. The fuel cost either comes directly from the EIA forms (original), was filled in from the EIA’s API using state-level averages (eiaapi), was filled in using a rolling average (rolling_avg) or When the records get aggregated together and contain multiple sources (mixed).                                                                                                                                |
-| fuel_mmbtu_per_unit        | number     |             | Heat content of the fuel in millions of Btus per physical unit. Note that units vary by fuel type (solid: short_ton, liquid: oil_barrel, gas: Mcf).                                                                                                                                                                                                                                                                                                                                 |
-| fuel_received_mmbtu        | number     | MMBtu       | Aggregated fuel receipts, in MMBTU, in EIA bulk electricity data.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| fuel_received_units        | number     |             | Quantity of fuel received. The unit varies by fuel type: short_ton for coal, oil_barrel for petroleum, and Mcf for natural gas. See the associated fuel_units column to determine which unit applies to each row.                                                                                                                                                                                                                                                                   |
-| fuel_type_code_pudl        | string     |             | Simplified fuel type code used in PUDL                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| mercury_content_ppm        | number     | ppm         | Mercury content in parts per million (ppm) to the nearest 0.001 ppm.                                                                                                                                                                                                                                                                                                                                                                                                                |
-| moisture_content_pct       | number     | percent     | For coal only: the moisture content of the fuel in terms of moisture percentage by weight. Reported to the nearest 0.01 percent.                                                                                                                                                                                                                                                                                                                                                    |
-| plant_id_eia               | integer    |             | The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.                                                                                                                                                                                                                                                                                                                                                      |
-| plant_id_pudl              | integer    |             | A manually assigned PUDL plant ID. May not be constant over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| plant_name_eia             | string     |             | Plant name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| report_date                | date       |             | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| state                      | string     |             | Two letter US state abbreviation.                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| sulfur_content_pct         | number     | percent     | Sulfur content percentage by weight to the nearest 0.01 percent.                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| total_fuel_cost            | number     | USD         | Total annual reported fuel costs for the plant part. Includes costs from all fuels.                                                                                                                                                                                                                                                                                                                                                                                                 |
-| utility_id_eia             | integer    |             | The EIA Utility Identification number.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| utility_id_pudl            | integer    |             | A manually assigned PUDL utility ID. May not be stable over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| utility_name_eia           | string     |             | The name of the utility.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Field Name**                 | **Type**   | **Unit**    | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+|--------------------------------|------------|-------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ash_content_pct                | number     | percent     | Ash content percentage by weight to the nearest 0.1 percent.                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| chlorine_content_ppm           | number     | ppm         | For coal only: the chlorine content in parts per million (ppm) to the nearest 0.001 ppm. If lab tests of the coal do not include the chlorine content, this field contains the amount specified in the contract with the supplier.                                                                                                                                                                                                                                                  |
+| data_maturity                  | string     |             | Maturity of the source data published by EIA that is reflected in this record. EIA releases data incrementally over time, including monthly updates, annual year-to-date updates, provisional early releases of annual data, and final annual release data that is not expected to change further. Records sourced from multiple upstream EIA datasets may have no well defined data maturity. Records whose values have been inferred within PUDL will also have no data maturity. |
+| fuel_cost_per_mmbtu            | number     | USD / MMBtu | Average fuel cost per MMBTU of heat content in nominal USD.                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| fuel_cost_per_mmbtu_source     | string     |             | Indicates the source of the values in the fuel_cost_per_mmbtu column. The fuel cost either comes directly from the EIA forms (original), was filled in from the EIA’s API using state-level averages (eiaapi), was filled in using a rolling average (rolling_avg) or When the records get aggregated together and contain multiple sources (mixed).                                                                                                                                |
+| fuel_mmbtu_per_unit            | number     |             | Heat content of the fuel in millions of Btus per physical unit. Note that units vary by fuel type (solid: short_ton, liquid: oil_barrel, gas: Mcf).                                                                                                                                                                                                                                                                                                                                 |
+| fuel_received_mmbtu            | number     | MMBtu       | Aggregated fuel receipts, in MMBTU, in EIA bulk electricity data.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| fuel_received_units            | number     |             | Quantity of fuel received. The unit varies by fuel type: short_ton for coal, oil_barrel for petroleum, and Mcf for natural gas. See the associated fuel_units column to determine which unit applies to each row.                                                                                                                                                                                                                                                                   |
+| fuel_type_code_pudl            | string     |             | Simplified fuel type code used in PUDL                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| mercury_content_ppm            | number     | ppm         | Mercury content in parts per million (ppm) to the nearest 0.001 ppm.                                                                                                                                                                                                                                                                                                                                                                                                                |
+| moisture_content_pct           | number     | percent     | For coal only: the moisture content of the fuel in terms of moisture percentage by weight. Reported to the nearest 0.01 percent.                                                                                                                                                                                                                                                                                                                                                    |
+| plant_id_eia                   | integer    |             | The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.                                                                                                                                                                                                                                                                                                                                                      |
+| plant_id_pudl                  | integer    |             | A manually assigned PUDL plant ID. May not be constant over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| plant_name_eia                 | string     |             | Plant name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| report_date                    | date       |             | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| reporting_frequency_code_plant | string     |             | Plant level code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia_\_codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.                                                                                                                                                                                       |
+| state                          | string     |             | Two letter US state abbreviation.                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| sulfur_content_pct             | number     | percent     | Sulfur content percentage by weight to the nearest 0.01 percent.                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| total_fuel_cost                | number     | USD         | Total annual reported fuel costs for the plant part. Includes costs from all fuels.                                                                                                                                                                                                                                                                                                                                                                                                 |
+| utility_id_eia                 | integer    |             | The EIA Utility Identification number.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| utility_id_pudl                | integer    |             | A manually assigned PUDL utility ID. May not be stable over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| utility_name_eia               | string     |             | The name of the utility.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 <a id="out-eia923-yearly-generation"></a>
 
@@ -2948,25 +2972,25 @@ Primary key:
 
 ### Additional Details
 
-This is the most granular information we have about how much electricity individual
-generators are producing, but only about half of all the generation reported in the
-`core_eia923__monthly_generation_fuel` appears in this table due to the different reporting
-requirements imposed on different types and sizes of generators.
+> This is the most granular information we have about how much electricity individual
+> generators are producing, but only about half of all the generation reported in the
+> `core_eia923__monthly_generation_fuel` appears in this table due to the different reporting
+> requirements imposed on different types and sizes of generators.
 
-Whenever possible, we use this generator-level net generation to estimate the heat rates
-of generation units and the marginal cost of electricity on a per-generator basis, but
-those calculations depend on plant-level fuel costs and sometimes uncertain or
-incomplete boiler-generator associations.
+> Whenever possible, we use this generator-level net generation to estimate the heat rates
+> of generation units and the marginal cost of electricity on a per-generator basis, but
+> those calculations depend on plant-level fuel costs and sometimes uncertain or
+> incomplete boiler-generator associations.
 
-This table inherits canonicalized values for plants and utilities.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for plants and utilities.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -3014,19 +3038,20 @@ df <- read_parquet(
 
 ### Columns
 
-| **Field Name**     | **Type**   | **Unit**   | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-|--------------------|------------|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| data_maturity      | string     |            | Maturity of the source data published by EIA that is reflected in this record. EIA releases data incrementally over time, including monthly updates, annual year-to-date updates, provisional early releases of annual data, and final annual release data that is not expected to change further. Records sourced from multiple upstream EIA datasets may have no well defined data maturity. Records whose values have been inferred within PUDL will also have no data maturity. |
-| generator_id       | string     |            | Generator ID is usually numeric, but sometimes includes letters. Make sure you treat it as a string!                                                                                                                                                                                                                                                                                                                                                                                |
-| net_generation_mwh | number     | MWh        | Net electricity generation for the specified period in megawatt-hours (MWh).                                                                                                                                                                                                                                                                                                                                                                                                        |
-| plant_id_eia       | integer    |            | The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.                                                                                                                                                                                                                                                                                                                                                      |
-| plant_id_pudl      | integer    |            | A manually assigned PUDL plant ID. May not be constant over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| plant_name_eia     | string     |            | Plant name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| report_date        | date       |            | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| unit_id_pudl       | integer    |            | Dynamically assigned PUDL unit id. WARNING: This ID is not guaranteed to be static long term as the input data and algorithm may evolve over time.                                                                                                                                                                                                                                                                                                                                  |
-| utility_id_eia     | integer    |            | The EIA Utility Identification number.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| utility_id_pudl    | integer    |            | A manually assigned PUDL utility ID. May not be stable over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| utility_name_eia   | string     |            | The name of the utility.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Field Name**                     | **Type**   | **Unit**   | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+|------------------------------------|------------|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| data_maturity                      | string     |            | Maturity of the source data published by EIA that is reflected in this record. EIA releases data incrementally over time, including monthly updates, annual year-to-date updates, provisional early releases of annual data, and final annual release data that is not expected to change further. Records sourced from multiple upstream EIA datasets may have no well defined data maturity. Records whose values have been inferred within PUDL will also have no data maturity. |
+| generator_id                       | string     |            | Generator ID is usually numeric, but sometimes includes letters. Make sure you treat it as a string!                                                                                                                                                                                                                                                                                                                                                                                |
+| net_generation_mwh                 | number     | MWh        | Net electricity generation for the specified period in megawatt-hours (MWh).                                                                                                                                                                                                                                                                                                                                                                                                        |
+| plant_id_eia                       | integer    |            | The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.                                                                                                                                                                                                                                                                                                                                                      |
+| plant_id_pudl                      | integer    |            | A manually assigned PUDL plant ID. May not be constant over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| plant_name_eia                     | string     |            | Plant name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| report_date                        | date       |            | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| reporting_frequency_code_generator | string     |            | Generator level code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia_\_codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.                                                                                                                                                                                   |
+| unit_id_pudl                       | integer    |            | Dynamically assigned PUDL unit id. WARNING: This ID is not guaranteed to be static long term as the input data and algorithm may evolve over time.                                                                                                                                                                                                                                                                                                                                  |
+| utility_id_eia                     | integer    |            | The EIA Utility Identification number.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| utility_id_pudl                    | integer    |            | A manually assigned PUDL utility ID. May not be stable over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| utility_name_eia                   | string     |            | The name of the utility.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 <a id="out-eia923-yearly-generation-fuel-by-generator"></a>
 
@@ -3059,39 +3084,39 @@ Primary key:
 
 ### Additional Details
 
-Based on allocating net electricity generation and fuel consumption reported in the EIA-923 generation and generation_fuel tables to individual generators.
+> Based on allocating net electricity generation and fuel consumption reported in the EIA-923 generation and generation_fuel tables to individual generators.
 
-The net generation and fuel consumption allocation
-method PUDL employs begins with the following context of the originally reported
-EIA-860 and EIA-923 data:
+> The net generation and fuel consumption allocation
+> method PUDL employs begins with the following context of the originally reported
+> EIA-860 and EIA-923 data:
 
-* The [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table is the authoritative source of
-  information about how much generation and fuel consumption is attributable to an
-  entire plant. This table has the most complete data coverage, but it is not the most
-  granular data reported.
-* The [core_eia923_\_monthly_generation](#core-eia923-monthly-generation) table contains the most granular net
-  generation data. It is reported at the `plant_id_eia`, `generator_id` and
-  `report_date` level. This table includes only ~40% of the total MWhs reported in
-  the [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
-* The [core_eia923_\_monthly_boiler_fuel](#core-eia923-monthly-boiler-fuel) table contains the most granular fuel
-  consumption data.  It is reported at the boiler/prime mover/energy source level. This
-  table includes only ~40% of the total MMBTUs reported in the
-  [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
-* The [core_eia860_\_scd_generators](#core-eia860-scd-generators) table provides an exhaustive list of all
-  generators whose generation is being reported in the
-  [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
+> * The [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table is the authoritative source of
+>   information about how much generation and fuel consumption is attributable to an
+>   entire plant. This table has the most complete data coverage, but it is not the most
+>   granular data reported.
+> * The [core_eia923_\_monthly_generation](#core-eia923-monthly-generation) table contains the most granular net
+>   generation data. It is reported at the `plant_id_eia`, `generator_id` and
+>   `report_date` level. This table includes only ~40% of the total MWhs reported in
+>   the [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
+> * The [core_eia923_\_monthly_boiler_fuel](#core-eia923-monthly-boiler-fuel) table contains the most granular fuel
+>   consumption data.  It is reported at the boiler/prime mover/energy source level. This
+>   table includes only ~40% of the total MMBTUs reported in the
+>   [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
+> * The [core_eia860_\_scd_generators](#core-eia860-scd-generators) table provides an exhaustive list of all
+>   generators whose generation is being reported in the
+>   [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
 
-In this table, PUDL aggregates the net generation and fuel consumption that has been allocated to the `generator_id`/`energy_source_code`/`prime_mover_code` level in the:ref:out_eia923_\_yearly_generation_fuel_by_generator_energy_source to the generator level.This process does not distinguish between primary and secondary energy_sources for generators. Net generation is allocated equally between energy source codes, so if a plant has multiple generators with the same prime_mover_code but different energy source codes the core_eia923_\_monthly_generation_fuel records will be associated similarly between these two generators. Allocated net generation will still be proportional to each generator’s net generation or capacity.
+> In this table, PUDL aggregates the net generation and fuel consumption that has been allocated to the `generator_id`/`energy_source_code`/`prime_mover_code` level in the:ref:out_eia923_\_yearly_generation_fuel_by_generator_energy_source to the generator level.This process does not distinguish between primary and secondary energy_sources for generators. Net generation is allocated equally between energy source codes, so if a plant has multiple generators with the same prime_mover_code but different energy source codes the core_eia923_\_monthly_generation_fuel records will be associated similarly between these two generators. Allocated net generation will still be proportional to each generator’s net generation or capacity.
 
-This table inherits canonicalized values for generators, plants, and utilities.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for generators, plants, and utilities.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -3184,29 +3209,29 @@ Primary key:
 
 ### Additional Details
 
-The net generation and fuel consumption allocation
-method PUDL employs begins with the following context of the originally reported
-EIA-860 and EIA-923 data:
+> The net generation and fuel consumption allocation
+> method PUDL employs begins with the following context of the originally reported
+> EIA-860 and EIA-923 data:
 
-* The [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table is the authoritative source of
-  information about how much generation and fuel consumption is attributable to an
-  entire plant. This table has the most complete data coverage, but it is not the most
-  granular data reported.
-* The [core_eia923_\_monthly_generation](#core-eia923-monthly-generation) table contains the most granular net
-  generation data. It is reported at the `plant_id_eia`, `generator_id` and
-  `report_date` level. This table includes only ~40% of the total MWhs reported in
-  the [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
-* The [core_eia923_\_monthly_boiler_fuel](#core-eia923-monthly-boiler-fuel) table contains the most granular fuel
-  consumption data.  It is reported at the boiler/prime mover/energy source level. This
-  table includes only ~40% of the total MMBTUs reported in the
-  [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
-* The [core_eia860_\_scd_generators](#core-eia860-scd-generators) table provides an exhaustive list of all
-  generators whose generation is being reported in the
-  [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
+> * The [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table is the authoritative source of
+>   information about how much generation and fuel consumption is attributable to an
+>   entire plant. This table has the most complete data coverage, but it is not the most
+>   granular data reported.
+> * The [core_eia923_\_monthly_generation](#core-eia923-monthly-generation) table contains the most granular net
+>   generation data. It is reported at the `plant_id_eia`, `generator_id` and
+>   `report_date` level. This table includes only ~40% of the total MWhs reported in
+>   the [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
+> * The [core_eia923_\_monthly_boiler_fuel](#core-eia923-monthly-boiler-fuel) table contains the most granular fuel
+>   consumption data.  It is reported at the boiler/prime mover/energy source level. This
+>   table includes only ~40% of the total MMBTUs reported in the
+>   [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
+> * The [core_eia860_\_scd_generators](#core-eia860-scd-generators) table provides an exhaustive list of all
+>   generators whose generation is being reported in the
+>   [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
 
-In this table, PUDL has allocated the net electricity generation and fuel consumption from [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) to the `generator_id`/`energy_source_code`/`prime_mover_code` level.
+> In this table, PUDL has allocated the net electricity generation and fuel consumption from [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) to the `generator_id`/`energy_source_code`/`prime_mover_code` level.
 
-The allocation process entails generating a fraction for each record based on the net generation in the [core_eia923_\_monthly_generation](#core-eia923-monthly-generation) table and the capacity from the [core_eia860_\_scd_generators](#core-eia860-scd-generators) table. This process does not distinguish between primary and secondary energy_sources for generators. Net generation is allocated equally between energy source codes, so if a plant has multiple generators with the same prime_mover_code but different energy source codes the core_eia923_\_monthly_generation_fuel records will be associated similarly between these two generators. Allocated net generation will still be proportional to each generator’s net generation or capacity.
+> The allocation process entails generating a fraction for each record based on the net generation in the [core_eia923_\_monthly_generation](#core-eia923-monthly-generation) table and the capacity from the [core_eia860_\_scd_generators](#core-eia860-scd-generators) table. This process does not distinguish between primary and secondary energy_sources for generators. Net generation is allocated equally between energy source codes, so if a plant has multiple generators with the same prime_mover_code but different energy source codes the core_eia923_\_monthly_generation_fuel records will be associated similarly between these two generators. Allocated net generation will still be proportional to each generator’s net generation or capacity.
 
 ### Access methods
 
@@ -3296,39 +3321,39 @@ Primary key:
 
 ### Additional Details
 
-The net generation and fuel consumption allocation
-method PUDL employs begins with the following context of the originally reported
-EIA-860 and EIA-923 data:
+> The net generation and fuel consumption allocation
+> method PUDL employs begins with the following context of the originally reported
+> EIA-860 and EIA-923 data:
 
-* The [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table is the authoritative source of
-  information about how much generation and fuel consumption is attributable to an
-  entire plant. This table has the most complete data coverage, but it is not the most
-  granular data reported.
-* The [core_eia923_\_monthly_generation](#core-eia923-monthly-generation) table contains the most granular net
-  generation data. It is reported at the `plant_id_eia`, `generator_id` and
-  `report_date` level. This table includes only ~40% of the total MWhs reported in
-  the [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
-* The [core_eia923_\_monthly_boiler_fuel](#core-eia923-monthly-boiler-fuel) table contains the most granular fuel
-  consumption data.  It is reported at the boiler/prime mover/energy source level. This
-  table includes only ~40% of the total MMBTUs reported in the
-  [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
-* The [core_eia860_\_scd_generators](#core-eia860-scd-generators) table provides an exhaustive list of all
-  generators whose generation is being reported in the
-  [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
+> * The [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table is the authoritative source of
+>   information about how much generation and fuel consumption is attributable to an
+>   entire plant. This table has the most complete data coverage, but it is not the most
+>   granular data reported.
+> * The [core_eia923_\_monthly_generation](#core-eia923-monthly-generation) table contains the most granular net
+>   generation data. It is reported at the `plant_id_eia`, `generator_id` and
+>   `report_date` level. This table includes only ~40% of the total MWhs reported in
+>   the [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
+> * The [core_eia923_\_monthly_boiler_fuel](#core-eia923-monthly-boiler-fuel) table contains the most granular fuel
+>   consumption data.  It is reported at the boiler/prime mover/energy source level. This
+>   table includes only ~40% of the total MMBTUs reported in the
+>   [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
+> * The [core_eia860_\_scd_generators](#core-eia860-scd-generators) table provides an exhaustive list of all
+>   generators whose generation is being reported in the
+>   [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) table.
 
-In this table, PUDL has scaled the net electricity generation and fuel consumption from [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) by ownership from [out_eia860_\_yearly_ownership](#out-eia860-yearly-ownership). Note that the utility_id_eia in this table refers to the OWNER of the generator, not the operator.
+> In this table, PUDL has scaled the net electricity generation and fuel consumption from [core_eia923_\_monthly_generation_fuel](#core-eia923-monthly-generation-fuel) by ownership from [out_eia860_\_yearly_ownership](#out-eia860-yearly-ownership). Note that the utility_id_eia in this table refers to the OWNER of the generator, not the operator.
 
-This process does not distinguish between primary and secondary energy_sources for generators. Net generation is allocated equally between energy source codes, so if a plant has multiple generators with the same prime_mover_code but different energy source codes the core_eia923_\_monthly_generation_fuel records will be associated similarly between these two generators. Allocated net generation will still be proportional to each generator’s net generation or capacity.
+> This process does not distinguish between primary and secondary energy_sources for generators. Net generation is allocated equally between energy source codes, so if a plant has multiple generators with the same prime_mover_code but different energy source codes the core_eia923_\_monthly_generation_fuel records will be associated similarly between these two generators. Allocated net generation will still be proportional to each generator’s net generation or capacity.
 
-This table inherits canonicalized values for generators and plants.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for generators and plants.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -3420,33 +3445,33 @@ Primary key:
 
 ### Additional Details
 
-Denormalized, combined data from the `core_eia923__monthly_generation_fuel` and
-`core_eia923__monthly_generation_fuel_nuclear` with nuclear generation aggregated from the nuclear
-generation unit level up to the plant prime mover level, so as to be compatible with
-fossil fuel generation data.
+> Denormalized, combined data from the `core_eia923__monthly_generation_fuel` and
+> `core_eia923__monthly_generation_fuel_nuclear` with nuclear generation aggregated from the nuclear
+> generation unit level up to the plant prime mover level, so as to be compatible with
+> fossil fuel generation data.
 
-This data can’t be easily linked to individual boilers, generators, and
-generation units, but it is provides the most complete coverage
-of fuel consumption and electricity generation for the entire generation fleet. We use
-the primary fuels and prime movers reported for each generator along with their
-capacities to attribute fuel consumption and generation when it isn’t directly reported
-in the `core_eia923__monthly_generation` and `core_eia923__monthly_boiler_fuel` tables in order to calculate
-capacity factors, heat rates, and the marginal cost of electricity.
+> This data can’t be easily linked to individual boilers, generators, and
+> generation units, but it is provides the most complete coverage
+> of fuel consumption and electricity generation for the entire generation fleet. We use
+> the primary fuels and prime movers reported for each generator along with their
+> capacities to attribute fuel consumption and generation when it isn’t directly reported
+> in the `core_eia923__monthly_generation` and `core_eia923__monthly_boiler_fuel` tables in order to calculate
+> capacity factors, heat rates, and the marginal cost of electricity.
 
-The table makes a distinction between all fuel consumed and fuel consumed for
-electricity generation because some units are also combined heat and power (CHP) units,
-and also provide high temperature process heat at the expense of net electricity
-generation.
+> The table makes a distinction between all fuel consumed and fuel consumed for
+> electricity generation because some units are also combined heat and power (CHP) units,
+> and also provide high temperature process heat at the expense of net electricity
+> generation.
 
-This table inherits canonicalized values for plants and utilities.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for plants and utilities.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -3494,25 +3519,26 @@ df <- read_parquet(
 
 ### Columns
 
-| **Field Name**                      | **Type**   | **Unit**   | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-|-------------------------------------|------------|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| data_maturity                       | string     |            | Maturity of the source data published by EIA that is reflected in this record. EIA releases data incrementally over time, including monthly updates, annual year-to-date updates, provisional early releases of annual data, and final annual release data that is not expected to change further. Records sourced from multiple upstream EIA datasets may have no well defined data maturity. Records whose values have been inferred within PUDL will also have no data maturity. |
-| energy_source_code                  | string     |            | A 2-3 letter code indicating the energy source (e.g. fuel type) associated with the record.                                                                                                                                                                                                                                                                                                                                                                                         |
-| fuel_consumed_for_electricity_mmbtu | number     | MMBtu      | Total consumption of fuel to produce electricity, in physical unit, year to date.                                                                                                                                                                                                                                                                                                                                                                                                   |
-| fuel_consumed_for_electricity_units | number     |            | Consumption for electric generation of the fuel type in physical unit.                                                                                                                                                                                                                                                                                                                                                                                                              |
-| fuel_consumed_mmbtu                 | number     | MMBtu      | Total consumption of fuel in physical unit, year to date. Note: this is the total quantity consumed for both electricity and, in the case of combined heat and power plants, process steam production.                                                                                                                                                                                                                                                                              |
-| fuel_consumed_units                 | number     |            | Consumption of the fuel type in physical unit. Note: this is the total quantity consumed for both electricity and, in the case of combined heat and power plants, process steam production.                                                                                                                                                                                                                                                                                         |
-| fuel_mmbtu_per_unit                 | number     |            | Heat content of the fuel in millions of Btus per physical unit. Note that units vary by fuel type (solid: short_ton, liquid: oil_barrel, gas: Mcf).                                                                                                                                                                                                                                                                                                                                 |
-| fuel_type_code_pudl                 | string     |            | Simplified fuel type code used in PUDL                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| net_generation_mwh                  | number     | MWh        | Net electricity generation for the specified period in megawatt-hours (MWh).                                                                                                                                                                                                                                                                                                                                                                                                        |
-| plant_id_eia                        | integer    |            | The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.                                                                                                                                                                                                                                                                                                                                                      |
-| plant_id_pudl                       | integer    |            | A manually assigned PUDL plant ID. May not be constant over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| plant_name_eia                      | string     |            | Plant name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| prime_mover_code                    | string     |            | Code for the type of prime mover (e.g. CT, CG)                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| report_date                         | date       |            | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| utility_id_eia                      | integer    |            | The EIA Utility Identification number.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| utility_id_pudl                     | integer    |            | A manually assigned PUDL utility ID. May not be stable over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| utility_name_eia                    | string     |            | The name of the utility.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Field Name**                                     | **Type**   | **Unit**   | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+|----------------------------------------------------|------------|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| data_maturity                                      | string     |            | Maturity of the source data published by EIA that is reflected in this record. EIA releases data incrementally over time, including monthly updates, annual year-to-date updates, provisional early releases of annual data, and final annual release data that is not expected to change further. Records sourced from multiple upstream EIA datasets may have no well defined data maturity. Records whose values have been inferred within PUDL will also have no data maturity. |
+| energy_source_code                                 | string     |            | A 2-3 letter code indicating the energy source (e.g. fuel type) associated with the record.                                                                                                                                                                                                                                                                                                                                                                                         |
+| fuel_consumed_for_electricity_mmbtu                | number     | MMBtu      | Total consumption of fuel to produce electricity, in physical unit, year to date.                                                                                                                                                                                                                                                                                                                                                                                                   |
+| fuel_consumed_for_electricity_units                | number     |            | Consumption for electric generation of the fuel type in physical unit.                                                                                                                                                                                                                                                                                                                                                                                                              |
+| fuel_consumed_mmbtu                                | number     | MMBtu      | Total consumption of fuel in physical unit, year to date. Note: this is the total quantity consumed for both electricity and, in the case of combined heat and power plants, process steam production.                                                                                                                                                                                                                                                                              |
+| fuel_consumed_units                                | number     |            | Consumption of the fuel type in physical unit. Note: this is the total quantity consumed for both electricity and, in the case of combined heat and power plants, process steam production.                                                                                                                                                                                                                                                                                         |
+| fuel_mmbtu_per_unit                                | number     |            | Heat content of the fuel in millions of Btus per physical unit. Note that units vary by fuel type (solid: short_ton, liquid: oil_barrel, gas: Mcf).                                                                                                                                                                                                                                                                                                                                 |
+| fuel_type_code_pudl                                | string     |            | Simplified fuel type code used in PUDL                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| net_generation_mwh                                 | number     | MWh        | Net electricity generation for the specified period in megawatt-hours (MWh).                                                                                                                                                                                                                                                                                                                                                                                                        |
+| plant_id_eia                                       | integer    |            | The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.                                                                                                                                                                                                                                                                                                                                                      |
+| plant_id_pudl                                      | integer    |            | A manually assigned PUDL plant ID. May not be constant over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| plant_name_eia                                     | string     |            | Plant name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| prime_mover_code                                   | string     |            | Code for the type of prime mover (e.g. CT, CG)                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| report_date                                        | date       |            | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| reporting_frequency_code_prime_mover_energy_source | string     |            | Prime mover and energy sourcelevel code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia_\_codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.                                                                                                                                                                |
+| utility_id_eia                                     | integer    |            | The EIA Utility Identification number.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| utility_id_pudl                                    | integer    |            | A manually assigned PUDL utility ID. May not be stable over time.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| utility_name_eia                                   | string     |            | The name of the utility.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 <a id="out-eia930-hourly-aggregated-demand"></a>
 
@@ -3541,7 +3567,7 @@ Primary key:
 
 ### Additional Details
 
-The spatial granularity of each record is indicated by aggregation_level.
+> The spatial granularity of each record is indicated by aggregation_level.
 
 ### Access methods
 
@@ -3623,10 +3649,10 @@ Primary key:
 
 ### Additional Details
 
-This table is based on `core_eia930__hourly_operations`,
-but adds imputed demand where the original data was missing or anomalous. Codes
-explaining why values have been imputed can be found in the
-`core_pudl__codes_imputation_reasons` table.
+> This table is based on `core_eia930__hourly_operations`,
+> but adds imputed demand where the original data was missing or anomalous. Codes
+> explaining why values have been imputed can be found in the
+> `core_pudl__codes_imputation_reasons` table.
 
 ### Access methods
 
@@ -3718,7 +3744,7 @@ Primary key:
 
 ### Additional Details
 
-This table is based on `core_eia930__hourly_subregion_demand`, but adds imputed demand where the original data was missing or anomalous. Codes explaining why values have been imputed can be found in the `core_pudl__codes_imputation_reasons` table.
+> This table is based on `core_eia930__hourly_subregion_demand`, but adds imputed demand where the original data was missing or anomalous. Codes explaining why values have been imputed can be found in the `core_pudl__codes_imputation_reasons` table.
 
 ### Access methods
 
@@ -3805,41 +3831,41 @@ Primary key:
 
 ### Additional Details
 
-This table includes all monthly attributes
-for all generators reported to EIA-860 and EIA-923.
+> This table includes all monthly attributes
+> for all generators reported to EIA-860 and EIA-923.
 
-To provide a complete picture of generator data, this table compiles data from many
-different EIA tables, including directly reported, imputed and calculated columns.
-We suggest using this table if you want to explore monthly attributes about generators
-and would rather use a more complete and denormalized table. If you are more interested
-in the originally reported values, we recommend searching for core_eia with the column
-you are most interested in.
+> To provide a complete picture of generator data, this table compiles data from many
+> different EIA tables, including directly reported, imputed and calculated columns.
+> We suggest using this table if you want to explore monthly attributes about generators
+> and would rather use a more complete and denormalized table. If you are more interested
+> in the originally reported values, we recommend searching for core_eia with the column
+> you are most interested in.
 
-The calculations of capacity factor, heat rate, fuel cost per MMBTU and fuel cost per MWh
-are based on the allocation of net generation reported on the basis of plant, prime mover
-and energy source to individual generators - which comes from this table:
-[out_eia923_\_monthly_generation_fuel_by_generator](#out-eia923-monthly-generation-fuel-by-generator).
+> The calculations of capacity factor, heat rate, fuel cost per MMBTU and fuel cost per MWh
+> are based on the allocation of net generation reported on the basis of plant, prime mover
+> and energy source to individual generators - which comes from this table:
+> [out_eia923_\_monthly_generation_fuel_by_generator](#out-eia923-monthly-generation-fuel-by-generator).
 
-Heat rates by generator-monthly are estimated by using
-allocated estimates for per-generator net generation and fuel consumption as well as the
-[core_eia923_\_monthly_boiler_fuel](#core-eia923-monthly-boiler-fuel) table, which reports fuel consumed by boiler.
-Heat rates are necessary to estimate the amount of fuel consumed by a generation unit,
-and thus the fuel cost per MWh generated.
+> Heat rates by generator-monthly are estimated by using
+> allocated estimates for per-generator net generation and fuel consumption as well as the
+> [core_eia923_\_monthly_boiler_fuel](#core-eia923-monthly-boiler-fuel) table, which reports fuel consumed by boiler.
+> Heat rates are necessary to estimate the amount of fuel consumed by a generation unit,
+> and thus the fuel cost per MWh generated.
 
-Plant specific fuel prices are taken from the
-[core_eia923_\_fuel_receipts_costs](#core-eia923-fuel-receipts-costs) table, which only has ~70% coverage,
-leading to some generators with heat rate estimates still lacking fuel cost
-estimates.
+> Plant specific fuel prices are taken from the
+> [core_eia923_\_fuel_receipts_costs](#core-eia923-fuel-receipts-costs) table, which only has ~70% coverage,
+> leading to some generators with heat rate estimates still lacking fuel cost
+> estimates.
 
-This table inherits canonicalized values for generators, plants, and utilities.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for generators, plants, and utilities.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -4031,14 +4057,14 @@ Primary key:
 
 ### Additional Details
 
-The purpose of this table is to help determine what generator records are associated
-with every plant part record. The plant part records have a one to many relationship
-to the associated ‘plant_gen’ records. The ‘plant_gen’ records are also included in
-the plant part records, so for these records there is a one to one relationship and
-the `record_id_eia` and the `record_id_eia_plant_gen` are the same.
+> The purpose of this table is to help determine what generator records are associated
+> with every plant part record. The plant part records have a one to many relationship
+> to the associated ‘plant_gen’ records. The ‘plant_gen’ records are also included in
+> the plant part records, so for these records there is a one to one relationship and
+> the `record_id_eia` and the `record_id_eia_plant_gen` are the same.
 
-All of the columns in this table that have a suffix of ‘_plant_gen’ are attributes of
-the `record_id_eia_plant_gen` record.
+> All of the columns in this table that have a suffix of ‘_plant_gen’ are attributes of
+> the `record_id_eia_plant_gen` record.
 
 ### Access methods
 
@@ -4132,15 +4158,15 @@ Primary key:
 
 ### Additional Details
 
-This table inherits canonicalized values for boilers, plants, and utilities.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for boilers, plants, and utilities.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -4264,6 +4290,7 @@ df <- read_parquet(
 | regulation_particulate                           | string     |                    | EIA short code for most stringent type of statute or regulation code under which the boiler is operating for particulate matter control standards.                                                                                                                                                                                                                                                                                                                                  |
 | regulation_so2                                   | string     |                    | EIA short code for most stringent type of statute or regulation code under which the boiler is operating for sulfur dioxide control standards.                                                                                                                                                                                                                                                                                                                                      |
 | report_date                                      | date       |                    | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| reporting_frequency_code_boiler                  | string     |                    | Boiler level code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia_\_codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.                                                                                                                                                                                      |
 | so2_control_existing_caaa_compliance_strategy_1  | string     |                    | Existing strategies to meet the sulfur dioxide requirements of Title IV of the Clean Air Act Amendment of 1990.                                                                                                                                                                                                                                                                                                                                                                     |
 | so2_control_existing_caaa_compliance_strategy_2  | string     |                    | Existing strategies to meet the sulfur dioxide requirements of Title IV of the Clean Air Act Amendment of 1990.                                                                                                                                                                                                                                                                                                                                                                     |
 | so2_control_existing_caaa_compliance_strategy_3  | string     |                    | Existing strategies to meet the sulfur dioxide requirements of Title IV of the Clean Air Act Amendment of 1990.                                                                                                                                                                                                                                                                                                                                                                     |
@@ -4328,41 +4355,41 @@ Primary key:
 
 ### Additional Details
 
-This table includes all yearly attributes
-for all generators reported to EIA-860 and EIA-923.
+> This table includes all yearly attributes
+> for all generators reported to EIA-860 and EIA-923.
 
-To provide a complete picture of generator data, this table compiles data from many
-different EIA tables, including directly reported, imputed and calculated columns.
-We suggest using this table if you want to explore yearly attributes about generators
-and would rather use a more complete and denormalized table. If you are more interested
-in the originally reported values, we recommend searching for core_eia with the column
-you are most interested in.
+> To provide a complete picture of generator data, this table compiles data from many
+> different EIA tables, including directly reported, imputed and calculated columns.
+> We suggest using this table if you want to explore yearly attributes about generators
+> and would rather use a more complete and denormalized table. If you are more interested
+> in the originally reported values, we recommend searching for core_eia with the column
+> you are most interested in.
 
-The calculations of capacity factor, heat rate, fuel cost per MMBTU and fuel cost per MWh
-are based on the allocation of net generation reported on the basis of plant, prime mover
-and energy source to individual generators - which comes from this table:
-[out_eia923_\_yearly_generation_fuel_by_generator](#out-eia923-yearly-generation-fuel-by-generator).
+> The calculations of capacity factor, heat rate, fuel cost per MMBTU and fuel cost per MWh
+> are based on the allocation of net generation reported on the basis of plant, prime mover
+> and energy source to individual generators - which comes from this table:
+> [out_eia923_\_yearly_generation_fuel_by_generator](#out-eia923-yearly-generation-fuel-by-generator).
 
-Heat rates by generator-yearly are estimated by using
-allocated estimates for per-generator net generation and fuel consumption as well as the
-[core_eia923_\_monthly_boiler_fuel](#core-eia923-monthly-boiler-fuel) table, which reports fuel consumed by boiler.
-Heat rates are necessary to estimate the amount of fuel consumed by a generation unit,
-and thus the fuel cost per MWh generated.
+> Heat rates by generator-yearly are estimated by using
+> allocated estimates for per-generator net generation and fuel consumption as well as the
+> [core_eia923_\_monthly_boiler_fuel](#core-eia923-monthly-boiler-fuel) table, which reports fuel consumed by boiler.
+> Heat rates are necessary to estimate the amount of fuel consumed by a generation unit,
+> and thus the fuel cost per MWh generated.
 
-Plant specific fuel prices are taken from the
-[core_eia923_\_fuel_receipts_costs](#core-eia923-fuel-receipts-costs) table, which only has ~70% coverage,
-leading to some generators with heat rate estimates still lacking fuel cost
-estimates.
+> Plant specific fuel prices are taken from the
+> [core_eia923_\_fuel_receipts_costs](#core-eia923-fuel-receipts-costs) table, which only has ~70% coverage,
+> leading to some generators with heat rate estimates still lacking fuel cost
+> estimates.
 
-This table inherits canonicalized values for generators, plants, and utilities.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for generators, plants, and utilities.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -4555,35 +4582,35 @@ Primary key:
 
 ### Additional Details
 
-Generators that report to EIA can have
-multiple utility owners. EIA reports the ownership fraction for each of the owners
-of generators (see [core_eia860_\_scd_ownership](#core-eia860-scd-ownership)). This table includes two records
-for each generator’s owner: one record represents a total ownership stake and the
-other record represents a proportional ownership stake (the `ownership_record_type`
-column labeled as “total” and “owned” respectively). All of the values reported for
-these generator-owner records are scaled to the ownership stake (represented by
-`fraction_owned`).
+> Generators that report to EIA can have
+> multiple utility owners. EIA reports the ownership fraction for each of the owners
+> of generators (see [core_eia860_\_scd_ownership](#core-eia860-scd-ownership)). This table includes two records
+> for each generator’s owner: one record represents a total ownership stake and the
+> other record represents a proportional ownership stake (the `ownership_record_type`
+> column labeled as “total” and “owned” respectively). All of the values reported for
+> these generator-owner records are scaled to the ownership stake (represented by
+> `fraction_owned`).
 
-This table was created to represent every possible version of ownership slices of the
-EIA generators. It is primarily used as an input to [out_eia_\_yearly_plant_parts](#out-eia-yearly-plant-parts).
+> This table was created to represent every possible version of ownership slices of the
+> EIA generators. It is primarily used as an input to [out_eia_\_yearly_plant_parts](#out-eia-yearly-plant-parts).
 
-The `utility_id_eia`, `utility_id_pudl` and `utility_name_eia` columns describe
-the *owner* of each generator slice. Jointly owned generators are typically run by a
-single utility on behalf of all of their owners, and that operator is identified
-separately by the `operator_utility_id_eia`, `operator_utility_id_pudl` and
-`operator_utility_name_eia` columns.
-For generators that are absent from [core_eia860_\_scd_ownership](#core-eia860-scd-ownership) the owner and the
-operator are the same utility.
+> The `utility_id_eia`, `utility_id_pudl` and `utility_name_eia` columns describe
+> the *owner* of each generator slice. Jointly owned generators are typically run by a
+> single utility on behalf of all of their owners, and that operator is identified
+> separately by the `operator_utility_id_eia`, `operator_utility_id_pudl` and
+> `operator_utility_name_eia` columns.
+> For generators that are absent from [core_eia860_\_scd_ownership](#core-eia860-scd-ownership) the owner and the
+> operator are the same utility.
 
-This table inherits canonicalized values for generators, plants, and utilities.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for generators, plants, and utilities.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -4697,39 +4724,39 @@ Primary key:
 
 ### Additional Details
 
-Practically speaking, a plant is a collection of generator(s). There
-are many attributes of generators (i.e. prime mover, primary fuel source, technology
-type). We can use these generator attributes to group generator records into larger
-aggregate records which we call “plant parts”. A plant part is a record which
-corresponds to a particular collection of generators that all share an identical
-attribute and utility owner. E.g. all of the generators with unit_id=2, or all of the
-generators with coal as their primary fuel source.
+> Practically speaking, a plant is a collection of generator(s). There
+> are many attributes of generators (i.e. prime mover, primary fuel source, technology
+> type). We can use these generator attributes to group generator records into larger
+> aggregate records which we call “plant parts”. A plant part is a record which
+> corresponds to a particular collection of generators that all share an identical
+> attribute and utility owner. E.g. all of the generators with unit_id=2, or all of the
+> generators with coal as their primary fuel source.
 
-The EIA data about power plants (from EIA 923 and 860) is reported in tables
-with records that correspond to mostly generators and plants. Other datasets
-(cough cough FERC1) are less well organized and include plants, generators and
-other plant parts all in the same table without any clear labels. This plant part table
-is an attempt to create records corresponding to many different plant parts in order to
-connect specific slices of EIA plants to other datasets.
+> The EIA data about power plants (from EIA 923 and 860) is reported in tables
+> with records that correspond to mostly generators and plants. Other datasets
+> (cough cough FERC1) are less well organized and include plants, generators and
+> other plant parts all in the same table without any clear labels. This plant part table
+> is an attempt to create records corresponding to many different plant parts in order to
+> connect specific slices of EIA plants to other datasets.
 
-Because generators are often owned by multiple utilities, another dimension of
-this plant part table involves generating two records for each owner: one for the
-portion of the plant part they own and one for the plant part as a whole. The
-portion records are labeled in the `ownership_record_type` column as `owned`
-and the total records are labeled as `total`.
+> Because generators are often owned by multiple utilities, another dimension of
+> this plant part table involves generating two records for each owner: one for the
+> portion of the plant part they own and one for the plant part as a whole. The
+> portion records are labeled in the `ownership_record_type` column as `owned`
+> and the total records are labeled as `total`.
 
-This table includes A LOT of duplicative information about EIA plants. It is primarily
-meant for use as an input into the record linkage between FERC1 plants and EIA.
+> This table includes A LOT of duplicative information about EIA plants. It is primarily
+> meant for use as an input into the record linkage between FERC1 plants and EIA.
 
-This table inherits canonicalized values for generators, plants, and utilities.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for generators, plants, and utilities.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -4851,15 +4878,15 @@ Primary key:
 
 ### Additional Details
 
-This table inherits canonicalized values for plants.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for plants.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -4948,7 +4975,7 @@ df <- read_parquet(
 | primary_purpose_id_naics                     | integer    |            | North American Industry Classification System (NAICS) code that best describes the primary purpose of the reporting plant                                                                                                                                                                                                                                                                                                                                                           |
 | regulatory_status_code                       | string     |            | Indicates whether the plant is regulated or non-regulated.                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | report_date                                  | date       |            | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| reporting_frequency_code                     | string     |            | Code that specifies what time period data has to be reported (i.e. monthly data or annual totals) and how often the power plant reports this data to EIA. See reporting_frequencies_eia for more details.                                                                                                                                                                                                                                                                           |
+| reporting_frequency_code_plant               | string     |            | Plant level code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia_\_codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.                                                                                                                                                                                       |
 | sector_id_eia                                | integer    |            | EIA assigned sector ID, corresponding to high level NAICS sector, designated by the primary purpose, regulatory status and plant-level combined heat and power status                                                                                                                                                                                                                                                                                                               |
 | sector_name_eia                              | string     |            | EIA assigned sector name, corresponding to high level NAICS sector, designated by the primary purpose, regulatory status and plant-level combined heat and power status                                                                                                                                                                                                                                                                                                             |
 | service_area                                 | string     |            | Service area in which plant is located; for unregulated companies, it’s the electric utility with which plant is interconnected                                                                                                                                                                                                                                                                                                                                                     |
@@ -4991,15 +5018,15 @@ Primary key:
 
 ### Additional Details
 
-This table inherits canonicalized values for utilities.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for utilities.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -5105,21 +5132,21 @@ Primary key:
 
 ### Additional Details
 
-This table summarizes several inferred
-operational characteristics for each EPA CEMS emissions unit for every calendar year
-that has a full trailing window of usable EPA CEMS quarters available. It uses hourly
-CEMS gross load and fuel heat content over a trailing three calendar year window to
-estimate values for the final year of that window. The earliest year for which
-operational characteristics are estimated is constrained by how far back the trailing
-window can reach. The first three years of EPA CEMS reporting (1995-1997) are excluded
-as unusable due to poor data quality and inconsistent unit coverage. This means the
-earliest year for which we estimate operational characteristics is 2000, not 1997.
+> This table summarizes several inferred
+> operational characteristics for each EPA CEMS emissions unit for every calendar year
+> that has a full trailing window of usable EPA CEMS quarters available. It uses hourly
+> CEMS gross load and fuel heat content over a trailing three calendar year window to
+> estimate values for the final year of that window. The earliest year for which
+> operational characteristics are estimated is constrained by how far back the trailing
+> window can reach. The first three years of EPA CEMS reporting (1995-1997) are excluded
+> as unusable due to poor data quality and inconsistent unit coverage. This means the
+> earliest year for which we estimate operational characteristics is 2000, not 1997.
 
-The values are not directly reported to source agencies. They are derived from observed
-hourly operations. These variables should be treated as an analytical estimate rather
-than as reported plant characteristics.
+> The values are not directly reported to source agencies. They are derived from observed
+> hourly operations. These variables should be treated as an analytical estimate rather
+> than as reported plant characteristics.
 
-For methodological details, see [Generator Operational Characteristics](../methodology/operational_characteristics.html.md).
+> For methodological details, see [Generator Operational Characteristics](../methodology/operational_characteristics.html.md).
 
 ### Access methods
 
@@ -5211,12 +5238,12 @@ Primary key:
 
 ### Additional Details
 
-This table is a concatenation of the following plant tables:
+> This table is a concatenation of the following plant tables:
 
-* core_ferc1_\_yearly_steam_plants_sched402
-* core_ferc1_\_yearly_hydroelectric_plants_sched406
-* core_ferc1_\_yearly_small_plants_sched410
-* core_ferc1_\_yearly_pumped_storage_plants_sched408
+> * core_ferc1_\_yearly_steam_plants_sched402
+> * core_ferc1_\_yearly_hydroelectric_plants_sched406
+> * core_ferc1_\_yearly_small_plants_sched410
+> * core_ferc1_\_yearly_pumped_storage_plants_sched408
 
 ### Access methods
 
@@ -5635,7 +5662,7 @@ Primary key:
 
 ### Additional Details
 
-Electric utility plant refers to FERC Account 108. Section B includes the Balances at End of Year According to Functional Classification (plant_function).
+> Electric utility plant refers to FERC Account 108. Section B includes the Balances at End of Year According to Functional Classification (plant_function).
 
 ### Access methods
 
@@ -5727,7 +5754,7 @@ Primary key:
 
 ### Additional Details
 
-Electric utility plant refers to FERC Account 108.
+> Electric utility plant refers to FERC Account 108.
 
 ### Access methods
 
@@ -5821,7 +5848,7 @@ Primary key:
 
 ### Additional Details
 
-This table contains details at a variety of levels of granularity.There are many free-form text fields in this table which results in respondents filling out this table very differently from each other or from year to year. We recommend using this table carefully with one utility-year at a time - not attempting to perform analysis across long time-series or across utilities without much caution and cleaning. This table only contains information from Section C: Factors Used in Estimating Depreciation Charges.
+> This table contains details at a variety of levels of granularity.There are many free-form text fields in this table which results in respondents filling out this table very differently from each other or from year to year. We recommend using this table carefully with one utility-year at a time - not attempting to perform analysis across long time-series or across utilities without much caution and cleaning. This table only contains information from Section C: Factors Used in Estimating Depreciation Charges.
 
 ### Access methods
 
@@ -5915,7 +5942,7 @@ Primary key:
 
 ### Additional Details
 
-Electric Plant refers to FERC Accounts 403, 404, and 405. This table only contains information from Section A: Summary of depreciation and amortization changes.
+> Electric Plant refers to FERC Accounts 403, 404, and 405. This table only contains information from Section A: Summary of depreciation and amortization changes.
 
 ### Access methods
 
@@ -6005,16 +6032,16 @@ Primary key:
 
 ### Additional Details
 
-This table is derived from four FERC Form 1 accounting tables with nested calculations:
+> This table is derived from four FERC Form 1 accounting tables with nested calculations:
 
-* core_ferc1_\_yearly_balance_sheet_assets_sched110
-* core_ferc1_\_yearly_utility_plant_summary_sched200
-* core_ferc1_\_yearly_plant_in_service_sched204
-* core_ferc1_\_yearly_depreciation_by_function_sched219
+> * core_ferc1_\_yearly_balance_sheet_assets_sched110
+> * core_ferc1_\_yearly_utility_plant_summary_sched200
+> * core_ferc1_\_yearly_plant_in_service_sched204
+> * core_ferc1_\_yearly_depreciation_by_function_sched219
 
-We reconciled the nested calculations within these tables and then identified the most granular data across the tables.
-We applied slight modifications to three columns (utility_type, plant_function & plant_status) as compared to the originally reported values in our core tables. The modifications were applied to either provide more specificity (i.e. we converted some total utility_type’s into electric) or to condense similar categories for easier analysis (i.e. creating a hydraulic_production plant_function by combining hydraulic_production_conventional and hydraulic_production_pumped_storage).
-See `pudl.output.ferc1.Exploder` for more details. This table was made entirely with support and direction from RMI.
+> We reconciled the nested calculations within these tables and then identified the most granular data across the tables.
+> We applied slight modifications to three columns (utility_type, plant_function & plant_status) as compared to the originally reported values in our core tables. The modifications were applied to either provide more specificity (i.e. we converted some total utility_type’s into electric) or to condense similar categories for easier analysis (i.e. creating a hydraulic_production plant_function by combining hydraulic_production_conventional and hydraulic_production_pumped_storage).
+> See `pudl.output.ferc1.Exploder` for more details. This table was made entirely with support and direction from RMI.
 
 ### Access methods
 
@@ -6108,14 +6135,14 @@ Primary key:
 
 ### Additional Details
 
-This table is derived from two FERC Form 1 accounting tables with nested calculations:
+> This table is derived from two FERC Form 1 accounting tables with nested calculations:
 
-* core_ferc1_\_yearly_balance_sheet_liabilities_sched110
-* core_ferc1_\_yearly_retained_earnings_sched118
+> * core_ferc1_\_yearly_balance_sheet_liabilities_sched110
+> * core_ferc1_\_yearly_retained_earnings_sched118
 
-We reconciled the nested calculations within these tables and then identified the most granular data across the tables.
-We applied slight modifications to three columns (utility_type, plant_function & plant_status) as compared to the originally reported values in our core tables. The modifications were applied to either provide more specificity (i.e. we converted some total utility_type’s into electric) or to condense similar categories for easier analysis (i.e. creating a hydraulic_production plant_function by combining hydraulic_production_conventional and hydraulic_production_pumped_storage).
-See `pudl.output.ferc1.Exploder` for more details. This table was made entirely with support and direction from RMI.
+> We reconciled the nested calculations within these tables and then identified the most granular data across the tables.
+> We applied slight modifications to three columns (utility_type, plant_function & plant_status) as compared to the originally reported values in our core tables. The modifications were applied to either provide more specificity (i.e. we converted some total utility_type’s into electric) or to condense similar categories for easier analysis (i.e. creating a hydraulic_production plant_function by combining hydraulic_production_conventional and hydraulic_production_pumped_storage).
+> See `pudl.output.ferc1.Exploder` for more details. This table was made entirely with support and direction from RMI.
 
 ### Access methods
 
@@ -6206,16 +6233,16 @@ Primary key:
 
 ### Additional Details
 
-This table is derived from four FERC Form 1 accounting tables with nested calculations:
+> This table is derived from four FERC Form 1 accounting tables with nested calculations:
 
-* [core_ferc1_\_yearly_income_statements_sched114](#core-ferc1-yearly-income-statements-sched114)
-* [core_ferc1_\_yearly_depreciation_summary_sched336](#core-ferc1-yearly-depreciation-summary-sched336)
-* [core_ferc1_\_yearly_operating_expenses_sched320](#core-ferc1-yearly-operating-expenses-sched320)
-* [core_ferc1_\_yearly_operating_revenues_sched300](#core-ferc1-yearly-operating-revenues-sched300)
+> * [core_ferc1_\_yearly_income_statements_sched114](#core-ferc1-yearly-income-statements-sched114)
+> * [core_ferc1_\_yearly_depreciation_summary_sched336](#core-ferc1-yearly-depreciation-summary-sched336)
+> * [core_ferc1_\_yearly_operating_expenses_sched320](#core-ferc1-yearly-operating-expenses-sched320)
+> * [core_ferc1_\_yearly_operating_revenues_sched300](#core-ferc1-yearly-operating-revenues-sched300)
 
-We reconciled the nested calculations within these tables and then identified the most granular data across the tables.
-We applied slight modifications to two columns (utility_type & plant_function) as compared to the originally reported values in our core tables. The modifications were applied to either provide more specificity (i.e. we converted some total utility_type’s into electric) or to condense similar categories for easier analysis (i.e. creating a hydraulic_production plant_function by combining hydraulic_production_conventional and hydraulic_production_pumped_storage).
-See `pudl.output.ferc1.Exploder` for more details. This table was made entirely with support and direction from RMI.
+> We reconciled the nested calculations within these tables and then identified the most granular data across the tables.
+> We applied slight modifications to two columns (utility_type & plant_function) as compared to the originally reported values in our core tables. The modifications were applied to either provide more specificity (i.e. we converted some total utility_type’s into electric) or to condense similar categories for easier analysis (i.e. creating a hydraulic_production plant_function by combining hydraulic_production_conventional and hydraulic_production_pumped_storage).
+> See `pudl.output.ferc1.Exploder` for more details. This table was made entirely with support and direction from RMI.
 
 ### Access methods
 
@@ -6307,7 +6334,7 @@ Primary key:
 
 ### Additional Details
 
-Electric Energy Account, dispositions only. Schedule 401a. Electricity utilities delivered to end users, internal losses, etc.
+> Electric Energy Account, dispositions only. Schedule 401a. Electricity utilities delivered to end users, internal losses, etc.
 
 ### Access methods
 
@@ -6395,7 +6422,7 @@ Primary key:
 
 ### Additional Details
 
-Electric Energy Account, sources only. Schedule 401a. Amount of electricity the utility obtained from each of several sources.
+> Electric Energy Account, sources only. Schedule 401a. Amount of electricity the utility obtained from each of several sources.
 
 ### Access methods
 
@@ -6484,7 +6511,7 @@ Primary key:
 
 ### Additional Details
 
-Large plants have an installed nameplate capacity of more than 10 MW.
+> Large plants have an installed nameplate capacity of more than 10 MW.
 
 ### Access methods
 
@@ -6779,7 +6806,7 @@ Primary key:
 
 ### Additional Details
 
-This table includes only the structured part of schedule 300. There are a number of revenue_type’s that do not have sales_mwh,or avg_customers_per_month provided, in which case these columnswill be NULL.
+> This table includes only the structured part of schedule 300. There are a number of revenue_type’s that do not have sales_mwh,or avg_customers_per_month provided, in which case these columnswill be NULL.
 
 ### Access methods
 
@@ -7046,7 +7073,7 @@ Primary key:
 
 ### Additional Details
 
-Account numbers correspond to the FERC Uniform System of Accounts for Electric Plant, which is defined in Code of Federal Regulations (CFR) Title 18, Chapter I, Subchapter C, Part 101. (See e.g. [https://www.law.cornell.edu/cfr/text/18/part-101](https://www.law.cornell.edu/cfr/text/18/part-101)). Each FERC respondent reports starting and ending balances for each account annually. Balances are organization wide, and are not broken down on a per-plant basis. End of year balance should equal beginning year balance plus the sum of additions, retirements, adjustments, and transfers.
+> Account numbers correspond to the FERC Uniform System of Accounts for Electric Plant, which is defined in Code of Federal Regulations (CFR) Title 18, Chapter I, Subchapter C, Part 101. (See e.g. [https://www.law.cornell.edu/cfr/text/18/part-101](https://www.law.cornell.edu/cfr/text/18/part-101)). Each FERC respondent reports starting and ending balances for each account annually. Balances are organization wide, and are not broken down on a per-plant basis. End of year balance should equal beginning year balance plus the sum of additions, retirements, adjustments, and transfers.
 
 ### Access methods
 
@@ -7142,7 +7169,7 @@ Primary key:
 
 ### Additional Details
 
-As reported in Schedule 408 of FERC Form 1.
+> As reported in Schedule 408 of FERC Form 1.
 
 ### Access methods
 
@@ -7260,7 +7287,7 @@ Source:
 
 Primary key:
 : This table has no primary key. The primary key for this table would be record_id,
-  however a small number of these values are duplicated in 2021, 2022, and 2024.
+  : however a small number of these values are duplicated in 2021, 2022, and 2024.
 
 ### Usage Warnings
 
@@ -7269,9 +7296,9 @@ Primary key:
 
 ### Additional Details
 
-This table has data about inter-utility power purchases. This includes how much electricity was purchased, how much it cost, and who it was purchased from. Unfortunately the field describing which other utility the power was being bought from (`seller_name`) is poorly standardized, making it difficult to correlate with other data.
+> This table has data about inter-utility power purchases. This includes how much electricity was purchased, how much it cost, and who it was purchased from. Unfortunately the field describing which other utility the power was being bought from (`seller_name`) is poorly standardized, making it difficult to correlate with other data.
 
-Purchased Power is considered FERC Account 555 according to FERC’s Uniform System of Accounts. Reported on pages 326-327 of FERC Form 1.
+> Purchased Power is considered FERC Account 555 according to FERC’s Uniform System of Accounts. Reported on pages 326-327 of FERC Form 1.
 
 ### Access methods
 
@@ -7371,15 +7398,15 @@ Primary key:
 
 ### Additional Details
 
-This table is derived from seven FERC Form 1 accounting tables with nested calculations. We reconciled these nested calculations and then identified the most granular data across the tables.
-Here are the three direct upstream inputs - the two `detailed` tables have several `core_ferc1` inputs each:
+> This table is derived from seven FERC Form 1 accounting tables with nested calculations. We reconciled these nested calculations and then identified the most granular data across the tables.
+> Here are the three direct upstream inputs - the two `detailed` tables have several `core_ferc1` inputs each:
 
-* [out_ferc1_\_yearly_detailed_balance_sheet_assets](#out-ferc1-yearly-detailed-balance-sheet-assets)
-* [out_ferc1_\_yearly_detailed_balance_sheet_liabilities](#out-ferc1-yearly-detailed-balance-sheet-liabilities)
-* [core_ferc1_\_yearly_operating_expenses_sched320](#core-ferc1-yearly-operating-expenses-sched320)
+> * [out_ferc1_\_yearly_detailed_balance_sheet_assets](#out-ferc1-yearly-detailed-balance-sheet-assets)
+> * [out_ferc1_\_yearly_detailed_balance_sheet_liabilities](#out-ferc1-yearly-detailed-balance-sheet-liabilities)
+> * [core_ferc1_\_yearly_operating_expenses_sched320](#core-ferc1-yearly-operating-expenses-sched320)
 
-We applied slight modifications to three columns (utility_type, plant_function & plant_status) as compared to the originally reported values in our core tables. The modifications were applied to either provide more specificity (i.e. we converted some total utility_type’s into electric) or to condense similar categories for easier analysis (i.e. creating a hydraulic_production plant_function by combining hydraulic_production_conventional and hydraulic_production_pumped_storage).
-Note that in the 2025 taxonomy, additional plant functions (solar, wind, energy storage, other renewables) were added - these plant functions have not been retroactively applied to prior taxonomies, and will appear under ‘other_production’ in prior years. See `pudl.output.ferc1.Exploder` for more details. This table was made entirely with support and direction from RMI.
+> We applied slight modifications to three columns (utility_type, plant_function & plant_status) as compared to the originally reported values in our core tables. The modifications were applied to either provide more specificity (i.e. we converted some total utility_type’s into electric) or to condense similar categories for easier analysis (i.e. creating a hydraulic_production plant_function by combining hydraulic_production_conventional and hydraulic_production_pumped_storage).
+> Note that in the 2025 taxonomy, additional plant functions (solar, wind, energy storage, other renewables) were added - these plant functions have not been retroactively applied to prior taxonomies, and will appear under ‘other_production’ in prior years. See `pudl.output.ferc1.Exploder` for more details. This table was made entirely with support and direction from RMI.
 
 ### Access methods
 
@@ -7567,58 +7594,58 @@ Primary key:
 
 ### Additional Details
 
-The pre-2021 data in this table (extracted from FoxProDB vs. XBRL) is
-extremely unstructured. Where the post-2020 data (from XBRL) sorts the data
-into rate schedule types: residential, industrial, commercial,
-public_lighting, public_authorities, railroads, interdepartmental,
-provision_for_rate_refund, commercial_and_industrial, total, and billing
-status: billed, unbilled, total, the pre-2021 data stuffs all of that
-information (if you’re lucky) into the rate_schedule_description column.
-There’s no point trying to parse through the pre 2021
-rate_schedule_description column en masse because it’s just too messy. The
-contents of rate_schedule_description often contain numbers and acronyms
-that have little to no meaning out of context. The table is structured
-somewhat like the FERC1 small generators table with headings about rate
-structure type also embedded into the rate_schedule_description column. To
-all who dare, beware.
+> The pre-2021 data in this table (extracted from FoxProDB vs. XBRL) is
+> extremely unstructured. Where the post-2020 data (from XBRL) sorts the data
+> into rate schedule types: residential, industrial, commercial,
+> public_lighting, public_authorities, railroads, interdepartmental,
+> provision_for_rate_refund, commercial_and_industrial, total, and billing
+> status: billed, unbilled, total, the pre-2021 data stuffs all of that
+> information (if you’re lucky) into the rate_schedule_description column.
+> There’s no point trying to parse through the pre 2021
+> rate_schedule_description column en masse because it’s just too messy. The
+> contents of rate_schedule_description often contain numbers and acronyms
+> that have little to no meaning out of context. The table is structured
+> somewhat like the FERC1 small generators table with headings about rate
+> structure type also embedded into the rate_schedule_description column. To
+> all who dare, beware.
 
-This table is a combination of one pre-2021 (DBF) table and nine post-2020
-(XBRL) tables–one for each rate schedule type plus totals–hence increase
-in data clarity post-2020. The rate_schedule_type and billing_status
-columns are only relevant for post-2020 data as they can be reliably parsed
-from each of the tables and incorporated into columns. The
-rate_schedule_description is supposed to contain sub-rate_schedule_type
-names for charges (Ex: Residential 1, Residential 2, etc.). However, the
-pre-2021 data contains a little bit of everything (or nothing) and the
-post-2020 has some totals or wonky data thrown in. That’s to say, even when
-working with post-2020 data, be wary of aggregating the data. That’s what
-the “total” rows are for.
+> This table is a combination of one pre-2021 (DBF) table and nine post-2020
+> (XBRL) tables–one for each rate schedule type plus totals–hence increase
+> in data clarity post-2020. The rate_schedule_type and billing_status
+> columns are only relevant for post-2020 data as they can be reliably parsed
+> from each of the tables and incorporated into columns. The
+> rate_schedule_description is supposed to contain sub-rate_schedule_type
+> names for charges (Ex: Residential 1, Residential 2, etc.). However, the
+> pre-2021 data contains a little bit of everything (or nothing) and the
+> post-2020 has some totals or wonky data thrown in. That’s to say, even when
+> working with post-2020 data, be wary of aggregating the data. That’s what
+> the “total” rows are for.
 
-The values that come from from the totals table are marked with the string
-“total” in the rate_schedule_description column. The totals table is a
-product of the transition to XBRL, so these distinguishable totals are only
-available for data post-2020 (otherwise you could try keyword searching for
-“total” in rate_schedule_description). The total table contains two types of
-totals, the utility totals across all rate schedules in a given year
-(marked with rate_schedule_description = “total” and rate_schedule_type =
-“total”) and each of the utility’s individual rate schedule totals in a
-given year (marked with rate_schedule_description = “total” and
-rate_schedule_type = “residential” or any other rate schedule type).
+> The values that come from from the totals table are marked with the string
+> “total” in the rate_schedule_description column. The totals table is a
+> product of the transition to XBRL, so these distinguishable totals are only
+> available for data post-2020 (otherwise you could try keyword searching for
+> “total” in rate_schedule_description). The total table contains two types of
+> totals, the utility totals across all rate schedules in a given year
+> (marked with rate_schedule_description = “total” and rate_schedule_type =
+> “total”) and each of the utility’s individual rate schedule totals in a
+> given year (marked with rate_schedule_description = “total” and
+> rate_schedule_type = “residential” or any other rate schedule type).
 
-The rate schedule based XBRL tables only report billed values whereas the
-total tables report billed, unbilled, and total values. (See the column
-description for more info on the difference between billed and unbilled).
-This is important to consider if you’re endeavoring to compare the subtotal
-values with the total values. We have not attempted to fix or verify any
-subtotals or totals that don’t add up.
+> The rate schedule based XBRL tables only report billed values whereas the
+> total tables report billed, unbilled, and total values. (See the column
+> description for more info on the difference between billed and unbilled).
+> This is important to consider if you’re endeavoring to compare the subtotal
+> values with the total values. We have not attempted to fix or verify any
+> subtotals or totals that don’t add up.
 
-Another important note is the possibility of unit discrepancies in certain
-columns. The revenue_per_kwh column does not specify reporting units, and
-closer inspection of the data reveals two clear peaks approximate two orders
-of magnitude apart. This indicates that values may be reported in both
-dollars and cents. However, because the price of energy per kwh varies
-so much regionally, we cannot guarantee which is which and have not put
-any cleaning mechanisms in place to account for this.
+> Another important note is the possibility of unit discrepancies in certain
+> columns. The revenue_per_kwh column does not specify reporting units, and
+> closer inspection of the data reveals two clear peaks approximate two orders
+> of magnitude apart. This indicates that values may be reported in both
+> dollars and cents. However, because the price of energy per kwh varies
+> so much regionally, we cannot guarantee which is which and have not put
+> any cleaning mechanisms in place to account for this.
 
 ### Access methods
 
@@ -7711,18 +7738,18 @@ Primary key:
 
 ### Additional Details
 
-As reported on FERC Form 1 Schedule 410 (pages 410-411)
-and extracted from the FERC Visual FoxPro and XBRL. See our
-`pudl.extract.ferc1.TABLE_NAME_MAP_FERC1` for links to the raw tables.
+> As reported on FERC Form 1 Schedule 410 (pages 410-411)
+> and extracted from the FERC Visual FoxPro and XBRL. See our
+> `pudl.extract.ferc1.TABLE_NAME_MAP_FERC1` for links to the raw tables.
 
-The raw version of this table is more like a digitized PDF than an actual data table.
-The rows contain lots of information in addition to what the columns might suggest.
-For instance, a single column may contain header rows, note rows, and total rows. This
-extraneous information is useful, but it prevents proper analysis when mixed in with the
-rest of the values data in the column. We employ a couple of data transformations to
-extract these rows from the data and preserve some of the information they contain
-(fuel type, plant type, FERC license, or general notes about the plant) in separate
-columns.
+> The raw version of this table is more like a digitized PDF than an actual data table.
+> The rows contain lots of information in addition to what the columns might suggest.
+> For instance, a single column may contain header rows, note rows, and total rows. This
+> extraneous information is useful, but it prevents proper analysis when mixed in with the
+> rest of the values data in the column. We employ a couple of data transformations to
+> extract these rows from the data and preserve some of the information they contain
+> (fuel type, plant type, FERC license, or general notes about the plant) in separate
+> columns.
 
 ### Access methods
 
@@ -7920,7 +7947,7 @@ Primary key:
 
 ### Additional Details
 
-This table is a subset of the steam plant table reported on page 402 of FERC Form 1.
+> This table is a subset of the steam plant table reported on page 402 of FERC Form 1.
 
 ### Access methods
 
@@ -8148,7 +8175,7 @@ Primary key:
 
 ### Additional Details
 
-Information describing transmission lines, the cost of lines, annual operating and capital expenses, etc. This table includes transmission lines having nominal voltage of 132 kilovolts or greater. Transmission lines below these voltages are required to be reported in group totals only for each voltage.
+> Information describing transmission lines, the cost of lines, annual operating and capital expenses, etc. This table includes transmission lines having nominal voltage of 132 kilovolts or greater. Transmission lines below these voltages are required to be reported in group totals only for each voltage.
 
 ### Access methods
 
@@ -8335,14 +8362,14 @@ Primary key:
 
 ### Additional Details
 
-This table differs from
-[out_ferc714_\_summarized_demand](#out-ferc714-summarized-demand) in that it also
-includes a geometry column describing the respondent’s service territory in each year.
-These service territories are based on the counties that the corresponding EIA-861
-respondent reported serving in that year. There is sometimes ambiguity as to
-whether a FERC-714 respondent should be interpreted as an individual utility or a
-balancing authority. The `respodent_type` column indicates which type of entity has
-been assumed in determining the service territory from EIA-861 data.
+> This table differs from
+> [out_ferc714_\_summarized_demand](#out-ferc714-summarized-demand) in that it also
+> includes a geometry column describing the respondent’s service territory in each year.
+> These service territories are based on the counties that the corresponding EIA-861
+> respondent reported serving in that year. There is sometimes ambiguity as to
+> whether a FERC-714 respondent should be interpreted as an individual utility or a
+> balancing authority. The `respodent_type` column indicates which type of entity has
+> been assumed in determining the service territory from EIA-861 data.
 
 ### Access methods
 
@@ -8437,21 +8464,21 @@ Primary key:
 
 ### Additional Details
 
-This table uses hourly
-electricity demand and information about service territories to estimate the total
-hourly electricity demand for each US state. Hourly demand is drawn from the FERC
-714, which reports at the balancing authority and utility level. Service territories
-for utilities and balancing authorities are inferred from information in the EIA 861,
-including the counties served by each utility and the utilities that make up each
-balancing authority.
+> This table uses hourly
+> electricity demand and information about service territories to estimate the total
+> hourly electricity demand for each US state. Hourly demand is drawn from the FERC
+> 714, which reports at the balancing authority and utility level. Service territories
+> for utilities and balancing authorities are inferred from information in the EIA 861,
+> including the counties served by each utility and the utilities that make up each
+> balancing authority.
 
-This table uses the total electricity sales by state reported in the EIA 861 as a
-scaling factor to ensure that the magnitude of electricity sales is roughly correct, and
-obtains the shape of the demand curve from the hourly planning area demand reported in
-the FERC 714.
+> This table uses the total electricity sales by state reported in the EIA 861 as a
+> scaling factor to ensure that the magnitude of electricity sales is roughly correct, and
+> obtains the shape of the demand curve from the hourly planning area demand reported in
+> the FERC 714.
 
-This table includes the state FIPS codes - see [out_censusdp1tract_\_states](#out-censusdp1tract-states) for
-additional information about FIPS state codes.
+> This table includes the state FIPS codes - see [out_censusdp1tract_\_states](#out-censusdp1tract-states) for
+> additional information about FIPS state codes.
 
 ### Access methods
 
@@ -8534,7 +8561,7 @@ Primary key:
 
 ### Additional Details
 
-This table is based on [core_ferc714_\_hourly_planning_area_demand](#core-ferc714-hourly-planning-area-demand), but adds imputed demand values where the original data was missing or anomalous. Codes explaining why values have been imputed can be found in the [core_pudl_\_codes_imputation_reasons](#core-pudl-codes-imputation-reasons) table.
+> This table is based on [core_ferc714_\_hourly_planning_area_demand](#core-ferc714-hourly-planning-area-demand), but adds imputed demand values where the original data was missing or anomalous. Codes explaining why values have been imputed can be found in the [core_pudl_\_codes_imputation_reasons](#core-pudl-codes-imputation-reasons) table.
 
 ### Access methods
 
@@ -8798,9 +8825,9 @@ Primary key:
 
 ### Additional Details
 
-This table contains a mix of profiles representing whole regions and individual plants, where the individual plants are hybrid wind or solar plus electricity storage facilities. Capacity factors are stated as a fraction of the aggregate nameplate capacity of the group.
+> This table contains a mix of profiles representing whole regions and individual plants, where the individual plants are hybrid wind or solar plus electricity storage facilities. Capacity factors are stated as a fraction of the aggregate nameplate capacity of the group.
 
-For the hybrid facilities, the capacity factor represents the available output of only the renewable generators. Estimates of the generation profiles have been extended across a longer range of dates than the original data. For wind, the years 2015-2020 are synthesized data and for solar 2020 is synthesized. See the Appendix of the GridPath Resource Adequacy Toolkit report for details.
+> For the hybrid facilities, the capacity factor represents the available output of only the renewable generators. Estimates of the generation profiles have been extended across a longer range of dates than the original data. For wind, the years 2015-2020 are synthesized data and for solar 2020 is synthesized. See the Appendix of the GridPath Resource Adequacy Toolkit report for details.
 
 ### Access methods
 
@@ -8882,31 +8909,31 @@ Primary key:
 
 ### Additional Details
 
-This table
-answers the question “What EIA data reported about plants or generators should be
-associated with a given plant record found in the FERC Form 1?”
+> This table
+> answers the question “What EIA data reported about plants or generators should be
+> associated with a given plant record found in the FERC Form 1?”
 
-Each record in this table corresponds to a single FERC Form 1 record reported in one of
-several tables describing power plants (large steam, hydro, small, etc.). These FERC
-records can correspond to an entire plant, individual generators within a plant, all
-generators in a plant with the same prime mover type, or just the respondent’s ownership
-share of any of those categories (or other categories). Furthermore, the same utility
-may report the same plant in different ways in different years.
+> Each record in this table corresponds to a single FERC Form 1 record reported in one of
+> several tables describing power plants (large steam, hydro, small, etc.). These FERC
+> records can correspond to an entire plant, individual generators within a plant, all
+> generators in a plant with the same prime mover type, or just the respondent’s ownership
+> share of any of those categories (or other categories). Furthermore, the same utility
+> may report the same plant in different ways in different years.
 
-The EIA data associated with each FERC plant record comes from our Plant Parts EIA
-table, [out_eia_\_yearly_plant_parts](#out-eia-yearly-plant-parts).
-The EIA data in each record represents an aggregation of several slices of an EIA
-plant, across both physical characteristics and utility ownership.
+> The EIA data associated with each FERC plant record comes from our Plant Parts EIA
+> table, [out_eia_\_yearly_plant_parts](#out-eia-yearly-plant-parts).
+> The EIA data in each record represents an aggregation of several slices of an EIA
+> plant, across both physical characteristics and utility ownership.
 
-This table inherits canonicalized values for generators and plants.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for generators and plants.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -9181,7 +9208,7 @@ Primary key:
 
 ### Additional Details
 
-There are some peak demand dates that have an hour component and others that don’t. This is because there is inconsistent reporting of peak_demand_hour in the raw data. If there is no hour reported, we record the hour as 0 and only the date will show in the data.
+> There are some peak demand dates that have an hour component and others that don’t. This is because there is inconsistent reporting of peak_demand_hour in the raw data. If there is no hour reported, we record the hour as 0 and only the date will show in the data.
 
 ### Access methods
 
@@ -9517,7 +9544,7 @@ Primary key:
 
 ### Additional Details
 
-This is the second half of the depreciation table. It includes ending balances of six depreciation and amortization values.
+> This is the second half of the depreciation table. It includes ending balances of six depreciation and amortization values.
 
 ### Access methods
 
@@ -9679,7 +9706,7 @@ Primary key:
 
 ### Additional Details
 
-Reporting of investments is required by 7 CFR 1717, Subpart N. Investment categories reported on this Part correspond to Balance Sheet items in Part A Section B in table [core_rus12_\_yearly_balance_sheet_assets](#core-rus12-yearly-balance-sheet-assets).
+> Reporting of investments is required by 7 CFR 1717, Subpart N. Investment categories reported on this Part correspond to Balance Sheet items in Part A Section B in table [core_rus12_\_yearly_balance_sheet_assets](#core-rus12-yearly-balance-sheet-assets).
 
 ### Access methods
 
@@ -9847,7 +9874,7 @@ Primary key:
 
 ### Additional Details
 
-This table also includes loan guarantees where the RUS borrower backs a loan from another entity and is therefore liable to pay any remaining balance should the original borrower default.
+> This table also includes loan guarantees where the RUS borrower backs a loan from another entity and is therefore liable to pay any remaining balance should the original borrower default.
 
 ### Access methods
 
@@ -10176,8 +10203,8 @@ Source:
 
 Primary key:
 : This table has no primary key. This table has no primary key because there is one plant (Walter Scott) that has duplicate records every year. Based on other RUS-12 tables, it is likely that these duplicate records are the borrowers’ ownership portion of the plant as well as the total plant but there is no clear indication in this table.
-
-The primary key of this table otherwise would be: [‘report_date’, ‘borrower_id_rus’, ‘plant_name_rus’, ‘cost_group’, ‘cost_type’].
+  <br/>
+  The primary key of this table otherwise would be: [‘report_date’, ‘borrower_id_rus’, ‘plant_name_rus’, ‘cost_group’, ‘cost_type’].
 
 ### Usage Warnings
 
@@ -10186,7 +10213,7 @@ The primary key of this table otherwise would be: [‘report_date’, ‘borrowe
 
 ### Additional Details
 
-The cost column in this table is expected to be largely non-null, the cost_per_mwh and cost_per_mmbtu columns only apply to some cost_type’s and even plant_type’s and thus are expected to contain many nulls.
+> The cost column in this table is expected to be largely non-null, the cost_per_mwh and cost_per_mmbtu columns only apply to some cost_type’s and even plant_type’s and thus are expected to contain many nulls.
 
 ### Access methods
 
@@ -10275,7 +10302,7 @@ Primary key:
 
 ### Additional Details
 
-The plant_type field was only included in the data starting in 2009. We backfill records with only one reported plant_type per borrower/plant name/year. Records with multiple plant_types per borrower/plant name/year are left with null plant_type because there is no reliable way to determine which plant_type is associated with which record back in time. Plants who’s names are reported differently pre and post 2009 will also miss being backfilled.
+> The plant_type field was only included in the data starting in 2009. We backfill records with only one reported plant_type per borrower/plant name/year. Records with multiple plant_types per borrower/plant name/year are left with null plant_type because there is no reliable way to determine which plant_type is associated with which record back in time. Plants who’s names are reported differently pre and post 2009 will also miss being backfilled.
 
 ### Access methods
 
@@ -10364,11 +10391,11 @@ Primary key:
 
 ### Additional Details
 
-Note the lack of plant_type pre-2009 leading to a lack of reliable primary keys.
+> Note the lack of plant_type pre-2009 leading to a lack of reliable primary keys.
 
-Plant-level data from [core_rus12_\_yearly_plant_operations_by_plant](#core-rus12-yearly-plant-operations-by-plant) can be matched to data from this table, but you must also join this data usingthe `borrower_id_rus` column as well as the `report_date` and `plant_name`. This is because the [core_rus12_\_yearly_plant_operations_by_plant](#core-rus12-yearly-plant-operations-by-plant) table includes records from each plant owner. The RUS instructions note that:
+> Plant-level data from [core_rus12_\_yearly_plant_operations_by_plant](#core-rus12-yearly-plant-operations-by-plant) can be matched to data from this table, but you must also join this data usingthe `borrower_id_rus` column as well as the `report_date` and `plant_name`. This is because the [core_rus12_\_yearly_plant_operations_by_plant](#core-rus12-yearly-plant-operations-by-plant) table includes records from each plant owner. The RUS instructions note that:
 
-you should use caution when using total plant data since there are cases where more than one Borrower shares units at the same plant which means that you will be getting duplicate plant total records (and there is no guarantee that the total plant records entered by two borrowers for the same plant will be identical).
+> you should use caution when using total plant data since there are cases where more than one Borrower shares units at the same plant which means that you will be getting duplicate plant total records (and there is no guarantee that the total plant records entered by two borrowers for the same plant will be identical).
 
 ### Access methods
 
@@ -10457,14 +10484,14 @@ Primary key:
 
 ### Additional Details
 
-The data in this table comes from five different portions of RUS 12 corresponding to different plant types (steam, hydroelectric, combined_cycle, internal_combustion and nuclear).
-The original form includes plant operations data for each plant type reported in multiple ways: with records corresponding to the portion of plants that borrowers own as well as the whole plant. We split these records into two tables, [core_rus12_\_yearly_plant_operations_by_borrower](#core-rus12-yearly-plant-operations-by-borrower), which contains records reported at the borrower level, and  [core_rus12_\_yearly_plant_operations_by_plant](#core-rus12-yearly-plant-operations-by-plant), which contains records reported at the plant level.Records that are wholly owned by one borrower show up in both [core_rus12_\_yearly_plant_operations_by_borrower](#core-rus12-yearly-plant-operations-by-borrower) and [core_rus12_\_yearly_plant_operations_by_plant](#core-rus12-yearly-plant-operations-by-plant).
+> The data in this table comes from five different portions of RUS 12 corresponding to different plant types (steam, hydroelectric, combined_cycle, internal_combustion and nuclear).
+> The original form includes plant operations data for each plant type reported in multiple ways: with records corresponding to the portion of plants that borrowers own as well as the whole plant. We split these records into two tables, [core_rus12_\_yearly_plant_operations_by_borrower](#core-rus12-yearly-plant-operations-by-borrower), which contains records reported at the borrower level, and  [core_rus12_\_yearly_plant_operations_by_plant](#core-rus12-yearly-plant-operations-by-plant), which contains records reported at the plant level.Records that are wholly owned by one borrower show up in both [core_rus12_\_yearly_plant_operations_by_borrower](#core-rus12-yearly-plant-operations-by-borrower) and [core_rus12_\_yearly_plant_operations_by_plant](#core-rus12-yearly-plant-operations-by-plant).
 
-There are two boolean columns used to delineate which records are associated with the borrowers’ share vs the whole plant - which is documented in `_OR_PowerSupply Plant File Documentation.rtf` in the newer years in the RUS 12 archive. One of these two fields - `is_partly_owned_by_borrower` - was not reported before 2009. For the pre-2009 years, we assume that all records that report TRUE for is_full_ownership_portion should end up in the by-plant table while all records should end up in the by-borrower portion of the table.Like the post-2009 records, this involves records from the original tables ending up in both of these PUDL tables.
+> There are two boolean columns used to delineate which records are associated with the borrowers’ share vs the whole plant - which is documented in `_OR_PowerSupply Plant File Documentation.rtf` in the newer years in the RUS 12 archive. One of these two fields - `is_partly_owned_by_borrower` - was not reported before 2009. For the pre-2009 years, we assume that all records that report TRUE for is_full_ownership_portion should end up in the by-plant table while all records should end up in the by-borrower portion of the table.Like the post-2009 records, this involves records from the original tables ending up in both of these PUDL tables.
 
-Also there are two cleaning steps that we performed that alter the original data slightly:
+> Also there are two cleaning steps that we performed that alter the original data slightly:
 
-* **One dropped with unexpected ownership label and duplicate data**: There is a   Wisdom steam plant record that is labeled to be both fully owned by borrower   and partly owned for one year, which is an unexpected combo based on the   \_OR_PowerSupply Plant File Documentation.rst documentation file in the rus12   archive. Luckily this plant has exactly the same records as the other Wisdom steam  plant that year with more expected ownership labels.\* **Replaced two string values for unit_id_rus**: There are two instances from 2018   of unit_id_rus’s that have string values in them - `WSL GT 12` and `WSL ST 10`.   Based on pre-cleaned data, we were able to clearly identify that we can use just   the numeric values in these bad strings - 12 and 10 respectively. This enables us   to have an integer type for this unit_id_rus column.
+> * **One dropped with unexpected ownership label and duplicate data**: There is a   Wisdom steam plant record that is labeled to be both fully owned by borrower   and partly owned for one year, which is an unexpected combo based on the   \_OR_PowerSupply Plant File Documentation.rst documentation file in the rus12   archive. Luckily this plant has exactly the same records as the other Wisdom steam  plant that year with more expected ownership labels.\* **Replaced two string values for unit_id_rus**: There are two instances from 2018   of unit_id_rus’s that have string values in them - `WSL GT 12` and `WSL ST 10`.   Based on pre-cleaned data, we were able to clearly identify that we can use just   the numeric values in these bad strings - 12 and 10 respectively. This enables us   to have an integer type for this unit_id_rus column.
 
 ### Access methods
 
@@ -10562,18 +10589,18 @@ Primary key:
 
 ### Additional Details
 
-The data in this table comes from five different portions of RUS 12 corresponding to different plant types (steam, hydroelectric, combined_cycle, internal_combustion and nuclear).
-The original form includes plant operations data for each plant type reported in multiple ways: with records corresponding to the portion of plants that borrowers own as well as the whole plant. We split these records into two tables, [core_rus12_\_yearly_plant_operations_by_borrower](#core-rus12-yearly-plant-operations-by-borrower), which contains records reported at the borrower level, and  [core_rus12_\_yearly_plant_operations_by_plant](#core-rus12-yearly-plant-operations-by-plant), which contains records reported at the plant level.Records that are wholly owned by one borrower show up in both [core_rus12_\_yearly_plant_operations_by_borrower](#core-rus12-yearly-plant-operations-by-borrower) and [core_rus12_\_yearly_plant_operations_by_plant](#core-rus12-yearly-plant-operations-by-plant).
+> The data in this table comes from five different portions of RUS 12 corresponding to different plant types (steam, hydroelectric, combined_cycle, internal_combustion and nuclear).
+> The original form includes plant operations data for each plant type reported in multiple ways: with records corresponding to the portion of plants that borrowers own as well as the whole plant. We split these records into two tables, [core_rus12_\_yearly_plant_operations_by_borrower](#core-rus12-yearly-plant-operations-by-borrower), which contains records reported at the borrower level, and  [core_rus12_\_yearly_plant_operations_by_plant](#core-rus12-yearly-plant-operations-by-plant), which contains records reported at the plant level.Records that are wholly owned by one borrower show up in both [core_rus12_\_yearly_plant_operations_by_borrower](#core-rus12-yearly-plant-operations-by-borrower) and [core_rus12_\_yearly_plant_operations_by_plant](#core-rus12-yearly-plant-operations-by-plant).
 
-There are two boolean columns used to delineate which records are associated with the borrowers’ share vs the whole plant - which is documented in `_OR_PowerSupply Plant File Documentation.rtf` in the newer years in the RUS 12 archive. One of these two fields - `is_partly_owned_by_borrower` - was not reported before 2009. For the pre-2009 years, we assume that all records that report TRUE for is_full_ownership_portion should end up in the by-plant table while all records should end up in the by-borrower portion of the table.Like the post-2009 records, this involves records from the original tables ending up in both of these PUDL tables.
+> There are two boolean columns used to delineate which records are associated with the borrowers’ share vs the whole plant - which is documented in `_OR_PowerSupply Plant File Documentation.rtf` in the newer years in the RUS 12 archive. One of these two fields - `is_partly_owned_by_borrower` - was not reported before 2009. For the pre-2009 years, we assume that all records that report TRUE for is_full_ownership_portion should end up in the by-plant table while all records should end up in the by-borrower portion of the table.Like the post-2009 records, this involves records from the original tables ending up in both of these PUDL tables.
 
-Also there are two cleaning steps that we performed that alter the original data slightly:
+> Also there are two cleaning steps that we performed that alter the original data slightly:
 
-* **One dropped with unexpected ownership label and duplicate data**: There is a   Wisdom steam plant record that is labeled to be both fully owned by borrower   and partly owned for one year, which is an unexpected combo based on the   \_OR_PowerSupply Plant File Documentation.rst documentation file in the rus12   archive. Luckily this plant has exactly the same records as the other Wisdom steam  plant that year with more expected ownership labels.\* **Replaced two string values for unit_id_rus**: There are two instances from 2018   of unit_id_rus’s that have string values in them - `WSL GT 12` and `WSL ST 10`.   Based on pre-cleaned data, we were able to clearly identify that we can use just   the numeric values in these bad strings - 12 and 10 respectively. This enables us   to have an integer type for this unit_id_rus column..
+> * **One dropped with unexpected ownership label and duplicate data**: There is a   Wisdom steam plant record that is labeled to be both fully owned by borrower   and partly owned for one year, which is an unexpected combo based on the   \_OR_PowerSupply Plant File Documentation.rst documentation file in the rus12   archive. Luckily this plant has exactly the same records as the other Wisdom steam  plant that year with more expected ownership labels.\* **Replaced two string values for unit_id_rus**: There are two instances from 2018   of unit_id_rus’s that have string values in them - `WSL GT 12` and `WSL ST 10`.   Based on pre-cleaned data, we were able to clearly identify that we can use just   the numeric values in these bad strings - 12 and 10 respectively. This enables us   to have an integer type for this unit_id_rus column..
 
-Plant-level data can be matched to the :ref:core_rus12_\_yearly_plant_labor\` and forthcoming core_rus12_\_yearly_plant_factors_and_maximum_demand, which report Section B and C data for all plants. The RUS instructions note that:
+> Plant-level data can be matched to the :ref:core_rus12_\_yearly_plant_labor\` and forthcoming core_rus12_\_yearly_plant_factors_and_maximum_demand, which report Section B and C data for all plants. The RUS instructions note that:
 
-you should use caution when using total plant data since there are cases where more than one Borrower shares units at the same plant which means that you will be getting duplicate plant total records (and there is no guarantee that the total plant records entered by two borrowers for the same plant will be identical).
+> you should use caution when using total plant data since there are cases where more than one Borrower shares units at the same plant which means that you will be getting duplicate plant total records (and there is no guarantee that the total plant records entered by two borrowers for the same plant will be identical).
 
 ### Access methods
 
@@ -10763,7 +10790,7 @@ Primary key:
 
 ### Additional Details
 
-See the `sources_and_distribution_by_plant_type` table for a breakdown of plant-type-specific cost, capacity, plant_num, and net_energy_received values. Also note that there are several `source_of_energy` values that don’t have a corresponding cost value.
+> See the `sources_and_distribution_by_plant_type` table for a breakdown of plant-type-specific cost, capacity, plant_num, and net_energy_received values. Also note that there are several `source_of_energy` values that don’t have a corresponding cost value.
 
 ### Access methods
 
@@ -11016,15 +11043,15 @@ Primary key:
 
 ### Additional Details
 
-There are a few layers of nesting in this table, which can be distinguished by the categories in the utility_plant_group column:
+> There are a few layers of nesting in this table, which can be distinguished by the categories in the utility_plant_group column:
 
-> * intangible_plant: only has one total utility_plant_item
-> * production_plant: has several sub-component utility_plant_item and a standard total
-> * transmission_plant: has several sub-component utility_plant_item and a standard total
-> * distribution_plant: has several sub-component utility_plant_item and a standard total
-> * electric_plant_in_service: has two sub-components and a total which includes those sub-components and the totals of the above categories
-> * utility_plant_in_service: has several sub-components and the total is the sum of those sub-components as well as the total of electric_plant_in_service
-> * total_utility_plant: has one sub-component and the total is the sum of the sub-component and utility_plant_in_service
+> > * intangible_plant: only has one total utility_plant_item
+> > * production_plant: has several sub-component utility_plant_item and a standard total
+> > * transmission_plant: has several sub-component utility_plant_item and a standard total
+> > * distribution_plant: has several sub-component utility_plant_item and a standard total
+> > * electric_plant_in_service: has two sub-components and a total which includes those sub-components and the totals of the above categories
+> > * utility_plant_in_service: has several sub-components and the total is the sum of those sub-components as well as the total of electric_plant_in_service
+> > * total_utility_plant: has one sub-component and the total is the sum of the sub-component and utility_plant_in_service
 
 ### Access methods
 
@@ -11274,7 +11301,7 @@ Primary key:
 
 ### Additional Details
 
-Energy Resources Conservation (ERC) loans are defined by the RUS as loans made by an RUS borrower to its consumers for the cost of labor and materials for the following energy conservation measures: caulking, weather-stripping, ceiling insulation, wall insulation, floor insulation, duct insulation, pipe insulation, water heater insulation storm windows, thermal windows, storm or thermal doors, clock thermostats and attic ventilation fans.
+> Energy Resources Conservation (ERC) loans are defined by the RUS as loans made by an RUS borrower to its consumers for the cost of labor and materials for the following energy conservation measures: caulking, weather-stripping, ceiling insulation, wall insulation, floor insulation, duct insulation, pipe insulation, water heater insulation storm windows, thermal windows, storm or thermal doors, clock thermostats and attic ventilation fans.
 
 ### Access methods
 
@@ -11360,7 +11387,7 @@ Primary key:
 
 ### Additional Details
 
-Per RUS Form 7 Part B, `total_in_place` (Total Services in Place) is a cumulative stock, while `connected_this_year` (New Services Connected) and `retired_this_year` (Services Retired) are annual flows. The form defines no sum relationship among these line items, so the subcomponents do not sum to the total within a year; `idle_in_place` is a subset of the total rather than a summand. The underlying relationship is year-over-year: total(y) = total(y-1) + connected(y) - retired(y).
+> Per RUS Form 7 Part B, `total_in_place` (Total Services in Place) is a cumulative stock, while `connected_this_year` (New Services Connected) and `retired_this_year` (Services Retired) are annual flows. The form defines no sum relationship among these line items, so the subcomponents do not sum to the total within a year; `idle_in_place` is a subset of the total rather than a summand. The underlying relationship is year-over-year: total(y) = total(y-1) + connected(y) - retired(y).
 
 ### Access methods
 
@@ -11609,7 +11636,7 @@ Primary key:
 
 ### Additional Details
 
-A number of records report purchases from an unspecified entity. These fields all have reported utility names beginning with an \*, including \*Miscellaneous, \*Adjustments, and \*Residential Renewable Supplier.
+> A number of records report purchases from an unspecified entity. These fields all have reported utility names beginning with an \*, including \*Miscellaneous, \*Adjustments, and \*Residential Renewable Supplier.
 
 ### Access methods
 
@@ -11778,7 +11805,7 @@ Primary key:
 
 ### Additional Details
 
-Reporting of investments is required by 7 CFR 1717, Subpart N. Investment categories reported on this Part correspond to Balance Sheet items in Part C.
+> Reporting of investments is required by 7 CFR 1717, Subpart N. Investment categories reported on this Part correspond to Balance Sheet items in Part C.
 
 ### Access methods
 
@@ -11865,9 +11892,9 @@ Primary key:
 
 ### Additional Details
 
-This table also includes loan guarantees where the RUS borrower backs a loan from another entity and is therefore liable to pay any remaining balance should the original borrower default.
+> This table also includes loan guarantees where the RUS borrower backs a loan from another entity and is therefore liable to pay any remaining balance should the original borrower default.
 
-In 2006, the loan maturity date for borrower ND0051’s loan from ERC - Paulson, David was reported as 2/8/2820. There is no clear way to determine the correct maturity date given that 2006 is the first year of data we have and the same loan does not appear in future years. For this reason we’ve nulled the date.
+> In 2006, the loan maturity date for borrower ND0051’s loan from ERC - Paulson, David was reported as 2/8/2820. There is no clear way to determine the correct maturity date given that 2006 is the first year of data we have and the same loan does not appear in future years. For this reason we’ve nulled the date.
 
 ### Access methods
 
@@ -12446,7 +12473,7 @@ Primary key:
 
 ### Additional Details
 
-This table includes totals of electric sales and revenue which also appear in [core_rus7_\_yearly_power_requirements_electric_sales](#core-rus7-yearly-power-requirements-electric-sales) with a `customer_class` of `total`. This table includes all other power requirements - not broken out by customer class, so we include these electric requirements in this table as well.
+> This table includes totals of electric sales and revenue which also appear in [core_rus7_\_yearly_power_requirements_electric_sales](#core-rus7-yearly-power-requirements-electric-sales) with a `customer_class` of `total`. This table includes all other power requirements - not broken out by customer class, so we include these electric requirements in this table as well.
 
 ### Access methods
 
@@ -12865,7 +12892,7 @@ Primary key:
 
 ### Additional Details
 
-Note that according to RUS, ‘underbuild in overhead lines or joint runs in underground installations do not increase the number of line miles except for distribution underbuild on transmission poles. In such cases, distribution pole line miles would be increased by the number of underbuild miles involved.’
+> Note that according to RUS, ‘underbuild in overhead lines or joint runs in underground installations do not increase the number of line miles except for distribution underbuild on transmission poles. In such cases, distribution pole line miles would be increased by the number of underbuild miles involved.’
 
 ### Access methods
 
@@ -13034,10 +13061,10 @@ Primary key:
 
 ### Additional Details
 
-We use the company name reported in association with each name change block in the
-company information table to fill in the most recent value of `company_name_new`.
-Roughly 1,000 reported “name changes” in which the old and new names were identical
-have been dropped.
+> We use the company name reported in association with each name change block in the
+> company information table to fill in the most recent value of `company_name_new`.
+> Roughly 1,000 reported “name changes” in which the old and new names were identical
+> have been dropped.
 
 ### Access methods
 
@@ -13119,14 +13146,14 @@ Primary key:
 
 ### Additional Details
 
-Company ownership fractions are extracted from SEC 10-K Exhibit 21. Information about
-the companies is extracted primarily from the headers of the SEC 10-K filing.
-Subsidiaries that file Form 10-K will have much more information available than those
-that only appear as subsidiaries in Exhibit 21.
+> Company ownership fractions are extracted from SEC 10-K Exhibit 21. Information about
+> the companies is extracted primarily from the headers of the SEC 10-K filing.
+> Subsidiaries that file Form 10-K will have much more information available than those
+> that only appear as subsidiaries in Exhibit 21.
 
-SEC 10-K filers and EIA utilities are matched using probabilistic record linkage.
-Exhibit 21 subsidiaries that don’t file a Form 10-K are matched to EIA utilities using
-the company name.
+> SEC 10-K filers and EIA utilities are matched using probabilistic record linkage.
+> Exhibit 21 subsidiaries that don’t file a Form 10-K are matched to EIA utilities using
+> the company name.
 
 ### Access methods
 
@@ -13251,7 +13278,7 @@ Primary key:
 
 ### Additional Details
 
-In addition to the information provided by the [core_sec10k_\_quarterly_company_information](#core-sec10k-quarterly-company-information) table, this output table merges in the associated `utility_id_eia` (and utility name) if it is available, as well as the report and filing dates associated with the filing each record was extracted from, as well as providing a link to the source URL for the filing.
+> In addition to the information provided by the [core_sec10k_\_quarterly_company_information](#core-sec10k-quarterly-company-information) table, this output table merges in the associated `utility_id_eia` (and utility name) if it is available, as well as the report and filing dates associated with the filing each record was extracted from, as well as providing a link to the source URL for the filing.
 
 ### Access methods
 
@@ -13362,13 +13389,13 @@ Primary key:
 
 ### Additional Details
 
-Each SEC 10-K filing is submitted by a single company, but may contain information about
-numerous other companies. This table indicates the company submitting the filing, as
-well as some information about the overall filing. Each filing is guaranteed to have a
-unique filename, but ~1% of all filings are one company submitting the same form
-multiple times on the same day, so the filename is the only available natural primary
-key. This output table adds a link to the source URL for the filing, which is
-constructed from the filename.
+> Each SEC 10-K filing is submitted by a single company, but may contain information about
+> numerous other companies. This table indicates the company submitting the filing, as
+> well as some information about the overall filing. Each filing is guaranteed to have a
+> unique filename, but ~1% of all filings are one company submitting the same form
+> multiple times on the same day, so the filename is the only available natural primary
+> key. This output table adds a link to the source URL for the filing, which is
+> constructed from the filename.
 
 ### Access methods
 
@@ -13452,22 +13479,23 @@ Primary key:
 * The hourly capacity factors are normalized to unity for maximal power output. To convert to units of power, the user must multiply by the installed capacity within the county.
 * Hourly capacity factors are spatially averaged across each county over the contiguous USA. There are a handful of counties that are too small to pick up representation on the HRRR operational forecast grid. As such, these counties will have no wind or solar power production curves.
 * Due to power production performance being correlated with panel temperatures, during cold sunny periods, some solar capacity factor values are greater than 1 (but less that 1.1).
+* Contains information from multiple raw inputs.
 
 ### Additional Details
 
-The data in this table were produced by Vibrant Clean Energy, and are licensed to the public under the Creative Commons Attribution 4.0 International license (CC-BY-4.0).
+> The data in this table were produced by Vibrant Clean Energy, and are licensed to the public under the Creative Commons Attribution 4.0 International license (CC-BY-4.0).
 
-The technologies provided are:
+> The technologies provided are:
 
-1. Onshore wind assuming a 100m hub height and 120m rotor diameter;
-2. Offshore wind assuming a 140m hub height and 120m rotor diameter;
-3. Utility solar assuming a fixed axis panel tilted at latitude.
+> 1. Onshore wind assuming a 100m hub height and 120m rotor diameter;
+> 2. Offshore wind assuming a 140m hub height and 120m rotor diameter;
+> 3. Utility solar assuming a fixed axis panel tilted at latitude.
 
-The foundation of the capacity factors provided here is the NOAA HRRR operational numerical weather prediction model. The HRRR covers the entire contiguous US at a horizontal resolution of 3 km. Forecasts are initialized each hour of the year. Forecast hour two (2) is used as the input data for the power algorithms. This forecast hour is chosen to trade-off the impact of the measurement and data assimilation procedure of the HRRR with the physics of the model to derive the most complete picture of the atmosphere at the forecast time horizon.
+> The foundation of the capacity factors provided here is the NOAA HRRR operational numerical weather prediction model. The HRRR covers the entire contiguous US at a horizontal resolution of 3 km. Forecasts are initialized each hour of the year. Forecast hour two (2) is used as the input data for the power algorithms. This forecast hour is chosen to trade-off the impact of the measurement and data assimilation procedure of the HRRR with the physics of the model to derive the most complete picture of the atmosphere at the forecast time horizon.
 
-For wind capacity factors: vertical slices of the atmosphere are considered across the defined rotor swept area. Bringing together wind speed, density, temperature and icing information, a power capacity is estimated using a representative power coefficient (Cp) curve to determine the power from a given wind speed, atmospheric density and temperature. There is no wake modeling included in the dataset.
+> For wind capacity factors: vertical slices of the atmosphere are considered across the defined rotor swept area. Bringing together wind speed, density, temperature and icing information, a power capacity is estimated using a representative power coefficient (Cp) curve to determine the power from a given wind speed, atmospheric density and temperature. There is no wake modeling included in the dataset.
 
-For solar capacity factors: pertinent surface weather variables are pulled such as incoming short wave radiation, direct normal irradiance (calculated in the HRRR 2016 forward), surface temperature and other parameters. These are used in a non-linear I-V curve translation to power capacity factors.
+> For solar capacity factors: pertinent surface weather variables are pulled such as incoming short wave radiation, direct normal irradiance (calculated in the HRRR 2016 forward), surface temperature and other parameters. These are used in a non-linear I-V curve translation to power capacity factors.
 
 ### Access methods
 
@@ -13559,7 +13587,7 @@ Noticed any irregularities with this table? [File a report.](https://github.com/
 Annual time series of a company’s operational and ownership characteristics.
 
 Most-recent data:
-: 2024
+: 2025
 
 Processing:
 : Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
@@ -13572,7 +13600,7 @@ Primary key:
 
 ### Additional Details
 
-The natural_gas_pump_price_dollars_per_mcf field is reported only for 2014-2016. National-level adjustment records identified by the EIA (operating_state in FX, MX, BL, OO) are removed during transformation.
+> The natural_gas_pump_price_dollars_per_mcf field is reported only for 2014-2016. National-level adjustment records identified by the EIA (operating_state in FX, MX, BL, OO) are removed during transformation.
 
 ### Access methods
 
@@ -13657,7 +13685,7 @@ Noticed any irregularities with this table? [File a report.](https://github.com/
 Annual time series of a company’s natural and supplemental gas disposition for the report state.
 
 Most-recent data:
-: 2024
+: 2025
 
 Processing:
 : Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
@@ -13670,18 +13698,18 @@ Primary key:
 
 ### Additional Details
 
-The `deliveries_out_of_state_volume_mcf` (Line 14.0) are reported as one aggregated volume,
-calculated by summing the original granular data. Similarly, `other_disposition_all_other_mcf`
-(Line 18.4) is summed from the original granular data and reported as one aggregate field. Use
-`core_eia176__yearly_gas_exports` and `core_eia176__yearly_gas_disposition_other` to inspect
-these unaggregated records.
+> The `deliveries_out_of_state_volume_mcf` (Line 14.0) are reported as one aggregated volume,
+> calculated by summing the original granular data. Similarly, `other_disposition_all_other_mcf`
+> (Line 18.4) is summed from the original granular data and reported as one aggregate field. Use
+> `core_eia176__yearly_gas_exports` and `core_eia176__yearly_gas_disposition_other` to inspect
+> these unaggregated records.
 
-The `delivered_gas_heat_content_mmbtu_per_mcf` is expected to be between 0.8 and 1.2
-by the EIA. We find that less than 0.5 percent of data falls outside of these expected bounds.
+> The `delivered_gas_heat_content_mmbtu_per_mcf` is expected to be between 0.8 and 1.2
+> by the EIA. We find that less than 0.5 percent of data falls outside of these expected bounds.
 
-The `total_disposition_mcf` field includes disposition to consumers which is reported in core_eia176_\_yearly_gas_disposition_by_consumer.
-Note that the reported total disposition and the sum of values in this table and core_eia176_\_yearly_gas_disposition_by_consumer often don’t match as would be expected.
-Thus, we have preserved both the total field and the sub-components in these two tables.
+> The `total_disposition_mcf` field includes disposition to consumers which is reported in core_eia176_\_yearly_gas_disposition_by_consumer.
+> Note that the reported total disposition and the sum of values in this table and core_eia176_\_yearly_gas_disposition_by_consumer often don’t match as would be expected.
+> Thus, we have preserved both the total field and the sub-components in these two tables.
 
 ### Access methods
 
@@ -13764,7 +13792,7 @@ Noticed any irregularities with this table? [File a report.](https://github.com/
 Annual time series of a company’s natural gas deliveries to end-use consumers within the report state.
 
 Most-recent data:
-: 2024
+: 2025
 
 Processing:
 : Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
@@ -13841,7 +13869,7 @@ Noticed any irregularities with this table? [File a report.](https://github.com/
 Annual time series of a company’s detailed other natural gas disposition within the report state.
 
 Most-recent data:
-: 2024
+: 2025
 
 Processing:
 : Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
@@ -13858,7 +13886,7 @@ Primary key:
 
 ### Additional Details
 
-The EIA-176 instructions describe Line 18.4 as other disposition within the report state and ask respondents to specify the type. Reporting instructions also note that vented/flared volumes and extraction loss volumes should be reported on this line. A number of records originally reported as ‘no label’ are reported as ‘unknown’ in this table, otherwise reported values are lightly cleaned.
+> The EIA-176 instructions describe Line 18.4 as other disposition within the report state and ask respondents to specify the type. Reporting instructions also note that vented/flared volumes and extraction loss volumes should be reported on this line. A number of records originally reported as ‘no label’ are reported as ‘unknown’ in this table, otherwise reported values are lightly cleaned.
 
 ### Access methods
 
@@ -13923,7 +13951,7 @@ Noticed any irregularities with this table? [File a report.](https://github.com/
 Annual time series of a company’s detailed natural gas deliveries out of the report state.
 
 Most-recent data:
-: 2024
+: 2025
 
 Processing:
 : Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
@@ -14005,7 +14033,7 @@ Noticed any irregularities with this table? [File a report.](https://github.com/
 Annual time series of a company’s detailed natural gas receipts from another state or a U.S. border.
 
 Most-recent data:
-: 2024
+: 2025
 
 Processing:
 : Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
@@ -14087,7 +14115,7 @@ Noticed any irregularities with this table? [File a report.](https://github.com/
 Annual time series of a company’s natural and supplemental gas supply for the report state.
 
 Most-recent data:
-: 2024
+: 2025
 
 Processing:
 : Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
@@ -14104,11 +14132,11 @@ Primary key:
 
 ### Additional Details
 
-Line 3.0 receipts from the state or U.S. border and Line 6.0
-supplemental gaseous fuels are reported as aggregated totals, with one value per operator ID and year in this table.
-The disaggregated records are reported in core_eia176_\_yearly_gas_imports and core_eia176_\_yearly_supplemental_gaseous_fuel_supplies.
-During transformation, the reported totals and the sum of the disaggregated data are compared to ensure consistency in
-reporting from the original EIA data.
+> Line 3.0 receipts from the state or U.S. border and Line 6.0
+> supplemental gaseous fuels are reported as aggregated totals, with one value per operator ID and year in this table.
+> The disaggregated records are reported in core_eia176_\_yearly_gas_imports and core_eia176_\_yearly_supplemental_gaseous_fuel_supplies.
+> During transformation, the reported totals and the sum of the disaggregated data are compared to ensure consistency in
+> reporting from the original EIA data.
 
 ### Access methods
 
@@ -14173,7 +14201,7 @@ Noticed any irregularities with this table? [File a report.](https://github.com/
 Annual time series of an operator’s LNG storage volume and capacity.
 
 Most-recent data:
-: 2024
+: 2025
 
 Processing:
 : Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
@@ -14248,7 +14276,7 @@ Noticed any irregularities with this table? [File a report.](https://github.com/
 Annual time series of a company’s detailed supplemental gaseous fuel supplies by fuel type.
 
 Most-recent data:
-: 2024
+: 2025
 
 Processing:
 : Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
@@ -14261,7 +14289,7 @@ Primary key:
 
 ### Additional Details
 
-The reported supplemental gaseous fuel types are normalized into categories from free-text descriptions.
+> The reported supplemental gaseous fuel types are normalized into categories from free-text descriptions.
 
 ### Access methods
 
@@ -14506,7 +14534,7 @@ Primary key:
 
 ### Additional Details
 
-Augmented with various heuristics within PUDL.
+> Augmented with various heuristics within PUDL.
 
 ### Access methods
 
@@ -14749,18 +14777,18 @@ Primary key:
 
 ### Additional Details
 
-This is one of two tables where canonical
-values for boilers are set. It contains values which are expected to vary slowly, while
-[core_eia_\_entity_boilers](#core-eia-entity-boilers) contains those expected to remain fixed.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
-All tables downstream of this one inherit the canonical values established here.
+> This is one of two tables where canonical
+> values for boilers are set. It contains values which are expected to vary slowly, while
+> [core_eia_\_entity_boilers](#core-eia-entity-boilers) contains those expected to remain fixed.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
+> All tables downstream of this one inherit the canonical values established here.
 
 ### Access methods
 
@@ -14876,6 +14904,7 @@ df <- read_parquet(
 | regulation_particulate                           | string     |                    | EIA short code for most stringent type of statute or regulation code under which the boiler is operating for particulate matter control standards.                                                                                                                                                                                                                                                                                                                                  |
 | regulation_so2                                   | string     |                    | EIA short code for most stringent type of statute or regulation code under which the boiler is operating for sulfur dioxide control standards.                                                                                                                                                                                                                                                                                                                                      |
 | report_date                                      | date       |                    | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| reporting_frequency_code_boiler                  | string     |                    | Boiler level code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia_\_codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.                                                                                                                                                                                      |
 | so2_control_existing_caaa_compliance_strategy_1  | string     |                    | Existing strategies to meet the sulfur dioxide requirements of Title IV of the Clean Air Act Amendment of 1990.                                                                                                                                                                                                                                                                                                                                                                     |
 | so2_control_existing_caaa_compliance_strategy_2  | string     |                    | Existing strategies to meet the sulfur dioxide requirements of Title IV of the Clean Air Act Amendment of 1990.                                                                                                                                                                                                                                                                                                                                                                     |
 | so2_control_existing_caaa_compliance_strategy_3  | string     |                    | Existing strategies to meet the sulfur dioxide requirements of Title IV of the Clean Air Act Amendment of 1990.                                                                                                                                                                                                                                                                                                                                                                     |
@@ -14928,19 +14957,19 @@ Primary key:
 
 ### Additional Details
 
-Includes control ids for sulfur dioxide
-(SO2), particulate matter, mercury, nitrogen oxide (NOX), and acid (HCl) gas
-monitoring.
+> Includes control ids for sulfur dioxide
+> (SO2), particulate matter, mercury, nitrogen oxide (NOX), and acid (HCl) gas
+> monitoring.
 
-This table inherits canonicalized values for plants and utilities.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
+> This table inherits canonicalized values for plants and utilities.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
 
 ### Access methods
 
@@ -15032,18 +15061,18 @@ Primary key:
 
 ### Additional Details
 
-This is one of two tables where canonical
-values for generators are set. It contains values which are expected to vary slowly, while
-[core_eia_\_entity_generators](#core-eia-entity-generators) contains those expected to remain fixed.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
-All tables downstream of this one inherit the canonical values established here.
+> This is one of two tables where canonical
+> values for generators are set. It contains values which are expected to vary slowly, while
+> [core_eia_\_entity_generators](#core-eia-entity-generators) contains those expected to remain fixed.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
+> All tables downstream of this one inherit the canonical values established here.
 
 ### Access methods
 
@@ -15144,6 +15173,7 @@ df <- read_parquet(
 | prime_mover_code                         | string     |            | Code for the type of prime mover (e.g. CT, CG)                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | reactive_power_output_mvar               | number     | MVAr       | Reactive Power Output (MVAr)                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | report_date                              | date       |            | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| reporting_frequency_code_generator       | string     |            | Generator level code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia_\_codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.                                                                                                                                                                                   |
 | startup_source_code_1                    | string     |            | The code representing the first, second, third or fourth start-up and flame stabilization energy source used by the combustion unit(s) associated with this generator.                                                                                                                                                                                                                                                                                                              |
 | startup_source_code_2                    | string     |            | The code representing the first, second, third or fourth start-up and flame stabilization energy source used by the combustion unit(s) associated with this generator.                                                                                                                                                                                                                                                                                                              |
 | startup_source_code_3                    | string     |            | The code representing the first, second, third or fourth start-up and flame stabilization energy source used by the combustion unit(s) associated with this generator.                                                                                                                                                                                                                                                                                                              |
@@ -15185,7 +15215,7 @@ Primary key:
 
 ### Additional Details
 
-This table includes only those values that are unique to energy storage. The rest of the columns that are reported in the EIA-860 Energy Storage tabs are included in [core_eia860_\_scd_generators](#core-eia860-scd-generators) and [core_eia_\_entity_generators](#core-eia-entity-generators).
+> This table includes only those values that are unique to energy storage. The rest of the columns that are reported in the EIA-860 Energy Storage tabs are included in [core_eia860_\_scd_generators](#core-eia860-scd-generators) and [core_eia_\_entity_generators](#core-eia-entity-generators).
 
 ### Access methods
 
@@ -15411,7 +15441,7 @@ Primary key:
 
 ### Additional Details
 
-This table includes only those values that are unique to solar generators. The rest of the columns that are reported in the EIA-860 Solar tabs are included in [core_eia860_\_scd_generators](#core-eia860-scd-generators) and [core_eia_\_entity_generators](#core-eia-entity-generators).
+> This table includes only those values that are unique to solar generators. The rest of the columns that are reported in the EIA-860 Solar tabs are included in [core_eia860_\_scd_generators](#core-eia860-scd-generators) and [core_eia_\_entity_generators](#core-eia-entity-generators).
 
 ### Access methods
 
@@ -15511,7 +15541,7 @@ Primary key:
 
 ### Additional Details
 
-This table includes only those values that are unique to wind generators. The rest of the columns that are reported in the EIA-860 Wind tabs are included in [core_eia860_\_scd_generators](#core-eia860-scd-generators) and [core_eia_\_entity_generators](#core-eia-entity-generators).
+> This table includes only those values that are unique to wind generators. The rest of the columns that are reported in the EIA-860 Wind tabs are included in [core_eia860_\_scd_generators](#core-eia860-scd-generators) and [core_eia_\_entity_generators](#core-eia-entity-generators).
 
 ### Access methods
 
@@ -15680,18 +15710,18 @@ Primary key:
 
 ### Additional Details
 
-This is one of two tables where canonical
-values for plants are set. It contains values which are expected to vary slowly, while
-[core_eia_\_entity_plants](#core-eia-entity-plants) contains those expected to remain fixed.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
-All tables downstream of this one inherit the canonical values established here.
+> This is one of two tables where canonical
+> values for plants are set. It contains values which are expected to vary slowly, while
+> [core_eia_\_entity_plants](#core-eia-entity-plants) contains those expected to remain fixed.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
+> All tables downstream of this one inherit the canonical values established here.
 
 ### Access methods
 
@@ -15773,7 +15803,7 @@ df <- read_parquet(
 | primary_purpose_id_naics                  | integer    |            | North American Industry Classification System (NAICS) code that best describes the primary purpose of the reporting plant                                                                                                                                                                                                                                                                                                                                                           |
 | regulatory_status_code                    | string     |            | Indicates whether the plant is regulated or non-regulated.                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | report_date                               | date       |            | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| reporting_frequency_code                  | string     |            | Code that specifies what time period data has to be reported (i.e. monthly data or annual totals) and how often the power plant reports this data to EIA. See reporting_frequencies_eia for more details.                                                                                                                                                                                                                                                                           |
+| reporting_frequency_code_plant            | string     |            | Plant level code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia_\_codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes.                                                                                                                                                                                       |
 | sector_id_eia                             | integer    |            | EIA assigned sector ID, corresponding to high level NAICS sector, designated by the primary purpose, regulatory status and plant-level combined heat and power status                                                                                                                                                                                                                                                                                                               |
 | sector_name_eia                           | string     |            | EIA assigned sector name, corresponding to high level NAICS sector, designated by the primary purpose, regulatory status and plant-level combined heat and power status                                                                                                                                                                                                                                                                                                             |
 | service_area                              | string     |            | Service area in which plant is located; for unregulated companies, it’s the electric utility with which plant is interconnected                                                                                                                                                                                                                                                                                                                                                     |
@@ -15810,18 +15840,18 @@ Primary key:
 
 ### Additional Details
 
-This is one of two tables where canonical
-values for utilities are set. It contains values which are expected to vary slowly, while
-[core_eia_\_entity_utilities](#core-eia-entity-utilities) contains those expected to remain fixed.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
-All tables downstream of this one inherit the canonical values established here.
+> This is one of two tables where canonical
+> values for utilities are set. It contains values which are expected to vary slowly, while
+> [core_eia_\_entity_utilities](#core-eia-entity-utilities) contains those expected to remain fixed.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
+> All tables downstream of this one inherit the canonical values established here.
 
 ### Access methods
 
@@ -15919,15 +15949,15 @@ Primary key:
 
 ### Additional Details
 
-EIA-860M includes
-generator tables with the most up-to-date catalog of EIA generators and their
-operational status and other generator characteristics. EIA-860M is reported monthly,
-although for the vast majority of the generators nothing changes month-to-month. This
-table is a changelog of that monthly reported generator data. There is a record
-corresponding to the first instance of a generator and associated characteristics with a
-report_date column and a valid_until_date column. Whenever any of the reported EIA-860M
-data was changed for a record, there will be a new changelog record with a new
-report_date.
+> EIA-860M includes
+> generator tables with the most up-to-date catalog of EIA generators and their
+> operational status and other generator characteristics. EIA-860M is reported monthly,
+> although for the vast majority of the generators nothing changes month-to-month. This
+> table is a changelog of that monthly reported generator data. There is a record
+> corresponding to the first instance of a generator and associated characteristics with a
+> report_date column and a valid_until_date column. Whenever any of the reported EIA-860M
+> data was changed for a record, there will be a new changelog record with a new
+> report_date.
 
 ### Access methods
 
@@ -16179,9 +16209,9 @@ Primary key:
 
 ### Additional Details
 
-The energy served (in MWH) for AMI systems is provided. Form EIA-861 respondents also report the number
-of standard meters (non AMR/AMI) in their system. Historical Changes: We started collecting the number of standard meters in 2013. The monthly survey collected
-these data from January 2011 to January 2017.
+> The energy served (in MWH) for AMI systems is provided. Form EIA-861 respondents also report the number
+> of standard meters (non AMR/AMI) in their system. Historical Changes: We started collecting the number of standard meters in 2013. The monthly survey collected
+> these data from January 2011 to January 2017.
 
 ### Access methods
 
@@ -16343,12 +16373,12 @@ Primary key:
 
 ### Additional Details
 
-The EIA861 demand-side management (DSM) table (split into three normalized tables in
-PUDL) contain data through 2012. The form changed in 2013 and split the contents of the
-DSM table into energy efficiency and demand response tables. Though similar, the
-information collected before and after 2012 are not comparable enough to combine into a
-singular, continuous table. We were discouraged from doing so after contacting a
-representative from EIA.
+> The EIA861 demand-side management (DSM) table (split into three normalized tables in
+> PUDL) contain data through 2012. The form changed in 2013 and split the contents of the
+> DSM table into energy efficiency and demand response tables. Though similar, the
+> information collected before and after 2012 are not comparable enough to combine into a
+> singular, continuous table. We were discouraged from doing so after contacting a
+> representative from EIA.
 
 ### Access methods
 
@@ -16514,12 +16544,12 @@ Primary key:
 
 ### Additional Details
 
-The raw EIA861 demand-side management (DSM) table (split into three normalized tables in
-PUDL) contain data through 2012. The form changed in 2013 and split the contents of the
-DSM table into energy efficiency and demand response tables. Though similar, the
-information collected before and after 2012 are not comparable enough to combine into a
-singular, continuous table. We were discouraged from doing so after contacting a
-representative from EIA.
+> The raw EIA861 demand-side management (DSM) table (split into three normalized tables in
+> PUDL) contain data through 2012. The form changed in 2013 and split the contents of the
+> DSM table into energy efficiency and demand response tables. Though similar, the
+> information collected before and after 2012 are not comparable enough to combine into a
+> singular, continuous table. We were discouraged from doing so after contacting a
+> representative from EIA.
 
 ### Access methods
 
@@ -16620,17 +16650,17 @@ Primary key:
 
 ### Additional Details
 
-Includes boolean fields about whether the energy savings estimates/calculations were
-independently verified and whether the utility runs time and or price responsive
-programs. Also contains information on whether any of the respondent’s DSM activities
-are reported under another company, and if so which one.
+> Includes boolean fields about whether the energy savings estimates/calculations were
+> independently verified and whether the utility runs time and or price responsive
+> programs. Also contains information on whether any of the respondent’s DSM activities
+> are reported under another company, and if so which one.
 
-The raw EIA861 demand-side management (DSM) table (split into three normalized tables in
-PUDL) contain data through 2012. The form changed in 2013 and split the contents of the
-DSM table into energy efficiency and demand response tables. Though similar, the
-information collected before and after 2012 are not comparable enough to combine into a
-singular, continuous table. We were discouraged from doing so after contacting a
-representative from EIA.
+> The raw EIA861 demand-side management (DSM) table (split into three normalized tables in
+> PUDL) contain data through 2012. The form changed in 2013 and split the contents of the
+> DSM table into energy efficiency and demand response tables. Though similar, the
+> information collected before and after 2012 are not comparable enough to combine into a
+> singular, continuous table. We were discouraged from doing so after contacting a
+> representative from EIA.
 
 ### Access methods
 
@@ -16721,12 +16751,12 @@ Primary key:
 
 ### Additional Details
 
-The raw EIA861 demand-side management (DSM) table (split into three normalized tables in
-PUDL) contain data through 2012. The form changed in 2013 and split the contents of the
-DSM table into energy efficiency and demand response tables. Though similar, the
-information collected before and after 2012 are not comparable enough to combine into a
-singular, continuous table. We were discouraged from doing so after contacting a
-representative from EIA.
+> The raw EIA861 demand-side management (DSM) table (split into three normalized tables in
+> PUDL) contain data through 2012. The form changed in 2013 and split the contents of the
+> DSM table into energy efficiency and demand response tables. Though similar, the
+> information collected before and after 2012 are not comparable enough to combine into a
+> singular, continuous table. We were discouraged from doing so after contacting a
+> representative from EIA.
 
 ### Access methods
 
@@ -16810,15 +16840,15 @@ Primary key:
 
 ### Additional Details
 
-From 2016 on, there’s no great match for the data found in this table.
-You may be able to compute an analog for fuel percents using the capacity and tech class
-figures in [core_eia861_\_yearly_non_net_metering_customer_fuel_class](#core-eia861-yearly-non-net-metering-customer-fuel-class), but no
-corresponding consumption or generation information is available in the new format.
+> From 2016 on, there’s no great match for the data found in this table.
+> You may be able to compute an analog for fuel percents using the capacity and tech class
+> figures in [core_eia861_\_yearly_non_net_metering_customer_fuel_class](#core-eia861-yearly-non-net-metering-customer-fuel-class), but no
+> corresponding consumption or generation information is available in the new format.
 
-The raw EIA861 distributed generation (DG) table (split into three normalized tables in
-PUDL) was renamed in 2016 to Non-Net Metering to prevent double counting. The data in
-the Non-Net Metering table (2016+) are split by sector, contain fuel cell information,
-and convert capacity reported in DC units to AC units.
+> The raw EIA861 distributed generation (DG) table (split into three normalized tables in
+> PUDL) was renamed in 2016 to Non-Net Metering to prevent double counting. The data in
+> the Non-Net Metering table (2016+) are split by sector, contain fuel cell information,
+> and convert capacity reported in DC units to AC units.
 
 ### Access methods
 
@@ -16902,13 +16932,13 @@ Primary key:
 
 ### Additional Details
 
-From 2016 on, data similar to that found in this table can be found in
-[core_eia861_\_yearly_non_net_metering_misc](#core-eia861-yearly-non-net-metering-misc).
+> From 2016 on, data similar to that found in this table can be found in
+> [core_eia861_\_yearly_non_net_metering_misc](#core-eia861-yearly-non-net-metering-misc).
 
-The raw EIA861 distributed generation (DG) table (split into three normalized tables in
-PUDL) was renamed in 2016 to Non-Net Metering to prevent double counting. The data in
-the Non-Net Metering table (2016+) are split by sector, contain fuel cell information,
-and convert capacity reported in DC units to AC units.
+> The raw EIA861 distributed generation (DG) table (split into three normalized tables in
+> PUDL) was renamed in 2016 to Non-Net Metering to prevent double counting. The data in
+> the Non-Net Metering table (2016+) are split by sector, contain fuel cell information,
+> and convert capacity reported in DC units to AC units.
 
 ### Access methods
 
@@ -16996,13 +17026,13 @@ Primary key:
 
 ### Additional Details
 
-From 2016 on, data similar to that found in this table can be found in
-[core_eia861_\_yearly_non_net_metering_customer_fuel_class](#core-eia861-yearly-non-net-metering-customer-fuel-class).
+> From 2016 on, data similar to that found in this table can be found in
+> [core_eia861_\_yearly_non_net_metering_customer_fuel_class](#core-eia861-yearly-non-net-metering-customer-fuel-class).
 
-The raw EIA861 distributed generation (DG) table (split into three normalized tables in
-PUDL) was renamed in 2016 to Non-Net Metering to prevent double counting. The data in
-the Non-Net Metering table (2016+) are split by sector, contain fuel cell information,
-and convert capacity reported in DC units to AC units.
+> The raw EIA861 distributed generation (DG) table (split into three normalized tables in
+> PUDL) was renamed in 2016 to Non-Net Metering to prevent double counting. The data in
+> the Non-Net Metering table (2016+) are split by sector, contain fuel cell information,
+> and convert capacity reported in DC units to AC units.
 
 ### Access methods
 
@@ -17159,8 +17189,8 @@ Primary key:
 
 ### Additional Details
 
-Respondents check if one or more customers are enrolled in time-of-use pricing, real
-time pricing, variable peak pricing, critical peak pricing, and critical peak rebates.
+> Respondents check if one or more customers are enrolled in time-of-use pricing, real
+> time pricing, variable peak pricing, critical peak pricing, and critical peak rebates.
 
 ### Access methods
 
@@ -17249,12 +17279,12 @@ Primary key:
 
 ### Additional Details
 
-The EIA861 demand-side management (DSM) table (split into three normalized tables in
-PUDL) contain data through 2012. The form changed in 2013 and split the contents of the
-DSM table into energy efficiency and demand response tables. Though similar, the
-information collected before and after 2012 are not comparable enough to combine into a
-singular, continuous table. We were discouraged from doing so after contacting a
-representative from EIA.
+> The EIA861 demand-side management (DSM) table (split into three normalized tables in
+> PUDL) contain data through 2012. The form changed in 2013 and split the contents of the
+> DSM table into energy efficiency and demand response tables. Though similar, the
+> information collected before and after 2012 are not comparable enough to combine into a
+> singular, continuous table. We were discouraged from doing so after contacting a
+> representative from EIA.
 
 ### Access methods
 
@@ -17515,9 +17545,9 @@ Primary key:
 
 ### Additional Details
 
-The amount of energy sold to back to the grid. From 2007 - 2009 the data
-are reported as a lump sum of total energy dispatched by sector. After 2009, the data
-are broken down by sector and technology type.
+> The amount of energy sold to back to the grid. From 2007 - 2009 the data
+> are reported as a lump sum of total energy dispatched by sector. After 2009, the data
+> are broken down by sector and technology type.
 
 ### Access methods
 
@@ -17678,13 +17708,13 @@ Primary key:
 
 ### Additional Details
 
-This table’s data starts in 2016. For 2015 and earlier, data similar to that found in this table can be found in
-[core_eia861_\_yearly_distributed_generation_tech](#core-eia861-yearly-distributed-generation-tech).
+> This table’s data starts in 2016. For 2015 and earlier, data similar to that found in this table can be found in
+> [core_eia861_\_yearly_distributed_generation_tech](#core-eia861-yearly-distributed-generation-tech).
 
-The raw EIA861 distributed generation (DG) table (split into three normalized tables in
-PUDL) was renamed in 2016 to Non-Net Metering to prevent double counting. The data in
-the Non-Net Metering table (2016+) are split by sector, contain fuel cell information,
-and convert capacity reported in DC units to AC units.
+> The raw EIA861 distributed generation (DG) table (split into three normalized tables in
+> PUDL) was renamed in 2016 to Non-Net Metering to prevent double counting. The data in
+> the Non-Net Metering table (2016+) are split by sector, contain fuel cell information,
+> and convert capacity reported in DC units to AC units.
 
 ### Access methods
 
@@ -17767,13 +17797,13 @@ Primary key:
 
 ### Additional Details
 
-This table’s data starts in 2016. For 2015 and earlier, data similar to that found in this table can be found in
-[core_eia861_\_yearly_distributed_generation_misc](#core-eia861-yearly-distributed-generation-misc).
+> This table’s data starts in 2016. For 2015 and earlier, data similar to that found in this table can be found in
+> [core_eia861_\_yearly_distributed_generation_misc](#core-eia861-yearly-distributed-generation-misc).
 
-The raw EIA861 distributed generation (DG) table (split into three normalized tables in
-PUDL) was renamed in 2016 to Non-Net Metering to prevent double counting. The data in
-the Non-Net Metering table (2016+) are split by sector, contain fuel cell information,
-and convert capacity reported in DC units to AC units.
+> The raw EIA861 distributed generation (DG) table (split into three normalized tables in
+> PUDL) was renamed in 2016 to Non-Net Metering to prevent double counting. The data in
+> the Non-Net Metering table (2016+) are split by sector, contain fuel cell information,
+> and convert capacity reported in DC units to AC units.
 
 ### Access methods
 
@@ -17860,16 +17890,16 @@ Primary key:
 
 ### Additional Details
 
-Respondents are required to report this information to the EIA, but are not required
-to disclose utility-level data to the public. When a respondent chooses to keep its
-utility-level data proprietary, it files using EIA utility id 88888. For more details,
-see [EIA-861 Notable Irregularities](../data_sources/eia861.html.md#eia861-notable-irregularities).
+> Respondents are required to report this information to the EIA, but are not required
+> to disclose utility-level data to the public. When a respondent chooses to keep its
+> utility-level data proprietary, it files using EIA utility id 88888. For more details,
+> see [EIA-861 Notable Irregularities](../data_sources/eia861.html.md#eia861-notable-irregularities).
 
-Rows where `data_observed` is False were labeled as imputed in the raw EIA data.
-The EIA documentation does not specify what imputation applies to operational data,
-only net metering and non net-metering distributed data. Less than 1% of rows are
-labeled as imputed, all of which occur in 2004 or 2005. Imputed rows make up no
-more than 25% of the rows for any utility.
+> Rows where `data_observed` is False were labeled as imputed in the raw EIA data.
+> The EIA documentation does not specify what imputation applies to operational data,
+> only net metering and non net-metering distributed data. Less than 1% of rows are
+> labeled as imputed, all of which occur in 2004 or 2005. Imputed rows make up no
+> more than 25% of the rows for any utility.
 
 ### Access methods
 
@@ -17974,16 +18004,16 @@ Primary key:
 
 ### Additional Details
 
-A utility’s revenue by type of electric operating revenue.
-Includes electric operating revenue from sales to ultimate customers, revenue from
-unbundled (delivery) customers, revenue from sales for resale, electric credits/other
-adjustments, revenue from transmission, other electric operating revenue, and total
-electric operating revenue.
+> A utility’s revenue by type of electric operating revenue.
+> Includes electric operating revenue from sales to ultimate customers, revenue from
+> unbundled (delivery) customers, revenue from sales for resale, electric credits/other
+> adjustments, revenue from transmission, other electric operating revenue, and total
+> electric operating revenue.
 
-Respondents are required to report this information to the EIA, but are not required
-to disclose utility-level data to the public. When a respondent chooses to keep its
-utility-level data proprietary, it files using EIA utility id 88888. For more details,
-see [EIA-861 Notable Irregularities](../data_sources/eia861.html.md#eia861-notable-irregularities).
+> Respondents are required to report this information to the EIA, but are not required
+> to disclose utility-level data to the public. When a respondent chooses to keep its
+> utility-level data proprietary, it files using EIA utility id 88888. For more details,
+> see [EIA-861 Notable Irregularities](../data_sources/eia861.html.md#eia861-notable-irregularities).
 
 ### Access methods
 
@@ -18061,41 +18091,41 @@ Source:
 Primary key:
 : utility_id_eia, state, report_date, standard
   <br/>
-  Note: `standard` is included because while respondents are asked to only fill out one of parts B or C, sometimes they fill out both.
+  > Note: `standard` is included because while respondents are asked to only fill out one of parts B or C, sometimes they fill out both.
 
 ### Additional Details
 
-Contains information on non-momentary electrical interruptions.
-Includes the system average interruption duration index (SAIDI), system average
-interruption frequency index (SAIFI), and customer average interruption duration index
-(CAIDI) aka SAIDI/SAIFI with and without major event days and loss of service. Includes
-the standard (IEEE/other) and other relevant information.
+> Contains information on non-momentary electrical interruptions.
+> Includes the system average interruption duration index (SAIDI), system average
+> interruption frequency index (SAIFI), and customer average interruption duration index
+> (CAIDI) aka SAIDI/SAIFI with and without major event days and loss of service. Includes
+> the standard (IEEE/other) and other relevant information.
 
-SAIDI is measured in minutes, and represents the sum over the year of all customers interrupted times
-the number of minutes they experienced an interruption, divided by total number of customers.
+> SAIDI is measured in minutes, and represents the sum over the year of all customers interrupted times
+> the number of minutes they experienced an interruption, divided by total number of customers.
 
-SAIFI is measured in customers, and represents the sum over the year of the total number of customers that
-experienced an interruption, divided by the total number of customers.
+> SAIFI is measured in customers, and represents the sum over the year of the total number of customers that
+> experienced an interruption, divided by the total number of customers.
 
-The IEEE standards which can be used to calculate SAIDI and SAIFI include IEEE 1366-2003 and IEEE 1366-2012.
-These standards define momentary interruptions as having a duration of five minutes or less.
-If one of these IEEE standards is used, respondents fill out part B and are required to specify:
+> The IEEE standards which can be used to calculate SAIDI and SAIFI include IEEE 1366-2003 and IEEE 1366-2012.
+> These standards define momentary interruptions as having a duration of five minutes or less.
+> If one of these IEEE standards is used, respondents fill out part B and are required to specify:
 
-* SAIDI major event days minus loss of supply
-* SAIFI major event days minus loss of supply
+> * SAIDI major event days minus loss of supply
+> * SAIFI major event days minus loss of supply
 
-SAIDI and SAIFI major event days minus loss of supply excludes events where the reliability event resulted
-from an event on the distribution system, not from the high-voltage system. The voltage that distinguishes
-the distribution system from the supply system is given in `highest_distribution_voltage_kv`.
+> SAIDI and SAIFI major event days minus loss of supply excludes events where the reliability event resulted
+> from an event on the distribution system, not from the high-voltage system. The voltage that distinguishes
+> the distribution system from the supply system is given in `highest_distribution_voltage_kv`.
 
-If a method other than these IEEE standards is used for calculating SAIDI and SAIFI indexes, respondents
-fill out part C and are required to specify:
+> If a method other than these IEEE standards is used for calculating SAIDI and SAIFI indexes, respondents
+> fill out part C and are required to specify:
 
-* whether inactive accounts are included
-* how they define a momentary interruption (less than 1 minute, less than or equal to 5 minutes, or other)
+> * whether inactive accounts are included
+> * how they define a momentary interruption (less than 1 minute, less than or equal to 5 minutes, or other)
 
-In this table, column `standard` is “ieee_standard” for respondents who have filled out part B, and
-“other_standard” for respondents who have filled out part C.
+> In this table, column `standard` is “ieee_standard” for respondents who have filled out part B, and
+> “other_standard” for respondents who have filled out part C.
 
 ### Access methods
 
@@ -18272,6 +18302,10 @@ Source:
 Primary key:
 : report_date, utility_id_eia, county_id_fips
 
+### Usage Warnings
+
+* Contains information from multiple raw inputs.
+
 ### Access methods
 
 * [Browse and query this table online](https://data.catalyst.coop/preview/pudl/core_eia861__yearly_service_territory)
@@ -18356,15 +18390,15 @@ Primary key:
 
 ### Additional Details
 
-The data started being reported in 2012. However, the 2019 data is not available.
-They are expected to submit the completed Form EIA-861S to EIA by April 30th, following the end of the prior calendar year.
-Utilities report on Form EIA-861S if they:
+> The data started being reported in 2012. However, the 2019 data is not available.
+> They are expected to submit the completed Form EIA-861S to EIA by April 30th, following the end of the prior calendar year.
+> Utilities report on Form EIA-861S if they:
 
-- Report less than 200,000 megawatthours on the last previous Form EIA-861.
-- Provide only bundled service (generation and distribution).
-- Are not needed to ensure acceptable quality of statistical estimates.
-- Are not part of the aggregate TVA or WPPI.
-- Do not report on Form EIA-861M.
+> - Report less than 200,000 megawatthours on the last previous Form EIA-861.
+> - Provide only bundled service (generation and distribution).
+> - Are not needed to ensure acceptable quality of statistical estimates.
+> - Are not part of the aggregate TVA or WPPI.
+> - Do not report on Form EIA-861M.
 
 ### Access methods
 
@@ -18448,13 +18482,13 @@ Source:
 
 Primary key:
 : This table has no primary key. The primary key would have been: utility_id_eia, state, report_date,
-  and nerc_region, but there are nulls in the state column across several years of reporting.
+  : and nerc_region, but there are nulls in the state column across several years of reporting.
 
 ### Additional Details
 
-This includes whether they operate alternative fuel vehicles, whether they provide
-transmission, distribution, or generation services (bundled or unbundled), and whether
-they engage in wholesale and/or retail markets.
+> This includes whether they operate alternative fuel vehicles, whether they provide
+> transmission, distribution, or generation services (bundled or unbundled), and whether
+> they engage in wholesale and/or retail markets.
 
 ### Access methods
 
@@ -18543,7 +18577,7 @@ Source:
 
 Primary key:
 : This table has no primary key. The primary key would have been: utility_id_eia, state, report_date,
-  nerc_region, and nerc_regions_of_operation, but there are nulls in the state column across several years of reporting.
+  : nerc_region, and nerc_regions_of_operation, but there are nulls in the state column across several years of reporting.
 
 ### Access methods
 
@@ -18619,7 +18653,7 @@ Source:
 
 Primary key:
 : This table has no primary key. The primary key would have been: utility_id_eia, state, report_date,
-  nerc_region, and rtos_of_operation, but there are nulls in the state column across several years of reporting.
+  : nerc_region, and rtos_of_operation, but there are nulls in the state column across several years of reporting.
 
 ### Access methods
 
@@ -18684,9 +18718,6 @@ Noticed any irregularities with this table? [File a report.](https://github.com/
 
 Entity table containing static information about coal mines reporting deliveries in the Fuel Receipts and Costs table.
 
-Most-recent data:
-: 2026
-
 Processing:
 : Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
 
@@ -18699,20 +18730,21 @@ Primary key:
 ### Usage Warnings
 
 * Mine ID’s are not as well defined and consistent as other EIA ID’s.
+* Contains information from multiple raw inputs.
 
 ### Additional Details
 
-This table is produced during the transformation of fuel delivery data, in order to
-produce a better normalized database. The same coalmines report many individual
-deliveries, and repeating their attributes many times in the fuel receipts and costs
-table is duplicative. Unfortunately the coalmine attributes do not generally use a
-controlled vocabulary or well defined IDs and so in practice there are many distinct
-records in this table that correspond to the same mines in reality.
+> This table is produced during the transformation of fuel delivery data, in order to
+> produce a better normalized database. The same coalmines report many individual
+> deliveries, and repeating their attributes many times in the fuel receipts and costs
+> table is duplicative. Unfortunately the coalmine attributes do not generally use a
+> controlled vocabulary or well defined IDs and so in practice there are many distinct
+> records in this table that correspond to the same mines in reality.
 
-We have not yet taken the time to rigorously clean this data, but it could be linked
-with both Mining Safety and Health Administration (MSHA) and USGS data to provide more
-insight into where coal is coming from, and what the employment and geological context
-is for those supplies.
+> We have not yet taken the time to rigorously clean this data, but it could be linked
+> with both Mining Safety and Health Administration (MSHA) and USGS data to provide more
+> insight into where coal is coming from, and what the employment and geological context
+> is for those supplies.
 
 ### Access methods
 
@@ -18798,23 +18830,23 @@ Primary key:
 
 ### Additional Details
 
-There can be a significant delay between the receipt of fuel and its consumption, so
-using this table to infer monthly attributes associated with power generation may not be
-entirely accurate. However, this is the most granular data we have describing fuel
-costs, and we use it in calculating the marginal cost of electricity for individual
-generation units.
+> There can be a significant delay between the receipt of fuel and its consumption, so
+> using this table to infer monthly attributes associated with power generation may not be
+> entirely accurate. However, this is the most granular data we have describing fuel
+> costs, and we use it in calculating the marginal cost of electricity for individual
+> generation units.
 
-Under some circumstances utilities are allowed to treat the price of fuel as proprietary
-business data, meaning it is redacted from the publicly available spreadsheets. It’s
-still reported to EIA and influences the aggregated (state, region, annual, etc.) fuel
-prices they publish. From 2009-2021 about 1/3 of all prices are redacted. The missing
-data is not randomly distributed. Deregulated markets dominated by merchant generators
-(independent power producers) redact much more data, and natural gas is by far the most
-likely fuel to have its price redacted. This means, for instance, that the entire
-Northeastern US reports essentially no fine-grained data about its natural gas prices.
+> Under some circumstances utilities are allowed to treat the price of fuel as proprietary
+> business data, meaning it is redacted from the publicly available spreadsheets. It’s
+> still reported to EIA and influences the aggregated (state, region, annual, etc.) fuel
+> prices they publish. From 2009-2021 about 1/3 of all prices are redacted. The missing
+> data is not randomly distributed. Deregulated markets dominated by merchant generators
+> (independent power producers) redact much more data, and natural gas is by far the most
+> likely fuel to have its price redacted. This means, for instance, that the entire
+> Northeastern US reports essentially no fine-grained data about its natural gas prices.
 
-Additional data which we haven’t yet integrated is available in a similar format from
-2002-2008 via the EIA-423, and going back as far as 1972 from the FERC-423.
+> Additional data which we haven’t yet integrated is available in a similar format from
+> 2002-2008 via the EIA-423, and going back as far as 1972 from the FERC-423.
 
 ### Access methods
 
@@ -18914,17 +18946,17 @@ Primary key:
 
 ### Additional Details
 
-Reports the quantity of each type of fuel consumed by each boiler on a monthly basis, as
-well as the sulfur and ash content of those fuels. Fuel quantity is reported in standard
-EIA fuel units (tons, barrels, Mcf). Heat content per unit of fuel is also reported,
-making this table useful for calculating the thermal efficiency (heat rate) of various
-generation units.
+> Reports the quantity of each type of fuel consumed by each boiler on a monthly basis, as
+> well as the sulfur and ash content of those fuels. Fuel quantity is reported in standard
+> EIA fuel units (tons, barrels, Mcf). Heat content per unit of fuel is also reported,
+> making this table useful for calculating the thermal efficiency (heat rate) of various
+> generation units.
 
-This table provides better coverage of the entire fleet of generators than the
-`core_eia923__monthly_generation_fuel` table, but the fuel consumption reported here is not directly
-associated with a generator. This complicates the heat rate calculation, since the
-associations between individual boilers and generators are incomplete and can be
-complex.
+> This table provides better coverage of the entire fleet of generators than the
+> `core_eia923__monthly_generation_fuel` table, but the fuel consumption reported here is not directly
+> associated with a generator. This complicates the heat rate calculation, since the
+> associations between individual boilers and generators are incomplete and can be
+> complex.
 
 ### Access methods
 
@@ -19012,9 +19044,9 @@ Primary key:
 
 ### Additional Details
 
-The total MWh discharged from the energy storage unit during the
-reporting period is the gross generation and the difference between gross generation
-and consumption is the net generation.
+> The total MWh discharged from the energy storage unit during the
+> reporting period is the gross generation and the difference between gross generation
+> and consumption is the net generation.
 
 ### Access methods
 
@@ -19104,15 +19136,15 @@ Primary key:
 
 ### Additional Details
 
-This is the most granular information we have about how much electricity individual
-generators are producing, but only about half of all the generation reported in the
-`core_eia923__monthly_generation_fuel` appears in this table due to the different reporting
-requirements imposed on different types and sizes of generators.
+> This is the most granular information we have about how much electricity individual
+> generators are producing, but only about half of all the generation reported in the
+> `core_eia923__monthly_generation_fuel` appears in this table due to the different reporting
+> requirements imposed on different types and sizes of generators.
 
-Whenever possible, we use this generator-level net generation to estimate the heat rates
-of generation units and the marginal cost of electricity on a per-generator basis, but
-those calculations depend on plant-level fuel costs and sometimes uncertain or
-incomplete boiler-generator associations.
+> Whenever possible, we use this generator-level net generation to estimate the heat rates
+> of generation units and the marginal cost of electricity on a per-generator basis, but
+> those calculations depend on plant-level fuel costs and sometimes uncertain or
+> incomplete boiler-generator associations.
 
 ### Access methods
 
@@ -19195,18 +19227,18 @@ Primary key:
 
 ### Additional Details
 
-This data can’t be easily linked to individual boilers, generators, and
-generation units, but it is provides the most complete coverage
-of fuel consumption and electricity generation for the entire generation fleet. We use
-the primary fuels and prime movers reported for each generator along with their
-capacities to attribute fuel consumption and generation when it isn’t directly reported
-in the `core_eia923__monthly_generation` and `core_eia923__monthly_boiler_fuel` tables in order to calculate
-capacity factors, heat rates, and the marginal cost of electricity.
+> This data can’t be easily linked to individual boilers, generators, and
+> generation units, but it is provides the most complete coverage
+> of fuel consumption and electricity generation for the entire generation fleet. We use
+> the primary fuels and prime movers reported for each generator along with their
+> capacities to attribute fuel consumption and generation when it isn’t directly reported
+> in the `core_eia923__monthly_generation` and `core_eia923__monthly_boiler_fuel` tables in order to calculate
+> capacity factors, heat rates, and the marginal cost of electricity.
 
-The table makes a distinction between all fuel consumed and fuel consumed for
-electricity generation because some units are also combined heat and power (CHP) units,
-and also provide high temperature process heat at the expense of net electricity
-generation.
+> The table makes a distinction between all fuel consumed and fuel consumed for
+> electricity generation because some units are also combined heat and power (CHP) units,
+> and also provide high temperature process heat at the expense of net electricity
+> generation.
 
 ### Access methods
 
@@ -19297,10 +19329,10 @@ Primary key:
 
 ### Additional Details
 
-This data is originally reported
-alongside similar information for fossil fuel plants, but the nuclear data is reported
-by (nuclear) generation unit rather than fuel type and prime mover, and so has a
-different primary key.
+> This data is originally reported
+> alongside similar information for fossil fuel plants, but the nuclear data is reported
+> by (nuclear) generation unit rather than fuel type and prime mover, and so has a
+> different primary key.
 
 ### Access methods
 
@@ -19365,6 +19397,88 @@ df <- read_parquet(
 | prime_mover_code                    | string     |            | Code for the type of prime mover (e.g. CT, CG)                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | report_date                         | date       |            | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
+<a id="core-eia923-scd-prime-mover-energy-sources"></a>
+
+## core_eia923_\_scd_prime_mover_energy_sources
+
+Noticed any irregularities with this table? [File a report.](https://github.com/catalyst-cooperative/pudl/issues/new?template=data_bug_report.yml&table=core_eia923__scd_prime_mover_energy_sources)
+
+Slowly changing dimension (SCD) table describing attributes of plant, prime mover and energy source code which may vary from year to year. Compiled from all EIA data, but mostly EIA-923.
+
+Most-recent data:
+: 2026
+
+Processing:
+: Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
+
+Source:
+: EIA Form 923 – Power Plant Operations Report
+
+Primary key:
+: plant_id_eia, report_date, prime_mover_code, energy_source_code
+
+### Usage Warnings
+
+* Data has been drawn from several EIA sources which are not always consistent with each other, and PUDL chooses the most consistent or relevant value to facilitate cross-referencing even if that means some values will differ from the raw sources. See [Harvesting](https://docs.catalyst.coop/pudl/en/latest/data_dictionaries/usage_warnings.html#harvested) for details, and see [Entity Resolution Methodology](https://docs.catalyst.coop/pudl/en/latest/methodology/entity_resolution.html) for a fuller conceptual overview.
+
+### Additional Details
+
+> This table is the home for canonical values that may vary from year to year for each plant_id_eia, prime_mover_code and energy_source_code.This is a somewhat unintuitive level of granularity, but several EIA-923 tabs are reported at this level and the reporting frequency code is reported at this level. All tables downstream of this one inherit the canonical values established here.
+
+### Access methods
+
+* [Browse and query this table online](https://data.catalyst.coop/preview/pudl/core_eia923__scd_prime_mover_energy_sources)
+* [Download this table as a Parquet file](https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/core_eia923__scd_prime_mover_energy_sources.parquet)
+
+### pandas
+
+```python
+import pandas as pd
+df = pd.read_parquet(
+      "s3://pudl.catalyst.coop/nightly/core_eia923__scd_prime_mover_energy_sources.parquet",
+      dtype_backend="pyarrow",
+)
+```
+
+### polars
+
+```python
+import polars as pl
+df = pl.read_parquet(
+      "s3://pudl.catalyst.coop/nightly/core_eia923__scd_prime_mover_energy_sources.parquet",
+      storage_options={"aws_region": "us-west-2", "aws_skip_signature": "True"},
+)
+```
+
+### SQL (DuckDB)
+
+```sql
+INSTALL httpfs;
+LOAD httpfs;
+-- Path-style S3 addressing is required because our bucket name contains dots.
+CREATE SECRET (TYPE s3, PROVIDER config, REGION 'us-west-2', URL_STYLE 'path');
+SELECT * FROM 's3://pudl.catalyst.coop/nightly/core_eia923__scd_prime_mover_energy_sources.parquet';
+```
+
+### R
+
+```r
+library(arrow)
+df <- read_parquet(
+      "s3://pudl.catalyst.coop/nightly/core_eia923__scd_prime_mover_energy_sources.parquet"
+)
+```
+
+### Columns
+
+| **Field Name**                                     | **Type**   | **Unit**   | **Description**                                                                                                                                                                                                                                                                                                      |
+|----------------------------------------------------|------------|------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| energy_source_code                                 | string     |            | A 2-3 letter code indicating the energy source (e.g. fuel type) associated with the record.                                                                                                                                                                                                                          |
+| plant_id_eia                                       | integer    |            | The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.                                                                                                                                                                                       |
+| prime_mover_code                                   | string     |            | Code for the type of prime mover (e.g. CT, CG)                                                                                                                                                                                                                                                                       |
+| report_date                                        | date       |            | Date reported.                                                                                                                                                                                                                                                                                                       |
+| reporting_frequency_code_prime_mover_energy_source | string     |            | Prime mover and energy sourcelevel code that specifies what how often and what time period data has to be reported for this entity (i.e. monthly data or annual totals). See core_eia_\_codes_reporting_frequencies for more details. Be aware that different EIA entities have different reporting frequency codes. |
+
 <a id="core-eia930-hourly-interchange"></a>
 
 ## core_eia930_\_hourly_interchange
@@ -19387,9 +19501,9 @@ Primary key:
 
 ### Additional Details
 
-Interchange is the net metered tie line flow from one BA to another directly
-interconnected BA. Total net interchange is the net sum of all interchange occurring between a BA and its directly interconnected neighboring BAs.
-Negative interchange values indicate net inflows, and positive interchange values indicate net outflows.
+> Interchange is the net metered tie line flow from one BA to another directly
+> interconnected BA. Total net interchange is the net sum of all interchange occurring between a BA and its directly interconnected neighboring BAs.
+> Negative interchange values indicate net inflows, and positive interchange values indicate net outflows.
 
 ### Access methods
 
@@ -19470,17 +19584,17 @@ Primary key:
 
 ### Additional Details
 
-BAs report generation from dual-fuel (switching from one fuel to another) and
-multiple-fuel (using multiple fuels simultaneously) generators under the actual energy source used, if known, and under the generator’s primary energy source, if not known.
+> BAs report generation from dual-fuel (switching from one fuel to another) and
+> multiple-fuel (using multiple fuels simultaneously) generators under the actual energy source used, if known, and under the generator’s primary energy source, if not known.
 
-To maintain generator confidentiality, generation may sometimes be reported in the Other category if too few generators are reported for a particular energy source category.
+> To maintain generator confidentiality, generation may sometimes be reported in the Other category if too few generators are reported for a particular energy source category.
 
-In theory, the sum of net generation across all energy sources should equal the total net generation reported in the balancing authority operations table. In practice,
-there are many cases in which these values diverge significantly, which require further investigation.
+> In theory, the sum of net generation across all energy sources should equal the total net generation reported in the balancing authority operations table. In practice,
+> there are many cases in which these values diverge significantly, which require further investigation.
 
-In 2024Q3 EIA started using different and more granular energy source categories, particularly for renewable energy sources.
-The new categories differentiate between wind and solar plants that do and don’t have energy storage, and split out pumped hydro from hydro without storage.
-They also added new battery storage and geothermal categories.
+> In 2024Q3 EIA started using different and more granular energy source categories, particularly for renewable energy sources.
+> The new categories differentiate between wind and solar plants that do and don’t have energy storage, and split out pumped hydro from hydro without storage.
+> They also added new battery storage and geothermal categories.
 
 ### Access methods
 
@@ -19559,22 +19673,22 @@ Primary key:
 
 ### Additional Details
 
-Net generation represents the metered output of electric generating units in a BA’s electric system. This generation only includes generating units that are managed by a BA or whose operations are visible to a BA.
+> Net generation represents the metered output of electric generating units in a BA’s electric system. This generation only includes generating units that are managed by a BA or whose operations are visible to a BA.
 
-Generators on the distribution system—both large-scale resources and small-scale distributed resources, such as rooftop solar photovoltaic (PV) systems—are typically not included.
+> Generators on the distribution system—both large-scale resources and small-scale distributed resources, such as rooftop solar photovoltaic (PV) systems—are typically not included.
 
-In some electricity publications, EIA reports generation from all utility-scale
-generating units in the United States. BAs only meter generating units that are from a subset of all utility-scale generating units. As a result, when hourly generation from the EIA-930 is aggregated to monthly or annual levels, the results will be lower than monthly and annual aggregations in other EIA electricity publications.
+> In some electricity publications, EIA reports generation from all utility-scale
+> generating units in the United States. BAs only meter generating units that are from a subset of all utility-scale generating units. As a result, when hourly generation from the EIA-930 is aggregated to monthly or annual levels, the results will be lower than monthly and annual aggregations in other EIA electricity publications.
 
-Interchange is the net metered tie line flow from one BA to another directly
-interconnected BA. This table includes the net sum of all interchange occurring between a BA and all of its directly interconnected neighboring BAs. For a detailed breakdown of interchange between each pair of adjacent BAs see
-core_eia930_\_hourly_interchange.
+> Interchange is the net metered tie line flow from one BA to another directly
+> interconnected BA. This table includes the net sum of all interchange occurring between a BA and all of its directly interconnected neighboring BAs. For a detailed breakdown of interchange between each pair of adjacent BAs see
+> core_eia930_\_hourly_interchange.
 
-Negative interchange values indicate net inflows, and positive interchange values indicate net outflows.
+> Negative interchange values indicate net inflows, and positive interchange values indicate net outflows.
 
-Demand is a calculated value representing the amount of electricity load within a BA’s electric system. A BA derives its demand value by taking the total metered net electricity generation within its electric system and subtracting the total metered net electricity interchange occurring between the BA and its neighboring BAs.
+> Demand is a calculated value representing the amount of electricity load within a BA’s electric system. A BA derives its demand value by taking the total metered net electricity generation within its electric system and subtracting the total metered net electricity interchange occurring between the BA and its neighboring BAs.
 
-Each BA produces a day-ahead electricity demand forecast for every hour of the next day. These forecasts help BAs plan for and coordinate the reliable operation of their electric system.
+> Each BA produces a day-ahead electricity demand forecast for every hour of the next day. These forecasts help BAs plan for and coordinate the reliable operation of their electric system.
 
 ### Access methods
 
@@ -19659,7 +19773,7 @@ Primary key:
 
 ### Additional Details
 
-For select BAs, balancing authority subregion demand provides a further level of geographic disaggregation (for example, load zones, weather zones, operating company areas, local BAs, etc.) within a BA’s electric system.
+> For select BAs, balancing authority subregion demand provides a further level of geographic disaggregation (for example, load zones, weather zones, operating company areas, local BAs, etc.) within a BA’s electric system.
 
 ### Access methods
 
@@ -20680,7 +20794,7 @@ Primary key:
 
 ### Additional Details
 
-Compiled from EIA-860 instructions and EIA-923 file layout spreadsheets.
+> Compiled from EIA-860 instructions and EIA-923 file layout spreadsheets.
 
 ### Access methods
 
@@ -20980,7 +21094,7 @@ Primary key:
 
 ### Additional Details
 
-See EIA-923 Fuel Code table for additional information.
+> See EIA-923 Fuel Code table for additional information.
 
 ### Access methods
 
@@ -21416,7 +21530,7 @@ Primary key:
 
 ### Additional Details
 
-Compiled from EIA-860 instructions and EIA-923 file layout spreadsheets.
+> Compiled from EIA-860 instructions and EIA-923 file layout spreadsheets.
 
 ### Access methods
 
@@ -21766,7 +21880,7 @@ df <- read_parquet(
 
 Noticed any irregularities with this table? [File a report.](https://github.com/catalyst-cooperative/pudl/issues/new?template=data_bug_report.yml&table=core_eia__codes_reporting_frequencies)
 
-Code table containing descriptions of categorical codes for the reporting frequencies used by plants in the EIA-923.
+Code table containing descriptions of categorical codes for the reporting frequencies used by entities (plants, generators, boilers and prime-mover/energy-source’s) in the EIA-923.
 
 Most-recent data:
 : 2026
@@ -21855,7 +21969,7 @@ Primary key:
 
 ### Additional Details
 
-Codes and descriptions taken from the EIA-923 File Layout spreadsheet.
+> Codes and descriptions taken from the EIA-923 File Layout spreadsheet.
 
 ### Access methods
 
@@ -22513,18 +22627,18 @@ Primary key:
 
 ### Additional Details
 
-This is one of two tables where canonical
-values for boilers are set. It contains values which are expected to remain fixed, while
-[core_eia860_\_scd_boilers](#core-eia860-scd-boilers) contains those which may vary from year to year.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
-All tables downstream of this one inherit the canonical values established here.
+> This is one of two tables where canonical
+> values for boilers are set. It contains values which are expected to remain fixed, while
+> [core_eia860_\_scd_boilers](#core-eia860-scd-boilers) contains those which may vary from year to year.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
+> All tables downstream of this one inherit the canonical values established here.
 
 ### Access methods
 
@@ -22603,18 +22717,18 @@ Primary key:
 
 ### Additional Details
 
-This is one of two tables where canonical
-values for generators are set. It contains values which are expected to remain fixed, while
-[core_eia860_\_scd_generators](#core-eia860-scd-generators) contains those which may vary from year to year.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
-All tables downstream of this one inherit the canonical values established here.
+> This is one of two tables where canonical
+> values for generators are set. It contains values which are expected to remain fixed, while
+> [core_eia860_\_scd_generators](#core-eia860-scd-generators) contains those which may vary from year to year.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
+> All tables downstream of this one inherit the canonical values established here.
 
 ### Access methods
 
@@ -22709,18 +22823,18 @@ Primary key:
 
 ### Additional Details
 
-This is one of two tables where canonical
-values for plants are set. It contains values which are expected to remain fixed, while
-[core_eia860_\_scd_plants](#core-eia860-scd-plants) contains those which may vary from year to year.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
-All tables downstream of this one inherit the canonical values established here.
+> This is one of two tables where canonical
+> values for plants are set. It contains values which are expected to remain fixed, while
+> [core_eia860_\_scd_plants](#core-eia860-scd-plants) contains those which may vary from year to year.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
+> All tables downstream of this one inherit the canonical values established here.
 
 ### Access methods
 
@@ -22807,18 +22921,18 @@ Primary key:
 
 ### Additional Details
 
-This is one of two tables where canonical
-values for utilities are set. It contains values which are expected to remain fixed, while
-[core_eia860_\_scd_utilities](#core-eia860-scd-utilities) contains those which may vary from year to year.
-EIA reports many attributes in many different tables across
-EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
-collects all instances of these values and and chooses a canonical value. By default,
-PUDL chooses the most consistently reported value of a given attribute as long as it
-is at least 70% of the given instances reported. If an attribute was reported
-inconsistently across the original EIA tables, then it will show up as a
-null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
-this process.
-All tables downstream of this one inherit the canonical values established here.
+> This is one of two tables where canonical
+> values for utilities are set. It contains values which are expected to remain fixed, while
+> [core_eia860_\_scd_utilities](#core-eia860-scd-utilities) contains those which may vary from year to year.
+> EIA reports many attributes in many different tables across
+> EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
+> collects all instances of these values and and chooses a canonical value. By default,
+> PUDL chooses the most consistently reported value of a given attribute as long as it
+> is at least 70% of the given instances reported. If an attribute was reported
+> inconsistently across the original EIA tables, then it will show up as a
+> null value. See [Entity Resolution](../methodology/entity_resolution.html.md) for a conceptual overview of
+> this process.
+> All tables downstream of this one inherit the canonical values established here.
 
 ### Access methods
 
@@ -23048,26 +23162,26 @@ Primary key:
 
 ### Additional Details
 
-The series in Table 2 which track energy use by sector do not always define each type
-of use the same way across sectors. There is detailed information about what is
-included or excluded in each use type for each sector in the footnotes of the EIA’s
-online AEO data browser:
+> The series in Table 2 which track energy use by sector do not always define each type
+> of use the same way across sectors. There is detailed information about what is
+> included or excluded in each use type for each sector in the footnotes of the EIA’s
+> online AEO data browser:
 
-[https://www.eia.gov/outlooks/aeo/data/browser/#/](https://www.eia.gov/outlooks/aeo/data/browser/#/)?id=2-AEO2023
+> [https://www.eia.gov/outlooks/aeo/data/browser/#/](https://www.eia.gov/outlooks/aeo/data/browser/#/)?id=2-AEO2023
 
-Use caution when aggregating across use types! Energy Use has a tricky system of
-subtotals, and summing all types within a sector will result in double-counting.
-Consult the EIA’s data browser for visibility into which use types are subtotals, and
-what they contain: subtotal series are displayed indented, and include all lines
-above them which are one level out, up to the next indented line. Delivered Energy
-and Total are special cases which include those plus all subtotals above. In this
-way, “Delivered Energy” includes purchased electricity, renewable energy, and an
-array of fuels based on sector, and explicitly excludes electricity-related losses.
+> Use caution when aggregating across use types! Energy Use has a tricky system of
+> subtotals, and summing all types within a sector will result in double-counting.
+> Consult the EIA’s data browser for visibility into which use types are subtotals, and
+> what they contain: subtotal series are displayed indented, and include all lines
+> above them which are one level out, up to the next indented line. Delivered Energy
+> and Total are special cases which include those plus all subtotals above. In this
+> way, “Delivered Energy” includes purchased electricity, renewable energy, and an
+> array of fuels based on sector, and explicitly excludes electricity-related losses.
 
-AEO Energy Use figures are variously referred to as delivered energy, energy
-consumption, energy use, and energy demand, depending on which use types are
-being discussed, and which org and which document is describing them. In PUDL we
-say energy use or energy consumption.
+> AEO Energy Use figures are variously referred to as delivered energy, energy
+> consumption, energy use, and energy demand, depending on which use types are
+> being discussed, and which org and which document is describing them. In PUDL we
+> say energy use or energy consumption.
 
 ### Access methods
 
@@ -23308,7 +23422,7 @@ Primary key:
 
 ### Additional Details
 
-Includes combined-heat-and-power plants and electricity-only plants in the commercial and industrial sectors; and small on-site generating systems in the residential, commercial, and industrial sectors used primarily for own-use generation, but which may also sell some power to the grid.
+> Includes combined-heat-and-power plants and electricity-only plants in the commercial and industrial sectors; and small on-site generating systems in the residential, commercial, and industrial sectors used primarily for own-use generation, but which may also sell some power to the grid.
 
 ### Access methods
 
@@ -23388,21 +23502,21 @@ Primary key:
 
 ### Additional Details
 
-This crosswalk table comes from the
-PUDL fork of the EPA camd-eia-crosswalk Github repo:
-[https://github.com/catalyst-cooperative/camd-eia-crosswalk-latest](https://github.com/catalyst-cooperative/camd-eia-crosswalk-latest).
+> This crosswalk table comes from the
+> PUDL fork of the EPA camd-eia-crosswalk Github repo:
+> [https://github.com/catalyst-cooperative/camd-eia-crosswalk-latest](https://github.com/catalyst-cooperative/camd-eia-crosswalk-latest).
 
-The camd-eia-crosswalk README and our Data Source documentation page on
-[EPA Hourly Continuous Emission Monitoring System (CEMS)](../data_sources/epacems.html.md) depict the complicated relationship between EIA and EPA
-data, specifically the nature of EPA vs. EIA “units” and the level of granularity that
-one can connect the two sources.
+> The camd-eia-crosswalk README and our Data Source documentation page on
+> [EPA Hourly Continuous Emission Monitoring System (CEMS)](../data_sources/epacems.html.md) depict the complicated relationship between EIA and EPA
+> data, specifically the nature of EPA vs. EIA “units” and the level of granularity that
+> one can connect the two sources.
 
-The original EPA crosswalk runs on 2018 EIA data. We adapted the crosswalk code to run on
-each new year of EIA data, capturing changes in plant information over time.
+> The original EPA crosswalk runs on 2018 EIA data. We adapted the crosswalk code to run on
+> each new year of EIA data, capturing changes in plant information over time.
 
-Our version of the crosswalk clarifies some of the column names and removes unmatched
-rows. The [`pudl.dagster.assets.core.glue.core_epa__assn_eia_epacamd()`](../autoapi/pudl/dagster/assets/core/glue/index.html.md#pudl.dagster.assets.core.glue.core_epa__assn_eia_epacamd) function doc strings explain
-what changes are made from the EPA’s version.
+> Our version of the crosswalk clarifies some of the column names and removes unmatched
+> rows. The [`pudl.dagster.assets.core.glue.core_epa__assn_eia_epacamd()`](../autoapi/pudl/dagster/assets/core/glue/index.html.md#pudl.dagster.assets.core.glue.core_epa__assn_eia_epacamd) function doc strings explain
+> what changes are made from the EPA’s version.
 
 ### Access methods
 
@@ -23482,37 +23596,37 @@ Primary key:
 
 ### Additional Details
 
-This table is an augmented version of the core_epa_\_assn_eia_epacamd
-crosswalk table which initially comes from the EPA’s Github repo camd-eia-crosswalk:
-[https://github.com/USEPA/camd-eia-crosswalk](https://github.com/USEPA/camd-eia-crosswalk).
+> This table is an augmented version of the core_epa_\_assn_eia_epacamd
+> crosswalk table which initially comes from the EPA’s Github repo camd-eia-crosswalk:
+> [https://github.com/USEPA/camd-eia-crosswalk](https://github.com/USEPA/camd-eia-crosswalk).
 
-This table identifies subplants within plant_ids, which are the smallest coherent units
-for aggregation. A plant_id refers to a legal entity that often contains multiple distinct
-power plants, even of different technology or fuel types.
+> This table identifies subplants within plant_ids, which are the smallest coherent units
+> for aggregation. A plant_id refers to a legal entity that often contains multiple distinct
+> power plants, even of different technology or fuel types.
 
-EPA CEMS data combines information from several parts of a power plant:
+> EPA CEMS data combines information from several parts of a power plant:
 
-* emissions from smokestacks
-* fuel use from combustors
-* electricity production from generators
+> * emissions from smokestacks
+> * fuel use from combustors
+> * electricity production from generators
 
-But smokestacks, combustors, and generators can be connected in complex, many-to-many
-relationships. This complexity makes attribution difficult for, as an example,
-allocating pollution to energy producers. Furthermore, heterogeneity within plant_ids
-make aggregation to the parent entity difficult or inappropriate.
+> But smokestacks, combustors, and generators can be connected in complex, many-to-many
+> relationships. This complexity makes attribution difficult for, as an example,
+> allocating pollution to energy producers. Furthermore, heterogeneity within plant_ids
+> make aggregation to the parent entity difficult or inappropriate.
 
-This table inherits from the EPA’s crosswalk, the IDs from EPA CAMD
-core_epacems_\_hourly_emissions table itself, the core_eia860_\_assn_boiler_generator table and the
-core_eia860_\_scd_generators table. While the core_epa_\_assn_eia_epacamd table is the core backbone of the table,
-EPA CAMD IDs ensure there is complete coverage of EPA CAMD reporting units. The EIA 860
-table addition ensures there is also complete coverage of those units as well.
+> This table inherits from the EPA’s crosswalk, the IDs from EPA CAMD
+> core_epacems_\_hourly_emissions table itself, the core_eia860_\_assn_boiler_generator table and the
+> core_eia860_\_scd_generators table. While the core_epa_\_assn_eia_epacamd table is the core backbone of the table,
+> EPA CAMD IDs ensure there is complete coverage of EPA CAMD reporting units. The EIA 860
+> table addition ensures there is also complete coverage of those units as well.
 
-For more information about the how this subplant_id is made, see the documentation for
-[`pudl.dagster.assets.core.glue.make_subplant_ids()`](../autoapi/pudl/dagster/assets/core/glue/index.html.md#pudl.dagster.assets.core.glue.make_subplant_ids).
+> For more information about the how this subplant_id is made, see the documentation for
+> [`pudl.dagster.assets.core.glue.make_subplant_ids()`](../autoapi/pudl/dagster/assets/core/glue/index.html.md#pudl.dagster.assets.core.glue.make_subplant_ids).
 
-But by analyzing the relationships between combustors and generators,
-as provided in the core_epa_\_assn_eia_epacamd crosswalk, we can identify distinct power plants.
-These are the smallest coherent units of aggregation.
+> But by analyzing the relationships between combustors and generators,
+> as provided in the core_epa_\_assn_eia_epacamd crosswalk, we can identify distinct power plants.
+> These are the smallest coherent units of aggregation.
 
 ### Access methods
 
@@ -23597,19 +23711,19 @@ Primary key:
 
 ### Additional Details
 
-Continuous Emissions Monitoring Systems
-(CEMS) are used to determine the rate of gas or particulate matter exiting a point
-source of emissions. The EPA Clean Air Markets Division (CAMD) has collected data on
-power plant emissions from CEMS units stretching back to 1995. The CEMS dataset
-includes hourly gross load, SO2, CO2, and NOx emissions associated with a given
-emissions-unit during startup, shutdown, and instances of malfunction. An EPA CEMS
-emissions-unit or smokestack unit is not the same as an EIA unit. See
-[core_epa_\_assn_eia_epacamd](#core-epa-assn-eia-epacamd) for details about how to connect CEMS data to
-corresponding EIA units.
+> Continuous Emissions Monitoring Systems
+> (CEMS) are used to determine the rate of gas or particulate matter exiting a point
+> source of emissions. The EPA Clean Air Markets Division (CAMD) has collected data on
+> power plant emissions from CEMS units stretching back to 1995. The CEMS dataset
+> includes hourly gross load, SO2, CO2, and NOx emissions associated with a given
+> emissions-unit during startup, shutdown, and instances of malfunction. An EPA CEMS
+> emissions-unit or smokestack unit is not the same as an EIA unit. See
+> [core_epa_\_assn_eia_epacamd](#core-epa-assn-eia-epacamd) for details about how to connect CEMS data to
+> corresponding EIA units.
 
-Only fossil-combustion units over 25 MW are required to install and use CEMS, so
-there are some units that do report in EIA-860 or EIA-923 that do not have any
-CEMS data.
+> Only fossil-combustion units over 25 MW are required to install and use CEMS, so
+> there are some units that do report in EIA-860 or EIA-923 that do not have any
+> CEMS data.
 
 ### Access methods
 
@@ -23733,27 +23847,19 @@ Primary key:
 
 ### Additional Details
 
-The EPA Mercury and Air Toxics Standards
-(MATS) dataset provides detailed information on emissions of hazardous air
-pollutants, specifically mercury (Hg), hydrogen chloride (HCl), and hydrogen
-fluoride (HF), from coal- and oil-fired power plants in the United States.
-Established under the Clean Air Act, MATS requires affected units to install
-and operate continuous emissions monitoring systems (CEMS) to track pollutant
-output rates and mass emissions.
+> Not all plants that report to EIA are
+> represented here; see [Notable Irregularities](https://docs.catalyst.coop/pudl/en/latest/data_sources/epamats.html#notable-irregularities)
+> for details.
 
-Only coal- and oil-fired units above a certain capacity threshold are required
-to comply with MATS, so not all plants that report to EIA have corresponding
-MATS monitoring data. The data covers roughly 2015 onward and is reported
-hourly.
+> MATS does not require reporting of hourly hydrogen fluoride (HF) emissions.
+> In the raw data from MATS, the four HF columns are entirely null throughout,
+> so they are dropped from this table.
+> Only the mercury (Hg) and hydrogen chloride (HCl) columns contain data.
 
-MATS does not require reporting of hourly hydrogen fluoride (HF) emissions, and the
-four HF columns are entirely null throughout the raw data, so they are dropped
-from this table. Only the mercury (Hg) and hydrogen chloride (HCl) columns
-contain data.
-
-Units in the MATS data are identified by their EPA emissions unit IDs, which
-may differ from EIA generator IDs. Use the core_epa_\_assn_eia_epacamd
-crosswalk to connect MATS emissions units to EIA plant IDs and generators.
+> Units in the MATS data are identified by their EPA emissions unit IDs, which may differ
+> from EIA generator IDs. This table already contains an EIA plant ID, but you can use the
+> `core_epa__assn_eia_epacamd` crosswalk to connect MATS emissions units to EIA
+> boilers and generators.
 
 ### Access methods
 
@@ -24183,7 +24289,7 @@ Primary key:
 
 ### Additional Details
 
-Electric utility plant refers to FERC Account 108. Section B includes the Balances at End of Year According to Functional Classification (plant_function).
+> Electric utility plant refers to FERC Account 108. Section B includes the Balances at End of Year According to Functional Classification (plant_function).
 
 ### Access methods
 
@@ -24271,7 +24377,7 @@ Primary key:
 
 ### Additional Details
 
-Electric utility plant refers to FERC Account 108.
+> Electric utility plant refers to FERC Account 108.
 
 ### Access methods
 
@@ -24361,7 +24467,7 @@ Primary key:
 
 ### Additional Details
 
-This table contains details at a variety of levels of granularity.There are many free-form text fields in this table which results in respondents filling out this table very differently from each other or from year to year. We recommend using this table carefully with one utility-year at a time - not attempting to perform analysis across long time-series or across utilities without much caution and cleaning. This table only contains information from Section C: Factors Used in Estimating Depreciation Charges.
+> This table contains details at a variety of levels of granularity.There are many free-form text fields in this table which results in respondents filling out this table very differently from each other or from year to year. We recommend using this table carefully with one utility-year at a time - not attempting to perform analysis across long time-series or across utilities without much caution and cleaning. This table only contains information from Section C: Factors Used in Estimating Depreciation Charges.
 
 ### Access methods
 
@@ -24451,7 +24557,7 @@ Primary key:
 
 ### Additional Details
 
-Electric Plant refers to FERC Accounts 403, 404, and 405. This table only contains information from Section A: Summary of depreciation and amortization changes.
+> Electric Plant refers to FERC Accounts 403, 404, and 405. This table only contains information from Section A: Summary of depreciation and amortization changes.
 
 ### Access methods
 
@@ -24538,7 +24644,7 @@ Primary key:
 
 ### Additional Details
 
-Electric Energy Account, dispositions only. Schedule 401a. Electricity utilities delivered to end users, internal losses, etc.
+> Electric Energy Account, dispositions only. Schedule 401a. Electricity utilities delivered to end users, internal losses, etc.
 
 ### Access methods
 
@@ -24622,7 +24728,7 @@ Primary key:
 
 ### Additional Details
 
-Electric Energy Account, sources only. Schedule 401a. Amount of electricity the utility obtained from each of several sources.
+> Electric Energy Account, sources only. Schedule 401a. Amount of electricity the utility obtained from each of several sources.
 
 ### Access methods
 
@@ -24707,7 +24813,7 @@ Primary key:
 
 ### Additional Details
 
-Large plants have an installed nameplate capacity of more than 10 MW.
+> Large plants have an installed nameplate capacity of more than 10 MW.
 
 ### Access methods
 
@@ -24822,7 +24928,7 @@ Primary key:
 
 ### Additional Details
 
-This table contains information identifying a utility’s contact information, addresses and individuals responsible for accounting and certification. Note that the entity_id_gleif field does not conform to the expected format and largely includes the names of respondents.
+> This table contains information identifying a utility’s contact information, addresses and individuals responsible for accounting and certification. Note that the entity_id_gleif field does not conform to the expected format and largely includes the names of respondents.
 
 ### Access methods
 
@@ -25092,7 +25198,7 @@ Primary key:
 
 ### Additional Details
 
-This table includes only the structured part of schedule 300. There are a number of revenue_type’s that do not have sales_mwh,or avg_customers_per_month provided, in which case these columnswill be NULL.
+> This table includes only the structured part of schedule 300. There are a number of revenue_type’s that do not have sales_mwh,or avg_customers_per_month provided, in which case these columnswill be NULL.
 
 ### Access methods
 
@@ -25348,7 +25454,7 @@ Primary key:
 
 ### Additional Details
 
-Account numbers correspond to the FERC Uniform System of Accounts for Electric Plant, which is defined in Code of Federal Regulations (CFR) Title 18, Chapter I, Subchapter C, Part 101. (See e.g. [https://www.law.cornell.edu/cfr/text/18/part-101](https://www.law.cornell.edu/cfr/text/18/part-101)). Each FERC respondent reports starting and ending balances for each account annually. Balances are organization wide, and are not broken down on a per-plant basis. End of year balance should equal beginning year balance plus the sum of additions, retirements, adjustments, and transfers.
+> Account numbers correspond to the FERC Uniform System of Accounts for Electric Plant, which is defined in Code of Federal Regulations (CFR) Title 18, Chapter I, Subchapter C, Part 101. (See e.g. [https://www.law.cornell.edu/cfr/text/18/part-101](https://www.law.cornell.edu/cfr/text/18/part-101)). Each FERC respondent reports starting and ending balances for each account annually. Balances are organization wide, and are not broken down on a per-plant basis. End of year balance should equal beginning year balance plus the sum of additions, retirements, adjustments, and transfers.
 
 ### Access methods
 
@@ -25440,7 +25546,7 @@ Primary key:
 
 ### Additional Details
 
-As reported in Schedule 408 of FERC Form 1.
+> As reported in Schedule 408 of FERC Form 1.
 
 ### Access methods
 
@@ -25551,7 +25657,7 @@ Source:
 
 Primary key:
 : This table has no primary key. The primary key for this table would be record_id,
-  however a small number of these values are duplicated in 2021, 2022, and 2024.
+  : however a small number of these values are duplicated in 2021, 2022, and 2024.
 
 ### Usage Warnings
 
@@ -25560,9 +25666,9 @@ Primary key:
 
 ### Additional Details
 
-This table has data about inter-utility power purchases. This includes how much electricity was purchased, how much it cost, and who it was purchased from. Unfortunately the field describing which other utility the power was being bought from (`seller_name`) is poorly standardized, making it difficult to correlate with other data.
+> This table has data about inter-utility power purchases. This includes how much electricity was purchased, how much it cost, and who it was purchased from. Unfortunately the field describing which other utility the power was being bought from (`seller_name`) is poorly standardized, making it difficult to correlate with other data.
 
-Purchased Power is considered FERC Account 555 according to FERC’s Uniform System of Accounts. Reported on pages 326-327 of FERC Form 1.
+> Purchased Power is considered FERC Account 555 according to FERC’s Uniform System of Accounts. Reported on pages 326-327 of FERC Form 1.
 
 ### Access methods
 
@@ -25745,58 +25851,58 @@ Primary key:
 
 ### Additional Details
 
-The pre-2021 data in this table (extracted from FoxProDB vs. XBRL) is
-extremely unstructured. Where the post-2020 data (from XBRL) sorts the data
-into rate schedule types: residential, industrial, commercial,
-public_lighting, public_authorities, railroads, interdepartmental,
-provision_for_rate_refund, commercial_and_industrial, total, and billing
-status: billed, unbilled, total, the pre-2021 data stuffs all of that
-information (if you’re lucky) into the rate_schedule_description column.
-There’s no point trying to parse through the pre 2021
-rate_schedule_description column en masse because it’s just too messy. The
-contents of rate_schedule_description often contain numbers and acronyms
-that have little to no meaning out of context. The table is structured
-somewhat like the FERC1 small generators table with headings about rate
-structure type also embedded into the rate_schedule_description column. To
-all who dare, beware.
+> The pre-2021 data in this table (extracted from FoxProDB vs. XBRL) is
+> extremely unstructured. Where the post-2020 data (from XBRL) sorts the data
+> into rate schedule types: residential, industrial, commercial,
+> public_lighting, public_authorities, railroads, interdepartmental,
+> provision_for_rate_refund, commercial_and_industrial, total, and billing
+> status: billed, unbilled, total, the pre-2021 data stuffs all of that
+> information (if you’re lucky) into the rate_schedule_description column.
+> There’s no point trying to parse through the pre 2021
+> rate_schedule_description column en masse because it’s just too messy. The
+> contents of rate_schedule_description often contain numbers and acronyms
+> that have little to no meaning out of context. The table is structured
+> somewhat like the FERC1 small generators table with headings about rate
+> structure type also embedded into the rate_schedule_description column. To
+> all who dare, beware.
 
-This table is a combination of one pre-2021 (DBF) table and nine post-2020
-(XBRL) tables–one for each rate schedule type plus totals–hence increase
-in data clarity post-2020. The rate_schedule_type and billing_status
-columns are only relevant for post-2020 data as they can be reliably parsed
-from each of the tables and incorporated into columns. The
-rate_schedule_description is supposed to contain sub-rate_schedule_type
-names for charges (Ex: Residential 1, Residential 2, etc.). However, the
-pre-2021 data contains a little bit of everything (or nothing) and the
-post-2020 has some totals or wonky data thrown in. That’s to say, even when
-working with post-2020 data, be wary of aggregating the data. That’s what
-the “total” rows are for.
+> This table is a combination of one pre-2021 (DBF) table and nine post-2020
+> (XBRL) tables–one for each rate schedule type plus totals–hence increase
+> in data clarity post-2020. The rate_schedule_type and billing_status
+> columns are only relevant for post-2020 data as they can be reliably parsed
+> from each of the tables and incorporated into columns. The
+> rate_schedule_description is supposed to contain sub-rate_schedule_type
+> names for charges (Ex: Residential 1, Residential 2, etc.). However, the
+> pre-2021 data contains a little bit of everything (or nothing) and the
+> post-2020 has some totals or wonky data thrown in. That’s to say, even when
+> working with post-2020 data, be wary of aggregating the data. That’s what
+> the “total” rows are for.
 
-The values that come from from the totals table are marked with the string
-“total” in the rate_schedule_description column. The totals table is a
-product of the transition to XBRL, so these distinguishable totals are only
-available for data post-2020 (otherwise you could try keyword searching for
-“total” in rate_schedule_description). The total table contains two types of
-totals, the utility totals across all rate schedules in a given year
-(marked with rate_schedule_description = “total” and rate_schedule_type =
-“total”) and each of the utility’s individual rate schedule totals in a
-given year (marked with rate_schedule_description = “total” and
-rate_schedule_type = “residential” or any other rate schedule type).
+> The values that come from from the totals table are marked with the string
+> “total” in the rate_schedule_description column. The totals table is a
+> product of the transition to XBRL, so these distinguishable totals are only
+> available for data post-2020 (otherwise you could try keyword searching for
+> “total” in rate_schedule_description). The total table contains two types of
+> totals, the utility totals across all rate schedules in a given year
+> (marked with rate_schedule_description = “total” and rate_schedule_type =
+> “total”) and each of the utility’s individual rate schedule totals in a
+> given year (marked with rate_schedule_description = “total” and
+> rate_schedule_type = “residential” or any other rate schedule type).
 
-The rate schedule based XBRL tables only report billed values whereas the
-total tables report billed, unbilled, and total values. (See the column
-description for more info on the difference between billed and unbilled).
-This is important to consider if you’re endeavoring to compare the subtotal
-values with the total values. We have not attempted to fix or verify any
-subtotals or totals that don’t add up.
+> The rate schedule based XBRL tables only report billed values whereas the
+> total tables report billed, unbilled, and total values. (See the column
+> description for more info on the difference between billed and unbilled).
+> This is important to consider if you’re endeavoring to compare the subtotal
+> values with the total values. We have not attempted to fix or verify any
+> subtotals or totals that don’t add up.
 
-Another important note is the possibility of unit discrepancies in certain
-columns. The revenue_per_kwh column does not specify reporting units, and
-closer inspection of the data reveals two clear peaks approximate two orders
-of magnitude apart. This indicates that values may be reported in both
-dollars and cents. However, because the price of energy per kwh varies
-so much regionally, we cannot guarantee which is which and have not put
-any cleaning mechanisms in place to account for this.
+> Another important note is the possibility of unit discrepancies in certain
+> columns. The revenue_per_kwh column does not specify reporting units, and
+> closer inspection of the data reveals two clear peaks approximate two orders
+> of magnitude apart. This indicates that values may be reported in both
+> dollars and cents. However, because the price of energy per kwh varies
+> so much regionally, we cannot guarantee which is which and have not put
+> any cleaning mechanisms in place to account for this.
 
 ### Access methods
 
@@ -25885,18 +25991,18 @@ Primary key:
 
 ### Additional Details
 
-As reported on FERC Form 1 Schedule 410 (pages 410-411)
-and extracted from the FERC Visual FoxPro and XBRL. See our
-`pudl.extract.ferc1.TABLE_NAME_MAP_FERC1` for links to the raw tables.
+> As reported on FERC Form 1 Schedule 410 (pages 410-411)
+> and extracted from the FERC Visual FoxPro and XBRL. See our
+> `pudl.extract.ferc1.TABLE_NAME_MAP_FERC1` for links to the raw tables.
 
-The raw version of this table is more like a digitized PDF than an actual data table.
-The rows contain lots of information in addition to what the columns might suggest.
-For instance, a single column may contain header rows, note rows, and total rows. This
-extraneous information is useful, but it prevents proper analysis when mixed in with the
-rest of the values data in the column. We employ a couple of data transformations to
-extract these rows from the data and preserve some of the information they contain
-(fuel type, plant type, FERC license, or general notes about the plant) in separate
-columns.
+> The raw version of this table is more like a digitized PDF than an actual data table.
+> The rows contain lots of information in addition to what the columns might suggest.
+> For instance, a single column may contain header rows, note rows, and total rows. This
+> extraneous information is useful, but it prevents proper analysis when mixed in with the
+> rest of the values data in the column. We employ a couple of data transformations to
+> extract these rows from the data and preserve some of the information they contain
+> (fuel type, plant type, FERC license, or general notes about the plant) in separate
+> columns.
 
 ### Access methods
 
@@ -25991,7 +26097,7 @@ Primary key:
 
 ### Additional Details
 
-This table is a subset of the steam plant table reported on page 402 of FERC Form 1.
+> This table is a subset of the steam plant table reported on page 402 of FERC Form 1.
 
 ### Access methods
 
@@ -26194,7 +26300,7 @@ Primary key:
 
 ### Additional Details
 
-Information describing transmission lines, the cost of lines, annual operating and capital expenses, etc. This table includes transmission lines having nominal voltage of 132 kilovolts or greater. Transmission lines below these voltages are required to be reported in group totals only for each voltage.
+> Information describing transmission lines, the cost of lines, annual operating and capital expenses, etc. This table includes transmission lines having nominal voltage of 132 kilovolts or greater. Transmission lines below these voltages are required to be reported in group totals only for each voltage.
 
 ### Access methods
 
@@ -26373,13 +26479,13 @@ Primary key:
 
 ### Additional Details
 
-This table includes data from the pre-2021 CSV raw source as well as the newer 2021 through present XBRL raw source.
+> This table includes data from the pre-2021 CSV raw source as well as the newer 2021 through present XBRL raw source.
 
-This table includes three respondent ID columns: one from the CSV raw source, one from the XBRL raw source and another that is PUDL-derived that links those two source ID’s together. This table has filled in source IDs for all records so you can select the full timeseries for a given respondent from any of these three IDs.
+> This table includes three respondent ID columns: one from the CSV raw source, one from the XBRL raw source and another that is PUDL-derived that links those two source ID’s together. This table has filled in source IDs for all records so you can select the full timeseries for a given respondent from any of these three IDs.
 
-An important caveat to note is that there was some cleaning done to the datetime_utc timestamps. The Form 714 includes sparse documentation for respondents for how to interpret timestamps - the form asks respondents to provide 24 instances of hourly demand for each day. The form is labeled with hour 1-24. There is no indication if hour 1 begins at midnight.
+> An important caveat to note is that there was some cleaning done to the datetime_utc timestamps. The Form 714 includes sparse documentation for respondents for how to interpret timestamps - the form asks respondents to provide 24 instances of hourly demand for each day. The form is labeled with hour 1-24. There is no indication if hour 1 begins at midnight.
 
-The XBRL data contained several formats of timestamps. Most records corresponding to hour 1 of the Form have a timestamp with hour 1 as T1. About two thirds of the records in the hour 24 location of the form have a timestamp with an hour reported as T24 while the remaining third report this as T00 of the next day. T24 is not a valid format for the hour of a datetime, so we convert these T24 hours into T00 of the next day. A smaller subset of the respondents reports the 24th hour as the last second of the day - we also convert these records to the T00 of the next day.
+> The XBRL data contained several formats of timestamps. Most records corresponding to hour 1 of the Form have a timestamp with hour 1 as T1. About two thirds of the records in the hour 24 location of the form have a timestamp with an hour reported as T24 while the remaining third report this as T00 of the next day. T24 is not a valid format for the hour of a datetime, so we convert these T24 hours into T00 of the next day. A smaller subset of the respondents reports the 24th hour as the last second of the day - we also convert these records to the T00 of the next day.
 
 ### Access methods
 
@@ -26543,7 +26649,7 @@ Primary key:
 
 ### Additional Details
 
-This table contains forecasted net demand (MWh) as well as summer and winter peak demand (MW) for the next ten years after after the report_year.
+> This table contains forecasted net demand (MWh) as well as summer and winter peak demand (MW) for the next ten years after after the report_year.
 
 ### Access methods
 
@@ -26626,7 +26732,7 @@ Primary key:
 
 ### Additional Details
 
-These codes are defined in Code of Federal Regulations (CFR) Title 18, Chapter I, Subchapter C, Part 101. (See e.g. [https://www.law.cornell.edu/cfr/text/18/part-101](https://www.law.cornell.edu/cfr/text/18/part-101)).
+> These codes are defined in Code of Federal Regulations (CFR) Title 18, Chapter I, Subchapter C, Part 101. (See e.g. [https://www.law.cornell.edu/cfr/text/18/part-101](https://www.law.cornell.edu/cfr/text/18/part-101)).
 
 ### Access methods
 
@@ -26768,7 +26874,7 @@ Noticed any irregularities with this table? [File a report.](https://github.com/
 Contains information about contracts between companies selling and buying electricity market products.
 
 Most-recent data:
-: 2026q2
+: 2026q3
 
 Processing:
 : Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
@@ -26942,7 +27048,7 @@ Noticed any irregularities with this table? [File a report.](https://github.com/
 Quarterly time series of individuals who filed FERC EQR for a company in a given quarter.
 
 Most-recent data:
-: 2026q2
+: 2026q3
 
 Processing:
 : Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
@@ -27092,7 +27198,7 @@ Noticed any irregularities with this table? [File a report.](https://github.com/
 Quarterly time series of electricity market price indices that individual EQR filers reported transactions to.
 
 Most-recent data:
-: 2026q2
+: 2026q3
 
 Processing:
 : Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
@@ -27182,7 +27288,7 @@ Noticed any irregularities with this table? [File a report.](https://github.com/
 Contains information about individual electricity market transactions that took place during a given reporting quarter. Reported by the seller.
 
 Most-recent data:
-: 2026q2
+: 2026q3
 
 Processing:
 : Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
@@ -27333,7 +27439,7 @@ Primary key:
 
 ### Additional Details
 
-This table defines which individual generator profiles are combined when creating aggregated capacity factors / generation profiles. Generator capacity is used to weight the contribution of each generator in the resulting aggregated profiles, and is made available in this table for convenience and legibility. The resulting aggregated profiles are stored in [out_gridpathratoolkit_\_hourly_available_capacity_factor](#out-gridpathratoolkit-hourly-available-capacity-factor).
+> This table defines which individual generator profiles are combined when creating aggregated capacity factors / generation profiles. Generator capacity is used to weight the contribution of each generator in the resulting aggregated profiles, and is made available in this table for convenience and legibility. The resulting aggregated profiles are stored in [out_gridpathratoolkit_\_hourly_available_capacity_factor](#out-gridpathratoolkit-hourly-available-capacity-factor).
 
 ### Access methods
 
@@ -27411,15 +27517,15 @@ Primary key:
 
 ### Additional Details
 
-This table includes NREL’s projections
-for capital and operational costs as well as operational attributes for a variety of
-technologies for each of the NREL ATB scenarios. Each new year of ATB data includes
-projections for the next 25 years.
+> This table includes NREL’s projections
+> for capital and operational costs as well as operational attributes for a variety of
+> technologies for each of the NREL ATB scenarios. Each new year of ATB data includes
+> projections for the next 25 years.
 
-All of the NREL tables are related. If you want to understand the financial assumptions
-of a given scenario in this table, see [core_nrelatb_\_yearly_projected_financial_cases](#core-nrelatb-yearly-projected-financial-cases).
-The other two `core_nrealatb` tables include attributes about technologies in these
-projections.
+> All of the NREL tables are related. If you want to understand the financial assumptions
+> of a given scenario in this table, see [core_nrelatb_\_yearly_projected_financial_cases](#core-nrelatb-yearly-projected-financial-cases).
+> The other two `core_nrealatb` tables include attributes about technologies in these
+> projections.
 
 ### Access methods
 
@@ -27719,14 +27825,14 @@ df <- read_parquet(
 
 ### Columns
 
-| **Field Name**                  | **Type**   | **Unit**   | **Description**                                                                                                                                                                     |
-|---------------------------------|------------|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| is_default                      | boolean    |            | Indicator of whether the technology is default.                                                                                                                                     |
-| is_technology_mature            | boolean    |            | Indicator of whether the technology is mature. Technologies are definedas mature if a representative plant is operating or under constructionin the United States in the Base Year. |
-| report_year                     | integer    |            | Four-digit year in which the data was reported.                                                                                                                                     |
-| technology_description          | string     |            | High level description of the technology used by the generator to produce electricity.                                                                                              |
-| technology_description_detail_1 | string     |            | Technology details indicate resource levels and specific technology subcategories.                                                                                                  |
-| technology_description_detail_2 | string     |            | Technology details indicate resource levels and specific technology subcategories.                                                                                                  |
+| **Field Name**                  | **Type**   | **Unit**   | **Description**                                                                                                                                                                       |
+|---------------------------------|------------|------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| is_default                      | boolean    |            | Indicator of whether the technology is default.                                                                                                                                       |
+| is_technology_mature            | boolean    |            | Indicator of whether the technology is mature. Technologies are defined as mature if a representative plant is operating or under construction in the United States in the Base Year. |
+| report_year                     | integer    |            | Four-digit year in which the data was reported.                                                                                                                                       |
+| technology_description          | string     |            | High level description of the technology used by the generator to produce electricity.                                                                                                |
+| technology_description_detail_1 | string     |            | Technology details indicate resource levels and specific technology subcategories.                                                                                                    |
+| technology_description_detail_2 | string     |            | Technology details indicate resource levels and specific technology subcategories.                                                                                                    |
 
 <a id="core-phmsagas-yearly-distribution-by-install-decade"></a>
 
@@ -27750,7 +27856,7 @@ Primary key:
 
 ### Additional Details
 
-PHMSA indicated that some operators may have reported negative `mains_miles` or `services` values to reconcile totals across Parts B1 and B4, but that negative values are not valid. These negative values have been replaced with zero.
+> PHMSA indicated that some operators may have reported negative `mains_miles` or `services` values to reconcile totals across Parts B1 and B4, but that negative values are not valid. These negative values have been replaced with zero.
 
 ### Access methods
 
@@ -27831,7 +27937,7 @@ Primary key:
 
 ### Additional Details
 
-This table contains operator-level information including office and headquarter location.
+> This table contains operator-level information including office and headquarter location.
 
 ### Access methods
 
@@ -28144,7 +28250,7 @@ Primary key:
 
 ### Additional Details
 
-FERC does not assign IDs to plants, so each FERC 1 plant is identified by a `utility_id_ferc1` and a `plant_name_ferc1`.
+> FERC does not assign IDs to plants, so each FERC 1 plant is identified by a `utility_id_ferc1` and a `plant_name_ferc1`.
 
 ### Access methods
 
@@ -28224,7 +28330,7 @@ Primary key:
 
 ### Additional Details
 
-This table maps two manually assigned utility IDs: a PUDL ID and a FERC1 ID. The PUDL IDs link EIA and FERC1 utilities. The PUDL FERC1 IDs link records from older DBF respondent IDs and new XBRL entity IDs via [core_pudl_\_assn_ferc1_dbf_pudl_utilities](#core-pudl-assn-ferc1-dbf-pudl-utilities) and [core_pudl_\_assn_ferc1_xbrl_pudl_utilities](#core-pudl-assn-ferc1-xbrl-pudl-utilities) respectively. This table is generated from a table stored in the PUDL repository: src/package_data/glue/utility_id_pudl.csv
+> This table maps two manually assigned utility IDs: a PUDL ID and a FERC1 ID. The PUDL IDs link EIA and FERC1 utilities. The PUDL FERC1 IDs link records from older DBF respondent IDs and new XBRL entity IDs via [core_pudl_\_assn_ferc1_dbf_pudl_utilities](#core-pudl-assn-ferc1-dbf-pudl-utilities) and [core_pudl_\_assn_ferc1_xbrl_pudl_utilities](#core-pudl-assn-ferc1-xbrl-pudl-utilities) respectively. This table is generated from a table stored in the PUDL repository: src/package_data/glue/utility_id_pudl.csv
 
 ### Access methods
 
@@ -28450,7 +28556,7 @@ Primary key:
 
 ### Additional Details
 
-These IDs are used to connect older CSV data which uses different respondent IDs than the newer XBRL entity IDs. These IDs are manually assigned when new FERC 714 data is integrated, and any newly found utilities are added to the list with a new ID. This table is read in from a CSV stored in the PUDL repository: src/pudl/package_data/glue/respondent_id_ferc714.xlsx
+> These IDs are used to connect older CSV data which uses different respondent IDs than the newer XBRL entity IDs. These IDs are manually assigned when new FERC 714 data is integrated, and any newly found utilities are added to the list with a new ID. This table is read in from a CSV stored in the PUDL repository: src/pudl/package_data/glue/respondent_id_ferc714.xlsx
 
 ### Access methods
 
@@ -28594,7 +28700,7 @@ Primary key:
 
 ### Additional Details
 
-This table is read in from a spreadsheet stored in the PUDL repository: src/pudl/package_data/glue/pudl_id_mapping.xlsx
+> This table is read in from a spreadsheet stored in the PUDL repository: src/pudl/package_data/glue/pudl_id_mapping.xlsx
 
 ### Access methods
 
@@ -28808,7 +28914,7 @@ Primary key:
 
 ### Additional Details
 
-Any time a column is imputed, there should be a corresponding column which contains codes for every value in the column that was imputed.
+> Any time a column is imputed, there should be a corresponding column which contains codes for every value in the column that was imputed.
 
 ### Access methods
 
@@ -28957,7 +29063,7 @@ Primary key:
 
 ### Additional Details
 
-These IDs are manually generated each year when new FERC and EIA reporting is integrated, and any newly identified plants are added to the list with a new ID. Each ID maps to a power plant which is reported in at least one FERC or EIA data set. This table is read in from a spreadsheet stored in the PUDL repository: src/pudl/package_data/glue/pudl_id_mapping.xlsx
+> These IDs are manually generated each year when new FERC and EIA reporting is integrated, and any newly identified plants are added to the list with a new ID. Each ID maps to a power plant which is reported in at least one FERC or EIA data set. This table is read in from a spreadsheet stored in the PUDL repository: src/pudl/package_data/glue/pudl_id_mapping.xlsx
 
 ### Access methods
 
@@ -29029,7 +29135,7 @@ Primary key:
 
 ### Additional Details
 
-These IDs are manually generated each year when new FERC and EIA reporting is integrated, and any newly found utilities are added to the list with a new ID. Each ID maps to a power plant owning or operating entity which is reported in at least one FERC or EIA data set. This table is read in from a spreadsheet stored in the PUDL repository: src/pudl/package_data/glue/pudl_id_mapping.xlsx
+> These IDs are manually generated each year when new FERC and EIA reporting is integrated, and any newly found utilities are added to the list with a new ID. Each ID maps to a power plant owning or operating entity which is reported in at least one FERC or EIA data set. This table is read in from a spreadsheet stored in the PUDL repository: src/pudl/package_data/glue/pudl_id_mapping.xlsx
 
 ### Access methods
 
@@ -29108,18 +29214,18 @@ Primary key:
 
 ### Additional Details
 
-This table contains canonical values for borrowers are set. It contains values which are expected to remain fixed over time.RUS reports many attributes in many different tables
-across throughout RUS-7 and RUS-12. In order to compile tidy, well-normalized database
-tables, PUDL collects all instances of these values and and chooses a canonical value.
-By default, PUDL chooses the most consistently reported value of a given attribute as
-long as it is at least 70% of the given instances reported. For the `borrower_name_rus`
-PUDL chooses the most consistently reported value regardless of if it meets this 70%
-threshold so that all borrowers will have a name. We chose this because most name
-changes were insignificant (eg. “and” changed to “&” or “coop” changed to “cooperative”).
-All tables downstream of this one inherit the canonical values established
-here..
+> This table contains canonical values for borrowers are set. It contains values which are expected to remain fixed over time.RUS reports many attributes in many different tables
+> across throughout RUS-7 and RUS-12. In order to compile tidy, well-normalized database
+> tables, PUDL collects all instances of these values and and chooses a canonical value.
+> By default, PUDL chooses the most consistently reported value of a given attribute as
+> long as it is at least 70% of the given instances reported. For the `borrower_name_rus`
+> PUDL chooses the most consistently reported value regardless of if it meets this 70%
+> threshold so that all borrowers will have a name. We chose this because most name
+> changes were insignificant (eg. “and” changed to “&” or “coop” changed to “cooperative”).
+> All tables downstream of this one inherit the canonical values established
+> here..
 
-This table contains all of the Active Distribution Borrowers as of each report year who were eligible to report to RUS Form 12.  If these Borrowers have reported to RUS they will have records in the enclosed data tables, however a small number of these Borrowers did not report for various reasons and these Borrowers will not be represented in any of the other tables.
+> This table contains all of the Active Distribution Borrowers as of each report year who were eligible to report to RUS Form 12.  If these Borrowers have reported to RUS they will have records in the enclosed data tables, however a small number of these Borrowers did not report for various reasons and these Borrowers will not be represented in any of the other tables.
 
 ### Access methods
 
@@ -29269,7 +29375,7 @@ Primary key:
 
 ### Additional Details
 
-There are some peak demand dates that have an hour component and others that don’t. This is because there is inconsistent reporting of peak_demand_hour in the raw data. If there is no hour reported, we record the hour as 0 and only the date will show in the data.
+> There are some peak demand dates that have an hour component and others that don’t. This is because there is inconsistent reporting of peak_demand_hour in the raw data. If there is no hour reported, we record the hour as 0 and only the date will show in the data.
 
 ### Access methods
 
@@ -29587,7 +29693,7 @@ Primary key:
 
 ### Additional Details
 
-This is the second half of the depreciation table. It includes ending balances of six depreciation and amortization values.
+> This is the second half of the depreciation table. It includes ending balances of six depreciation and amortization values.
 
 ### Access methods
 
@@ -29740,7 +29846,7 @@ Primary key:
 
 ### Additional Details
 
-Reporting of investments is required by 7 CFR 1717, Subpart N. Investment categories reported on this Part correspond to Balance Sheet items in Part A Section B in table [core_rus12_\_yearly_balance_sheet_assets](#core-rus12-yearly-balance-sheet-assets).
+> Reporting of investments is required by 7 CFR 1717, Subpart N. Investment categories reported on this Part correspond to Balance Sheet items in Part A Section B in table [core_rus12_\_yearly_balance_sheet_assets](#core-rus12-yearly-balance-sheet-assets).
 
 ### Access methods
 
@@ -29896,7 +30002,7 @@ Primary key:
 
 ### Additional Details
 
-This table also includes loan guarantees where the RUS borrower backs a loan from another entity and is therefore liable to pay any remaining balance should the original borrower default.
+> This table also includes loan guarantees where the RUS borrower backs a loan from another entity and is therefore liable to pay any remaining balance should the original borrower default.
 
 ### Access methods
 
@@ -30205,8 +30311,8 @@ Source:
 
 Primary key:
 : This table has no primary key. This table has no primary key because there is one plant (Walter Scott) that has duplicate records every year. Based on other RUS-12 tables, it is likely that these duplicate records are the borrowers’ ownership portion of the plant as well as the total plant but there is no clear indication in this table.
-
-The primary key of this table otherwise would be: [‘report_date’, ‘borrower_id_rus’, ‘plant_name_rus’, ‘cost_group’, ‘cost_type’].
+  <br/>
+  The primary key of this table otherwise would be: [‘report_date’, ‘borrower_id_rus’, ‘plant_name_rus’, ‘cost_group’, ‘cost_type’].
 
 ### Usage Warnings
 
@@ -30214,7 +30320,7 @@ The primary key of this table otherwise would be: [‘report_date’, ‘borrowe
 
 ### Additional Details
 
-The cost column in this table is expected to be largely non-null, the cost_per_mwh and cost_per_mmbtu columns only apply to some cost_type’s and even plant_type’s and thus are expected to contain many nulls.
+> The cost column in this table is expected to be largely non-null, the cost_per_mwh and cost_per_mmbtu columns only apply to some cost_type’s and even plant_type’s and thus are expected to contain many nulls.
 
 ### Access methods
 
@@ -30297,7 +30403,7 @@ Primary key:
 
 ### Additional Details
 
-The plant_type field was only included in the data starting in 2009. We backfill records with only one reported plant_type per borrower/plant name/year. Records with multiple plant_types per borrower/plant name/year are left with null plant_type because there is no reliable way to determine which plant_type is associated with which record back in time. Plants who’s names are reported differently pre and post 2009 will also miss being backfilled.
+> The plant_type field was only included in the data starting in 2009. We backfill records with only one reported plant_type per borrower/plant name/year. Records with multiple plant_types per borrower/plant name/year are left with null plant_type because there is no reliable way to determine which plant_type is associated with which record back in time. Plants who’s names are reported differently pre and post 2009 will also miss being backfilled.
 
 ### Access methods
 
@@ -30383,11 +30489,11 @@ Primary key:
 
 ### Additional Details
 
-Note the lack of plant_type pre-2009 leading to a lack of reliable primary keys.
+> Note the lack of plant_type pre-2009 leading to a lack of reliable primary keys.
 
-Plant-level data from [core_rus12_\_yearly_plant_operations_by_plant](#core-rus12-yearly-plant-operations-by-plant) can be matched to data from this table, but you must also join this data usingthe `borrower_id_rus` column as well as the `report_date` and `plant_name`. This is because the [core_rus12_\_yearly_plant_operations_by_plant](#core-rus12-yearly-plant-operations-by-plant) table includes records from each plant owner. The RUS instructions note that:
+> Plant-level data from [core_rus12_\_yearly_plant_operations_by_plant](#core-rus12-yearly-plant-operations-by-plant) can be matched to data from this table, but you must also join this data usingthe `borrower_id_rus` column as well as the `report_date` and `plant_name`. This is because the [core_rus12_\_yearly_plant_operations_by_plant](#core-rus12-yearly-plant-operations-by-plant) table includes records from each plant owner. The RUS instructions note that:
 
-you should use caution when using total plant data since there are cases where more than one Borrower shares units at the same plant which means that you will be getting duplicate plant total records (and there is no guarantee that the total plant records entered by two borrowers for the same plant will be identical).
+> you should use caution when using total plant data since there are cases where more than one Borrower shares units at the same plant which means that you will be getting duplicate plant total records (and there is no guarantee that the total plant records entered by two borrowers for the same plant will be identical).
 
 ### Access methods
 
@@ -30470,14 +30576,14 @@ Primary key:
 
 ### Additional Details
 
-The data in this table comes from five different portions of RUS 12 corresponding to different plant types (steam, hydroelectric, combined_cycle, internal_combustion and nuclear).
-The original form includes plant operations data for each plant type reported in multiple ways: with records corresponding to the portion of plants that borrowers own as well as the whole plant. We split these records into two tables, [core_rus12_\_yearly_plant_operations_by_borrower](#core-rus12-yearly-plant-operations-by-borrower), which contains records reported at the borrower level, and  [core_rus12_\_yearly_plant_operations_by_plant](#core-rus12-yearly-plant-operations-by-plant), which contains records reported at the plant level.Records that are wholly owned by one borrower show up in both [core_rus12_\_yearly_plant_operations_by_borrower](#core-rus12-yearly-plant-operations-by-borrower) and [core_rus12_\_yearly_plant_operations_by_plant](#core-rus12-yearly-plant-operations-by-plant).
+> The data in this table comes from five different portions of RUS 12 corresponding to different plant types (steam, hydroelectric, combined_cycle, internal_combustion and nuclear).
+> The original form includes plant operations data for each plant type reported in multiple ways: with records corresponding to the portion of plants that borrowers own as well as the whole plant. We split these records into two tables, [core_rus12_\_yearly_plant_operations_by_borrower](#core-rus12-yearly-plant-operations-by-borrower), which contains records reported at the borrower level, and  [core_rus12_\_yearly_plant_operations_by_plant](#core-rus12-yearly-plant-operations-by-plant), which contains records reported at the plant level.Records that are wholly owned by one borrower show up in both [core_rus12_\_yearly_plant_operations_by_borrower](#core-rus12-yearly-plant-operations-by-borrower) and [core_rus12_\_yearly_plant_operations_by_plant](#core-rus12-yearly-plant-operations-by-plant).
 
-There are two boolean columns used to delineate which records are associated with the borrowers’ share vs the whole plant - which is documented in `_OR_PowerSupply Plant File Documentation.rtf` in the newer years in the RUS 12 archive. One of these two fields - `is_partly_owned_by_borrower` - was not reported before 2009. For the pre-2009 years, we assume that all records that report TRUE for is_full_ownership_portion should end up in the by-plant table while all records should end up in the by-borrower portion of the table.Like the post-2009 records, this involves records from the original tables ending up in both of these PUDL tables.
+> There are two boolean columns used to delineate which records are associated with the borrowers’ share vs the whole plant - which is documented in `_OR_PowerSupply Plant File Documentation.rtf` in the newer years in the RUS 12 archive. One of these two fields - `is_partly_owned_by_borrower` - was not reported before 2009. For the pre-2009 years, we assume that all records that report TRUE for is_full_ownership_portion should end up in the by-plant table while all records should end up in the by-borrower portion of the table.Like the post-2009 records, this involves records from the original tables ending up in both of these PUDL tables.
 
-Also there are two cleaning steps that we performed that alter the original data slightly:
+> Also there are two cleaning steps that we performed that alter the original data slightly:
 
-* **One dropped with unexpected ownership label and duplicate data**: There is a   Wisdom steam plant record that is labeled to be both fully owned by borrower   and partly owned for one year, which is an unexpected combo based on the   \_OR_PowerSupply Plant File Documentation.rst documentation file in the rus12   archive. Luckily this plant has exactly the same records as the other Wisdom steam  plant that year with more expected ownership labels.\* **Replaced two string values for unit_id_rus**: There are two instances from 2018   of unit_id_rus’s that have string values in them - `WSL GT 12` and `WSL ST 10`.   Based on pre-cleaned data, we were able to clearly identify that we can use just   the numeric values in these bad strings - 12 and 10 respectively. This enables us   to have an integer type for this unit_id_rus column.
+> * **One dropped with unexpected ownership label and duplicate data**: There is a   Wisdom steam plant record that is labeled to be both fully owned by borrower   and partly owned for one year, which is an unexpected combo based on the   \_OR_PowerSupply Plant File Documentation.rst documentation file in the rus12   archive. Luckily this plant has exactly the same records as the other Wisdom steam  plant that year with more expected ownership labels.\* **Replaced two string values for unit_id_rus**: There are two instances from 2018   of unit_id_rus’s that have string values in them - `WSL GT 12` and `WSL ST 10`.   Based on pre-cleaned data, we were able to clearly identify that we can use just   the numeric values in these bad strings - 12 and 10 respectively. This enables us   to have an integer type for this unit_id_rus column.
 
 ### Access methods
 
@@ -30569,18 +30675,18 @@ Primary key:
 
 ### Additional Details
 
-The data in this table comes from five different portions of RUS 12 corresponding to different plant types (steam, hydroelectric, combined_cycle, internal_combustion and nuclear).
-The original form includes plant operations data for each plant type reported in multiple ways: with records corresponding to the portion of plants that borrowers own as well as the whole plant. We split these records into two tables, [core_rus12_\_yearly_plant_operations_by_borrower](#core-rus12-yearly-plant-operations-by-borrower), which contains records reported at the borrower level, and  [core_rus12_\_yearly_plant_operations_by_plant](#core-rus12-yearly-plant-operations-by-plant), which contains records reported at the plant level.Records that are wholly owned by one borrower show up in both [core_rus12_\_yearly_plant_operations_by_borrower](#core-rus12-yearly-plant-operations-by-borrower) and [core_rus12_\_yearly_plant_operations_by_plant](#core-rus12-yearly-plant-operations-by-plant).
+> The data in this table comes from five different portions of RUS 12 corresponding to different plant types (steam, hydroelectric, combined_cycle, internal_combustion and nuclear).
+> The original form includes plant operations data for each plant type reported in multiple ways: with records corresponding to the portion of plants that borrowers own as well as the whole plant. We split these records into two tables, [core_rus12_\_yearly_plant_operations_by_borrower](#core-rus12-yearly-plant-operations-by-borrower), which contains records reported at the borrower level, and  [core_rus12_\_yearly_plant_operations_by_plant](#core-rus12-yearly-plant-operations-by-plant), which contains records reported at the plant level.Records that are wholly owned by one borrower show up in both [core_rus12_\_yearly_plant_operations_by_borrower](#core-rus12-yearly-plant-operations-by-borrower) and [core_rus12_\_yearly_plant_operations_by_plant](#core-rus12-yearly-plant-operations-by-plant).
 
-There are two boolean columns used to delineate which records are associated with the borrowers’ share vs the whole plant - which is documented in `_OR_PowerSupply Plant File Documentation.rtf` in the newer years in the RUS 12 archive. One of these two fields - `is_partly_owned_by_borrower` - was not reported before 2009. For the pre-2009 years, we assume that all records that report TRUE for is_full_ownership_portion should end up in the by-plant table while all records should end up in the by-borrower portion of the table.Like the post-2009 records, this involves records from the original tables ending up in both of these PUDL tables.
+> There are two boolean columns used to delineate which records are associated with the borrowers’ share vs the whole plant - which is documented in `_OR_PowerSupply Plant File Documentation.rtf` in the newer years in the RUS 12 archive. One of these two fields - `is_partly_owned_by_borrower` - was not reported before 2009. For the pre-2009 years, we assume that all records that report TRUE for is_full_ownership_portion should end up in the by-plant table while all records should end up in the by-borrower portion of the table.Like the post-2009 records, this involves records from the original tables ending up in both of these PUDL tables.
 
-Also there are two cleaning steps that we performed that alter the original data slightly:
+> Also there are two cleaning steps that we performed that alter the original data slightly:
 
-* **One dropped with unexpected ownership label and duplicate data**: There is a   Wisdom steam plant record that is labeled to be both fully owned by borrower   and partly owned for one year, which is an unexpected combo based on the   \_OR_PowerSupply Plant File Documentation.rst documentation file in the rus12   archive. Luckily this plant has exactly the same records as the other Wisdom steam  plant that year with more expected ownership labels.\* **Replaced two string values for unit_id_rus**: There are two instances from 2018   of unit_id_rus’s that have string values in them - `WSL GT 12` and `WSL ST 10`.   Based on pre-cleaned data, we were able to clearly identify that we can use just   the numeric values in these bad strings - 12 and 10 respectively. This enables us   to have an integer type for this unit_id_rus column..
+> * **One dropped with unexpected ownership label and duplicate data**: There is a   Wisdom steam plant record that is labeled to be both fully owned by borrower   and partly owned for one year, which is an unexpected combo based on the   \_OR_PowerSupply Plant File Documentation.rst documentation file in the rus12   archive. Luckily this plant has exactly the same records as the other Wisdom steam  plant that year with more expected ownership labels.\* **Replaced two string values for unit_id_rus**: There are two instances from 2018   of unit_id_rus’s that have string values in them - `WSL GT 12` and `WSL ST 10`.   Based on pre-cleaned data, we were able to clearly identify that we can use just   the numeric values in these bad strings - 12 and 10 respectively. This enables us   to have an integer type for this unit_id_rus column..
 
-Plant-level data can be matched to the :ref:core_rus12_\_yearly_plant_labor\` and forthcoming core_rus12_\_yearly_plant_factors_and_maximum_demand, which report Section B and C data for all plants. The RUS instructions note that:
+> Plant-level data can be matched to the :ref:core_rus12_\_yearly_plant_labor\` and forthcoming core_rus12_\_yearly_plant_factors_and_maximum_demand, which report Section B and C data for all plants. The RUS instructions note that:
 
-you should use caution when using total plant data since there are cases where more than one Borrower shares units at the same plant which means that you will be getting duplicate plant total records (and there is no guarantee that the total plant records entered by two borrowers for the same plant will be identical).
+> you should use caution when using total plant data since there are cases where more than one Borrower shares units at the same plant which means that you will be getting duplicate plant total records (and there is no guarantee that the total plant records entered by two borrowers for the same plant will be identical).
 
 ### Access methods
 
@@ -30758,7 +30864,7 @@ Primary key:
 
 ### Additional Details
 
-See the `sources_and_distribution_by_plant_type` table for a breakdown of plant-type-specific cost, capacity, plant_num, and net_energy_received values. Also note that there are several `source_of_energy` values that don’t have a corresponding cost value.
+> See the `sources_and_distribution_by_plant_type` table for a breakdown of plant-type-specific cost, capacity, plant_num, and net_energy_received values. Also note that there are several `source_of_energy` values that don’t have a corresponding cost value.
 
 ### Access methods
 
@@ -30999,15 +31105,15 @@ Primary key:
 
 ### Additional Details
 
-There are a few layers of nesting in this table, which can be distinguished by the categories in the utility_plant_group column:
+> There are a few layers of nesting in this table, which can be distinguished by the categories in the utility_plant_group column:
 
-> * intangible_plant: only has one total utility_plant_item
-> * production_plant: has several sub-component utility_plant_item and a standard total
-> * transmission_plant: has several sub-component utility_plant_item and a standard total
-> * distribution_plant: has several sub-component utility_plant_item and a standard total
-> * electric_plant_in_service: has two sub-components and a total which includes those sub-components and the totals of the above categories
-> * utility_plant_in_service: has several sub-components and the total is the sum of those sub-components as well as the total of electric_plant_in_service
-> * total_utility_plant: has one sub-component and the total is the sum of the sub-component and utility_plant_in_service
+> > * intangible_plant: only has one total utility_plant_item
+> > * production_plant: has several sub-component utility_plant_item and a standard total
+> > * transmission_plant: has several sub-component utility_plant_item and a standard total
+> > * distribution_plant: has several sub-component utility_plant_item and a standard total
+> > * electric_plant_in_service: has two sub-components and a total which includes those sub-components and the totals of the above categories
+> > * utility_plant_in_service: has several sub-components and the total is the sum of those sub-components as well as the total of electric_plant_in_service
+> > * total_utility_plant: has one sub-component and the total is the sum of the sub-component and utility_plant_in_service
 
 ### Access methods
 
@@ -31093,18 +31199,18 @@ Primary key:
 
 ### Additional Details
 
-This table contains canonical values for borrowers are set. It contains values which are expected to remain fixed over time.RUS reports many attributes in many different tables
-across throughout RUS-7 and RUS-12. In order to compile tidy, well-normalized database
-tables, PUDL collects all instances of these values and and chooses a canonical value.
-By default, PUDL chooses the most consistently reported value of a given attribute as
-long as it is at least 70% of the given instances reported. For the `borrower_name_rus`
-PUDL chooses the most consistently reported value regardless of if it meets this 70%
-threshold so that all borrowers will have a name. We chose this because most name
-changes were insignificant (eg. “and” changed to “&” or “coop” changed to “cooperative”).
-All tables downstream of this one inherit the canonical values established
-here..
+> This table contains canonical values for borrowers are set. It contains values which are expected to remain fixed over time.RUS reports many attributes in many different tables
+> across throughout RUS-7 and RUS-12. In order to compile tidy, well-normalized database
+> tables, PUDL collects all instances of these values and and chooses a canonical value.
+> By default, PUDL chooses the most consistently reported value of a given attribute as
+> long as it is at least 70% of the given instances reported. For the `borrower_name_rus`
+> PUDL chooses the most consistently reported value regardless of if it meets this 70%
+> threshold so that all borrowers will have a name. We chose this because most name
+> changes were insignificant (eg. “and” changed to “&” or “coop” changed to “cooperative”).
+> All tables downstream of this one inherit the canonical values established
+> here..
 
-This table contains all of the Active Distribution Borrowers as of each report year who were eligible to report to RUS Form 7.  If these Borrowers have reported to RUS they will have records in the enclosed data tables, however a small number of these Borrowers did not report for various reasons and these Borrowers will not be represented in any of the other tables.
+> This table contains all of the Active Distribution Borrowers as of each report year who were eligible to report to RUS Form 7.  If these Borrowers have reported to RUS they will have records in the enclosed data tables, however a small number of these Borrowers did not report for various reasons and these Borrowers will not be represented in any of the other tables.
 
 ### Access methods
 
@@ -31336,7 +31442,7 @@ Primary key:
 
 ### Additional Details
 
-Energy Resources Conservation (ERC) loans are defined by the RUS as loans made by an RUS borrower to its consumers for the cost of labor and materials for the following energy conservation measures: caulking, weather-stripping, ceiling insulation, wall insulation, floor insulation, duct insulation, pipe insulation, water heater insulation storm windows, thermal windows, storm or thermal doors, clock thermostats and attic ventilation fans.
+> Energy Resources Conservation (ERC) loans are defined by the RUS as loans made by an RUS borrower to its consumers for the cost of labor and materials for the following energy conservation measures: caulking, weather-stripping, ceiling insulation, wall insulation, floor insulation, duct insulation, pipe insulation, water heater insulation storm windows, thermal windows, storm or thermal doors, clock thermostats and attic ventilation fans.
 
 ### Access methods
 
@@ -31419,7 +31525,7 @@ Primary key:
 
 ### Additional Details
 
-Per RUS Form 7 Part B, `total_in_place` (Total Services in Place) is a cumulative stock, while `connected_this_year` (New Services Connected) and `retired_this_year` (Services Retired) are annual flows. The form defines no sum relationship among these line items, so the subcomponents do not sum to the total within a year; `idle_in_place` is a subset of the total rather than a summand. The underlying relationship is year-over-year: total(y) = total(y-1) + connected(y) - retired(y).
+> Per RUS Form 7 Part B, `total_in_place` (Total Services in Place) is a cumulative stock, while `connected_this_year` (New Services Connected) and `retired_this_year` (Services Retired) are annual flows. The form defines no sum relationship among these line items, so the subcomponents do not sum to the total within a year; `idle_in_place` is a subset of the total rather than a summand. The underlying relationship is year-over-year: total(y) = total(y-1) + connected(y) - retired(y).
 
 ### Access methods
 
@@ -31653,7 +31759,7 @@ Primary key:
 
 ### Additional Details
 
-A number of records report purchases from an unspecified entity. These fields all have reported utility names beginning with an \*, including \*Miscellaneous, \*Adjustments, and \*Residential Renewable Supplier.
+> A number of records report purchases from an unspecified entity. These fields all have reported utility names beginning with an \*, including \*Miscellaneous, \*Adjustments, and \*Residential Renewable Supplier.
 
 ### Access methods
 
@@ -31810,7 +31916,7 @@ Primary key:
 
 ### Additional Details
 
-Reporting of investments is required by 7 CFR 1717, Subpart N. Investment categories reported on this Part correspond to Balance Sheet items in Part C.
+> Reporting of investments is required by 7 CFR 1717, Subpart N. Investment categories reported on this Part correspond to Balance Sheet items in Part C.
 
 ### Access methods
 
@@ -31891,9 +31997,9 @@ Primary key:
 
 ### Additional Details
 
-This table also includes loan guarantees where the RUS borrower backs a loan from another entity and is therefore liable to pay any remaining balance should the original borrower default.
+> This table also includes loan guarantees where the RUS borrower backs a loan from another entity and is therefore liable to pay any remaining balance should the original borrower default.
 
-In 2006, the loan maturity date for borrower ND0051’s loan from ERC - Paulson, David was reported as 2/8/2820. There is no clear way to determine the correct maturity date given that 2006 is the first year of data we have and the same loan does not appear in future years. For this reason we’ve nulled the date.
+> In 2006, the loan maturity date for borrower ND0051’s loan from ERC - Paulson, David was reported as 2/8/2820. There is no clear way to determine the correct maturity date given that 2006 is the first year of data we have and the same loan does not appear in future years. For this reason we’ve nulled the date.
 
 ### Access methods
 
@@ -32433,7 +32539,7 @@ Primary key:
 
 ### Additional Details
 
-This table includes totals of electric sales and revenue which also appear in [core_rus7_\_yearly_power_requirements_electric_sales](#core-rus7-yearly-power-requirements-electric-sales) with a `customer_class` of `total`. This table includes all other power requirements - not broken out by customer class, so we include these electric requirements in this table as well.
+> This table includes totals of electric sales and revenue which also appear in [core_rus7_\_yearly_power_requirements_electric_sales](#core-rus7-yearly-power-requirements-electric-sales) with a `customer_class` of `total`. This table includes all other power requirements - not broken out by customer class, so we include these electric requirements in this table as well.
 
 ### Access methods
 
@@ -32831,7 +32937,7 @@ Primary key:
 
 ### Additional Details
 
-Note that according to RUS, ‘underbuild in overhead lines or joint runs in underground installations do not increase the number of line miles except for distribution underbuild on transmission poles. In such cases, distribution pole line miles would be increased by the number of underbuild miles involved.’
+> Note that according to RUS, ‘underbuild in overhead lines or joint runs in underground installations do not increase the number of line miles except for distribution underbuild on transmission poles. In such cases, distribution pole line miles would be increased by the number of underbuild miles involved.’
 
 ### Access methods
 
@@ -32986,6 +33092,10 @@ Source:
 Primary key:
 : code
 
+### Usage Warnings
+
+* Contains information from multiple raw inputs.
+
 ### Access methods
 
 * [Browse and query this table online](https://data.catalyst.coop/preview/pudl/core_rus__codes_fuel_types)
@@ -33053,6 +33163,10 @@ Source:
 
 Primary key:
 : code
+
+### Usage Warnings
+
+* Contains information from multiple raw inputs.
 
 ### Access methods
 
@@ -33131,7 +33245,7 @@ Primary key:
 
 ### Additional Details
 
-An Exhibit 21 subsidiary is considered matched to an EIA utility if their names are identical. Only subsidiaries that don’t file SEC 10-K themselves are included in this table. SEC 10-K filers have much more information available and are matched to EIA utilities using probabilistic record linkage in [core_sec10k_\_assn_sec10k_filers_and_eia_utilities](#core-sec10k-assn-sec10k-filers-and-eia-utilities).
+> An Exhibit 21 subsidiary is considered matched to an EIA utility if their names are identical. Only subsidiaries that don’t file SEC 10-K themselves are included in this table. SEC 10-K filers have much more information available and are matched to EIA utilities using probabilistic record linkage in [core_sec10k_\_assn_sec10k_filers_and_eia_utilities](#core-sec10k-assn-sec10k-filers-and-eia-utilities).
 
 ### Access methods
 
@@ -33210,7 +33324,7 @@ Primary key:
 
 ### Additional Details
 
-Exhibit 21 subsidiaries and SEC 10-K filers are considered matched if they have identical names and the same location of incorporation.
+> Exhibit 21 subsidiaries and SEC 10-K filers are considered matched if they have identical names and the same location of incorporation.
 
 ### Access methods
 
@@ -33290,12 +33404,12 @@ Primary key:
 
 ### Additional Details
 
-SEC central index keys are matched to EIA
-utility IDs using probabilistic record linkage based on associated company information
-like company name, business and mailing addresses, and state of incorporation.
-The match between `central_index_key` and `utility_id_eia` is one to one and is not
-allowed to change over time. In cases where there were multiple candidate matches,
-the match with the highest probability is selected.
+> SEC central index keys are matched to EIA
+> utility IDs using probabilistic record linkage based on associated company information
+> like company name, business and mailing addresses, and state of incorporation.
+> The match between `central_index_key` and `utility_id_eia` is one to one and is not
+> allowed to change over time. In cases where there were multiple candidate matches,
+> the match with the highest probability is selected.
 
 ### Access methods
 
@@ -33374,18 +33488,18 @@ Primary key:
 
 ### Additional Details
 
-This table is extracted from the same SEC 10-K filing header information as
-[core_sec10k_\_quarterly_company_information](#core-sec10k-quarterly-company-information). Each filing reports the full history of
-name change associated with a company up to the date of that filing. Because individual
-companies may appear in multiple filings in the same year, and the same historical name
-changes will be reported in multiple years, the raw input data contains many duplicate
-entries, which are deduplicated to create this table. The original name change data only
-contains the former name and the date of the change.
+> This table is extracted from the same SEC 10-K filing header information as
+> [core_sec10k_\_quarterly_company_information](#core-sec10k-quarterly-company-information). Each filing reports the full history of
+> name change associated with a company up to the date of that filing. Because individual
+> companies may appear in multiple filings in the same year, and the same historical name
+> changes will be reported in multiple years, the raw input data contains many duplicate
+> entries, which are deduplicated to create this table. The original name change data only
+> contains the former name and the date of the change.
 
-Roughly 2% of all records describe multiple name changes happening on the same date
-(they are duplicates on the basis of `central_index_key` and `name_change_date`).
-This may be due to company name reporting inconsistencies or reporting errors in which
-the old and new company names have been swapped.
+> Roughly 2% of all records describe multiple name changes happening on the same date
+> (they are duplicates on the basis of `central_index_key` and `name_change_date`).
+> This may be due to company name reporting inconsistencies or reporting errors in which
+> the old and new company names have been swapped.
 
 ### Access methods
 
@@ -33466,21 +33580,21 @@ Primary key:
 
 ### Additional Details
 
-While the SEC 10-K filings are submitted by a single company, they often contain
-references to many other related companies. Information about these companies and the
-filing itself are contained in text headers at the beginning of the filing. This table
-contains data extracted from those headers. Each record in this table represents a
-single observation of a company in a single filing. The `filer_count` indicates which
-referenced company within a filing header the record corresponds to.
+> While the SEC 10-K filings are submitted by a single company, they often contain
+> references to many other related companies. Information about these companies and the
+> filing itself are contained in text headers at the beginning of the filing. This table
+> contains data extracted from those headers. Each record in this table represents a
+> single observation of a company in a single filing. The `filer_count` indicates which
+> referenced company within a filing header the record corresponds to.
 
-Because the same company may be referenced in a number of different filings submitted in
-the same reporting period or even on the same day, this table contains apparently
-duplicative records about many companies, that may be distinguished only by the filename
-associated with the filing they appeared in and their filer count. Note that all
-references to a particular company may not be perfectly consistent across all filings in
-which they appear. The various company names, addresses, and other information
-associated with the company’s unique and permanent `central_index_key` are later used
-as inputs into the probabilistic record linkage process.
+> Because the same company may be referenced in a number of different filings submitted in
+> the same reporting period or even on the same day, this table contains apparently
+> duplicative records about many companies, that may be distinguished only by the filename
+> associated with the filing they appeared in and their filer count. Note that all
+> references to a particular company may not be perfectly consistent across all filings in
+> which they appear. The various company names, addresses, and other information
+> associated with the company’s unique and permanent `central_index_key` are later used
+> as inputs into the probabilistic record linkage process.
 
 ### Access methods
 
@@ -33586,10 +33700,10 @@ Primary key:
 
 ### Additional Details
 
-Exhibit 21 is an unstructured text or PDF attachment to the main SEC 10-K filing
-that is used to describe the subsidiaries owned by the filing company. It may or may not
-provide the percentage of the subsidiary that is owned by the filing company, or the
-location of the subsidiary.
+> Exhibit 21 is an unstructured text or PDF attachment to the main SEC 10-K filing
+> that is used to describe the subsidiaries owned by the filing company. It may or may not
+> provide the percentage of the subsidiary that is owned by the filing company, or the
+> location of the subsidiary.
 
 ### Access methods
 
@@ -33671,12 +33785,12 @@ Primary key:
 
 ### Additional Details
 
-Each SEC 10-K filing is submitted by a single company, but may contain information about
-numerous other companies. This table indicates the company submitting the filing, as
-well as some information about the overall filing. Each filing is guaranteed to have a
-unique filename, but ~1% of all filings are one company submitting the same form
-multiple times on the same day, so the filename is the only available natural primary
-key.
+> Each SEC 10-K filing is submitted by a single company, but may contain information about
+> numerous other companies. This table indicates the company submitting the filing, as
+> well as some information about the overall filing. Each filing is guaranteed to have a
+> unique filename, but ~1% of all filings are one company submitting the same form
+> multiple times on the same day, so the filename is the only available natural primary
+> key.
 
 ### Access methods
 
@@ -33757,22 +33871,23 @@ Primary key:
 ### Usage Warnings
 
 * This table has not been harvested with other EIA 923 or 860 data. The same variables present in this table may show up in other \_core tables in other years.
+* Contains information from multiple raw inputs.
 
 ### Additional Details
 
-A single plant can have
-several collections of cooling equipment, so each line in this table represents one
-cooling system at a given plant. You can determine how to link each set of cooling
-equipment to specific boilers in a plant via [core_eia860_\_assn_boiler_cooling](#core-eia860-assn-boiler-cooling).
+> A single plant can have
+> several collections of cooling equipment, so each line in this table represents one
+> cooling system at a given plant. You can determine how to link each set of cooling
+> equipment to specific boilers in a plant via [core_eia860_\_assn_boiler_cooling](#core-eia860-assn-boiler-cooling).
 
-EIA-860 respondents are required to submit information about cooling equipment for
-plants over 100 MW - including steam, combined cycle, nuclear or solar thermal
-generators.
+> EIA-860 respondents are required to submit information about cooling equipment for
+> plants over 100 MW - including steam, combined cycle, nuclear or solar thermal
+> generators.
 
-This table has been cleaned, but not tidied/normalized with other EIA 923 or 860
-data. The same variables present in this table may show up in other
-tables and/or in other years. Once this table has been harvested, it will be converted
-into a\`\`core\`\` table.
+> This table has been cleaned, but not tidied/normalized with other EIA 923 or 860
+> data. The same variables present in this table may show up in other
+> tables and/or in other years. Once this table has been harvested, it will be converted
+> into a\`\`core\`\` table.
 
 ### Access methods
 
@@ -33888,6 +34003,7 @@ Primary key:
 ### Usage Warnings
 
 * This table has not been harvested with other EIA 923 or 860 data. The same variables present in this table may show up in other \_core tables in other years.
+* Contains information from multiple raw inputs.
 
 ### Access methods
 
@@ -34007,12 +34123,12 @@ Primary key:
 
 ### Additional Details
 
-In 2008 and 2009, EIA only reports annual averages, but in later years all data is monthly.
+> In 2008 and 2009, EIA only reports annual averages, but in later years all data is monthly.
 
-Note: This table has been cleaned, but not harvested with other EIA 923 or 860
-data. The same variables present in this table may show up in other \_core
-tables in other years. Once this table has been harvested, it will be removed
-from the PUDL database.
+> Note: This table has been cleaned, but not harvested with other EIA 923 or 860
+> data. The same variables present in this table may show up in other \_core
+> tables in other years. Once this table has been harvested, it will be removed
+> from the PUDL database.
 
 ### Access methods
 
@@ -34119,7 +34235,7 @@ Primary key:
 
 ### Additional Details
 
-All by-products other than steam sales are reported in thousand tons and are rounded to whole numbers. Steam sales are reported in MMBTu.
+> All by-products other than steam sales are reported in thousand tons and are rounded to whole numbers. Steam sales are reported in MMBTu.
 
 ### Access methods
 
@@ -34211,7 +34327,7 @@ Primary key:
 
 ### Additional Details
 
-Cost data must be entered for all entries on Schedule 8A. Financial information includes operational and maintenance expenditures (opex), capital expenditures (capex), and by-products sales revenue.
+> Cost data must be entered for all entries on Schedule 8A. Financial information includes operational and maintenance expenditures (opex), capital expenditures (capex), and by-products sales revenue.
 
 ### Access methods
 
@@ -34319,7 +34435,7 @@ Primary key:
 
 ### Additional Details
 
-In the raw data, the so2_test_date and particulate_test_date columns contained a wide variety of non-standard date formats. They have been standardized to ISO-8601 (YYYY-MM-DD) where possible. Missing days and months have been filled in with 01. A handful of manual spot-fixes have been applied to particularly strange formats. Two-digit years have been assumed to fall between 1950 and the last year observed in the report_date column.
+> In the raw data, the so2_test_date and particulate_test_date columns contained a wide variety of non-standard date formats. They have been standardized to ISO-8601 (YYYY-MM-DD) where possible. Missing days and months have been filled in with 01. A handful of manual spot-fixes have been applied to particularly strange formats. Two-digit years have been assumed to fall between 1950 and the last year observed in the report_date column.
 
 ### Access methods
 
@@ -34420,12 +34536,12 @@ Primary key:
 
 ### Additional Details
 
-From 2008-2011 this table also reported operational
-characteristics that are now reported in 923 Air Emissions Control Info.
+> From 2008-2011 this table also reported operational
+> characteristics that are now reported in 923 Air Emissions Control Info.
 
-Note: This table has been cleaned, but not harvested with other EIA 923 or 860 data.
-The same variables present in this table may show up in other \_core tables in other
-years. Once this table has been harvested, it will be removed from the PUDL database.
+> Note: This table has been cleaned, but not harvested with other EIA 923 or 860 data.
+> The same variables present in this table may show up in other \_core tables in other
+> years. Once this table has been harvested, it will be removed from the PUDL database.
 
 ### Access methods
 
@@ -34520,7 +34636,7 @@ Primary key:
 
 ### Additional Details
 
-In the raw data all twelve months of stocks are reported in a single wide record per region and year. Here they have been reshaped into tall monthly records. Coal and petroleum coke stocks are reported in thousand short tons and petroleum liquids in thousand barrels in the source; they have been converted to short tons and barrels respectively.
+> In the raw data all twelve months of stocks are reported in a single wide record per region and year. Here they have been reshaped into tall monthly records. Coal and petroleum coke stocks are reported in thousand short tons and petroleum liquids in thousand barrels in the source; they have been converted to short tons and barrels respectively.
 
 ### Access methods
 
@@ -34601,12 +34717,12 @@ Primary key:
 
 ### Additional Details
 
-This is a forensic table containing the input values used to
-choose canonical values during entity resolution. It is not a cleaned up table - it
-is meant for forensic purposes only. If you have a question about why a value is
-reported in an `scd`, `entity` or `out` table, you can find out all of the inputs
-that were used as ingredients to find the canonical value. You can filter by the
-column_name and the entity id to find all of the possible input values.
+> This is a forensic table containing the input values used to
+> choose canonical values during entity resolution. It is not a cleaned up table - it
+> is meant for forensic purposes only. If you have a question about why a value is
+> reported in an `scd`, `entity` or `out` table, you can find out all of the inputs
+> that were used as ingredients to find the canonical value. You can filter by the
+> column_name and the entity id to find all of the possible input values.
 
 ### Access methods
 
@@ -34690,12 +34806,12 @@ Primary key:
 
 ### Additional Details
 
-This is a forensic table containing the input values used to
-choose canonical values during entity resolution. It is not a cleaned up table - it
-is meant for forensic purposes only. If you have a question about why a value is
-reported in an `scd`, `entity` or `out` table, you can find out all of the inputs
-that were used as ingredients to find the canonical value. You can filter by the
-column_name and the entity id to find all of the possible input values.
+> This is a forensic table containing the input values used to
+> choose canonical values during entity resolution. It is not a cleaned up table - it
+> is meant for forensic purposes only. If you have a question about why a value is
+> reported in an `scd`, `entity` or `out` table, you can find out all of the inputs
+> that were used as ingredients to find the canonical value. You can filter by the
+> column_name and the entity id to find all of the possible input values.
 
 ### Access methods
 
@@ -34780,12 +34896,12 @@ Primary key:
 
 ### Additional Details
 
-This is a forensic table containing the input values used to
-choose canonical values during entity resolution. It is not a cleaned up table - it
-is meant for forensic purposes only. If you have a question about why a value is
-reported in an `scd`, `entity` or `out` table, you can find out all of the inputs
-that were used as ingredients to find the canonical value. You can filter by the
-column_name and the entity id to find all of the possible input values.
+> This is a forensic table containing the input values used to
+> choose canonical values during entity resolution. It is not a cleaned up table - it
+> is meant for forensic purposes only. If you have a question about why a value is
+> reported in an `scd`, `entity` or `out` table, you can find out all of the inputs
+> that were used as ingredients to find the canonical value. You can filter by the
+> column_name and the entity id to find all of the possible input values.
 
 ### Access methods
 
@@ -34845,6 +34961,97 @@ df <- read_parquet(
 | report_date        | date       |            | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | valid_until_date   | date       |            | The record in the changelog is valid until this date. The record is valid from the report_date up until but not including the valid_until_date.                                                                                                                                                                                                                                                                                                             |
 
+<a id="i-core-eia-forensics-entity-resolution-prime-mover-energy-sources"></a>
+
+## \_core_eia_\_forensics_entity_resolution_prime_mover_energy_sources
+
+Noticed any irregularities with this table? [File a report.](https://github.com/catalyst-cooperative/pudl/issues/new?template=data_bug_report.yml&table=_core_eia__forensics_entity_resolution_prime_mover_energy_sources)
+
+Forensic table of the statistics determining how we choose a single consistent value during entity resolution for plant_id_eia, prime_mover_code, energy_source_code.
+
+Processing:
+: Data has been cleaned but not tidied/normalized. Published only temporarily and may be removed without notice.
+
+Source:
+: EIA – Mix of multiple EIA Forms
+
+Primary key:
+: This table has no primary key.
+
+### Usage Warnings
+
+* This table is meant for forensic purposes only. It contains all values which were used to choose canonical or golden-record. See [Entity Resolution Methodology](https://docs.catalyst.coop/pudl/en/latest/methodology/entity_resolution.html) for a fuller conceptual overview.
+* Contains information from multiple raw inputs.
+
+### Additional Details
+
+> This is a forensic table containing the input values used to
+> choose canonical values during entity resolution. It is not a cleaned up table - it
+> is meant for forensic purposes only. If you have a question about why a value is
+> reported in an `scd`, `entity` or `out` table, you can find out all of the inputs
+> that were used as ingredients to find the canonical value. You can filter by the
+> column_name and the entity id to find all of the possible input values.
+
+### Access methods
+
+* [Browse and query this table online](https://data.catalyst.coop/preview/pudl/_core_eia__forensics_entity_resolution_prime_mover_energy_sources)
+* [Download this table as a Parquet file](https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/_core_eia__forensics_entity_resolution_prime_mover_energy_sources.parquet)
+
+### pandas
+
+```python
+import pandas as pd
+df = pd.read_parquet(
+      "s3://pudl.catalyst.coop/nightly/_core_eia__forensics_entity_resolution_prime_mover_energy_sources.parquet",
+      dtype_backend="pyarrow",
+)
+```
+
+### polars
+
+```python
+import polars as pl
+df = pl.read_parquet(
+      "s3://pudl.catalyst.coop/nightly/_core_eia__forensics_entity_resolution_prime_mover_energy_sources.parquet",
+      storage_options={"aws_region": "us-west-2", "aws_skip_signature": "True"},
+)
+```
+
+### SQL (DuckDB)
+
+```sql
+INSTALL httpfs;
+LOAD httpfs;
+-- Path-style S3 addressing is required because our bucket name contains dots.
+CREATE SECRET (TYPE s3, PROVIDER config, REGION 'us-west-2', URL_STYLE 'path');
+SELECT * FROM 's3://pudl.catalyst.coop/nightly/_core_eia__forensics_entity_resolution_prime_mover_energy_sources.parquet';
+```
+
+### R
+
+```r
+library(arrow)
+df <- read_parquet(
+      "s3://pudl.catalyst.coop/nightly/_core_eia__forensics_entity_resolution_prime_mover_energy_sources.parquet"
+)
+```
+
+### Columns
+
+| **Field Name**     | **Type**   | **Unit**   | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+|--------------------|------------|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| column_name        | string     |            | The name of the column.                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| consistent_rate    | number     |            | What portion of the entity’s records were reported with this particular `record_value`. This is calculated by dividing the `record_occurrences` by the `entity_occurrences`.                                                                                                                                                                                                                                                                                |
+| energy_source_code | string     |            | A 2-3 letter code indicating the energy source (e.g. fuel type) associated with the record.                                                                                                                                                                                                                                                                                                                                                                 |
+| entity_occurrences | integer    | count      | The number of times this entity - aka this particular utility, plant, etc - occurs across the pre-entity resolution tables.                                                                                                                                                                                                                                                                                                                                 |
+| is_candidate       | boolean    |            | Is this record a candidate for being the canonical value? This is based on `consistent_rate`. By default PUDL requires values to be at least 70 percent consistent to pass this consistency check. There are exceptions to the default 70 percent consistency check for columns like plant or utility names when we always want a value - for those instances we choose the most frequently occurring value regardless of how consistently it was reported. |
+| plant_id_eia       | integer    |            | The unique six-digit facility identification number, also called an ORISPL, assigned by the Energy Information Administration.                                                                                                                                                                                                                                                                                                                              |
+| prime_mover_code   | string     |            | Code for the type of prime mover (e.g. CT, CG)                                                                                                                                                                                                                                                                                                                                                                                                              |
+| record_occurrences | integer    | count      | The number of times this particular `record_value` occurs across the pre-entity resolution tables in association with this particular entity.                                                                                                                                                                                                                                                                                                               |
+| record_value       | string     |            | The original values found in PUDL \_core table records that were used as ingredients to the entity resolution process.                                                                                                                                                                                                                                                                                                                                      |
+| report_date        | date       |            | Date reported.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| valid_until_date   | date       |            | The record in the changelog is valid until this date. The record is valid from the report_date up until but not including the valid_until_date.                                                                                                                                                                                                                                                                                                             |
+
 <a id="i-core-eia-forensics-entity-resolution-utilities"></a>
 
 ## \_core_eia_\_forensics_entity_resolution_utilities
@@ -34869,12 +35076,12 @@ Primary key:
 
 ### Additional Details
 
-This is a forensic table containing the input values used to
-choose canonical values during entity resolution. It is not a cleaned up table - it
-is meant for forensic purposes only. If you have a question about why a value is
-reported in an `scd`, `entity` or `out` table, you can find out all of the inputs
-that were used as ingredients to find the canonical value. You can filter by the
-column_name and the entity id to find all of the possible input values.
+> This is a forensic table containing the input values used to
+> choose canonical values during entity resolution. It is not a cleaned up table - it
+> is meant for forensic purposes only. If you have a question about why a value is
+> reported in an `scd`, `entity` or `out` table, you can find out all of the inputs
+> that were used as ingredients to find the canonical value. You can filter by the
+> column_name and the entity id to find all of the possible input values.
 
 ### Access methods
 
@@ -35213,7 +35420,7 @@ Primary key:
 
 ### Additional Details
 
-This table contains information about the filer and filing type. This includes information about who filed but also whether this was an original filing or a correction.
+> This table contains information about the filer and filing type. This includes information about who filed but also whether this was an original filing or a correction.
 
 ### Access methods
 
@@ -35477,12 +35684,12 @@ Primary key:
 
 ### Additional Details
 
-This is a forensic table containing the input values used to
-choose canonical values during entity resolution. It is not a cleaned up table - it
-is meant for forensic purposes only. If you have a question about why a value is
-reported in an `scd`, `entity` or `out` table, you can find out all of the inputs
-that were used as ingredients to find the canonical value. You can filter by the
-column_name and the entity id to find all of the possible input values.
+> This is a forensic table containing the input values used to
+> choose canonical values during entity resolution. It is not a cleaned up table - it
+> is meant for forensic purposes only. If you have a question about why a value is
+> reported in an `scd`, `entity` or `out` table, you can find out all of the inputs
+> that were used as ingredients to find the canonical value. You can filter by the
+> column_name and the entity id to find all of the possible input values.
 
 ### Access methods
 
@@ -35568,12 +35775,12 @@ Primary key:
 
 ### Additional Details
 
-This is a forensic table containing the input values used to
-choose canonical values during entity resolution. It is not a cleaned up table - it
-is meant for forensic purposes only. If you have a question about why a value is
-reported in an `scd`, `entity` or `out` table, you can find out all of the inputs
-that were used as ingredients to find the canonical value. You can filter by the
-column_name and the entity id to find all of the possible input values.
+> This is a forensic table containing the input values used to
+> choose canonical values during entity resolution. It is not a cleaned up table - it
+> is meant for forensic purposes only. If you have a question about why a value is
+> reported in an `scd`, `entity` or `out` table, you can find out all of the inputs
+> that were used as ingredients to find the canonical value. You can filter by the
+> column_name and the entity id to find all of the possible input values.
 
 ### Access methods
 

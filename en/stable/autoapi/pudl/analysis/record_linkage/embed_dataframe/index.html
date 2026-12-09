@@ -19,7 +19,7 @@
 <link rel="alternate" type="text/markdown" title="Markdown version of this page" href="index.html.md" />
 <link rel="alternate" type="text/markdown" href="index.html.md">
 <link rel="describedby" href="llms.txt">
-    <title>pudl.analysis.record_linkage.embed_dataframe &#8212; PUDL 2026.11.0 documentation</title>
+    <title>pudl.analysis.record_linkage.embed_dataframe &#8212; PUDL 2026.12.0 documentation</title>
   
   
   
@@ -43,8 +43,8 @@
 
     <link rel="stylesheet" type="text/css" href="../../../../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../../../../_static/graphviz.css?v=4ae1632d" />
-    <link rel="stylesheet" type="text/css" href="../../../../../_static/custom.css?v=7e24c9f5" />
-    <link rel="stylesheet" type="text/css" href="../../../../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../../../../_static/custom.css?v=5e2a037b" />
+    <link rel="stylesheet" type="text/css" href="../../../../../_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../../../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
@@ -52,10 +52,10 @@
   <link rel="preload" as="script" href="../../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../../_static/documentation_options.js?v=a27ecc43"></script>
+    <script src="../../../../../_static/documentation_options.js?v=0f2ebc8f"></script>
     <script src="../../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <script src="../../../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'autoapi/pudl/analysis/record_linkage/embed_dataframe/index';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
@@ -144,8 +144,8 @@
       
     
     
-    <img src="../../../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.0 documentation - Home"/>
-    <img src="../../../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.0 documentation - Home"/>
+    <img src="../../../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.0 documentation - Home"/>
+    <img src="../../../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.0 documentation - Home"/>
   
   
 </a></div>
@@ -528,6 +528,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../dbt_schema/index.html">pudl.dbt_schema</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../definitions/index.html">pudl.definitions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../deploy/index.html">pudl.deploy</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../deploy/github/index.html">pudl.deploy.github</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../deploy/pudl/index.html">pudl.deploy.pudl</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../deploy/s3_transfer/index.html">pudl.deploy.s3_transfer</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../deploy/zenodo_metadata/index.html">pudl.deploy.zenodo_metadata</a></li>
@@ -833,10 +834,10 @@
 <td><p>Define a set of transformations to apply to one or more columns.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#pudl.analysis.record_linkage.embed_dataframe.TextVectorizer" title="pudl.analysis.record_linkage.embed_dataframe.TextVectorizer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextVectorizer</span></code></a></p></td>
-<td><p>Implement TransformStep for <a class="reference external" href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html#sklearn.feature_extraction.text.TfidfVectorizer" title="(in scikit-learn v1.9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">sklearn.feature_extraction.text.TfidfVectorizer</span></code></a>.</p></td>
+<td><p>Implement TransformStep for <a class="reference external" href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html#sklearn.feature_extraction.text.TfidfVectorizer" title="(in scikit-learn v1.10)"><code class="xref py py-class docutils literal notranslate"><span class="pre">sklearn.feature_extraction.text.TfidfVectorizer</span></code></a>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#pudl.analysis.record_linkage.embed_dataframe.CategoricalVectorizer" title="pudl.analysis.record_linkage.embed_dataframe.CategoricalVectorizer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CategoricalVectorizer</span></code></a></p></td>
-<td><p>Implement TransformStep for <a class="reference external" href="https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html#sklearn.preprocessing.OneHotEncoder" title="(in scikit-learn v1.9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">sklearn.preprocessing.OneHotEncoder</span></code></a>.</p></td>
+<td><p>Implement TransformStep for <a class="reference external" href="https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html#sklearn.preprocessing.OneHotEncoder" title="(in scikit-learn v1.10)"><code class="xref py py-class docutils literal notranslate"><span class="pre">sklearn.preprocessing.OneHotEncoder</span></code></a>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#pudl.analysis.record_linkage.embed_dataframe.NumericalVectorizer" title="pudl.analysis.record_linkage.embed_dataframe.NumericalVectorizer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NumericalVectorizer</span></code></a></p></td>
 <td><p>Implement ColumnTransformation for MinMaxScaler.</p></td>
@@ -935,8 +936,8 @@ says that a TransformStep should take configuration and implement the method as_
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pudl.analysis.record_linkage.embed_dataframe.TransformStep.as_transformer">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">as_transformer</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://scikit-learn.org/stable/modules/generated/sklearn.base.BaseEstimator.html#sklearn.base.BaseEstimator" title="(in scikit-learn v1.9)"><span class="pre">sklearn.base.BaseEstimator</span></a></span></span><a class="reference internal" href="../../../../../_modules/pudl/analysis/record_linkage/embed_dataframe.html#TransformStep.as_transformer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pudl.analysis.record_linkage.embed_dataframe.TransformStep.as_transformer" title="Link to this definition">#</a></dt>
-<dd><p>This method should use configuration to produce a <a class="reference external" href="https://scikit-learn.org/stable/modules/generated/sklearn.base.BaseEstimator.html#sklearn.base.BaseEstimator" title="(in scikit-learn v1.9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">sklearn.base.BaseEstimator</span></code></a>.</p>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">as_transformer</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://scikit-learn.org/stable/modules/generated/sklearn.base.BaseEstimator.html#sklearn.base.BaseEstimator" title="(in scikit-learn v1.10)"><span class="pre">sklearn.base.BaseEstimator</span></a></span></span><a class="reference internal" href="../../../../../_modules/pudl/analysis/record_linkage/embed_dataframe.html#TransformStep.as_transformer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pudl.analysis.record_linkage.embed_dataframe.TransformStep.as_transformer" title="Link to this definition">#</a></dt>
+<dd><p>This method should use configuration to produce a <a class="reference external" href="https://scikit-learn.org/stable/modules/generated/sklearn.base.BaseEstimator.html#sklearn.base.BaseEstimator" title="(in scikit-learn v1.10)"><code class="xref py py-class docutils literal notranslate"><span class="pre">sklearn.base.BaseEstimator</span></code></a>.</p>
 </dd></dl>
 
 </dd></dl>
@@ -964,7 +965,7 @@ says that a TransformStep should take configuration and implement the method as_
 <dl class="py method">
 <dt class="sig sig-object py" id="pudl.analysis.record_linkage.embed_dataframe.ColumnVectorizer.as_pipeline">
 <span class="sig-name descname"><span class="pre">as_pipeline</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/pudl/analysis/record_linkage/embed_dataframe.html#ColumnVectorizer.as_pipeline"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pudl.analysis.record_linkage.embed_dataframe.ColumnVectorizer.as_pipeline" title="Link to this definition">#</a></dt>
-<dd><p>Return <a class="reference external" href="https://scikit-learn.org/stable/modules/generated/sklearn.pipeline.Pipeline.html#sklearn.pipeline.Pipeline" title="(in scikit-learn v1.9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">sklearn.pipeline.Pipeline</span></code></a> with configuration.</p>
+<dd><p>Return <a class="reference external" href="https://scikit-learn.org/stable/modules/generated/sklearn.pipeline.Pipeline.html#sklearn.pipeline.Pipeline" title="(in scikit-learn v1.10)"><code class="xref py py-class docutils literal notranslate"><span class="pre">sklearn.pipeline.Pipeline</span></code></a> with configuration.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -997,7 +998,7 @@ says that a TransformStep should take configuration and implement the method as_
 <dt class="sig sig-object py" id="pudl.analysis.record_linkage.embed_dataframe.TextVectorizer">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pudl.analysis.record_linkage.embed_dataframe.</span></span><span class="sig-name descname"><span class="pre">TextVectorizer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">/</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/pudl/analysis/record_linkage/embed_dataframe.html#TextVectorizer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pudl.analysis.record_linkage.embed_dataframe.TextVectorizer" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#pudl.analysis.record_linkage.embed_dataframe.TransformStep" title="pudl.analysis.record_linkage.embed_dataframe.TransformStep"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TransformStep</span></code></a></p>
-<p>Implement TransformStep for <a class="reference external" href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html#sklearn.feature_extraction.text.TfidfVectorizer" title="(in scikit-learn v1.9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">sklearn.feature_extraction.text.TfidfVectorizer</span></code></a>.</p>
+<p>Implement TransformStep for <a class="reference external" href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html#sklearn.feature_extraction.text.TfidfVectorizer" title="(in scikit-learn v1.10)"><code class="xref py py-class docutils literal notranslate"><span class="pre">sklearn.feature_extraction.text.TfidfVectorizer</span></code></a>.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="pudl.analysis.record_linkage.embed_dataframe.TextVectorizer.name">
 <span class="sig-name descname"><span class="pre">name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'tfidf_vectorizer'</span></span><a class="reference internal" href="../../../../../_modules/pudl/analysis/record_linkage/embed_dataframe.html#TextVectorizer.name"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pudl.analysis.record_linkage.embed_dataframe.TextVectorizer.name" title="Link to this definition">#</a></dt>
@@ -1020,7 +1021,7 @@ says that a TransformStep should take configuration and implement the method as_
 <dt class="sig sig-object py" id="pudl.analysis.record_linkage.embed_dataframe.CategoricalVectorizer">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pudl.analysis.record_linkage.embed_dataframe.</span></span><span class="sig-name descname"><span class="pre">CategoricalVectorizer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">/</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/pudl/analysis/record_linkage/embed_dataframe.html#CategoricalVectorizer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pudl.analysis.record_linkage.embed_dataframe.CategoricalVectorizer" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#pudl.analysis.record_linkage.embed_dataframe.TransformStep" title="pudl.analysis.record_linkage.embed_dataframe.TransformStep"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TransformStep</span></code></a></p>
-<p>Implement TransformStep for <a class="reference external" href="https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html#sklearn.preprocessing.OneHotEncoder" title="(in scikit-learn v1.9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">sklearn.preprocessing.OneHotEncoder</span></code></a>.</p>
+<p>Implement TransformStep for <a class="reference external" href="https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html#sklearn.preprocessing.OneHotEncoder" title="(in scikit-learn v1.10)"><code class="xref py py-class docutils literal notranslate"><span class="pre">sklearn.preprocessing.OneHotEncoder</span></code></a>.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="pudl.analysis.record_linkage.embed_dataframe.CategoricalVectorizer.name">
 <span class="sig-name descname"><span class="pre">name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'one_hot_encoder_vectorizer'</span></span><a class="reference internal" href="../../../../../_modules/pudl/analysis/record_linkage/embed_dataframe.html#CategoricalVectorizer.name"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pudl.analysis.record_linkage.embed_dataframe.CategoricalVectorizer.name" title="Link to this definition">#</a></dt>
@@ -1131,7 +1132,17 @@ says that a TransformStep should take configuration and implement the method as_
 <dl class="py attribute">
 <dt class="sig sig-object py" id="pudl.analysis.record_linkage.embed_dataframe.NameCleaner.return_as_dframe">
 <span class="sig-name descname"><span class="pre">return_as_dframe</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="reference internal" href="../../../../../_modules/pudl/analysis/record_linkage/embed_dataframe.html#NameCleaner.return_as_dframe"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pudl.analysis.record_linkage.embed_dataframe.NameCleaner.return_as_dframe" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>Whether to return a dataframe, rather than a Series of the cleaned names.</p>
+<p>The vectorizers that follow a name cleaner in an embedding pipeline need a Series.
+A dataframe is needed by the cleaning pipeline, which builds a dataframe with a
+column for the output of each of its steps.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pudl.analysis.record_linkage.embed_dataframe.NameCleaner._clean_names_as_series">
+<span class="sig-name descname"><span class="pre">_clean_names_as_series</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">pandas.DataFrame</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.Series.html#pandas.Series" title="(in pandas v3.1)"><span class="pre">pandas.Series</span></a></span></span><a class="reference internal" href="../../../../../_modules/pudl/analysis/record_linkage/embed_dataframe.html#NameCleaner._clean_names_as_series"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pudl.analysis.record_linkage.embed_dataframe.NameCleaner._clean_names_as_series" title="Link to this definition">#</a></dt>
+<dd><p>Clean the names in the one column of a dataframe, and return them as a Series.</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pudl.analysis.record_linkage.embed_dataframe.NameCleaner.as_transformer">
@@ -1420,6 +1431,7 @@ compared field. Default 0.</p></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pudl.analysis.record_linkage.embed_dataframe.NameCleaner.name"><code class="docutils literal notranslate"><span class="pre">NameCleaner.name</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pudl.analysis.record_linkage.embed_dataframe.NameCleaner.company_cleaner"><code class="docutils literal notranslate"><span class="pre">NameCleaner.company_cleaner</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pudl.analysis.record_linkage.embed_dataframe.NameCleaner.return_as_dframe"><code class="docutils literal notranslate"><span class="pre">NameCleaner.return_as_dframe</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pudl.analysis.record_linkage.embed_dataframe.NameCleaner._clean_names_as_series"><code class="docutils literal notranslate"><span class="pre">NameCleaner._clean_names_as_series()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pudl.analysis.record_linkage.embed_dataframe.NameCleaner.as_transformer"><code class="docutils literal notranslate"><span class="pre">NameCleaner.as_transformer()</span></code></a></li>
 </ul>
 </li>
