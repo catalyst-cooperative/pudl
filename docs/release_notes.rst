@@ -23,6 +23,10 @@ New Data
 * Added :ref:`core_phmsagas__yearly_transmission_miles_by_material`, miles of gas
   transmission and gathering pipe by material and corrosion protection since 2010
   (Part D).
+* Added :ref:`core_phmsagas__yearly_transmission_miles_by_install_decade`, miles of
+  gas transmission and gathering pipe by decade of installation since 2001 (Part J),
+  with dbt tests that check its totals against the miles by material, class location
+  and pipe size.
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^

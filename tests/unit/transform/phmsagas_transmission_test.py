@@ -7,6 +7,7 @@ import pandas as pd
 from pudl.transform.phmsagas_transmission import (
     clean_report_columns,
     core_phmsagas__yearly_transmission_miles_by_class_location,
+    core_phmsagas__yearly_transmission_miles_by_install_decade,
     core_phmsagas__yearly_transmission_miles_by_material,
     core_phmsagas__yearly_transmission_miles_by_nps,
     core_phmsagas__yearly_transmission_operators,
@@ -36,6 +37,37 @@ def test_clean_report_columns():
     assert row["commodity_group"] == "natural_gas"
     assert row["interstate_or_intrastate"] == "interstate"
     assert row["operating_state"] == "TX"
+
+
+def test_miles_by_install_decade():
+    """Decades are renamed; onshore+offshore and all-system aggregates are dropped."""
+    raw = _report(
+        onshore_transmission_1960_1969_miles=100.0,
+        onshore_transmission_unknown_miles=5.0,
+        onshore_total_transmission_miles=105.0,
+        offshore_transmission_1960_1969_miles=None,  # not reported: dropped
+        total_transmission_1960_1969_miles=100.0,  # onshore + offshore: dropped
+        onshore_type_a_gathering_2020_2029_miles=2.0,
+        total_total_total_miles=107.0,  # dropped
+    )
+    out = cast(
+        pd.DataFrame, core_phmsagas__yearly_transmission_miles_by_install_decade(raw)
+    )
+    got = set(
+        zip(
+            out.pipeline_location,
+            out.pipeline_system_type,
+            out.install_decade,
+            out.miles,
+            strict=True,
+        )
+    )
+    assert got == {
+        ("onshore", "transmission", "1960s", 100.0),
+        ("onshore", "transmission", "unknown_decade", 5.0),
+        ("onshore", "transmission", "total_decades", 105.0),
+        ("onshore", "gathering_type_a", "2020s", 2.0),
+    }
 
 
 def test_miles_by_material():

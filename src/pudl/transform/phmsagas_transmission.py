@@ -12,6 +12,8 @@ of the report broken down by state. PUDL extracts 14 pages of these reports
   of pipe by onshore or offshore location, type of system and class location.
 * :func:`core_phmsagas__yearly_transmission_miles_by_material` (Part D): miles of
   pipe by onshore or offshore location, type of system and material.
+* :func:`core_phmsagas__yearly_transmission_miles_by_install_decade` (Part J): miles
+  of pipe by onshore or offshore location, type of system and decade installed.
 
 The raw pages are wide, with one column per combination of location, system and
 category, e.g. ``onshore_type_a_gathering_pipe_plastic_miles``. Each table is melted
@@ -83,6 +85,12 @@ LOCATION = r"(?P<location>onshore|offshore|total)"
 GATHERING_TYPE = r"(?:(?P<gathering_type>type_[abc])_)?"
 SYSTEM = r"(?P<system>transmission|gathering|total)"
 
+DECADE_PATTERN = (
+    rf"^{LOCATION}_{GATHERING_TYPE}"
+    r"(?:(?P<system_a>transmission|gathering|total)_"
+    r"(?P<category_a>unknown|pre_1940|\d{4}_\d{4}|total)"
+    r"|(?P<category_b>total)_(?P<system_b>transmission|gathering|total))_miles$"
+)
 MATERIAL_PATTERN = (
     rf"^{LOCATION}_{GATHERING_TYPE}{SYSTEM}_pipe_"
     r"(?P<category>steel_cathodically_(?:un)?protected_(?:bare|coated)"
@@ -307,6 +315,29 @@ def core_phmsagas__yearly_transmission_operators(
         .first()
     )
     return out.convert_dtypes()
+
+
+@asset(io_manager_key="parquet_io_manager", compute_kind="pandas")
+def core_phmsagas__yearly_transmission_miles_by_install_decade(
+    raw_phmsagas__yearly_transmission_gathering_pipe_miles_by_decade_installed: pd.DataFrame,
+) -> pd.DataFrame:
+    """Miles of transmission and gathering pipe by decade of installation (Part J)."""
+    long = melt_quantities(
+        _report_frame(
+            raw_phmsagas__yearly_transmission_gathering_pipe_miles_by_decade_installed
+        ),
+        DECADE_PATTERN,
+        "miles",
+    )
+    long["system"] = long["system_a"].fillna(long["system_b"])
+    long["category"] = long["category_a"].fillna(long["category_b"])
+    decades = long["category"].str.extract(r"^(\d{3})\d_\d{4}$")[0]
+    long["category"] = long["category"].mask(decades.notna(), decades + "0s")
+    return tidy_miles(
+        long,
+        "install_decade",
+        {"unknown": "unknown_decade", "total": "total_decades"},
+    )
 
 
 @asset(io_manager_key="parquet_io_manager", compute_kind="pandas")
