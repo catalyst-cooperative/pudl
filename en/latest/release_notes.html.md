@@ -18,7 +18,7 @@
 #### EIA-191
 
 * Updated [EIA-191](data_sources/eia191.html.md) data through September 2026. See issue
-  [#5806](https://github.com/catalyst-cooperative/pudl/issues/5806) and PR [#5809](https://github.com/catalyst-cooperative/pudl/pull/5809).
+  [#5806](https://github.com/catalyst-cooperative/pudl/issues/5806) and PRs [#5809](https://github.com/catalyst-cooperative/pudl/pull/5809), [#5829](https://github.com/catalyst-cooperative/pudl/pull/5829).
 
 #### EIA-860M
 
@@ -36,6 +36,26 @@
   onward. The raw files were always in the archives, but our metadata marked them as
   missing, so about 5,900 rows were never extracted. See [#5289](https://github.com/catalyst-cooperative/pudl/issues/5289) and [#5724](https://github.com/catalyst-cooperative/pudl/pull/5724).
 
+#### EIA-930
+
+* Updated [EIA-930](data_sources/eia930.html.md) data through December 2026.
+  See PR [#5829](https://github.com/catalyst-cooperative/pudl/pull/5829).
+
+#### EIA API Bulk Electricity Data
+
+* Updated [EIA Bulk API](data_sources/eiaapi.html.md) data through September 2026.
+  See PR [#5829](https://github.com/catalyst-cooperative/pudl/pull/5829).
+
+#### EPA CEMS
+
+* Updated [EPA CEMS](data_sources/epacems.html.md) data through October 2026.
+  See PR [#5829](https://github.com/catalyst-cooperative/pudl/pull/5829).
+
+#### EPA MATS
+
+* Updated [EPA MATS](data_sources/epamats.html.md) data through October 2026.
+  See PR [#5829](https://github.com/catalyst-cooperative/pudl/pull/5829).
+
 #### FERC EQR
 
 * Refreshed the [raw FERC EQR archives](https://doi.org/10.5281/zenodo.24795564) and
@@ -46,6 +66,11 @@
   us to make some robustness improvements to the archiving workflow. See
   [this PR](https://github.com/catalyst-cooperative/pudl-archiver/pull/1496) in the
   PUDL archiver repo. Zenodo DOI update here in [#5818](https://github.com/catalyst-cooperative/pudl/pull/5818).
+
+#### PHMSA
+
+* Updated [PHMSA](data_sources/phmsagas.html.md) data through January 2025.
+  See PR [#5829](https://github.com/catalyst-cooperative/pudl/pull/5829)
 
 ### Documentation
 
@@ -160,8 +185,8 @@ See below for details.
 
 #### EIA-930
 
-* Updated [EIA-930](data_sources/eia930.html.md) data through the beginning of November
-  2026. See issue [#5742](https://github.com/catalyst-cooperative/pudl/issues/5742) and PR [#5743](https://github.com/catalyst-cooperative/pudl/pull/5743).
+* Updated [EIA-930](data_sources/eia930.html.md) data through the beginning of
+  November 2026. See issue [#5742](https://github.com/catalyst-cooperative/pudl/issues/5742) and PR [#5743](https://github.com/catalyst-cooperative/pudl/pull/5743).
 
 #### EIA API Bulk Electricity Data
 

@@ -18,7 +18,7 @@ EPA Hourly Continuous Emission Monitoring System (CEMS)
    * - Source Format
      - Comma Separated Value (.csv)
    * - Download Size
-     - 10303 MB
+     - 10304 MB
    * - Temporal Coverage
      - 1995q1-2026q3
    * - PUDL Code

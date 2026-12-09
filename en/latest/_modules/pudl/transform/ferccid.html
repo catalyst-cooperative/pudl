@@ -15,7 +15,7 @@
         gtag('config', 'G-EXWBBTVMWK');
     </script>
     
-    <title>pudl.transform.ferccid &#8212; PUDL 2026.11.1.dev36 documentation</title>
+    <title>pudl.transform.ferccid &#8212; PUDL 2026.11.1.dev37 documentation</title>
   
   
   
@@ -48,7 +48,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=80e78262"></script>
+    <script src="../../../_static/documentation_options.js?v=29a7f604"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -496,8 +496,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev36 documentation - Home"/>
-    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev36 documentation - Home"/>
+    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.11.1.dev37 documentation - Home"/>
+    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.11.1.dev37 documentation - Home"/>
   
   
 </a></div>
@@ -921,9 +921,12 @@ window.runMermaid = runMermaid;</script>
     <span class="c1"># Make CID the primary key by dropping</span>
     <span class="c1"># the CID values we know have duplicates that should be removed.</span>
     <span class="n">known_dupe</span> <span class="o">=</span> <span class="n">cid_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span>
-        <span class="p">(</span><span class="n">cid_df</span><span class="p">[</span><span class="s2">"company_id_ferc"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"C003521"</span><span class="p">)</span>
-        <span class="o">&amp;</span> <span class="p">(</span><span class="n">cid_df</span><span class="p">[</span><span class="s2">"company_name"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Chestnut Flats Wind Lessee, LLC"</span><span class="p">)</span>
+        <span class="p">(</span><span class="n">cid_df</span><span class="p">[</span><span class="s2">"company_id_ferc"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"C000575"</span><span class="p">)</span>
+        <span class="o">&amp;</span> <span class="p">(</span><span class="n">cid_df</span><span class="p">[</span><span class="s2">"company_name"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Diamond Resources United Pipeline LP"</span><span class="p">)</span>
     <span class="p">]</span>
+    <span class="k">assert</span> <span class="p">(</span>
+        <span class="n">cid_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">cid_df</span><span class="o">.</span><span class="n">company_id_ferc</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">known_dupe</span><span class="o">.</span><span class="n">company_id_ferc</span><span class="p">)]</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">1</span>
+    <span class="p">),</span> <span class="sa">f</span><span class="s2">"Known duplicate </span><span class="si">{</span><span class="n">known_dupe</span><span class="si">}</span><span class="s2"> is no longer duplicated."</span>
     <span class="n">cid_df</span> <span class="o">=</span> <span class="n">cid_df</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">known_dupe</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">cid_df</span></div>
 
