@@ -126,3 +126,46 @@ def test_leaks():
         ("leak", "onshore", "gathering_type_b", "total", "vandalism", 3),
         ("failure", "all", "transmission", "hca", "external_corrosion", 1),
     }
+
+
+def test_clean_report_states_years_and_commodities():
+    """State names and offshore regions become codes; old years get their century."""
+    raw = pd.DataFrame(
+        {
+            "report_number": ["1", "2", "3", "4", "5"],
+            "report_year": ["95.0", "2010", "2025", "1999.0", "2001"],
+            "operator_id_phmsa": ["10", "11", "12", "13", "14"],
+            "commodity_group": [
+                None,
+                "Natural Gas",
+                "Other Gas-Ethylene",
+                None,
+                "Hydrogen Gas",
+            ],
+            "interstate_or_intrastate": [None, "INTRASTATE", "INTERSTATE", None, None],
+            "report_state": [
+                "TEXAS",
+                "OCS-Gulf of Mexico",
+                "OCS-GULF OF AMERICA",
+                "AL, FL GA",
+                "77057",
+            ],
+        }
+    )
+    out = clean_report_columns(raw)
+    assert out["report_date"].dt.year.tolist() == [1995, 2010, 2025, 1999, 2001]
+    assert out["operating_state"].tolist()[:4] == [
+        "TX",
+        "OCS_GULF",
+        "OCS_GULF",
+        "AL FL GA",
+    ]
+    assert pd.isna(out["operating_state"].iloc[4])
+    assert out["commodity_group"].tolist()[1:3] == ["natural_gas", "other_gas"]
+    assert out["interstate_or_intrastate"].tolist() == [
+        "all",
+        "intrastate",
+        "interstate",
+        "all",
+        "all",
+    ]

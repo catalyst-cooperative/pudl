@@ -12,6 +12,8 @@ sources:
                 group_by_columns:
                   - report_id
                   - report_date
+                  - operator_id_phmsa
+                  - interstate_or_intrastate
                   - operating_state
                   - pipeline_location
                   - pipeline_system_type
@@ -19,6 +21,8 @@ sources:
                 value_column: miles
                 total_label: total_decades
                 tolerance: 1.0
+              config:
+                error_if: ">1"
               description: |-
                 Miles by decade of installation must add up to the reported total for each report, state, location and type of system.
           - expect_grouped_sum_matches_reference:
@@ -26,6 +30,8 @@ sources:
                 join_columns:
                   - report_id
                   - report_date
+                  - operator_id_phmsa
+                  - interstate_or_intrastate
                   - operating_state
                   - pipeline_location
                   - pipeline_system_type
@@ -35,6 +41,8 @@ sources:
                 reference_row_condition: material = 'total'
                 atol: 1.0
                 rtol: 0.01
+              config:
+                error_if: ">12"
               description: |-
                 Total miles by decade (Part J) must match total miles by material (Part D) for the same report, state, location and type of system.
           - expect_grouped_sum_matches_reference:
@@ -42,6 +50,8 @@ sources:
                 join_columns:
                   - report_id
                   - report_date
+                  - operator_id_phmsa
+                  - interstate_or_intrastate
                   - operating_state
                   - pipeline_location
                   - pipeline_system_type
@@ -51,6 +61,8 @@ sources:
                 reference_row_condition: class_location = 'total'
                 atol: 1.0
                 rtol: 0.01
+              config:
+                error_if: ">369"
               description: |-
                 Total miles by decade (Part J) must match total miles by class location (Part L).
           - expect_grouped_sum_matches_reference:
@@ -58,6 +70,8 @@ sources:
                 join_columns:
                   - report_id
                   - report_date
+                  - operator_id_phmsa
+                  - interstate_or_intrastate
                   - operating_state
                   - pipeline_location
                   - pipeline_system_type
@@ -67,5 +81,7 @@ sources:
                 reference_row_condition: nominal_pipe_size = 'total'
                 atol: 1.0
                 rtol: 0.01
+              config:
+                error_if: ">120"
               description: |-
                 Total miles by decade (Part J) must match total miles by nominal pipe size (Parts H and I).

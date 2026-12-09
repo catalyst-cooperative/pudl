@@ -12,6 +12,8 @@ sources:
                 group_by_columns:
                   - report_id
                   - report_date
+                  - operator_id_phmsa
+                  - interstate_or_intrastate
                   - operating_state
                   - incident_type
                   - pipeline_location
@@ -21,5 +23,7 @@ sources:
                 value_column: leaks
                 total_label: total
                 tolerance: 0
+              config:
+                error_if: ">88"
               description: |-
                 Leaks by cause must add up to the reported total for each report, state, location, type of system and type of area.

@@ -31,6 +31,7 @@ from dagster import asset
 
 import pudl.logging_helpers
 from pudl.helpers import standardize_na_values
+from pudl.metadata.dfs import POLITICAL_SUBDIVISIONS
 
 logger = pudl.logging_helpers.get_logger(__name__)
 
@@ -51,8 +52,25 @@ COMMODITY_GROUPS = {
     "hydrogen gas": "hydrogen_gas",
     "propane gas": "propane_gas",
     "landfill gas": "landfill_gas",
-    "other gas": "other_gas",
-    "other": "other_gas",
+}
+
+# States are reported as names or as postal codes; outer continental shelf (OCS) regions
+# are reported for offshore pipe. The Gulf of Mexico region was renamed in 2025.
+_US = POLITICAL_SUBDIVISIONS[POLITICAL_SUBDIVISIONS["country_code"] == "USA"]
+STATE_CODES = (
+    {
+        name.upper(): code
+        for name, code in zip(_US.subdivision_name, _US.subdivision_code, strict=True)
+    }
+    | {code: code for code in _US.subdivision_code}
+    | {"WASHINGTON DC": "DC", "WASHINGTON D.C.": "DC"}
+)
+OFFSHORE_REGIONS = {
+    "GM": "OCS_GULF",
+    "OCS-GULF OF MEXICO": "OCS_GULF",
+    "OCS-GULF OF AMERICA": "OCS_GULF",
+    "OCS-PACIFIC": "OCS_PACIFIC",
+    "OCS-ATLANTIC": "OCS_ATLANTIC",
 }
 
 INTERSTATE_OR_INTRASTATE = {
@@ -114,27 +132,53 @@ def clean_report_columns(raw: pd.DataFrame) -> pd.DataFrame:
     df = raw.rename(
         columns={"report_number": "report_id", "report_state": "operating_state"}
     ).pipe(standardize_na_values)
-    df["report_id"] = pd.to_numeric(df["report_id"], errors="coerce").astype("Int64")
-    df["operator_id_phmsa"] = pd.to_numeric(
-        df["operator_id_phmsa"], errors="coerce"
-    ).astype("Int64")
-    df["report_date"] = pd.to_datetime(
-        pd.to_numeric(df["report_year"], errors="coerce")
-        .astype("Int64")
-        .astype("string"),
-        format="%Y",
-    )
-    for col, mapping in [
-        ("commodity_group", COMMODITY_GROUPS),
-        ("interstate_or_intrastate", INTERSTATE_OR_INTRASTATE),
-    ]:
-        if col in df.columns:
-            values = df[col].astype("string").str.strip().str.lower()
-            df[col] = values.map(mapping).fillna(values).astype("string")
-    if "operating_state" in df.columns:
-        df["operating_state"] = (
-            df["operating_state"].astype("string").str.strip().str.upper()
+    for col in ["report_id", "operator_id_phmsa"]:
+        df[col] = pd.to_numeric(df[col], errors="coerce").round().astype("Int64")
+    # 1995-1997 report years are given with two digits.
+    year = pd.to_numeric(df["report_year"], errors="coerce").round().astype("Int64")
+    year = year.mask(year < 100, year + 1900)
+    df["report_date"] = pd.to_datetime(year.astype("string"), format="%Y")
+    if "commodity_group" in df.columns:
+        values = df["commodity_group"].astype("string").str.strip().str.lower()
+        # "Other Gas-Ethylene", "Other Gas-Chlorine" and the like are all other gases.
+        df["commodity_group"] = (
+            values.map(COMMODITY_GROUPS)
+            .mask(values.str.startswith("other").fillna(False), "other_gas")
+            .astype("string")
         )
+    if "interstate_or_intrastate" in df.columns:
+        values = df["interstate_or_intrastate"].astype("string").str.strip().str.lower()
+        # Reports were only split into interstate and intrastate parts from 2010.
+        df["interstate_or_intrastate"] = (
+            values.map(INTERSTATE_OR_INTRASTATE).fillna("all").astype("string")
+        )
+    if "operating_state" in df.columns:
+        values = (
+            df["operating_state"]
+            .astype("string")
+            .str.strip()
+            .str.upper()
+            .str.replace(r"[,;/]+", " ", regex=True)
+            .str.replace(r"\s+", " ", regex=True)
+        )
+        states = values.map(STATE_CODES | OFFSHORE_REGIONS).astype("string")
+        # Before 2001 a report could list several states; keep such lists as reported
+        # when every entry is a state code, as the distribution tables do.
+        listed = values.str.split(" ").map(
+            lambda codes: (
+                isinstance(codes, list)
+                and len(codes) > 1
+                and all(c in STATE_CODES for c in codes)
+            ),
+            na_action="ignore",
+        )
+        states = states.mask(states.isna() & listed.fillna(False).astype(bool), values)
+        unknown = values.notna() & states.isna()
+        if unknown.any():
+            logger.warning(
+                f"Unrecognized states set to NA: {sorted(values[unknown].unique())}"
+            )
+        df["operating_state"] = states
     return df
 
 
@@ -191,13 +235,36 @@ def tidy_miles(
     ].reset_index(drop=True)
 
 
+REPORT_KEY = [
+    "report_id",
+    "report_date",
+    "operator_id_phmsa",
+    "interstate_or_intrastate",
+    "operating_state",
+]
+
+
 def _report_frame(raw: pd.DataFrame) -> pd.DataFrame:
-    """Clean report columns and drop rows that cannot be tied to a report."""
+    """Clean report columns and keep one row per report, operator, part and state.
+
+    Rows with no report id, year or readable state are dropped, and so are a few rows
+    from 1990-1993 and 2000 that repeat a report, operator and state (22 of them are
+    exact copies).
+    """
     df = clean_report_columns(raw)
-    missing = df["report_id"].isna() | df["report_date"].isna()
+    key = [c for c in REPORT_KEY if c in df.columns]
+    missing = df[key].isna().any(axis=1)
     if missing.any():
-        logger.warning(f"Dropping {missing.sum()} rows with no report id or year.")
-    return df[~missing]
+        logger.warning(
+            f"Dropping {missing.sum()} rows with no report id, year or state."
+        )
+    df = df[~missing]
+    repeated = df.duplicated(subset=key, keep="first")
+    if repeated.any():
+        logger.warning(
+            f"Dropping {repeated.sum()} rows that repeat a report and state."
+        )
+    return df[~repeated]
 
 
 OPERATOR_COLUMNS = {

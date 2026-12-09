@@ -423,6 +423,8 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
             "primary_key": [
                 "report_id",
                 "report_date",
+                "operator_id_phmsa",
+                "interstate_or_intrastate",
                 "operating_state",
                 "pipeline_location",
                 "pipeline_system_type",
@@ -469,6 +471,8 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
             "primary_key": [
                 "report_id",
                 "report_date",
+                "operator_id_phmsa",
+                "interstate_or_intrastate",
                 "operating_state",
                 "pipeline_location",
                 "pipeline_system_type",
@@ -515,6 +519,8 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
             "primary_key": [
                 "report_id",
                 "report_date",
+                "operator_id_phmsa",
+                "interstate_or_intrastate",
                 "operating_state",
                 "pipeline_location",
                 "pipeline_system_type",
@@ -561,6 +567,8 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
             "primary_key": [
                 "report_id",
                 "report_date",
+                "operator_id_phmsa",
+                "interstate_or_intrastate",
                 "operating_state",
                 "pipeline_location",
                 "pipeline_system_type",
@@ -621,6 +629,8 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
             "primary_key": [
                 "report_id",
                 "report_date",
+                "operator_id_phmsa",
+                "interstate_or_intrastate",
                 "operating_state",
                 "incident_type",
                 "pipeline_location",

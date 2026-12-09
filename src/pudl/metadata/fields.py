@@ -10353,8 +10353,11 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
     },
     "interstate_or_intrastate": {
         "type": "string",
-        "description": "Whether a gas transmission or gathering report covers interstate or intrastate pipelines.",
-        "constraints": {"enum": ["interstate", "intrastate"]},
+        "description": (
+            "Whether a gas transmission or gathering report covers interstate or "
+            "intrastate pipelines, or all for reports before 2010, which were not split."
+        ),
+        "constraints": {"enum": ["interstate", "intrastate", "all"]},
     },
     "interstate_states": {
         "type": "string",
@@ -11061,9 +11064,11 @@ FIELD_METADATA_BY_RESOURCE: dict[str, dict[str, Any]] = {
         },
         "operating_state": {
             "description": (
-                "Two-letter postal abbreviation for the state or territory the pipe is in."
+                "Two-letter postal abbreviation for the state or territory the pipe is "
+                "in, an outer continental shelf region for offshore pipe (OCS_GULF, "
+                "OCS_PACIFIC, OCS_ATLANTIC), or before 2001 a space-separated list of "
+                "states."
             ),
-            "constraints": {"enum": SUBDIVISION_CODES_ISO3166},
         },
         "miles": {
             "description": "Miles of pipe at the end of the year.",
@@ -11078,9 +11083,11 @@ FIELD_METADATA_BY_RESOURCE: dict[str, dict[str, Any]] = {
         },
         "operating_state": {
             "description": (
-                "Two-letter postal abbreviation for the state or territory the pipe is in."
+                "Two-letter postal abbreviation for the state or territory the pipe is "
+                "in, an outer continental shelf region for offshore pipe (OCS_GULF, "
+                "OCS_PACIFIC, OCS_ATLANTIC), or before 2001 a space-separated list of "
+                "states."
             ),
-            "constraints": {"enum": SUBDIVISION_CODES_ISO3166},
         },
         "miles": {
             "description": "Miles of pipe at the end of the year.",
@@ -11089,9 +11096,11 @@ FIELD_METADATA_BY_RESOURCE: dict[str, dict[str, Any]] = {
     "core_phmsagas__yearly_transmission_miles_by_class_location": {
         "operating_state": {
             "description": (
-                "Two-letter postal abbreviation for the state or territory the pipe is in."
+                "Two-letter postal abbreviation for the state or territory the pipe is "
+                "in, an outer continental shelf region for offshore pipe (OCS_GULF, "
+                "OCS_PACIFIC, OCS_ATLANTIC), or before 2001 a space-separated list of "
+                "states."
             ),
-            "constraints": {"enum": SUBDIVISION_CODES_ISO3166},
         },
         "miles": {
             "description": "Miles of pipe at the end of the year.",
@@ -11100,9 +11109,11 @@ FIELD_METADATA_BY_RESOURCE: dict[str, dict[str, Any]] = {
     "core_phmsagas__yearly_transmission_miles_by_nps": {
         "operating_state": {
             "description": (
-                "Two-letter postal abbreviation for the state or territory the pipe is in."
+                "Two-letter postal abbreviation for the state or territory the pipe is "
+                "in, an outer continental shelf region for offshore pipe (OCS_GULF, "
+                "OCS_PACIFIC, OCS_ATLANTIC), or before 2001 a space-separated list of "
+                "states."
             ),
-            "constraints": {"enum": SUBDIVISION_CODES_ISO3166},
         },
         "miles": {
             "description": "Miles of pipe at the end of the year.",
@@ -11111,9 +11122,11 @@ FIELD_METADATA_BY_RESOURCE: dict[str, dict[str, Any]] = {
     "core_phmsagas__yearly_transmission_leaks": {
         "operating_state": {
             "description": (
-                "Two-letter postal abbreviation for the state or territory the pipe is in."
+                "Two-letter postal abbreviation for the state or territory the pipe is "
+                "in, an outer continental shelf region for offshore pipe (OCS_GULF, "
+                "OCS_PACIFIC, OCS_ATLANTIC), or before 2001 a space-separated list of "
+                "states."
             ),
-            "constraints": {"enum": SUBDIVISION_CODES_ISO3166},
         },
     },
     "core_phmsagas__yearly_distribution_by_install_decade": {
