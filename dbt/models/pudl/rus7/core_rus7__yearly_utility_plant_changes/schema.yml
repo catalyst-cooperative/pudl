@@ -20,10 +20,169 @@ sources:
                 group_by_columns:
                   - borrower_id_rus
                   - report_date
-                categorical_column: utility_plant_group
-                value_column: ending_balance
+                categorical_column: utility_plant_item
+                value_column: additions
+                subcomponents_list:
+                  - distribution
+                  - general
+                  - headquarters
+                  - intangibles
+                  - transmission
+                  - regional_transmission_and_market_operation
+                  - all_other
                 total_label: total
-              row_condition: utility_plant_group='utility_plant_in_service'
+                tolerance: 10
+              row_condition: utility_plant_group = 'utility_plant_in_service'
+              description: |-
+                Check that Part E lines 1-7 sum to Total Utility Plant in Service (line 8) for
+                additions.
+          - subcomponents_sum_to_total:
+              arguments:
+                group_by_columns:
+                  - borrower_id_rus
+                  - report_date
+                categorical_column: utility_plant_item
+                value_column: retirements
+                subcomponents_list:
+                  - distribution
+                  - general
+                  - headquarters
+                  - intangibles
+                  - transmission
+                  - regional_transmission_and_market_operation
+                  - all_other
+                total_label: total
+                tolerance: 10
+              row_condition: utility_plant_group = 'utility_plant_in_service'
+              description: |-
+                Check that Part E lines 1-7 sum to Total Utility Plant in Service (line 8) for
+                retirements.
+          - subcomponents_sum_to_total:
+              arguments:
+                group_by_columns:
+                  - borrower_id_rus
+                  - report_date
+                categorical_column: utility_plant_item
+                value_column: adjustments_and_transfers
+                subcomponents_list:
+                  - distribution
+                  - general
+                  - headquarters
+                  - intangibles
+                  - transmission
+                  - regional_transmission_and_market_operation
+                  - all_other
+                total_label: total
+                tolerance: 10
+              row_condition: utility_plant_group = 'utility_plant_in_service'
+              description: |-
+                Check that Part E lines 1-7 sum to Total Utility Plant in Service (line 8) for
+                adjustments and transfers.
+          - subcomponents_sum_to_total:
+              arguments:
+                group_by_columns:
+                  - borrower_id_rus
+                  - report_date
+                categorical_column: utility_plant_item
+                value_column: ending_balance
+                subcomponents_list:
+                  - distribution
+                  - general
+                  - headquarters
+                  - intangibles
+                  - transmission
+                  - regional_transmission_and_market_operation
+                  - all_other
+                total_label: total
+                tolerance: 10
+              row_condition: utility_plant_group = 'utility_plant_in_service'
+              description: |-
+                Check that Part E lines 1-7 sum to Total Utility Plant in Service (line 8) for ending
+                balance.
+          - subcomponents_sum_to_total:
+              arguments:
+                group_by_columns:
+                  - borrower_id_rus
+                  - report_date
+                categorical_column:
+                  - utility_plant_group
+                  - utility_plant_item
+                value_column: additions
+                subcomponents_list:
+                  - - utility_plant_in_service
+                    - total
+                  - - total_utility_plant
+                    - construction_work_in_progress
+                total_label:
+                  - total_utility_plant
+                  - total
+                tolerance: 10
+              description: |-
+                Check that Part E line 8 plus CWIP (line 9) sums to Total Utility Plant (line 10) for
+                additions.
+          - subcomponents_sum_to_total:
+              arguments:
+                group_by_columns:
+                  - borrower_id_rus
+                  - report_date
+                categorical_column:
+                  - utility_plant_group
+                  - utility_plant_item
+                value_column: retirements
+                subcomponents_list:
+                  - - utility_plant_in_service
+                    - total
+                  - - total_utility_plant
+                    - construction_work_in_progress
+                total_label:
+                  - total_utility_plant
+                  - total
+                tolerance: 10
+              description: |-
+                Check that Part E line 8 plus CWIP (line 9) sums to Total Utility Plant (line 10) for
+                retirements.
+          - subcomponents_sum_to_total:
+              arguments:
+                group_by_columns:
+                  - borrower_id_rus
+                  - report_date
+                categorical_column:
+                  - utility_plant_group
+                  - utility_plant_item
+                value_column: adjustments_and_transfers
+                subcomponents_list:
+                  - - utility_plant_in_service
+                    - total
+                  - - total_utility_plant
+                    - construction_work_in_progress
+                total_label:
+                  - total_utility_plant
+                  - total
+                tolerance: 10
+              description: |-
+                Check that Part E line 8 plus CWIP (line 9) sums to Total Utility Plant (line 10) for
+                adjustments and transfers.
+          - subcomponents_sum_to_total:
+              arguments:
+                group_by_columns:
+                  - borrower_id_rus
+                  - report_date
+                categorical_column:
+                  - utility_plant_group
+                  - utility_plant_item
+                value_column: ending_balance
+                subcomponents_list:
+                  - - utility_plant_in_service
+                    - total
+                  - - total_utility_plant
+                    - construction_work_in_progress
+                total_label:
+                  - total_utility_plant
+                  - total
+                tolerance: 10
+              description: |-
+                Check that Part E line 8 plus CWIP (line 9) sums to Total Utility Plant (line 10) for
+                ending balance.
           - dbt_utils.expression_is_true:
               arguments:
                 expression: retirements + additions + adjustments_and_transfers <= ending_balance

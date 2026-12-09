@@ -96,6 +96,11 @@ New Data Tests & Validations
   :ref:`out_rus7__yearly_balance_sheet_liabilities` equal the sum of their
   subcomponents. Unapplied payments are subtracted from total long-term debt. See
   issue :issue:`5760` and PR :pr:`5762`.
+* Validated that Total Utility Plant in Service and Total Utility Plant in
+  :ref:`core_rus7__yearly_utility_plant_changes` and
+  :ref:`out_rus7__yearly_utility_plant_changes` equal the sum of their Part E
+  subcomponents for additions, retirements, adjustments and transfers, and ending
+  balance. See issue :issue:`5828`.
 * Unit tests check that the mapping files of each CSV and Excel dataset agree with each
   other, and list the mapping that is still unfinished. An integration test checks that
   the working and mapped partitions are all in the raw archives. See :issue:`5289` and
