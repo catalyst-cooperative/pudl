@@ -7,7 +7,8 @@ these are labeled "condition A/B/C" by this scheme:
 
 * Condition A: `report_date` already reflects the generator's actual transition
   date (`generator_retirement_date`/`generator_operating_date`) this report_year.
-* Condition B: it reports generator-specific data in the more granular `g` table.
+* Condition B: it reports non-zero generator-specific data in the more granular
+  `g` table.
 * Condition C: it has non-zero data in the less granular `gf` table for a PM/ESC
   combo that is unique to it at its plant.
 
@@ -739,6 +740,26 @@ def test_identify_retiring_generators_mixed_pm_esc_no_gen():
     assert allocate_gen_fuel.identify_retiring_generators(plant1_mixed_no_gen).empty
 
 
+def test_identify_retiring_generators_zero_generation_not_rescued():
+    """Condition B requires non-zero g-table generation, not just non-null.
+
+    A retired generator that reports a literal ``0.0`` in the g table is not
+    "generator-specific generation data" in any meaningful sense -- it's
+    indistinguishable from a retired generator that was never updated to report
+    nothing at all. Treating it as real data let long-retired generators keep a
+    capacity-based share of their plant's fuel indefinitely. Regression test for
+    issue #5810 (e.g. plant_id_eia 54809, generator TG2, report_year 2023).
+    """
+    plant1_zero_gen = _make_tiny_plant_example(
+        report_date="2022-10-01",
+        existing_pm="GT",
+        retiring_pm="IC",
+        retirement_date="2022-09-01",
+        retiring_net_generation_mwh_g_tbl=0,
+    )
+    assert allocate_gen_fuel.identify_retiring_generators(plant1_zero_gen).empty
+
+
 def test_identify_retiring_generators_same_pm_esc():
     plant1_same = _make_tiny_plant_example(
         report_date="2022-10-01",
@@ -858,6 +879,19 @@ def test_identify_newly_operating_generators_g_tbl_or_gf_unique_to_gen():
         len(allocate_gen_fuel.identify_newly_operating_generators(gf_unique_to_gen))
         == 1
     )
+
+
+def test_identify_newly_operating_generators_zero_generation_not_rescued():
+    """Mirrors ``test_identify_retiring_generators_zero_generation_not_rescued``:
+    condition B requires non-zero g-table generation, not just non-null, on the
+    proposed side too.
+    """
+    zero_gen = _read_gen_assoc(
+        """plant_id_eia,generator_id,report_date,operational_status,generator_operating_date,gf_unique_to_gen,net_generation_mwh_g_tbl,net_generation_mwh_gf_tbl
+23456,GEN1,2023-03-01,proposed,,False,0,
+"""
+    )
+    assert allocate_gen_fuel.identify_newly_operating_generators(zero_gen).empty
 
 
 def test_identify_newly_operating_generators_sweeps_whole_generator_year():
@@ -1236,6 +1270,38 @@ def test_identify_plants_excludes_mid_year_transition(
     )
 
     assert identify_fn(gen_assoc).empty
+
+
+def test_remove_inactive_generators_plant_3845_regression():
+    """Regression test for the Centralia (plant_id_eia 3845) example in issue #5810.
+
+    Generator 1 retired in December 2020. In 2021 it reports a literal ``0.0`` net
+    generation in January and nothing (blank) afterward -- not real activity, just a
+    stale zero left over from before it retired. It shares its prime_mover/
+    energy_source_code group with generator 2, which is still existing and
+    genuinely generating. Before this fix, generator 1's reported ``0.0`` satisfied
+    condition B (``notnull()`` with no non-zero check), so it kept a capacity-based
+    share of the plant's coal fuel all year, cutting generator 2's share roughly in
+    half and giving generator 1 an implied heat rate of infinity.
+
+    Only generator 2 should survive here: generator 1 is excluded entirely (not just
+    after its one zero-valued month), since it was fully retired before the
+    report_year began and the group is mixed status, so the plant-level rescue
+    (``identify_retired_groups``) doesn't apply either.
+    """
+    gen_assoc = _read_gen_assoc(
+        """plant_id_eia,generator_id,report_date,operational_status,prime_mover_code,energy_source_code,generator_retirement_date,generator_operating_date,net_generation_mwh_g_tbl,net_generation_mwh_gf_tbl,fuel_consumed_mmbtu_gf_tbl
+3845,1,2021-01-01,retired,ST,BIT,2020-12-01,,0.0,,
+3845,2,2021-01-01,existing,ST,BIT,,,359037,,
+3845,1,2021-02-01,retired,ST,BIT,2020-12-01,,,,
+3845,2,2021-02-01,existing,ST,BIT,,,340000,,
+"""
+    )
+
+    out = allocate_gen_fuel.remove_inactive_generators(gen_assoc)
+
+    assert out.generator_id.unique().tolist() == [2]
+    assert len(out) == 2
 
 
 # =====================================================================================
