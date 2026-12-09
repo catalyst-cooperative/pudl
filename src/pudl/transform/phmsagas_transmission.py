@@ -30,7 +30,7 @@ import pandas as pd
 from dagster import asset
 
 import pudl.logging_helpers
-from pudl.helpers import standardize_na_values
+from pudl.helpers import standardize_na_values, zero_pad_numeric_string
 from pudl.metadata.dfs import POLITICAL_SUBDIVISIONS
 
 logger = pudl.logging_helpers.get_logger(__name__)
@@ -315,6 +315,13 @@ def core_phmsagas__yearly_transmission_operators(
     for col in ["office_state", "headquarters_state"]:
         if col in df.columns:
             df[col] = df[col].str.upper()
+    # ZIP codes come as ZIP+4, as floats ("77002.0") or without leading zeros.
+    for col in ["office_zip", "headquarters_zip"]:
+        if col in df.columns:
+            df[col] = zero_pad_numeric_string(
+                df[col].astype("string").str.replace(r"-\d{4}$", "", regex=True),
+                n_digits=5,
+            )
     keys = ["report_id", "report_date"]
     out = (
         df[[*keys, "operator_id_phmsa", "commodity_group", *cols]]
