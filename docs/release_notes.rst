@@ -2,6 +2,43 @@
 PUDL Release Notes
 =======================================================================================
 
+.. _release-v2027.X.X:
+
+---------------------------------------------------------------------------------------
+v2027.X.X (2027-XX-XX)
+---------------------------------------------------------------------------------------
+
+New Data
+^^^^^^^^
+
+* Began integrating the PHMSA gas transmission and gathering annual report (Form
+  F 7100.2-1) with :ref:`core_phmsagas__yearly_transmission_operators`: the reports
+  filed since 1990 and the operators that filed them (Part A).
+
+New Data Tests & Validations
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* Added consistency and plausibility tests for the PHMSA gas distribution tables, which
+  previously only had row-count, non-null, uniqueness and foreign key tests. Miles of
+  main must agree between the by-material, by-install-decade and by-material-and-size
+  tables of the same report; materials must add up to the reported total; hazardous
+  leaks cannot exceed all leaks; unaccounted-for gas must be a fraction between -1 and
+  1; and an operator's miles of main must not spike for a single year. Four new
+  ``dbt`` generic tests make these checks reusable:
+  ``expect_grouped_sum_matches_reference`` (two tables agree on a grouped total),
+  ``expect_no_duplicate_value_records`` (the same report kept under two ids),
+  ``expect_no_single_period_spikes`` and ``expect_category_value_not_exceeding``. The
+  known violations are tolerated with ``error_if`` thresholds and described in the
+  Notable Irregularities section of the :doc:`PHMSA data source page
+  <data_sources/phmsagas>`.
+
+Bug Fixes & Data Cleaning
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* Stripped the padding from ``operating_state`` in the PHMSA gas distribution tables.
+  Every state in the 1994-1997 data was padded to 40 characters (``"TX"`` followed by
+  38 spaces), so grouping or joining those years by state silently failed.
+
 .. _release-v2026.12.0:
 
 ---------------------------------------------------------------------------------------

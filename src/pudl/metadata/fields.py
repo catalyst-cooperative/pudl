@@ -5696,6 +5696,10 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
         ),
         "constraints": {"enum": ["operating", "retired", "proposed"]},
     },
+    "operator_parent_name_phmsa": {
+        "type": "string",
+        "description": "Name of the parent company of a PHMSA operator, as reported.",
+    },
     "operator_utility_id_eia": {
         "type": "integer",
         "description": (
@@ -9676,6 +9680,10 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
             " identifier must be included in an EQR for a given quarter."
         ),
     },
+    "commodity_group": {
+        "type": "string",
+        "description": "The group of commodities a gas transmission or gathering annual report covers.",
+    },
     "company_id_ferc": {
         "type": "string",
         "description": (
@@ -10291,6 +10299,14 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
                 "ytd_budget",
             }
         },
+    },
+    "interstate_states": {
+        "type": "string",
+        "description": "States crossed by the interstate pipelines a gas transmission or gathering report covers, as reported.",
+    },
+    "intrastate_states": {
+        "type": "string",
+        "description": "States with intrastate pipelines covered by a gas transmission or gathering report, as reported.",
     },
     "invested": {
         "type": "number",
