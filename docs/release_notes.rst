@@ -22,9 +22,10 @@ New Data
   :ref:`core_phmsagas__yearly_transmission_miles_by_material`,
   :ref:`core_phmsagas__yearly_transmission_miles_by_class_location`,
   :ref:`core_phmsagas__yearly_transmission_miles_by_nps`,
-  :ref:`core_phmsagas__yearly_transmission_leaks`). Each is broken down by state, onshore
-  or offshore, and transmission or gathering pipe (types A, B and C from 2022), with dbt
-  tests that check every breakdown against its reported total and against the others.
+  :ref:`core_phmsagas__yearly_transmission_leaks`). Each is broken down by state,
+  onshore or offshore, and transmission or gathering pipe (types A, B and C from 2022),
+  with dbt tests that check every breakdown against its reported total and against the
+  others.
 
 Expanded Data Coverage
 ^^^^^^^^^^^^^^^^^^^^^^

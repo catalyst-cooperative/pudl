@@ -119,7 +119,10 @@ MATERIALS = {
     "steel_cathodically_unprotected_bare": "unprotected_steel_bare",
     "steel_cathodically_unprotected_coated": "unprotected_steel_coated",
 }
-LEAK_CAUSES = {"other_outside_force_damange": "other_outside_force_damage"}
+# The raw column name is misspelled in PHMSA's files.
+LEAK_CAUSES = {
+    "other_outside_force_damange": "other_outside_force_damage"  # spellchecker:ignore
+}
 LEAK_AREAS = {
     "nonhca": "non_hca",
     "class_3_class_4_other": "class_3_4_other",

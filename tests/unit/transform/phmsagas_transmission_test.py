@@ -1,5 +1,7 @@
 """Tests for the PHMSA gas transmission and gathering transforms."""
 
+from typing import cast
+
 import pandas as pd
 
 from pudl.transform.phmsagas_transmission import (
@@ -47,7 +49,9 @@ def test_miles_by_install_decade():
         onshore_type_a_gathering_2020_2029_miles=2.0,
         total_total_total_miles=107.0,  # dropped
     )
-    out = core_phmsagas__yearly_transmission_miles_by_install_decade(raw)
+    out = cast(
+        pd.DataFrame, core_phmsagas__yearly_transmission_miles_by_install_decade(raw)
+    )
     got = set(
         zip(
             out.pipeline_location,
@@ -74,7 +78,7 @@ def test_miles_by_material():
         total_total_pipe_total_miles=100.0,
         transmission_pipe_other_materials_description="fiberglass",
     )
-    out = core_phmsagas__yearly_transmission_miles_by_material(raw)
+    out = cast(pd.DataFrame, core_phmsagas__yearly_transmission_miles_by_material(raw))
     assert dict(zip(out.material, out.miles, strict=True)) == {
         "cathodically_protected_steel_coated": 90.0,
         "unprotected_steel_bare": 10.0,
@@ -90,7 +94,9 @@ def test_miles_by_class_location():
         transmission_pipe_class_1_miles=80.0,
         onshore_transmission_pipe_hca_miles=3.0,  # a different breakdown: not here
     )
-    out = core_phmsagas__yearly_transmission_miles_by_class_location(raw)
+    out = cast(
+        pd.DataFrame, core_phmsagas__yearly_transmission_miles_by_class_location(raw)
+    )
     assert sorted(zip(out.class_location, out.miles, strict=True)) == [
         ("class_1", 80.0),
         ("total", 80.0),
@@ -107,7 +113,7 @@ def test_leaks():
         repaired_failures_transmission_external_corrosion=1,
         known_leaks_transmission_total_total=9,  # not part of this table
     )
-    out = core_phmsagas__yearly_transmission_leaks(raw)
+    out = cast(pd.DataFrame, core_phmsagas__yearly_transmission_leaks(raw))
     got = set(
         zip(
             out.incident_type,

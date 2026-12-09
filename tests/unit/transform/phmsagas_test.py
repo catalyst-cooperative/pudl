@@ -104,7 +104,9 @@ def test_core_yearly_distribution_strips_operating_state():
             "services_total": [100, 200, 300],
         }
     )
-    out = _core_phmsagas__yearly_distribution(raw).sort_values("report_id")
+    out = cast(pd.DataFrame, _core_phmsagas__yearly_distribution(raw)).sort_values(
+        "report_id"
+    )
     assert out["operating_state"].tolist() == ["TX", "TX OK", "CO"]
 
 

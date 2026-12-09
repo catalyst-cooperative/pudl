@@ -6338,7 +6338,6 @@ out_rus7__yearly_utility_plant_changes,2019,4387
 out_rus7__yearly_utility_plant_changes,2020,4338
 out_rus7__yearly_utility_plant_changes,2021,4298
 out_sec10k__changelog_company_name,,16793
-out_sec10k__parents_and_subsidiaries,,16781
 out_sec10k__parents_and_subsidiaries,1994,26566
 out_sec10k__parents_and_subsidiaries,1995,22955
 out_sec10k__parents_and_subsidiaries,1996,49239
@@ -6369,6 +6368,7 @@ out_sec10k__parents_and_subsidiaries,2020,30415
 out_sec10k__parents_and_subsidiaries,2021,29681
 out_sec10k__parents_and_subsidiaries,2022,29297
 out_sec10k__parents_and_subsidiaries,2023,212135
+out_sec10k__parents_and_subsidiaries,,16781
 out_sec10k__quarterly_company_information,1994,3541
 out_sec10k__quarterly_company_information,1995,3597
 out_sec10k__quarterly_company_information,1996,9153
