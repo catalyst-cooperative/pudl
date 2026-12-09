@@ -140,6 +140,20 @@ Bug Fixes & Data Cleaning
   this column a multi-entity column with a suffix delineating the entity (ex:
   ``reporting_frequency_code_plant`` or ``reporting_frequency_code_generator``).
   See :issue:`1933` and :pr:`5799`.
+* Fixed ``allocate_gen_fuel.py`` misidentifying annual reporters in the
+  :ref:`core_eia923__monthly_boiler_fuel` and :ref:`core_eia923__monthly_generation`
+  tables. The old heuristic guessed a plant was an annual reporter from its data
+  pattern (11 months missing, with the one reported value in January or December),
+  which produced false positives for generators/boilers that simply had sparse,
+  genuinely-monthly data concentrated in a single month. Annual reporters are now
+  identified using the entity-level ``reporting_frequency_code_generator`` /
+  ``reporting_frequency_code_boiler`` columns added in :pr:`5799` (available since
+  2018), falling back to the plant-level ``reporting_frequency_code_plant`` where
+  the entity-level code isn't available (e.g. prior to 2018), and finally to "A"
+  (annual) where neither is available. Annually-reported values are summed across
+  all months and distributed evenly, rather than assuming the total appears only in
+  January or December. Thanks to :user:`grgmiller` for identifying and fixing this.
+  See :issue:`5420`.
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
