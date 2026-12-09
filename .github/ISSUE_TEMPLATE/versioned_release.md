@@ -52,7 +52,7 @@ Developer Experience
 - [ ] Set a release date & notify team
 - [ ] Update our CITATION.cff file with the new release date and current Catalyst membership.
 - [ ] Update our .zenodo.json file with current Catalyst membership.
-- [ ] Close out the [PUDL Release Notes](https://docs.catalyst.coop/pudl/en/nightly/release_notes.html) with an overview of the changes in this release. Check [PRs merged since the last release](https://github.com/catalyst-cooperative/pudl/pulls?q=is%3Apr+is%3Amerged+merged%3A%3EYYYY-MM-DD) to make sure all changes since the last release are listed somewhere in the notes.
+- [ ] Close out the [PUDL Release Notes](https://docs.catalyst.coop/pudl/en/nightly/release_notes.html) with an overview of the changes in this release. Check [PRs merged since the last release](https://github.com/catalyst-cooperative/pudl/pulls?q=is%3Apr+is%3Amerged+merged%3A%3EYYYY-MM-DD) to make sure all changes since the last release are listed somewhere in the notes. A command like ``sed -n '/release-v2026.12.0/,/release-v2026.11.0/ {p}' docs/release_notes.rst |grep -o ':pr:`[^`]*`' | sort -u`` can help.
 - [ ] Merge those changes into `main`
 - [ ] Verify that all `stable` commits are on `main` with `git fetch && git log origin/main..origin/stable`
 - [ ] Kick off a `workflow_dispatch` build on `main` and verify that it has succeeded ([monitor here](https://console.cloud.google.com/monitoring/dashboards/builder/992bbe3f-17e6-49c4-a9e8-8f1925d4ec24)).
