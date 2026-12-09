@@ -30,6 +30,30 @@ sources:
                 description: |-
                   There are NULL operating_state values across several years of data in this table, so
                   these columns cannot be used as a natural primary key.
+          - expect_grouped_sum_matches_reference:
+              arguments:
+                join_columns:
+                  - report_id
+                  - operating_state
+                value_column: mains_miles
+                row_condition: material = 'all_materials' AND main_size = 'total' AND EXTRACT(year FROM report_date) >= 1984
+                reference_table_name: source('pudl', '_core_phmsagas__yearly_distribution_by_material')
+                reference_row_condition: material = 'total'
+                atol: 1.0
+                rtol: 0.01
+              config:
+                error_if: ">1424"
+              description: |-
+                Total miles of main in the material-and-size breakdown (Part B3) must match the total
+                miles of main reported by material (Part B1) for the same report. The two disagree often
+                in 1984-2003 (by 70,000 net miles nationally in 1993) and almost never after 2006.
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: operating_state = TRIM(operating_state)
+              description: |-
+                operating_state must not carry padding. The raw 1994-1997 files pad every state code to
+                40 characters ("TX" followed by 38 spaces), which silently breaks joins and group-bys on
+                state.
         columns:
           - name: report_date
           - name: report_id
