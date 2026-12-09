@@ -155,13 +155,9 @@ plant_id_epa,emissions_unit_id_epa,plant_id_eia,generator_id,start_year,end_year
 1822,6,1822,6,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
 1822,7,1822,7,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
 1822,GT-1,1822,GT1,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
-1912,3,1912,3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
-1912,4,1912,4,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 1912,5,1912,5,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 1912,6,1912,6,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 1918,4,1918,3,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
-1927,6,1927,7,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
-1927,7,1927,7,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 1927,7,1927,ST7,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 1927,8,1927,8,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 1961,NEPP,1961,1,,,correction,Greg Miller (OGE),2024-12-07,CAMPD generator mapping matches generator name and nameplate cap
@@ -391,11 +387,11 @@ plant_id_epa,emissions_unit_id_epa,plant_id_eia,generator_id,start_year,end_year
 10676,35,10676,GEN2,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 10676,35,10676,GEN3,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 10682,GT4,55209,GT4,,2007.0,correction,Greg Miller (OGE),2025-12-09,Changes plant ID in 2008
-10682,GT4,55209,ST4,,2007.0,correction,Greg Miller (OGE),2025-12-09,Changes plant ID in 2008
+10682,GT4,55209,ST,,2007.0,correction,Greg Miller (OGE),2026-12-09,Changes plant ID in 2008; generator renamed ST4->ST at 55209 per real EIA data
 10682,GT4,10682,GT4,2008.0,,correction,Greg Miller (OGE),2025-12-09,Changes plant ID in 2008
 10682,GT4,10682,ST4,2008.0,,correction,Greg Miller (OGE),2025-12-09,Changes plant ID in 2008
 10682,GT5,55209,GT5,,2007.0,correction,Greg Miller (OGE),2025-12-09,Changes plant ID in 2008
-10682,GT5,55209,ST4,,2007.0,correction,Greg Miller (OGE),2025-12-09,Changes plant ID in 2008
+10682,GT5,55209,ST,,2007.0,correction,Greg Miller (OGE),2026-12-09,Changes plant ID in 2008; generator renamed ST4->ST at 55209 per real EIA data
 10682,GT5,10682,GT5,2008.0,,correction,Greg Miller (OGE),2025-12-09,Changes plant ID in 2008
 10682,GT5,10682,ST4,2008.0,,correction,Greg Miller (OGE),2025-12-09,Changes plant ID in 2008
 10741,G102,10741,G102,,,correction,Greg Miller (OGE),2024-12-07,CAMPD generator mapping matches generator name and nameplate cap
@@ -503,7 +499,7 @@ plant_id_epa,emissions_unit_id_epa,plant_id_eia,generator_id,start_year,end_year
 54658,1,54658,CT,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
 54658,1,54658,ST,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
 54658,6,55833,CTP,,2008.0,addition,Greg Miller (OGE),2024-12-08,"Matches CAMPD mapping of generator at plant of same name, changes plant ID in 2009"
-55064,1,55064,UNIT2,,,correction,Ben RdO (OGE),2024-12-18,Matched base on nameplate cap
+55064,1,55064,UNT1,,,addition,Greg Miller (OGE),2026-12-09,"CAMPD Facility database and raw EPA crosswalk (2018+) both show unit 001 maps to UNT1, not UNIT2"
 55082,AA-001,55082,1,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 55082,AA-002,55082,2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 55082,AA-003,55082,3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
