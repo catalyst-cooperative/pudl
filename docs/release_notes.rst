@@ -27,7 +27,7 @@ EIA-191
 ~~~~~~~
 
 * Updated :doc:`EIA-191 <data_sources/eia191>` data through September 2026. See issue
-  :issue:`5806` and PR :pr:`5809`.
+  :issue:`5806` and PRs :pr:`5809,5829`.
 
 EIA-860M
 ~~~~~~~~
@@ -47,6 +47,30 @@ EIA-861
   onward. The raw files were always in the archives, but our metadata marked them as
   missing, so about 5,900 rows were never extracted. See :issue:`5289` and :pr:`5724`.
 
+EIA-930
+~~~~~~~
+
+* Updated :doc:`EIA-930 <data_sources/eia930>` data through December 2026.
+  See PR :pr:`5829`.
+
+EIA API Bulk Electricity Data
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* Updated :doc:`EIA Bulk API <data_sources/eiaapi>` data through September 2026.
+  See PR :pr:`5829`.
+
+EPA CEMS
+~~~~~~~~
+
+* Updated :doc:`EPA CEMS <data_sources/epacems>` data through October 2026.
+  See PR :pr:`5829`.
+
+EPA MATS
+~~~~~~~~
+
+* Updated :doc:`EPA MATS <data_sources/epamats>` data through October 2026.
+  See PR :pr:`5829`.
+
 FERC EQR
 ~~~~~~~~
 
@@ -58,6 +82,12 @@ FERC EQR
   us to make some robustness improvements to the archiving workflow. See
   `this PR <https://github.com/catalyst-cooperative/pudl-archiver/pull/1496>`__ in the
   PUDL archiver repo. Zenodo DOI update here in :pr:`5818`.
+
+PHMSA
+~~~~~
+
+* Updated :doc:`PHMSA <data_sources/phmsagas>` data through January 2025.
+  See PR :pr:`5829`
 
 Documentation
 ^^^^^^^^^^^^^
@@ -186,7 +216,7 @@ EIA-930
 ~~~~~~~
 
 * Updated :doc:`EIA-930 <data_sources/eia930>` data through the beginning of November
-  2026. See issue :issue:`5742` and PR :pr:`5743`.
+  1.    See issue :issue:`5742` and PR :pr:`5743`.
 
 EIA API Bulk Electricity Data
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
