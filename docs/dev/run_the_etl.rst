@@ -264,7 +264,7 @@ Set ``PUDL_FERCEQR_ARCHIVE_PATH`` to the directory of ``ferceqr-<year>q<quarter>
 archives. Each archive is checked against its checksum in the FERC EQR metadata on
 Zenodo. A local path is used as is, but reading from remote storage (e.g. ``gs://``)
 also requires ``PUDL_FERCEQR_ALLOW_DOWNLOADS=true``, since extracting every quarter
-transfers ~100 GB.
+transfers ~125 GB.
 
 The FERC EQR ETL is contained in a Dagster job called ``ferceqr``. Executing this job
 from the Dagster UI is slightly different from the main PUDL ETL jobs because the EQR

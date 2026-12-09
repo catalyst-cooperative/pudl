@@ -33,7 +33,7 @@ the outputs, which is published next to the data at
 
 Each quarterly input archive is also verified against the md5 checksum recorded in the
 FERC EQR metadata archived on Zenodo before it is extracted. Extracting every quarter
-downloads ~100 GB, so reading from remote storage must be enabled explicitly with
+downloads ~125 GB, so reading from remote storage must be enabled explicitly with
 ``PUDL_FERCEQR_ALLOW_DOWNLOADS=true``, which the build workflow sets.
 
 The EQR extraction and transformation are implemented in DuckDB rather than pandas, so
