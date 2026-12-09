@@ -20,6 +20,9 @@ New Data
   from 2022), with dbt tests that check the sizes against the reported total.
 * Added :ref:`core_phmsagas__yearly_transmission_miles_by_class_location`, miles of
   gas transmission and gathering pipe by class location since 2001 (Part L).
+* Added :ref:`core_phmsagas__yearly_transmission_miles_by_material`, miles of gas
+  transmission and gathering pipe by material and corrosion protection since 2010
+  (Part D).
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -10,6 +10,8 @@ of the report broken down by state. PUDL extracts 14 pages of these reports
   pipe by onshore or offshore location, type of system and nominal pipe size.
 * :func:`core_phmsagas__yearly_transmission_miles_by_class_location` (Part L): miles
   of pipe by onshore or offshore location, type of system and class location.
+* :func:`core_phmsagas__yearly_transmission_miles_by_material` (Part D): miles of
+  pipe by onshore or offshore location, type of system and material.
 
 The raw pages are wide, with one column per combination of location, system and
 category, e.g. ``onshore_type_a_gathering_pipe_plastic_miles``. Each table is melted
@@ -81,6 +83,11 @@ LOCATION = r"(?P<location>onshore|offshore|total)"
 GATHERING_TYPE = r"(?:(?P<gathering_type>type_[abc])_)?"
 SYSTEM = r"(?P<system>transmission|gathering|total)"
 
+MATERIAL_PATTERN = (
+    rf"^{LOCATION}_{GATHERING_TYPE}{SYSTEM}_pipe_"
+    r"(?P<category>steel_cathodically_(?:un)?protected_(?:bare|coated)"
+    r"|cast_iron|wrought_iron|plastic|composite|other|total)_miles$"
+)
 CLASS_LOCATION_PATTERN = (
     rf"^(?:(?P<location>onshore|offshore)_)?{GATHERING_TYPE}{SYSTEM}_pipe_"
     r"(?P<category>class_[1-4]|class_total)_miles$"
@@ -90,6 +97,12 @@ NPS_PATTERN = (
     r"(?P<category>unknown_size|nps_\d+(?:_or_less|_to_\d+|_and_over)?"
     r"|other_size_total|other_size|total)_miles$"
 )
+MATERIALS = {
+    "steel_cathodically_protected_bare": "cathodically_protected_steel_bare",
+    "steel_cathodically_protected_coated": "cathodically_protected_steel_coated",
+    "steel_cathodically_unprotected_bare": "unprotected_steel_bare",
+    "steel_cathodically_unprotected_coated": "unprotected_steel_coated",
+}
 
 
 def clean_report_columns(raw: pd.DataFrame) -> pd.DataFrame:
@@ -294,6 +307,21 @@ def core_phmsagas__yearly_transmission_operators(
         .first()
     )
     return out.convert_dtypes()
+
+
+@asset(io_manager_key="parquet_io_manager", compute_kind="pandas")
+def core_phmsagas__yearly_transmission_miles_by_material(
+    raw_phmsagas__yearly_transmission_gathering_pipe_miles_by_material: pd.DataFrame,
+) -> pd.DataFrame:
+    """Miles of transmission and gathering pipe by material (Part D)."""
+    long = melt_quantities(
+        _report_frame(
+            raw_phmsagas__yearly_transmission_gathering_pipe_miles_by_material
+        ),
+        MATERIAL_PATTERN,
+        "miles",
+    )
+    return tidy_miles(long, "material", MATERIALS)
 
 
 @asset(io_manager_key="parquet_io_manager", compute_kind="pandas")

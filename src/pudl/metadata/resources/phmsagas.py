@@ -115,6 +115,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 # Gas transmission reports are numbered separately.
                 "exclude": [
                     "core_phmsagas__yearly_transmission_operators",
+                    "core_phmsagas__yearly_transmission_miles_by_material",
                     "core_phmsagas__yearly_transmission_miles_by_class_location",
                     "core_phmsagas__yearly_transmission_miles_by_nps",
                 ],
@@ -379,6 +380,54 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "form_revision_id",
             ],
             "primary_key": ["report_id", "report_date"],
+        },
+        "sources": ["phmsagas"],
+        "field_namespace": "phmsagas",
+        "etl_group": "phmsagas",
+    },
+    "core_phmsagas__yearly_transmission_miles_by_material": {
+        "description": {
+            "additional_summary_text": (
+                "miles of gas transmission and gathering pipe by material and corrosion protection."
+            ),
+            "additional_source_text": "(Part D - Miles of Pipe by Material and Corrosion Prevention Status)",
+            "usage_warnings": [
+                {
+                    "type": "custom",
+                    "description": (
+                        "The rows labelled total are the operator's reported total over "
+                        "the other categories of the same location and type of system. "
+                        "Leave them out when summing."
+                    ),
+                },
+            ],
+            "additional_details_text": (
+                "Each report covers one operator, commodity group and interstate or intrastate system; the miles are broken down by state, onshore or offshore, and by type of system: transmission, or gathering (split into types A, B and C on the 2022 and later forms). Reported on its own page of the form since 2010."
+            ),
+        },
+        "schema": {
+            "fields": [
+                "report_id",
+                "report_date",
+                "operator_id_phmsa",
+                "commodity_group",
+                "interstate_or_intrastate",
+                "operating_state",
+                "pipeline_location",
+                "pipeline_system_type",
+                "material",
+                "miles",
+            ],
+            "primary_key": [
+                "report_id",
+                "report_date",
+                "operator_id_phmsa",
+                "interstate_or_intrastate",
+                "operating_state",
+                "pipeline_location",
+                "pipeline_system_type",
+                "material",
+            ],
         },
         "sources": ["phmsagas"],
         "field_namespace": "phmsagas",

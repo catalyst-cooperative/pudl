@@ -7,6 +7,7 @@ import pandas as pd
 from pudl.transform.phmsagas_transmission import (
     clean_report_columns,
     core_phmsagas__yearly_transmission_miles_by_class_location,
+    core_phmsagas__yearly_transmission_miles_by_material,
     core_phmsagas__yearly_transmission_miles_by_nps,
     core_phmsagas__yearly_transmission_operators,
 )
@@ -35,6 +36,23 @@ def test_clean_report_columns():
     assert row["commodity_group"] == "natural_gas"
     assert row["interstate_or_intrastate"] == "interstate"
     assert row["operating_state"] == "TX"
+
+
+def test_miles_by_material():
+    """Steel materials take the names used for distribution pipe."""
+    raw = _report(
+        onshore_transmission_pipe_steel_cathodically_protected_coated_miles=90.0,
+        onshore_transmission_pipe_steel_cathodically_unprotected_bare_miles=10.0,
+        onshore_transmission_pipe_total_miles=100.0,
+        total_total_pipe_total_miles=100.0,
+        transmission_pipe_other_materials_description="fiberglass",
+    )
+    out = cast(pd.DataFrame, core_phmsagas__yearly_transmission_miles_by_material(raw))
+    assert dict(zip(out.material, out.miles, strict=True)) == {
+        "cathodically_protected_steel_coated": 90.0,
+        "unprotected_steel_bare": 10.0,
+        "total": 100.0,
+    }
 
 
 def test_miles_by_class_location():

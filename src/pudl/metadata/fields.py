@@ -11023,6 +11023,25 @@ elements which should be overridden need to be specified.
 """
 
 FIELD_METADATA_BY_RESOURCE: dict[str, dict[str, Any]] = {
+    "core_phmsagas__yearly_transmission_miles_by_material": {
+        "material": {
+            "description": (
+                "The material of the gas transmission or gathering pipe, with steel split "
+                "by cathodic protection and coating, or total over all materials."
+            ),
+        },
+        "operating_state": {
+            "description": (
+                "Two-letter postal abbreviation for the state or territory the pipe is "
+                "in, an outer continental shelf region for offshore pipe (OCS_GULF, "
+                "OCS_PACIFIC, OCS_ATLANTIC), or before 2001 a space-separated list of "
+                "states."
+            ),
+        },
+        "miles": {
+            "description": "Miles of pipe at the end of the year.",
+        },
+    },
     "core_phmsagas__yearly_transmission_miles_by_class_location": {
         "operating_state": {
             "description": (
