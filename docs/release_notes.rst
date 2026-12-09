@@ -8,6 +8,13 @@ PUDL Release Notes
 v2027.X.X (2027-XX-XX)
 ---------------------------------------------------------------------------------------
 
+New Data
+^^^^^^^^
+
+* Began integrating the PHMSA gas transmission and gathering annual report (Form
+  F 7100.2-1) with :ref:`core_phmsagas__yearly_transmission_operators`: the reports
+  filed since 1990 and the operators that filed them (Part A).
+
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

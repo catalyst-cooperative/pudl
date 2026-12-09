@@ -1,0 +1,102 @@
+"""Tests for the PHMSA gas transmission and gathering transforms."""
+
+from typing import cast
+
+import pandas as pd
+
+from pudl.transform.phmsagas_transmission import (
+    clean_report_columns,
+    core_phmsagas__yearly_transmission_operators,
+)
+
+
+def _report(**values) -> pd.DataFrame:
+    """One raw report row with the identifying columns every page has."""
+    base = {
+        "report_number": ["20230001"],
+        "report_year": [2023],
+        "operator_id_phmsa": ["31618"],
+        "commodity_group": [" Natural Gas "],
+        "interstate_or_intrastate": ["INTERSTATE"],
+        "report_state": [" tx"],
+    }
+    return pd.DataFrame(base | {k: [v] for k, v in values.items()})
+
+
+def test_clean_report_columns():
+    """Report ids, years, commodity, jurisdiction and state are standardized."""
+    out = clean_report_columns(_report())
+    row = out.iloc[0]
+    assert row["report_id"] == 20230001
+    assert row["operator_id_phmsa"] == 31618
+    assert row["report_date"] == pd.Timestamp("2023-01-01")
+    assert row["commodity_group"] == "natural_gas"
+    assert row["interstate_or_intrastate"] == "interstate"
+    assert row["operating_state"] == "TX"
+
+
+def test_clean_report_states_years_and_commodities():
+    """State names and offshore regions become codes; old years get their century."""
+    raw = pd.DataFrame(
+        {
+            "report_number": ["1", "2", "3", "4", "5"],
+            "report_year": ["95.0", "2010", "2025", "1999.0", "2001"],
+            "operator_id_phmsa": ["10", "11", "12", "13", "14"],
+            "commodity_group": [
+                None,
+                "Natural Gas",
+                "Other Gas-Ethylene",
+                None,
+                "Hydrogen Gas",
+            ],
+            "interstate_or_intrastate": [None, "INTRASTATE", "INTERSTATE", None, None],
+            "report_state": [
+                "TEXAS",
+                "OCS-Gulf of Mexico",
+                "OCS-GULF OF AMERICA",
+                "AL, FL GA",
+                "77057",
+            ],
+        }
+    )
+    out = clean_report_columns(raw)
+    assert out["report_date"].dt.year.tolist() == [1995, 2010, 2025, 1999, 2001]
+    assert out["operating_state"].tolist()[:4] == [
+        "TX",
+        "OCS_GULF",
+        "OCS_GULF",
+        "AL FL GA",
+    ]
+    assert pd.isna(out["operating_state"].iloc[4])
+    assert out["commodity_group"].tolist()[1:3] == ["natural_gas", "other_gas"]
+    assert out["interstate_or_intrastate"].tolist() == [
+        "all",
+        "intrastate",
+        "interstate",
+        "all",
+        "all",
+    ]
+
+
+def test_operators():
+    """One row per report, with the first non-empty value and cleaned ZIP codes."""
+    raw = pd.concat(
+        [
+            _report(
+                operator_name_phmsa=" Gas Co ",
+                office_address_zip="7702.0",
+                headquarters_address_zip="77002-1234",
+                report_submission_type="ORIGINAL",
+            ),
+            _report(report_state="LA", operator_name_phmsa=None),
+        ],
+        ignore_index=True,
+    )
+    out = cast(pd.DataFrame, core_phmsagas__yearly_transmission_operators(raw))
+    assert len(out) == 1
+    row = out.iloc[0]
+    assert row["report_id"] == 20230001
+    assert row["operator_name_phmsa"] == "Gas Co"
+    assert row["office_zip"] == "07702"
+    assert row["headquarters_zip"] == "77002"
+    assert row["report_filing_type"] == "Original"

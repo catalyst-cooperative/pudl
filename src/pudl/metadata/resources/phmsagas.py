@@ -112,6 +112,10 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "fields": [
                     ["report_id", "report_date", "operator_id_phmsa"],
                 ],
+                # Gas transmission reports are numbered separately.
+                "exclude": [
+                    "core_phmsagas__yearly_transmission_operators",
+                ],
             },
         },
         "sources": ["phmsagas"],
@@ -330,6 +334,49 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "excavation_tickets",
             ],
             # "primary_key": ["report_id", "operating_state", "operator_id_phmsa"],
+        },
+        "sources": ["phmsagas"],
+        "field_namespace": "phmsagas",
+        "etl_group": "phmsagas",
+    },
+    "core_phmsagas__yearly_transmission_operators": {
+        "description": {
+            "additional_summary_text": (
+                "gas transmission and gathering annual reports and the operators that "
+                "filed them."
+            ),
+            "additional_source_text": "(Part A - Operator Information)",
+            "additional_details_text": (
+                "Each report covers one operator and commodity group. The other "
+                "transmission tables break each report down by state."
+            ),
+        },
+        "schema": {
+            "fields": [
+                "report_id",
+                "report_date",
+                "operator_id_phmsa",
+                "commodity_group",
+                "operator_name_phmsa",
+                "operator_parent_name_phmsa",
+                "office_street_address",
+                "office_city",
+                "office_county",
+                "office_state",
+                "office_zip",
+                "headquarters_street_address",
+                "headquarters_city",
+                "headquarters_county",
+                "headquarters_state",
+                "headquarters_zip",
+                "interstate_states",
+                "intrastate_states",
+                "report_filing_type",
+                "filing_date",
+                "filing_correction_date",
+                "form_revision_id",
+            ],
+            "primary_key": ["report_id", "report_date"],
         },
         "sources": ["phmsagas"],
         "field_namespace": "phmsagas",

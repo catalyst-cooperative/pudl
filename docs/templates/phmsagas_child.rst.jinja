@@ -111,6 +111,17 @@ Implausible values
   reports 0 miles in 2007 between 465 and 245, and operator 17660 (TX) reports 268 miles
   in 2012 between 31.5 and 31.5 (its decade breakdown that year also sums to 31.5).
 
+Gas transmission and gathering tables
+-------------------------------------
+The transmission and gathering annual report (Form F 7100.2-1) is being integrated
+from 1990. Things to know:
+
+* :ref:`core_phmsagas__yearly_transmission_operators` has one row per report, which
+  covers one operator and commodity group. The raw page repeats a report once per
+  state and, from 2010, once per interstate or intrastate part, so the first
+  non-empty value of each column is kept. Office addresses are only reported in
+  1990-2009 and parent company names in 2010-2011.
+
 Inconsistent categories
 -----------------------
 ``commodity`` is mapped to snake_case values (with ``all`` when missing) in
