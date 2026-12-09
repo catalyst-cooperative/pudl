@@ -6,6 +6,7 @@ import pandas as pd
 
 from pudl.transform.phmsagas_transmission import (
     clean_report_columns,
+    core_phmsagas__yearly_transmission_miles_by_class_location,
     core_phmsagas__yearly_transmission_miles_by_nps,
     core_phmsagas__yearly_transmission_operators,
 )
@@ -34,6 +35,23 @@ def test_clean_report_columns():
     assert row["commodity_group"] == "natural_gas"
     assert row["interstate_or_intrastate"] == "interstate"
     assert row["operating_state"] == "TX"
+
+
+def test_miles_by_class_location():
+    """Columns without an onshore or offshore prefix add the two up and are dropped."""
+    raw = _report(
+        onshore_transmission_pipe_class_1_miles=80.0,
+        onshore_transmission_pipe_class_total_miles=80.0,
+        transmission_pipe_class_1_miles=80.0,
+        onshore_transmission_pipe_hca_miles=3.0,  # a different breakdown: not here
+    )
+    out = cast(
+        pd.DataFrame, core_phmsagas__yearly_transmission_miles_by_class_location(raw)
+    )
+    assert sorted(zip(out.class_location, out.miles, strict=True)) == [
+        ("class_1", 80.0),
+        ("total", 80.0),
+    ]
 
 
 def test_clean_report_states_years_and_commodities():

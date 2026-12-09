@@ -18,6 +18,8 @@ New Data
   transmission and gathering pipe by nominal pipe size since 1990 (Parts H and I),
   by state, onshore or offshore, and transmission or gathering pipe (types A, B and C
   from 2022), with dbt tests that check the sizes against the reported total.
+* Added :ref:`core_phmsagas__yearly_transmission_miles_by_class_location`, miles of
+  gas transmission and gathering pipe by class location since 2001 (Part L).
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^

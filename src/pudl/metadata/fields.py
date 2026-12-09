@@ -9884,6 +9884,14 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
         "type": "string",
         "description": "Description of terms that provide for the continuation of the contract.",
     },
+    "class_location": {
+        "type": "string",
+        "description": (
+            "Class location of the pipe under 49 CFR 192.5, from 1 (rural) to 4 (dense "
+            "urban), or total for the operator's reported total over all classes."
+        ),
+        "constraints": {"enum": ["class_1", "class_2", "class_3", "class_4", "total"]},
+    },
     "class_name": {
         "type": "string",
         "description": (
@@ -11015,6 +11023,19 @@ elements which should be overridden need to be specified.
 """
 
 FIELD_METADATA_BY_RESOURCE: dict[str, dict[str, Any]] = {
+    "core_phmsagas__yearly_transmission_miles_by_class_location": {
+        "operating_state": {
+            "description": (
+                "Two-letter postal abbreviation for the state or territory the pipe is "
+                "in, an outer continental shelf region for offshore pipe (OCS_GULF, "
+                "OCS_PACIFIC, OCS_ATLANTIC), or before 2001 a space-separated list of "
+                "states."
+            ),
+        },
+        "miles": {
+            "description": "Miles of pipe at the end of the year.",
+        },
+    },
     "core_phmsagas__yearly_transmission_miles_by_nps": {
         "operating_state": {
             "description": (

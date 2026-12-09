@@ -8,6 +8,8 @@ of the report broken down by state. PUDL extracts 14 pages of these reports
 * :func:`core_phmsagas__yearly_transmission_operators`: one row per report.
 * :func:`core_phmsagas__yearly_transmission_miles_by_nps` (Parts H and I): miles of
   pipe by onshore or offshore location, type of system and nominal pipe size.
+* :func:`core_phmsagas__yearly_transmission_miles_by_class_location` (Part L): miles
+  of pipe by onshore or offshore location, type of system and class location.
 
 The raw pages are wide, with one column per combination of location, system and
 category, e.g. ``onshore_type_a_gathering_pipe_plastic_miles``. Each table is melted
@@ -79,6 +81,10 @@ LOCATION = r"(?P<location>onshore|offshore|total)"
 GATHERING_TYPE = r"(?:(?P<gathering_type>type_[abc])_)?"
 SYSTEM = r"(?P<system>transmission|gathering|total)"
 
+CLASS_LOCATION_PATTERN = (
+    rf"^(?:(?P<location>onshore|offshore)_)?{GATHERING_TYPE}{SYSTEM}_pipe_"
+    r"(?P<category>class_[1-4]|class_total)_miles$"
+)
 NPS_PATTERN = (
     rf"^{LOCATION}_{GATHERING_TYPE}{SYSTEM}_pipe_"
     r"(?P<category>unknown_size|nps_\d+(?:_or_less|_to_\d+|_and_over)?"
@@ -288,6 +294,26 @@ def core_phmsagas__yearly_transmission_operators(
         .first()
     )
     return out.convert_dtypes()
+
+
+@asset(io_manager_key="parquet_io_manager", compute_kind="pandas")
+def core_phmsagas__yearly_transmission_miles_by_class_location(
+    raw_phmsagas__yearly_transmission_gathering_pipe_miles_by_class_location: pd.DataFrame,
+) -> pd.DataFrame:
+    """Miles of transmission and gathering pipe by class location (Part L).
+
+    Class locations 1 to 4 describe population density along the pipe, from rural
+    (class 1) to dense urban (class 4), under 49 CFR 192.5.
+    """
+    long = melt_quantities(
+        _report_frame(
+            raw_phmsagas__yearly_transmission_gathering_pipe_miles_by_class_location
+        ),
+        CLASS_LOCATION_PATTERN,
+        "miles",
+    )
+    long = long[long["location"].notna()]  # the rest add onshore and offshore up
+    return tidy_miles(long, "class_location", {"class_total": "total"})
 
 
 @asset(io_manager_key="parquet_io_manager", compute_kind="pandas")
