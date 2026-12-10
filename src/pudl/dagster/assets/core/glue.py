@@ -682,9 +682,23 @@ def _core_epa__assn_eia_epacamd_unique(
     is_latest_year_in_group = one_to_many["report_year"] == one_to_many.groupby(
         ["plant_id_epa", "emissions_unit_id_epa"]
     )["report_year"].transform("max")
-    return core_epa__assn_eia_epacamd.drop(
-        one_to_many.index[~is_latest_year_in_group]
-    ).drop(["report_year"], axis=1)
+
+    # Sort by report_year descending (stable, so ties keep their relative order) before
+    # dropping it. A downstream step (make_subplant_ids) later collapses rows that
+    # describe the same EPA unit/EIA generator edge under more than one plant_id_epa --
+    # e.g. EPA renaming a CAMD plant ID over time, as with plant 63628's 2021 rename
+    # from 2953 -- by keeping the first row for a given edge. Sorting here first makes
+    # that pick the row valid in the most recent year, rather than an artifact of
+    # whatever order the rows happened to arrive in.
+    # TODO: once date-based crosswalking (#5777) threads report_year through instead of
+    # collapsing it here, each year's crosswalk will only ever have one valid
+    # plant_id_epa per edge, and this sort (and the need to pick a single "current"
+    # plant_id_epa at all) won't be needed anymore.
+    return (
+        core_epa__assn_eia_epacamd.drop(one_to_many.index[~is_latest_year_in_group])
+        .sort_values("report_year", ascending=False, kind="stable")
+        .drop(["report_year"], axis=1)
+    )
 
 
 ##############################
@@ -982,10 +996,16 @@ def make_subplant_ids(crosswalk: pd.DataFrame) -> pd.DataFrame:
 
     Any row filtering should be done before this step if desired. Rows that are
     duplicates with respect to the EPA unit/EIA generator association -- e.g. two
-    crosswalk rows that only differ in ``generator_id_epa`` or ``boiler_id``, neither
-    of which appears in the output -- are collapsed here explicitly, since silently
-    leaving that to the graph construction below would make its row-count guarantee
-    (see :func:`_subplant_ids_from_prepped_crosswalk`) fail on real data.
+    crosswalk rows that only differ in ``plant_id_epa``, ``generator_id_epa``, or
+    ``boiler_id`` -- are collapsed here explicitly, since silently leaving that to the
+    graph construction below would make its row-count guarantee (see
+    :func:`_subplant_ids_from_prepped_crosswalk`) fail on real data. ``plant_id_epa``
+    is excluded from the dedup key (rather than just omitted from the output, like
+    ``generator_id_epa``/``boiler_id``) because the same EPA unit/EIA generator edge
+    can legitimately show up tagged with more than one ``plant_id_epa`` -- e.g. EPA
+    renaming a CAMD plant ID over time, independent of any EIA-side plant ID change --
+    and node identity here is keyed on ``plant_id_eia``, not ``plant_id_epa`` (see the
+    note above).
 
     Note that sub-plant ids should be used in conjunction with ``plant_id_eia`` rather
     than ``plant_id_epa`` because the former is more granular and integrated into CEMS
@@ -1001,7 +1021,6 @@ def make_subplant_ids(crosswalk: pd.DataFrame) -> pd.DataFrame:
     crosswalk = crosswalk.drop_duplicates(
         subset=[
             "plant_id_eia",
-            "plant_id_epa",
             "emissions_unit_id_epa",
             "generator_id",
             "unit_id_pudl",
