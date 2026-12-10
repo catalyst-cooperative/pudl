@@ -33,15 +33,13 @@ Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
 * Fixed ``auto_match_utilities`` assigning the first new ``utility_id_pudl`` the same
-  value as the current maximum PUDL ID, which silently merged the new utility with an
-  unrelated one. New IDs now start at one more than the maximum and are only allocated
-  to utilities that need them. The script asserts that new IDs are not already in use.
-  The script also no longer crashes with an ambiguous DataFrame truth value error when
-  it finds new matches to write.
-  This had already given 4C Acquisition the PUDL ID of Kelso Community Solar II
-  (17476). Kelso, the first to hold that ID, keeps it, and 4C Acquisition (FERC ID 365
-  and EIA ID 60769) is now ``utility_id_pudl`` 18249. See issue :issue:`5823` and PR
-  :pr:`5825`.
+  value as the current maximum PUDL ID. The script now also asserts that new IDs are not
+  already in use and no longer crashes with an ambiguous DataFrame truth value error
+  when it finds new matches to write. It also fails rather than splitting up records
+  that share a PUDL ID. This bug had already given 4C Acquisition the PUDL ID of Kelso
+  Community Solar II (17476), and that error is corrected, assigning 4C Acquisition
+  (FERC ID 365 and EIA ID 60769) ``utility_id_pudl`` 18249. See issue :issue:`5823` and
+  PR :pr:`5825`.
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
