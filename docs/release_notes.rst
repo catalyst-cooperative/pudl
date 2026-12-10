@@ -23,6 +23,11 @@ Documentation
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+* Loading the utility ID map now checks that the records of each ``utility_id_pudl``
+  are linked by a shared FERC or EIA utility ID, to catch unrelated utilities that
+  share a PUDL ID. The 53 PUDL IDs that currently fail the check are recorded in
+  ``utility_id_pudl_disconnected_baseline.csv``. See issue :issue:`5849`.
+
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 

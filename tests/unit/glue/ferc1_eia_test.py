@@ -1,11 +1,16 @@
 """Unit tests for the glue subpackage."""
 
 import pandas as pd
+import pytest
 
+from pudl.glue import ferc1_eia
 from pudl.glue.ferc1_eia import (
+    find_disconnected_pudl_ids,
+    get_baseline_disconnected_pudl_ids,
     get_core_eia923_plant_ids,
     get_missing_ids,
     get_util_ids_eia_unmapped,
+    get_utility_map_pudl,
     get_utility_most_recent_capacity,
     label_missing_ids_for_manual_mapping,
 )
@@ -102,3 +107,93 @@ def test_get_util_ids_eia_unmapped():
     assert set(unmapped.index) == {2, 3}
     assert unmapped.loc[2, "link_to_ferc1"]
     assert not unmapped.loc[3, "link_to_ferc1"]
+
+
+def _utility_map(rows: list[tuple]) -> pd.DataFrame:
+    """Make a utility map from (utility_id_pudl, utility_id_ferc1, utility_id_eia)."""
+    return pd.DataFrame(
+        rows, columns=["utility_id_pudl", "utility_id_ferc1", "utility_id_eia"]
+    ).convert_dtypes()
+
+
+@pytest.mark.parametrize(
+    "rows, expected",
+    [
+        pytest.param([(1, 10, 100), (2, 20, 200)], [], id="one-record-per-pudl-id"),
+        pytest.param(
+            # Two EIA IDs for one FERC ID, chained by the shared FERC ID.
+            [(1, 10, 100), (1, 10, 101), (1, 10, pd.NA)],
+            [],
+            id="linked-by-shared-ferc-id",
+        ),
+        pytest.param(
+            # Chained through both kinds of ID: 10-100, 100-11, 11-101.
+            [(1, 10, 100), (1, 11, 100), (1, 11, 101)],
+            [],
+            id="linked-through-chain",
+        ),
+        pytest.param(
+            # Unrelated records that were given the same PUDL ID.
+            [(1, 10, 100), (1, pd.NA, 200), (2, 20, 300)],
+            [1],
+            id="unrelated-records-same-pudl-id",
+        ),
+        pytest.param(
+            # A FERC-only record that shares nothing with the linked records.
+            [(1, 10, 100), (1, 10, pd.NA), (1, 11, pd.NA)],
+            [1],
+            id="ferc-only-record-not-linked",
+        ),
+        pytest.param(
+            [(2, 10, 100), (2, 11, 200), (1, 20, 300), (1, 21, 400)],
+            [1, 2],
+            id="sorted-and-multiple",
+        ),
+    ],
+)
+def test_find_disconnected_pudl_ids(rows, expected):
+    """Only PUDL IDs with records that share no FERC or EIA ID are found."""
+    assert find_disconnected_pudl_ids(_utility_map(rows)) == expected
+
+
+@pytest.mark.parametrize(
+    "baseline, should_raise",
+    [([], True), ([1], False)],
+    ids=["not-in-baseline", "in-baseline"],
+)
+def test_get_utility_map_pudl_rejects_unreviewed_disconnected_ids(
+    mocker, tmp_path, baseline, should_raise
+):
+    """A new PUDL ID with disconnected records fails unless it is in the baseline."""
+    csv_path = tmp_path / "utility_id_pudl.csv"
+    pd.DataFrame(
+        {
+            "utility_id_pudl": [1, 1, 2],
+            "utility_id_ferc1": [10, pd.NA, 20],
+            "utility_name_ferc1": ["a", pd.NA, "c"],
+            "utility_id_eia": [100, 200, 300],
+            "utility_name_eia": ["a", "b", "c"],
+        }
+    ).to_csv(csv_path, index=False)
+    mocker.patch.object(ferc1_eia, "UTIL_ID_PUDL_MAP_CSV", csv_path)
+    mocker.patch.object(
+        ferc1_eia, "get_baseline_disconnected_pudl_ids", return_value=set(baseline)
+    )
+
+    if should_raise:
+        with pytest.raises(AssertionError, match="share FERC or EIA IDs"):
+            get_utility_map_pudl()
+    else:
+        assert len(get_utility_map_pudl()) == 3
+
+
+def test_baseline_disconnected_pudl_ids_match_the_utility_map():
+    """The baseline lists exactly the disconnected PUDL IDs in the real mapping.
+
+    Fixing an ID must also remove it from the baseline, so the baseline only shrinks.
+    """
+    utility_map = pd.read_csv(ferc1_eia.UTIL_ID_PUDL_MAP_CSV).convert_dtypes()
+    assert (
+        set(find_disconnected_pudl_ids(utility_map))
+        == get_baseline_disconnected_pudl_ids()
+    )
