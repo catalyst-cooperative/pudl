@@ -161,13 +161,10 @@ def assign_new_utility_ids(
 ) -> pd.DataFrame:
     """Fill the blank PUDL utility IDs of new matches with newly allocated IDs.
 
-    Whichever records have a blank PUDL ID have no linkage to other existing records
-    and can be reassigned without impact. We group those records by their cleaned
-    utility name, since that is the field we used to originally join them, and give
-    each group the next unused ID, counting up from one more than the current maximum
-    existing PUDL ID. Records that already have a PUDL ID keep it.
-
-    TODO: If we introduce different joining methods (e.g., address), revise this method.
+    Records with a blank PUDL ID have no linkage to other existing records and can be
+    reassigned without impact. We group those records by their cleaned utility name,
+    since that's the field we used to join them. Each group gets the next unused ID.
+    Records that already have a PUDL ID keep it.
 
     Args:
         updates_df: The new matches. Must have ``utility_id_pudl`` (blank for records
