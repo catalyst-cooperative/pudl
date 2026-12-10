@@ -30,6 +30,8 @@ Bug Fixes & Data Cleaning
   value as the current maximum PUDL ID, which silently merged the new utility with an
   unrelated one. New IDs now start at one more than the maximum and are only allocated
   to utilities that need them. The script asserts that new IDs are not already in use.
+  The script also no longer crashes with an ambiguous DataFrame truth value error when
+  it finds new matches to write.
   The existing collision between PUDL ID 17476 (4C Acquisition and Kelso Community Solar
   II) is not yet fixed. See issue :issue:`5823` and PR
   :pr:`5825`.

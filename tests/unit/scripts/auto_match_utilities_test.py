@@ -1,5 +1,6 @@
 import pandas as pd
 import pytest
+from click.testing import CliRunner
 
 from pudl.scripts import auto_match_utilities as amu
 
@@ -474,4 +475,58 @@ def test_add_new_matches_raises_on_complex_match_param(overrides_rows, matches_r
     with pytest.raises(ValueError):
         amu.add_new_matches_to_dataframe(
             matches_new=matches_new, existing_glue_df=existing_glue_df
+        )
+
+
+@pytest.mark.parametrize(
+    "ferc_name, expect_write",
+    [("Acme Power", True), ("Something Else", False)],
+    ids=["new-match-is-written", "no-match-writes-nothing"],
+)
+def test_main_writes_updated_matches_only_when_there_are_new_matches(
+    mocker, ferc_name, expect_write
+):
+    """The script writes the updated glue only if it found new matches."""
+    eia_df = pd.DataFrame(
+        {
+            "utility_id_eia": [20],
+            "utility_id_pudl": [5],
+            "utility_name_eia": ["Acme Power"],
+        }
+    )
+    ferc_df = pd.DataFrame(
+        {
+            "utility_id_ferc1": [10],
+            "utility_id_pudl": [4],
+            "utility_name_ferc1": [ferc_name],
+        }
+    )
+    mocker.patch.object(amu, "get_parquet_table", side_effect=[eia_df, ferc_df])
+    mocker.patch.object(
+        amu,
+        "get_existing_glue_df",
+        return_value=pd.DataFrame(
+            [{"utility_id_ferc1": 1, "utility_id_eia": 2, "utility_id_pudl": 3}]
+        ),
+    )
+    mocker.patch.object(
+        amu,
+        "get_false_matches",
+        return_value=pd.DataFrame(
+            {
+                "utility_id_ferc1": pd.Series(dtype="int64"),
+                "utility_id_eia": pd.Series(dtype="int64"),
+            }
+        ),
+    )
+    write = mocker.patch.object(amu, "write_updated_matches")
+
+    result = CliRunner().invoke(amu.main, [])
+
+    assert result.exit_code == 0, result.output
+    assert write.called == expect_write
+    if expect_write:
+        written = write.call_args.kwargs["dataframe"]
+        assert {10, 20} <= set(written.utility_id_ferc1.dropna()) | set(
+            written.utility_id_eia.dropna()
         )
