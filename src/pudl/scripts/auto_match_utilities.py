@@ -140,20 +140,64 @@ def drop_records_with_matches(
     ]
     # Check that we aren't dropping any EIA matches
     assert drop_records[matching_utility_column].isnull().all()
-    # Check that no other plants are mapped to this ID before we drop it
-    pudl_ids = drop_records.utility_id_pudl
-    if not (
-        other_records := existing_glue_df[
-            (existing_glue_df.utility_id_pudl.isin(pudl_ids))
-            & (existing_glue_df[matching_utility_column].notnull())
-        ]
-    ).empty:
-        f"Other records are mapped to the ID we want to drop: \n{other_records.reset_index(drop=True)}"
+    # Dropping a record that shares its PUDL ID with records we're keeping would split
+    # up a group of utilities that were deliberately mapped together.
+    siblings = existing_glue_df[
+        existing_glue_df.utility_id_pudl.isin(drop_records.utility_id_pudl)
+        & ~existing_glue_df.index.isin(drop_records.index)
+    ]
+    assert siblings.empty, (
+        "Replacing these records would split up a PUDL utility ID. Map the new match "
+        f"by hand. Other records with the same ID:\n{siblings}"
+    )
     # Drop these unmatched records so we can replace them with matches.
     logger.info(
         f"Dropping {len(drop_records)} unmatched {entity} records to replace with matches."
     )
     return existing_glue_df.drop(drop_records.index, axis=0)
+
+
+def assign_new_utility_ids(
+    updates_df: pd.DataFrame, existing_pudl_ids: pd.Series
+) -> pd.DataFrame:
+    """Fill the blank PUDL utility IDs of new matches with newly allocated IDs.
+
+    Records with a blank PUDL ID have no linkage to other existing records and can be
+    reassigned without impact. We group those records by their cleaned utility name,
+    since that's the field we used to join them. Each group gets the next unused ID.
+    Records that already have a PUDL ID keep it.
+
+    Args:
+        updates_df: The new matches. Must have ``utility_id_pudl`` (blank for records
+            that need a new ID) and ``cleaned_utility_name`` columns.
+        existing_pudl_ids: The PUDL utility IDs that are already in use.
+
+    Returns:
+        A copy of ``updates_df`` with ``utility_id_pudl`` filled in.
+
+    Raises:
+        AssertionError: If any newly allocated ID is already in use.
+    """
+    updates_df = updates_df.reset_index(drop=True)
+    needs_new_id = updates_df.utility_id_pudl.isna()
+    first_new_id = int(existing_pudl_ids.max()) + 1
+    new_ids = (
+        updates_df.loc[needs_new_id].groupby("cleaned_utility_name").ngroup()
+        + first_new_id
+    )
+    updates_df["utility_id_pudl"] = updates_df.utility_id_pudl.fillna(new_ids).astype(
+        "Int64"
+    )
+
+    # Guard against reusing the PUDL ID of an unrelated utility. This silently merges
+    # them in every output table, and nothing downstream would notice.
+    collisions = set(updates_df.loc[needs_new_id, "utility_id_pudl"]) & set(
+        existing_pudl_ids.dropna()
+    )
+    assert not collisions, (
+        f"Newly allocated PUDL utility IDs are already in use: {sorted(collisions)}"
+    )
+    return updates_df
 
 
 def add_new_matches_to_dataframe(
@@ -198,21 +242,8 @@ def add_new_matches_to_dataframe(
     updates_df = updates_df.drop(
         columns=["utility_id_pudl_ferc1", "utility_id_pudl_eia"]
     )
-    # Whichever records have a blank PUDL ID have no linkage to other existing records
-    # and can be reassigned without impact.
-    # Reassign the blank PUDL IDs by auto-incrementing from the current max record value.
-    # First, assign a group ID for each group of cleaned utility names.
-    # We use the cleaned utility name to do this as this is the field
-    # we used to originally join these records.
-    # TODO: If we introduce different joining methods (e.g., address), revise this method.
-    updates_df = updates_df.assign(
-        group_id=lambda x: x.groupby("cleaned_utility_name").ngroup()
-    )
-    # Then use this value to fill NAs in the utility ID PUDL.
-    updates_df["utility_id_pudl"] = updates_df.utility_id_pudl.fillna(
-        updates_df.group_id + max(existing_glue_df.utility_id_pudl)
-    ).astype("Int64")
-    updates_df = updates_df.drop(columns=["group_id", "cleaned_utility_name"])
+    updates_df = assign_new_utility_ids(updates_df, existing_glue_df.utility_id_pudl)
+    updates_df = updates_df.drop(columns=["cleaned_utility_name"])
     # Add a note to these records to help us quickly identify which were matched automatically.s
     updates_df["notes"] = (
         f"These records were automatically matched based on utility name on {pd.to_datetime('today').strftime('%m/%d/%Y')}"
@@ -326,7 +357,7 @@ def main(test_run: bool) -> int:
         matches_new=matched_utilities, existing_glue_df=existing_glue_df
     )
 
-    if updated_spreadsheet and not updated_spreadsheet.empty:
+    if updated_spreadsheet is not None and not updated_spreadsheet.empty:
         write_updated_matches(test_run=test_run, dataframe=updated_spreadsheet)
 
     return 0
