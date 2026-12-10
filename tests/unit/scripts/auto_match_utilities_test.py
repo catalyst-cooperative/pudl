@@ -316,6 +316,102 @@ def test_add_new_matches_assigns_new_ids_and_notes_param(
     assert updated.utility_id_pudl.max() >= existing_glue_df.utility_id_pudl.max()
 
 
+def _match(ferc_id, eia_id, name, pudl_ferc1=pd.NA, pudl_eia=pd.NA):
+    return {
+        "utility_id_ferc1": ferc_id,
+        "utility_id_eia": eia_id,
+        "utility_id_pudl_ferc1": pudl_ferc1,
+        "utility_id_pudl_eia": pudl_eia,
+        "cleaned_utility_name": name,
+    }
+
+
+def test_add_new_matches_new_id_does_not_collide_with_existing_max():
+    """A brand-new utility must not take the PUDL ID of the current maximum (#5823)."""
+    existing_glue_df = pd.DataFrame(
+        [{"utility_id_ferc1": 1, "utility_id_eia": 2, "utility_id_pudl": 5}]
+    )
+    matches_new = pd.DataFrame([_match(10, 20, "brand new")])
+
+    updated = amu.add_new_matches_to_dataframe(
+        matches_new=matches_new, existing_glue_df=existing_glue_df
+    )
+
+    assert updated is not None
+    new_row = updated[updated.utility_id_ferc1 == 10].iloc[0]
+    assert new_row.utility_id_pudl == 6
+    assert updated.groupby("utility_id_pudl").utility_id_ferc1.nunique().max() == 1
+
+
+def test_add_new_matches_reuses_existing_pudl_ids_and_numbers_new_ones_densely():
+    """Known IDs are reused, and only the new utilities consume new PUDL IDs."""
+    existing_glue_df = pd.DataFrame(
+        [
+            {"utility_id_ferc1": 100, "utility_id_eia": pd.NA, "utility_id_pudl": 1},
+            {"utility_id_ferc1": pd.NA, "utility_id_eia": 200, "utility_id_pudl": 2},
+        ]
+    )
+    matches_new = pd.DataFrame(
+        [
+            # FERC ID is known, so it keeps the FERC PUDL ID.
+            _match(100, 300, "alpha ferc known", pudl_ferc1=1),
+            # EIA ID is known, so it keeps the EIA PUDL ID.
+            _match(400, 200, "beta eia known", pudl_eia=2),
+            # Neither is known, so each distinct name gets the next unused ID.
+            _match(500, 600, "gamma new"),
+            _match(700, 800, "delta new"),
+        ]
+    )
+
+    updated = amu.add_new_matches_to_dataframe(
+        matches_new=matches_new, existing_glue_df=existing_glue_df
+    )
+
+    assert updated is not None
+    new_rows = updated[updated.notes.notna()].set_index("utility_id_ferc1")
+    assert new_rows.loc[100, "utility_id_pudl"] == 1
+    assert new_rows.loc[400, "utility_id_pudl"] == 2
+    # Two new utilities -> IDs 3 and 4, with no gap left by the two reused rows.
+    assert sorted(new_rows.loc[[500, 700], "utility_id_pudl"]) == [3, 4]
+    assert set(new_rows.columns).isdisjoint(
+        {"utility_id_pudl_ferc1", "utility_id_pudl_eia", "cleaned_utility_name"}
+    )
+
+
+def test_add_new_matches_gives_same_name_the_same_new_id():
+    """Records that share a cleaned name share a single newly allocated PUDL ID."""
+    existing_glue_df = pd.DataFrame(
+        [{"utility_id_ferc1": 1, "utility_id_eia": 2, "utility_id_pudl": 5}]
+    )
+    matches_new = pd.DataFrame(
+        [_match(10, 20, "acme"), _match(11, 21, "acme"), _match(12, 22, "other")]
+    )
+
+    updated = amu.add_new_matches_to_dataframe(
+        matches_new=matches_new, existing_glue_df=existing_glue_df
+    )
+
+    assert updated is not None
+    ids = updated.set_index("utility_id_ferc1").utility_id_pudl
+    assert ids.loc[10] == ids.loc[11] == 6
+    assert ids.loc[12] == 7
+
+
+def test_add_new_matches_returns_none_without_matches():
+    """No new matches means there is nothing to add."""
+    existing_glue_df = pd.DataFrame(
+        [{"utility_id_ferc1": 1, "utility_id_eia": 2, "utility_id_pudl": 3}]
+    )
+    matches_new = pd.DataFrame(columns=list(_match(0, 0, "").keys()))
+
+    assert (
+        amu.add_new_matches_to_dataframe(
+            matches_new=matches_new, existing_glue_df=existing_glue_df
+        )
+        is None
+    )
+
+
 @pytest.mark.parametrize(
     "overrides_rows, matches_rows",
     [
