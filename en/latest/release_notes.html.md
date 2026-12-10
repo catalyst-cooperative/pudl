@@ -1,5 +1,25 @@
 # PUDL Release Notes
 
+<a id="release-v2027-2-x"></a>
+
+## v2027.XX.X (2027-XX-XX)
+
+### Enhancements
+
+### New Data
+
+### Expanded Data Coverage
+
+### Documentation
+
+### New Data Tests & Validations
+
+### Bug Fixes & Data Cleaning
+
+### Performance Improvements
+
+### Developer Experience
+
 <a id="release-v2026-12-0"></a>
 
 ## v2026.12.0 (2026-12-08)
