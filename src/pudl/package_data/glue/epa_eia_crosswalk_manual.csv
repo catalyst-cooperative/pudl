@@ -119,8 +119,6 @@ plant_id_epa,emissions_unit_id_epa,plant_id_eia,generator_id,start_year,end_year
 1392,10,1392,10,,,addition,Greg Miller (OGE),2024-12-08,Matches generator name and CAMPD database capacity
 1392,11,1392,11,,,addition,Greg Miller (OGE),2024-12-08,Matches generator name and CAMPD database capacity
 1392,12,1392,12,,,addition,Greg Miller (OGE),2024-12-08,Matches generator name and CAMPD database capacity
-1393,1A,1393,1,,,addition,Greg Miller (OGE),2022-11-21,CAMD_UNIT_ID matches boiler_id and reported fuel consumption matches
-1393,2A,1393,2,,,addition,Greg Miller (OGE),2022-11-21,CAMD_UNIT_ID matches boiler_id and reported fuel consumption matches
 1393,3,1393,3,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
 1450,10,1450,10,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 1458,2,1458,2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
@@ -228,7 +226,6 @@ plant_id_epa,emissions_unit_id_epa,plant_id_eia,generator_id,start_year,end_year
 2953,5B-2,63628,5B,2019.0,2020.0,addition,Greg Miller (OGE),2024-12-07,5A and 5B change from Mustang to Tinker plant
 3148,1,3148,1,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 3148,2,3148,2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
-3176,4,56397,4,,,addition,Greg Miller (OGE),2024-12-08,Matches CAMPD mapping of generator at plant of same name
 3176,6,3176,6,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
 3264,4C,3264,4,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 3264,5C,3264,5,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
