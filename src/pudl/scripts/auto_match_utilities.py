@@ -140,15 +140,16 @@ def drop_records_with_matches(
     ]
     # Check that we aren't dropping any EIA matches
     assert drop_records[matching_utility_column].isnull().all()
-    # Check that no other plants are mapped to this ID before we drop it
-    pudl_ids = drop_records.utility_id_pudl
-    if not (
-        other_records := existing_glue_df[
-            (existing_glue_df.utility_id_pudl.isin(pudl_ids))
-            & (existing_glue_df[matching_utility_column].notnull())
-        ]
-    ).empty:
-        f"Other records are mapped to the ID we want to drop: \n{other_records.reset_index(drop=True)}"
+    # Dropping a record that shares its PUDL ID with records we're keeping would split
+    # up a group of utilities that were deliberately mapped together.
+    siblings = existing_glue_df[
+        existing_glue_df.utility_id_pudl.isin(drop_records.utility_id_pudl)
+        & ~existing_glue_df.index.isin(drop_records.index)
+    ]
+    assert siblings.empty, (
+        "Replacing these records would split up a PUDL utility ID. Map the new match "
+        f"by hand. Other records with the same ID:\n{siblings}"
+    )
     # Drop these unmatched records so we can replace them with matches.
     logger.info(
         f"Dropping {len(drop_records)} unmatched {entity} records to replace with matches."

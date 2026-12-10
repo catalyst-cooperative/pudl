@@ -244,6 +244,34 @@ def test_drop_records_with_matches_param(
         assert 22 not in remaining.utility_id_eia.dropna().to_numpy()
 
 
+@pytest.mark.parametrize(
+    "sibling_ferc_id, sibling_eia_id",
+    [(pd.NA, 20), (11, pd.NA)],
+    ids=["eia-sibling", "ferc-sibling"],
+)
+def test_drop_records_with_matches_will_not_split_a_pudl_id(
+    sibling_ferc_id, sibling_eia_id
+):
+    """A record can't be replaced if another utility shares its PUDL ID."""
+    glue = pd.DataFrame(
+        {
+            "utility_id_ferc1": [10, sibling_ferc_id],
+            "utility_id_eia": [pd.NA, sibling_eia_id],
+            "utility_id_pudl": [1, 1],
+        }
+    )
+    matches_new = pd.DataFrame([_match(10, 30, "acme", pudl_ferc1=1)])
+
+    with pytest.raises(AssertionError, match="split up a PUDL utility ID"):
+        amu.drop_records_with_matches(
+            entity="ferc1",
+            matches_new=matches_new,
+            existing_glue_df=glue,
+            matches_existing=glue.iloc[:0],
+            unmatched_existing=glue,
+        )
+
+
 def _match(ferc_id, eia_id, name, pudl_ferc1=pd.NA, pudl_eia=pd.NA):
     return {
         "utility_id_ferc1": ferc_id,
