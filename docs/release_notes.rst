@@ -32,8 +32,9 @@ Bug Fixes & Data Cleaning
   to utilities that need them. The script asserts that new IDs are not already in use.
   The script also no longer crashes with an ambiguous DataFrame truth value error when
   it finds new matches to write.
-  The existing collision between PUDL ID 17476 (4C Acquisition and Kelso Community Solar
-  II) is not yet fixed. See issue :issue:`5823` and PR
+  This had already given 4C Acquisition the PUDL ID of Kelso Community Solar II
+  (17476). Kelso, the first to hold that ID, keeps it, and 4C Acquisition (FERC ID 365
+  and EIA ID 60769) is now ``utility_id_pudl`` 18249. See issue :issue:`5823` and PR
   :pr:`5825`.
 
 Performance Improvements
