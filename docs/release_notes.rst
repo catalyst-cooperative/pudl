@@ -104,6 +104,19 @@ New Data Tests & Validations
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+* Added a manual override mechanism (``epa_eia_crosswalk_manual.csv``) for the EPA
+  CAMD-to-EIA crosswalk used to build :ref:`core_epa__assn_eia_epacamd` and
+  :ref:`core_epa__assn_eia_epacamd_subplant_ids`, migrated from corrections previously
+  maintained outside PUDL for Open Grid Emissions, replacing the old
+  ``epa_eia_crosswalk_from_epa.csv``. Also fixed ``make_subplant_ids``'s
+  deduplication, which could silently collapse EPA unit/EIA generator edges that
+  differ only in ``plant_id_epa`` (not part of subplant node identity) using an
+  arbitrary row-order tiebreak; a few manual override rows that collided this way
+  turned out to be erroneous and were removed, and the one remaining legitimate case
+  (an EPA facility ID renamed over time) is now resolved deterministically by
+  preferring the most recent ``report_year``. Full year-aware crosswalking, which
+  would make that tiebreak unnecessary, is tracked as a follow-up in :issue:`5777`.
+  See :issue:`5776` and :pr:`5848`.
 * The previous plant-level column ``reporting_frequency_code`` was determined to be
   reported at the level of the primary-key of each original EIA-923 tab, with some
   plants reporting sub-plant data at more than one reporting frequency. We have made
