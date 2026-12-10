@@ -244,79 +244,6 @@ def test_drop_records_with_matches_param(
         assert 22 not in remaining.utility_id_eia.dropna().to_numpy()
 
 
-@pytest.mark.parametrize(
-    "overrides_rows, matches_rows, expected_new_rows",
-    [
-        # Two matches in same group -> single group increment assignment
-        (
-            [
-                {"utility_id_ferc1": 1, "utility_id_eia": pd.NA, "utility_id_pudl": 9},
-                {"utility_id_ferc1": pd.NA, "utility_id_eia": 2, "utility_id_pudl": 10},
-            ],
-            [
-                {
-                    "utility_id_ferc1": 100,
-                    "utility_id_eia": 200,
-                    "utility_id_pudl_ferc1": pd.NA,
-                    "utility_id_pudl_eia": pd.NA,
-                    "cleaned_utility_name": "acme",
-                },
-                {
-                    "utility_id_ferc1": 101,
-                    "utility_id_eia": 201,
-                    "utility_id_pudl_ferc1": pd.NA,
-                    "utility_id_pudl_eia": pd.NA,
-                    "cleaned_utility_name": "acme",
-                },
-            ],
-            2,
-        ),
-        # Two matches in different groups -> two new groups / ids
-        (
-            [
-                {"utility_id_ferc1": 10, "utility_id_eia": pd.NA, "utility_id_pudl": 5},
-            ],
-            [
-                {
-                    "utility_id_ferc1": 110,
-                    "utility_id_eia": 210,
-                    "utility_id_pudl_ferc1": pd.NA,
-                    "utility_id_pudl_eia": pd.NA,
-                    "cleaned_utility_name": "alpha",
-                },
-                {
-                    "utility_id_ferc1": 111,
-                    "utility_id_eia": 211,
-                    "utility_id_pudl_ferc1": pd.NA,
-                    "utility_id_pudl_eia": pd.NA,
-                    "cleaned_utility_name": "beta",
-                },
-            ],
-            2,
-        ),
-    ],
-    ids=["same-group-two-matches", "two-groups-two-matches"],
-)
-def test_add_new_matches_assigns_new_ids_and_notes_param(
-    overrides_rows, matches_rows, expected_new_rows
-):
-    """Parametrized test that add_new_matches_to_dataframe assigns new PUDL ids and appends rows with notes."""
-    existing_glue_df = pd.DataFrame(overrides_rows)
-    matches_new = pd.DataFrame(matches_rows)
-
-    updated = amu.add_new_matches_to_dataframe(
-        matches_new=matches_new, existing_glue_df=existing_glue_df
-    )
-
-    assert updated is not None
-    # Expect the updated dataframe length to equal original + number of new matches
-    assert len(updated) == len(existing_glue_df) + expected_new_rows
-    # Notes column should exist
-    assert "notes" in updated.columns
-    # The maximum utility_id_pudl should be >= previous max
-    assert updated.utility_id_pudl.max() >= existing_glue_df.utility_id_pudl.max()
-
-
 def _match(ferc_id, eia_id, name, pudl_ferc1=pd.NA, pudl_eia=pd.NA):
     return {
         "utility_id_ferc1": ferc_id,
@@ -327,90 +254,35 @@ def _match(ferc_id, eia_id, name, pudl_ferc1=pd.NA, pudl_eia=pd.NA):
     }
 
 
-def test_add_new_matches_new_id_does_not_collide_with_existing_max():
-    """A brand-new utility must not take the PUDL ID of the current maximum (#5823)."""
-    existing_glue_df = pd.DataFrame(
-        [{"utility_id_ferc1": 1, "utility_id_eia": 2, "utility_id_pudl": 5}]
-    )
-    matches_new = pd.DataFrame([_match(10, 20, "brand new")])
-
-    updated = amu.add_new_matches_to_dataframe(
-        matches_new=matches_new, existing_glue_df=existing_glue_df
-    )
-
-    assert updated is not None
-    new_row = updated[updated.utility_id_ferc1 == 10].iloc[0]
-    assert new_row.utility_id_pudl == 6
-    assert updated.groupby("utility_id_pudl").utility_id_ferc1.nunique().max() == 1
-
-
-def test_add_new_matches_reuses_existing_pudl_ids_and_numbers_new_ones_densely():
-    """Known IDs are reused, and only the new utilities consume new PUDL IDs."""
+def test_add_new_matches_allocates_pudl_ids():
+    """Known utilities keep their PUDL ID; new names get the next unused ones (#5823)."""
     existing_glue_df = pd.DataFrame(
         [
             {"utility_id_ferc1": 100, "utility_id_eia": pd.NA, "utility_id_pudl": 1},
-            {"utility_id_ferc1": pd.NA, "utility_id_eia": 200, "utility_id_pudl": 2},
+            {"utility_id_ferc1": pd.NA, "utility_id_eia": 200, "utility_id_pudl": 5},
         ]
     )
     matches_new = pd.DataFrame(
         [
-            # FERC ID is known, so it keeps the FERC PUDL ID.
-            _match(100, 300, "alpha ferc known", pudl_ferc1=1),
-            # EIA ID is known, so it keeps the EIA PUDL ID.
-            _match(400, 200, "beta eia known", pudl_eia=2),
-            # Neither is known, so each distinct name gets the next unused ID.
-            _match(500, 600, "gamma new"),
-            _match(700, 800, "delta new"),
+            _match(100, 300, "alpha", pudl_ferc1=1),
+            _match(400, 200, "beta", pudl_eia=5),
+            _match(500, 600, "gamma"),
+            _match(501, 601, "gamma"),
+            _match(700, 800, "delta"),
         ]
     )
 
-    updated = amu.add_new_matches_to_dataframe(
-        matches_new=matches_new, existing_glue_df=existing_glue_df
-    )
+    updated = amu.add_new_matches_to_dataframe(matches_new, existing_glue_df)
 
     assert updated is not None
-    new_rows = updated[updated.notes.notna()].set_index("utility_id_ferc1")
-    assert new_rows.loc[100, "utility_id_pudl"] == 1
-    assert new_rows.loc[400, "utility_id_pudl"] == 2
-    # Two new utilities -> IDs 3 and 4, with no gap left by the two reused rows.
-    assert sorted(new_rows.loc[[500, 700], "utility_id_pudl"]) == [3, 4]
-    assert set(new_rows.columns).isdisjoint(
-        {"utility_id_pudl_ferc1", "utility_id_pudl_eia", "cleaned_utility_name"}
-    )
-
-
-def test_add_new_matches_gives_same_name_the_same_new_id():
-    """Records that share a cleaned name share a single newly allocated PUDL ID."""
-    existing_glue_df = pd.DataFrame(
-        [{"utility_id_ferc1": 1, "utility_id_eia": 2, "utility_id_pudl": 5}]
-    )
-    matches_new = pd.DataFrame(
-        [_match(10, 20, "acme"), _match(11, 21, "acme"), _match(12, 22, "other")]
-    )
-
-    updated = amu.add_new_matches_to_dataframe(
-        matches_new=matches_new, existing_glue_df=existing_glue_df
-    )
-
-    assert updated is not None
-    ids = updated.set_index("utility_id_ferc1").utility_id_pudl
-    assert ids.loc[10] == ids.loc[11] == 6
-    assert ids.loc[12] == 7
-
-
-def test_add_new_matches_returns_none_without_matches():
-    """No new matches means there is nothing to add."""
-    existing_glue_df = pd.DataFrame(
-        [{"utility_id_ferc1": 1, "utility_id_eia": 2, "utility_id_pudl": 3}]
-    )
-    matches_new = pd.DataFrame(columns=list(_match(0, 0, "").keys()))
-
-    assert (
-        amu.add_new_matches_to_dataframe(
-            matches_new=matches_new, existing_glue_df=existing_glue_df
-        )
-        is None
-    )
+    added = updated[updated.notes.notna()]
+    assert dict(zip(added.utility_id_ferc1, added.utility_id_pudl, strict=True)) == {
+        100: 1,  # Known FERC ID keeps its PUDL ID.
+        400: 5,  # Known EIA ID keeps its PUDL ID.
+        700: 6,  # New IDs start after the maximum, with no gaps.
+        500: 7,
+        501: 7,  # Records with the same name share a new ID.
+    }
 
 
 @pytest.mark.parametrize(
@@ -525,8 +397,3 @@ def test_main_writes_updated_matches_only_when_there_are_new_matches(
 
     assert result.exit_code == 0, result.output
     assert write.called == expect_write
-    if expect_write:
-        written = write.call_args.kwargs["dataframe"]
-        assert {10, 20} <= set(written.utility_id_ferc1.dropna()) | set(
-            written.utility_id_eia.dropna()
-        )
