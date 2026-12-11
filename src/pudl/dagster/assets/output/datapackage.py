@@ -371,7 +371,7 @@ def build_datapackage_asset(
     package: Package,
     parquet_asset_keys: Sequence[dg.AssetKey],
     asset_name: str,
-    group_name: str = "core_pudl",
+    group_name: str = "out_pudl",
     # TODO(#5733): decide per upstream asset; a package can mix both kinds of resource.
     partitioned: bool = False,
 ) -> dg.AssetsDefinition:

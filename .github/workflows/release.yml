@@ -18,6 +18,18 @@ jobs:
         with:
           fetch-depth: 0
 
+      # The "v20*" trigger also matches tags that aren't valid releases, so fail early.
+      # This pattern must match STABLE_TAG_REGEX in src/pudl/releases.py, and is
+      # repeated in release.yml and build-pudl.yml. If one changes, change them all.
+      - name: Verify the tag is a valid release tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]{4}\.[0-9]{1,2}\.[0-9]{1,2}$ ]]; then
+              echo "::error::$TAG is not a valid release tag (vYYYY.M.P)."
+              exit 1
+          fi
+
       - name: Verify the tag points at the current HEAD of main
         # Checking ancestry (e.g. `git branch --remotes --contains`) isn't enough --
         # any commit reachable from main passes that check, including a stale local
