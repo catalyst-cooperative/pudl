@@ -16,13 +16,17 @@ def _crosswalk_row(
     emissions_unit_id_epa: str,
     generator_id: str,
     boiler_id: str | None = _UNSET,  # type: ignore[assignment]
+    start_year: int | None = None,
+    end_year: int | None = None,
 ) -> dict:
     """Build one crosswalk row, mirroring ``_core_epa__assn_eia_epacamd_unique``.
 
     In every test scenario ``plant_id_epa`` equals ``plant_id_eia`` and
     ``generator_id_epa`` equals ``generator_id``, and ``boiler_id`` usually just
     equals ``emissions_unit_id_epa`` -- so those are filled in automatically unless
-    a test needs something different (e.g. a null ``boiler_id``).
+    a test needs something different (e.g. a null ``boiler_id``). ``start_year``/
+    ``end_year`` default to null (open-ended / single-segment), the right default
+    for any test not specifically exercising multi-segment behavior (#5777).
     """
     return {
         "plant_id_epa": plant_id_eia,
@@ -31,6 +35,8 @@ def _crosswalk_row(
         "plant_id_eia": plant_id_eia,
         "boiler_id": emissions_unit_id_epa if boiler_id is _UNSET else boiler_id,
         "generator_id": generator_id,
+        "start_year": start_year,
+        "end_year": end_year,
     }
 
 
@@ -60,6 +66,8 @@ def _make_subplant_ids(
         "plant_id_eia",
         "boiler_id",
         "generator_id",
+        "start_year",
+        "end_year",
     ]
     # dg.asset-decorated functions type-check as returning `object`, not their
     # declared return type, when called directly.
@@ -606,6 +614,80 @@ def test_subplant_id_table_preserves_row_count():
     )
 
 
+def test_subplant_id_is_stable_across_time_segments():
+    """A unit with multiple time segments gets the same subplant_id in each.
+
+    Mirrors the real plant 1571/65285 round trip (#5777): an EPA unit that moved to
+    a different plant_id_eia and back should keep the same subplant_id for both of
+    its segments at the original plant, since subplant_id is a structural property
+    (which generators/units are connected) rather than a time-varying one --
+    make_subplant_ids computes it once per structural edge and re-attaches it to
+    every segment sharing that edge, rather than per-segment.
+    """
+    crosswalk_columns = [
+        "plant_id_epa",
+        "emissions_unit_id_epa",
+        "generator_id_epa",
+        "plant_id_eia",
+        "boiler_id",
+        "generator_id",
+        "start_year",
+        "end_year",
+    ]
+    crosswalk_rows = [
+        dict(
+            zip(
+                crosswalk_columns,
+                (9000, "U1", "U1", 9000, "U1", "G1", None, 2020),
+                strict=True,
+            )
+        ),
+        dict(
+            zip(
+                crosswalk_columns,
+                (9000, "U1", "U1", 9001, "U1", "G1", 2021, 2022),
+                strict=True,
+            )
+        ),
+        dict(
+            zip(
+                crosswalk_columns,
+                (9000, "U1", "U1", 9000, "U1", "G1", 2023, None),
+                strict=True,
+            )
+        ),
+    ]
+    generator_rows = [
+        {"plant_id_eia": 9000, "generator_id": "G1"},
+        {"plant_id_eia": 9001, "generator_id": "G1"},
+    ]
+    emissions_unit_rows = [
+        {"plant_id_eia": 9000, "emissions_unit_id_epa": "U1"},
+        {"plant_id_eia": 9001, "emissions_unit_id_epa": "U1"},
+    ]
+    bga_rows = [
+        {"plant_id_eia": 9000, "generator_id": "G1", "unit_id_pudl": 1},
+        {"plant_id_eia": 9001, "generator_id": "G1", "unit_id_pudl": 1},
+    ]
+
+    actual = _make_subplant_ids(
+        crosswalk_rows, generator_rows, emissions_unit_rows, bga_rows
+    )
+
+    assert len(actual) == len(crosswalk_rows), (
+        f"Expected one output row per input segment, got {len(actual)}: \n{actual}"
+    )
+    segments_at_9000 = actual[actual.plant_id_eia == 9000]
+    assert len(segments_at_9000) == 2, (
+        f"Expected both pre- and post-round-trip segments at plant 9000: \n{actual}"
+    )
+    subplant_ids = segments_at_9000.subplant_id.to_numpy()
+    assert (subplant_ids == subplant_ids[0]).all(), (
+        f"Expected the same subplant_id for both time segments at plant 9000: "
+        f"\n{actual}"
+    )
+
+
 def test_duplicate_crosswalk_edges_raise_instead_of_silently_dropping_rows():
     """A duplicated (EPA unit, EIA generator) edge should raise, not vanish.
 
@@ -1052,13 +1134,13 @@ def test_epacamd_eia_subplant_ids():
     epacamd_eia_test = pd.read_csv(
         StringIO(
             """
-plant_id_epa,emissions_unit_id_epa,generator_id_epa,plant_id_eia,boiler_id,generator_id
-1392,1A,1A,1392,1A,1A
-1392,2A,2A,1392,2A,2A
-1392,3A,3A,1392,3A,3A
-1392,4A,4A,1392,,4A
-1392,5A,5A,1392,,5A
-1,A,A,1,,A
+plant_id_epa,emissions_unit_id_epa,generator_id_epa,plant_id_eia,boiler_id,generator_id,start_year,end_year
+1392,1A,1A,1392,1A,1A,,
+1392,2A,2A,1392,2A,2A,,
+1392,3A,3A,1392,3A,3A,,
+1392,4A,4A,1392,,4A,,
+1392,5A,5A,1392,,5A,,
+1,A,A,1,,A,,
 """
         )
     )

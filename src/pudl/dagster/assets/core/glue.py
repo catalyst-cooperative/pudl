@@ -883,6 +883,10 @@ def core_epa__assn_eia_epacamd_subplant_ids(
     subplant_ids_updated = manually_update_subplant_id(subplant_ids_updated)
     # check for duplicates in sudo-PKs. These are not the actual PKs because there are
     # some nulls in generator_id, so this won't be checked during the db construction
+    # start_year/end_year are part of this check (unlike the actual, as-yet-undeclared
+    # primary key) because a unit with more than one time segment -- e.g. a plant that
+    # moved and later moved back (#5777) -- legitimately produces more than one row
+    # sharing every other column.
     if (
         epacamd_eia_dupe_mask := subplant_ids_updated.duplicated(
             subset=[
@@ -891,6 +895,8 @@ def core_epa__assn_eia_epacamd_subplant_ids(
                 "plant_id_eia",
                 "generator_id",
                 "subplant_id",
+                "start_year",
+                "end_year",
             ]
         )
     ).any():
@@ -1125,24 +1131,48 @@ def make_subplant_ids(crosswalk: pd.DataFrame) -> pd.DataFrame:
     than ``plant_id_epa`` because the former is more granular and integrated into CEMS
     during the transform process.
 
+    ``crosswalk`` can carry more than one row for the same structural
+    ``(plant_id_eia, emissions_unit_id_epa, generator_id, unit_id_pudl)`` edge, each
+    valid for a different ``start_year``/``end_year`` range (#5777) -- e.g. a unit
+    that moved to a different plant and later moved back. Graph/component
+    identity doesn't depend on time at all (see :func:`_prep_for_networkx`), so
+    ``subplant_id`` is computed once per *structural* edge and then re-attached to
+    every row of ``crosswalk`` that shares it, including every time segment, rather
+    than being computed from a deduplicated-by-time frame that would silently drop
+    all but one segment's row.
+
     Args:
         crosswalk: The core_epa__assn_eia_epacamd crosswalk
 
     Returns:
-        An edge list connecting EPA units to EIA generators, with connected pieces
-        issued a subplant_id
+        ``crosswalk`` with a ``subplant_id`` column added, one row per input row.
     """
-    crosswalk = crosswalk.drop_duplicates(
-        subset=[
-            "plant_id_eia",
-            "emissions_unit_id_epa",
-            "generator_id",
-            "unit_id_pudl",
-        ]
-    )
-    edge_list = _prep_for_networkx(crosswalk)
+    structural_cols = [
+        "plant_id_eia",
+        "emissions_unit_id_epa",
+        "generator_id",
+        "unit_id_pudl",
+    ]
+    # Rows that are duplicates with respect to the EPA unit/EIA generator
+    # association -- e.g. two crosswalk rows that only differ in plant_id_epa,
+    # generator_id_epa, boiler_id, or the time range they're valid for -- are
+    # collapsed here explicitly, since silently leaving that to the graph
+    # construction below would make its row-count guarantee (see
+    # _subplant_ids_from_prepped_crosswalk) fail on real data. plant_id_epa is
+    # excluded (rather than just omitted from the output, like generator_id_epa/
+    # boiler_id) because the same EPA unit/EIA generator edge can legitimately show
+    # up tagged with more than one plant_id_epa -- e.g. EPA renaming a CAMD plant ID
+    # over time, independent of any EIA-side plant ID change -- and node identity
+    # here is keyed on plant_id_eia, not plant_id_epa (see the note above).
+    structural = crosswalk.drop_duplicates(subset=structural_cols)
+    edge_list = _prep_for_networkx(structural)
     edge_list = _subplant_ids_from_prepped_crosswalk(edge_list)
-    return edge_list
+    return crosswalk.merge(
+        edge_list[[*structural_cols, "subplant_id"]],
+        on=structural_cols,
+        how="left",
+        validate="m:1",
+    )
 
 
 #############################

@@ -2925,6 +2925,14 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
         "type": "string",
         "description": "The end point of a transmission line.",
     },
+    "end_year": {
+        "type": "integer",
+        "description": (
+            "Last report_year this EPA-EIA crosswalk mapping (plant_id_epa, "
+            "emissions_unit_id_epa) -> (plant_id_eia, generator_id) is known to be "
+            "valid for. Null if still current / open-ended."
+        ),
+    },
     "ending_balance": {
         "type": "number",
         "description": "Account balance at end of year.",
@@ -7956,6 +7964,14 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
     "start_point": {
         "type": "string",
         "description": "The starting point of a transmission line.",
+    },
+    "start_year": {
+        "type": "integer",
+        "description": (
+            "First report_year this EPA-EIA crosswalk mapping (plant_id_epa, "
+            "emissions_unit_id_epa) -> (plant_id_eia, generator_id) is known to be "
+            "valid for. Null if open-ended / unknown how far back it applies."
+        ),
     },
     "starting_balance": {
         "type": "number",
