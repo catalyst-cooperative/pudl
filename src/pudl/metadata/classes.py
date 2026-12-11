@@ -3105,6 +3105,7 @@ FERCEQR_PACKAGE = Package.from_resource_ids(
 
 PUDL_SOURCES_WITHOUT_TABLES: tuple[str, ...] = (
     "eia757a",
+    "epacampdfacility",
     "ferc2",
     "ferc6",
     "ferc60",

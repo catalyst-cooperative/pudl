@@ -363,7 +363,7 @@ def group_mean_continuity_check(
         .abs()
         .dropna()
     )
-    discontinuity = pct_change >= thresholds
+    discontinuity = pct_change >= pd.Series(thresholds)
     metadata = {
         col: {
             "top5": list(pct_change[col][discontinuity[col]].nlargest(n=5)),
