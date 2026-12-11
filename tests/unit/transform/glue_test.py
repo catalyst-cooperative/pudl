@@ -776,8 +776,8 @@ class _FakeContext:
 def _manual_override_row(
     plant_id_epa: int,
     emissions_unit_id_epa: str,
-    plant_id_eia: int,
-    generator_id: str,
+    plant_id_eia: int | None,
+    generator_id: str | None,
     mapping_type: str = "correction",
     start_year: int | None = None,
     end_year: int | None = None,
@@ -945,6 +945,45 @@ def test_manual_crosswalk_override_supports_one_unit_feeding_two_generators():
     )
 
 
+def test_manual_crosswalk_override_excludes_a_row_with_no_replacement():
+    """An "exclude" row should drop the automated row(s) it covers with no
+    replacement, unlike "correction"/"addition" which always substitute a value.
+
+    Mirrors the real plant 2953/63628 case (#5777): EPA's own published crosswalk
+    file mislabels this unit as plant_id_epa=63628 for years before that facility ID
+    was ever used in a real CEMS submission, with no correct plant_id_eia to assert
+    for those years -- the right fix is to drop them, not substitute a guess.
+    """
+    crosswalk = pd.DataFrame(
+        {
+            "report_year": [2018, 2019, 2021],
+            "plant_id_epa": [63628, 63628, 63628],
+            "emissions_unit_id_epa": ["5A-1", "5A-1", "5A-1"],
+            "generator_id_epa": ["5A", "5A", "5A"],
+            "plant_id_eia": [2953, 63628, 63628],
+            "boiler_id": [pd.NA, pd.NA, pd.NA],
+            "generator_id": ["5A", "5A", "5A"],
+        }
+    )
+    manual = _manual_overrides_df(
+        [
+            _manual_override_row(
+                63628, "5A-1", None, None, mapping_type="exclude", end_year=2019
+            ),
+            _manual_override_row(63628, "5A-1", 63628, "5A", start_year=2021),
+        ]
+    )
+
+    actual = glue_assets.apply_manual_crosswalk_overrides(
+        _FakeContext(), crosswalk, manual
+    )
+
+    assert actual["report_year"].tolist() == [2021], (
+        f"Expected the 2018/2019 excluded rows to be dropped with no replacement, "
+        f"leaving only the real 2021 row: \n{actual}"
+    )
+
+
 def test_stale_correction_override_is_flagged_as_redundant():
     """A "correction" whose mapping the raw crosswalk now already matches should warn.
 
@@ -1044,6 +1083,45 @@ def test_manual_crosswalk_override_validation_rejects_correction_with_no_raw_mat
         )
 
 
+def test_manual_crosswalk_override_validation_rejects_exclude_with_plant_id_eia_set():
+    """An "exclude" row must leave plant_id_eia/generator_id blank -- it asserts no
+    replacement mapping, so a value there would be contradictory."""
+    manual = _manual_overrides_df(
+        [_manual_override_row(1, "A", 1, "A", mapping_type="exclude")]
+    )
+    core_eia__entity_generators = pd.DataFrame(
+        {"plant_id_eia": [1], "generator_id": ["A"]}
+    )
+    raw_pudl__assn_eia_epacamd = pd.DataFrame(
+        {"camd_plant_id": [1], "camd_unit_id": ["A"]}
+    )
+
+    with pytest.raises(AssertionError, match="must leave plant_id_eia"):
+        glue_assets._validate_manual_crosswalk_overrides(
+            manual, raw_pudl__assn_eia_epacamd, core_eia__entity_generators
+        )
+
+
+def test_manual_crosswalk_override_validation_rejects_exclude_with_no_raw_match():
+    """An "exclude" row for an EPA unit the raw crosswalk never mentions at all
+    should raise -- same reasoning as a "correction" with nothing to correct, there's
+    nothing for it to exclude."""
+    manual = _manual_overrides_df(
+        [_manual_override_row(1, "NEVER_IN_RAW", None, None, mapping_type="exclude")]
+    )
+    core_eia__entity_generators = pd.DataFrame(
+        {"plant_id_eia": [1], "generator_id": ["A"]}
+    )
+    raw_pudl__assn_eia_epacamd = pd.DataFrame(
+        {"camd_plant_id": [1], "camd_unit_id": ["SOME_OTHER_UNIT"]}
+    )
+
+    with pytest.raises(AssertionError, match="mapping_type='addition'"):
+        glue_assets._validate_manual_crosswalk_overrides(
+            manual, raw_pudl__assn_eia_epacamd, core_eia__entity_generators
+        )
+
+
 def test_manual_crosswalk_override_validation_rejects_bad_year_range():
     """A row with start_year after end_year should raise."""
     manual = _manual_overrides_df(
@@ -1127,6 +1205,51 @@ def test_unique_crosswalk_still_raises_on_unexplained_mismatch():
             core_epa__assn_eia_epacamd=crosswalk,
             _core_epa__assn_eia_epacamd_manual=manual,
         )
+
+
+def test_unique_crosswalk_exclude_row_emits_no_segment():
+    """An "exclude"-covered span should produce no output segment at all, not a
+    segment with a substituted/fabricated value.
+
+    Mirrors the real plant 2953/63628 case (#5777): the raw crosswalk's 2018/2019
+    rows for plant_id_epa=63628 are a known artifact of EPA's own published file (no
+    real CEMS submission ever used that facility ID that early), so they should
+    simply disappear rather than turn into a segment that implies the facility
+    existed before it really did.
+    """
+    crosswalk = pd.DataFrame(
+        {
+            "report_year": [2018, 2019, 2021],
+            "plant_id_epa": [63628, 63628, 63628],
+            "emissions_unit_id_epa": ["5A-1", "5A-1", "5A-1"],
+            "generator_id_epa": ["5A", "5A", "5A"],
+            "plant_id_eia": [2953, 63628, 63628],
+            "boiler_id": [pd.NA, pd.NA, pd.NA],
+            "generator_id": ["5A", "5A", "5A"],
+        }
+    )
+    manual = _manual_overrides_df(
+        [
+            _manual_override_row(
+                63628, "5A-1", None, None, mapping_type="exclude", end_year=2019
+            ),
+            _manual_override_row(63628, "5A-1", 63628, "5A", start_year=2021),
+        ]
+    )
+
+    # dg.asset-decorated functions type-check as returning `object`, not their
+    # declared return type, when called directly.
+    actual: pd.DataFrame = glue_assets._core_epa__assn_eia_epacamd_unique(  # type: ignore[bad-return]
+        core_epa__assn_eia_epacamd=crosswalk,
+        _core_epa__assn_eia_epacamd_manual=manual,
+    )
+
+    assert len(actual) == 1, (
+        f"Expected only the real 2021-onward segment, with no segment at all for the "
+        f"excluded 2018/2019 artifact: \n{actual}"
+    )
+    assert actual.iloc[0]["plant_id_eia"] == 63628
+    assert (actual.iloc[0]["start_year"], actual.iloc[0]["end_year"]) == (2021, pd.NA)
 
 
 def test_epacamd_eia_subplant_ids():

@@ -96,16 +96,29 @@ def raw_pudl__assn_eia_epacamd(context) -> pd.DataFrame:
     return pd.concat(year_matches, ignore_index=True)
 
 
-MANUAL_CROSSWALK_MAPPING_TYPES = {"correction", "addition"}
+MANUAL_CROSSWALK_MAPPING_TYPES = {"correction", "addition", "exclude"}
 """Valid values for the manual crosswalk override table's ``mapping_type`` column.
 
 ``"correction"`` means the raw EPA crosswalk already associates this EPA unit with
 *some* EIA generator, but the reviewed mapping says it's the wrong one. ``"addition"``
-means the raw crosswalk has no association for this EPA unit at all. This is recorded
-provenance, not a flag that changes how the override gets applied -- see
+means the raw crosswalk has no association for this EPA unit at all. These two are
+recorded provenance, not a flag that changes how the override gets applied -- see
 :func:`apply_manual_crosswalk_overrides`, which always prefers the manual mapping
-regardless of type. It exists so :func:`_warn_about_stale_manual_overrides` can tell
-these two apart when deciding whether an override looks like it needs a fresh look.
+regardless of type. They exist so :func:`_warn_about_stale_manual_overrides` can tell
+them apart when deciding whether an override looks like it needs a fresh look.
+
+``"exclude"`` is different: it means the raw EPA crosswalk's ``report_year``-tagged
+rows for this ``(plant_id_epa, emissions_unit_id_epa)`` over the given
+``[start_year, end_year]`` range are known to be an artifact of EPA's own published
+reference file -- not a real historical mapping -- with no correct replacement value
+to assert instead. An ``"exclude"`` row must leave ``plant_id_eia``/``generator_id``
+blank: see :func:`apply_manual_crosswalk_overrides`, which drops the matching
+automated rows for its range without adding any row back in their place, and
+:func:`_segment_crosswalk_by_year`, which never emits an output segment for it. The
+canonical example is a facility ID that EPA's crosswalk file mislabels for years
+before that facility ID was ever used in a real CEMS submission (confirmed against
+CAMPD's facility registry and raw CEMS data), rather than a facility ID change that
+genuinely happened in those years.
 """
 
 
@@ -126,15 +139,17 @@ def _core_epa__assn_eia_epacamd_manual(
     Every row is checked against data PUDL already has, and the whole asset fails
     loudly (rather than silently skipping a bad row) if a row doesn't hold up:
 
-    * ``(plant_id_eia, generator_id)`` must be a real EIA generator.
-    * ``mapping_type`` must be ``"correction"`` or ``"addition"`` (see
+    * ``(plant_id_eia, generator_id)`` must be a real EIA generator, unless
+      ``mapping_type == "exclude"``, in which case both must be blank instead (see
+      :data:`MANUAL_CROSSWALK_MAPPING_TYPES`).
+    * ``mapping_type`` must be ``"correction"``, ``"addition"``, or ``"exclude"`` (see
       :data:`MANUAL_CROSSWALK_MAPPING_TYPES`).
     * ``start_year <= end_year`` when both are given.
-    * a ``"correction"`` row must actually be correcting something: the raw EPA
-      crosswalk must already associate that ``(plant_id_epa, emissions_unit_id_epa)``
-      with *some* EIA plant/generator. If it doesn't, the row either belongs to a
-      different ``(plant_id_epa, emissions_unit_id_epa)``, or should be marked
-      ``mapping_type="addition"`` instead.
+    * a ``"correction"`` or ``"exclude"`` row must actually be correcting/excluding
+      something: the raw EPA crosswalk must already associate that ``(plant_id_epa,
+      emissions_unit_id_epa)`` with *some* EIA plant/generator. If it doesn't, the row
+      either belongs to a different ``(plant_id_epa, emissions_unit_id_epa)``, or
+      should be marked ``mapping_type="addition"`` instead.
 
     This intentionally does *not* check that ``(plant_id_epa,
     emissions_unit_id_epa)`` exists in EPA CEMS data, which is what you'd actually
@@ -213,12 +228,29 @@ def _validate_manual_crosswalk_overrides(
             f"both are given. Found:\n{manual.loc[bad_years]}"
         )
 
-    unknown_generators = manual.merge(
-        core_eia__entity_generators[["plant_id_eia", "generator_id"]].drop_duplicates(),
-        on=["plant_id_eia", "generator_id"],
-        how="left",
-        indicator=True,
-    ).query("_merge == 'left_only'")
+    bad_excludes = manual.query(
+        "mapping_type == 'exclude' and (plant_id_eia.notna() or generator_id.notna())"
+    )
+    if not bad_excludes.empty:
+        raise AssertionError(
+            "Every row marked mapping_type='exclude' in the manual EPA-EIA crosswalk "
+            "override table (epa_eia_crosswalk_manual.csv) must leave plant_id_eia "
+            "and generator_id blank, since it asserts no replacement mapping. Found:\n"
+            f"{bad_excludes[['plant_id_epa', 'emissions_unit_id_epa', 'plant_id_eia', 'generator_id']]}"
+        )
+
+    unknown_generators = (
+        manual.query("mapping_type != 'exclude'")
+        .merge(
+            core_eia__entity_generators[
+                ["plant_id_eia", "generator_id"]
+            ].drop_duplicates(),
+            on=["plant_id_eia", "generator_id"],
+            how="left",
+            indicator=True,
+        )
+        .query("_merge == 'left_only'")
+    )
     if not unknown_generators.empty:
         raise AssertionError(
             "Every (plant_id_eia, generator_id) in the manual EPA-EIA crosswalk "
@@ -242,7 +274,7 @@ def _validate_manual_crosswalk_overrides(
         .drop_duplicates()
     )
     unknown_corrections = (
-        manual.query("mapping_type == 'correction'")
+        manual.query("mapping_type in ('correction', 'exclude')")
         .merge(
             raw_epa_units,
             on=["plant_id_epa", "emissions_unit_id_epa"],
@@ -253,10 +285,11 @@ def _validate_manual_crosswalk_overrides(
     )
     if not unknown_corrections.empty:
         raise AssertionError(
-            "Every row marked mapping_type='correction' in the manual EPA-EIA "
-            "crosswalk override table (epa_eia_crosswalk_manual.csv) must correct an "
-            "association the raw EPA crosswalk actually makes. These have no raw "
-            "match at all for *any* report_year -- if that's intentional, mark them "
+            "Every row marked mapping_type='correction' or mapping_type='exclude' in "
+            "the manual EPA-EIA crosswalk override table "
+            "(epa_eia_crosswalk_manual.csv) must correct/exclude an association the "
+            "raw EPA crosswalk actually makes. These have no raw match at all for "
+            "*any* report_year -- if that's intentional, mark them "
             f"mapping_type='addition' instead:\n"
             f"{unknown_corrections[['plant_id_epa', 'emissions_unit_id_epa', 'notes']]}"
         )
@@ -314,7 +347,12 @@ def apply_manual_crosswalk_overrides(
     This never distinguishes ``"correction"`` from ``"addition"`` rows -- both are
     applied identically, since the mechanics are the same either way (``mapping_type``
     is provenance for :func:`_warn_about_stale_manual_overrides`, not a flag that
-    changes behavior here).
+    changes behavior here). ``"exclude"`` rows are different: their covered
+    ``(plant_id_epa, emissions_unit_id_epa, report_year)`` keys are still dropped from
+    the automated crosswalk like any other manually-covered key, but -- since an
+    ``"exclude"`` row has no ``plant_id_eia``/``generator_id`` to assert -- nothing is
+    added back in their place. The net effect is that those rows simply disappear
+    from the crosswalk for the years an ``"exclude"`` row covers.
 
     Args:
         context: dagster execution context, used only for logging/metadata.
@@ -330,19 +368,26 @@ def apply_manual_crosswalk_overrides(
     _warn_about_stale_manual_overrides(context, crosswalk_clean, manual_overrides)
 
     key_cols = ["plant_id_epa", "emissions_unit_id_epa", "report_year"]
-    expanded = _expand_manual_overrides_by_year(
+    expanded_all = _expand_manual_overrides_by_year(
         manual_overrides, crosswalk_clean["report_year"]
-    ).drop(columns=["mapping_type", "notes"])
+    )
 
     is_manually_covered = (
         crosswalk_clean.merge(
-            expanded[key_cols].drop_duplicates(),
+            expanded_all[key_cols].drop_duplicates(),
             on=key_cols,
             how="left",
             indicator=True,
         )["_merge"]
         == "both"
     ).to_numpy()
+
+    # "exclude" rows cover a key/year (so the automated row above is still dropped),
+    # but contribute no replacement row of their own.
+    expanded = expanded_all.query("mapping_type != 'exclude'").drop(
+        columns=["mapping_type", "notes"]
+    )
+
     n_replaced = int(is_manually_covered.sum())
     n_added = int(
         (
@@ -357,13 +402,29 @@ def apply_manual_crosswalk_overrides(
         .to_numpy()
         .sum()
     )
+    excluded_keys = expanded_all.query("mapping_type == 'exclude'")[
+        key_cols
+    ].drop_duplicates()
+    n_excluded = int(
+        (
+            crosswalk_clean.merge(
+                excluded_keys, on=key_cols, how="left", indicator=True
+            )["_merge"]
+            == "both"
+        )
+        .to_numpy()
+        .sum()
+    )
     context.log.info(
-        f"Replaced {n_replaced} automated crosswalk row(s) and added {n_added} new "
-        "row(s) with manually-reviewed mapping(s) (counted per report_year covered)."
+        f"Replaced {n_replaced} automated crosswalk row(s) ({n_excluded} of which were "
+        f"dropped with no replacement, per a reviewed exclusion) and added {n_added} "
+        "new row(s) with manually-reviewed mapping(s) (counted per report_year "
+        "covered)."
     )
     context.add_output_metadata(
         {"manual_crosswalk_rows_replaced": n_replaced}
         | {"manual_crosswalk_rows_added": n_added}
+        | {"manual_crosswalk_rows_excluded": n_excluded}
     )
 
     return pd.concat(
@@ -622,12 +683,16 @@ def _segment_crosswalk_by_year(
 
     Two disjoint sources of segments are concatenated:
 
-    * Manual segments: every row of ``_core_epa__assn_eia_epacamd_manual`` becomes
-      one output segment, with its ``start_year``/``end_year`` passed through
-      verbatim -- never re-derived or clipped to the automated crosswalk's
-      ``report_year`` domain. This is what correctly preserves a real boundary the
-      automated data can't see, e.g. a manual row covering years before the
-      earliest ``report_year`` the automated crosswalk has at all.
+    * Manual segments: every non-``"exclude"`` row of
+      ``_core_epa__assn_eia_epacamd_manual`` becomes one output segment, with its
+      ``start_year``/``end_year`` passed through verbatim -- never re-derived or
+      clipped to the automated crosswalk's ``report_year`` domain. This is what
+      correctly preserves a real boundary the automated data can't see, e.g. a
+      manual row covering years before the earliest ``report_year`` the automated
+      crosswalk has at all. ``"exclude"`` rows never emit a segment of their own --
+      by the time this function runs, :func:`apply_manual_crosswalk_overrides` has
+      already dropped the automated rows they cover with no replacement, so there's
+      nothing left to segment for that span.
     * Automated segments: run-length-encoded over the remainder of
       ``core_epa__assn_eia_epacamd`` whose ``(plant_id_epa, emissions_unit_id_epa,
       report_year)`` isn't manually covered. For each remaining edge, consecutive
@@ -770,9 +835,9 @@ def _segment_crosswalk_by_year(
     ]
     automated_segments = pd.DataFrame(automated_segments, columns=output_cols)
 
-    manual_segments = _core_epa__assn_eia_epacamd_manual[
-        [*CROSSWALK_EDGE_COLS, "start_year", "end_year"]
-    ].drop_duplicates()
+    manual_segments = _core_epa__assn_eia_epacamd_manual.query(
+        "mapping_type != 'exclude'"
+    )[[*CROSSWALK_EDGE_COLS, "start_year", "end_year"]].drop_duplicates()
     manual_segments["generator_id_epa"] = pd.NA
     manual_segments["boiler_id"] = pd.NA
     manual_segments = manual_segments[output_cols]
