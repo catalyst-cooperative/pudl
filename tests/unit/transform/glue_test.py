@@ -980,13 +980,14 @@ def test_manual_crosswalk_override_validation_rejects_bad_year_range():
         )
 
 
-def test_unique_crosswalk_collapses_manual_override_to_latest_year():
-    """A manual-override-explained year/plant_id_eia split shouldn't raise.
+def test_unique_crosswalk_segments_a_manually_explained_plant_move():
+    """A manual-override-explained year/plant_id_eia split becomes two segments.
 
-    Mirrors the real Tait case: once the manual override table (#5776) legitimately
-    maps the same EPA unit to different plant_id_eia values across years (#5777), that
-    split must not trip the narrow sanity checks meant to catch an *unreviewed* change
-    in the automated crosswalk -- it should just collapse to the latest year's mapping.
+    Mirrors the real Tait case (plant 55248 -> 2847): the manual override table
+    (#5776) maps the same EPA unit to a different plant_id_eia starting in 2019.
+    Rather than collapsing to the latest year's mapping (the old, lossy behavior),
+    this should produce one segment per plant_id_eia with correct start_year/
+    end_year boundaries (#5777), and "report_year" should no longer appear at all.
     """
     crosswalk = pd.DataFrame(
         {
@@ -1010,11 +1011,12 @@ def test_unique_crosswalk_collapses_manual_override_to_latest_year():
         _core_epa__assn_eia_epacamd_manual=manual,
     )
 
-    assert len(actual) == 1, (
-        f"Expected only the latest year's row to survive: \n{actual}"
-    )
-    assert actual.iloc[0]["plant_id_eia"] == 2847
     assert "report_year" not in actual.columns
+    actual = actual.sort_values("plant_id_eia")
+    assert actual["plant_id_eia"].tolist() == [2847, 55248], f"\n{actual}"
+    before, after = actual.set_index("plant_id_eia").loc[[55248, 2847]].itertuples()
+    assert (before.start_year, before.end_year) == (pd.NA, 2018), f"\n{actual}"
+    assert (after.start_year, after.end_year) == (2019, pd.NA), f"\n{actual}"
 
 
 def test_unique_crosswalk_still_raises_on_unexplained_mismatch():
@@ -1038,12 +1040,7 @@ def test_unique_crosswalk_still_raises_on_unexplained_mismatch():
     # No manual override at all for (plant_id_epa=1, emissions_unit_id_epa="A").
     manual = _manual_overrides_df([])
 
-    # The pre-existing hardcoded check (`unexplained.plant_id_eia.unique() == 63628`)
-    # raises a plain ValueError instead of AssertionError whenever more than one
-    # unexplained plant_id_eia value is involved, rather than a clean assertion
-    # message -- a pre-existing wart this test doesn't attempt to fix, only confirms
-    # still fails loudly one way or another.
-    with pytest.raises((AssertionError, ValueError)):
+    with pytest.raises(AssertionError, match="epa_eia_crosswalk_manual.csv"):
         glue_assets._core_epa__assn_eia_epacamd_unique(  # type: ignore[bad-return]
             core_epa__assn_eia_epacamd=crosswalk,
             _core_epa__assn_eia_epacamd_manual=manual,
