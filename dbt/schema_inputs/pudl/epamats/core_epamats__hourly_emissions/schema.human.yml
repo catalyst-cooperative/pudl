@@ -32,14 +32,12 @@ sources:
                 converted to UTC. Late-December local hours fall in January of the
                 following year in UTC, so a small mismatch fraction is expected;
                 the observed ratio is ~0.0007.
-          - expect_one2one_mapping:
-              arguments:
-                groupby_column: plant_id_epa
-                counted_column: plant_id_eia
-                n_acceptable: 0
-              description: >
-                Each EPA plant should map to exactly one EIA plant via the
-                core_epa__assn_eia_epacamd crosswalk.
+          # expect_one2one_mapping(plant_id_epa, plant_id_eia) was removed here: the crosswalk is
+          # now year-aware (#5777), so a plant_id_epa can legitimately map to more than one
+          # plant_id_eia across different years (e.g. a repower or facility-ID reassignment). The
+          # stronger, year-scoped version of this invariant -- at most one plant_id_eia per
+          # plant_id_epa for a given year -- is already enforced upstream in Python by
+          # pudl.transform.epacems._validate_crosswalk_uniqueness before this data is written.
           - expect_columns_are_close:
               arguments:
                 column_a: hg_output_rate_lb_per_gwh

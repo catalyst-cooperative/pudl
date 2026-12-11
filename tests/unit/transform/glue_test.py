@@ -16,13 +16,17 @@ def _crosswalk_row(
     emissions_unit_id_epa: str,
     generator_id: str,
     boiler_id: str | None = _UNSET,  # type: ignore[assignment]
+    start_year: int | None = None,
+    end_year: int | None = None,
 ) -> dict:
     """Build one crosswalk row, mirroring ``_core_epa__assn_eia_epacamd_unique``.
 
     In every test scenario ``plant_id_epa`` equals ``plant_id_eia`` and
     ``generator_id_epa`` equals ``generator_id``, and ``boiler_id`` usually just
     equals ``emissions_unit_id_epa`` -- so those are filled in automatically unless
-    a test needs something different (e.g. a null ``boiler_id``).
+    a test needs something different (e.g. a null ``boiler_id``). ``start_year``/
+    ``end_year`` default to null (open-ended / single-segment), the right default
+    for any test not specifically exercising multi-segment behavior (#5777).
     """
     return {
         "plant_id_epa": plant_id_eia,
@@ -31,6 +35,8 @@ def _crosswalk_row(
         "plant_id_eia": plant_id_eia,
         "boiler_id": emissions_unit_id_epa if boiler_id is _UNSET else boiler_id,
         "generator_id": generator_id,
+        "start_year": start_year,
+        "end_year": end_year,
     }
 
 
@@ -60,6 +66,8 @@ def _make_subplant_ids(
         "plant_id_eia",
         "boiler_id",
         "generator_id",
+        "start_year",
+        "end_year",
     ]
     # dg.asset-decorated functions type-check as returning `object`, not their
     # declared return type, when called directly.
@@ -606,6 +614,80 @@ def test_subplant_id_table_preserves_row_count():
     )
 
 
+def test_subplant_id_is_stable_across_time_segments():
+    """A unit with multiple time segments gets the same subplant_id in each.
+
+    Mirrors the real plant 1571/65285 round trip (#5777): an EPA unit that moved to
+    a different plant_id_eia and back should keep the same subplant_id for both of
+    its segments at the original plant, since subplant_id is a structural property
+    (which generators/units are connected) rather than a time-varying one --
+    make_subplant_ids computes it once per structural edge and re-attaches it to
+    every segment sharing that edge, rather than per-segment.
+    """
+    crosswalk_columns = [
+        "plant_id_epa",
+        "emissions_unit_id_epa",
+        "generator_id_epa",
+        "plant_id_eia",
+        "boiler_id",
+        "generator_id",
+        "start_year",
+        "end_year",
+    ]
+    crosswalk_rows = [
+        dict(
+            zip(
+                crosswalk_columns,
+                (9000, "U1", "U1", 9000, "U1", "G1", None, 2020),
+                strict=True,
+            )
+        ),
+        dict(
+            zip(
+                crosswalk_columns,
+                (9000, "U1", "U1", 9001, "U1", "G1", 2021, 2022),
+                strict=True,
+            )
+        ),
+        dict(
+            zip(
+                crosswalk_columns,
+                (9000, "U1", "U1", 9000, "U1", "G1", 2023, None),
+                strict=True,
+            )
+        ),
+    ]
+    generator_rows = [
+        {"plant_id_eia": 9000, "generator_id": "G1"},
+        {"plant_id_eia": 9001, "generator_id": "G1"},
+    ]
+    emissions_unit_rows = [
+        {"plant_id_eia": 9000, "emissions_unit_id_epa": "U1"},
+        {"plant_id_eia": 9001, "emissions_unit_id_epa": "U1"},
+    ]
+    bga_rows = [
+        {"plant_id_eia": 9000, "generator_id": "G1", "unit_id_pudl": 1},
+        {"plant_id_eia": 9001, "generator_id": "G1", "unit_id_pudl": 1},
+    ]
+
+    actual = _make_subplant_ids(
+        crosswalk_rows, generator_rows, emissions_unit_rows, bga_rows
+    )
+
+    assert len(actual) == len(crosswalk_rows), (
+        f"Expected one output row per input segment, got {len(actual)}: \n{actual}"
+    )
+    segments_at_9000 = actual[actual.plant_id_eia == 9000]
+    assert len(segments_at_9000) == 2, (
+        f"Expected both pre- and post-round-trip segments at plant 9000: \n{actual}"
+    )
+    subplant_ids = segments_at_9000.subplant_id.to_numpy()
+    assert (subplant_ids == subplant_ids[0]).all(), (
+        f"Expected the same subplant_id for both time segments at plant 9000: "
+        f"\n{actual}"
+    )
+
+
 def test_duplicate_crosswalk_edges_raise_instead_of_silently_dropping_rows():
     """A duplicated (EPA unit, EIA generator) edge should raise, not vanish.
 
@@ -694,8 +776,8 @@ class _FakeContext:
 def _manual_override_row(
     plant_id_epa: int,
     emissions_unit_id_epa: str,
-    plant_id_eia: int,
-    generator_id: str,
+    plant_id_eia: int | None,
+    generator_id: str | None,
     mapping_type: str = "correction",
     start_year: int | None = None,
     end_year: int | None = None,
@@ -863,6 +945,45 @@ def test_manual_crosswalk_override_supports_one_unit_feeding_two_generators():
     )
 
 
+def test_manual_crosswalk_override_excludes_a_row_with_no_replacement():
+    """An "exclude" row should drop the automated row(s) it covers with no
+    replacement, unlike "correction"/"addition" which always substitute a value.
+
+    Mirrors the real plant 2953/63628 case (#5777): EPA's own published crosswalk
+    file mislabels this unit as plant_id_epa=63628 for years before that facility ID
+    was ever used in a real CEMS submission, with no correct plant_id_eia to assert
+    for those years -- the right fix is to drop them, not substitute a guess.
+    """
+    crosswalk = pd.DataFrame(
+        {
+            "report_year": [2018, 2019, 2021],
+            "plant_id_epa": [63628, 63628, 63628],
+            "emissions_unit_id_epa": ["5A-1", "5A-1", "5A-1"],
+            "generator_id_epa": ["5A", "5A", "5A"],
+            "plant_id_eia": [2953, 63628, 63628],
+            "boiler_id": [pd.NA, pd.NA, pd.NA],
+            "generator_id": ["5A", "5A", "5A"],
+        }
+    )
+    manual = _manual_overrides_df(
+        [
+            _manual_override_row(
+                63628, "5A-1", None, None, mapping_type="exclude", end_year=2019
+            ),
+            _manual_override_row(63628, "5A-1", 63628, "5A", start_year=2021),
+        ]
+    )
+
+    actual = glue_assets.apply_manual_crosswalk_overrides(
+        _FakeContext(), crosswalk, manual
+    )
+
+    assert actual["report_year"].tolist() == [2021], (
+        f"Expected the 2018/2019 excluded rows to be dropped with no replacement, "
+        f"leaving only the real 2021 row: \n{actual}"
+    )
+
+
 def test_stale_correction_override_is_flagged_as_redundant():
     """A "correction" whose mapping the raw crosswalk now already matches should warn.
 
@@ -962,6 +1083,45 @@ def test_manual_crosswalk_override_validation_rejects_correction_with_no_raw_mat
         )
 
 
+def test_manual_crosswalk_override_validation_rejects_exclude_with_plant_id_eia_set():
+    """An "exclude" row must leave plant_id_eia/generator_id blank -- it asserts no
+    replacement mapping, so a value there would be contradictory."""
+    manual = _manual_overrides_df(
+        [_manual_override_row(1, "A", 1, "A", mapping_type="exclude")]
+    )
+    core_eia__entity_generators = pd.DataFrame(
+        {"plant_id_eia": [1], "generator_id": ["A"]}
+    )
+    raw_pudl__assn_eia_epacamd = pd.DataFrame(
+        {"camd_plant_id": [1], "camd_unit_id": ["A"]}
+    )
+
+    with pytest.raises(AssertionError, match="must leave plant_id_eia"):
+        glue_assets._validate_manual_crosswalk_overrides(
+            manual, raw_pudl__assn_eia_epacamd, core_eia__entity_generators
+        )
+
+
+def test_manual_crosswalk_override_validation_rejects_exclude_with_no_raw_match():
+    """An "exclude" row for an EPA unit the raw crosswalk never mentions at all
+    should raise -- same reasoning as a "correction" with nothing to correct, there's
+    nothing for it to exclude."""
+    manual = _manual_overrides_df(
+        [_manual_override_row(1, "NEVER_IN_RAW", None, None, mapping_type="exclude")]
+    )
+    core_eia__entity_generators = pd.DataFrame(
+        {"plant_id_eia": [1], "generator_id": ["A"]}
+    )
+    raw_pudl__assn_eia_epacamd = pd.DataFrame(
+        {"camd_plant_id": [1], "camd_unit_id": ["SOME_OTHER_UNIT"]}
+    )
+
+    with pytest.raises(AssertionError, match="mapping_type='addition'"):
+        glue_assets._validate_manual_crosswalk_overrides(
+            manual, raw_pudl__assn_eia_epacamd, core_eia__entity_generators
+        )
+
+
 def test_manual_crosswalk_override_validation_rejects_bad_year_range():
     """A row with start_year after end_year should raise."""
     manual = _manual_overrides_df(
@@ -980,13 +1140,14 @@ def test_manual_crosswalk_override_validation_rejects_bad_year_range():
         )
 
 
-def test_unique_crosswalk_collapses_manual_override_to_latest_year():
-    """A manual-override-explained year/plant_id_eia split shouldn't raise.
+def test_unique_crosswalk_segments_a_manually_explained_plant_move():
+    """A manual-override-explained year/plant_id_eia split becomes two segments.
 
-    Mirrors the real Tait case: once the manual override table (#5776) legitimately
-    maps the same EPA unit to different plant_id_eia values across years (#5777), that
-    split must not trip the narrow sanity checks meant to catch an *unreviewed* change
-    in the automated crosswalk -- it should just collapse to the latest year's mapping.
+    Mirrors the real Tait case (plant 55248 -> 2847): the manual override table
+    (#5776) maps the same EPA unit to a different plant_id_eia starting in 2019.
+    Rather than collapsing to the latest year's mapping (the old, lossy behavior),
+    this should produce one segment per plant_id_eia with correct start_year/
+    end_year boundaries (#5777), and "report_year" should no longer appear at all.
     """
     crosswalk = pd.DataFrame(
         {
@@ -1010,11 +1171,12 @@ def test_unique_crosswalk_collapses_manual_override_to_latest_year():
         _core_epa__assn_eia_epacamd_manual=manual,
     )
 
-    assert len(actual) == 1, (
-        f"Expected only the latest year's row to survive: \n{actual}"
-    )
-    assert actual.iloc[0]["plant_id_eia"] == 2847
     assert "report_year" not in actual.columns
+    actual = actual.sort_values("plant_id_eia")
+    assert actual["plant_id_eia"].tolist() == [2847, 55248], f"\n{actual}"
+    before, after = actual.set_index("plant_id_eia").loc[[55248, 2847]].itertuples()
+    assert (before.start_year, before.end_year) == (pd.NA, 2018), f"\n{actual}"
+    assert (after.start_year, after.end_year) == (2019, pd.NA), f"\n{actual}"
 
 
 def test_unique_crosswalk_still_raises_on_unexplained_mismatch():
@@ -1038,16 +1200,56 @@ def test_unique_crosswalk_still_raises_on_unexplained_mismatch():
     # No manual override at all for (plant_id_epa=1, emissions_unit_id_epa="A").
     manual = _manual_overrides_df([])
 
-    # The pre-existing hardcoded check (`unexplained.plant_id_eia.unique() == 63628`)
-    # raises a plain ValueError instead of AssertionError whenever more than one
-    # unexplained plant_id_eia value is involved, rather than a clean assertion
-    # message -- a pre-existing wart this test doesn't attempt to fix, only confirms
-    # still fails loudly one way or another.
-    with pytest.raises((AssertionError, ValueError)):
+    with pytest.raises(AssertionError, match="epa_eia_crosswalk_manual.csv"):
         glue_assets._core_epa__assn_eia_epacamd_unique(  # type: ignore[bad-return]
             core_epa__assn_eia_epacamd=crosswalk,
             _core_epa__assn_eia_epacamd_manual=manual,
         )
+
+
+def test_unique_crosswalk_exclude_row_emits_no_segment():
+    """An "exclude"-covered span should produce no output segment at all, not a
+    segment with a substituted/fabricated value.
+
+    Mirrors the real plant 2953/63628 case (#5777): the raw crosswalk's 2018/2019
+    rows for plant_id_epa=63628 are a known artifact of EPA's own published file (no
+    real CEMS submission ever used that facility ID that early), so they should
+    simply disappear rather than turn into a segment that implies the facility
+    existed before it really did.
+    """
+    crosswalk = pd.DataFrame(
+        {
+            "report_year": [2018, 2019, 2021],
+            "plant_id_epa": [63628, 63628, 63628],
+            "emissions_unit_id_epa": ["5A-1", "5A-1", "5A-1"],
+            "generator_id_epa": ["5A", "5A", "5A"],
+            "plant_id_eia": [2953, 63628, 63628],
+            "boiler_id": [pd.NA, pd.NA, pd.NA],
+            "generator_id": ["5A", "5A", "5A"],
+        }
+    )
+    manual = _manual_overrides_df(
+        [
+            _manual_override_row(
+                63628, "5A-1", None, None, mapping_type="exclude", end_year=2019
+            ),
+            _manual_override_row(63628, "5A-1", 63628, "5A", start_year=2021),
+        ]
+    )
+
+    # dg.asset-decorated functions type-check as returning `object`, not their
+    # declared return type, when called directly.
+    actual: pd.DataFrame = glue_assets._core_epa__assn_eia_epacamd_unique(  # type: ignore[bad-return]
+        core_epa__assn_eia_epacamd=crosswalk,
+        _core_epa__assn_eia_epacamd_manual=manual,
+    )
+
+    assert len(actual) == 1, (
+        f"Expected only the real 2021-onward segment, with no segment at all for the "
+        f"excluded 2018/2019 artifact: \n{actual}"
+    )
+    assert actual.iloc[0]["plant_id_eia"] == 63628
+    assert (actual.iloc[0]["start_year"], actual.iloc[0]["end_year"]) == (2021, pd.NA)
 
 
 def test_epacamd_eia_subplant_ids():
@@ -1055,13 +1257,13 @@ def test_epacamd_eia_subplant_ids():
     epacamd_eia_test = pd.read_csv(
         StringIO(
             """
-plant_id_epa,emissions_unit_id_epa,generator_id_epa,plant_id_eia,boiler_id,generator_id
-1392,1A,1A,1392,1A,1A
-1392,2A,2A,1392,2A,2A
-1392,3A,3A,1392,3A,3A
-1392,4A,4A,1392,,4A
-1392,5A,5A,1392,,5A
-1,A,A,1,,A
+plant_id_epa,emissions_unit_id_epa,generator_id_epa,plant_id_eia,boiler_id,generator_id,start_year,end_year
+1392,1A,1A,1392,1A,1A,,
+1392,2A,2A,1392,2A,2A,,
+1392,3A,3A,1392,3A,3A,,
+1392,4A,4A,1392,,4A,,
+1392,5A,5A,1392,,5A,,
+1,A,A,1,,A,,
 """
         )
     )

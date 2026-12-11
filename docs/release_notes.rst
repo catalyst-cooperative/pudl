@@ -117,6 +117,40 @@ Bug Fixes & Data Cleaning
   preferring the most recent ``report_year``. Full year-aware crosswalking, which
   would make that tiebreak unnecessary, is tracked as a follow-up in :issue:`5777`.
   See :issue:`5776` and :pr:`5848`.
+* Made the EPA CAMD-to-EIA crosswalk year-aware: an EPA unit that maps to a
+  different ``plant_id_eia``/``generator_id`` in different years (a repower, an
+  ownership change, an EPA facility ID reassignment) is now represented as one row
+  per contiguous time segment, with new ``start_year``/``end_year`` columns (either
+  null meaning open-ended) on :ref:`core_epa__assn_eia_epacamd_subplant_ids`,
+  replacing the previous behavior of silently collapsing every EPA unit down to its
+  single most recent year's mapping. The EPA CEMS/MATS join
+  (``harmonize_eia_epa_orispl``) now also picks the segment whose year range covers
+  each record's own year, instead of applying the latest mapping retroactively to a
+  unit's entire history -- :ref:`core_epacems__hourly_emissions` and
+  :ref:`core_epamats__hourly_emissions` now get the correct ``plant_id_eia`` for
+  every year, not just the most recent one. ``subplant_id`` itself is unaffected,
+  since it's a structural property of which generators/units are connected, not a
+  time-varying one. A CEMS/MATS record whose EPA unit is known to the crosswalk but
+  has no segment covering that record's year (e.g. a unit whose only recorded
+  mapping starts at a repower date, with no earlier segment) now falls back to the
+  uncorrected ``plant_id_epa`` instead of being silently dropped.
+  ``plant_id_epa`` is now also part of :ref:`core_epa__assn_eia_epacamd_subplant_ids`'s
+  uniqueness check, since EPA's own crosswalk occasionally reports the same unit ID
+  under two different ``plant_id_epa`` values during a facility renumbering. A
+  previously-hardcoded, unreviewed allowlist for one such case (EPA's 2021 CAMD
+  rename of plant 2953 to 63628) was removed entirely -- any automated, year-varying
+  crosswalk match that isn't backed by a reviewed manual override row now always
+  raises loudly, rather than being silently suppressed. That specific case is now
+  fully explained by reviewed manual override rows in ``epa_eia_crosswalk_manual.csv``
+  instead. Added a new ``mapping_type="exclude"`` option to that override table for
+  cases like this one, where EPA's own published ``camd-eia-crosswalk`` GitHub file
+  mislabels a unit's ``plant_id_epa`` for years before that facility ID was ever used
+  in a real CEMS submission (confirmed against CAMPD's facility registry and raw CEMS
+  data, which show the real rename didn't happen until 2021): unlike
+  ``"correction"``/``"addition"``, an ``"exclude"`` row has no correct replacement
+  value to assert, so it drops the automated crosswalk's rows for that unit/year
+  range with nothing put back in their place, rather than publishing a different but
+  still-fabricated mapping. See :issue:`5777` and :pr:`5853`.
 * The previous plant-level column ``reporting_frequency_code`` was determined to be
   reported at the level of the primary-key of each original EIA-923 tab, with some
   plants reporting sub-plant data at more than one reporting frequency. We have made

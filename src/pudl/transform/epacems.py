@@ -21,6 +21,86 @@ logger = pudl.logging_helpers.get_logger(__name__)
 # DATATABLE TRANSFORM FUNCTIONS
 ###############################################################################
 ###############################################################################
+def _collapse_crosswalk_to_plant_id_eia_ranges(
+    crosswalk_df: pl.DataFrame,
+) -> pl.DataFrame:
+    """Collapse per-edge crosswalk segments to per-(EPA unit, plant_id_eia) ranges.
+
+    core_epa__assn_eia_epacamd's segments are one row per (plant_id_epa,
+    emissions_unit_id_epa, plant_id_eia, generator_id) edge (#5777) -- finer than
+    this module needs, since EPACEMS/MATS only assign plant_id_eia, not
+    generator_id. The same EPA unit routinely maps to more than one generator_id
+    at once (e.g. one unit feeding several generators, or a generator retiring and
+    being replaced while the unit keeps reporting), which looks like "overlapping
+    segments" at the edge level even though every edge agrees on plant_id_eia and
+    there's no real ambiguity for this join. This merges touching/overlapping
+    edge-level segments that share the same plant_id_eia into a single range per
+    (plant_id_epa, emissions_unit_id_epa, plant_id_eia), leaving only genuine
+    ambiguity -- more than one plant_id_eia active in the same year, e.g. a unit
+    that actually moved plants -- for :func:`_validate_crosswalk_uniqueness` to
+    catch.
+
+    Known limitation: this only bridges segments that touch or overlap; it won't
+    bridge a genuine multi-year *reporting gap* between two same-plant_id_eia
+    segments that isn't claimed by anything else. That's a rare, narrower version
+    of the same "can't always infer a null boundary" limitation already noted for
+    the segmentation step itself -- a CEMS row landing in such a gap falls through
+    to the plant_id_epa fallback instead of getting the right plant_id_eia, rather
+    than silently assuming the wrong boundary.
+
+    Args:
+        crosswalk_df: A polars DataFrame of the core_epa__assn_eia_epacamd table
+            (edge-level, with start_year/end_year).
+
+    Returns:
+        One row per merged (plant_id_epa, emissions_unit_id_epa, plant_id_eia)
+        range.
+    """
+    group_cols = ["plant_id_epa", "emissions_unit_id_epa", "plant_id_eia"]
+    pdf = (
+        crosswalk_df.select([*group_cols, "start_year", "end_year"])
+        .unique()
+        .sort([*group_cols, "start_year"], nulls_last=False)
+        .to_pandas()
+    )
+
+    neg_inf, pos_inf = -999_999, 999_999
+    merged_rows = []
+    for key, group in pdf.groupby(group_cols, dropna=False, sort=False):
+        intervals = sorted(
+            zip(
+                group["start_year"].fillna(neg_inf),
+                group["end_year"].fillna(pos_inf),
+                strict=True,
+            )
+        )
+        merged = [intervals[0]]
+        for start, end in intervals[1:]:
+            prev_start, prev_end = merged[-1]
+            if start <= prev_end + 1:  # touching or overlapping -- merge
+                merged[-1] = (prev_start, max(prev_end, end))
+            else:
+                merged.append((start, end))
+        merged_rows.extend(
+            {
+                **dict(zip(group_cols, key, strict=True)),
+                "start_year": None if start == neg_inf else start,
+                "end_year": None if end == pos_inf else end,
+            }
+            for start, end in merged
+        )
+    return pl.DataFrame(
+        merged_rows,
+        schema={
+            "plant_id_epa": crosswalk_df.schema["plant_id_epa"],
+            "emissions_unit_id_epa": crosswalk_df.schema["emissions_unit_id_epa"],
+            "plant_id_eia": crosswalk_df.schema["plant_id_eia"],
+            "start_year": pl.Int64,
+            "end_year": pl.Int64,
+        },
+    )
+
+
 def harmonize_eia_epa_orispl(
     lf: pl.LazyFrame,
     crosswalk_lf: pl.LazyFrame,
@@ -45,30 +125,76 @@ def harmonize_eia_epa_orispl(
     Note that this transformation needs to be run *before* convert_to_utc, because
     convert_to_utc uses the plant ID to look up timezones.
 
+    A single EPA unit can map to a different plant_id_eia in different years --
+    repowers, ownership changes, plant-ID reassignments (#5777). The crosswalk
+    carries this as one row per ``(plant_id_epa, emissions_unit_id_epa)`` *segment*,
+    with ``start_year``/``end_year`` columns recording which years each segment
+    applies to (either bound null meaning open-ended). A unit's segments don't
+    always cover its entire reporting history, though: a manual override's
+    ``start_year``/``end_year`` are trusted verbatim (see
+    :func:`pudl.dagster.assets.core.glue._segment_crosswalk_by_year`), so a unit
+    whose only known segment is manually dated (e.g. "repowered starting 2014")
+    can leave earlier CEMS years with no covering segment at all, even though the
+    unit itself is otherwise known to the crosswalk.
+
+    The join below first finds, for each CEMS row, the one segment (if any) whose
+    year range covers that row's own ``year`` -- it can never need to pick among
+    more than one such segment, since the crosswalk is validated upstream (see
+    :func:`_validate_crosswalk_uniqueness`) to never have two overlapping segments
+    for the same EPA unit. A CEMS row with no covering segment -- whether its EPA
+    unit is entirely unknown to the crosswalk, or known but only for other years --
+    is treated the same way: it falls back to the uncorrected ``plant_id_epa``
+    value rather than being dropped or assigned a segment from the wrong year.
+
     Args:
-        lf: A CEMS hourly LazyFrame for one year-month-state.
+        lf: A CEMS hourly LazyFrame for one year-month-state. Must have a ``year``
+            column (assigned at extraction, before this runs).
         crosswalk_lf: The core_epa__assn_eia_epacamd table as a Polars LazyFrame.
 
     Returns:
         The same data, with the ORISPL plant codes corrected to match the EIA plant IDs.
     """
-    # Merge CEMS with Crosswalk to get correct EIA ORISPL code and fill in all unmapped
-    # values with old plant_id_epa value.
-    return lf.join(
-        crosswalk_lf.select(
-            [
-                "plant_id_eia",
-                "plant_id_epa",
-                "emissions_unit_id_epa",
-            ]
+    crosswalk_lf = crosswalk_lf.select(
+        [
+            "plant_id_eia",
+            "plant_id_epa",
+            "emissions_unit_id_epa",
+            "start_year",
+            "end_year",
+        ]
+    ).unique()
+
+    lf = lf.with_row_index("_cems_row_idx")
+    # Rows whose EPA unit has a segment covering their own year -- by construction,
+    # at most one segment can match (see the non-overlap invariant above), so this
+    # join can never fan a CEMS row out into more than one row.
+    matched = (
+        lf.join(
+            crosswalk_lf,
+            on=["plant_id_epa", "emissions_unit_id_epa"],
+            how="inner",
+            maintain_order="left",
         )
-        .unique()
-        .sort(["plant_id_eia", "emissions_unit_id_epa"]),
-        on=["plant_id_epa", "emissions_unit_id_epa"],
-        how="left",
-        coalesce=True,
-        maintain_order="left",
-    ).with_columns(pl.col("plant_id_eia").fill_null(pl.col("plant_id_epa")))
+        .filter(
+            pl.col("year").is_between(
+                pl.col("start_year").fill_null(-999_999),
+                pl.col("end_year").fill_null(999_999),
+            )
+        )
+        .drop(["start_year", "end_year"])
+    )
+    # Every other CEMS row -- no crosswalk entry for its EPA unit at all, or entries
+    # that exist but don't cover its year -- falls back to the uncorrected
+    # plant_id_epa value instead of being silently dropped or misassigned.
+    unmatched = lf.join(
+        matched.select("_cems_row_idx"), on="_cems_row_idx", how="anti"
+    ).with_columns(pl.col("plant_id_epa").alias("plant_id_eia"))
+
+    return (
+        pl.concat([matched, unmatched], how="vertical_relaxed")
+        .sort("_cems_row_idx")
+        .drop("_cems_row_idx")
+    )
 
 
 def convert_to_utc(lf: pl.LazyFrame, plant_utc_offset: pl.LazyFrame) -> pl.LazyFrame:
@@ -150,7 +276,14 @@ def _load_plant_utc_offset(core_eia__entity_plants: pl.DataFrame) -> pl.DataFram
 
 
 def _validate_crosswalk_uniqueness(crosswalk_df: pl.DataFrame) -> None:
-    """Validate that crosswalk has unique plant_id_eia values per EPA plant/unit.
+    """Validate that no EPA plant/unit has overlapping start_year/end_year segments.
+
+    A single EPA unit can legitimately map to more than one plant_id_eia across
+    different years (#5777), so uniqueness is no longer checked per EPA plant/unit
+    overall -- instead, every segment (one row per distinct start_year/end_year
+    range) for a given EPA plant/unit must cover a disjoint span of years. This is
+    exactly the invariant :func:`harmonize_eia_epa_orispl`'s join relies on to
+    guarantee at most one matching segment per CEMS row.
 
     This validation is done separately to avoid materializing the LazyFrame during
     transformation.
@@ -159,26 +292,43 @@ def _validate_crosswalk_uniqueness(crosswalk_df: pl.DataFrame) -> None:
         crosswalk_df: A polars DataFrame of the core_epa__assn_eia_epacamd table.
 
     Raises:
-        AssertionError: If crosswalk has multiple plant_id_eia values for a single EPA
-        identifier.
+        AssertionError: If crosswalk has overlapping start_year/end_year segments
+        for some (plant_id_epa, emissions_unit_id_epa) group.
     """
-    logger.debug("Validating crosswalk uniqueness")
+    logger.debug("Validating crosswalk segment non-overlap")
 
-    # Count distinct EIA plant IDs per EPA plant/unit combination
-    num_violations = (
-        crosswalk_df.group_by(["plant_id_epa", "emissions_unit_id_epa"])
-        .agg(pl.col("plant_id_eia").n_unique().alias("unique_eia_plants"))
-        .filter(pl.col("unique_eia_plants") > 1)
-        .height
+    group_cols = ["plant_id_epa", "emissions_unit_id_epa"]
+    sorted_segments = (
+        crosswalk_df.select([*group_cols, "start_year", "end_year"])
+        .unique()
+        .sort([*group_cols, "start_year"], nulls_last=False)
+        .with_columns(
+            _segment_index=pl.int_range(pl.len()).over(group_cols),
+            _prev_end_year=pl.col("end_year").shift(1).over(group_cols),
+        )
+    )
+    # A segment overlaps the one before it (in start_year order, nulls sorting
+    # first) if: the previous segment's end_year is null (open-ended forward, so
+    # nothing should follow it), this segment's start_year is null (open-ended
+    # backward, so nothing should precede it, but something does), or the two
+    # spans explicitly overlap.
+    violations = sorted_segments.filter(
+        (pl.col("_segment_index") > 0)
+        & (
+            pl.col("_prev_end_year").is_null()
+            | pl.col("start_year").is_null()
+            | (pl.col("start_year") <= pl.col("_prev_end_year"))
+        )
     )
 
-    if num_violations > 0:
+    if violations.height > 0:
         logger.error(
-            f"Found {num_violations} EPA plant/unit combinations with multiple EIA plant IDs"
+            f"Found {violations.height} overlapping EPA-EIA crosswalk segments"
         )
         raise AssertionError(
-            "The core_epa__assn_eia_epacamd crosswalk has more than one plant_id_eia "
-            "value per plant_id_epa and emissions_unit_id_epa group"
+            "The core_epa__assn_eia_epacamd crosswalk has overlapping "
+            "start_year/end_year segments for some plant_id_epa and "
+            f"emissions_unit_id_epa group:\n{violations}"
         )
 
 
@@ -262,7 +412,9 @@ def core_epacems__hourly_emissions(
 ) -> pl.LazyFrame:
     """Extract EPA CEMS data by quarter and write to partitioned Parquet files."""
     # Validate uniqueness once before processing all partitions
-    unique_crosswalk = pl.DataFrame(_core_epa__assn_eia_epacamd_unique)
+    unique_crosswalk = _collapse_crosswalk_to_plant_id_eia_ranges(
+        pl.DataFrame(_core_epa__assn_eia_epacamd_unique)
+    )
     _validate_crosswalk_uniqueness(unique_crosswalk)
     plant_utc_offset = _load_plant_utc_offset(pl.DataFrame(core_eia__entity_plants))
     partitioned_path = _partitioned_path(context.resources.pudl_paths)

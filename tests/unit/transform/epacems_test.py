@@ -1,42 +1,166 @@
 """Unit tests for the pudl.transform.epacems module."""
 
 import polars as pl
+import pytest
 
 import pudl.transform.epacems as epacems
 
 
 def test_harmonize_eia_epa_orispl():
-    """Make sure that incorrect EPA ORISPL codes are fixed."""
+    """Make sure that incorrect EPA ORISPL codes are fixed, respecting year ranges."""
     # The test df includes a value for plant_id_epa whose value for plant_id_eia
     # is different. Because the crosswalk gets trancated for the short tests based
     # on available plant/gen and plant/boiler keys, not all of the plant ids are
     # included. I had to find an example (2713-->58697) that would exist in the
     # version of the crosswalk created by the fast etl (i.e. the last few years).
+    #
+    # Unit 3/"1" additionally exercises a unit that moved plants and back (#5777):
+    # plant_id_eia is 3 through 2019, 4 for 2020-2021, and back to 3 from 2022 on.
     cems_test_df = pl.DataFrame(
         {
-            "plant_id_epa": [2713, 3, 10, 1111],
-            "emissions_unit_id_epa": ["01A", "1", "2", "no-match"],
+            "plant_id_epa": [2713, 3, 3, 3, 10, 1111],
+            "emissions_unit_id_epa": ["01A", "1", "1", "1", "2", "no-match"],
+            "year": [2020, 2019, 2020, 2022, 2020, 2020],
         }
     )
     crosswalk_test_df = pl.DataFrame(
         {
-            "plant_id_epa": [2713, 3, 10],
-            "plant_id_eia": [58697, 3, 10],
-            "emissions_unit_id_epa": ["01A", "1", "2"],
+            "plant_id_epa": [2713, 3, 3, 3, 10],
+            "plant_id_eia": [58697, 3, 4, 3, 10],
+            "emissions_unit_id_epa": ["01A", "1", "1", "1", "2"],
+            "start_year": [None, None, 2020, 2022, None],
+            "end_year": [None, 2019, 2021, None, None],
         }
     )
     # The harmonize_eia_epa_orispl function should create a new column for the
-    # official plant_id_eia values and the combined id values for instances
-    # where there is no match for the the plant_id_epa/emissions_unit_id_epa
-    # combination.
+    # official plant_id_eia values (picking the segment whose year range covers
+    # each row's own year) and the combined id values for instances where there is
+    # no match for the plant_id_epa/emissions_unit_id_epa combination.
     expected_df = pl.DataFrame(
         {
-            "plant_id_epa": [2713, 3, 10, 1111],
-            "emissions_unit_id_epa": ["01A", "1", "2", "no-match"],
-            "plant_id_eia": [58697, 3, 10, 1111],
+            "plant_id_epa": [2713, 3, 3, 3, 10, 1111],
+            "emissions_unit_id_epa": ["01A", "1", "1", "1", "2", "no-match"],
+            "year": [2020, 2019, 2020, 2022, 2020, 2020],
+            "plant_id_eia": [58697, 3, 4, 3, 10, 1111],
         }
     )
     actual_df = (
         epacems.harmonize_eia_epa_orispl(cems_test_df.lazy(), crosswalk_test_df.lazy())
     ).collect()
     assert expected_df.equals(actual_df)
+
+
+def test_harmonize_eia_epa_orispl_falls_back_outside_known_segment_years():
+    """A CEMS row outside every known segment's years falls back to plant_id_epa.
+
+    Mirrors a real case (plant 10298): a manual override only dates a unit's
+    mapping starting from a repower year (e.g. 2014), with no segment at all for
+    that same EPA unit's earlier years. A naive year-range join would drop those
+    earlier rows entirely instead of falling back to the uncorrected plant_id_epa,
+    silently losing real CEMS data (#5777).
+    """
+    cems_test_df = pl.DataFrame(
+        {
+            "plant_id_epa": [10298, 10298],
+            "emissions_unit_id_epa": ["CG801", "CG801"],
+            "year": [2010, 2014],
+        }
+    )
+    crosswalk_test_df = pl.DataFrame(
+        {
+            "plant_id_epa": [10298],
+            "plant_id_eia": [10298],
+            "emissions_unit_id_epa": ["CG801"],
+            "start_year": [2014],
+            "end_year": [None],
+        }
+    )
+    expected_df = pl.DataFrame(
+        {
+            "plant_id_epa": [10298, 10298],
+            "emissions_unit_id_epa": ["CG801", "CG801"],
+            "year": [2010, 2014],
+            "plant_id_eia": [10298, 10298],
+        }
+    )
+    actual_df = (
+        epacems.harmonize_eia_epa_orispl(cems_test_df.lazy(), crosswalk_test_df.lazy())
+    ).collect()
+    assert expected_df.equals(actual_df)
+
+
+def test_validate_crosswalk_uniqueness_passes_non_overlapping_segments():
+    """Non-overlapping start_year/end_year segments for a unit shouldn't raise."""
+    crosswalk_df = pl.DataFrame(
+        {
+            "plant_id_epa": [3, 3],
+            "emissions_unit_id_epa": ["1", "1"],
+            "plant_id_eia": [3, 4],
+            "start_year": [None, 2020],
+            "end_year": [2019, None],
+        }
+    )
+    epacems._validate_crosswalk_uniqueness(crosswalk_df)
+
+
+def test_validate_crosswalk_uniqueness_raises_on_overlap():
+    """Two segments claiming the same year for one EPA unit should raise."""
+    crosswalk_df = pl.DataFrame(
+        {
+            "plant_id_epa": [3, 3],
+            "emissions_unit_id_epa": ["1", "1"],
+            "plant_id_eia": [3, 4],
+            "start_year": [None, 2019],
+            "end_year": [2020, None],
+        }
+    )
+    with pytest.raises(AssertionError, match="overlapping"):
+        epacems._validate_crosswalk_uniqueness(crosswalk_df)
+
+
+def test_collapse_crosswalk_to_plant_id_eia_ranges_merges_same_plant_edges():
+    """Edge-level segments that agree on plant_id_eia collapse without raising.
+
+    Mirrors a real false-positive case (plant 664/"CC1"): the same EPA unit maps to
+    more than one generator_id at once, with each edge's own start_year/end_year
+    boundary -- these should never look like a plant_id_eia conflict, since every
+    edge agrees on plant_id_eia.
+    """
+    crosswalk_df = pl.DataFrame(
+        {
+            "plant_id_epa": [664, 664, 664],
+            "emissions_unit_id_epa": ["CC1", "CC1", "CC1"],
+            "plant_id_eia": [664, 664, 664],
+            "generator_id": ["8", "GT2", "8.2"],
+            "start_year": [None, 2019, 2021],
+            "end_year": [2018, 2020, None],
+        }
+    )
+
+    collapsed = epacems._collapse_crosswalk_to_plant_id_eia_ranges(crosswalk_df)
+
+    assert collapsed.height == 1, f"Expected one merged range: \n{collapsed}"
+    row = collapsed.row(0, named=True)
+    assert (row["start_year"], row["end_year"]) == (None, None)
+    epacems._validate_crosswalk_uniqueness(collapsed)
+
+
+def test_collapse_crosswalk_to_plant_id_eia_ranges_keeps_real_conflicts_separate():
+    """A genuine plant_id_eia change across years isn't merged away."""
+    crosswalk_df = pl.DataFrame(
+        {
+            "plant_id_epa": [1571, 1571, 1571],
+            "emissions_unit_id_epa": ["SMECO", "SMECO", "SMECO"],
+            "plant_id_eia": [1571, 65285, 1571],
+            "generator_id": ["GT1", "GT1", "GT1"],
+            "start_year": [None, 2021, 2023],
+            "end_year": [2020, 2022, None],
+        }
+    )
+
+    collapsed = epacems._collapse_crosswalk_to_plant_id_eia_ranges(crosswalk_df)
+
+    assert collapsed.height == 3, (
+        f"Expected the round-trip's 3 segments to stay separate: \n{collapsed}"
+    )
+    epacems._validate_crosswalk_uniqueness(collapsed)

@@ -8,13 +8,22 @@ sources:
           - dbt_expectations.expect_compound_columns_to_be_unique:
               arguments:
                 column_list:
+                  - plant_id_epa
                   - plant_id_eia
                   - generator_id
                   - subplant_id
                   - emissions_unit_id_epa
+                  - start_year
+                  - end_year
                 description: |-
                   Each association should be unique, but some generator_id values are null so this cannot
-                  be used as a natural primary key.
+                  be used as a natural primary key. start_year/end_year are part of this check because a
+                  unit with more than one time segment -- e.g. a plant that moved and later moved back
+                  (#5777) -- legitimately produces more than one row sharing every other column.
+                  plant_id_epa is also part of this check: EPA's own crosswalk sometimes reports the same
+                  emissions_unit_id_epa under two different plant_id_epa values during a facility-ID
+                  reassignment (e.g. plant 2953 renamed to 63628), each independently producing a segment
+                  that otherwise looks identical once plant_id_epa is dropped.
           # These three checks each key on a composite (plant_id_eia, other_id) expression
           # rather than a single real column, so they're declared at the table level rather
           # than attached to one column.
@@ -79,6 +88,8 @@ sources:
                   description: |-
                     generator_id is null for EPA units that never match an EIA generator, which is
                     expected for a small share of rows.
+          - name: start_year
+          - name: end_year
 models:
   - name: validate_epa__assn_eia_epacamd_subplant_ids_distinct_ids
     description: |-
