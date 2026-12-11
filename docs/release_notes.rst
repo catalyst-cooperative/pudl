@@ -150,7 +150,7 @@ Bug Fixes & Data Cleaning
   ``"correction"``/``"addition"``, an ``"exclude"`` row has no correct replacement
   value to assert, so it drops the automated crosswalk's rows for that unit/year
   range with nothing put back in their place, rather than publishing a different but
-  still-fabricated mapping. See :issue:`5777` and :pr:`TODO`.
+  still-fabricated mapping. See :issue:`5777` and :pr:`5853`.
 * The previous plant-level column ``reporting_frequency_code`` was determined to be
   reported at the level of the primary-key of each original EIA-923 tab, with some
   plants reporting sub-plant data at more than one reporting frequency. We have made
