@@ -1221,6 +1221,76 @@ def core_eia860__assn_boiler_generator(context, **clean_dfs) -> pd.DataFrame:
     bga_out = bga_compiled_3.drop("net_generation_mwh", axis=1)
     bga_out.loc[bga_out.unit_id_eia.isnull(), "unit_id_eia"] = pd.NA
 
+    bga_w_units = _assign_unit_ids_from_bga_graph(bga_out)
+
+    bga_out = (
+        pd.merge(
+            left=bga_out,
+            right=bga_w_units,
+            how="left",
+            on=["plant_id_eia", "generator_id", "boiler_id"],
+        )
+        .astype({"unit_id_pudl": pd.Int64Dtype()})
+        .pipe(apply_pudl_dtypes, resource="core_eia860__assn_boiler_generator")
+    )
+
+    # If we're NOT debugging, drop additional forensic information and bad BGAs
+    if not debug:
+        bga_out = (
+            bga_out[
+                ~bga_out.missing_from_923
+                & ~bga_out.plant_w_bad_generator
+                & ~bga_out.unmapped_but_in_923
+                & ~bga_out.unmapped
+            ]
+            .drop(
+                [
+                    "missing_from_923",
+                    "plant_w_bad_generator",
+                    "unmapped_but_in_923",
+                    "unmapped",
+                ],
+                axis=1,
+            )
+            .drop_duplicates(
+                subset=[
+                    "report_date",
+                    "plant_id_eia",
+                    "boiler_id",
+                    "generator_id",
+                ]
+            )
+        )
+
+    return bga_out
+
+
+def _assign_unit_ids_from_bga_graph(bga_out: pd.DataFrame) -> pd.DataFrame:
+    """Assign a ``unit_id_pudl`` to each generator-boiler pair via graph connectivity.
+
+    For each plant, builds one graph -- combining all years of data at once --
+    connecting every generator to every boiler it has ever been associated with
+    (per ``boiler_id``), and assigns a ``unit_id_pudl`` to each connected
+    component. Also logs (but does not raise on) two data-quality inconsistencies:
+    a ``unit_id_pudl`` spanning more than one EIA-reported ``unit_id_eia`` code, and
+    the same generator or boiler ending up in different units across years.
+
+    Args:
+        bga_out: must contain ``plant_id_eia``, ``report_date``, ``generator_id``,
+            ``boiler_id``, and ``unit_id_eia`` columns, one row per generator (a
+            generator with no boiler association at all has a null ``boiler_id``
+            and is dropped here, since there's nothing to connect it to).
+
+    Returns:
+        One row per (``plant_id_eia``, ``generator_id``, ``boiler_id``) pair that
+        has a boiler association in some year, with its assigned ``unit_id_pudl``
+        -- suitable for a left-merge back onto ``bga_out``.
+
+    Raises:
+        AssertionError: If a connected component mixes boiler and generator nodes
+            in a non-bipartite way (i.e. a generator connects directly to another
+            generator, or a boiler to another boiler).
+    """
     bga_for_nx = bga_out[
         [
             "plant_id_eia",
@@ -1332,52 +1402,11 @@ def core_eia860__assn_boiler_generator(context, **clean_dfs) -> pd.DataFrame:
     if pbu_gb.nunique().gt(1).any():
         logger.error("Inconsistent inter-annual plant-boiler-units!")
 
-    bga_w_units = (
+    return (
         bga_w_units.drop("report_date", axis=1)
         .loc[:, ["plant_id_eia", "unit_id_pudl", "generator_id", "boiler_id"]]
         .drop_duplicates()
     )
-
-    bga_out = (
-        pd.merge(
-            left=bga_out,
-            right=bga_w_units,
-            how="left",
-            on=["plant_id_eia", "generator_id", "boiler_id"],
-        )
-        .astype({"unit_id_pudl": pd.Int64Dtype()})
-        .pipe(apply_pudl_dtypes, resource="core_eia860__assn_boiler_generator")
-    )
-
-    # If we're NOT debugging, drop additional forensic information and bad BGAs
-    if not debug:
-        bga_out = (
-            bga_out[
-                ~bga_out.missing_from_923
-                & ~bga_out.plant_w_bad_generator
-                & ~bga_out.unmapped_but_in_923
-                & ~bga_out.unmapped
-            ]
-            .drop(
-                [
-                    "missing_from_923",
-                    "plant_w_bad_generator",
-                    "unmapped_but_in_923",
-                    "unmapped",
-                ],
-                axis=1,
-            )
-            .drop_duplicates(
-                subset=[
-                    "report_date",
-                    "plant_id_eia",
-                    "boiler_id",
-                    "generator_id",
-                ]
-            )
-        )
-
-    return bga_out
 
 
 def _restrict_years(
