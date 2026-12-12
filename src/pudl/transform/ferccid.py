@@ -44,8 +44,11 @@ def core_ferc__entity_companies(
     # Make CID the primary key by dropping
     # the CID values we know have duplicates that should be removed.
     known_dupe = cid_df.loc[
-        (cid_df["company_id_ferc"] == "C003521")
-        & (cid_df["company_name"] == "Chestnut Flats Wind Lessee, LLC")
+        (cid_df["company_id_ferc"] == "C000575")
+        & (cid_df["company_name"] == "Diamond Resources United Pipeline LP")
     ]
+    assert (
+        cid_df.loc[cid_df.company_id_ferc.isin(known_dupe.company_id_ferc)].shape[0] > 1
+    ), f"Known duplicate {known_dupe} is no longer duplicated."
     cid_df = cid_df.drop(known_dupe.index)
     return cid_df

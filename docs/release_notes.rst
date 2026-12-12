@@ -2,10 +2,10 @@
 PUDL Release Notes
 =======================================================================================
 
-.. _release-v2026.12.0:
+.. _release-v2027.2.X:
 
 ---------------------------------------------------------------------------------------
-v2026.12.X (2026-12-XX)
+v2027.XX.X (2027-XX-XX)
 ---------------------------------------------------------------------------------------
 
 Enhancements
@@ -17,17 +17,64 @@ New Data
 Expanded Data Coverage
 ^^^^^^^^^^^^^^^^^^^^^^
 
+Documentation
+^^^^^^^^^^^^^
+
+New Data Tests & Validations
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Bug Fixes & Data Cleaning
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Performance Improvements
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+Developer Experience
+^^^^^^^^^^^^^^^^^^^^
+
+.. _release-v2026.12.0:
+
+---------------------------------------------------------------------------------------
+v2026.12.0 (2026-12-08)
+---------------------------------------------------------------------------------------
+
+This is a regular monthly PUDL data release, primarily motivated by
+updating the EIA-860M monthly data through October 2026. We also
+include 2025 data for EIA-176, fresh data for FERC EQR,
+previously-mistakenly-excluded data for EIA-861, and the usual fresh
+data for EIA-191.
+
+**Due to reduced funding, 2027 will return to quarterly releases only.**
+If your work relies on having monthly releases available,
+`get in touch! <mailto:hello@catalyst.coop>`__
+
+Enhancements
+^^^^^^^^^^^^
+
+* Updated the configured log retention period of PUDL's data viewer to match what
+  we say it is in the privacy policy (5 years). See PR :pr:`5780`.
+
+New Data
+^^^^^^^^
+
+* Added EPA CAMPD facility data as a new data source, in preparation for moving
+  the EPA-EIA crosswalk pipeline into PUDL. See issue :issue:`5705` and
+  PRs :pr:`5816,5826`.
+
+Expanded Data Coverage
+^^^^^^^^^^^^^^^^^^^^^^
+
 EIA-176
 ~~~~~~~
 
 * Updated :doc:`EIA-176 <data_sources/eia176>` with 2025 data. See issue
-  :issue:`5805` and PR :pr:`5809`.
+  :issue:`5806` and PR :pr:`5809`.
 
 EIA-191
 ~~~~~~~
 
 * Updated :doc:`EIA-191 <data_sources/eia191>` data through September 2026. See issue
-  :issue:`5806` and PR :pr:`5809`.
+  :issue:`5805` and PRs :pr:`5809,5829`.
 
 EIA-860M
 ~~~~~~~~
@@ -47,6 +94,30 @@ EIA-861
   onward. The raw files were always in the archives, but our metadata marked them as
   missing, so about 5,900 rows were never extracted. See :issue:`5289` and :pr:`5724`.
 
+EIA-930
+~~~~~~~
+
+* Updated :doc:`EIA-930 <data_sources/eia930>` data through December 2026.
+  See PR :pr:`5829`.
+
+EIA API Bulk Electricity Data
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* Updated :doc:`EIA Bulk API <data_sources/eiaapi>` data through September 2026.
+  See PR :pr:`5829`.
+
+EPA CEMS
+~~~~~~~~
+
+* Updated :doc:`EPA CEMS <data_sources/epacems>` data through October 2026.
+  See PR :pr:`5829`.
+
+EPA MATS
+~~~~~~~~
+
+* Updated :doc:`EPA MATS <data_sources/epamats>` data through October 2026.
+  See PR :pr:`5829`.
+
 FERC EQR
 ~~~~~~~~
 
@@ -59,10 +130,23 @@ FERC EQR
   `this PR <https://github.com/catalyst-cooperative/pudl-archiver/pull/1496>`__ in the
   PUDL archiver repo. Zenodo DOI update here in :pr:`5818`.
 
+PHMSA
+~~~~~
+
+* Updated :doc:`PHMSA <data_sources/phmsagas>` data through January 2025.
+  See PR :pr:`5829`
+
 Documentation
 ^^^^^^^^^^^^^
 
-* Added data source page for :doc:`EPA MATS <data_sources/epamats>`.
+* Added data source page for :doc:`EPA MATS <data_sources/epamats>`. See PR :pr:`5567`.
+* Fixed spacing issue in ``is_technology_mature``. See PR :pr:`5794`.
+* Made the PUDL Data Dictionary more prominent in the data documentation.
+  See issue :issue:`5708` and PR :pr:`5798`.
+* Fixed formatting issue in table metadata front matter. See issue :issue:`5517` and
+  PR :pr:`5796`.
+* Cleaned up citations, made them easier to navigate, and updated old preprints to
+  their peer-reviewed versions. See PRs :pr:`5781,5804`.
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -85,7 +169,7 @@ New Data Tests & Validations
   ``expect_column_fraction_outside_range`` now accepts a one-sided range. FERC company
   IDs now have a ``[CD]\d{6}`` pattern constraint, and ``rate_units`` is required in
   ``core_ferceqr__transactions``. The lists of valid FERC EQR products and units now
-  live in :mod:`pudl.metadata.enums`. See :issue:`5770` and
+  live in :mod:`pudl.metadata.enums`. See issue :issue:`5770` and
   PRs :pr:`5772,5807`.
 * Added accounting validation tests for ``core_rus12__yearly_balance_sheet_assets`` and
   ``out_rus12__yearly_balance_sheet_assets`` to check that balance sheet components sum
@@ -98,8 +182,8 @@ New Data Tests & Validations
   issue :issue:`5760` and PR :pr:`5762`.
 * Unit tests check that the mapping files of each CSV and Excel dataset agree with each
   other, and list the mapping that is still unfinished. An integration test checks that
-  the working and mapped partitions are all in the raw archives. See :issue:`5289` and
-  :pr:`5724`.
+  the working and mapped partitions are all in the raw archives. See issue :issue:`5289`
+  and PR :pr:`5724`.
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -109,7 +193,9 @@ Bug Fixes & Data Cleaning
   plants reporting sub-plant data at more than one reporting frequency. We have made
   this column a multi-entity column with a suffix delineating the entity (ex:
   ``reporting_frequency_code_plant`` or ``reporting_frequency_code_generator``).
-  See :issue:`1933` and :pr:`5799`.
+  See issue :issue:`1933` and PR :pr:`5799`.
+* Fixed entries in EIA-860 tables where the wrong county name was specified.
+  See issue :issue:`5786` and PR :pr:`5787`.
 * Fixed ``allocate_gen_fuel.py`` misidentifying annual reporters in the
   :ref:`core_eia923__monthly_boiler_fuel` and :ref:`core_eia923__monthly_generation`
   tables. The old heuristic guessed a plant was an annual reporter from its data
@@ -118,12 +204,20 @@ Bug Fixes & Data Cleaning
   genuinely-monthly data concentrated in a single month. Annual reporters are now
   identified using the entity-level ``reporting_frequency_code_generator`` /
   ``reporting_frequency_code_boiler`` columns added in :pr:`5799` (available since
-  2018), falling back to the plant-level ``reporting_frequency_code_plant`` where
-  the entity-level code isn't available (e.g. prior to 2018), and finally to "A"
-  (annual) where neither is available. Annually-reported values are summed across
-  all months and distributed evenly, rather than assuming the total appears only in
-  January or December. Thanks to :user:`grgmiller` for identifying and fixing this.
-  See :issue:`5420`.
+  2018) where present, falling back to a data-driven heuristic for entity-years
+  without an entity-level code (e.g. prior to 2018) that flags a lump-sum annual
+  report only when exactly one month has a real value and every other month is
+  strictly unreported. Where neither signal applies, the data is left untouched,
+  i.e. assumed to be reported monthly -- this is far more accurate than the
+  plant-level ``reporting_frequency_code_plant`` fallback used previously, which
+  was never populated for genuine annual reporters and had an ~11% false-positive
+  rate against known-monthly entities. Also fixed a related bug where, for an
+  entity-year with fewer than 12 monthly rows (e.g. a generator that began
+  operating partway through the year), the annual total was divided by a
+  hardcoded 12 and only written onto the rows that already existed, silently
+  discarding the undistributed remainder; it's now divided by the actual number
+  of rows so the total is always conserved. Thanks to :user:`grgmiller` for
+  identifying and fixing this. See issue :issue:`5420` and PR :pr:`5820`.
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
@@ -140,11 +234,15 @@ Developer Experience
   change logs: a year only needs a row if its layout differs from the year before. Only
   working partitions are filled in, ``file_map.csv`` lists every year that is mapped,
   and ``-1`` marks data that doesn't exist. Extractors now take their metadata as a
-  constructor argument. See :issue:`5289` and :pr:`5724`.
+  constructor argument. See issue :issue:`5289` and PR :pr:`5724`.
 * Pyrefly type checking and a minimum of 80% type coverage are now required, enforced
   by new ``pyrefly-check`` and ``pyrefly-coverage`` pre-commit hooks and a
   ``ci-pyrefly`` GitHub Actions job (pre-commit.ci can't run them). The CI logs also
-  summarize the baselined errors and remaining typing gaps. See :pr:`5783`.
+  summarize the baselined errors and remaining typing gaps. See PR :pr:`5783`.
+* Updated our community development workflow to permit it to be called from other
+  repositories without having to maintain manual copies. See PR :pr:`5793`.
+* Fixed bug in metadata tests causing erroneous failures on irrelevant files. See PR
+  :pr:`5802`.
 
 .. _release-v2026.11.0:
 
@@ -199,8 +297,8 @@ EIA-923
 EIA-930
 ~~~~~~~
 
-* Updated :doc:`EIA-930 <data_sources/eia930>` data through the beginning of November
-  2026. See issue :issue:`5742` and PR :pr:`5743`.
+* Updated :doc:`EIA-930 <data_sources/eia930>` data through the beginning of
+  November 2026. See issue :issue:`5742` and PR :pr:`5743`.
 
 EIA API Bulk Electricity Data
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
