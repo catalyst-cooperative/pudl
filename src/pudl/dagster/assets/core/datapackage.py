@@ -3,8 +3,9 @@
 The descriptor is written to ``$PUDL_OUTPUT/parquet/datapackage.json``, which
 is the canonical frictionless datapackage filename.  It is enriched with
 per-resource file statistics (bytes, SHA-256 hash), runtime provenance fields
-(UUID ``id``, ``git_sha``, ``git_tags``), per-source Zenodo DOIs, and links to
-the PUDL documentation page for each data source.
+(UUID ``id``, ``git_sha``, ``git_tags``, and a ``build`` block describing the build
+that produced it), per-source Zenodo DOIs, and links to the PUDL documentation page for
+each data source.
 """
 
 import hashlib
@@ -25,6 +26,7 @@ import dagster as dg
 
 import pudl.logging_helpers
 from pudl import PUDL_ROOT_PATH
+from pudl.deploy.release_identity import collect_build_info, docs_version_slug
 from pudl.metadata.classes import Package
 from pudl.workspace.datastore import ZenodoDoiSettings
 
@@ -122,28 +124,6 @@ def _collect_git_provenance() -> dict:
     return provenance
 
 
-def _docs_version_slug(version: str | None = None) -> str:
-    """Return the Sphinx documentation version slug for a PUDL version string.
-
-    All non-release versions should have a .devN suffix (e.g. ``v2026.5.1.dev6``) in
-    which case we point at the nightly docs. Otherwise we check that the version matches
-    our basic version pattern and if so we point at the versioned docs.
-
-    ``0.0.0`` is a special case which means no version could be obtained via hatch-vcs
-    and is treated as a dev version.
-    """
-    if version is None or "dev" in version or version == "0.0.0":
-        return "nightly"
-
-    if not version.startswith("20"):
-        raise ValueError(
-            f"Unexpected version format in datapackage compilation: {version}"
-        )
-    # importlib.metadata versions derived from our tags do NOT include the leading 'v'.
-    # Prefix with 'v' to match the version slug format used in the PUDL docs URLs.
-    return f"v{version}"
-
-
 def _enrich_sources(
     descriptor: dict,
     zenodo_dois: ZenodoDoiSettings,
@@ -188,7 +168,7 @@ class FileStats(TypedDict):
     hash: str
 
 
-def _file_stats(parquet_file: Path) -> FileStats:
+def file_stats(parquet_file: Path) -> FileStats:
     """Return the ``bytes`` and ``hash`` descriptor fields for one parquet file."""
     with parquet_file.open("rb") as fh:
         digest = hashlib.file_digest(fh, "sha256").hexdigest()
@@ -287,7 +267,7 @@ def _hash_files(files: Sequence[Path], max_workers: int) -> dict[Path, FileStats
         f"Hashing {len(files)} parquet file(s) with up to {max_workers} threads."
     )
     with ThreadPoolExecutor(max_workers=max_workers) as pool:
-        return dict(zip(files, pool.map(_file_stats, files), strict=True))
+        return dict(zip(files, pool.map(file_stats, files), strict=True))
 
 
 def _apply_stats(resource: _PendingResource, stats: dict[Path, FileStats]) -> None:
@@ -425,9 +405,10 @@ def build_datapackage_asset(
         descriptor["created"] = datetime.now(UTC).isoformat()
         descriptor["id"] = str(uuid.uuid4())
         descriptor.update(_collect_git_provenance())
+        descriptor["build"] = collect_build_info(package.version)
 
         zenodo_dois: ZenodoDoiSettings = context.resources.zenodo_dois
-        _enrich_sources(descriptor, zenodo_dois, _docs_version_slug(package.version))
+        _enrich_sources(descriptor, zenodo_dois, docs_version_slug(package.version))
 
         parquet_path = context.resources.pudl_paths.parquet_path()
         enrich_start = time.perf_counter()

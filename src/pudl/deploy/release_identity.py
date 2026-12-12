@@ -428,7 +428,7 @@ def stamp_release_metadata(local_path: Path, identity: ReleaseIdentity) -> None:
     """
     # Imported here: the datapackage module pulls in Dagster, which the rest of the
     # deploy code shouldn't need just to be imported.
-    from pudl.dagster.assets.core.datapackage import _file_stats  # noqa: PLC0415
+    from pudl.dagster.assets.core.datapackage import file_stats  # noqa: PLC0415
 
     parquet_dir = local_path / "parquet"
     descriptor_path = parquet_dir / "datapackage.json"
@@ -441,7 +441,7 @@ def stamp_release_metadata(local_path: Path, identity: ReleaseIdentity) -> None:
     _stamp_datasources_duckdb(local_path / "pudl.duckdb", identity.git_tag)
 
     [resource] = [r for r in descriptor["resources"] if r["name"] == DATASOURCES_TABLE]
-    resource.update(_file_stats(parquet_file))
+    resource.update(file_stats(parquet_file))
     descriptor_path.write_text(json.dumps(descriptor, indent=2))
 
     (local_path / identity.marker_name).write_text(identity.build_id)
@@ -465,7 +465,7 @@ def _descriptor_problems(
     Returns:
         A description of each disagreement. Empty if there are none.
     """
-    from pudl.dagster.assets.core.datapackage import _file_stats  # noqa: PLC0415
+    from pudl.dagster.assets.core.datapackage import file_stats  # noqa: PLC0415
 
     parquet_dir = local_path / "parquet"
     descriptor = json.loads((parquet_dir / "datapackage.json").read_text())
@@ -491,7 +491,7 @@ def _descriptor_problems(
         )
 
     [resource] = [r for r in descriptor["resources"] if r["name"] == DATASOURCES_TABLE]
-    actual = _file_stats(parquet_dir / f"{DATASOURCES_TABLE}.parquet")
+    actual = file_stats(parquet_dir / f"{DATASOURCES_TABLE}.parquet")
     if (resource.get("bytes"), resource.get("hash")) != (
         actual["bytes"],
         actual["hash"],
