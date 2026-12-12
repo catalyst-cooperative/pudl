@@ -1840,7 +1840,12 @@ def distribute_annually_reported_data_to_months_if_annual(
     Entities coded "AM" report true monthly values via the annual survey form,
     so they are treated the same as "M" entities: their data is left untouched.
     The monthly values reported by annual reporters are summed to the annual
-    level, and then distributed evenly across all 12 months.
+    level, and then distributed evenly across all of that entity-year's rows
+    (12 for a full calendar year; fewer for a generator or boiler that only
+    existed for part of the year). This function never creates new rows, so
+    the total is always divided across however many rows actually exist for
+    that entity-year -- not a hardcoded 12 -- so the full annual total is
+    always conserved.
 
     Args:
         df: A dataframe of either generation or boiler-fuel data, loaded from
@@ -1930,8 +1935,15 @@ def distribute_annually_reported_data_to_months_if_annual(
             f"({n_annual_plant_years / n_plant_years:.1%})."
         )
 
+        # Divide by the actual number of rows in the entity-year, not a hardcoded
+        # 12: an entity-year with fewer than 12 monthly rows (e.g. a generator
+        # that began operating partway through the year) only has that many rows
+        # to receive a share of the annual total. Dividing by a hardcoded 12
+        # would silently discard the undistributed remainder, since this
+        # function never creates new rows -- it only fills in the ones that
+        # already exist.
         df_out[data_column_name] = df_out[data_column_name].mask(
-            is_annual, annual_total / 12
+            is_annual, annual_total / n_group_total
         )
         df_out = df_out.drop(
             columns=[

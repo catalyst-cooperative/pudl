@@ -252,6 +252,11 @@ def test_distribute_annually_reported_data_heuristic_handles_partial_year():
     """The lump-sum heuristic generalizes to entity-years with fewer than 12
     monthly rows (e.g. a generator that began operating partway through the
     year), not just a literal count of 11 missing months.
+
+    The annual total is conserved by dividing across however many rows the
+    entity-year actually has (4 here), not a hardcoded 12: this function never
+    creates new rows, so dividing by 12 regardless of row count would silently
+    discard the undistributed remainder.
     """
     annual_total = 300.0
     df = pd.read_csv(
@@ -272,7 +277,8 @@ def test_distribute_annually_reported_data_heuristic_handles_partial_year():
         entity_reporting_frequency_col="reporting_frequency_code_generator",
         freq="MS",
     )
-    assert (out["net_generation_mwh"] == annual_total / 12).all()
+    assert (out["net_generation_mwh"] == annual_total / 4).all()
+    assert out["net_generation_mwh"].sum() == annual_total
 
 
 def test_distribute_annually_reported_data_no_signal_left_untouched(caplog):
@@ -311,6 +317,34 @@ def test_distribute_annually_reported_data_no_signal_left_untouched(caplog):
         out,
     )
     assert "assumed monthly" in caplog.text
+
+
+def test_distribute_annually_reported_data_conserves_total_with_single_row():
+    """Regression test: an entity-year with only one reported row still has its
+    total conserved exactly, not divided by a hardcoded 12.
+
+    Before this fix, a hardcoded ``/ 12`` here would silently discard 11/12 of
+    the annual total for an entity-year with just one row, since this function
+    never creates new rows to hold the undistributed remainder.
+    """
+    annual_total = 1200.0
+    df = pd.read_csv(
+        StringIO(
+            f"""plant_id_eia,report_date,generator_id,net_generation_mwh,reporting_frequency_code_generator
+95,2021-06-01,1,{annual_total},A
+"""
+        )
+    ).pipe(apply_pudl_dtypes, field_namespace="eia")
+
+    out = allocate_gen_fuel.distribute_annually_reported_data_to_months_if_annual(
+        df=df,
+        key_columns=["plant_id_eia", "generator_id", "report_date"],
+        data_column_name="net_generation_mwh",
+        entity_reporting_frequency_col="reporting_frequency_code_generator",
+        freq="MS",
+    )
+    assert out["net_generation_mwh"].sum() == annual_total
+    assert (out["net_generation_mwh"] == annual_total).all()
 
 
 # Test data constants
