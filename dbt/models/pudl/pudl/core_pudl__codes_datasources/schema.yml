@@ -4,10 +4,17 @@ sources:
     tables:
       - name: core_pudl__codes_datasources
         data_tests:
-          - expect_columns_not_all_null
+          - expect_columns_not_all_null:
+              description: |-
+                pudl_git_tag is null for outputs not produced by a tagged build, such
+                as local development runs and the CI pytest ETL.
+              arguments:
+                exclude_columns:
+                  - pudl_git_tag
           - check_row_counts_per_partition
         columns:
           - name: datasource
           - name: partitions
           - name: doi
-          - name: pudl_version
+          - name: pudl_git_sha
+          - name: pudl_git_tag

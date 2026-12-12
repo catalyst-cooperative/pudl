@@ -603,6 +603,8 @@ def test_partitions_for_datasource_table(
     assert global_data_config.pudl is not None
     ds = Datastore(local_cache_path=pudl_test_paths.pudl_input)
     datasource = global_data_config.pudl.make_datasources_table(ds)
+    assert "pudl_version" not in datasource.columns
+    assert {"pudl_git_sha", "pudl_git_tag"} <= set(datasource.columns)
     datasets = global_data_config.pudl.get_datasets().keys()
     if datasource.empty and datasets != 0:
         raise AssertionError(

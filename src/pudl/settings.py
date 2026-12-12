@@ -18,8 +18,8 @@ from pydantic import (
 )
 from pydantic_settings import BaseSettings
 
-import pudl
 import pudl.logging_helpers
+from pudl.deploy.release_identity import get_build_git_sha, get_build_git_tag
 from pudl.metadata.classes import DataSource
 from pudl.workspace.datastore import Datastore, ZenodoDoi
 
@@ -742,7 +742,8 @@ class PudlDataConfig(FrozenBaseModel):
                 ],
             }
         )
-        df["pudl_version"] = pudl.__version__
+        df["pudl_git_sha"] = get_build_git_sha()
+        df["pudl_git_tag"] = get_build_git_tag()
         return df
 
 
