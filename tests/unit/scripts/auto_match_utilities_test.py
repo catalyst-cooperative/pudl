@@ -317,6 +317,121 @@ def test_add_new_matches_assigns_new_ids_and_notes_param(
 
 
 @pytest.mark.parametrize(
+    "overrides_rows, matches_rows, expected_new_ids",
+    [
+        # A single brand-new utility: the first new ID must be max + 1, not max
+        (
+            [
+                {"utility_id_ferc1": 1, "utility_id_eia": 2, "utility_id_pudl": 5},
+            ],
+            [
+                {
+                    "utility_id_ferc1": 10,
+                    "utility_id_eia": 20,
+                    "utility_id_pudl_ferc1": pd.NA,
+                    "utility_id_pudl_eia": pd.NA,
+                    "cleaned_utility_name": "brand new",
+                }
+            ],
+            [6],
+        ),
+        # Two new groups plus a record that keeps an existing ID: the kept record
+        # must not consume a group number, so the new IDs stay contiguous
+        (
+            [
+                {"utility_id_ferc1": 1, "utility_id_eia": pd.NA, "utility_id_pudl": 9},
+                {"utility_id_ferc1": pd.NA, "utility_id_eia": 2, "utility_id_pudl": 10},
+            ],
+            [
+                {
+                    "utility_id_ferc1": 110,
+                    "utility_id_eia": 210,
+                    "utility_id_pudl_ferc1": pd.NA,
+                    "utility_id_pudl_eia": pd.NA,
+                    "cleaned_utility_name": "alpha",
+                },
+                {
+                    "utility_id_ferc1": 111,
+                    "utility_id_eia": 211,
+                    "utility_id_pudl_ferc1": pd.NA,
+                    "utility_id_pudl_eia": pd.NA,
+                    "cleaned_utility_name": "beta",
+                },
+                {
+                    "utility_id_ferc1": 1,
+                    "utility_id_eia": 999,
+                    "utility_id_pudl_ferc1": 9,
+                    "utility_id_pudl_eia": pd.NA,
+                    "cleaned_utility_name": "keeps existing id",
+                },
+            ],
+            [11, 12],
+        ),
+        # Two matches in the same group share one new ID
+        (
+            [
+                {"utility_id_ferc1": 10, "utility_id_eia": pd.NA, "utility_id_pudl": 5},
+            ],
+            [
+                {
+                    "utility_id_ferc1": 100,
+                    "utility_id_eia": 200,
+                    "utility_id_pudl_ferc1": pd.NA,
+                    "utility_id_pudl_eia": pd.NA,
+                    "cleaned_utility_name": "acme",
+                },
+                {
+                    "utility_id_ferc1": 101,
+                    "utility_id_eia": 201,
+                    "utility_id_pudl_ferc1": pd.NA,
+                    "utility_id_pudl_eia": pd.NA,
+                    "cleaned_utility_name": "acme",
+                },
+            ],
+            [6, 6],
+        ),
+    ],
+    ids=[
+        "single-new-id",
+        "kept-id-does-not-consume-a-group",
+        "same-group-shares-new-id",
+    ],
+)
+def test_add_new_matches_assigns_unique_ids(
+    overrides_rows, matches_rows, expected_new_ids
+):
+    """Newly assigned PUDL IDs are unique and never collide with existing IDs.
+
+    Regression test for issue #5823: numbering groups over all records and
+    offsetting a 0-based group number by the current maximum assigned the first
+    new ID *equal to* the maximum, silently merging the new utility with
+    whichever utility already held the maximum ID.
+    """
+    existing_glue_df = pd.DataFrame(overrides_rows)
+    matches_new = pd.DataFrame(matches_rows)
+
+    updated = amu.add_new_matches_to_dataframe(
+        matches_new=matches_new, existing_glue_df=existing_glue_df
+    )
+
+    assert updated is not None
+    existing_ids = set(existing_glue_df["utility_id_pudl"])
+    # Only the records appended by the matcher carry a note; of those, the ones
+    # whose ID is absent from the existing spreadsheet were newly assigned.
+    new_records = updated[updated["notes"].notna()]
+    assigned = sorted(
+        new_records.loc[
+            ~new_records["utility_id_pudl"].isin(existing_ids), "utility_id_pudl"
+        ].tolist()
+    )
+    assert assigned == sorted(expected_new_ids)
+    # No newly assigned ID may collide with an existing ID...
+    assert not set(assigned) & existing_ids
+    # ...and every appended record ends up with an ID.
+    assert new_records["utility_id_pudl"].notna().all()
+
+
+@pytest.mark.parametrize(
     "overrides_rows, matches_rows",
     [
         # FERC and EIA present in overrides with different PUDL ids -> raise

@@ -205,14 +205,22 @@ def add_new_matches_to_dataframe(
     # We use the cleaned utility name to do this as this is the field
     # we used to originally join these records.
     # TODO: If we introduce different joining methods (e.g., address), revise this method.
-    updates_df = updates_df.assign(
-        group_id=lambda x: x.groupby("cleaned_utility_name").ngroup()
+    # Groups are numbered only among the records that still need a new ID, and the
+    # numbering starts one past the current maximum: a 0-based group number offset
+    # by the current maximum would assign the first new ID an already-occupied value,
+    # and records that keep an existing ID would consume group numbers, leaving gaps.
+    new_id_groups = (
+        updates_df[updates_df["utility_id_pudl"].isna()]
+        .groupby("cleaned_utility_name")
+        .ngroup()
     )
     # Then use this value to fill NAs in the utility ID PUDL.
-    updates_df["utility_id_pudl"] = updates_df.utility_id_pudl.fillna(
-        updates_df.group_id + max(existing_glue_df.utility_id_pudl)
-    ).astype("Int64")
-    updates_df = updates_df.drop(columns=["group_id", "cleaned_utility_name"])
+    updates_df["utility_id_pudl"] = (
+        updates_df["utility_id_pudl"]
+        .fillna(new_id_groups + max(existing_glue_df.utility_id_pudl) + 1)
+        .astype("Int64")
+    )
+    updates_df = updates_df.drop(columns=["cleaned_utility_name"])
     # Add a note to these records to help us quickly identify which were matched automatically.s
     updates_df["notes"] = (
         f"These records were automatically matched based on utility name on {pd.to_datetime('today').strftime('%m/%d/%Y')}"
