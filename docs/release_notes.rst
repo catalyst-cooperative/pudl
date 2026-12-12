@@ -26,19 +26,14 @@ New Data Tests & Validations
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-* Outputs of a build that is deployed under a different identity than the one it
-  was built with (e.g. a branch build deployed as a ``v20*`` release) are now stamped
-  at deploy time with the identity they are actually deployed as. The datapackage
-  ``version``, its versioned docs URLs and ``git_tags``, the ``pudl_git_tag`` column
-  in ``core_pudl__codes_datasources`` (in the Parquet, SQLite and DuckDB outputs) and
-  the ``stable-*`` provenance marker file now all agree with the deployed tag, and the
-  deployment fails before upload if they don't. The build's own identity is preserved
-  in a new ``build`` block in the datapackage descriptor, which is also added to the
-  FERC EQR datapackage. See issues :issue:`5759`, :issue:`5767`.
-* Replaced the ``pudl_version`` column in ``core_pudl__codes_datasources``, which was
-  often an undefined or non-unique development version, with ``pudl_git_sha`` (the
-  commit that generated the data) and ``pudl_git_tag`` (the tag it was deployed as).
-  This is a breaking change for anything reading ``pudl_version``. See issue
+* Deployed outputs are now stamped with the tag and version they are actually deployed
+  as, even if they were built under a different one: the datapackage version and docs
+  URLs, the git tag in ``core_pudl__codes_datasources``, and the ``stable-*`` marker
+  file. Builds also record their own identity in a new datapackage ``build`` block. See
+  issues :issue:`5759`, :issue:`5767`.
+* Replaced the ``pudl_version`` column in ``core_pudl__codes_datasources`` with
+  ``pudl_git_sha`` and ``pudl_git_tag``, which identify the code that generated the
+  data. This is a breaking change for anything reading ``pudl_version``. See issue
   :issue:`5759`.
 
 Performance Improvements
