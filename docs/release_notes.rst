@@ -26,6 +26,15 @@ New Data Tests & Validations
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+* Fixed ``unit_id_pudl`` being null for generators with an EIA-860
+  ``unit_id_eia`` ("Unit Code") but no boiler at all, such as the
+  boilerless combustion turbines of a combined cycle plant. These
+  generators are now connected to their siblings via the shared unit
+  code, and ``unit_id_pudl`` is now also available on
+  ``core_eia860__scd_generators`` for every generator, boilerless ones
+  included. See issue :issue:`5778`, related to :issue:`1769`, and PR
+  :pr:`5858`.
+
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
