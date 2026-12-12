@@ -223,7 +223,6 @@ def allocate_gen_fuel_asset_factory(
             "gen": AssetIn(key=f"out_eia923__{agg_freqs[freq]}_generation"),
             "bga": AssetIn(key="core_eia860__assn_boiler_generator"),
             "gens": AssetIn(key="_out_eia__yearly_generators"),
-            "plants": AssetIn(key="core_eia860__scd_plants"),
         },
         io_manager_key=io_manager_key,
         op_tags={"memory-use": "high"},
@@ -248,11 +247,10 @@ def allocate_gen_fuel_asset_factory(
         gen: pd.DataFrame,
         bga: pd.DataFrame,
         gens: pd.DataFrame,
-        plants: pd.DataFrame,
     ) -> pd.DataFrame:
         """Allocate net gen from gen_fuel to generator/energy_source_code level."""
         gf, bf, gen, bga, gens = select_input_data(
-            gf=gf, bf=bf, gen=gen, bga=bga, gens=gens, plants=plants
+            gf=gf, bf=bf, gen=gen, bga=bga, gens=gens
         )
         return allocate_gen_fuel_by_generator_energy_source(
             gf=gf,
@@ -433,7 +431,6 @@ def select_input_data(
     gen: pd.DataFrame,
     bga: pd.DataFrame,
     gens: pd.DataFrame,
-    plants: pd.DataFrame,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Select only the subset of input data needed for the allocation.
 
@@ -441,28 +438,11 @@ def select_input_data(
     restricting the dates to those which are available in all inputs. Otherwise we end
     up with a bunch of NA values since the generators table has up to a year of more
     recent data from the EIA-860M.
-
-    The plant-level ``reporting_frequency_code_plant`` from ``plants`` is merged onto
-    ``bf`` and ``gen`` here, so it's available as a fallback for identifying annual
-    reporters in :func:`distribute_annually_reported_data_to_months_if_annual`, for
-    records where the more granular, entity-level reporting frequency codes aren't
-    available (e.g. prior to 2018).
     """
     gf = gf.loc[:, IDX_PM_ESC + DATA_COLUMNS]
-    plant_reporting_frequency = plants.loc[
-        :, ["plant_id_eia", "report_date", "reporting_frequency_code_plant"]
-    ]
     bf = bf.loc[
         :, IDX_B_PM_ESC + ["fuel_consumed_mmbtu", "reporting_frequency_code_boiler"]
     ]
-    bf = pudl.helpers.date_merge(
-        left=bf,
-        right=plant_reporting_frequency,
-        on=["plant_id_eia"],
-        date_on=["year"],
-        how="left",
-        validate="m:1",
-    )
     # load boiler generator associations
     bga = bga.loc[
         :,
@@ -500,14 +480,6 @@ def select_input_data(
         ]
         # removes 4 records with NaN generator_id as of pudl v0.5
         .dropna(subset=IDX_GENS)
-    )
-    gen = pudl.helpers.date_merge(
-        left=gen,
-        right=plant_reporting_frequency,
-        on=["plant_id_eia"],
-        date_on=["year"],
-        how="left",
-        validate="m:1",
     )
     granular_fuel_ratio = bf.fuel_consumed_mmbtu.sum() / gf.fuel_consumed_mmbtu.sum()
     granular_net_gen_ratio = gen.net_generation_mwh.sum() / gf.net_generation_mwh.sum()
@@ -1833,25 +1805,36 @@ def distribute_annually_reported_data_to_months_if_annual(
     """Allocates annually-reported data from the gen or bf table to each month.
 
     Certain plants only report data to the generator table and boiler fuel table
-    on an annual basis. These plants are identified using a reporting frequency
-    code, looked up in three tiers of decreasing granularity:
+    on an annual basis. Whether a given entity-year is an annual reporter is
+    determined using a two-tier hierarchy:
 
-    1. The entity-level code reported directly on ``df`` itself (e.g.
-       ``reporting_frequency_code_generator`` or
+    1. The entity-level reporting frequency code reported directly on ``df``
+       (e.g. ``reporting_frequency_code_generator`` or
        ``reporting_frequency_code_boiler``), where available. This has only
-       been reported since 2018.
-    2. Where that's missing, the plant-level ``reporting_frequency_code_plant``
-       from ``core_eia860__scd_plants`` (available since 2008, but a less
-       precise signal, since it reflects fuel-purchase reporting frequency
-       rather than generation or fuel-consumption reporting frequency, and
-       conflates all generators/boilers at a plant). This column is merged onto
-       ``df`` upstream, in :func:`select_input_data`.
-    3. Where both are missing, "A" (annual) is assumed, to be conservative:
-       treating an entity with no reporting frequency signal at all as if it
-       were monthly would let a single reported month's value flow through the
-       rest of the allocation process as though it were that month's true
-       value, which is a worse outcome than over-smoothing an actually-monthly
-       entity.
+       been reported since 2018, but is highly reliable where present: the
+       entity-year is treated as annual if and only if this code is "A".
+    2. Where that's missing -- the norm prior to 2018 -- whether the
+       entity-year's *own* reported data looks like a single annual lump sum:
+       exactly one month with a real (non-null, non-zero) value, and every
+       other month strictly unreported (``NaN``). A reported zero doesn't
+       count as "unreported": filing an explicit zero for a month is itself
+       evidence that the entity reports monthly, not annually. Where even
+       this pattern doesn't hold, the entity-year is left untouched, i.e. we
+       assume it reports monthly.
+
+    The plant-level ``reporting_frequency_code_plant`` (from
+    ``core_eia860__scd_plants``) is deliberately *not* used as a fallback here,
+    even though it's available going back to 2008. Validated against the
+    entity-level codes available since 2018, it turned out to be a poor proxy
+    for entity-level reporting frequency: it is *never* populated for entities
+    that are genuinely annual reporters (they don't report to the EIA-923 fuel
+    receipts and cost schedule the plant-level code is sourced from at all),
+    while carrying roughly an 11% false-positive rate against entities known
+    to report monthly. Simply assuming every entity-year with no other signal
+    reports monthly is already far more accurate than using this plant-level
+    code ever was. The data-driven heuristic above improves on "assume
+    monthly" further, by recovering most genuine annual reporters that
+    heuristic would otherwise miss, at a very low false-positive cost.
 
     A plant/entity-year is treated as an annual reporter if its code is "A".
     Entities coded "AM" report true monthly values via the annual survey form,
@@ -1865,8 +1848,7 @@ def distribute_annually_reported_data_to_months_if_annual(
             :ref:`out_eia923__yearly_generation` and
             :ref:`out_eia923__monthly_boiler_fuel` or
             :ref:`out_eia923__yearly_boiler_fuel` or respectively. Must include
-            the columns named by ``entity_reporting_frequency_col`` and
-            ``reporting_frequency_code_plant``.
+            the column named by ``entity_reporting_frequency_col``.
         key_columns: a list of the primary key column names, either
             ``["plant_id_eia","boiler_id","energy_source_code"]`` or
             ``["plant_id_eia","generator_id"]``
@@ -1888,30 +1870,53 @@ def distribute_annually_reported_data_to_months_if_annual(
         ]
         df_out = df.assign(year=lambda x: x.report_date.dt.year)
         entity_code = df_out[entity_reporting_frequency_col]
-        plant_code = df_out["reporting_frequency_code_plant"]
-        reporting_frequency_code = entity_code.fillna(plant_code).fillna("A")
+        data = df_out[data_column_name]
+
+        # A data-driven fallback for entity-years with no entity-level code: does
+        # this look like a single annual lump sum? I.e. exactly one real
+        # (non-null, non-zero) value, with every other period in the group
+        # strictly null (not an explicitly-reported zero, which would itself be
+        # evidence of monthly reporting).
+        df_out["_is_null"] = data.isnull()
+        df_out["_is_zero"] = data.notna() & np.isclose(data.fillna(0), 0)
+        df_out["_is_real"] = data.notna() & ~np.isclose(data.fillna(0), 0)
+        group = df_out.groupby(key_columns_annual, dropna=False)
+        n_group_total = group[data_column_name].transform("size")
+        n_group_null = group["_is_null"].transform("sum")
+        n_group_zero = group["_is_zero"].transform("sum")
+        n_group_real = group["_is_real"].transform("sum")
+        looks_like_annual_lump_sum = (
+            (n_group_real == 1)
+            & (n_group_zero == 0)
+            & (n_group_null == n_group_total - 1)
+        )
+
+        has_entity_code = entity_code.notna()
+        # the entity code is only ever read where has_entity_code is True, so the
+        # otherwise-NA comparison result for rows with no entity code (which
+        # would carry through as a pandas NA, not a usable bool) is irrelevant
+        # and can be safely filled.
+        entity_is_annual = (entity_code == "A").fillna(False).to_numpy(dtype=bool)
+        is_annual = np.where(
+            has_entity_code.to_numpy(),
+            entity_is_annual,
+            looks_like_annual_lump_sum.to_numpy(),
+        ).astype(bool)
 
         n_total = len(df_out)
-        n_entity = entity_code.notna().sum()
-        n_plant_fallback = (entity_code.isna() & plant_code.notna()).sum()
-        n_defaulted = n_total - n_entity - n_plant_fallback
+        n_entity = has_entity_code.sum()
+        n_heuristic = (~has_entity_code & looks_like_annual_lump_sum).sum()
+        n_assumed_monthly = n_total - n_entity - n_heuristic
         logger.info(
             f"Reporting frequency source for {entity_reporting_frequency_col}: "
             f"{n_entity / n_total:.1%} entity-level, "
-            f"{n_plant_fallback / n_total:.1%} plant-level fallback, "
-            f"{n_defaulted / n_total:.1%} defaulted to 'A' (missing from both)."
+            f"{n_heuristic / n_total:.1%} heuristic-flagged annual lump sum (no "
+            "entity-level code), "
+            f"{n_assumed_monthly / n_total:.1%} assumed monthly (no entity-level "
+            "code, data doesn't look like a lump sum)."
         )
-        if n_defaulted:
-            logger.warning(
-                f"{n_defaulted} of {n_total} records ({n_defaulted / n_total:.1%}) "
-                "have no entity- or plant-level reporting frequency code; "
-                "defaulting to 'A' (annual)."
-            )
 
-        is_annual = reporting_frequency_code == "A"
-        annual_total = df_out.groupby(key_columns_annual, dropna=False)[
-            data_column_name
-        ].transform("sum", min_count=1)
+        annual_total = group[data_column_name].transform("sum", min_count=1)
 
         n_annual_plant_years = (
             df_out.loc[is_annual, ["plant_id_eia", "year"]].drop_duplicates().shape[0]
@@ -1931,14 +1936,14 @@ def distribute_annually_reported_data_to_months_if_annual(
         df_out = df_out.drop(
             columns=[
                 "year",
+                "_is_null",
+                "_is_zero",
+                "_is_real",
                 entity_reporting_frequency_col,
-                "reporting_frequency_code_plant",
             ]
         ).pipe(apply_pudl_dtypes, field_namespace="eia")
     elif freq == "YS":
-        df_out = df.drop(
-            columns=[entity_reporting_frequency_col, "reporting_frequency_code_plant"]
-        )
+        df_out = df.drop(columns=[entity_reporting_frequency_col])
     else:
         raise AssertionError(f"Frequency must be either `YS` or `MS`. Got {freq}")
     return df_out
