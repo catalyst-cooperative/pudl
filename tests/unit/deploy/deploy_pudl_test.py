@@ -1,6 +1,7 @@
 """Test distribution logic for ETL outputs."""
 
 import hashlib
+import json
 import threading
 import zipfile
 from pathlib import Path
@@ -17,6 +18,7 @@ from pudl.deploy.pudl import (
     DeployStage,
     StageResult,
     StageStatus,
+    _get_build_version,
     build_deploy_zulip_message,
     clear_deployment_path,
     download_build_outputs,
@@ -50,16 +52,63 @@ def test_download_build_outputs_copies_raw_files(tmp_path):
     assert (local_path / "parquet" / "table1.parquet").read_text() == "p1"
 
 
-def test_prepare_outputs_for_distribution(tmp_path):
+@pytest.mark.parametrize(
+    "descriptor,expected",
+    [
+        (
+            {"version": "2026.7.1.dev3", "build": {"version": "2026.7.1.dev3"}},
+            "2026.7.1.dev3",
+        ),
+        # Stamped descriptors keep the build's version in the build block.
+        (
+            {"version": "2026.7.0", "build": {"version": "2026.7.1.dev3"}},
+            "2026.7.1.dev3",
+        ),
+        # Builds from before the build block existed.
+        ({"version": "2026.6.1.dev8"}, "2026.6.1.dev8"),
+        ({"version": "2026.6.1.dev8", "build": {"build_id": "x"}}, "2026.6.1.dev8"),
+    ],
+)
+def test_get_build_version(tmp_path, descriptor, expected):
+    """The build's own version is found whether or not it has a build block."""
+    (tmp_path / "parquet").mkdir()
+    (tmp_path / "parquet" / "datapackage.json").write_text(json.dumps(descriptor))
+    assert _get_build_version(tmp_path) == expected
+
+
+def test_prepare_outputs_aborts_if_stamping_is_inconsistent(mocker, tmp_path):
+    """Outputs that fail verification are never zipped or distributed."""
+    mocker.patch("pudl.deploy.pudl.stamp_release_metadata")
+    mocker.patch("pudl.deploy.pudl.run_git", return_value="f" * 40)
+    mocker.patch(
+        "pudl.deploy.pudl.verify_release_metadata",
+        side_effect=AssertionError("Stamped outputs are inconsistent"),
+    )
+    build_id = "branch-2026-07-04-0600-abc123456-main"
+    (tmp_path / "parquet").mkdir()
+    (tmp_path / "parquet" / "datapackage.json").write_text('{"version": "1"}')
+    plan = DeploymentPlan(git_tag=build_id, environment="staging")
+
+    with pytest.raises(AssertionError, match="inconsistent"):
+        prepare_outputs_for_distribution(tmp_path, UPath(tmp_path / build_id), plan)
+
+    assert not list(tmp_path.glob("*.zip"))
+
+
+def test_prepare_outputs_for_distribution(mocker, tmp_path):
     """Test complete output preparation workflow.
 
     Operates directly on ``output_dir`` -- ``prepare_outputs_for_distribution``
     assumes ``download_build_outputs`` has already populated it and no longer does
     any downloading itself. ``build_path`` is only used to derive the build ID, so
-    it doesn't need to exist on disk.
+    it doesn't need to exist on disk. Stamping the release identity is tested
+    separately, in ``release_identity_test.py``.
     """
+    stamp = mocker.patch("pudl.deploy.pudl.stamp_release_metadata")
+    verify = mocker.patch("pudl.deploy.pudl.verify_release_metadata")
+    mocker.patch("pudl.deploy.pudl.run_git", return_value="f" * 40 + "\n")
     output_dir = tmp_path / "output"
-    build_id = "2026-07-04-0600-abc123456-main"
+    build_id = "branch-2026-07-04-0600-abc123456-main"
     build_path = UPath(tmp_path / build_id)
     output_dir.mkdir()
     parquet_dirs = [
@@ -90,9 +139,19 @@ def test_prepare_outputs_for_distribution(tmp_path):
         parquet_dir.mkdir()
         (parquet_dir / "table1.parquet").write_text("p1")
         (parquet_dir / "table2.parquet").write_text("p2")
-        (parquet_dir / "datapackage.json").write_text("{}")
+        (parquet_dir / "datapackage.json").write_text('{"version": "2026.7.1.dev3"}')
 
-    prepare_outputs_for_distribution(output_dir, build_path)
+    plan = DeploymentPlan(
+        git_tag="branch-2026-07-04-0600-abc123456-main", environment="staging"
+    )
+    prepare_outputs_for_distribution(output_dir, build_path, plan)
+
+    # The outputs are stamped with the plan's identity, then verified, before zipping.
+    [identity] = {c.args[1] for c in stamp.call_args_list}
+    assert identity.git_tag == plan.git_tag
+    assert identity.version == "2026.7.1.dev3"
+    assert identity.build_id == build_id
+    verify.assert_called_once_with(output_dir, identity, "f" * 40)
 
     # SQLite files compressed and originals removed
     assert (output_dir / "pudl.sqlite.zip").exists()
@@ -127,14 +186,6 @@ def test_prepare_outputs_for_distribution(tmp_path):
 
     assert not (output_dir / "pudl_dbt_tests.duckdb").exists()
     assert not (output_dir / "parquet").exists()
-
-    # A marker file named after (and containing) the build ID gives distributed
-    # outputs provenance, now that the build log's filename is no longer
-    # distributed. It can't be empty -- Zenodo rejects zero-byte uploads.
-    marker = output_dir / build_id
-    assert marker.exists()
-    assert marker.stat().st_size > 0
-    assert marker.read_text() == build_id
 
     # Build/deploy logs and the "success" sentinel must never be distributed. Logs
     # live alongside the real outputs under builds.catalyst.coop (so a

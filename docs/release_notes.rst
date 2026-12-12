@@ -26,6 +26,16 @@ New Data Tests & Validations
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+* Deployed outputs are now stamped with the tag and version they are actually deployed
+  as, even if they were built under a different one: the datapackage version and docs
+  URLs, the git tag in ``core_pudl__codes_datasources``, and the ``stable-*`` marker
+  file. Builds also record their own identity in a new datapackage ``build`` block. See
+  issues :issue:`5759`, :issue:`5767` and PR :pr:`5854`.
+* Replaced the ``pudl_version`` column in ``core_pudl__codes_datasources`` with
+  ``pudl_git_sha`` and ``pudl_git_tag``, which identify the code that generated the
+  data. This is a breaking change for anything reading ``pudl_version``. See issue
+  :issue:`5759` and PR :pr:`5854`.
+
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
