@@ -152,6 +152,58 @@ Like the nightly build, each deployment saves a timestamped log to the build's
 directory in ``gs://builds.catalyst.coop`` and sends a per-stage status notification
 to the ``pudl-deployments`` Zulip stream.
 
+Build and Release Identifiers
+-----------------------------
+Because the build and the deployment are separate actions, a build can't know what its
+outputs will eventually be deployed as: the outputs of a nightly build or any other
+commit in the history of ``main`` can later be deployed as a ``vYYYY.M.P`` release once
+that commit is tagged. So the identifiers that describe the *build* are recorded when
+the outputs are built, and the identifiers that describe the *release* are stamped onto
+the outputs by ``pudl_deploy`` before they are uploaded (see
+:mod:`pudl.deploy.release_identity`).
+
+.. list-table::
+   :header-rows: 1
+   :widths: 18 30 52
+
+   * - Identifier
+     - Example
+     - What it identifies
+   * - Git commit SHA
+     - ``8d43dadf5...`` (``git_sha``, ``pudl_git_sha``)
+     - The exact code that ran. Immutable and unique. The same commit can be built
+       several times, and be deployed under several tags.
+   * - ``GIT_TAG``
+     - ``nightly-2026-12-11``, ``branch-2026-12-11-1806-8d43dadf5-my-branch``,
+       ``v2026.12.0`` (``pudl_git_tag``, ``git_tags``)
+     - A human-readable name for a commit. In the *build* it is the tag the build was
+       launched for. In the *deployment* it is the tag being deployed, which is
+       what ``pudl_deploy`` stamps into the outputs. For a release it is also the Zenodo
+       version and the name of the versioned bucket path.
+   * - ``BUILD_ID``
+     - ``nightly-2026-12-11-0100-8d43dadf5-main``
+     - One particular run of the build, and the directory in ``gs://builds.catalyst.coop``
+       holding its outputs. Distinct from the commit and tag, since a commit can be
+       built more than once. (The ``deploy-pudl`` action sets its own, unrelated
+       ``BUILD_ID`` for the deployment job. The distributed outputs record the build's
+       ID in their marker file and in the ``build`` block of the datapackage.)
+   * - ``BUILD_REF``
+     - ``main``
+     - The GitHub ref the workflow ran on. Mostly redundant with the end of
+       ``BUILD_ID`` for PUDL builds, but it is the only record of the ref for FERC EQR
+       builds.
+   * - PUDL version
+     - ``2026.12.0``, ``2026.12.1.dev3``
+     - A human-readable label computed by hatch-vcs from the most recent ``v20*`` tag.
+       Only meaningful for releases, where it is the tag without the ``v``. For
+       other builds it is a commit count since the last release, which is not unique
+       and can be undefined, so it is never used to identify a build. It appears in
+       the datapackage ``version`` and in the docs URLs embedded in the datapackage.
+   * - Datapackage ``id``
+     - A UUID
+     - One compilation of one datapackage descriptor. Changes every time the descriptor
+       is rebuilt, even for the same commit.
+
 Google Compute Engine
 ---------------------
 We use ephemeral VMs created with `Google Batch <https://cloud.google.com/batch/docs>`__
