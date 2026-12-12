@@ -43,6 +43,11 @@ def update_yaml_dois(yaml_file: Path, datasets: tuple[str, ...]) -> dict[str, di
     with Path(yaml_file).open() as f:
         data = yaml.safe_load(f)
 
+    if unknown := set(datasets) - set(data) - {"all"}:
+        raise ValueError(
+            f"Unknown dataset names (not in {yaml_file.name}): {sorted(unknown)}"
+        )
+
     for dataset_name, current_doi in data.items():
         if dataset_name in datasets or datasets == ("all",):
             # Extract record ID from DOI (e.g, grab 123456 from 10.5281/zenodo.123456)

@@ -39,7 +39,12 @@ jobs:
       - name: Run Zenodo DOI updater
         id: update
         run: |
-          pixi run update_zenodo_dois "$DATASETS"
+          # $DATASETS is a single space-separated string. Passing it quoted would
+          # give the script ONE argument ("eia176 eia191 ...") that matches no
+          # dataset name, so nothing would be checked and no changes found. Split
+          # it into a bash array first so each dataset name is its own argument.
+          read -ra DATASET_ARGS <<< "$DATASETS"
+          pixi run update_zenodo_dois "${DATASET_ARGS[@]}"
 
           # Check if any changes were made
           if git diff --quiet; then
