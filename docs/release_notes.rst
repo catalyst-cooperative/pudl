@@ -196,6 +196,28 @@ Bug Fixes & Data Cleaning
   See issue :issue:`1933` and PR :pr:`5799`.
 * Fixed entries in EIA-860 tables where the wrong county name was specified.
   See issue :issue:`5786` and PR :pr:`5787`.
+* Fixed ``allocate_gen_fuel.py`` misidentifying annual reporters in the
+  :ref:`core_eia923__monthly_boiler_fuel` and :ref:`core_eia923__monthly_generation`
+  tables. The old heuristic guessed a plant was an annual reporter from its data
+  pattern (11 months missing, with the one reported value in January or December),
+  which produced false positives for generators/boilers that simply had sparse,
+  genuinely-monthly data concentrated in a single month. Annual reporters are now
+  identified using the entity-level ``reporting_frequency_code_generator`` /
+  ``reporting_frequency_code_boiler`` columns added in :pr:`5799` (available since
+  2018) where present, falling back to a data-driven heuristic for entity-years
+  without an entity-level code (e.g. prior to 2018) that flags a lump-sum annual
+  report only when exactly one month has a real value and every other month is
+  strictly unreported. Where neither signal applies, the data is left untouched,
+  i.e. assumed to be reported monthly -- this is far more accurate than the
+  plant-level ``reporting_frequency_code_plant`` fallback used previously, which
+  was never populated for genuine annual reporters and had an ~11% false-positive
+  rate against known-monthly entities. Also fixed a related bug where, for an
+  entity-year with fewer than 12 monthly rows (e.g. a generator that began
+  operating partway through the year), the annual total was divided by a
+  hardcoded 12 and only written onto the rows that already existed, silently
+  discarding the undistributed remainder; it's now divided by the actual number
+  of rows so the total is always conserved. Thanks to :user:`grgmiller` for
+  identifying and fixing this. See issue :issue:`5420` and PR :pr:`5820`.
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
