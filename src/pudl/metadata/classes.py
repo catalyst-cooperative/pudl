@@ -2038,12 +2038,22 @@ class Resource(PudlMeta):
         )
 
     def to_frictionless(self) -> frictionless.Resource:
-        """Convert to a Frictionless Resource."""
+        """Convert to a Frictionless Resource.
+
+        A table with no primary key or foreign keys omits those properties from its
+        schema rather than writing them as empty lists. Frictionless serializes either
+        property whenever it is passed, even if empty, but the Table Schema standard
+        requires a non-empty list if the property is present.
+        """
         schema = frictionless.Schema(
-            fields=[f.to_frictionless() for f in self.schema.fields],
-            primary_key=self.schema.primary_key,
-            foreign_keys=[fk.to_frictionless() for fk in self.schema.foreign_keys],
+            fields=[f.to_frictionless() for f in self.schema.fields]
         )
+        if self.schema.primary_key:
+            schema.primary_key = self.schema.primary_key
+        if self.schema.foreign_keys:
+            schema.foreign_keys = [
+                fk.to_frictionless() for fk in self.schema.foreign_keys
+            ]
         if self.schema.pk_check_chunk_field:
             schema.custom["pk_check_chunk_field"] = self.schema.pk_check_chunk_field
 
