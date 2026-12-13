@@ -15,7 +15,9 @@ Enhancements
   longer contain empty ``primaryKey`` or ``foreignKeys`` lists for tables that have no
   such keys. The Table Schema standard requires these properties to be non-empty if
   present, so the empty lists caused the descriptors to fail validation against the
-  Data Package v2 profile.
+  Data Package v2 profile. The descriptor asset checks now validate against a vendored
+  copy of the official Data Package v2 profile, which ``frictionless`` itself does not
+  enforce, so this kind of error is caught before publication.
 
 New Data
 ^^^^^^^^
