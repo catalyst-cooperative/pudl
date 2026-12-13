@@ -9,6 +9,7 @@
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 
 import datetime as dt
+import html
 import importlib.metadata
 import os
 import pathlib
@@ -646,6 +647,22 @@ def _create_readme_image_symlink(app):
         images.symlink_to("../images")
 
 
+def unescape_llms_txt(app, exception):
+    """Decode the HTML entities that sphinx_llm leaves in ``llms.txt`` descriptions.
+
+    sphinx_llm builds each page description from the Markdown builder's output, which
+    escapes characters such as ``*`` and ``&``, so descriptions in ``llms.txt`` appear
+    as e.g. ``&#42; PUDL Data Viewer`` or ``Citations &amp; Media``. The index is plain
+    text, not HTML, so decode them.
+    """
+    if exception:
+        return
+    for path in pathlib.Path(app.outdir).rglob("llms.txt"):
+        path.write_text(
+            html.unescape(path.read_text(encoding="utf-8")), encoding="utf-8"
+        )
+
+
 def setup(app):
     """Add custom CSS defined in _static/custom.css."""
     app.add_css_file("custom.css")
@@ -662,6 +679,9 @@ def setup(app):
         app.config, "llms_txt_enabled", True
     ):
         app.connect("html-page-context", add_markdown_alternate_link)
+        # sphinx_llm writes llms.txt in its own build-finished handler (default
+        # priority 500), so run after it.
+        app.connect("build-finished", unescape_llms_txt, priority=900)
     if not keep_generated_files:
         app.connect("build-finished", cleanup_rsts)
         app.connect("build-finished", cleanup_csv_dir)

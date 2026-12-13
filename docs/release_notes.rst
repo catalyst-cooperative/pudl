@@ -18,6 +18,8 @@ Enhancements
   Data Package v2 profile. The descriptor asset checks now validate against a vendored
   copy of the official Data Package v2 profile, which ``frictionless`` itself does not
   enforce, so this kind of error is caught before publication.
+* The generated ``llms.txt`` indexes in the documentation no longer contain raw HTML
+  entities (e.g. ``&#42;`` or ``&amp;``) in page descriptions.
 
 New Data
 ^^^^^^^^
