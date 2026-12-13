@@ -11,6 +11,12 @@ v2027.XX.X (2027-XX-XX)
 Enhancements
 ^^^^^^^^^^^^
 
+* The ``datapackage.json`` descriptors for the PUDL and FERC EQR Parquet outputs no
+  longer contain empty ``primaryKey`` or ``foreignKeys`` lists for tables that have no
+  such keys. The Table Schema standard requires these properties to be non-empty if
+  present, so the empty lists caused the descriptors to fail validation against the
+  Data Package v2 profile.
+
 New Data
 ^^^^^^^^
 
