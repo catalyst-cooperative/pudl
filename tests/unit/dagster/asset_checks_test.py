@@ -47,6 +47,7 @@ import pudl.dagster.asset_checks as asset_checks
 from pudl.dagster.asset_checks import (
     SCHEMA_CHECK_NAME,
     _build_registry_from_descriptor,
+    _validate_datapackage_descriptor,
     _validate_datapackage_parquet_columns,
     _validate_datapackage_unit_strings,
     asset_check_from_packages,
@@ -832,3 +833,43 @@ def test_validate_datapackage_parquet_columns_groups_mismatched_partitions(
     assert "2 Parquet file(s)" in errors[0]
     assert "Extra in file: ['extra']" in errors[0]
     assert "Missing from file: ['b']" in errors[0]
+
+
+def _valid_descriptor() -> dict:
+    return {
+        "name": "test",
+        "$schema": "https://datapackage.org/profiles/2.0/datapackage.json",
+        "resources": [
+            {
+                "name": "table_a",
+                "path": "table_a.parquet",
+                "schema": {
+                    "fields": [{"name": "id", "type": "integer"}],
+                    "primaryKey": ["id"],
+                },
+            }
+        ],
+    }
+
+
+def test_validate_datapackage_descriptor_accepts_valid_descriptor() -> None:
+    assert _validate_datapackage_descriptor(_valid_descriptor()) == []
+
+
+@pytest.mark.parametrize("key", ["primaryKey", "foreignKeys"])
+def test_validate_datapackage_descriptor_rejects_empty_key_lists(key: str) -> None:
+    """The Table Schema standard requires keys to be non-empty if present.
+
+    ``frictionless``'s own profile accepts empty lists, so the vendored v2 profile is
+    what catches them.
+    """
+    descriptor = _valid_descriptor()
+    descriptor["resources"][0]["schema"][key] = []
+    errors = _validate_datapackage_descriptor(descriptor)
+    assert any(f"/resources/0/schema/{key}" in error for error in errors), errors
+
+
+def test_validate_datapackage_descriptor_rejects_unknown_field_type() -> None:
+    descriptor = _valid_descriptor()
+    descriptor["resources"][0]["schema"]["fields"][0]["type"] = "not_a_type"
+    assert _validate_datapackage_descriptor(descriptor)
