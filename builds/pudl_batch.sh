@@ -21,7 +21,7 @@ function send_zulip_msg() {
         return 0
     fi
 
-    set x
+    set +x
     curl --silent --show-error \
         -X POST "https://catalyst-cooperative.zulipchat.com/api/v1/messages" \
         -u "build-status-bot@catalyst-cooperative.zulipchat.com:${ZULIP_API_KEY}" \
@@ -106,7 +106,7 @@ function run_pudl_diff() {
 
 
 function trigger_deployment() {
-    set x &&
+    set +x &&
         echo "Triggering the PUDL deployment workflow using the GitHub CLI" &&
         GH_TOKEN="${PUDL_BOT_PAT}" gh workflow run deploy-pudl.yml \
             --repo catalyst-cooperative/pudl \
@@ -173,7 +173,7 @@ function set_stage_duration() {
 function get_total_build_duration() {
     local now_epoch_seconds
 
-    now_epoch_seconds=$(date %s)
+    now_epoch_seconds=$(date +%s)
     format_stage_duration "$((now_epoch_seconds - BUILD_START_EPOCH_SECONDS))"
 }
 
@@ -248,22 +248,22 @@ function notify_zulip() {
         exit 1
     fi
 
-    message="- Build ID: \`${BUILD_ID}\`${nl}"
-    message="## :time: Total Build Duration: \`[${total_build_duration}]\`${nl}${nl}"
-    message="## Build Stage Status${nl}${nl}"
-    message=":check: = SUCCESS; :x: = FAILURE; :ghost: = SKIPPED${nl}${nl}"
-    message="| Stage | Status | Duration |${nl}"
-    message="|:---|:---:|:---:|${nl}"
-    message="| Run PUDL Dagster Job | $(stage_emoji "$DAGSTER_STATUS") | \`[${DAGSTER_DURATION:---:--:--}]\` |${nl}"
-    message="| Unit Tests | $(stage_emoji "$UNIT_TEST_STATUS") | \`[${UNIT_TEST_DURATION:---:--:--}]\` |${nl}"
-    message="| Integration Tests | $(stage_emoji "$INTEGRATION_TEST_STATUS") | \`[${INTEGRATION_TEST_DURATION:---:--:--}]\` |${nl}"
-    message="| Pipeline Tests | $(stage_emoji "$PIPELINE_TEST_STATUS") | \`[${PIPELINE_TEST_DURATION:---:--:--}]\` |${nl}"
-    message="| Data Validations (FKs/dbt) | $(stage_emoji "$DATA_VALIDATION_STATUS") | \`[${DATA_VALIDATION_DURATION:---:--:--}]\` |${nl}"
-    message="| Row Count Checks (dbt) | $(stage_emoji "$ROW_COUNT_VALIDATION_STATUS") | \`[${ROW_COUNT_VALIDATION_DURATION:---:--:--}]\` |${nl}"
-    message="| Save Build Outputs | $(stage_emoji "$SAVE_OUTPUTS_STATUS") | \`[${SAVE_OUTPUTS_DURATION:---:--:--}]\` |${nl}"
+    message+="- Build ID: \`${BUILD_ID}\`${nl}"
+    message+="## :time: Total Build Duration: \`[${total_build_duration}]\`${nl}${nl}"
+    message+="## Build Stage Status${nl}${nl}"
+    message+=":check: = SUCCESS; :x: = FAILURE; :ghost: = SKIPPED${nl}${nl}"
+    message+="| Stage | Status | Duration |${nl}"
+    message+="|:---|:---:|:---:|${nl}"
+    message+="| Run PUDL Dagster Job | $(stage_emoji "$DAGSTER_STATUS") | \`[${DAGSTER_DURATION:---:--:--}]\` |${nl}"
+    message+="| Unit Tests | $(stage_emoji "$UNIT_TEST_STATUS") | \`[${UNIT_TEST_DURATION:---:--:--}]\` |${nl}"
+    message+="| Integration Tests | $(stage_emoji "$INTEGRATION_TEST_STATUS") | \`[${INTEGRATION_TEST_DURATION:---:--:--}]\` |${nl}"
+    message+="| Pipeline Tests | $(stage_emoji "$PIPELINE_TEST_STATUS") | \`[${PIPELINE_TEST_DURATION:---:--:--}]\` |${nl}"
+    message+="| Data Validations (FKs/dbt) | $(stage_emoji "$DATA_VALIDATION_STATUS") | \`[${DATA_VALIDATION_DURATION:---:--:--}]\` |${nl}"
+    message+="| Row Count Checks (dbt) | $(stage_emoji "$ROW_COUNT_VALIDATION_STATUS") | \`[${ROW_COUNT_VALIDATION_DURATION:---:--:--}]\` |${nl}"
+    message+="| Save Build Outputs | $(stage_emoji "$SAVE_OUTPUTS_STATUS") | \`[${SAVE_OUTPUTS_DURATION:---:--:--}]\` |${nl}"
     message+="| Compare Outputs with Nightly | $(stage_emoji "$PUDL_DIFF_STATUS") | \`[${PUDL_DIFF_DURATION:---:--:--}]\` |${nl}"
-    message="| Trigger Deployment | $(stage_emoji "$TRIGGER_DEPLOYMENT_STATUS") | \`[${TRIGGER_DEPLOYMENT_DURATION:---:--:--}]\` |${nl}${nl}"
-    message="$(pudl_logfile_links)"
+    message+="| Trigger Deployment | $(stage_emoji "$TRIGGER_DEPLOYMENT_STATUS") | \`[${TRIGGER_DEPLOYMENT_DURATION:---:--:--}]\` |${nl}${nl}"
+    message+="$(pudl_logfile_links)"
 
     send_zulip_msg "$message"
 }
@@ -306,7 +306,7 @@ function cleanup_on_exit() {
 # snapshot, by upload_logfile_snapshot.
 LOGFILE="${PUDL_ROOT_PATH}/${BUILD_ID}.log"
 STAGE_SKIPPED="skipped"
-BUILD_START_EPOCH_SECONDS=$(date %s)
+BUILD_START_EPOCH_SECONDS=$(date +%s)
 
 # Initialize our stage-status variables so they all definitely have a value to check
 DAGSTER_STATUS="$STAGE_SKIPPED"
