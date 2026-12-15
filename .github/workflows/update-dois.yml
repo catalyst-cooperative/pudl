@@ -39,7 +39,12 @@ jobs:
       - name: Run Zenodo DOI updater
         id: update
         run: |
-          pixi run update_zenodo_dois "$DATASETS"
+          # $DATASETS is a single space-separated string. Passing it quoted would
+          # give the script ONE argument ("eia176 eia191 ...") that matches no
+          # dataset name. Instead we intentionally rely on bash word-splitting,
+          # so tell shellcheck (run by actionlint) not to flag the unquoted variable.
+          # shellcheck disable=SC2086
+          pixi run update_zenodo_dois $DATASETS
 
           # Check if any changes were made
           if git diff --quiet; then
