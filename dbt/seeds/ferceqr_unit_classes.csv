@@ -1,0 +1,43 @@
+unit_column,unit,unit_class,dictionary_version,definition
+units,KWH,energy,v3.5,Kilowatt Hour
+units,MWH,energy,v3.5,Megawatt Hour
+units,KW,power,v3.5,Kilowatt
+units,MW,power,v3.5,Megawatt
+units,KW-DAY,power-period,v3.5,Kilowatt Day
+units,KW-WK,power-period,v3.5,Kilowatt Week
+units,KW-MO,power-period,v3.5,Kilowatt Month
+units,KW-YR,power-period,v3.5,Kilowatt Year
+units,MW-DAY,power-period,v3.5,Megawatt Day
+units,MW-WK,power-period,v3.5,Megawatt Week
+units,MW-MO,power-period,v3.5,Megawatt Month
+units,MW-YR,power-period,v3.5,Megawatt Year
+units,KVR,reactive,v3.5,Kilovar
+units,RKVA,reactive,v3.5,Reactive Kilovolt Amperes
+units,MVAR-YR,reactive,v3.5,Megavar Year
+units,KVA,apparent,v3.5,Kilovolt Amperes
+units,KV,voltage,v3.5,Kilovolt
+units,FLAT RATE,flat,v3.5,Flat Rate
+rate_units,$/KWH,energy,v3.5,dollars per kilowatt hour
+rate_units,$/MWH,energy,v3.5,dollars per megawatt hour
+rate_units,CENTS/KWH,energy,v3.5,cents per kilowatt hour
+rate_units,$/KW,power,v3.5,dollars per kilowatt
+rate_units,$/MW,power,v3.5,dollars per megawatt
+rate_units,$/KW-DAY,power-period,v3.5,dollars per kilowatt day
+rate_units,$/KW-WK,power-period,v3.5,dollars per kilowatt week
+rate_units,$/KW-MO,power-period,v3.5,dollars per kilowatt month
+rate_units,$/KW-YR,power-period,v3.5,dollars per kilowatt year
+rate_units,$/MW-DAY,power-period,v3.5,dollars per megawatt day
+rate_units,$/MW-WK,power-period,v3.5,dollars per megawatt week
+rate_units,$/MW-MO,power-period,v3.5,dollars per megawatt month
+rate_units,$/MW-YR,power-period,v3.5,dollars per megawatt year
+rate_units,$/KVR,reactive,v3.5,dollars per kilovar
+rate_units,$/RKVA,reactive,v3.5,dollars per reactive kilovar amperes
+rate_units,$/MVAR-YR,reactive,v3.5,dollars per megavar year
+rate_units,CENTS/KVR,reactive,v3.5,cents per kilovolt amperes (as worded in the dictionary)
+rate_units,$/KVA,apparent,v3.5,dollars per kilovolt amperes
+rate_units,$/KV,voltage,v3.5,dollars per kilovolt
+rate_units,FLAT RATE,flat,v3.5,rate not specified in any other units
+rate_units,CENTS,cents,v3.5,cents
+rate_units,MILLS/KWH,energy,v4.0,mills per kilowatt hour
+rate_units,MW/MIN,ramp-rate,v4.0,megawatts per minute
+rate_units,MW/0.1 HZ,frequency-response,v4.0,megawatts per 0.1 hertz

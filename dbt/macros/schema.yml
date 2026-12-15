@@ -85,3 +85,46 @@ macros:
       - name: crs
         type: string
         description: Optional CRS of the regions' geometries, e.g. "EPSG:4269". If omitted, it is read from the regions relation with a query, which requires regions to be a real table or view rather than a CTE (e.g. in a unit test).
+  - name: ferceqr_allowed_unit_pairs
+    description: >
+      The (product_name, unit) pairs that FERC EQR products may use, as a subquery to use
+      as the parent table of a foreign_key test with group_by. Built from the seeds
+      ferceqr_unit_classes (the class of each unit: energy, power, ...) and
+      ferceqr_product_unit_classes (the classes each product may use, or "any"), keeping only
+      the units in the data dictionary version our field metadata accepts (v3.5). It is a
+      macro, not a model, because dbt only builds models downstream of the sources being
+      validated and this depends on seeds alone.
+    arguments:
+      - name: unit_column
+        type: string
+        description: Which unit column the pairs are for, units or rate_units.
+      - name: product_classes_relation
+        type: relation
+        description: The ferceqr_product_unit_classes seed, passed as ref('ferceqr_product_unit_classes') so that dbt sees the dependency when it parses the test.
+      - name: unit_classes_relation
+        type: relation
+        description: The ferceqr_unit_classes seed, passed as ref('ferceqr_unit_classes') for the same reason.
+  - name: key_checked_filter
+    description: Helper for the expect_mostly_unique_key data test. Returns the SQL condition selecting the rows checked for duplicate keys, which excludes rows with a NULL key column (unless the key is the whole row, ['*']) and applies row_condition.
+    arguments:
+      - name: key_columns
+        type: list[string]
+        description: The key columns, or ['*'] for a whole-row key.
+      - name: row_condition
+        type: string
+        description: Optional SQL condition restricting which rows are checked.
+  - name: duplicate_keys_query
+    description: Helper for the expect_mostly_unique_key data test. Returns a query with one row per key that appears more than once, with its row count.
+    arguments:
+      - name: model
+        type: string
+        description: The table or model to check.
+      - name: key_columns
+        type: list[string]
+        description: The key columns, or ['*'] for a whole-row key.
+      - name: checked_filter
+        type: string
+        description: SQL condition selecting the rows to check, from key_checked_filter.
+      - name: extra_filter
+        type: string
+        description: Optional extra SQL appended to the WHERE clause, e.g. to restrict to one partition.

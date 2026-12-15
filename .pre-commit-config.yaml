@@ -37,14 +37,14 @@ repos:
   ####################################################################################
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
+    rev: v0.17.7
     hooks:
       - id: ruff-check
         args: [--fix]
       - id: ruff-format
 
   - repo: https://github.com/rbubley/mirrors-prettier
-    rev: v3.10.1
+    rev: v3.10.3
     hooks:
       - id: prettier
         types_or: [yaml]
@@ -69,7 +69,7 @@ repos:
   # Spell check our documentation and code comments
   # Use mirror b/c upstream hook provides bad version pins
   - repo: https://github.com/adhtruong/mirrors-typos
-    rev: v1.52.2
+    rev: v1.53.0
     hooks:
       - id: typos
         exclude: |
@@ -86,7 +86,7 @@ repos:
 
   # Lint Dockerfiles for errors and to ensure best practices
   - repo: https://github.com/AleksaC/hadolint-py
-    rev: v2.15.1
+    rev: v2.16.1
     hooks:
       - id: hadolint
 
@@ -161,6 +161,29 @@ repos:
         always_run: false
         entry: pixi run jupyter nbconvert --clear-output
 
+      # Type check with pyrefly against the tracked baseline. These are local hooks
+      # because pyrefly needs the full dev pixi environment to resolve imports, which
+      # pre-commit.ci doesn't have (see `ci.skip` below). The ci-pyrefly job in
+      # .github/workflows/pytest.yml enforces the same checks instead.
+      - id: pyrefly-check
+        name: pyrefly-check
+        stages: [pre-commit]
+        language: system
+        verbose: false
+        pass_filenames: false
+        always_run: true
+        entry: pixi run pyrefly-check
+
+      # Enforce the minimum type coverage defined by the pyrefly-coverage task.
+      - id: pyrefly-coverage
+        name: pyrefly-coverage
+        stages: [pre-commit]
+        language: system
+        verbose: false
+        pass_filenames: false
+        always_run: true
+        entry: pixi run pyrefly-coverage
+
       # Keep pixi.lock in sync with pyproject.toml.
       - id: pixi-lock-update
         name: pixi-lock-update
@@ -228,6 +251,8 @@ ci:
       nb-output-clear,
       pixi-lock-update,
       pixi-lock-check,
+      pyrefly-check,
+      pyrefly-coverage,
       shellcheck,
       trufflehog,
     ]

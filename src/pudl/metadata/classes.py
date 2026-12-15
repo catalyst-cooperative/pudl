@@ -2234,7 +2234,7 @@ class Resource(PudlMeta):
         if missing_cols:
             raise ValueError(
                 f"{self.name}: Missing columns found when enforcing table "
-                f"schema: {missing_cols}"
+                f"schema: {missing_cols}\n\nExisting columns:{df.columns}"
             )
 
         # Log warning if columns in dataframe are getting dropped in write
@@ -3105,6 +3105,7 @@ FERCEQR_PACKAGE = Package.from_resource_ids(
 
 PUDL_SOURCES_WITHOUT_TABLES: tuple[str, ...] = (
     "eia757a",
+    "epacampdfacility",
     "ferc2",
     "ferc6",
     "ferc60",

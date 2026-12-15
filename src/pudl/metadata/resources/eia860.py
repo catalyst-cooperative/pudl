@@ -110,6 +110,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "so2_control_proposed_strategy_3",
                 "standard_so2_scrubbed_fraction",
                 "data_maturity",
+                "reporting_frequency_code_boiler",
             ],
             "primary_key": ["plant_id_eia", "boiler_id", "report_date"],
             "foreign_key_rules": {
@@ -235,6 +236,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "reactive_power_output_mvar",
                 "ferc_qualifying_facility",
                 "data_maturity",
+                "reporting_frequency_code_generator",
             ],
             "primary_key": ["plant_id_eia", "generator_id", "report_date"],
             "foreign_key_rules": {
@@ -374,7 +376,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "pipeline_notes",
                 "primary_purpose_id_naics",
                 "regulatory_status_code",
-                "reporting_frequency_code",
+                "reporting_frequency_code_plant",
                 "sector_id_eia",
                 "sector_name_eia",
                 "service_area",
