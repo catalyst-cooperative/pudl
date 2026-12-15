@@ -15,7 +15,7 @@
         gtag('config', 'G-EXWBBTVMWK');
     </script>
     
-    <title>pudl.scripts.auto_match_utilities &#8212; PUDL 2026.12.1.dev5 documentation</title>
+    <title>pudl.scripts.auto_match_utilities &#8212; PUDL 2026.12.1.dev7 documentation</title>
   
   
   
@@ -48,7 +48,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=ddd879c5"></script>
+    <script src="../../../_static/documentation_options.js?v=54299748"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -496,8 +496,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev5 documentation - Home"/>
-    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev5 documentation - Home"/>
+    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev7 documentation - Home"/>
+    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev7 documentation - Home"/>
   
   
 </a></div>
@@ -1035,20 +1035,67 @@ window.runMermaid = runMermaid;</script>
     <span class="p">]</span>
     <span class="c1"># Check that we aren't dropping any EIA matches</span>
     <span class="k">assert</span> <span class="n">drop_records</span><span class="p">[</span><span class="n">matching_utility_column</span><span class="p">]</span><span class="o">.</span><span class="n">isnull</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
-    <span class="c1"># Check that no other plants are mapped to this ID before we drop it</span>
-    <span class="n">pudl_ids</span> <span class="o">=</span> <span class="n">drop_records</span><span class="o">.</span><span class="n">utility_id_pudl</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span>
-        <span class="n">other_records</span> <span class="o">:=</span> <span class="n">existing_glue_df</span><span class="p">[</span>
-            <span class="p">(</span><span class="n">existing_glue_df</span><span class="o">.</span><span class="n">utility_id_pudl</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">pudl_ids</span><span class="p">))</span>
-            <span class="o">&amp;</span> <span class="p">(</span><span class="n">existing_glue_df</span><span class="p">[</span><span class="n">matching_utility_column</span><span class="p">]</span><span class="o">.</span><span class="n">notnull</span><span class="p">())</span>
-        <span class="p">]</span>
-    <span class="p">)</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
-        <span class="sa">f</span><span class="s2">"Other records are mapped to the ID we want to drop: </span><span class="se">\n</span><span class="si">{</span><span class="n">other_records</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+    <span class="c1"># Dropping a record that shares its PUDL ID with records we're keeping would split</span>
+    <span class="c1"># up a group of utilities that were deliberately mapped together.</span>
+    <span class="n">siblings</span> <span class="o">=</span> <span class="n">existing_glue_df</span><span class="p">[</span>
+        <span class="n">existing_glue_df</span><span class="o">.</span><span class="n">utility_id_pudl</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">drop_records</span><span class="o">.</span><span class="n">utility_id_pudl</span><span class="p">)</span>
+        <span class="o">&amp;</span> <span class="o">~</span><span class="n">existing_glue_df</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">drop_records</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+    <span class="p">]</span>
+    <span class="k">assert</span> <span class="n">siblings</span><span class="o">.</span><span class="n">empty</span><span class="p">,</span> <span class="p">(</span>
+        <span class="s2">"Replacing these records would split up a PUDL utility ID. Map the new match "</span>
+        <span class="sa">f</span><span class="s2">"by hand. Other records with the same ID:</span><span class="se">\n</span><span class="si">{</span><span class="n">siblings</span><span class="si">}</span><span class="s2">"</span>
+    <span class="p">)</span>
     <span class="c1"># Drop these unmatched records so we can replace them with matches.</span>
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
         <span class="sa">f</span><span class="s2">"Dropping </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">drop_records</span><span class="p">)</span><span class="si">}</span><span class="s2"> unmatched </span><span class="si">{</span><span class="n">entity</span><span class="si">}</span><span class="s2"> records to replace with matches."</span>
     <span class="p">)</span>
     <span class="k">return</span> <span class="n">existing_glue_df</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">drop_records</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="assign_new_utility_ids">
+<a class="viewcode-back" href="../../../autoapi/pudl/scripts/auto_match_utilities/index.html#pudl.scripts.auto_match_utilities.assign_new_utility_ids">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">assign_new_utility_ids</span><span class="p">(</span>
+    <span class="n">updates_df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">existing_pudl_ids</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Fill the blank PUDL utility IDs of new matches with newly allocated IDs.</span>
+
+<span class="sd">    Records with a blank PUDL ID have no linkage to other existing records and can be</span>
+<span class="sd">    reassigned without impact. We group those records by their cleaned utility name,</span>
+<span class="sd">    since that's the field we used to join them. Each group gets the next unused ID.</span>
+<span class="sd">    Records that already have a PUDL ID keep it.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        updates_df: The new matches. Must have ``utility_id_pudl`` (blank for records</span>
+<span class="sd">            that need a new ID) and ``cleaned_utility_name`` columns.</span>
+<span class="sd">        existing_pudl_ids: The PUDL utility IDs that are already in use.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        A copy of ``updates_df`` with ``utility_id_pudl`` filled in.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        AssertionError: If any newly allocated ID is already in use.</span>
+<span class="sd">    """</span>
+    <span class="n">updates_df</span> <span class="o">=</span> <span class="n">updates_df</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">needs_new_id</span> <span class="o">=</span> <span class="n">updates_df</span><span class="o">.</span><span class="n">utility_id_pudl</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span>
+    <span class="n">first_new_id</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">existing_pudl_ids</span><span class="o">.</span><span class="n">max</span><span class="p">())</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="n">new_ids</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">first_new_id</span>
+        <span class="o">+</span> <span class="n">updates_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">needs_new_id</span><span class="p">]</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"cleaned_utility_name"</span><span class="p">)</span><span class="o">.</span><span class="n">ngroup</span><span class="p">()</span>
+    <span class="p">)</span>
+    <span class="n">updates_df</span><span class="p">[</span><span class="s2">"utility_id_pudl"</span><span class="p">]</span> <span class="o">=</span> <span class="n">updates_df</span><span class="o">.</span><span class="n">utility_id_pudl</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="n">new_ids</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span>
+        <span class="s2">"Int64"</span>
+    <span class="p">)</span>
+
+    <span class="c1"># Guard against reusing the PUDL ID of an unrelated utility. This silently merges</span>
+    <span class="c1"># them in every output table, and nothing downstream would notice.</span>
+    <span class="n">collisions</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">updates_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">needs_new_id</span><span class="p">,</span> <span class="s2">"utility_id_pudl"</span><span class="p">])</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span>
+        <span class="n">existing_pudl_ids</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+    <span class="p">)</span>
+    <span class="k">assert</span> <span class="ow">not</span> <span class="n">collisions</span><span class="p">,</span> <span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"Newly allocated PUDL utility IDs are already in use: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">collisions</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">updates_df</span></div>
 
 
 
@@ -1096,21 +1143,8 @@ window.runMermaid = runMermaid;</script>
     <span class="n">updates_df</span> <span class="o">=</span> <span class="n">updates_df</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span>
         <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"utility_id_pudl_ferc1"</span><span class="p">,</span> <span class="s2">"utility_id_pudl_eia"</span><span class="p">]</span>
     <span class="p">)</span>
-    <span class="c1"># Whichever records have a blank PUDL ID have no linkage to other existing records</span>
-    <span class="c1"># and can be reassigned without impact.</span>
-    <span class="c1"># Reassign the blank PUDL IDs by auto-incrementing from the current max record value.</span>
-    <span class="c1"># First, assign a group ID for each group of cleaned utility names.</span>
-    <span class="c1"># We use the cleaned utility name to do this as this is the field</span>
-    <span class="c1"># we used to originally join these records.</span>
-    <span class="c1"># TODO: If we introduce different joining methods (e.g., address), revise this method.</span>
-    <span class="n">updates_df</span> <span class="o">=</span> <span class="n">updates_df</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
-        <span class="n">group_id</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"cleaned_utility_name"</span><span class="p">)</span><span class="o">.</span><span class="n">ngroup</span><span class="p">()</span>
-    <span class="p">)</span>
-    <span class="c1"># Then use this value to fill NAs in the utility ID PUDL.</span>
-    <span class="n">updates_df</span><span class="p">[</span><span class="s2">"utility_id_pudl"</span><span class="p">]</span> <span class="o">=</span> <span class="n">updates_df</span><span class="o">.</span><span class="n">utility_id_pudl</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span>
-        <span class="n">updates_df</span><span class="o">.</span><span class="n">group_id</span> <span class="o">+</span> <span class="nb">max</span><span class="p">(</span><span class="n">existing_glue_df</span><span class="o">.</span><span class="n">utility_id_pudl</span><span class="p">)</span>
-    <span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"Int64"</span><span class="p">)</span>
-    <span class="n">updates_df</span> <span class="o">=</span> <span class="n">updates_df</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"group_id"</span><span class="p">,</span> <span class="s2">"cleaned_utility_name"</span><span class="p">])</span>
+    <span class="n">updates_df</span> <span class="o">=</span> <span class="n">assign_new_utility_ids</span><span class="p">(</span><span class="n">updates_df</span><span class="p">,</span> <span class="n">existing_glue_df</span><span class="o">.</span><span class="n">utility_id_pudl</span><span class="p">)</span>
+    <span class="n">updates_df</span> <span class="o">=</span> <span class="n">updates_df</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"cleaned_utility_name"</span><span class="p">])</span>
     <span class="c1"># Add a note to these records to help us quickly identify which were matched automatically.s</span>
     <span class="n">updates_df</span><span class="p">[</span><span class="s2">"notes"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
         <span class="sa">f</span><span class="s2">"These records were automatically matched based on utility name on </span><span class="si">{</span><span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="s1">'today'</span><span class="p">)</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%m/</span><span class="si">%d</span><span class="s1">/%Y'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
@@ -1230,7 +1264,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">matches_new</span><span class="o">=</span><span class="n">matched_utilities</span><span class="p">,</span> <span class="n">existing_glue_df</span><span class="o">=</span><span class="n">existing_glue_df</span>
     <span class="p">)</span>
 
-    <span class="k">if</span> <span class="n">updated_spreadsheet</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">updated_spreadsheet</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">updated_spreadsheet</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">updated_spreadsheet</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
         <span class="n">write_updated_matches</span><span class="p">(</span><span class="n">test_run</span><span class="o">=</span><span class="n">test_run</span><span class="p">,</span> <span class="n">dataframe</span><span class="o">=</span><span class="n">updated_spreadsheet</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="mi">0</span></div>

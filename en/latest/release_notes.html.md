@@ -16,6 +16,11 @@
 
 ### Bug Fixes & Data Cleaning
 
+* Fixed an off-by-one error in `auto_match_utilities` that incorrectly combined a new
+  `utility_id_pudl` with the largest existing one. Split two utility IDs that had been
+  unintentionally combined previously (4C Acquisition and Kelso Community Solar II). See
+  issue [#5823](https://github.com/catalyst-cooperative/pudl/issues/5823) and PR [#5825](https://github.com/catalyst-cooperative/pudl/pull/5825).
+
 ### Performance Improvements
 
 ### Developer Experience
@@ -151,6 +156,11 @@ If your work relies on having monthly releases available,
   [out_rus7_\_yearly_balance_sheet_liabilities](data_dictionaries/pudl_db.html.md#out-rus7-yearly-balance-sheet-liabilities) equal the sum of their
   subcomponents. Unapplied payments are subtracted from total long-term debt. See
   issue [#5760](https://github.com/catalyst-cooperative/pudl/issues/5760) and PR [#5762](https://github.com/catalyst-cooperative/pudl/pull/5762).
+* Validated that Total Utility Plant in Service and Total Utility Plant in
+  [core_rus7_\_yearly_utility_plant_changes](data_dictionaries/pudl_db.html.md#core-rus7-yearly-utility-plant-changes) and
+  [out_rus7_\_yearly_utility_plant_changes](data_dictionaries/pudl_db.html.md#out-rus7-yearly-utility-plant-changes) equal the sum of their Part E
+  subcomponents for additions, retirements, adjustments and transfers, and ending
+  balance. See issue [#5828](https://github.com/catalyst-cooperative/pudl/issues/5828).
 * Unit tests check that the mapping files of each CSV and Excel dataset agree with each
   other, and list the mapping that is still unfinished. An integration test checks that
   the working and mapped partitions are all in the raw archives. See issue [#5289](https://github.com/catalyst-cooperative/pudl/issues/5289)
