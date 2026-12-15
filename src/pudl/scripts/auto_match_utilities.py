@@ -182,8 +182,8 @@ def assign_new_utility_ids(
     needs_new_id = updates_df.utility_id_pudl.isna()
     first_new_id = int(existing_pudl_ids.max()) + 1
     new_ids = (
-        updates_df.loc[needs_new_id].groupby("cleaned_utility_name").ngroup()
-        + first_new_id
+        first_new_id
+        + updates_df.loc[needs_new_id].groupby("cleaned_utility_name").ngroup()
     )
     updates_df["utility_id_pudl"] = updates_df.utility_id_pudl.fillna(new_ids).astype(
         "Int64"
