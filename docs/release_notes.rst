@@ -25,6 +25,10 @@ New Data Tests & Validations
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
+* Fixed an off-by-one error in ``auto_match_utilities`` that incorrectly combined a new
+  ``utility_id_pudl`` with the largest existing one. Split two utility IDs that had been
+  unintentionally combined previously (4C Acquisition and Kelso Community Solar II). See
+  issue :issue:`5823` and PR :pr:`5825`.
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
