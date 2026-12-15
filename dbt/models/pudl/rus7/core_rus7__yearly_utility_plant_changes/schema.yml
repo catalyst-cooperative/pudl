@@ -132,15 +132,13 @@ sources:
                 subcomponents_list:
                   - - utility_plant_in_service
                     - total
-                  - - total_utility_plant
-                    - construction_work_in_progress
                 total_label:
                   - total_utility_plant
                   - total
                 tolerance: 10
               description: |-
-                Check that Part E line 8 plus CWIP (line 9) sums to Total Utility Plant (line 10) for
-                retirements.
+                Check that Part E line 8 equals Total Utility Plant (line 10) for retirements, since
+                CWIP (line 9) has no retirements column.
           - subcomponents_sum_to_total:
               arguments:
                 group_by_columns:
@@ -153,15 +151,13 @@ sources:
                 subcomponents_list:
                   - - utility_plant_in_service
                     - total
-                  - - total_utility_plant
-                    - construction_work_in_progress
                 total_label:
                   - total_utility_plant
                   - total
                 tolerance: 10
               description: |-
-                Check that Part E line 8 plus CWIP (line 9) sums to Total Utility Plant (line 10) for
-                adjustments and transfers.
+                Check that Part E line 8 equals Total Utility Plant (line 10) for adjustments and
+                transfers, since CWIP (line 9) has no adjustments and transfers column.
           - subcomponents_sum_to_total:
               arguments:
                 group_by_columns:
