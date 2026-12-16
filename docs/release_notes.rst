@@ -22,6 +22,15 @@ Documentation
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+* Validated every calculation printed on the RUS Form 12 balance sheet liabilities
+  side (Part A, Section B) for :ref:`core_rus12__yearly_balance_sheet_liabilities`
+  and :ref:`out_rus12__yearly_balance_sheet_liabilities`, adding
+  ``subcomponents_sum_to_total`` checks for net patronage capital (line 34d), total
+  margins & equities (39), total long-term debt (46), total other noncurrent
+  liabilities (49), total current & accrued liabilities (58) and total liabilities
+  and other credits (61). Lines 34d and 46 subtract some of their inputs, so they
+  use ``negative_subcomponents_list``. All six pass with no exceptions. See issue
+  :issue:`5717` and PR :pr:`5725`.
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
