@@ -35,6 +35,7 @@ environments/user-environment.yml
 .pixi/
 commit.txt
 devtools/profiles/
+devtools/**/__marimo__/
 mlruns/
 experiments.sqlite
 notebooks/*.pkl.gz
