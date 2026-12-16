@@ -1,9 +1,9 @@
 {
   "skills": {
     "dagster-expert": {
-      "commit": "a6388d00dda943457c49053b4b42ef80c8a8cbf0",
+      "commit": "6b251070bf25dba49f75bd17a6a0d6a8b89cf2ce",
       "computedHash": "fcfeb662c1ce324b2b9107bb4e593127a68afc1c15bce0854beac024a572d680",
-      "ref": "v1.13.33",
+      "ref": "v1.13.34",
       "skillPath": "plugins/dagster-expert/skills/dagster-expert/SKILL.md",
       "source": "dagster-io/skills",
       "sourceType": "github"
