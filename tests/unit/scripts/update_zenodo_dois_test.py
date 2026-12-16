@@ -111,3 +111,11 @@ def test_unexpected_latest_id_raises(mocker, tmp_yaml: Path):
 
     with pytest.raises(AssertionError):
         update_zenodo_dois.update_yaml_dois(tmp_yaml, ("dataset_a",))
+
+
+def test_unknown_dataset_raises(mocker, tmp_yaml: Path):
+    """Dataset names absent from the YAML must fail loudly, not silently no-op."""
+    mock_get = mocker.patch("pudl.scripts.update_zenodo_dois.get_latest_record_id")
+    with pytest.raises(ValueError, match="nonexistent"):
+        update_zenodo_dois.update_yaml_dois(tmp_yaml, ("dataset_a", "nonexistent"))
+    mock_get.assert_not_called()
