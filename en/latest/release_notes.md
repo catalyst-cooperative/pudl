@@ -14,6 +14,16 @@
 
 ### New Data Tests & Validations
 
+* Validated every calculation printed on the RUS Form 12 balance sheet liabilities
+  side (Part A, Section B) for [core_rus12_\_yearly_balance_sheet_liabilities](data_dictionaries/pudl_db.md#core-rus12-yearly-balance-sheet-liabilities)
+  and [out_rus12_\_yearly_balance_sheet_liabilities](data_dictionaries/pudl_db.md#out-rus12-yearly-balance-sheet-liabilities), adding
+  `subcomponents_sum_to_total` checks for net patronage capital (line 34d), total
+  margins & equities (39), total long-term debt (46), total other noncurrent
+  liabilities (49), total current & accrued liabilities (58) and total liabilities
+  and other credits (61). Lines 34d and 46 subtract some of their inputs, so they
+  use `negative_subcomponents_list`. All six pass with no exceptions. See issue
+  [#5717](https://github.com/catalyst-cooperative/pudl/issues/5717) and PR [#5725](https://github.com/catalyst-cooperative/pudl/pull/5725).
+
 ### Bug Fixes & Data Cleaning
 
 * Fixed an off-by-one error in `auto_match_utilities` that incorrectly combined a new
