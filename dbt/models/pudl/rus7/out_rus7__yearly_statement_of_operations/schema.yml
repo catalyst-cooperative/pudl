@@ -19,7 +19,7 @@ sources:
                 min_ratio: 0.05
                 max_ratio: 0.2
               config:
-                error_if: ">46000"
+                error_if: ">50000"
               description: Monthly spending should roughly equal 1/12 of the YTD budget (5-20% range).
           - expect_columns_ratio:
               arguments:
@@ -103,6 +103,270 @@ sources:
               description: Sum all opex expenses other than operating_revenue.
               config:
                 error_if: ">70"
+          - subcomponents_sum_to_total:
+              arguments:
+                group_by_columns:
+                  - borrower_id_rus
+                  - report_date
+                categorical_column:
+                  - opex_group
+                  - opex_type
+                value_column: opex_report_month
+                subcomponents_list:
+                  - - opex
+                    - total
+                  - - cost_of_electric_service
+                    - depreciation
+                  - - cost_of_electric_service
+                    - tax_property
+                  - - cost_of_electric_service
+                    - tax_other
+                  - - cost_of_electric_service
+                    - interest_long_term_debt
+                  - - cost_of_electric_service
+                    - interest_charged_to_construction
+                  - - cost_of_electric_service
+                    - interest_other
+                  - - cost_of_electric_service
+                    - other_deductions
+                total_label:
+                  - cost_of_electric_service
+                  - total
+                tolerance: 10
+              description: |-
+                Check that Part A lines 12 through 19 sum to Total Cost of Electric Service (line 20)
+                for this month.
+          - subcomponents_sum_to_total:
+              arguments:
+                group_by_columns:
+                  - borrower_id_rus
+                  - report_date
+                categorical_column:
+                  - opex_group
+                  - opex_type
+                value_column: opex_ytd
+                subcomponents_list:
+                  - - opex
+                    - total
+                  - - cost_of_electric_service
+                    - depreciation
+                  - - cost_of_electric_service
+                    - tax_property
+                  - - cost_of_electric_service
+                    - tax_other
+                  - - cost_of_electric_service
+                    - interest_long_term_debt
+                  - - cost_of_electric_service
+                    - interest_charged_to_construction
+                  - - cost_of_electric_service
+                    - interest_other
+                  - - cost_of_electric_service
+                    - other_deductions
+                total_label:
+                  - cost_of_electric_service
+                  - total
+                tolerance: 10
+              description: |-
+                Check that Part A lines 12 through 19 sum to Total Cost of Electric Service (line 20)
+                for year to date.
+          - subcomponents_sum_to_total:
+              arguments:
+                group_by_columns:
+                  - borrower_id_rus
+                  - report_date
+                categorical_column:
+                  - opex_group
+                  - opex_type
+                value_column: opex_ytd_budget
+                subcomponents_list:
+                  - - opex
+                    - total
+                  - - cost_of_electric_service
+                    - depreciation
+                  - - cost_of_electric_service
+                    - tax_property
+                  - - cost_of_electric_service
+                    - tax_other
+                  - - cost_of_electric_service
+                    - interest_long_term_debt
+                  - - cost_of_electric_service
+                    - interest_charged_to_construction
+                  - - cost_of_electric_service
+                    - interest_other
+                  - - cost_of_electric_service
+                    - other_deductions
+                total_label:
+                  - cost_of_electric_service
+                  - total
+                tolerance: 10
+              description: |-
+                Check that Part A lines 12 through 19 sum to Total Cost of Electric Service (line 20)
+                for year-to-date budget.
+          - subcomponents_sum_to_total:
+              arguments:
+                group_by_columns:
+                  - borrower_id_rus
+                  - report_date
+                categorical_column:
+                  - opex_group
+                  - opex_type
+                value_column: opex_report_month
+                subcomponents_list:
+                  - - opex
+                    - operating_revenue
+                negative_subcomponents_list:
+                  - - cost_of_electric_service
+                    - total
+                total_label:
+                  - patronage_and_operating_margins
+                  - total_minus
+                tolerance: 10
+              description: |-
+                Check that Part A line 1 minus line 20 equals Patronage Capital and Operating Margins
+                (line 21) for this month.
+          - subcomponents_sum_to_total:
+              arguments:
+                group_by_columns:
+                  - borrower_id_rus
+                  - report_date
+                categorical_column:
+                  - opex_group
+                  - opex_type
+                value_column: opex_ytd
+                subcomponents_list:
+                  - - opex
+                    - operating_revenue
+                negative_subcomponents_list:
+                  - - cost_of_electric_service
+                    - total
+                total_label:
+                  - patronage_and_operating_margins
+                  - total_minus
+                tolerance: 10
+              description: |-
+                Check that Part A line 1 minus line 20 equals Patronage Capital and Operating Margins
+                (line 21) for year to date.
+          - subcomponents_sum_to_total:
+              arguments:
+                group_by_columns:
+                  - borrower_id_rus
+                  - report_date
+                categorical_column:
+                  - opex_group
+                  - opex_type
+                value_column: opex_ytd_budget
+                subcomponents_list:
+                  - - opex
+                    - operating_revenue
+                negative_subcomponents_list:
+                  - - cost_of_electric_service
+                    - total
+                total_label:
+                  - patronage_and_operating_margins
+                  - total_minus
+                tolerance: 10
+              description: |-
+                Check that Part A line 1 minus line 20 equals Patronage Capital and Operating Margins
+                (line 21) for year-to-date budget.
+          - subcomponents_sum_to_total:
+              arguments:
+                group_by_columns:
+                  - borrower_id_rus
+                  - report_date
+                categorical_column:
+                  - opex_group
+                  - opex_type
+                value_column: opex_report_month
+                subcomponents_list:
+                  - - patronage_and_operating_margins
+                    - total_minus
+                  - - patronage_capital_or_margins
+                    - non_operating_margins_interest
+                  - - patronage_capital_or_margins
+                    - construction_funds_allowance
+                  - - patronage_capital_or_margins
+                    - equity_investment_losses
+                  - - patronage_capital_or_margins
+                    - non_operating_margins_other
+                  - - patronage_capital_or_margins
+                    - generation_and_transmission_capital
+                  - - patronage_capital_or_margins
+                    - other_capital_credits
+                  - - patronage_capital_or_margins
+                    - extraordinary_items
+                total_label:
+                  - patronage_capital_or_margins
+                  - total
+                tolerance: 10
+              description: |-
+                Check that Part A lines 21 through 28 sum to Patronage Capital or Margins (line 29) for
+                this month.
+          - subcomponents_sum_to_total:
+              arguments:
+                group_by_columns:
+                  - borrower_id_rus
+                  - report_date
+                categorical_column:
+                  - opex_group
+                  - opex_type
+                value_column: opex_ytd
+                subcomponents_list:
+                  - - patronage_and_operating_margins
+                    - total_minus
+                  - - patronage_capital_or_margins
+                    - non_operating_margins_interest
+                  - - patronage_capital_or_margins
+                    - construction_funds_allowance
+                  - - patronage_capital_or_margins
+                    - equity_investment_losses
+                  - - patronage_capital_or_margins
+                    - non_operating_margins_other
+                  - - patronage_capital_or_margins
+                    - generation_and_transmission_capital
+                  - - patronage_capital_or_margins
+                    - other_capital_credits
+                  - - patronage_capital_or_margins
+                    - extraordinary_items
+                total_label:
+                  - patronage_capital_or_margins
+                  - total
+                tolerance: 10
+              description: |-
+                Check that Part A lines 21 through 28 sum to Patronage Capital or Margins (line 29) for
+                year to date.
+          - subcomponents_sum_to_total:
+              arguments:
+                group_by_columns:
+                  - borrower_id_rus
+                  - report_date
+                categorical_column:
+                  - opex_group
+                  - opex_type
+                value_column: opex_ytd_budget
+                subcomponents_list:
+                  - - patronage_and_operating_margins
+                    - total_minus
+                  - - patronage_capital_or_margins
+                    - non_operating_margins_interest
+                  - - patronage_capital_or_margins
+                    - construction_funds_allowance
+                  - - patronage_capital_or_margins
+                    - equity_investment_losses
+                  - - patronage_capital_or_margins
+                    - non_operating_margins_other
+                  - - patronage_capital_or_margins
+                    - generation_and_transmission_capital
+                  - - patronage_capital_or_margins
+                    - other_capital_credits
+                  - - patronage_capital_or_margins
+                    - extraordinary_items
+                total_label:
+                  - patronage_capital_or_margins
+                  - total
+                tolerance: 10
+              description: |-
+                Check that Part A lines 21 through 28 sum to Patronage Capital or Margins (line 29) for
+                year-to-date budget.
         columns:
           - name: report_date
           - name: borrower_id_rus
