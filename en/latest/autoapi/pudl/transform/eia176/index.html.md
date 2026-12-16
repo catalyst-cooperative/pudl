@@ -155,7 +155,7 @@ Produce detailed annual gas disposition to other uses (EIA-176, Line 18.4).
 
 Produce company-level natural and supplemental gas supply (EIA176, Lines 1.0-7.0).
 
-### pudl.transform.eia176.\_compare_eia176_continuation_line_total(df: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), raw_eia176_\_continuation_text_lines: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), , line: [int](https://docs.python.org/3/builtins/functions.html#int), value_col: [str](https://docs.python.org/3/builtins/stdtypes.html#str), continuation_col: [str](https://docs.python.org/3/builtins/stdtypes.html#str)) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
+### pudl.transform.eia176.\_compare_eia176_continuation_line_total(df: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), raw_eia176_\_continuation_text_lines: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), `*`, line: [int](https://docs.python.org/3/builtins/functions.html#int), value_col: [str](https://docs.python.org/3/builtins/stdtypes.html#str), continuation_col: [str](https://docs.python.org/3/builtins/stdtypes.html#str)) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
 
 Compare a wide EIA-176 value column against summed continuation-line values.
 

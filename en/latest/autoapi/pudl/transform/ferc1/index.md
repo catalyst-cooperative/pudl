@@ -1361,7 +1361,7 @@ DBF-specific transformations that take place before concatenation.
 
 XBRL-specific transformations that take place before concatenation.
 
-#### rename_columns(df: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), params: [pudl.transform.classes.RenameColumns](../classes/index.md#pudl.transform.classes.RenameColumns) | [None](https://docs.python.org/3/builtins/constants.html#None) = None, , rename_stage: Literal['dbf', 'xbrl', 'instant_xbrl', 'duration_xbrl'] | [None](https://docs.python.org/3/builtins/constants.html#None) = None, \*\*kwargs) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
+#### rename_columns(df: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), params: [pudl.transform.classes.RenameColumns](../classes/index.md#pudl.transform.classes.RenameColumns) | [None](https://docs.python.org/3/builtins/constants.html#None) = None, `*`, rename_stage: Literal['dbf', 'xbrl', 'instant_xbrl', 'duration_xbrl'] | [None](https://docs.python.org/3/builtins/constants.html#None) = None, \*\*kwargs) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
 
 Grab the params based on the rename stage and run default rename_columns.
 

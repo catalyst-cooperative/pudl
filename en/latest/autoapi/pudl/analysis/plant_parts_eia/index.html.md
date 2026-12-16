@@ -439,6 +439,14 @@ isn’t “existing”, its EOY capacity should be zero.
   An annual table of all generators from EIA that operated within each
   reporting year.
 
+```rst
+This function results in warning: `PerformanceWarning: DataFrame
+is highly fragmented...` I expect this is because of the number of
+columns that are being assigned here via `.loc[:, col_to_assign]`.
+
+Todo
+```
+
 #### *static* label_operator_utility(gen_df: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
 
 Preserve the operator utility’s IDs and name before ownership is integrated.

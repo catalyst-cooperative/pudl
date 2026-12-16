@@ -48,7 +48,7 @@ If your work relies on having monthly releases available,
 
 * Added EPA CAMPD facility data as a new data source, in preparation for moving
   the EPA-EIA crosswalk pipeline into PUDL. See issue [#5705](https://github.com/catalyst-cooperative/pudl/issues/5705) and
-  PRs [#5816](https://github.com/catalyst-cooperative/pudl/pull/5816), [#5826](https://github.com/catalyst-cooperative/pudl/pull/5826).
+  PRs [#5816](https://github.com/catalyst-cooperative/pudl/pull/5816)[#5826](https://github.com/catalyst-cooperative/pudl/pull/5826).
 
 ### Expanded Data Coverage
 
@@ -60,7 +60,7 @@ If your work relies on having monthly releases available,
 #### EIA-191
 
 * Updated [EIA-191](data_sources/eia191.md) data through September 2026. See issue
-  [#5805](https://github.com/catalyst-cooperative/pudl/issues/5805) and PRs [#5809](https://github.com/catalyst-cooperative/pudl/pull/5809), [#5829](https://github.com/catalyst-cooperative/pudl/pull/5829).
+  [#5805](https://github.com/catalyst-cooperative/pudl/issues/5805) and PRs [#5809](https://github.com/catalyst-cooperative/pudl/pull/5809)[#5829](https://github.com/catalyst-cooperative/pudl/pull/5829).
 
 #### EIA-860M
 
@@ -123,7 +123,7 @@ If your work relies on having monthly releases available,
 * Fixed formatting issue in table metadata front matter. See issue [#5517](https://github.com/catalyst-cooperative/pudl/issues/5517) and
   PR [#5796](https://github.com/catalyst-cooperative/pudl/pull/5796).
 * Cleaned up citations, made them easier to navigate, and updated old preprints to
-  their peer-reviewed versions. See PRs [#5781](https://github.com/catalyst-cooperative/pudl/pull/5781), [#5804](https://github.com/catalyst-cooperative/pudl/pull/5804).
+  their peer-reviewed versions. See PRs [#5781](https://github.com/catalyst-cooperative/pudl/pull/5781)[#5804](https://github.com/catalyst-cooperative/pudl/pull/5804).
 
 ### New Data Tests & Validations
 
@@ -146,7 +146,7 @@ If your work relies on having monthly releases available,
   IDs now have a `[CD]\d{6}` pattern constraint, and `rate_units` is required in
   `core_ferceqr__transactions`. The lists of valid FERC EQR products and units now
   live in [`pudl.metadata.enums`](autoapi/pudl/metadata/enums/index.md#module-pudl.metadata.enums). See issue [#5770](https://github.com/catalyst-cooperative/pudl/issues/5770) and
-  PRs [#5772](https://github.com/catalyst-cooperative/pudl/pull/5772), [#5807](https://github.com/catalyst-cooperative/pudl/pull/5807).
+  PRs [#5772](https://github.com/catalyst-cooperative/pudl/pull/5772)[#5807](https://github.com/catalyst-cooperative/pudl/pull/5807).
 * Added accounting validation tests for `core_rus12__yearly_balance_sheet_assets` and
   `out_rus12__yearly_balance_sheet_assets` to check that balance sheet components sum
   to their reported totals. See issue [#5728](https://github.com/catalyst-cooperative/pudl/issues/5728) and PR [#5749](https://github.com/catalyst-cooperative/pudl/pull/5749).
@@ -561,7 +561,7 @@ ETL run.
   prevent data from another group of generators at the same plant from being allocated.
   Added extensive unit tests and new dbt data quality tests validating that >=99.7% of
   all reported generation and fuel survives allocation. Thanks to [@grgmiller](https://github.com/sponsors/grgmiller) for
-  surfacing the issue and initiating the fix. See [#5440](https://github.com/catalyst-cooperative/pudl/issues/5440) and PRs [#5419](https://github.com/catalyst-cooperative/pudl/pull/5419), [#5511](https://github.com/catalyst-cooperative/pudl/pull/5511).
+  surfacing the issue and initiating the fix. See [#5440](https://github.com/catalyst-cooperative/pudl/issues/5440) and PRs [#5419](https://github.com/catalyst-cooperative/pudl/pull/5419)[#5511](https://github.com/catalyst-cooperative/pudl/pull/5511).
 * Fixed a bug where a skipped nightly/release build (i.e. one that found good build
   outputs for its commit and kicked off the `deploy-pudl.yml` workflow) uploaded its
   own small logfile to the build outputs bucket. This created newer object path with the
@@ -824,7 +824,7 @@ story.
   gained an opt-in `minimum_total_coverage` argument that catches totals
   which silently match no records at all (e.g. a misspelled `total_label` or
   a category renamed in a future data update), enabled for all of the plant
-  costs checks. See issues [#5378](https://github.com/catalyst-cooperative/pudl/issues/5378), [#5154](https://github.com/catalyst-cooperative/pudl/issues/5154) and PR [#5510](https://github.com/catalyst-cooperative/pudl/pull/5510).
+  costs checks. See issues [#5378](https://github.com/catalyst-cooperative/pudl/issues/5378)[#5154](https://github.com/catalyst-cooperative/pudl/issues/5154) and PR [#5510](https://github.com/catalyst-cooperative/pudl/pull/5510).
 * Calibrated per-year error thresholds for the heat-rate outlier checks on
   [out_epacems_\_yearly_operational_characteristics](data_dictionaries/pudl_db.md#out-epacems-yearly-operational-characteristics), since the multi-year
   extension in PR [#5474](https://github.com/catalyst-cooperative/pudl/pull/5474) introduced report years whose data quality, and thus
@@ -972,7 +972,7 @@ story.
   `dbt_helper` script to autogenerate FK constraint tests based on the PUDL metadata.
   Remove the SQLite based FK checking infrastructure. Also add sensible defaults for
   our row-count expectation checking test so we can remove boilerplate test specs.
-  See issues [#4564](https://github.com/catalyst-cooperative/pudl/issues/4564), [#5208](https://github.com/catalyst-cooperative/pudl/issues/5208) and PR [#5519](https://github.com/catalyst-cooperative/pudl/pull/5519).
+  See issues [#4564](https://github.com/catalyst-cooperative/pudl/issues/4564)[#5208](https://github.com/catalyst-cooperative/pudl/issues/5208) and PR [#5519](https://github.com/catalyst-cooperative/pudl/pull/5519).
 * Automated updating the Zenodo deposition metadata (creators, keywords, version,
   description, and structured resource links) for monthly PUDL data releases, which
   previously had to be hand-edited in the Zenodo web UI every month. Creators and
@@ -1038,26 +1038,26 @@ Desert Southwest and Upper Great Plains West regions. See below for all the deta
 
 * Added early release data for EIA-923 2025. See issue [#5372](https://github.com/catalyst-cooperative/pudl/issues/5372) and PR [#5391](https://github.com/catalyst-cooperative/pudl/pull/5391).
 * Added [EIA-923M](data_sources/eia923.md) data for April and May 2026. See issue
-  [#5460](https://github.com/catalyst-cooperative/pudl/issues/5460) and PRs [#5391](https://github.com/catalyst-cooperative/pudl/pull/5391), [#5468](https://github.com/catalyst-cooperative/pudl/pull/5468).
+  [#5460](https://github.com/catalyst-cooperative/pudl/issues/5460) and PRs [#5391](https://github.com/catalyst-cooperative/pudl/pull/5391)[#5468](https://github.com/catalyst-cooperative/pudl/pull/5468).
 
 #### EIA-930
 
-* Updated [EIA-930](data_sources/eia930.md) data. See PRs [#5445](https://github.com/catalyst-cooperative/pudl/pull/5445), [#5464](https://github.com/catalyst-cooperative/pudl/pull/5464).
+* Updated [EIA-930](data_sources/eia930.md) data. See PRs [#5445](https://github.com/catalyst-cooperative/pudl/pull/5445)[#5464](https://github.com/catalyst-cooperative/pudl/pull/5464).
 
 #### FERC-714
 
 * Added 2025 XBRL data for [FERC-714](data_sources/ferc714.md). See [#5424](https://github.com/catalyst-cooperative/pudl/issues/5424) and
-  PRs [#5436](https://github.com/catalyst-cooperative/pudl/pull/5436), [#5464](https://github.com/catalyst-cooperative/pudl/pull/5464).
+  PRs [#5436](https://github.com/catalyst-cooperative/pudl/pull/5436)[#5464](https://github.com/catalyst-cooperative/pudl/pull/5464).
 
 #### EIA Electricity API
 
 * Updated the [bulk EIA Electricity API](data_sources/eiaapi.md) data used to fill in
-  redacted fuel prices. See PRs [#5441](https://github.com/catalyst-cooperative/pudl/pull/5441), [#5464](https://github.com/catalyst-cooperative/pudl/pull/5464).
+  redacted fuel prices. See PRs [#5441](https://github.com/catalyst-cooperative/pudl/pull/5441)[#5464](https://github.com/catalyst-cooperative/pudl/pull/5464).
 
 #### EPA CEMS
 
 * Updated the [EPA CEMS](data_sources/epacems.md) data with additional records
-  through end of June 2026. See PRs [#5441](https://github.com/catalyst-cooperative/pudl/pull/5441), [#5464](https://github.com/catalyst-cooperative/pudl/pull/5464).
+  through end of June 2026. See PRs [#5441](https://github.com/catalyst-cooperative/pudl/pull/5441)[#5464](https://github.com/catalyst-cooperative/pudl/pull/5464).
 
 #### PHMSA Natural Gas data
 
@@ -1079,7 +1079,7 @@ Desert Southwest and Upper Great Plains West regions. See below for all the deta
   advertises its Markdown counterpart via a `<link rel="alternate"
   type="text/markdown">` tag, and the site footer links directly to `llms.txt`, so
   that agents browsing the rendered HTML docs can discover and prefer the Markdown
-  versions. See PRs [#5381](https://github.com/catalyst-cooperative/pudl/pull/5381), [#5393](https://github.com/catalyst-cooperative/pudl/pull/5393).
+  versions. See PRs [#5381](https://github.com/catalyst-cooperative/pudl/pull/5381)[#5393](https://github.com/catalyst-cooperative/pudl/pull/5393).
 
 ### Bug Fixes & Data Cleaning
 
@@ -1259,7 +1259,7 @@ bugfixes, and better signal:noise ratio in unit test logging outputs.
   `PudlGeoParquetIOManager` wrote a WKT string,
   causing `"Geoparquet column 'geometry' has invalid CRS"` when the spatial extension
   was loaded. Switching to native `geopandas.GeoDataFrame.to_parquet()` produces
-  spec-compliant GeoParquet 1.0.0 metadata. See issues [#4061](https://github.com/catalyst-cooperative/pudl/issues/4061), [#5074](https://github.com/catalyst-cooperative/pudl/issues/5074) and PR
+  spec-compliant GeoParquet 1.0.0 metadata. See issues [#4061](https://github.com/catalyst-cooperative/pudl/issues/4061)[#5074](https://github.com/catalyst-cooperative/pudl/issues/5074) and PR
   [#5347](https://github.com/catalyst-cooperative/pudl/pull/5347).
 * Dropped the uninformative `is_total` column from
   [core_rus7_\_yearly_distribution_services](data_dictionaries/pudl_db.md#core-rus7-yearly-distribution-services) and
@@ -1323,7 +1323,7 @@ bugfixes, and better signal:noise ratio in unit test logging outputs.
   `geoparquet_io_manager` Dagster resource key. The four geo assets
   (`out_censusdp1tract__states/counties/tracts` and
   `out_ferc714__georeferenced_respondents`) now use `parquet_io_manager`.
-  Updated the DuckDB dependency to `>=1.5,<1.6`. See issues [#4061](https://github.com/catalyst-cooperative/pudl/issues/4061), [#5074](https://github.com/catalyst-cooperative/pudl/issues/5074) and
+  Updated the DuckDB dependency to `>=1.5,<1.6`. See issues [#4061](https://github.com/catalyst-cooperative/pudl/issues/4061)[#5074](https://github.com/catalyst-cooperative/pudl/issues/5074) and
   PR [#5347](https://github.com/catalyst-cooperative/pudl/pull/5347).
 * Extended the nightly build’s Zulip reporting and stage-tracking machinery (added
   in [#5374](https://github.com/catalyst-cooperative/pudl/pull/5374)) to `pudl_deploy`. Deployments now save logs to
@@ -1364,8 +1364,8 @@ assortment of datapackage, Dagster, and deployment notification improvements.
   so it can be used as a self-describing Frictionless package after extraction. A
   reusable [`valid_datapackage_check()`](autoapi/pudl/dagster/asset_checks/index.md#pudl.dagster.asset_checks.valid_datapackage_check) factory is now
   available in [`pudl.dagster.asset_checks`](autoapi/pudl/dagster/asset_checks/index.md#module-pudl.dagster.asset_checks) to add frictionless v2 validation as an
-  asset check on any datapackage output. See issues [#5122](https://github.com/catalyst-cooperative/pudl/issues/5122), [#5237](https://github.com/catalyst-cooperative/pudl/issues/5237) and PR
-  [#5270](https://github.com/catalyst-cooperative/pudl/pull/5270), [#5343](https://github.com/catalyst-cooperative/pudl/pull/5343). Also makes progress towards [catalyst-cooperative/agent-skills#14](https://github.com/catalyst-cooperative/agent-skills/issues/14)
+  asset check on any datapackage output. See issues [#5122](https://github.com/catalyst-cooperative/pudl/issues/5122)[#5237](https://github.com/catalyst-cooperative/pudl/issues/5237) and PR
+  [#5270](https://github.com/catalyst-cooperative/pudl/pull/5270)[#5343](https://github.com/catalyst-cooperative/pudl/pull/5343). Also makes progress towards [catalyst-cooperative/agent-skills#14](https://github.com/catalyst-cooperative/agent-skills/issues/14)
 * Added a bare-bones datapackage for DBF SQLite outputs. See issue [#5200](https://github.com/catalyst-cooperative/pudl/issues/5200)
   and PR [#5275](https://github.com/catalyst-cooperative/pudl/pull/5275).
 
@@ -1397,7 +1397,7 @@ assortment of datapackage, Dagster, and deployment notification improvements.
 
 * Added 2025 data from [FERC form 1](data_sources/ferc1.md). This update
   includes several new renewable and energy storage fields in several tables.
-  See issue [#5214](https://github.com/catalyst-cooperative/pudl/issues/5214) and PRs [#5236](https://github.com/catalyst-cooperative/pudl/pull/5236), [#5325](https://github.com/catalyst-cooperative/pudl/pull/5325).
+  See issue [#5214](https://github.com/catalyst-cooperative/pudl/issues/5214) and PRs [#5236](https://github.com/catalyst-cooperative/pudl/pull/5236)[#5325](https://github.com/catalyst-cooperative/pudl/pull/5325).
 
 #### EIA Electricity API
 
@@ -1459,10 +1459,10 @@ assortment of datapackage, Dagster, and deployment notification improvements.
   assets, IO managers, and tests. This makes path resolution more explicit in Dagster
   contexts and allows interactive definitions to override `pudl_input` and
   `pudl_output` directly when calling
-  [`pudl.dagster.build.build_interactive_defs()`](autoapi/pudl/dagster/build/index.md#pudl.dagster.build.build_interactive_defs). See PR [#5261](https://github.com/catalyst-cooperative/pudl/pull/5261), [#5288](https://github.com/catalyst-cooperative/pudl/pull/5288).
+  [`pudl.dagster.build.build_interactive_defs()`](autoapi/pudl/dagster/build/index.md#pudl.dagster.build.build_interactive_defs). See PR [#5261](https://github.com/catalyst-cooperative/pudl/pull/5261)[#5288](https://github.com/catalyst-cooperative/pudl/pull/5288).
 * Added a PUDL devcontainer configuration to make it easier for contributors to get up
   and running, and to enable the safe use of coding agents in YOLO mode. See PRs
-  [#5260](https://github.com/catalyst-cooperative/pudl/pull/5260), [#5287](https://github.com/catalyst-cooperative/pudl/pull/5287).
+  [#5260](https://github.com/catalyst-cooperative/pudl/pull/5260)[#5287](https://github.com/catalyst-cooperative/pudl/pull/5287).
 * Cleaned up PUDL’s default Dagster wiring by separating default resources from
   IO managers, giving shared data-config resources clearer defaults, and
   simplifying the FERC SQLite IO manager and provenance stack. Consolidated the
@@ -1479,7 +1479,7 @@ assortment of datapackage, Dagster, and deployment notification improvements.
   FERC EQR deployment helpers in [`pudl.dagster.assets.deploy.ferceqr`](autoapi/pudl/dagster/assets/deploy/ferceqr/index.md#module-pudl.dagster.assets.deploy.ferceqr) were updated
   to use it. Notification coverage was also expanded to include community activity
   (issues, discussions, comments, and pull requests from non-Catalyst contributors).
-  See PRs [#5298](https://github.com/catalyst-cooperative/pudl/pull/5298), [#5328](https://github.com/catalyst-cooperative/pudl/pull/5328), [#5331](https://github.com/catalyst-cooperative/pudl/pull/5331).
+  See PRs [#5298](https://github.com/catalyst-cooperative/pudl/pull/5298)[#5328](https://github.com/catalyst-cooperative/pudl/pull/5328)[#5331](https://github.com/catalyst-cooperative/pudl/pull/5331).
 * FERC provenance metadata (Zenodo DOIs, data years, XBRL extractor version) is now
   stored in the FERC SQLite datapackage files rather than only in Dagster asset
   metadata. The `ferc_to_sqlite` asset can now optionally download and reuse pre-built
@@ -1607,7 +1607,7 @@ framework’s current best-practice recommendations, and also to experiment with
 new `dg` CLI and [Dagster agent skills](https://github.com/dagster-io/skills).
 
 See issue [#5066](https://github.com/catalyst-cooperative/pudl/issues/5066) for an overview of the issues involved, including issues
-[#5120](https://github.com/catalyst-cooperative/pudl/issues/5120), [#5123](https://github.com/catalyst-cooperative/pudl/issues/5123) and PRs [#5071](https://github.com/catalyst-cooperative/pudl/pull/5071), [#5124](https://github.com/catalyst-cooperative/pudl/pull/5124), [#5153](https://github.com/catalyst-cooperative/pudl/pull/5153). This refactor includes the following
+[#5120](https://github.com/catalyst-cooperative/pudl/issues/5120)[#5123](https://github.com/catalyst-cooperative/pudl/issues/5123) and PRs [#5071](https://github.com/catalyst-cooperative/pudl/pull/5071)[#5124](https://github.com/catalyst-cooperative/pudl/pull/5124)[#5153](https://github.com/catalyst-cooperative/pudl/pull/5153). This refactor includes the following
 changes:
 
 * **Replaced the custom \`\`pudl_etl\`\` and \`\`ferc_to_sqlite\`\` CLI entry points** with
@@ -1879,7 +1879,7 @@ equipment tables.
 * Added a new table derived from EIA-923 Schedule 8C describing installed emissions
   control equipment and its operation: [\_core_eia923_\_yearly_emissions_control](data_dictionaries/pudl_db.md#i-core-eia923-yearly-emissions-control).
   With this table, we now have preliminary versions of all of EIA-923 Schedule 8.
-  See issue [#4081](https://github.com/catalyst-cooperative/pudl/issues/4081) and PRs [#4668](https://github.com/catalyst-cooperative/pudl/pull/4668), [#5048](https://github.com/catalyst-cooperative/pudl/pull/5048). Thanks to [@alexclippinger](https://github.com/sponsors/alexclippinger) for
+  See issue [#4081](https://github.com/catalyst-cooperative/pudl/issues/4081) and PRs [#4668](https://github.com/catalyst-cooperative/pudl/pull/4668)[#5048](https://github.com/catalyst-cooperative/pudl/pull/5048). Thanks to [@alexclippinger](https://github.com/sponsors/alexclippinger) for
   working on this!
 
 #### RUS 7
@@ -2043,7 +2043,7 @@ details.
   See [#4852](https://github.com/catalyst-cooperative/pudl/issues/4852) and PR [#4879](https://github.com/catalyst-cooperative/pudl/pull/4879).
 * Added data access instructions for the [FERC EQR](data_sources/ferceqr.md) and
   created examples specific to our larger (>1GB) and partitioned tables in the
-  [PUDL Data Dictionary](data_dictionaries/pudl_db.md). See issues [#4869](https://github.com/catalyst-cooperative/pudl/issues/4869), [#4951](https://github.com/catalyst-cooperative/pudl/issues/4951) and PR [#4958](https://github.com/catalyst-cooperative/pudl/pull/4958).
+  [PUDL Data Dictionary](data_dictionaries/pudl_db.md). See issues [#4869](https://github.com/catalyst-cooperative/pudl/issues/4869)[#4951](https://github.com/catalyst-cooperative/pudl/issues/4951) and PR [#4958](https://github.com/catalyst-cooperative/pudl/pull/4958).
   Affected tables include:
   * [core_epacems_\_hourly_emissions](data_dictionaries/pudl_db.md#core-epacems-hourly-emissions)
   * [core_ferceqr_\_contracts](data_dictionaries/pudl_db.md#core-ferceqr-contracts)
@@ -2190,7 +2190,7 @@ were made.
   * `setuptools_scm` has been replaced with [hatch-vcs](https://github.com/ofek/hatch-vcs)
   * Our `make` targets have been converted into [Pixi tasks](https://pixi.prefix.dev/latest/workspace/advanced_tasks/)
 
-  See issues [#4604](https://github.com/catalyst-cooperative/pudl/issues/4604), [#4872](https://github.com/catalyst-cooperative/pudl/issues/4872) and PR [#4871](https://github.com/catalyst-cooperative/pudl/pull/4871) for more details.
+  See issues [#4604](https://github.com/catalyst-cooperative/pudl/issues/4604)[#4872](https://github.com/catalyst-cooperative/pudl/issues/4872) and PR [#4871](https://github.com/catalyst-cooperative/pudl/pull/4871) for more details.
 
 <a id="release-v2025-12-1"></a>
 
@@ -2319,7 +2319,7 @@ sub-issues listed in issue [#4693](https://github.com/catalyst-cooperative/pudl/
 
 * Added [core_eia176_\_yearly_gas_disposition_by_consumer](data_dictionaries/pudl_db.md#core-eia176-yearly-gas-disposition-by-consumer), which contains cleaned
   natural gas disposition data from Part 6 of EIA-176. Thanks to [@MeadBarrel](https://github.com/sponsors/MeadBarrel) for
-  all your work on this. See issues [#4694](https://github.com/catalyst-cooperative/pudl/issues/4694), [#4709](https://github.com/catalyst-cooperative/pudl/issues/4709) and PRs [#4737](https://github.com/catalyst-cooperative/pudl/pull/4737), [#4721](https://github.com/catalyst-cooperative/pudl/pull/4721), [#4728](https://github.com/catalyst-cooperative/pudl/pull/4728).
+  all your work on this. See issues [#4694](https://github.com/catalyst-cooperative/pudl/issues/4694)[#4709](https://github.com/catalyst-cooperative/pudl/issues/4709) and PRs [#4737](https://github.com/catalyst-cooperative/pudl/pull/4737)[#4721](https://github.com/catalyst-cooperative/pudl/pull/4721)[#4728](https://github.com/catalyst-cooperative/pudl/pull/4728).
 
 ### Discontinued Data
 
@@ -2459,7 +2459,7 @@ and PR [#4291](https://github.com/catalyst-cooperative/pudl/pull/4291).
 
 * Added data source pages for:
   * [Population Estimates Program's (PEP) Federal Information Processing Series (FIPS) Codes](data_sources/censuspep.md); see issue [#4375](https://github.com/catalyst-cooperative/pudl/issues/4375) and PR [#4622](https://github.com/catalyst-cooperative/pudl/pull/4622).
-  * [U.S. Securities and Exchange Commission (SEC) Form 10-K](data_sources/sec10k.md); see issue [#4329](https://github.com/catalyst-cooperative/pudl/issues/4329), [#4347](https://github.com/catalyst-cooperative/pudl/issues/4347) and PR [#4562](https://github.com/catalyst-cooperative/pudl/pull/4562).
+  * [U.S. Securities and Exchange Commission (SEC) Form 10-K](data_sources/sec10k.md); see issue [#4329](https://github.com/catalyst-cooperative/pudl/issues/4329)[#4347](https://github.com/catalyst-cooperative/pudl/issues/4347) and PR [#4562](https://github.com/catalyst-cooperative/pudl/pull/4562).
 
 ### New Data Tests & Data Validations
 
@@ -2773,7 +2773,7 @@ data as fresh as possible. This is the first of those monthly releases.
 * After more than a year of deprecation warnings, we’ve removed the `PudlTabl`
   output management class, and have stopped distributing a handful of tables that were
   only around to allow the behavior of that class to be maintained. See issues
-  [#3215](https://github.com/catalyst-cooperative/pudl/issues/3215), [#2911](https://github.com/catalyst-cooperative/pudl/issues/2911) and PR [#4316](https://github.com/catalyst-cooperative/pudl/pull/4316).
+  [#3215](https://github.com/catalyst-cooperative/pudl/issues/3215)[#2911](https://github.com/catalyst-cooperative/pudl/issues/2911) and PR [#4316](https://github.com/catalyst-cooperative/pudl/pull/4316).
 * Undeploy superset, given that we are going with Marimo for our usage metrics
   dashboards, and the Eel Hole for publicly facing data access. See PR [#4353](https://github.com/catalyst-cooperative/pudl/pull/4353).
 
@@ -2845,7 +2845,7 @@ is being done in collaboration with [@awongel](https://github.com/sponsors/awong
 [Carnegie Science](https://carnegiescience.edu), with support from [GridLab](https://gridlab.org). See issue [#4083](https://github.com/catalyst-cooperative/pudl/issues/4083) for a list of related issues.
 
 * Added the table [out_eia930_\_hourly_subregion_demand](data_dictionaries/pudl_db.md#out-eia930-hourly-subregion-demand), which
-  contains an imputed version of subregion demand. See issues [#4124](https://github.com/catalyst-cooperative/pudl/issues/4124), [#4136](https://github.com/catalyst-cooperative/pudl/issues/4136) and PR
+  contains an imputed version of subregion demand. See issues [#4124](https://github.com/catalyst-cooperative/pudl/issues/4124)[#4136](https://github.com/catalyst-cooperative/pudl/issues/4136) and PR
   [#4149](https://github.com/catalyst-cooperative/pudl/pull/4149)
 * Added the table [out_eia930_\_hourly_operations](data_dictionaries/pudl_db.md#out-eia930-hourly-operations), which
   contains an imputed version of BA level demand. See issue [#4138](https://github.com/catalyst-cooperative/pudl/issues/4138) and PR
@@ -3002,7 +3002,7 @@ for 2025.
 
 * Add a couple of semi-transformed interim EIA-176 (natural gas sources and
   dispositions) tables. They aren’t yet being written to the database, but are one step
-  closer. See [#3555](https://github.com/catalyst-cooperative/pudl/issues/3555) and PRs [#3590](https://github.com/catalyst-cooperative/pudl/pull/3590), [#3978](https://github.com/catalyst-cooperative/pudl/pull/3978). Thanks to [@davidmudrauskas](https://github.com/sponsors/davidmudrauskas)
+  closer. See [#3555](https://github.com/catalyst-cooperative/pudl/issues/3555) and PRs [#3590](https://github.com/catalyst-cooperative/pudl/pull/3590)[#3978](https://github.com/catalyst-cooperative/pudl/pull/3978). Thanks to [@davidmudrauskas](https://github.com/sponsors/davidmudrauskas)
   for moving this dataset forward.
 * Extracted these interim tables up through the latest 2023 data release. See
   [#4002](https://github.com/catalyst-cooperative/pudl/issues/4002) and [#4004](https://github.com/catalyst-cooperative/pudl/pull/4004).
@@ -3037,7 +3037,7 @@ for 2025.
   preliminary, experimental data products and are known to be incomplete and to contain
   errors.** Extracting data tables from unstructured PDFs and the SEC to EIA record
   linkage are necessarily probabilistic processes.
-* See PRs [#4026](https://github.com/catalyst-cooperative/pudl/pull/4026), [#4031](https://github.com/catalyst-cooperative/pudl/pull/4031), [#4035](https://github.com/catalyst-cooperative/pudl/pull/4035), [#4046](https://github.com/catalyst-cooperative/pudl/pull/4046), [#4048](https://github.com/catalyst-cooperative/pudl/pull/4048), [#4050](https://github.com/catalyst-cooperative/pudl/pull/4050), [#4079](https://github.com/catalyst-cooperative/pudl/pull/4079) and check out the table descriptions
+* See PRs [#4026](https://github.com/catalyst-cooperative/pudl/pull/4026)[#4031](https://github.com/catalyst-cooperative/pudl/pull/4031)[#4035](https://github.com/catalyst-cooperative/pudl/pull/4035)[#4046](https://github.com/catalyst-cooperative/pudl/pull/4046)[#4048](https://github.com/catalyst-cooperative/pudl/pull/4048)[#4050](https://github.com/catalyst-cooperative/pudl/pull/4050)[#4079](https://github.com/catalyst-cooperative/pudl/pull/4079) and check out the table descriptions
   in the PUDL data dictionary:
   * [core_sec10k_\_quarterly_filings](data_dictionaries/pudl_db.md#core-sec10k-quarterly-filings)
   * [core_sec10k_\_quarterly_exhibit_21_company_ownership](data_dictionaries/pudl_db.md#core-sec10k-quarterly-exhibit-21-company-ownership)
@@ -3094,7 +3094,7 @@ for 2025.
 * Fix an accidentally swapped set of starting balance / ending balance column rename
   parameters in the pre-2021 DBF derived data that feeds into
   [core_ferc1_\_yearly_other_regulatory_liabilities_sched278](data_dictionaries/pudl_db.md#core-ferc1-yearly-other-regulatory-liabilities-sched278). See issue
-  [#3952](https://github.com/catalyst-cooperative/pudl/issues/3952) and PRs [#3969](https://github.com/catalyst-cooperative/pudl/pull/3969), [#3979](https://github.com/catalyst-cooperative/pudl/pull/3979). Thanks to [@yolandazzz13](https://github.com/sponsors/yolandazzz13) for making
+  [#3952](https://github.com/catalyst-cooperative/pudl/issues/3952) and PRs [#3969](https://github.com/catalyst-cooperative/pudl/pull/3969)[#3979](https://github.com/catalyst-cooperative/pudl/pull/3979). Thanks to [@yolandazzz13](https://github.com/sponsors/yolandazzz13) for making
   this fix.
 * Added preliminary data validation checks for several FERC 1 tables that were
   missing it [#3860](https://github.com/catalyst-cooperative/pudl/pull/3860).
@@ -3226,7 +3226,7 @@ the XBRL data published by FERC. See details below
 
 * Updated to use [Numpy v2.0](https://numpy.org/doc/stable/release/2.0.0-notes.html)
   and [Splink v4.0](https://moj-analytical-services.github.io/splink/blog/2024/07/24/splink-400-released.html).
-  See issues [#3736](https://github.com/catalyst-cooperative/pudl/issues/3736), [#3735](https://github.com/catalyst-cooperative/pudl/issues/3735) and PRs [#3547](https://github.com/catalyst-cooperative/pudl/pull/3547), [#3834](https://github.com/catalyst-cooperative/pudl/pull/3834).
+  See issues [#3736](https://github.com/catalyst-cooperative/pudl/issues/3736)[#3735](https://github.com/catalyst-cooperative/pudl/issues/3735) and PRs [#3547](https://github.com/catalyst-cooperative/pudl/pull/3547)[#3834](https://github.com/catalyst-cooperative/pudl/pull/3834).
 
 ### Quality of Life Improvements
 
@@ -3378,7 +3378,7 @@ modelers (with support from GridLab). Details below.
   which contains solar generator attributes. See [#3524](https://github.com/catalyst-cooperative/pudl/pull/3524) and [#3482](https://github.com/catalyst-cooperative/pudl/pull/3482)
 * Added new [core_eia923_\_monthly_energy_storage](data_dictionaries/pudl_db.md#core-eia923-monthly-energy-storage) table from EIA923 which contains
   monthly energy and fuel consumption metrics. See [#3516](https://github.com/catalyst-cooperative/pudl/pull/3516) and [#3546](https://github.com/catalyst-cooperative/pudl/pull/3546).
-* Added 2024 Q1 EIA923 and EIA860m data. See issues [#3617](https://github.com/catalyst-cooperative/pudl/issues/3617), [#3618](https://github.com/catalyst-cooperative/pudl/issues/3618), and PR
+* Added 2024 Q1 EIA923 and EIA860m data. See issues [#3617](https://github.com/catalyst-cooperative/pudl/issues/3617)[#3618](https://github.com/catalyst-cooperative/pudl/issues/3618), and PR
   [#3625](https://github.com/catalyst-cooperative/pudl/pull/3625).
 
 #### GridPath RA Toolkit
@@ -3389,7 +3389,7 @@ modelers (with support from GridLab). Details below.
   and [this PUDL archiver issue](https://github.com/catalyst-cooperative/pudl-archiver/issues/296).
 * Integrated the most processed version of the GridPath RA Toolkit wind and solar
   generation profiles, as well as the tables describing how individual generators were
-  aggregated together to create the profiles. See issues [#3509](https://github.com/catalyst-cooperative/pudl/issues/3509), [#3510](https://github.com/catalyst-cooperative/pudl/issues/3510), [#3511](https://github.com/catalyst-cooperative/pudl/issues/3511), [#3515](https://github.com/catalyst-cooperative/pudl/issues/3515)
+  aggregated together to create the profiles. See issues [#3509](https://github.com/catalyst-cooperative/pudl/issues/3509)[#3510](https://github.com/catalyst-cooperative/pudl/issues/3510)[#3511](https://github.com/catalyst-cooperative/pudl/issues/3511)[#3515](https://github.com/catalyst-cooperative/pudl/issues/3515)
   and PR [#3514](https://github.com/catalyst-cooperative/pudl/pull/3514). The new tables include:
   [out_gridpathratoolkit_\_hourly_available_capacity_factor](data_dictionaries/pudl_db.md#out-gridpathratoolkit-hourly-available-capacity-factor) and
   [core_gridpathratoolkit_\_assn_generator_aggregation_group](data_dictionaries/pudl_db.md#core-gridpathratoolkit-assn-generator-aggregation-group).
@@ -3415,12 +3415,12 @@ modelers (with support from GridLab). Details below.
 #### NREL ATB
 
 * Added new NREL ATB tables with annual technology cost and performance projections. See
-  issue [#3465](https://github.com/catalyst-cooperative/pudl/issues/3465) and PRs [#3498](https://github.com/catalyst-cooperative/pudl/pull/3498), [#3570](https://github.com/catalyst-cooperative/pudl/pull/3570).
+  issue [#3465](https://github.com/catalyst-cooperative/pudl/issues/3465) and PRs [#3498](https://github.com/catalyst-cooperative/pudl/pull/3498)[#3570](https://github.com/catalyst-cooperative/pudl/pull/3570).
 
 #### EIA-930
 
 * Added hourly generation, demand, and interchange tables from the EIA-930. See issues
-  [#3486](https://github.com/catalyst-cooperative/pudl/issues/3486), [#3505](https://github.com/catalyst-cooperative/pudl/issues/3505) PR [#3584](https://github.com/catalyst-cooperative/pudl/pull/3584) and [this issue in the PUDL archiver repo](https://github.com/catalyst-cooperative/pudl-archiver/issues/295). See the
+  [#3486](https://github.com/catalyst-cooperative/pudl/issues/3486)[#3505](https://github.com/catalyst-cooperative/pudl/issues/3505) PR [#3584](https://github.com/catalyst-cooperative/pudl/pull/3584) and [this issue in the PUDL archiver repo](https://github.com/catalyst-cooperative/pudl-archiver/issues/295). See the
   data source documentation [EIA Form 930 – Hourly and Daily Balancing Authority Operations Report](data_sources/eia930.md) for more information.
 
 #### EPA CEMS
@@ -3544,7 +3544,7 @@ experimental Parquet outputs. See below for the details.
 
 * Add EIA860M data through December 2023 [#3313](https://github.com/catalyst-cooperative/pudl/issues/3313), [#3367](https://github.com/catalyst-cooperative/pudl/pull/3367).
 * Add 2023 Q4 of CEMS data. See [#3315](https://github.com/catalyst-cooperative/pudl/issues/3315), [#3379](https://github.com/catalyst-cooperative/pudl/pull/3379).
-* Add EIA923 monthly data through November 2023 [#3314](https://github.com/catalyst-cooperative/pudl/issues/3314), [#3398](https://github.com/catalyst-cooperative/pudl/pull/3398), [#3422](https://github.com/catalyst-cooperative/pudl/pull/3422).
+* Add EIA923 monthly data through November 2023 [#3314](https://github.com/catalyst-cooperative/pudl/issues/3314), [#3398](https://github.com/catalyst-cooperative/pudl/pull/3398)[#3422](https://github.com/catalyst-cooperative/pudl/pull/3422).
 * Create a new table [core_eia860m_\_changelog_generators](data_dictionaries/pudl_db.md#core-eia860m-changelog-generators) which tracks the
   evolution of all generator data reported in the EIA860M, in particular the stated
   retirement dates. see issue [#3330](https://github.com/catalyst-cooperative/pudl/issues/3330) and PR [#3331](https://github.com/catalyst-cooperative/pudl/pull/3331). Previously only the most
@@ -3577,12 +3577,12 @@ to validate data while our ETL pipeline is running instead of only after all the
 has been produced. Initially we are using the various database schema checks that are
 generated by our metadata, but the goal is to migrate all of our data validation tests
 into this framework over time, and to start using it to encode any new data validations
-immediately. See issues [#941](https://github.com/catalyst-cooperative/pudl/issues/941), [#1572](https://github.com/catalyst-cooperative/pudl/issues/1572), [#3318](https://github.com/catalyst-cooperative/pudl/issues/3318), [#3412](https://github.com/catalyst-cooperative/pudl/issues/3412) and PR [#3282](https://github.com/catalyst-cooperative/pudl/pull/3282).
+immediately. See issues [#941](https://github.com/catalyst-cooperative/pudl/issues/941)[#1572](https://github.com/catalyst-cooperative/pudl/issues/1572)[#3318](https://github.com/catalyst-cooperative/pudl/issues/3318)[#3412](https://github.com/catalyst-cooperative/pudl/issues/3412) and PR [#3282](https://github.com/catalyst-cooperative/pudl/pull/3282).
 
 ### Pandas 2.2
 
 We’ve updated to Pandas 2.2, which has a number of changes and deprecations.  See PRs
-[#3272](https://github.com/catalyst-cooperative/pudl/pull/3272), [#3410](https://github.com/catalyst-cooperative/pudl/pull/3410).
+[#3272](https://github.com/catalyst-cooperative/pudl/pull/3272)[#3410](https://github.com/catalyst-cooperative/pudl/pull/3410).
 
 * Changes in
   [how merge results are sorted](https://pandas.pydata.org/pandas-docs/stable/whatsnew/v2.2.0.html#merge-and-dataframe-join-now-consistently-follow-documented-sort-behavior)
@@ -3600,7 +3600,7 @@ The ETL now outputs PyArrow Parquet files for all tables that are written to the
 DB. The Parquet outputs are used as the interim storage for the ETL, rather than reading
 all tables out of the SQLite DB. We aren’t publicly distributing the Parquet outputs
 yet, but are giving them a test run with some existing users. See [#3102](https://github.com/catalyst-cooperative/pudl/issues/3102)
-[#3296](https://github.com/catalyst-cooperative/pudl/pull/3296), [#3399](https://github.com/catalyst-cooperative/pudl/pull/3399).
+[#3296](https://github.com/catalyst-cooperative/pudl/pull/3296)[#3399](https://github.com/catalyst-cooperative/pudl/pull/3399).
 
 ### Dependencies
 
@@ -3646,7 +3646,7 @@ dependencies which we use to produce it, hopefully improving the data’s techni
 accessibility and platform independence.
 
 For more development details see [#2765](https://github.com/catalyst-cooperative/pudl/issues/2765) which was the main epic tracking this
-process (with many sub-issues: [#2777](https://github.com/catalyst-cooperative/pudl/issues/2777), [#2788](https://github.com/catalyst-cooperative/pudl/issues/2788), [#2812](https://github.com/catalyst-cooperative/pudl/issues/2812), [#2868](https://github.com/catalyst-cooperative/pudl/issues/2868), [#2992](https://github.com/catalyst-cooperative/pudl/issues/2992), [#3030](https://github.com/catalyst-cooperative/pudl/issues/3030), [#3173](https://github.com/catalyst-cooperative/pudl/issues/3173), [#3174](https://github.com/catalyst-cooperative/pudl/issues/3174), [#3223](https://github.com/catalyst-cooperative/pudl/issues/3223))
+process (with many sub-issues: [#2777](https://github.com/catalyst-cooperative/pudl/issues/2777)[#2788](https://github.com/catalyst-cooperative/pudl/issues/2788)[#2812](https://github.com/catalyst-cooperative/pudl/issues/2812)[#2868](https://github.com/catalyst-cooperative/pudl/issues/2868)[#2992](https://github.com/catalyst-cooperative/pudl/issues/2992)[#3030](https://github.com/catalyst-cooperative/pudl/issues/3030)[#3173](https://github.com/catalyst-cooperative/pudl/issues/3173)[#3174](https://github.com/catalyst-cooperative/pudl/issues/3174)[#3223](https://github.com/catalyst-cooperative/pudl/issues/3223))
 and PR [#2818](https://github.com/catalyst-cooperative/pudl/pull/2818).
 
 ### Changes to CLI Tools
@@ -3667,7 +3667,7 @@ and PR [#2818](https://github.com/catalyst-cooperative/pudl/pull/2818).
 ### Development Infrastructure
 
 * Automate the process of doing software and data releases when a new version tag is
-  pushed to facilitate continuous deployment. See [#3127](https://github.com/catalyst-cooperative/pudl/pull/3127), [#3158](https://github.com/catalyst-cooperative/pudl/pull/3158)
+  pushed to facilitate continuous deployment. See [#3127](https://github.com/catalyst-cooperative/pudl/pull/3127)[#3158](https://github.com/catalyst-cooperative/pudl/pull/3158)
 * To make development more convenient given our long-running integration tests, the PUDL
   repository now uses a [merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue).
 * Switch to using Google Batch for our data builds. See [#3211](https://github.com/catalyst-cooperative/pudl/pull/3211).
@@ -3676,8 +3676,8 @@ and PR [#2818](https://github.com/catalyst-cooperative/pudl/pull/2818).
   most recent commit to have a successful nightly build output, and `stable` for the
   most recently released version of PUDL. The `nightly` and `stable` branches are
   protected and automatically updated. Build outputs are now written to
-  `gs://builds.catalyst.coop` and retained for 30 days. See issues [#3140](https://github.com/catalyst-cooperative/pudl/issues/3140), [#3179](https://github.com/catalyst-cooperative/pudl/issues/3179)
-  and PRs [#3195](https://github.com/catalyst-cooperative/pudl/pull/3195), [#3206](https://github.com/catalyst-cooperative/pudl/pull/3206), [#3212](https://github.com/catalyst-cooperative/pudl/pull/3212), [#3188](https://github.com/catalyst-cooperative/pudl/pull/3188), [#3164](https://github.com/catalyst-cooperative/pudl/pull/3164)
+  `gs://builds.catalyst.coop` and retained for 30 days. See issues [#3140](https://github.com/catalyst-cooperative/pudl/issues/3140)[#3179](https://github.com/catalyst-cooperative/pudl/issues/3179)
+  and PRs [#3195](https://github.com/catalyst-cooperative/pudl/pull/3195)[#3206](https://github.com/catalyst-cooperative/pudl/pull/3206)[#3212](https://github.com/catalyst-cooperative/pudl/pull/3212)[#3188](https://github.com/catalyst-cooperative/pudl/pull/3188)[#3164](https://github.com/catalyst-cooperative/pudl/pull/3164)
 
 ### Record Linkage Improvements
 
@@ -3688,20 +3688,20 @@ and PR [#2818](https://github.com/catalyst-cooperative/pudl/pull/2818).
   and [#3184](https://github.com/catalyst-cooperative/pudl/pull/3184).
 * Update the FERC Form 1 plant ID assignment (Identifying related plant records from
   different years within the FERC Form 1 data) to use the new record linkage
-  infrastructure. See [#3007](https://github.com/catalyst-cooperative/pudl/pull/3007), [#3137](https://github.com/catalyst-cooperative/pudl/pull/3137)
+  infrastructure. See [#3007](https://github.com/catalyst-cooperative/pudl/pull/3007)[#3137](https://github.com/catalyst-cooperative/pudl/pull/3137)
 
 ### New Data Coverage
 
 * Updated [EPA Hourly Continuous Emission Monitoring System (CEMS)](data_sources/epacems.md) to switch to pulling the quarterly updates of
   CEMS instead of the annual files. Integrates CEMS through 2023Q3. See issue
-  [#2973](https://github.com/catalyst-cooperative/pudl/issues/2973) & PR [#3096](https://github.com/catalyst-cooperative/pudl/pull/3096), [#3139](https://github.com/catalyst-cooperative/pudl/pull/3139).
+  [#2973](https://github.com/catalyst-cooperative/pudl/issues/2973) & PR [#3096](https://github.com/catalyst-cooperative/pudl/pull/3096)[#3139](https://github.com/catalyst-cooperative/pudl/pull/3139).
 * Began integration of PHMSA gas distribution and transmission tables into PUDL,
   extracting raw data from 1990-present. Note that these tables are not yet being
   written to the database as they are still raw. See epic [#2848](https://github.com/catalyst-cooperative/pudl/issues/2848), and constituent
-  PRs: [#2932](https://github.com/catalyst-cooperative/pudl/pull/2932), [#3242](https://github.com/catalyst-cooperative/pudl/pull/3242), [#3254](https://github.com/catalyst-cooperative/pudl/pull/3254), [#3260](https://github.com/catalyst-cooperative/pudl/pull/3260), [#3262](https://github.com/catalyst-cooperative/pudl/pull/3262), [#3266](https://github.com/catalyst-cooperative/pudl/pull/3266), [#3267](https://github.com/catalyst-cooperative/pudl/pull/3267), [#3269](https://github.com/catalyst-cooperative/pudl/pull/3269), [#3270](https://github.com/catalyst-cooperative/pudl/pull/3270), [#3279](https://github.com/catalyst-cooperative/pudl/pull/3279), [#3280](https://github.com/catalyst-cooperative/pudl/pull/3280).
+  PRs: [#2932](https://github.com/catalyst-cooperative/pudl/pull/2932)[#3242](https://github.com/catalyst-cooperative/pudl/pull/3242)[#3254](https://github.com/catalyst-cooperative/pudl/pull/3254)[#3260](https://github.com/catalyst-cooperative/pudl/pull/3260)[#3262](https://github.com/catalyst-cooperative/pudl/pull/3262)[#3266](https://github.com/catalyst-cooperative/pudl/pull/3266)[#3267](https://github.com/catalyst-cooperative/pudl/pull/3267)[#3269](https://github.com/catalyst-cooperative/pudl/pull/3269)[#3270](https://github.com/catalyst-cooperative/pudl/pull/3270)[#3279](https://github.com/catalyst-cooperative/pudl/pull/3279)[#3280](https://github.com/catalyst-cooperative/pudl/pull/3280).
 * We began integration of data from EIA Forms 176, 191, and 757, describing natural gas
   sources, storage, transportation, and disposition. Note this data is still in its raw
-  extracted form and is not yet being written to the PUDL DB. See [#3304](https://github.com/catalyst-cooperative/pudl/pull/3304), [#3227](https://github.com/catalyst-cooperative/pudl/pull/3227)
+  extracted form and is not yet being written to the PUDL DB. See [#3304](https://github.com/catalyst-cooperative/pudl/pull/3304)[#3227](https://github.com/catalyst-cooperative/pudl/pull/3227)
 * Updated the EIA Bulk Electricity data archive so that the available data now to runs
   through 2023-10-01. See [#3252](https://github.com/catalyst-cooperative/pudl/pull/3252).  Also added this dataset to the set of data that
   will automatically generate archives each month. See [This PUDL Archiver PR](https://github.com/catalyst-cooperative/pudl-archiver/pull/257) and [this Zenodo
@@ -3828,7 +3828,7 @@ successfully migrated to pulling data directly from `pudl.sqlite`.
   * [core_ferc1_\_yearly_utility_plant_summary_sched200](data_dictionaries/pudl_db.md#core-ferc1-yearly-utility-plant-summary-sched200), see issue
     [#1806](https://github.com/catalyst-cooperative/pudl/issues/1806) & PR [#2105](https://github.com/catalyst-cooperative/pudl/pull/2105).
   * [core_ferc1_\_yearly_balance_sheet_assets_sched110](data_dictionaries/pudl_db.md#core-ferc1-yearly-balance-sheet-assets-sched110), see issue [#1805](https://github.com/catalyst-cooperative/pudl/issues/1805) &
-    PRs [#2112](https://github.com/catalyst-cooperative/pudl/pull/2112), [#2127](https://github.com/catalyst-cooperative/pudl/pull/2127).
+    PRs [#2112](https://github.com/catalyst-cooperative/pudl/pull/2112)[#2127](https://github.com/catalyst-cooperative/pudl/pull/2127).
   * [core_ferc1_\_yearly_balance_sheet_liabilities_sched110](data_dictionaries/pudl_db.md#core-ferc1-yearly-balance-sheet-liabilities-sched110), see issue
     [#1810](https://github.com/catalyst-cooperative/pudl/issues/1810) & PR [#2134](https://github.com/catalyst-cooperative/pudl/pull/2134).
   * [core_ferc1_\_yearly_depreciation_summary_sched336](data_dictionaries/pudl_db.md#core-ferc1-yearly-depreciation-summary-sched336), see issue [#1816](https://github.com/catalyst-cooperative/pudl/issues/1816)
@@ -3925,7 +3925,7 @@ successfully migrated to pulling data directly from `pudl.sqlite`.
 * Thanks to contributions from [@rousik](https://github.com/sponsors/rousik) we’ve generalized the code we use to
   convert FERC’s old annual Visual FoxPro databases into multi-year SQLite databases.
   * We have started extracting the FERC Form 2 (natural gas utility financial reports).
-    See issues [#1984](https://github.com/catalyst-cooperative/pudl/issues/1984), [#2642](https://github.com/catalyst-cooperative/pudl/issues/2642) and PRs [#2536](https://github.com/catalyst-cooperative/pudl/pull/2536), [#2564](https://github.com/catalyst-cooperative/pudl/pull/2564), [#2652](https://github.com/catalyst-cooperative/pudl/pull/2652). We haven’t yet done any
+    See issues [#1984](https://github.com/catalyst-cooperative/pudl/issues/1984)[#2642](https://github.com/catalyst-cooperative/pudl/issues/2642) and PRs [#2536](https://github.com/catalyst-cooperative/pudl/pull/2536)[#2564](https://github.com/catalyst-cooperative/pudl/pull/2564)[#2652](https://github.com/catalyst-cooperative/pudl/pull/2652). We haven’t yet done any
     integration of the Form 2 into the cleaned and normalized PUDL DB, but the converted
     [FERC Form 2 is available on Datasette](https://data.catalyst.coop/ferc2)
     covering 1996-2020. Earlier years (1991-1995) were distributed using a different
@@ -3981,7 +3981,7 @@ successfully migrated to pulling data directly from `pudl.sqlite`.
   generation reported on the basis of prime mover & fuel. This should allow much more
   complete estimates of generator heat rates and thus fuel costs and emissions. Thanks
   to [@grgmiller](https://github.com/sponsors/grgmiller) for his contribution, which was integrated by [@cmgosnell](https://github.com/sponsors/cmgosnell)!
-  See PRs [#1096](https://github.com/catalyst-cooperative/pudl/pull/1096), [#1608](https://github.com/catalyst-cooperative/pudl/pull/1608) and issues [#1468](https://github.com/catalyst-cooperative/pudl/issues/1468), [#1478](https://github.com/catalyst-cooperative/pudl/issues/1478).
+  See PRs [#1096](https://github.com/catalyst-cooperative/pudl/pull/1096)[#1608](https://github.com/catalyst-cooperative/pudl/pull/1608) and issues [#1468](https://github.com/catalyst-cooperative/pudl/issues/1468)[#1478](https://github.com/catalyst-cooperative/pudl/issues/1478).
 * Integrated `pudl.analysis.eia_ferc1_record_linkage` from our RMI collaboration
   repo, which uses logistic regression to match FERC1 plants data to EIA-860 records.
   While far from perfect, this baseline model utilizes the manually created training
@@ -3995,7 +3995,7 @@ successfully migrated to pulling data directly from `pudl.sqlite`.
   the [core_eia923_\_monthly_boiler_fuel](data_dictionaries/pudl_db.md#core-eia923-monthly-boiler-fuel) are now added into the
   [core_eia860_\_scd_generators](data_dictionaries/pudl_db.md#core-eia860-scd-generators) table so associating those gf and bf records are
   more cleanly associated with generators. Thanks to [@grgmiller](https://github.com/sponsors/grgmiller) for his
-  contribution, which was integrated by [@cmgosnell](https://github.com/sponsors/cmgosnell)! See PRs [#2235](https://github.com/catalyst-cooperative/pudl/pull/2235), [#2446](https://github.com/catalyst-cooperative/pudl/pull/2446).
+  contribution, which was integrated by [@cmgosnell](https://github.com/sponsors/cmgosnell)! See PRs [#2235](https://github.com/catalyst-cooperative/pudl/pull/2235)[#2446](https://github.com/catalyst-cooperative/pudl/pull/2446).
 * The [`pudl.analysis.mcoe`](autoapi/pudl/analysis/mcoe/index.md#module-pudl.analysis.mcoe) table now uses the allocated estimates for per-generator
   net generation and fuel consumption. See PR [#2553](https://github.com/catalyst-cooperative/pudl/pull/2553).
 * Additionally, the [`pudl.analysis.mcoe`](autoapi/pudl/analysis/mcoe/index.md#module-pudl.analysis.mcoe) table now only includes attributes
@@ -4091,7 +4091,7 @@ successfully migrated to pulling data directly from `pudl.sqlite`.
   [EIA Form 861 – Annual Electric Power Industry Report](data_sources/eia861.md), and [EIA Form 923 – Power Plant Operations Report](data_sources/eia923.md). We also integrated a
   `data_maturity` column and related `data_maturities` table into most of the EIA
   data tables in order to alter users to the level of finality of the data. See
-  [#1834](https://github.com/catalyst-cooperative/pudl/pull/1834), [#1855](https://github.com/catalyst-cooperative/pudl/pull/1855), [#1915](https://github.com/catalyst-cooperative/pudl/pull/1915), [#1921](https://github.com/catalyst-cooperative/pudl/pull/1921).
+  [#1834](https://github.com/catalyst-cooperative/pudl/pull/1834)[#1855](https://github.com/catalyst-cooperative/pudl/pull/1855)[#1915](https://github.com/catalyst-cooperative/pudl/pull/1915)[#1921](https://github.com/catalyst-cooperative/pudl/pull/1921).
 * Incorporated 2022 data from the [EIA Form 860 – Annual Electric Generator Report](data_sources/eia860.md) monthly update from
   September 2022. See [#2079](https://github.com/catalyst-cooperative/pudl/pull/2079). A June 2022 eia860m update included adding new
   `energy_storage_capacity_mwh` (for batteries) and `net_capacity_mwdc` (for
@@ -4198,7 +4198,7 @@ successfully migrated to pulling data directly from `pudl.sqlite`.
   non-standard codes, and fixing some reporting errors for `PACW` vs. `PACE`
   (PacifiCorp West vs. East) based on the state associated with the plant reporting the
   code. Also added backfilling for codes in years before 2013 when BA Codes first
-  started being reported, but only in the output tables. See: [#1906](https://github.com/catalyst-cooperative/pudl/pull/1906), [#1911](https://github.com/catalyst-cooperative/pudl/pull/1911)
+  started being reported, but only in the output tables. See: [#1906](https://github.com/catalyst-cooperative/pudl/pull/1906)[#1911](https://github.com/catalyst-cooperative/pudl/pull/1911)
 * Renamed and removed some columns in the [EPA Hourly Continuous Emission Monitoring System (CEMS)](data_sources/epacems.md) dataset.
   `unitid` was changed to `emissions_unit_id_epa` to clarify the type of unit it
   represents. `unit_id_epa` was removed because it is a unique identifier for
@@ -4226,7 +4226,7 @@ successfully migrated to pulling data directly from `pudl.sqlite`.
   reported on different temporal granularities, for example monthly vs yearly data.
   The reworked function, [`pudl.helpers.date_merge`](autoapi/pudl/helpers/index.md#pudl.helpers.date_merge), is more encapsulating and
   faster and replaces `clean_merge_asof` in the MCOE table and EIA-923 tables. See
-  [#1103](https://github.com/catalyst-cooperative/pudl/pull/1103), [#1550](https://github.com/catalyst-cooperative/pudl/pull/1550)
+  [#1103](https://github.com/catalyst-cooperative/pudl/pull/1103)[#1550](https://github.com/catalyst-cooperative/pudl/pull/1550)
 * The helper function [`pudl.helpers.expand_timeseries`](autoapi/pudl/helpers/index.md#pudl.helpers.expand_timeseries) was also added, which
   expands a dataframe to include a full timeseries of data at a certain frequency.
   The coordinating function [`pudl.helpers.full_timeseries_date_merge`](autoapi/pudl/helpers/index.md#pudl.helpers.full_timeseries_date_merge) first calls
@@ -4351,7 +4351,7 @@ successfully migrated to pulling data directly from `pudl.sqlite`.
 
 * Column data types for our database and Apache Parquet outputs, as well as pandas
   dataframes are all based on the same underlying schemas, and should be much more
-  consistent. [#1370](https://github.com/catalyst-cooperative/pudl/pull/1370), [#1377](https://github.com/catalyst-cooperative/pudl/pull/1377), [#1408](https://github.com/catalyst-cooperative/pudl/pull/1408)
+  consistent. [#1370](https://github.com/catalyst-cooperative/pudl/pull/1370)[#1377](https://github.com/catalyst-cooperative/pudl/pull/1377)[#1408](https://github.com/catalyst-cooperative/pudl/pull/1408)
 * Defined a data source metadata class [`pudl.metadata.classes.DataSource`](autoapi/pudl/metadata/classes/index.md#pudl.metadata.classes.DataSource) using
   Pydantic to store information and procedures specific to each data source (e.g.
   [FERC Form 1 – Annual Report of Major Electric Utilities](data_sources/ferc1.md), [EIA Form 923 – Power Plant Operations Report](data_sources/eia923.md)). [#1446](https://github.com/catalyst-cooperative/pudl/pull/1446)
@@ -4372,7 +4372,7 @@ successfully migrated to pulling data directly from `pudl.sqlite`.
 
 ### Data Cleaning
 
-* Fixed a few inaccurately hand-mapped PUDL Plant & Utility IDs. [#1458](https://github.com/catalyst-cooperative/pudl/pull/1458), [#1480](https://github.com/catalyst-cooperative/pudl/pull/1480)
+* Fixed a few inaccurately hand-mapped PUDL Plant & Utility IDs. [#1458](https://github.com/catalyst-cooperative/pudl/pull/1458)[#1480](https://github.com/catalyst-cooperative/pudl/pull/1480)
 * We are now using the coding table metadata mentioned above and the foreign key
   relationships that are part of the database schema to automatically recode any column
   that refers to the codes defined in the coding table. This results in much more
@@ -4388,7 +4388,7 @@ successfully migrated to pulling data directly from `pudl.sqlite`.
   strings, meaning that they lose their leading zeros, rendering them invalid in many
   contexts. We use the same method to clean them all up now, and enforce a uniform
   field width with leading zero padding. This also allows us to enforce a regex pattern
-  constraint on these fields in the database outputs. [#1405](https://github.com/catalyst-cooperative/pudl/pull/1405), [#1476](https://github.com/catalyst-cooperative/pudl/pull/1476)
+  constraint on these fields in the database outputs. [#1405](https://github.com/catalyst-cooperative/pudl/pull/1405)[#1476](https://github.com/catalyst-cooperative/pudl/pull/1476)
 * We’re now able to fill in missing values in the very useful `generators_eia860`
   `technology_description` field. Currently this is optionally available in the output
   layer, but we want to put more of this kind of data repair into the core database
@@ -4414,7 +4414,7 @@ successfully migrated to pulling data directly from `pudl.sqlite`.
 
 ### Bug Fixes
 
-* In addressing [#851](https://github.com/catalyst-cooperative/pudl/issues/851), [#1296](https://github.com/catalyst-cooperative/pudl/issues/1296), [#1325](https://github.com/catalyst-cooperative/pudl/issues/1325) the `generation_fuel_eia923` table was split
+* In addressing [#851](https://github.com/catalyst-cooperative/pudl/issues/851)[#1296](https://github.com/catalyst-cooperative/pudl/issues/1296)[#1325](https://github.com/catalyst-cooperative/pudl/issues/1325) the `generation_fuel_eia923` table was split
   to create a `generation_fuel_nuclear_eia923` table since they have different
   primary keys. This meant that the `pudl.output.pudltabl.PudlTabl.gf_eia923()`
   method no longer included nuclear generation. This impacted the net generation
@@ -4464,7 +4464,7 @@ successfully migrated to pulling data directly from `pudl.sqlite`.
 * The `datapkg_to_sqlite` script has been removed and the `epacems_to_parquet`
   script can now be used to process the original EPA CEMS CSV data directly to
   Parquet using an existing PUDL database to source plant timezones.  See
-  [#1176](https://github.com/catalyst-cooperative/pudl/issues/1176), [#806](https://github.com/catalyst-cooperative/pudl/issues/806).
+  [#1176](https://github.com/catalyst-cooperative/pudl/issues/1176)[#806](https://github.com/catalyst-cooperative/pudl/issues/806).
 * Data types, specified value constraints, and the uniqueness / non-null
   constraints on primary keys are validated during insertion into the SQLite DB.
 * The PUDL ETL CLI `pudl.etl.cli` now has flags to toggle various constraint
@@ -4477,7 +4477,7 @@ With the deprecation of tabular data package outputs, we’ve adopted a more
 modular metadata management system that uses [Pydantic](https://pydantic-docs.helpmanual.io/).  This setup will allow us to easily
 validate the metadata schema and export to a variety of formats to support data
 distribution via [Datasette](https://datasette.io) and [Intake catalogs](https://intake.readthedocs.io), and automatic generation of data
-dictionaries and documentation. See [#806](https://github.com/catalyst-cooperative/pudl/issues/806), [#1271](https://github.com/catalyst-cooperative/pudl/issues/1271), [#1272](https://github.com/catalyst-cooperative/pudl/issues/1272) and the [`pudl.metadata`](autoapi/pudl/metadata/index.md#module-pudl.metadata)
+dictionaries and documentation. See [#806](https://github.com/catalyst-cooperative/pudl/issues/806)[#1271](https://github.com/catalyst-cooperative/pudl/issues/1271)[#1272](https://github.com/catalyst-cooperative/pudl/issues/1272) and the [`pudl.metadata`](autoapi/pudl/metadata/index.md#module-pudl.metadata)
 subpackage. Many thanks to [@ezwelty](https://github.com/sponsors/ezwelty) for most of this work.
 
 ### ETL Settings File Format Changed
@@ -4501,13 +4501,13 @@ database schema, which will probably affect some users.
 * We have split out a new `generation_fuel_nuclear_eia923` table from the existing
   `generation_fuel_eia923` table, as nuclear generation and fuel consumption are
   reported at the generation unit level, rather than the plant level, requiring a
-  different natural primary key. See [#851](https://github.com/catalyst-cooperative/pudl/issues/851), [#1296](https://github.com/catalyst-cooperative/pudl/issues/1296), [#1325](https://github.com/catalyst-cooperative/pudl/issues/1325).
+  different natural primary key. See [#851](https://github.com/catalyst-cooperative/pudl/issues/851)[#1296](https://github.com/catalyst-cooperative/pudl/issues/1296)[#1325](https://github.com/catalyst-cooperative/pudl/issues/1325).
 * Implementing a natural primary key for the `boiler_fuel_eia923` table required
   the aggregation of a small number of records that didn’t have well-defined
-  `prime_mover_code` values. See [#852](https://github.com/catalyst-cooperative/pudl/issues/852), [#1306](https://github.com/catalyst-cooperative/pudl/issues/1306), [#1311](https://github.com/catalyst-cooperative/pudl/issues/1311).
+  `prime_mover_code` values. See [#852](https://github.com/catalyst-cooperative/pudl/issues/852)[#1306](https://github.com/catalyst-cooperative/pudl/issues/1306)[#1311](https://github.com/catalyst-cooperative/pudl/issues/1311).
 * We repaired, aggregated, or dropped a small number of records in the
-  `generation_eia923` (See [#1208](https://github.com/catalyst-cooperative/pudl/issues/1208), [#1248](https://github.com/catalyst-cooperative/pudl/issues/1248)) and
-  `ownership_eia860` (See [#1207](https://github.com/catalyst-cooperative/pudl/issues/1207), [#1258](https://github.com/catalyst-cooperative/pudl/issues/1258)) tables due to null values in their
+  `generation_eia923` (See [#1208](https://github.com/catalyst-cooperative/pudl/issues/1208)[#1248](https://github.com/catalyst-cooperative/pudl/issues/1248)) and
+  `ownership_eia860` (See [#1207](https://github.com/catalyst-cooperative/pudl/issues/1207)[#1258](https://github.com/catalyst-cooperative/pudl/issues/1258)) tables due to null values in their
   primary key columns.
 * Many new foreign key constraints are being enforced between the EIA data tables,
   entity tables, and coding tables. See [#1196](https://github.com/catalyst-cooperative/pudl/issues/1196).
@@ -4694,7 +4694,7 @@ table.
   show up in the 2001-2008 EIA-923 data that was just integrated. These older
   plants and utilities can’t yet be used in conjunction with FERC data. When the
   EIA-860 data for 2001-2003 has been integrated, we will finish this manual
-  ID assignment process. See [#848](https://github.com/catalyst-cooperative/pudl/issues/848), [#1069](https://github.com/catalyst-cooperative/pudl/issues/1069)
+  ID assignment process. See [#848](https://github.com/catalyst-cooperative/pudl/issues/848)[#1069](https://github.com/catalyst-cooperative/pudl/issues/1069)
 * 52 of the algorithmically assigned `plant_id_ferc1` values found in the
   `plants_steam_ferc1` table are currently associated with more than one
   `plant_id_pudl` value (99 PUDL plant IDs are involved), indicating either

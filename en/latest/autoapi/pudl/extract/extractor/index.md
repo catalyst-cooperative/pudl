@@ -165,7 +165,7 @@ Return dictionary of original columns to renamed columns for renaming in a given
 
 Columns that don’t exist in this partition/page will show up as pd.nan, so we need to filter those out.
 
-### *class* pudl.extract.extractor.GenericExtractor(ds: [pudl.workspace.datastore.Datastore](../../workspace/datastore/index.md#pudl.workspace.datastore.Datastore), metadata: MetadataT)
+### *class* pudl.extract.extractor.GenericExtractor`MetadataT: GenericMetadata`(ds: [pudl.workspace.datastore.Datastore](../../workspace/datastore/index.md#pudl.workspace.datastore.Datastore), metadata: MetadataT)
 
 Bases: [`abc.ABC`](https://docs.python.org/3/library/abc.html#abc.ABC)
 

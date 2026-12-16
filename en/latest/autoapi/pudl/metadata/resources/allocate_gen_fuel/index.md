@@ -19,7 +19,6 @@ Resource metadata for the allocate_gen_fuel tables.
 
 ### pudl.metadata.resources.allocate_gen_fuel.UPSTREAM_ALLOCATION_CONTEXT *= Multiline-String*
 
-<details><summary>Show Value</summary>
 ```python
 """The net generation and fuel consumption allocation
 method PUDL employs begins with the following context of the originally reported
@@ -43,8 +42,6 @@ EIA-860 and EIA-923 data:
 
 """
 ```
-
-</details>
 
 ### pudl.metadata.resources.allocate_gen_fuel.KNOWN_DRAWBACKS_DESCRIPTION *= "This process does not distinguish between primary and secondary energy_sources for generators....*
 

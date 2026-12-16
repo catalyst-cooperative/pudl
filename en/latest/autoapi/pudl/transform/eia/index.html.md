@@ -66,7 +66,7 @@ This set of fixes was developed for EIA-861 for
 [core_eia861_\_yearly_service_territory](../../../../data_dictionaries/pudl_db.html.md#core-eia861-yearly-service-territory) and was expanded (slightly) to cover
 the remaining non-conforming EIA-860 and EIA-923 county names.
 
-### pudl.transform.eia.find_timezone(, lng: [float](https://docs.python.org/3/builtins/functions.html#float), lat: [float](https://docs.python.org/3/builtins/functions.html#float), state: [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None) = None, strict: [bool](https://docs.python.org/3/builtins/functions.html#bool) = True, tz_finder: timezonefinder.TimezoneFinder) → [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None)
+### pudl.transform.eia.find_timezone(`*`, lng: [float](https://docs.python.org/3/builtins/functions.html#float), lat: [float](https://docs.python.org/3/builtins/functions.html#float), state: [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None) = None, strict: [bool](https://docs.python.org/3/builtins/functions.html#bool) = True, tz_finder: timezonefinder.TimezoneFinder) → [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None)
 
 Find the timezone associated with the a specified input location.
 
@@ -91,6 +91,12 @@ More on state-to-timezone conversion here:
   The timezone (as an IANA string) for that location.
 * **Return type:**
   [str](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+```rst
+Update docstring.
+
+Todo
+```
 
 ### pudl.transform.eia.occurrence_consistency(entity_idx: [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)], compiled_df: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), col: [str](https://docs.python.org/3/builtins/stdtypes.html#str), cols_to_consit: [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)], strictness: [float](https://docs.python.org/3/builtins/functions.html#float) = 0.7) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
 
@@ -281,6 +287,20 @@ the real world.
 * **Raises:**
   * [**AssertionError**](https://docs.python.org/3/builtins/exceptions.html#AssertionError) – If the consistency of any record value is <90% (when
   * **debug=False****)** – 
+
+```rst
+* Return to role of debug.
+* Determine what to do with null records
+* Determine how to treat mostly static records
+
+Todo
+
+Return to role of debug.
+
+Determine what to do with null records
+
+Determine how to treat mostly static records
+```
 
 ### pudl.transform.eia.core_eia860_\_assn_boiler_generator(context, \*\*clean_dfs) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
 

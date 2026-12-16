@@ -92,6 +92,8 @@ to produce normalized entity tables.
 
 The simplified flow for plants looks like this:
 
+``
+
 Conceptually, the same pattern is used for all four entity types. The full list of
 input tables for all EIA entities can be found in
 [`pudl.transform.eia.HARVESTABLE_ASSETS`](../autoapi/pudl/transform/eia/index.md#pudl.transform.eia.HARVESTABLE_ASSETS)
@@ -127,6 +129,8 @@ entries. If no observed value occurs more than 70% of the time, PUDL fills in a 
 value.
 
 The selection logic looks like this conceptually:
+
+``
 
 ### Special Cases
 

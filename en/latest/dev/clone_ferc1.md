@@ -37,6 +37,8 @@ only need the raw FERC SQLite (or experimental DuckDB) outputs, use the dedicate
 
 The raw FERC conversion flow within `ferc_to_sqlite` looks like this:
 
+``
+
 The separation between FERC and PUDL is intentional: the raw FERC conversion step
 produces large source databases with hundreds of tables and thousands of columns that
 can be reused across multiple downstream PUDL runs (and external applications), while

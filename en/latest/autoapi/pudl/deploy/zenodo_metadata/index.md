@@ -53,7 +53,6 @@ in the Zenodo web UI:
 
 ### pudl.deploy.zenodo_metadata.CONTACT_US_HTML *= Multiline-String*
 
-<details><summary>Show Value</summary>
 ```python
 """<h1><strong>Contact Us</strong></h1>
 <p><strong>If you're using PUDL, we would love to hear from you!</strong> Even if it's just a note to let us know that you exist, and how you're using the software or data. Here's a bunch of different ways to get in touch:</p>
@@ -72,8 +71,6 @@ in the Zenodo web UI:
 <li>Subscribe to our announcements list for <a href="https://catalyst.coop/updates">email updates</a>.</li>
 </ul>"""
 ```
-
-</details>
 
 ### pudl.deploy.zenodo_metadata.load_zenodo_json(path: [pathlib.Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) → [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[list](https://docs.python.org/3/builtins/stdtypes.html#list)[[dict](https://docs.python.org/3/builtins/stdtypes.html#dict)], [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 

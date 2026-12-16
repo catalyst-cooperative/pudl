@@ -234,7 +234,7 @@ Send notifications to Zulip streams via the Zulip API.
 
 #### timeout_seconds *: [int](https://docs.python.org/3/builtins/functions.html#int)* *= 30*
 
-#### send_stream_message(, stream: [str](https://docs.python.org/3/builtins/stdtypes.html#str), topic: [str](https://docs.python.org/3/builtins/stdtypes.html#str), content: [str](https://docs.python.org/3/builtins/stdtypes.html#str), file_path: [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [pathlib.Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path) | [None](https://docs.python.org/3/builtins/constants.html#None) = None) → [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)
+#### send_stream_message(`*`, stream: [str](https://docs.python.org/3/builtins/stdtypes.html#str), topic: [str](https://docs.python.org/3/builtins/stdtypes.html#str), content: [str](https://docs.python.org/3/builtins/stdtypes.html#str), file_path: [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [pathlib.Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path) | [None](https://docs.python.org/3/builtins/constants.html#None) = None) → [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
 Send a message to a Zulip stream topic and return the API response.
 

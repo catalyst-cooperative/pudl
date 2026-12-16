@@ -108,7 +108,7 @@ accepts a regular `Path`, as we should never try to write directly to s3.
 
 Return the installed version of `catalystcoop.ferc_xbrl_extractor`.
 
-### pudl.dagster.provenance.ferc_sqlite_provenance_is_compatible(, observed_provenance: [FercSqliteProvenanceRecord](#pudl.dagster.provenance.FercSqliteProvenanceRecord) | [None](https://docs.python.org/3/builtins/constants.html#None), required_provenance: [FercSqliteProvenance](#pudl.dagster.provenance.FercSqliteProvenance)) → [bool](https://docs.python.org/3/builtins/functions.html#bool)
+### pudl.dagster.provenance.ferc_sqlite_provenance_is_compatible(`*`, observed_provenance: [FercSqliteProvenanceRecord](#pudl.dagster.provenance.FercSqliteProvenanceRecord) | [None](https://docs.python.org/3/builtins/constants.html#None), required_provenance: [FercSqliteProvenance](#pudl.dagster.provenance.FercSqliteProvenance)) → [bool](https://docs.python.org/3/builtins/functions.html#bool)
 
 Ensure a persisted FERC SQLite prerequisite is compatible with this run.
 
