@@ -67,7 +67,7 @@ boto3 = ">=1.35"
 botocore = ">=1.35"
 bottleneck = ">=1.5.0"
 "catalystcoop.dbfread" = ">=3.0,<3.1"
-"catalystcoop.ferc_xbrl_extractor" = ">=1.11,<1.12"
+"catalystcoop.ferc_xbrl_extractor" = ">=1.12,<1.13"
 "catalystcoop.pudl_diff" = ">=0.1.1,<0.2"
 click = ">=8.5"
 coloredlogs = ">=14.0"
@@ -299,8 +299,9 @@ bash -c 'shopt -s nullglob; rm -rf \
     docs/data_sources/sec10k*.rst \
     docs/data_sources/vcerare*.rst \
     docs/citations_media/catalyst_publications.rst \
-    docs/citations_media/citing_pudl.rst \
-    docs/citations_media/citing_cooperative.rst \
+    docs/citations_media/pudl_citations.rst \
+    docs/citations_media/pudl_mentions.rst \
+    docs/citations_media/cooperative_mentions.rst \
     docs/citations_media/further_reading.rst'
 """
 description = "Remove all generated documentation files"
