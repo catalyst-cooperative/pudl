@@ -65,7 +65,7 @@ that may not be shared across multiple timeseries.
 
 ### *class* pudl.extract.eiaaeo.AEOTable
 
-Bases: `pandera.pandas.DataFrameModel`
+Bases: [`pandera.pandas.DataFrameModel`](https://pandera.readthedocs.io/en/stable/reference/generated/pandera.api.pandas.model.DataFrameModel.html#pandera.api.pandas.model.DataFrameModel)
 
 Data schema for a raw AEO table.
 
