@@ -1840,12 +1840,21 @@ def distribute_annually_reported_data_to_months_if_annual(
     Entities coded "AM" report true monthly values via the annual survey form,
     so they are treated the same as "M" entities: their data is left untouched.
     The monthly values reported by annual reporters are summed to the annual
-    level, and then distributed evenly across all of that entity-year's rows
-    (12 for a full calendar year; fewer for a generator or boiler that only
-    existed for part of the year). This function never creates new rows, so
-    the total is always divided across however many rows actually exist for
-    that entity-year -- not a hardcoded 12 -- so the full annual total is
-    always conserved.
+    level, and then distributed evenly across all 12 months.
+
+    Some annual-flagged entity-years have fewer than 12 monthly rows to begin
+    with: :func:`pudl.transform.eia923._yearly_to_monthly_records` drops any
+    month whose raw value was null, so a true annual reporter -- whose lump
+    sum is recorded in a single raw monthly column, with the rest blank --
+    often only has 1 surviving row, not 12. Dividing by however many rows
+    happen to survive (rather than a hardcoded 12) was tried and rejected: in
+    practice that row count reflects which raw columns happened to be null,
+    not how many months the entity actually operated, so it doesn't reliably
+    improve on just assuming the full year. Instead, for annual-flagged
+    entity-years with fewer than 12 rows, the missing calendar months are
+    inserted (as empty rows) before dividing, so the total is always spread
+    across the full year it's meant to cover, and conservation no longer
+    depends on how many rows happened to survive upstream.
 
     Args:
         df: A dataframe of either generation or boiler-fuel data, loaded from
@@ -1921,7 +1930,7 @@ def distribute_annually_reported_data_to_months_if_annual(
             "code, data doesn't look like a lump sum)."
         )
 
-        annual_total = group[data_column_name].transform("sum", min_count=1)
+        df_out["_is_annual"] = is_annual
 
         n_annual_plant_years = (
             df_out.loc[is_annual, ["plant_id_eia", "year"]].drop_duplicates().shape[0]
@@ -1935,15 +1944,53 @@ def distribute_annually_reported_data_to_months_if_annual(
             f"({n_annual_plant_years / n_plant_years:.1%})."
         )
 
-        # Divide by the actual number of rows in the entity-year, not a hardcoded
-        # 12: an entity-year with fewer than 12 monthly rows (e.g. a generator
-        # that began operating partway through the year) only has that many rows
-        # to receive a share of the annual total. Dividing by a hardcoded 12
-        # would silently discard the undistributed remainder, since this
-        # function never creates new rows -- it only fills in the ones that
-        # already exist.
+        # This function otherwise never creates new rows, but an annual-flagged
+        # entity-year with fewer than 12 rows has no way to receive a full,
+        # evenly-divided-by-12 share without some rows to hold it. Insert the
+        # missing calendar months (as empty rows) for just these entity-years,
+        # so the eventual division by 12 below always has a full year of rows
+        # to write into.
+        short_annual_keys = df_out.loc[
+            df_out["_is_annual"] & (n_group_total < 12), key_columns_annual
+        ].drop_duplicates()
+        if not short_annual_keys.empty:
+            missing_months = (
+                short_annual_keys.merge(
+                    pd.DataFrame({"month": range(1, 13)}), how="cross"
+                )
+                .assign(
+                    report_date=lambda x: pd.to_datetime(
+                        {"year": x["year"], "month": x["month"], "day": 1}
+                    ).astype(df_out["report_date"].dtype)
+                )
+                .drop(columns=["month"])
+                .merge(
+                    df_out[[*key_columns_annual, "report_date"]],
+                    on=[*key_columns_annual, "report_date"],
+                    how="left",
+                    indicator=True,
+                )
+            )
+            missing_months = missing_months.loc[
+                missing_months["_merge"] == "left_only"
+            ].drop(columns=["_merge"])
+            missing_months["_is_annual"] = True
+            logger.info(
+                f"Inserted {len(missing_months)} missing calendar-month rows "
+                f"across {len(short_annual_keys)} annual-flagged entity-years "
+                "that had fewer than 12 monthly rows to begin with."
+            )
+            df_out = pd.concat([df_out, missing_months], ignore_index=True)
+
+        # Recomputed after inserting the rows above, so every annual-flagged
+        # entity-year's total is spread across its full (now complete) set of
+        # 12 rows -- the inserted rows contribute no value to the sum, since
+        # they were never assigned one.
+        annual_total = df_out.groupby(key_columns_annual, dropna=False)[
+            data_column_name
+        ].transform("sum", min_count=1)
         df_out[data_column_name] = df_out[data_column_name].mask(
-            is_annual, annual_total / n_group_total
+            df_out["_is_annual"], annual_total / 12
         )
         df_out = df_out.drop(
             columns=[
@@ -1951,6 +1998,7 @@ def distribute_annually_reported_data_to_months_if_annual(
                 "_is_null",
                 "_is_zero",
                 "_is_real",
+                "_is_annual",
                 entity_reporting_frequency_col,
             ]
         ).pipe(apply_pudl_dtypes, field_namespace="eia")
