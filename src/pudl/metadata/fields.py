@@ -12319,7 +12319,6 @@ FIELD_METADATA_BY_RESOURCE: dict[str, dict[str, Any]] = {
                     "non_operating_margins_interest",
                     "non_operating_margins_other",
                     "other_capital_credits",
-                    "other_capital_credits_ytd",
                     "other_deductions",
                     "operating_revenue",
                     "power_production",

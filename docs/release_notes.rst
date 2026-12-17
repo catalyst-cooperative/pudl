@@ -31,9 +31,17 @@ New Data Tests & Validations
   and other credits (61). Lines 34d and 46 subtract some of their inputs, so they
   use ``negative_subcomponents_list``. All six pass with no exceptions. See issue
   :issue:`5717` and PR :pr:`5725`.
+* Added tests that the three remaining totals of the RUS Form 7 statement of operations
+  (Part A lines 20, 21 and 29) equal the sum of their parts in
+  ``core_rus7__yearly_statement_of_operations`` and
+  ``out_rus7__yearly_statement_of_operations``. See issue :issue:`5864`.
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
+* The monthly value of other capital credits (RUS Form 7, Part A line 27) was stored
+  under ``opex_type`` ``other_capital_credits_ytd`` instead of
+  ``other_capital_credits``, because of a typo in the column map. It now sits with its
+  year-to-date values. See issue :issue:`5864`.
 * Fixed an off-by-one error in ``auto_match_utilities`` that incorrectly combined a new
   ``utility_id_pudl`` with the largest existing one. Split two utility IDs that had been
   unintentionally combined previously (4C Acquisition and Kelso Community Solar II). See
