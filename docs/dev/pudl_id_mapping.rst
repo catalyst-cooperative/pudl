@@ -237,6 +237,13 @@ are satisfied with the proposed changes, run:
 
 Make sure to save the file when you're done!
 
+When the utility map is loaded, a check makes sure that the records of each
+``utility_id_pudl`` are linked to each other by a shared ``utility_id_ferc1`` or
+``utility_id_eia``. A PUDL ID whose records share no FERC or EIA IDs at all may be two
+unrelated utilities that were accidentally given the same ID. If the check fails, give
+one of them a new ``utility_id_pudl``. If they really are one utility, add the PUDL ID
+to ``utility_id_pudl_disconnected_baseline.csv`` so that the exception is recorded.
+
 
 Testing Newly Mapped Records
 ----------------------------
