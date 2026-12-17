@@ -29,6 +29,12 @@ be made with care and documentation.
   Don’t aggregate the data unnecessarily when it is brought into PUDL. However,
   creating tools to aggregate it in derived data products is very useful.
 
+```rst
+Need fuller enumeration of data alteration / preservation principles.
+
+Todo
+```
+
 ### Examples of Acceptable Changes
 
 * Converting all power plant capacities to MW, or all generation to MWh.

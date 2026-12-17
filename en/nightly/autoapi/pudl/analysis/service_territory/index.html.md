@@ -203,6 +203,13 @@ over time, or for identifying individual missing or inaccurate territories.
 
 Plot all of the planning areas of a given type for a given report date.
 
+```rst
+This function needs to be made more general purpose, and less
+entangled with the FERC 714 data.
+
+Todo
+```
+
 * **Parameters:**
   * **gdf** – GeoDataFrame containing planning area geometries, organized by
     `respondent_id_ferc714` and `report_date`.

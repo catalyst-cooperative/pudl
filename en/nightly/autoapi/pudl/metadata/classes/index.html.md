@@ -204,7 +204,7 @@ automatically instead of being silently skipped.
 
 #### *classmethod* \_check_max(value, info: [pydantic.ValidationInfo](https://pydantic.dev/docs/validation/latest/api/pydantic-core/pydantic_core_schema/#pydantic_core.core_schema.ValidationInfo))
 
-#### to_pandera_checks(use_pandas_backend: [bool](https://docs.python.org/3/builtins/functions.html#bool)) → [list](https://docs.python.org/3/builtins/stdtypes.html#list)[pandera.polars.Check]
+#### to_pandera_checks(use_pandas_backend: [bool](https://docs.python.org/3/builtins/functions.html#bool)) → [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[pandera.polars.Check](https://pandera.readthedocs.io/en/stable/reference/generated/pandera.api.checks.Check.html#pandera.api.checks.Check)]
 
 Convert these constraints to pandera Column checks.
 
@@ -457,7 +457,7 @@ Builds a typed frictionless Field via `Field.from_descriptor()` so that the
 PUDL’s `geometry` type has no frictionless equivalent and falls back to
 `"string"` with a custom `"geometry_format": "wkt"` annotation.
 
-#### to_pandera_column(use_pandas_backend: [bool](https://docs.python.org/3/builtins/functions.html#bool)) → pandera.polars.Column | pandera.pandas.Column
+#### to_pandera_column(use_pandas_backend: [bool](https://docs.python.org/3/builtins/functions.html#bool)) → [pandera.polars.Column](https://pandera.readthedocs.io/en/stable/reference/generated/pandera.api.polars.components.Column.html#pandera.api.polars.components.Column) | [pandera.pandas.Column](https://pandera.readthedocs.io/en/stable/reference/generated/pandera.api.pandas.components.Column.html#pandera.api.pandas.components.Column)
 
 Encode this field def as a Pandera column.
 
@@ -538,7 +538,7 @@ Verify that all primary key elements also appear in the schema fields.
 
 Verify that all foreign key elements also appear in the schema fields.
 
-#### to_pandera() → pandera.polars.DataFrameSchema | pandera.pandas.DataFrameSchema
+#### to_pandera() → [pandera.polars.DataFrameSchema](https://pandera.readthedocs.io/en/stable/reference/generated/pandera.api.polars.container.DataFrameSchema.html#pandera.api.polars.container.DataFrameSchema) | [pandera.pandas.DataFrameSchema](https://pandera.readthedocs.io/en/stable/reference/generated/pandera.api.pandas.container.DataFrameSchema.html#pandera.api.pandas.container.DataFrameSchema)
 
 Turn PUDL Schema into Pandera schema, so dagster can understand it.
 
@@ -749,7 +749,7 @@ Describes a bunch of codes.
 
 #### *class* CodeDataFrame
 
-Bases: `pandera.pandas.DataFrameModel`
+Bases: [`pandera.pandas.DataFrameModel`](https://pandera.readthedocs.io/en/stable/reference/generated/pandera.api.pandas.model.DataFrameModel.html#pandera.api.pandas.model.DataFrameModel)
 
 The DataFrame we use to represent code/label/description associations.
 

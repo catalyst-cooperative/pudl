@@ -22,9 +22,22 @@ Documentation
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+* Validated every calculation printed on the RUS Form 12 balance sheet liabilities
+  side (Part A, Section B) for :ref:`core_rus12__yearly_balance_sheet_liabilities`
+  and :ref:`out_rus12__yearly_balance_sheet_liabilities`, adding
+  ``subcomponents_sum_to_total`` checks for net patronage capital (line 34d), total
+  margins & equities (39), total long-term debt (46), total other noncurrent
+  liabilities (49), total current & accrued liabilities (58) and total liabilities
+  and other credits (61). Lines 34d and 46 subtract some of their inputs, so they
+  use ``negative_subcomponents_list``. All six pass with no exceptions. See issue
+  :issue:`5717` and PR :pr:`5725`.
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
+* Fixed an off-by-one error in ``auto_match_utilities`` that incorrectly combined a new
+  ``utility_id_pudl`` with the largest existing one. Split two utility IDs that had been
+  unintentionally combined previously (4C Acquisition and Kelso Community Solar II). See
+  issue :issue:`5823` and PR :pr:`5825`.
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
@@ -180,6 +193,11 @@ New Data Tests & Validations
   :ref:`out_rus7__yearly_balance_sheet_liabilities` equal the sum of their
   subcomponents. Unapplied payments are subtracted from total long-term debt. See
   issue :issue:`5760` and PR :pr:`5762`.
+* Validated that Total Utility Plant in Service and Total Utility Plant in
+  :ref:`core_rus7__yearly_utility_plant_changes` and
+  :ref:`out_rus7__yearly_utility_plant_changes` equal the sum of their Part E
+  subcomponents for additions, retirements, adjustments and transfers, and ending
+  balance. See issue :issue:`5828`.
 * Unit tests check that the mapping files of each CSV and Excel dataset agree with each
   other, and list the mapping that is still unfinished. An integration test checks that
   the working and mapped partitions are all in the raw archives. See issue :issue:`5289`

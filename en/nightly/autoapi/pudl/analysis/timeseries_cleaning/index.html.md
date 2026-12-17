@@ -112,7 +112,7 @@ mapped to their standard-time UTC offset.
 
 ### *class* pudl.analysis.timeseries_cleaning.UTCTimeseriesDataFrame
 
-Bases: `pandera.pandas.DataFrameModel`
+Bases: [`pandera.pandas.DataFrameModel`](https://pandera.readthedocs.io/en/stable/reference/generated/pandera.api.pandas.model.DataFrameModel.html#pandera.api.pandas.model.DataFrameModel)
 
 Define schema of input tables for timeseries cleaning.
 
@@ -138,7 +138,7 @@ Column containing actual values to impute.
 
 ### *class* pudl.analysis.timeseries_cleaning.AlignedTimeseriesDataFrame
 
-Bases: `pandera.pandas.DataFrameModel`
+Bases: [`pandera.pandas.DataFrameModel`](https://pandera.readthedocs.io/en/stable/reference/generated/pandera.api.pandas.model.DataFrameModel.html#pandera.api.pandas.model.DataFrameModel)
 
 Define schema of input tables for timeseries cleaning.
 
@@ -164,7 +164,7 @@ Column indicating why value was flagged for imputation.
 
 ### *class* pudl.analysis.timeseries_cleaning.TimeseriesMatrix
 
-Bases: `pandera.pandas.DataFrameModel`
+Bases: [`pandera.pandas.DataFrameModel`](https://pandera.readthedocs.io/en/stable/reference/generated/pandera.api.pandas.model.DataFrameModel.html#pandera.api.pandas.model.DataFrameModel)
 
 Define schema for timeseries matrix used during imputation.
 
@@ -868,7 +868,7 @@ Maximum allowable mean absolute percent error computed on simulated values. Will
 
 ### *class* pudl.analysis.timeseries_cleaning.SimulationDataFrame
 
-Bases: `pandera.pandas.DataFrameModel`
+Bases: [`pandera.pandas.DataFrameModel`](https://pandera.readthedocs.io/en/stable/reference/generated/pandera.api.pandas.model.DataFrameModel.html#pandera.api.pandas.model.DataFrameModel)
 
 Collection of months of data which will be used to simulate flagged values.
 

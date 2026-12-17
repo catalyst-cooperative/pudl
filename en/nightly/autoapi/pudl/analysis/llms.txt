@@ -1,14 +1,13 @@
 # PUDL
 
-> PUDL 2026.12.1.dev5 documentation
-
+> PUDL 2026.12.1.dev9 documentation
 
 2016-2026, Catalyst Cooperative, CC-BY-4.0
 
 ## Pages in this subsection
 
 - [pudl.analysis](index.html.md): Modules providing programmatic analyses that make use of PUDL data.
-- [pudl.analysis.allocate_gen_fuel](allocate_gen_fuel/index.html.md): Allocate data from core_eia923&#95;&#92;&#95;monthly_generation_fuel table to generator level.
+- [pudl.analysis.allocate_gen_fuel](allocate_gen_fuel/index.html.md): Allocate data from core_eia923&#95;&#95;monthly_generation_fuel table to generator level.
 - [pudl.analysis.fuel_by_plant](fuel_by_plant/index.html.md): Calculates useful FERC Form 1 fuel metrics on a per plant-year basis.
 - [pudl.analysis.mcoe](mcoe/index.html.md): A module with functions to aid generating MCOE.
 - [pudl.analysis.ml_tools](ml_tools/index.html.md): Implements shared tooling for machine learning models in PUDL.

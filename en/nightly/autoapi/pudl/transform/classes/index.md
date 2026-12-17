@@ -146,7 +146,7 @@ The keys are column names, values must all be the same type of [`TransformParams
 object. For examples, see e.g. the `categorize_strings` or `convert_units` elements
 within `pudl.transform.ferc1.TRANSFORM_PARAMS`.
 
-### *class* pudl.transform.classes.ColumnTransformFunc
+### *class* pudl.transform.classes.ColumnTransformFunc`ParamsT: TransformParams`
 
 Bases: `Protocol`
 
@@ -168,7 +168,7 @@ Callback protocol defining a per-table transformation function.
 
 Create a callable.
 
-### *class* pudl.transform.classes.MultiColumnTransformFunc
+### *class* pudl.transform.classes.MultiColumnTransformFunc`ParamsT: TransformParams`
 
 Bases: `Protocol`
 
@@ -180,7 +180,7 @@ Callback protocol defining a per-table transformation function.
 
 Create a callable.
 
-### pudl.transform.classes.multicol_transform_factory(col_func: [ColumnTransformFunc](#pudl.transform.classes.ColumnTransformFunc)[ParamsT], drop=True) → [MultiColumnTransformFunc](#pudl.transform.classes.MultiColumnTransformFunc)[ParamsT]
+### pudl.transform.classes.multicol_transform_factory`ParamsT: TransformParams`(col_func: [ColumnTransformFunc](#pudl.transform.classes.ColumnTransformFunc)[ParamsT], drop=True) → [MultiColumnTransformFunc](#pudl.transform.classes.MultiColumnTransformFunc)[ParamsT]
 
 Construct [`MultiColumnTransformFunc`](#pudl.transform.classes.MultiColumnTransformFunc) from a [`ColumnTransformFunc`](#pudl.transform.classes.ColumnTransformFunc).
 
@@ -774,7 +774,7 @@ There’s a lot of nested functions in here. For a more thorough explanation, se
 * **Returns:**
   The decorated class method.
 
-### *class* pudl.transform.classes.AbstractTableTransformer(params: ParamsT | [None](https://docs.python.org/3/builtins/constants.html#None) = None, cache_dfs: [bool](https://docs.python.org/3/builtins/functions.html#bool) = False, clear_cached_dfs: [bool](https://docs.python.org/3/builtins/functions.html#bool) = True, \*\*kwargs)
+### *class* pudl.transform.classes.AbstractTableTransformer`TableIdT: enum.Enum, ParamsT: TableTransformParams`(params: ParamsT | [None](https://docs.python.org/3/builtins/constants.html#None) = None, cache_dfs: [bool](https://docs.python.org/3/builtins/functions.html#bool) = False, clear_cached_dfs: [bool](https://docs.python.org/3/builtins/functions.html#bool) = True, \*\*kwargs)
 
 Bases: [`abc.ABC`](https://docs.python.org/3/library/abc.html#abc.ABC)
 

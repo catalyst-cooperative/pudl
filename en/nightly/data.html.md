@@ -29,6 +29,9 @@
   * [Vibrant Clean Energy Resource Adequacy Renewable Energy (RARE) Power Dataset](data_sources/vcerare.html.md)
   * [Other Data in PUDL](data_sources/other_data.html.md)
   * [High Priority Target Datasets](data_sources/future_data.html.md)
+```rst
+```
+
 * [Other Data Dictionaries](data_dictionaries/index.html.md)
   * [Raw, Unprocessed Data](data_dictionaries/index.html.md#raw-unprocessed-data)
   * [Code Descriptions](data_dictionaries/index.html.md#code-descriptions)

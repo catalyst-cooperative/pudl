@@ -603,6 +603,17 @@ describe a date, accurate to the month.  The two fields are used to
 construct a new \_date column (having the same prefix) and the month/year
 columns are then dropped.
 
+```rst
+This function needs to be combined with convert_to_date, and improved:
+* find and use a _day$ column as well
+* allow specification of default month & day values, if none are found.
+* allow specification of lists of year, month, and day columns to be
+combined, rather than automataically finding all the matching ones.
+* Do the Right Thing when invalid or NA values are encountered.
+
+Todo
+```
+
 * **Parameters:**
   **fields.** (*The DataFrame in which to convert year/months fields to Date*)
 * **Returns:**

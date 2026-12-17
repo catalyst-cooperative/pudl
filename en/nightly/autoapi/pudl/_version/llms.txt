@@ -1,13 +1,12 @@
 # PUDL
 
-> PUDL 2026.12.1.dev5 documentation
-
+> PUDL 2026.12.1.dev9 documentation
 
 2016-2026, Catalyst Cooperative, CC-BY-4.0
 
 ## Pages in this subsection
 
-- [pudl.&#95;version](index.html.md): | &#96;version&#96;           |    |
+- [pudl.&#95;version](index.html.md): | version | |
 
 ## Optional
 

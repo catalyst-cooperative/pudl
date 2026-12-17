@@ -7,6 +7,41 @@ test. A successful test will return no results. The query can be parametrized so
 be reused across multiple tables. dbt includes a few [built-in data test definitions](https://docs.getdbt.com/docs/build/data-tests), and the [dbt_expectations](https://github.com/metaplane/dbt-expectations) package provides many more. We also
 define our own [custom data tests](https://docs.getdbt.com/best-practices/writing-custom-generic-tests).
 
+```rst
+We should chat about the minimum level of data validation that we expect for a table.
+
+* All dbt tests should pass meaningfully on both the Full ETL and Fast ETL outputs,
+  so that we have a chance of catching data issues in CI before the nightly builds.
+  The one exception to this is the row count checks -- they only apply to the Full
+  ETL outputs.
+* All tables should have row count checks, unless they have a non-deterministic
+  number of rows. Tables with non-deterministic row counts should have their length
+  checked with `expect_table_row_count_to_be_between <https://github.com/metaplane/dbt-expectations?tab=readme-ov-file#expect_table_row_count_to_be_between>`_
+* There should be no entirely null columns in the Full ETL outputs. For tables that
+  contain deprecated columns with no data in the recent years processed by the Fast
+  ETL, per-year nullness expectations should be added. See the
+  :mod:`pudl.scripts.pudl_null_cols` script.
+* What else?
+
+Todo
+
+All dbt tests should pass meaningfully on both the Full ETL and Fast ETL outputs,
+so that we have a chance of catching data issues in CI before the nightly builds.
+The one exception to this is the row count checks – they only apply to the Full
+ETL outputs.
+
+All tables should have row count checks, unless they have a non-deterministic
+number of rows. Tables with non-deterministic row counts should have their length
+checked with expect_table_row_count_to_be_between
+
+There should be no entirely null columns in the Full ETL outputs. For tables that
+contain deprecated columns with no data in the recent years processed by the Fast
+ETL, per-year nullness expectations should be added. See the
+pudl.scripts.pudl_null_cols script.
+
+What else?
+```
+
 ## Common workflows
 
 * Typical workflow: tweaking an asset, remateralize it in Dagster, re-run the data
@@ -697,6 +732,12 @@ files with the same name under `dbt/tests/data_tests/generic_tests/`
 
 Documentation for the tests that we define is in
 `dbt/tests/data_tests/generic_tests/schema.yml`
+
+```rst
+* Integrate documentation of our existing generic tests into the docs build.
+
+Todo
+```
 
 <a id="adding-new-tables"></a>
 

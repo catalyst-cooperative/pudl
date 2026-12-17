@@ -557,7 +557,7 @@ need some of the unreleased new API endpoints too:
 
 #### env
 
-#### retry_request(, method, url, max_tries: [int](https://docs.python.org/3/builtins/functions.html#int) = 6, request_timeout: [float](https://docs.python.org/3/builtins/functions.html#float) | [None](https://docs.python.org/3/builtins/constants.html#None) = None, data_factory: [collections.abc.Callable](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[], IO[[bytes](https://docs.python.org/3/builtins/stdtypes.html#bytes)]] | [None](https://docs.python.org/3/builtins/constants.html#None) = None, \*\*kwargs) → requests.Response
+#### retry_request(`*`, method, url, max_tries: [int](https://docs.python.org/3/builtins/functions.html#int) = 6, request_timeout: [float](https://docs.python.org/3/builtins/functions.html#float) | [None](https://docs.python.org/3/builtins/constants.html#None) = None, data_factory: [collections.abc.Callable](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[], IO[[bytes](https://docs.python.org/3/builtins/stdtypes.html#bytes)]] | [None](https://docs.python.org/3/builtins/constants.html#None) = None, \*\*kwargs) → requests.Response
 
 Retry calls to `requests.request` with exponential backoff.
 

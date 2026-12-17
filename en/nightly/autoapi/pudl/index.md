@@ -151,7 +151,6 @@ smaller than level 3, so it is worth the slower write.
 
 ### pudl.\_\_long_description_\_ *= Multiline-String*
 
-<details><summary>Show Value</summary>
 ```python
 """
 This Public Utility Data Liberation (PUDL) project is a collection of tools
@@ -165,8 +164,6 @@ data journalists to better understand the electricity system and its impacts
 on climate.
 """
 ```
-
-</details>
 
 ### pudl.\_\_projecturl_\_ *= 'https://catalyst.coop/pudl/'*
 

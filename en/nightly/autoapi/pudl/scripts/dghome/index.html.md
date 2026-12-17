@@ -75,13 +75,10 @@ Manage UUID-named directories in Dagster storage.
 
 ### pudl.scripts.dghome.\_DATE_FORMATS_EPILOG *= Multiline-String*
 
-<details><summary>Show Value</summary>
 ```python
 """
 Accepts any absolute time string that dateutil can handle, plus relative time strings like '<N>d/w/m' (for days/weeks/months)."""
 ```
-
-</details>
 
 ### pudl.scripts.dghome.ls(date: [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None)) → [None](https://docs.python.org/3/builtins/constants.html#None)
 

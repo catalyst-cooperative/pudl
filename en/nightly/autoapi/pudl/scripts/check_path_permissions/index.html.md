@@ -134,19 +134,19 @@ Raise if the given path cannot be read as a directory-like location.
 
 Raise if a canary file cannot be written, read back, and deleted.
 
-### pudl.scripts.check_path_permissions.\_record_check_output(, check_name: [PermissionCheck](#pudl.scripts.check_path_permissions.PermissionCheck), message: [str](https://docs.python.org/3/builtins/stdtypes.html#str), json_output: [bool](https://docs.python.org/3/builtins/functions.html#bool), summary: [PathReport](#pudl.scripts.check_path_permissions.PathReport), is_error: [bool](https://docs.python.org/3/builtins/functions.html#bool) = False) → [None](https://docs.python.org/3/builtins/constants.html#None)
+### pudl.scripts.check_path_permissions.\_record_check_output(`*`, check_name: [PermissionCheck](#pudl.scripts.check_path_permissions.PermissionCheck), message: [str](https://docs.python.org/3/builtins/stdtypes.html#str), json_output: [bool](https://docs.python.org/3/builtins/functions.html#bool), summary: [PathReport](#pudl.scripts.check_path_permissions.PathReport), is_error: [bool](https://docs.python.org/3/builtins/functions.html#bool) = False) → [None](https://docs.python.org/3/builtins/constants.html#None)
 
 Record a result message in the summary and optionally print it.
 
-### pudl.scripts.check_path_permissions.\_record_check_outcome(, check_name: [PermissionCheck](#pudl.scripts.check_path_permissions.PermissionCheck), success: [bool](https://docs.python.org/3/builtins/functions.html#bool), message: [str](https://docs.python.org/3/builtins/stdtypes.html#str), json_output: [bool](https://docs.python.org/3/builtins/functions.html#bool), summary: [PathReport](#pudl.scripts.check_path_permissions.PathReport)) → [None](https://docs.python.org/3/builtins/constants.html#None)
+### pudl.scripts.check_path_permissions.\_record_check_outcome(`*`, check_name: [PermissionCheck](#pudl.scripts.check_path_permissions.PermissionCheck), success: [bool](https://docs.python.org/3/builtins/functions.html#bool), message: [str](https://docs.python.org/3/builtins/stdtypes.html#str), json_output: [bool](https://docs.python.org/3/builtins/functions.html#bool), summary: [PathReport](#pudl.scripts.check_path_permissions.PathReport)) → [None](https://docs.python.org/3/builtins/constants.html#None)
 
 Set the check outcome and record the message in one step.
 
-### pudl.scripts.check_path_permissions.\_run_check(, action: [PermissionCheck](#pudl.scripts.check_path_permissions.PermissionCheck), resolved_path: upath.UPath, json_output: [bool](https://docs.python.org/3/builtins/functions.html#bool), summary: [PathReport](#pudl.scripts.check_path_permissions.PathReport)) → [None](https://docs.python.org/3/builtins/constants.html#None)
+### pudl.scripts.check_path_permissions.\_run_check(`*`, action: [PermissionCheck](#pudl.scripts.check_path_permissions.PermissionCheck), resolved_path: upath.UPath, json_output: [bool](https://docs.python.org/3/builtins/functions.html#bool), summary: [PathReport](#pudl.scripts.check_path_permissions.PathReport)) → [None](https://docs.python.org/3/builtins/constants.html#None)
 
 Run a single permission check and update the structured summary.
 
-### pudl.scripts.check_path_permissions.\_check_single_path(, path: upath.UPath, read_requested: [bool](https://docs.python.org/3/builtins/functions.html#bool), write_requested: [bool](https://docs.python.org/3/builtins/functions.html#bool), json_output: [bool](https://docs.python.org/3/builtins/functions.html#bool), anon: [bool](https://docs.python.org/3/builtins/functions.html#bool)) → [PathReport](#pudl.scripts.check_path_permissions.PathReport)
+### pudl.scripts.check_path_permissions.\_check_single_path(`*`, path: upath.UPath, read_requested: [bool](https://docs.python.org/3/builtins/functions.html#bool), write_requested: [bool](https://docs.python.org/3/builtins/functions.html#bool), json_output: [bool](https://docs.python.org/3/builtins/functions.html#bool), anon: [bool](https://docs.python.org/3/builtins/functions.html#bool)) → [PathReport](#pudl.scripts.check_path_permissions.PathReport)
 
 Run the requested checks for one path and return a structured summary.
 

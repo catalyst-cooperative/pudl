@@ -11,15 +11,16 @@ A CLI tool for matching FERC and EIA utilities.
 
 ## Functions
 
-| [`clean_utility_name`](#pudl.scripts.auto_match_utilities.clean_utility_name)(col)                                     | Apply standard cleaning steps to the utility name column.             |
-|--------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------|
-| [`match_utility_names`](#pudl.scripts.auto_match_utilities.match_utility_names)(eia_df, ferc_df, false_matches)         | Match FERC and EIA utilities based on their utility names.            |
-| [`get_existing_glue_df`](#pudl.scripts.auto_match_utilities.get_existing_glue_df)()                                      | Read in the existing handmade glue spreadsheet.                       |
-| [`get_false_matches`](#pudl.scripts.auto_match_utilities.get_false_matches)()                                         | Read in the existing handmade false matches spreadsheet.              |
-| [`drop_records_with_matches`](#pudl.scripts.auto_match_utilities.drop_records_with_matches)(entity, matches_new, ...)         | Drop records in the original dataframe where matches have been found. |
-| [`add_new_matches_to_dataframe`](#pudl.scripts.auto_match_utilities.add_new_matches_to_dataframe)(matches_new, existing_glue_df) | Add new matches to existing hand-mapped dataframe.                    |
-| [`write_updated_matches`](#pudl.scripts.auto_match_utilities.write_updated_matches)(test_run, dataframe)                  | Write the updated matching spreadsheet to disk.                       |
-| [`main`](#pudl.scripts.auto_match_utilities.main)(test_run) → int                                        | Match EIA and FERC utilities based on utility name alone.             |
+| [`clean_utility_name`](#pudl.scripts.auto_match_utilities.clean_utility_name)(col)                                                  | Apply standard cleaning steps to the utility name column.                |
+|---------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------|
+| [`match_utility_names`](#pudl.scripts.auto_match_utilities.match_utility_names)(eia_df, ferc_df, false_matches)                      | Match FERC and EIA utilities based on their utility names.               |
+| [`get_existing_glue_df`](#pudl.scripts.auto_match_utilities.get_existing_glue_df)()                                                   | Read in the existing handmade glue spreadsheet.                          |
+| [`get_false_matches`](#pudl.scripts.auto_match_utilities.get_false_matches)()                                                      | Read in the existing handmade false matches spreadsheet.                 |
+| [`drop_records_with_matches`](#pudl.scripts.auto_match_utilities.drop_records_with_matches)(entity, matches_new, ...)                      | Drop records in the original dataframe where matches have been found.    |
+| [`assign_new_utility_ids`](#pudl.scripts.auto_match_utilities.assign_new_utility_ids)(updates_df, existing_pudl_ids) → pandas.DataFrame | Fill the blank PUDL utility IDs of new matches with newly allocated IDs. |
+| [`add_new_matches_to_dataframe`](#pudl.scripts.auto_match_utilities.add_new_matches_to_dataframe)(matches_new, existing_glue_df)              | Add new matches to existing hand-mapped dataframe.                       |
+| [`write_updated_matches`](#pudl.scripts.auto_match_utilities.write_updated_matches)(test_run, dataframe)                               | Write the updated matching spreadsheet to disk.                          |
+| [`main`](#pudl.scripts.auto_match_utilities.main)(test_run) → int                                                     | Match EIA and FERC utilities based on utility name alone.                |
 
 ## Module Contents
 
@@ -59,6 +60,24 @@ Drop records in the original dataframe where matches have been found.
 This takes the original existing_glue_df dataframe, and drops records which were
 previously unmatched and have been matched using the automated matching method.
 We do this in preparation for adding the new matches to the spreadsheet.
+
+### pudl.scripts.auto_match_utilities.assign_new_utility_ids(updates_df: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), existing_pudl_ids: [pandas.Series](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.Series.html#pandas.Series)) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
+
+Fill the blank PUDL utility IDs of new matches with newly allocated IDs.
+
+Records with a blank PUDL ID have no linkage to other existing records and can be
+reassigned without impact. We group those records by their cleaned utility name,
+since that’s the field we used to join them. Each group gets the next unused ID.
+Records that already have a PUDL ID keep it.
+
+* **Parameters:**
+  * **updates_df** – The new matches. Must have `utility_id_pudl` (blank for records
+    that need a new ID) and `cleaned_utility_name` columns.
+  * **existing_pudl_ids** – The PUDL utility IDs that are already in use.
+* **Returns:**
+  A copy of `updates_df` with `utility_id_pudl` filled in.
+* **Raises:**
+  [**AssertionError**](https://docs.python.org/3/builtins/exceptions.html#AssertionError) – If any newly allocated ID is already in use.
 
 ### pudl.scripts.auto_match_utilities.add_new_matches_to_dataframe(matches_new: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), existing_glue_df: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame))
 

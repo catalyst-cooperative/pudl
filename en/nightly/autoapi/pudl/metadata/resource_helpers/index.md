@@ -31,7 +31,6 @@ each module there to actually store resource metadata.
 
 ### pudl.metadata.resource_helpers.HARVESTING_DETAIL_TEXT_EIA *= Multiline-String*
 
-<details><summary>Show Value</summary>
 ```python
 """EIA reports many attributes in many different tables across
 EIA-860 and EIA-923. In order to compile tidy, well-normalized database tables, PUDL
@@ -43,11 +42,8 @@ null value. See :doc:`/methodology/entity_resolution` for a conceptual overview 
 this process."""
 ```
 
-</details>
-
 ### pudl.metadata.resource_helpers.HARVESTING_DETAIL_TEXT_RUS *= Multiline-String*
 
-<details><summary>Show Value</summary>
 ```python
 """RUS reports many attributes in many different tables
 across throughout RUS-7 and RUS-12. In order to compile tidy, well-normalized database
@@ -61,11 +57,8 @@ All tables downstream of this one inherit the canonical values established
 here."""
 ```
 
-</details>
-
 ### pudl.metadata.resource_helpers.HARVESTING_FORENSIC_DETAIL_TEXT *= Multiline-String*
 
-<details><summary>Show Value</summary>
 ```python
 """This is a forensic table containing the input values used to
 choose canonical values during entity resolution. It is not a cleaned up table - it
@@ -74,8 +67,6 @@ reported in an ``scd``, ``entity`` or ``out`` table, you can find out all of the
 that were used as ingredients to find the canonical value. You can filter by the
 column_name and the entity id to find all of the possible input values."""
 ```
-
-</details>
 
 ### pudl.metadata.resource_helpers.canonical_harvested_details(entities: [str](https://docs.python.org/3/builtins/stdtypes.html#str), is_static: [bool](https://docs.python.org/3/builtins/functions.html#bool)) → [str](https://docs.python.org/3/builtins/stdtypes.html#str)
 
