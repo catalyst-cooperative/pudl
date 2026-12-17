@@ -50,7 +50,7 @@ def _collapse_crosswalk_to_plant_id_eia_ranges(
 
     Args:
         crosswalk_df: A polars DataFrame of the core_epa__assn_eia_epacamd table
-            (edge-level, with start_year/end_year).
+            (edge-level, with report_year/valid_until_year).
 
     Returns:
         One row per merged (plant_id_epa, emissions_unit_id_epa, plant_id_eia)
@@ -58,34 +58,29 @@ def _collapse_crosswalk_to_plant_id_eia_ranges(
     """
     group_cols = ["plant_id_epa", "emissions_unit_id_epa", "plant_id_eia"]
     pdf = (
-        crosswalk_df.select([*group_cols, "start_year", "end_year"])
+        crosswalk_df.select([*group_cols, "report_year", "valid_until_year"])
         .unique()
-        .sort([*group_cols, "start_year"], nulls_last=False)
+        .sort([*group_cols, "report_year"])
         .to_pandas()
     )
 
-    neg_inf, pos_inf = -999_999, 999_999
     merged_rows = []
     for key, group in pdf.groupby(group_cols, dropna=False, sort=False):
         intervals = sorted(
-            zip(
-                group["start_year"].fillna(neg_inf),
-                group["end_year"].fillna(pos_inf),
-                strict=True,
-            )
+            zip(group["report_year"], group["valid_until_year"], strict=True)
         )
         merged = [intervals[0]]
         for start, end in intervals[1:]:
             prev_start, prev_end = merged[-1]
-            if start <= prev_end + 1:  # touching or overlapping -- merge
+            if start <= prev_end:  # touching or overlapping -- merge
                 merged[-1] = (prev_start, max(prev_end, end))
             else:
                 merged.append((start, end))
         merged_rows.extend(
             {
                 **dict(zip(group_cols, key, strict=True)),
-                "start_year": None if start == neg_inf else start,
-                "end_year": None if end == pos_inf else end,
+                "report_year": start,
+                "valid_until_year": end,
             }
             for start, end in merged
         )
@@ -95,8 +90,8 @@ def _collapse_crosswalk_to_plant_id_eia_ranges(
             "plant_id_epa": crosswalk_df.schema["plant_id_epa"],
             "emissions_unit_id_epa": crosswalk_df.schema["emissions_unit_id_epa"],
             "plant_id_eia": crosswalk_df.schema["plant_id_eia"],
-            "start_year": pl.Int64,
-            "end_year": pl.Int64,
+            "report_year": pl.Int64,
+            "valid_until_year": pl.Int64,
         },
     )
 
@@ -128,10 +123,10 @@ def harmonize_eia_epa_orispl(
     A single EPA unit can map to a different plant_id_eia in different years --
     repowers, ownership changes, plant-ID reassignments (#5777). The crosswalk
     carries this as one row per ``(plant_id_epa, emissions_unit_id_epa)`` *segment*,
-    with ``start_year``/``end_year`` columns recording which years each segment
-    applies to (either bound null meaning open-ended). A unit's segments don't
-    always cover its entire reporting history, though: a manual override's
-    ``start_year``/``end_year`` are trusted verbatim (see
+    with ``report_year``/``valid_until_year`` columns recording the half-open
+    ``[report_year, valid_until_year)`` range of years each segment applies to. A
+    unit's segments don't always cover its entire reporting history, though: a
+    manual override's ``start_year``/``end_year`` are trusted verbatim (see
     :func:`pudl.dagster.assets.core.glue._segment_crosswalk_by_year`), so a unit
     whose only known segment is manually dated (e.g. "repowered starting 2014")
     can leave earlier CEMS years with no covering segment at all, even though the
@@ -159,8 +154,8 @@ def harmonize_eia_epa_orispl(
             "plant_id_eia",
             "plant_id_epa",
             "emissions_unit_id_epa",
-            "start_year",
-            "end_year",
+            "report_year",
+            "valid_until_year",
         ]
     ).unique()
 
@@ -176,12 +171,10 @@ def harmonize_eia_epa_orispl(
             maintain_order="left",
         )
         .filter(
-            pl.col("year").is_between(
-                pl.col("start_year").fill_null(-999_999),
-                pl.col("end_year").fill_null(999_999),
-            )
+            (pl.col("year") >= pl.col("report_year"))
+            & (pl.col("year") < pl.col("valid_until_year"))
         )
-        .drop(["start_year", "end_year"])
+        .drop(["report_year", "valid_until_year"])
     )
     # Every other CEMS row -- no crosswalk entry for its EPA unit at all, or entries
     # that exist but don't cover its year -- falls back to the uncorrected
@@ -276,14 +269,15 @@ def _load_plant_utc_offset(core_eia__entity_plants: pl.DataFrame) -> pl.DataFram
 
 
 def _validate_crosswalk_uniqueness(crosswalk_df: pl.DataFrame) -> None:
-    """Validate that no EPA plant/unit has overlapping start_year/end_year segments.
+    """Validate that no EPA plant/unit has overlapping report_year/valid_until_year segments.
 
     A single EPA unit can legitimately map to more than one plant_id_eia across
     different years (#5777), so uniqueness is no longer checked per EPA plant/unit
-    overall -- instead, every segment (one row per distinct start_year/end_year
-    range) for a given EPA plant/unit must cover a disjoint span of years. This is
-    exactly the invariant :func:`harmonize_eia_epa_orispl`'s join relies on to
-    guarantee at most one matching segment per CEMS row.
+    overall -- instead, every segment (one row per distinct half-open
+    ``[report_year, valid_until_year)`` range) for a given EPA plant/unit must
+    cover a disjoint span of years. This is exactly the invariant
+    :func:`harmonize_eia_epa_orispl`'s join relies on to guarantee at most one
+    matching segment per CEMS row.
 
     This validation is done separately to avoid materializing the LazyFrame during
     transformation.
@@ -292,33 +286,28 @@ def _validate_crosswalk_uniqueness(crosswalk_df: pl.DataFrame) -> None:
         crosswalk_df: A polars DataFrame of the core_epa__assn_eia_epacamd table.
 
     Raises:
-        AssertionError: If crosswalk has overlapping start_year/end_year segments
-        for some (plant_id_epa, emissions_unit_id_epa) group.
+        AssertionError: If crosswalk has overlapping report_year/valid_until_year
+        segments for some (plant_id_epa, emissions_unit_id_epa) group.
     """
     logger.debug("Validating crosswalk segment non-overlap")
 
     group_cols = ["plant_id_epa", "emissions_unit_id_epa"]
     sorted_segments = (
-        crosswalk_df.select([*group_cols, "start_year", "end_year"])
+        crosswalk_df.select([*group_cols, "report_year", "valid_until_year"])
         .unique()
-        .sort([*group_cols, "start_year"], nulls_last=False)
+        .sort([*group_cols, "report_year"])
         .with_columns(
             _segment_index=pl.int_range(pl.len()).over(group_cols),
-            _prev_end_year=pl.col("end_year").shift(1).over(group_cols),
+            _prev_valid_until_year=pl.col("valid_until_year").shift(1).over(group_cols),
         )
     )
-    # A segment overlaps the one before it (in start_year order, nulls sorting
-    # first) if: the previous segment's end_year is null (open-ended forward, so
-    # nothing should follow it), this segment's start_year is null (open-ended
-    # backward, so nothing should precede it, but something does), or the two
-    # spans explicitly overlap.
+    # A segment overlaps the one before it (in report_year order) if its own
+    # report_year falls before the previous segment's valid_until_year -- since
+    # both bounds are half-open, touching exactly (report_year ==
+    # _prev_valid_until_year) is a legitimate, non-overlapping adjacency.
     violations = sorted_segments.filter(
         (pl.col("_segment_index") > 0)
-        & (
-            pl.col("_prev_end_year").is_null()
-            | pl.col("start_year").is_null()
-            | (pl.col("start_year") <= pl.col("_prev_end_year"))
-        )
+        & (pl.col("report_year") < pl.col("_prev_valid_until_year"))
     )
 
     if violations.height > 0:
@@ -327,7 +316,7 @@ def _validate_crosswalk_uniqueness(crosswalk_df: pl.DataFrame) -> None:
         )
         raise AssertionError(
             "The core_epa__assn_eia_epacamd crosswalk has overlapping "
-            "start_year/end_year segments for some plant_id_epa and "
+            "report_year/valid_until_year segments for some plant_id_epa and "
             f"emissions_unit_id_epa group:\n{violations}"
         )
 

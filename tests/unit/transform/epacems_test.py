@@ -28,8 +28,8 @@ def test_harmonize_eia_epa_orispl():
             "plant_id_epa": [2713, 3, 3, 3, 10],
             "plant_id_eia": [58697, 3, 4, 3, 10],
             "emissions_unit_id_epa": ["01A", "1", "1", "1", "2"],
-            "start_year": [None, None, 2020, 2022, None],
-            "end_year": [None, 2019, 2021, None, None],
+            "report_year": [2000, 2000, 2020, 2022, 2000],
+            "valid_until_year": [2030, 2020, 2022, 2030, 2030],
         }
     )
     # The harmonize_eia_epa_orispl function should create a new column for the
@@ -71,8 +71,8 @@ def test_harmonize_eia_epa_orispl_falls_back_outside_known_segment_years():
             "plant_id_epa": [10298],
             "plant_id_eia": [10298],
             "emissions_unit_id_epa": ["CG801"],
-            "start_year": [2014],
-            "end_year": [None],
+            "report_year": [2014],
+            "valid_until_year": [2030],
         }
     )
     expected_df = pl.DataFrame(
@@ -90,14 +90,18 @@ def test_harmonize_eia_epa_orispl_falls_back_outside_known_segment_years():
 
 
 def test_validate_crosswalk_uniqueness_passes_non_overlapping_segments():
-    """Non-overlapping start_year/end_year segments for a unit shouldn't raise."""
+    """Non-overlapping report_year/valid_until_year segments shouldn't raise.
+
+    The two segments touch exactly (one ends where the next begins), which is a
+    legitimate, non-overlapping adjacency under the half-open interval convention.
+    """
     crosswalk_df = pl.DataFrame(
         {
             "plant_id_epa": [3, 3],
             "emissions_unit_id_epa": ["1", "1"],
             "plant_id_eia": [3, 4],
-            "start_year": [None, 2020],
-            "end_year": [2019, None],
+            "report_year": [2000, 2020],
+            "valid_until_year": [2020, 2030],
         }
     )
     epacems._validate_crosswalk_uniqueness(crosswalk_df)
@@ -110,8 +114,8 @@ def test_validate_crosswalk_uniqueness_raises_on_overlap():
             "plant_id_epa": [3, 3],
             "emissions_unit_id_epa": ["1", "1"],
             "plant_id_eia": [3, 4],
-            "start_year": [None, 2019],
-            "end_year": [2020, None],
+            "report_year": [2000, 2019],
+            "valid_until_year": [2021, 2030],
         }
     )
     with pytest.raises(AssertionError, match="overlapping"):
@@ -122,9 +126,9 @@ def test_collapse_crosswalk_to_plant_id_eia_ranges_merges_same_plant_edges():
     """Edge-level segments that agree on plant_id_eia collapse without raising.
 
     Mirrors a real false-positive case (plant 664/"CC1"): the same EPA unit maps to
-    more than one generator_id at once, with each edge's own start_year/end_year
-    boundary -- these should never look like a plant_id_eia conflict, since every
-    edge agrees on plant_id_eia.
+    more than one generator_id at once, with each edge's own report_year/
+    valid_until_year boundary -- these should never look like a plant_id_eia
+    conflict, since every edge agrees on plant_id_eia.
     """
     crosswalk_df = pl.DataFrame(
         {
@@ -132,8 +136,8 @@ def test_collapse_crosswalk_to_plant_id_eia_ranges_merges_same_plant_edges():
             "emissions_unit_id_epa": ["CC1", "CC1", "CC1"],
             "plant_id_eia": [664, 664, 664],
             "generator_id": ["8", "GT2", "8.2"],
-            "start_year": [None, 2019, 2021],
-            "end_year": [2018, 2020, None],
+            "report_year": [2000, 2019, 2021],
+            "valid_until_year": [2019, 2021, 2030],
         }
     )
 
@@ -141,7 +145,7 @@ def test_collapse_crosswalk_to_plant_id_eia_ranges_merges_same_plant_edges():
 
     assert collapsed.height == 1, f"Expected one merged range: \n{collapsed}"
     row = collapsed.row(0, named=True)
-    assert (row["start_year"], row["end_year"]) == (None, None)
+    assert (row["report_year"], row["valid_until_year"]) == (2000, 2030)
     epacems._validate_crosswalk_uniqueness(collapsed)
 
 
@@ -153,8 +157,8 @@ def test_collapse_crosswalk_to_plant_id_eia_ranges_keeps_real_conflicts_separate
             "emissions_unit_id_epa": ["SMECO", "SMECO", "SMECO"],
             "plant_id_eia": [1571, 65285, 1571],
             "generator_id": ["GT1", "GT1", "GT1"],
-            "start_year": [None, 2021, 2023],
-            "end_year": [2020, 2022, None],
+            "report_year": [2000, 2021, 2023],
+            "valid_until_year": [2021, 2023, 2030],
         }
     )
 

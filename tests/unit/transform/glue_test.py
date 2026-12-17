@@ -16,16 +16,16 @@ def _crosswalk_row(
     emissions_unit_id_epa: str,
     generator_id: str,
     boiler_id: str | None = _UNSET,  # type: ignore[assignment]
-    start_year: int | None = None,
-    end_year: int | None = None,
+    report_year: int = 2000,
+    valid_until_year: int = 2030,
 ) -> dict:
     """Build one crosswalk row, mirroring ``_core_epa__assn_eia_epacamd_unique``.
 
     In every test scenario ``plant_id_epa`` equals ``plant_id_eia`` and
     ``generator_id_epa`` equals ``generator_id``, and ``boiler_id`` usually just
     equals ``emissions_unit_id_epa`` -- so those are filled in automatically unless
-    a test needs something different (e.g. a null ``boiler_id``). ``start_year``/
-    ``end_year`` default to null (open-ended / single-segment), the right default
+    a test needs something different (e.g. a null ``boiler_id``). ``report_year``/
+    ``valid_until_year`` default to a wide-open single segment, the right default
     for any test not specifically exercising multi-segment behavior (#5777).
     """
     return {
@@ -35,8 +35,8 @@ def _crosswalk_row(
         "plant_id_eia": plant_id_eia,
         "boiler_id": emissions_unit_id_epa if boiler_id is _UNSET else boiler_id,
         "generator_id": generator_id,
-        "start_year": start_year,
-        "end_year": end_year,
+        "report_year": report_year,
+        "valid_until_year": valid_until_year,
     }
 
 
@@ -66,8 +66,8 @@ def _make_subplant_ids(
         "plant_id_eia",
         "boiler_id",
         "generator_id",
-        "start_year",
-        "end_year",
+        "report_year",
+        "valid_until_year",
     ]
     # dg.asset-decorated functions type-check as returning `object`, not their
     # declared return type, when called directly.
@@ -631,28 +631,28 @@ def test_subplant_id_is_stable_across_time_segments():
         "plant_id_eia",
         "boiler_id",
         "generator_id",
-        "start_year",
-        "end_year",
+        "report_year",
+        "valid_until_year",
     ]
     crosswalk_rows = [
         dict(
             zip(
                 crosswalk_columns,
-                (9000, "U1", "U1", 9000, "U1", "G1", None, 2020),
+                (9000, "U1", "U1", 9000, "U1", "G1", 2000, 2021),
                 strict=True,
             )
         ),
         dict(
             zip(
                 crosswalk_columns,
-                (9000, "U1", "U1", 9001, "U1", "G1", 2021, 2022),
+                (9000, "U1", "U1", 9001, "U1", "G1", 2021, 2023),
                 strict=True,
             )
         ),
         dict(
             zip(
                 crosswalk_columns,
-                (9000, "U1", "U1", 9000, "U1", "G1", 2023, None),
+                (9000, "U1", "U1", 9000, "U1", "G1", 2023, 2030),
                 strict=True,
             )
         ),
@@ -1146,8 +1146,9 @@ def test_unique_crosswalk_segments_a_manually_explained_plant_move():
     Mirrors the real Tait case (plant 55248 -> 2847): the manual override table
     (#5776) maps the same EPA unit to a different plant_id_eia starting in 2019.
     Rather than collapsing to the latest year's mapping (the old, lossy behavior),
-    this should produce one segment per plant_id_eia with correct start_year/
-    end_year boundaries (#5777), and "report_year" should no longer appear at all.
+    this should produce one segment per plant_id_eia with correct report_year/
+    valid_until_year boundaries (#5777), one row per segment rather than one row
+    per input report_year.
     """
     crosswalk = pd.DataFrame(
         {
@@ -1171,12 +1172,14 @@ def test_unique_crosswalk_segments_a_manually_explained_plant_move():
         _core_epa__assn_eia_epacamd_manual=manual,
     )
 
-    assert "report_year" not in actual.columns
+    assert len(actual) == 2, (
+        f"Expected one row per segment, not per report_year: \n{actual}"
+    )
     actual = actual.sort_values("plant_id_eia")
     assert actual["plant_id_eia"].tolist() == [2847, 55248], f"\n{actual}"
     before, after = actual.set_index("plant_id_eia").loc[[55248, 2847]].itertuples()
-    assert (before.start_year, before.end_year) == (pd.NA, 2018), f"\n{actual}"
-    assert (after.start_year, after.end_year) == (2019, pd.NA), f"\n{actual}"
+    assert (before.report_year, before.valid_until_year) == (2018, 2019), f"\n{actual}"
+    assert (after.report_year, after.valid_until_year) == (2019, 2021), f"\n{actual}"
 
 
 def test_unique_crosswalk_still_raises_on_unexplained_mismatch():
@@ -1249,7 +1252,10 @@ def test_unique_crosswalk_exclude_row_emits_no_segment():
         f"excluded 2018/2019 artifact: \n{actual}"
     )
     assert actual.iloc[0]["plant_id_eia"] == 63628
-    assert (actual.iloc[0]["start_year"], actual.iloc[0]["end_year"]) == (2021, pd.NA)
+    assert (actual.iloc[0]["report_year"], actual.iloc[0]["valid_until_year"]) == (
+        2021,
+        2022,
+    )
 
 
 def test_epacamd_eia_subplant_ids():
@@ -1257,7 +1263,7 @@ def test_epacamd_eia_subplant_ids():
     epacamd_eia_test = pd.read_csv(
         StringIO(
             """
-plant_id_epa,emissions_unit_id_epa,generator_id_epa,plant_id_eia,boiler_id,generator_id,start_year,end_year
+plant_id_epa,emissions_unit_id_epa,generator_id_epa,plant_id_eia,boiler_id,generator_id,report_year,valid_until_year
 1392,1A,1A,1392,1A,1A,,
 1392,2A,2A,1392,2A,2A,,
 1392,3A,3A,1392,3A,3A,,

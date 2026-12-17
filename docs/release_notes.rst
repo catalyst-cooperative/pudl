@@ -120,10 +120,12 @@ Bug Fixes & Data Cleaning
 * Made the EPA CAMD-to-EIA crosswalk year-aware: an EPA unit that maps to a
   different ``plant_id_eia``/``generator_id`` in different years (a repower, an
   ownership change, an EPA facility ID reassignment) is now represented as one row
-  per contiguous time segment, with new ``start_year``/``end_year`` columns (either
-  null meaning open-ended) on :ref:`core_epa__assn_eia_epacamd_subplant_ids`,
-  replacing the previous behavior of silently collapsing every EPA unit down to its
-  single most recent year's mapping. The EPA CEMS/MATS join
+  per contiguous time segment, with new ``report_year``/``valid_until_year``
+  columns (a half-open ``[report_year, valid_until_year)`` range, matching the
+  ``report_date``/``valid_until_date`` convention PUDL's ``changelog`` tables
+  already use) on :ref:`core_epa__assn_eia_epacamd_subplant_ids`, replacing the
+  previous behavior of silently collapsing every EPA unit down to its single most
+  recent year's mapping. The EPA CEMS/MATS join
   (``harmonize_eia_epa_orispl``) now also picks the segment whose year range covers
   each record's own year, instead of applying the latest mapping retroactively to a
   unit's entire history -- :ref:`core_epacems__hourly_emissions` and

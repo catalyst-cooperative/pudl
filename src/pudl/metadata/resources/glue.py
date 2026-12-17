@@ -40,11 +40,11 @@ what changes are made from the EPA's version.""",
     "core_epa__assn_eia_epacamd_subplant_ids": {
         "description": {
             "additional_summary_text": "EPA units and EIA units/generators, at the subplant level.",
-            "additional_primary_key_text": """The primary keys would have been: plant_id_epa, plant_id_eia, generator_id, subplant_id, emissions_unit_id_epa, start_year and end_year, but there are some null records in the generator_id column. ~2 percent of all EPA CAMD records are not successfully mapped to EIA generators.
+            "additional_primary_key_text": """The primary keys would have been: plant_id_epa, plant_id_eia, generator_id, subplant_id, emissions_unit_id_epa, report_year and valid_until_year, but there are some null records in the generator_id column. ~2 percent of all EPA CAMD records are not successfully mapped to EIA generators.
 
 A single EPA unit/EIA generator pair can appear in more than one row here, each valid
-for a different [start_year, end_year] range (either bound null meaning open-ended) --
-e.g. a unit whose plant_id_eia changed over time and later changed back. subplant_id
+for a different half-open [report_year, valid_until_year) range of years -- e.g. a
+unit whose plant_id_eia changed over time and later changed back. subplant_id
 is stable across a unit's time segments as long as its structural connections
 (generator_id, unit_id_pudl) don't themselves change. plant_id_epa is included in the
 key because EPA's own crosswalk occasionally reports the same emissions_unit_id_epa
@@ -90,8 +90,8 @@ These are the smallest coherent units of aggregation.""",
                 "unit_id_pudl",
                 "emissions_unit_id_epa",
                 "generator_id",
-                "start_year",
-                "end_year",
+                "report_year",
+                "valid_until_year",
             ],
         },
         "field_namespace": "glue",

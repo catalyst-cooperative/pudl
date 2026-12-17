@@ -672,36 +672,53 @@ def _segment_crosswalk_by_year(
     core_epa__assn_eia_epacamd: pd.DataFrame,
     _core_epa__assn_eia_epacamd_manual: pd.DataFrame,
 ) -> pd.DataFrame:
-    """Collapse per-``report_year`` crosswalk rows into per-segment rows.
+    """Collapse per-``report_year`` crosswalk rows into a changelog.
 
     The crosswalk can show a single EPA unit mapped to different plant_id_eia/
     generator_id values in different years -- repowers, ownership changes, plant-ID
     reassignments (#5777). Rather than picking one "current" mapping, this collapses
     each EPA unit -> EIA generator edge down to one row per contiguous run of years
-    it was valid for, with ``start_year``/``end_year`` columns (either bound null
-    meaning open-ended, matching the manual override table's own convention).
+    it was valid for, with ``report_year``/``valid_until_year`` columns describing a
+    half-open ``[report_year, valid_until_year)`` interval of years it applied for --
+    the same convention PUDL's ``changelog`` tables use for ``report_date``/
+    ``valid_until_date`` (see :func:`pudl.helpers.make_changelog`), just at annual
+    granularity to match this table family's existing ``report_year`` columns. This
+    isn't built by calling that helper directly, though: it assumes a single stable
+    entity key and a single tracked "value" per period, and neither holds here --
+    ``plant_id_epa`` itself isn't a stable identifier for a unit (see the CAMD-rename
+    handling below), and one EPA unit can legitimately map to several EIA generators
+    at once.
 
     Two disjoint sources of segments are concatenated:
 
     * Manual segments: every non-``"exclude"`` row of
-      ``_core_epa__assn_eia_epacamd_manual`` becomes one output segment, with its
-      ``start_year``/``end_year`` passed through verbatim -- never re-derived or
-      clipped to the automated crosswalk's ``report_year`` domain. This is what
-      correctly preserves a real boundary the automated data can't see, e.g. a
-      manual row covering years before the earliest ``report_year`` the automated
-      crosswalk has at all. ``"exclude"`` rows never emit a segment of their own --
-      by the time this function runs, :func:`apply_manual_crosswalk_overrides` has
-      already dropped the automated rows they cover with no replacement, so there's
-      nothing left to segment for that span.
+      ``_core_epa__assn_eia_epacamd_manual`` becomes one output segment.
+      ``report_year`` comes from the manual row's own ``start_year`` when given, or
+      (when blank) the earliest year any data exists for that EPA unit at all -- the
+      best concrete stand-in for "as far back as our data goes, this was already the
+      mapping." A manual row's own ``end_year``, when given, is authoritative and
+      converted directly to the exclusive ``valid_until_year`` (``end_year + 1``);
+      a blank ``end_year`` is resolved the same way as an automated segment's (see
+      below). ``"exclude"`` rows never emit a segment of their own -- by the time
+      this function runs, :func:`apply_manual_crosswalk_overrides` has already
+      dropped the automated rows they cover with no replacement, so there's nothing
+      left to segment for that span.
     * Automated segments: run-length-encoded over the remainder of
       ``core_epa__assn_eia_epacamd`` whose ``(plant_id_epa, emissions_unit_id_epa,
       report_year)`` isn't manually covered. For each remaining edge, consecutive
       observed ``report_year``s are grouped into one run unless a gap between them
       is "claimed" by something else for the same EPA unit (another edge, or a
       manual override) -- in which case the gap is a real boundary, not just a
-      reporting gap to bridge over. A segment's ``start_year``/``end_year`` is left
-      null only when nothing (automated or manual) claims an earlier/later year for
-      that unit; otherwise it's the segment's own first/last observed year.
+      reporting gap to bridge over. A segment's ``report_year`` is its own first
+      observed year.
+
+    Every segment's ``valid_until_year`` (unless a manual row's own ``end_year``
+    already fixed it) is the *next* segment's ``report_year`` for the same EPA
+    unit -- regardless of which edge that next segment represents, since the EPA
+    unit is the "entity" whose current mapping is changing, not any one edge -- or,
+    for a unit's last-ever segment, one year past the last year we have any data for
+    that unit at all. This mirrors :func:`pudl.helpers.make_changelog`'s own
+    ``valid_until_date`` computation.
 
     An automated edge that changes ``plant_id_eia`` across years with no manual
     override explaining the change raises loudly -- this forces a human to add a
@@ -715,8 +732,8 @@ def _segment_crosswalk_by_year(
 
     Returns:
         One row per ``(plant_id_epa, emissions_unit_id_epa, plant_id_eia,
-        generator_id)`` segment, with ``start_year``/``end_year`` columns in place
-        of ``report_year``.
+        generator_id)`` segment, with ``report_year``/``valid_until_year`` columns
+        in place of ``report_year``.
     """
     # Drop exact duplicate rows only -- do NOT drop_duplicates on every column but
     # report_year, which would collapse every year a mapping repeats down to one
@@ -760,8 +777,8 @@ def _segment_crosswalk_by_year(
 
     # Every report_year any row -- automated or manual -- claims for a given EPA
     # unit, regardless of what it maps to. Used both to tell a real plant-id-change
-    # boundary apart from an ordinary reporting gap (below), and to decide whether a
-    # segment's outer start_year/end_year should stay null.
+    # boundary apart from an ordinary reporting gap (below), and to resolve a blank
+    # manual start_year / a unit's final valid_until_year.
     all_unit_years = pd.concat(
         [
             core_epa__assn_eia_epacamd[[*CROSSWALK_UNIT_COLS, "report_year"]],
@@ -804,25 +821,13 @@ def _segment_crosswalk_by_year(
         ):
             run_rows = edge_rows.iloc[start_idx:end_idx]
             representative = run_rows.iloc[-1]
-            run_min_year, run_max_year = (
-                run_rows["report_year"].min(),
-                run_rows["report_year"].max(),
-            )
             automated_segments.append(
                 {
                     **dict(zip(CROSSWALK_EDGE_COLS, edge_key, strict=True)),
                     "generator_id_epa": representative["generator_id_epa"],
                     "boiler_id": representative["boiler_id"],
-                    "start_year": (
-                        pd.NA
-                        if run_min_year == unit_min_year[unit_key]
-                        else run_min_year
-                    ),
-                    "end_year": (
-                        pd.NA
-                        if run_max_year == unit_max_year[unit_key]
-                        else run_max_year
-                    ),
+                    "report_year": run_rows["report_year"].min(),
+                    "_declared_valid_until_year": pd.NA,
                 }
             )
 
@@ -830,21 +835,69 @@ def _segment_crosswalk_by_year(
         *CROSSWALK_EDGE_COLS,
         "generator_id_epa",
         "boiler_id",
-        "start_year",
-        "end_year",
+        "report_year",
+        "_declared_valid_until_year",
     ]
     automated_segments = pd.DataFrame(automated_segments, columns=output_cols)
 
     manual_segments = _core_epa__assn_eia_epacamd_manual.query(
         "mapping_type != 'exclude'"
     )[[*CROSSWALK_EDGE_COLS, "start_year", "end_year"]].drop_duplicates()
+    manual_unit_key = pd.Series(
+        list(
+            zip(
+                manual_segments["plant_id_epa"],
+                manual_segments["emissions_unit_id_epa"],
+                strict=True,
+            )
+        ),
+        index=manual_segments.index,
+    )
+    manual_segments["report_year"] = manual_segments["start_year"].where(
+        manual_segments["start_year"].notna(), manual_unit_key.map(unit_min_year)
+    )
+    manual_segments["_declared_valid_until_year"] = manual_segments["end_year"] + 1
     manual_segments["generator_id_epa"] = pd.NA
     manual_segments["boiler_id"] = pd.NA
     manual_segments = manual_segments[output_cols]
 
-    return pd.concat([automated_segments, manual_segments], ignore_index=True).astype(
-        {"start_year": "Int64", "end_year": "Int64"}
+    segments = pd.concat(
+        [automated_segments, manual_segments], ignore_index=True
+    ).astype({"report_year": "Int64", "_declared_valid_until_year": "Int64"})
+
+    # valid_until_year is a half-open upper bound: a segment is valid until the
+    # *next* segment for the same EPA unit begins (whichever edge that is), or, for
+    # a unit's last-ever segment, one year past the last year we have any data for
+    # that unit at all. A manually-declared end_year overrides this computed value.
+    segments = segments.sort_values(
+        [*CROSSWALK_UNIT_COLS, "report_year"], kind="stable"
     )
+    next_report_year = segments.groupby(CROSSWALK_UNIT_COLS)["report_year"].shift(-1)
+    segment_unit_key = pd.Series(
+        list(
+            zip(
+                segments["plant_id_epa"], segments["emissions_unit_id_epa"], strict=True
+            )
+        ),
+        index=segments.index,
+    )
+    computed_valid_until_year = next_report_year.fillna(
+        segment_unit_key.map(unit_max_year) + 1
+    )
+    segments["valid_until_year"] = segments["_declared_valid_until_year"].fillna(
+        computed_valid_until_year
+    )
+    return segments.drop(columns="_declared_valid_until_year").astype(
+        {"report_year": "Int64", "valid_until_year": "Int64"}
+    )[
+        [
+            *CROSSWALK_EDGE_COLS,
+            "generator_id_epa",
+            "boiler_id",
+            "report_year",
+            "valid_until_year",
+        ]
+    ]
 
 
 @dg.asset
@@ -872,8 +925,9 @@ def _core_epa__assn_eia_epacamd_unique(
             surprising one in the automated crosswalk.
 
     Returns:
-        One row per EPA unit/EIA generator segment, with ``start_year``/
-        ``end_year`` columns in place of ``report_year``.
+        One row per EPA unit/EIA generator segment, with ``report_year``/
+        ``valid_until_year`` columns describing the half-open range of years it
+        applies for, in place of one row per ``report_year``.
     """
     return _segment_crosswalk_by_year(
         core_epa__assn_eia_epacamd, _core_epa__assn_eia_epacamd_manual
@@ -948,10 +1002,10 @@ def core_epa__assn_eia_epacamd_subplant_ids(
     subplant_ids_updated = manually_update_subplant_id(subplant_ids_updated)
     # check for duplicates in sudo-PKs. These are not the actual PKs because there are
     # some nulls in generator_id, so this won't be checked during the db construction
-    # start_year/end_year are part of this check (unlike the actual, as-yet-undeclared
-    # primary key) because a unit with more than one time segment -- e.g. a plant that
-    # moved and later moved back (#5777) -- legitimately produces more than one row
-    # sharing every other column.
+    # report_year/valid_until_year are part of this check (unlike the actual,
+    # as-yet-undeclared primary key) because a unit with more than one time segment --
+    # e.g. a plant that moved and later moved back (#5777) -- legitimately produces
+    # more than one row sharing every other column.
     if (
         epacamd_eia_dupe_mask := subplant_ids_updated.duplicated(
             subset=[
@@ -960,8 +1014,8 @@ def core_epa__assn_eia_epacamd_subplant_ids(
                 "plant_id_eia",
                 "generator_id",
                 "subplant_id",
-                "start_year",
-                "end_year",
+                "report_year",
+                "valid_until_year",
             ]
         )
     ).any():
@@ -1198,8 +1252,8 @@ def make_subplant_ids(crosswalk: pd.DataFrame) -> pd.DataFrame:
 
     ``crosswalk`` can carry more than one row for the same structural
     ``(plant_id_eia, emissions_unit_id_epa, generator_id, unit_id_pudl)`` edge, each
-    valid for a different ``start_year``/``end_year`` range (#5777) -- e.g. a unit
-    that moved to a different plant and later moved back. Graph/component
+    valid for a different ``report_year``/``valid_until_year`` range (#5777) -- e.g.
+    a unit that moved to a different plant and later moved back. Graph/component
     identity doesn't depend on time at all (see :func:`_prep_for_networkx`), so
     ``subplant_id`` is computed once per *structural* edge and then re-attached to
     every row of ``crosswalk`` that shares it, including every time segment, rather
