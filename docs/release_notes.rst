@@ -42,6 +42,12 @@ Bug Fixes & Data Cleaning
   in :ref:`core_epa__assn_eia_epacamd`, migrated from Open Grid Emissions, and fixed a
   related deduplication bug in :ref:`core_epa__assn_eia_epacamd_subplant_ids`. See
   :issue:`5776` and :pr:`5848`. Thanks to :user:`grgmiller` for this contribution!
+* Made the EPA CAMD-to-EIA crosswalk year-aware, adding ``report_year`` and
+  ``valid_until_year`` columns to :ref:`core_epa__assn_eia_epacamd_subplant_ids` so
+  that it, :ref:`core_epacems__hourly_emissions`, and
+  :ref:`core_epamats__hourly_emissions` use the correct ``plant_id_eia`` for each year
+  instead of a unit's most recent mapping. See :issue:`5777` and :pr:`5853`. Thanks
+  to :user:`grgmiller` for this contribution!
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^

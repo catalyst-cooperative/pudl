@@ -13,6 +13,7 @@ import polars as pl
 import pudl.logging_helpers
 from pudl.metadata.dtypes import apply_pudl_dtypes_polars
 from pudl.transform.epacems import (
+    _collapse_crosswalk_to_plant_id_eia_ranges,
     _load_plant_utc_offset,
     _validate_crosswalk_uniqueness,
     convert_to_utc,
@@ -172,7 +173,9 @@ def core_epamats__hourly_emissions(
     core_eia__entity_plants: pd.DataFrame,
 ) -> pl.LazyFrame:
     """Transform raw EPA MATS hourly emissions data and write to Parquet."""
-    unique_crosswalk = pl.DataFrame(_core_epa__assn_eia_epacamd_unique)
+    unique_crosswalk = _collapse_crosswalk_to_plant_id_eia_ranges(
+        pl.DataFrame(_core_epa__assn_eia_epacamd_unique)
+    )
     _validate_crosswalk_uniqueness(unique_crosswalk)
     plant_utc_offset = _load_plant_utc_offset(pl.DataFrame(core_eia__entity_plants))
 
