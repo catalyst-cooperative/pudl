@@ -280,6 +280,14 @@ def prepare_outputs_for_distribution(local_path: Path, build_path: UPath) -> Non
         logger.info(f"Excluding {unmapped_ids_csv.name} from public distribution.")
         unmapped_ids_csv.unlink()
 
+    # As of December 2026, the pudl-diff reports are internal development tools
+    # rather than public assets. As such, we don't yet publish these to public
+    # GCS or S3 buckets.
+    pudl_diff_dir = local_path / "pudl-diff"
+    if pudl_diff_dir.exists():
+        logger.info("Excluding pudl-diff artifacts from public distribution.")
+        shutil.rmtree(pudl_diff_dir)
+
     # The "success" sentinel is internal build-completion plumbing (see
     # check_build_success/get_build_from_tag) with no meaning for consumers of the
     # distributed outputs.
