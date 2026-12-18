@@ -15,7 +15,7 @@
         gtag('config', 'G-EXWBBTVMWK');
     </script>
     
-    <title>pudl.metadata.resources.allocate_gen_fuel &#8212; PUDL 2026.12.1.dev10 documentation</title>
+    <title>pudl.metadata.resources.allocate_gen_fuel &#8212; PUDL 2026.12.1.dev11 documentation</title>
   
   
   
@@ -48,7 +48,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../../_static/documentation_options.js?v=d7514656"></script>
+    <script src="../../../../_static/documentation_options.js?v=7e113230"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -496,8 +496,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev10 documentation - Home"/>
-    <img src="../../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev10 documentation - Home"/>
+    <img src="../../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev11 documentation - Home"/>
+    <img src="../../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev11 documentation - Home"/>
   
   
 </a></div>
@@ -915,6 +915,22 @@ window.runMermaid = runMermaid;</script>
 
 <span class="s2">"""</span></div>
 
+<div class="viewcode-block" id="USAGE_WARNING_ANNUAL_REPORTERS">
+<a class="viewcode-back" href="../../../../autoapi/pudl/metadata/resources/allocate_gen_fuel/index.html#pudl.metadata.resources.allocate_gen_fuel.USAGE_WARNING_ANNUAL_REPORTERS">[docs]</a>
+<span class="n">USAGE_WARNING_ANNUAL_REPORTERS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"custom"</span><span class="p">,</span>
+    <span class="s2">"description"</span><span class="p">:</span> <span class="p">(</span>
+        <span class="s2">"A small number of respondents only report annual totals rather than "</span>
+        <span class="s2">"true monthly values. PUDL identifies these respondents using the "</span>
+        <span class="s2">"entity-level reporting_frequency_code where available (since 2018); "</span>
+        <span class="s2">"where it isn't, a data-driven heuristic flags an entity-year as an "</span>
+        <span class="s2">"annual lump sum only when exactly one month has a real (non-null, "</span>
+        <span class="s2">"non-zero) value and every other month is unreported, otherwise "</span>
+        <span class="s2">"assuming monthly reporting. The annual total is then evenly "</span>
+        <span class="s2">"distributed across all 12 months."</span>
+    <span class="p">),</span>
+<span class="p">}</span></div>
+
 <div class="viewcode-block" id="KNOWN_DRAWBACKS_DESCRIPTION">
 <a class="viewcode-back" href="../../../../autoapi/pudl/metadata/resources/allocate_gen_fuel/index.html#pudl.metadata.resources.allocate_gen_fuel.KNOWN_DRAWBACKS_DESCRIPTION">[docs]</a>
 <span class="n">KNOWN_DRAWBACKS_DESCRIPTION</span> <span class="o">=</span> <span class="p">(</span>
@@ -940,10 +956,7 @@ window.runMermaid = runMermaid;</script>
                     <span class="s2">"estimated_values"</span><span class="p">,</span>
                     <span class="n">USAGE_WARNING_DRAWBACK</span><span class="p">,</span>
                     <span class="s2">"month_as_date"</span><span class="p">,</span>
-                    <span class="p">{</span>
-                        <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"custom"</span><span class="p">,</span>
-                        <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"A small number of respondents only report annual fuel consumption, and all of it is reported in December."</span><span class="p">,</span>
-                    <span class="p">},</span>
+                    <span class="n">USAGE_WARNING_ANNUAL_REPORTERS</span><span class="p">,</span>
                 <span class="p">],</span>
                 <span class="s2">"additional_details_text"</span><span class="p">:</span> <span class="p">(</span>
                     <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">UPSTREAM_ALLOCATION_CONTEXT</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">"</span>
@@ -993,10 +1006,7 @@ window.runMermaid = runMermaid;</script>
                     <span class="s2">"estimated_values"</span><span class="p">,</span>
                     <span class="n">USAGE_WARNING_DRAWBACK</span><span class="p">,</span>
                     <span class="s2">"month_as_date"</span><span class="p">,</span>
-                    <span class="p">{</span>
-                        <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"custom"</span><span class="p">,</span>
-                        <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"A small number of respondents only report annual fuel consumption, and all of it is reported in December."</span><span class="p">,</span>
-                    <span class="p">},</span>
+                    <span class="n">USAGE_WARNING_ANNUAL_REPORTERS</span><span class="p">,</span>
                     <span class="s2">"harvested"</span><span class="p">,</span>
                 <span class="p">],</span>
                 <span class="s2">"additional_details_text"</span><span class="p">:</span> <span class="p">(</span>

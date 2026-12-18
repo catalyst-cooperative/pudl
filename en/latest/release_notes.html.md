@@ -186,6 +186,16 @@ If your work relies on having monthly releases available,
   See issue [#1933](https://github.com/catalyst-cooperative/pudl/issues/1933) and PR [#5799](https://github.com/catalyst-cooperative/pudl/pull/5799).
 * Fixed entries in EIA-860 tables where the wrong county name was specified.
   See issue [#5786](https://github.com/catalyst-cooperative/pudl/issues/5786) and PR [#5787](https://github.com/catalyst-cooperative/pudl/pull/5787).
+* Fixed `allocate_gen_fuel.py` misidentifying annual reporters in the
+  [core_eia923_\_monthly_boiler_fuel](data_dictionaries/pudl_db.html.md#core-eia923-monthly-boiler-fuel) and [core_eia923_\_monthly_generation](data_dictionaries/pudl_db.html.md#core-eia923-monthly-generation)
+  tables, using the entity-level reporting-frequency code where available and a
+  data-driven heuristic otherwise, and fixed a related bug that under-distributed
+  an annual total across fewer than 12 months. Thanks to [@grgmiller](https://github.com/sponsors/grgmiller) for
+  identifying and fixing this. See issue [#5420](https://github.com/catalyst-cooperative/pudl/issues/5420) and PR [#5820](https://github.com/catalyst-cooperative/pudl/pull/5820).
+* Narrowly updated `allocate_gen_fuel.py` so that generators must now
+  report *non-zero* generator-specific generation to be rescued from removal
+  once its annual status says “retired” or “proposed”. See [#5810](https://github.com/catalyst-cooperative/pudl/issues/5810) and
+  [#5831](https://github.com/catalyst-cooperative/pudl/pull/5831). Thanks to [@grgmiller](https://github.com/sponsors/grgmiller) for this contribution!
 
 ### Performance Improvements
 

@@ -282,10 +282,10 @@ recent data from the EIA-860M.
 
 Standardize the frequency of the input tables.
 
-Employ [`distribute_annually_reported_data_to_months_if_annual()`](#pudl.analysis.allocate_gen_fuel.distribute_annually_reported_data_to_months_if_annual) on the boiler
-fuel and generation table. Employ [`pudl.helpers.expand_timeseries()`](../../helpers/index.html.md#pudl.helpers.expand_timeseries) on the
-generators table. Also use the expanded generators table to ensure the generation
-table has all of the generators present.
+Employ [`distribute_annually_reported_data_to_months_if_annual()`](#pudl.analysis.allocate_gen_fuel.distribute_annually_reported_data_to_months_if_annual) on the
+boiler fuel and generation table. Employ [`pudl.helpers.expand_timeseries()`](../../helpers/index.html.md#pudl.helpers.expand_timeseries)
+on the generators table. Also use the expanded generators table to ensure the
+generation table has all of the generators present.
 
 * **Parameters:**
   * **bf** – [core_eia923_\_monthly_boiler_fuel](../../../../data_dictionaries/pudl_db.html.md#core-eia923-monthly-boiler-fuel) table
@@ -493,7 +493,7 @@ A generator qualifies for a given `report_year` if ANY of the following hold:
    is decades in the past, but whose annual status was simply never updated to
    match, qualifies here just as readily as one that genuinely transitioned
    mid-year, OR
-2. it reports generator-specific generation data in the g table, OR
+2. it reports non-zero generator-specific generation data in the g table, OR
 3. it has non-zero generation or fuel reported in the gf table for a PM/ESC combo
    that is unique to that generator at the plant.
 
@@ -735,41 +735,78 @@ df. Sometimes the allocation process creates duplicate keys. This function
 identifies when this happens, and aggregates the data on these keys to remove the
 duplicates.
 
-### pudl.analysis.allocate_gen_fuel.distribute_annually_reported_data_to_months_if_annual(df: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), key_columns: [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)], data_column_name: [str](https://docs.python.org/3/builtins/stdtypes.html#str), freq: [pudl.helpers.AggregationFreq](../../helpers/index.html.md#pudl.helpers.AggregationFreq)) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
+### pudl.analysis.allocate_gen_fuel.distribute_annually_reported_data_to_months_if_annual(df: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), key_columns: [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)], data_column_name: [str](https://docs.python.org/3/builtins/stdtypes.html#str), entity_reporting_frequency_col: [str](https://docs.python.org/3/builtins/stdtypes.html#str), freq: [pudl.helpers.AggregationFreq](../../helpers/index.html.md#pudl.helpers.AggregationFreq)) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
 
 Allocates annually-reported data from the gen or bf table to each month.
 
 Certain plants only report data to the generator table and boiler fuel table
-on an annual basis. In these cases, their annual total is reported as a single
-value in January or December, and the other 11 months are reported as missing
-values. This function first identifies which plants are annual respondents by
-identifying plants that have 11 months of missing data, with the one month of
-existing data being in January or December. This is an assumption based on seeing
-that over 40% of the plants that have 11 months of missing data report their one
-month of data in January and December (this ratio of reporting is checked and will
-raise a warning if it becomes untrue). It then distributes this annually-reported
-value evenly across all months in the year. Because we know some of the plants are
-reporting in only one month that is not January or December, the assumption about
-January and December only reporting is almost certainly resulting in some non-annual
-data being allocated across all months, but on average the data will be more
-accurate.
+on an annual basis. Whether a given entity-year is an annual reporter is
+determined using a two-tier hierarchy:
 
-Note: We should be able to use the `reporting_frequency_code` column for the
-identification of annually reported data. This currently does not work because we
-assumed this was a plant-level annual attribute (and is thus stored in the
-`core_eia860__scd_plants` table). See Issue #1933.
+1. The entity-level reporting frequency code reported directly on `df`
+   (e.g. `reporting_frequency_code_generator` or
+   `reporting_frequency_code_boiler`), where available. This has only
+   been reported since 2018, but is highly reliable where present: the
+   entity-year is treated as annual if and only if this code is “A”.
+2. Where that’s missing – the norm prior to 2018 – whether the
+   entity-year’s *own* reported data looks like a single annual lump sum:
+   exactly one month with a real (non-null, non-zero) value, and every
+   other month strictly unreported (`NaN`). A reported zero doesn’t
+   count as “unreported”: filing an explicit zero for a month is itself
+   evidence that the entity reports monthly, not annually. Where even
+   this pattern doesn’t hold, the entity-year is left untouched, i.e. we
+   assume it reports monthly.
+
+The plant-level `reporting_frequency_code_plant` (from
+`core_eia860__scd_plants`) is deliberately *not* used as a fallback here,
+even though it’s available going back to 2008. Validated against the
+entity-level codes available since 2018, it turned out to be a poor proxy
+for entity-level reporting frequency: it is *never* populated for entities
+that are genuinely annual reporters (they don’t report to the EIA-923 fuel
+receipts and cost schedule the plant-level code is sourced from at all),
+while carrying roughly an 11% false-positive rate against entities known
+to report monthly. Simply assuming every entity-year with no other signal
+reports monthly is already far more accurate than using this plant-level
+code ever was. The data-driven heuristic above improves on “assume
+monthly” further, by recovering most genuine annual reporters that
+heuristic would otherwise miss, at a very low false-positive cost.
+
+A plant/entity-year is treated as an annual reporter if its code is “A”.
+Entities coded “AM” report true monthly values via the annual survey form,
+so they are treated the same as “M” entities: their data is left untouched.
+The monthly values reported by annual reporters are summed to the annual
+level, and then distributed evenly across all 12 months.
+
+Some annual-flagged entity-years have fewer than 12 monthly rows to begin
+with: [`pudl.transform.eia923._yearly_to_monthly_records()`](../../transform/eia923/index.html.md#pudl.transform.eia923._yearly_to_monthly_records) drops any
+month whose raw value was null, so a true annual reporter – whose lump
+sum is recorded in a single raw monthly column, with the rest blank –
+often only has 1 surviving row, not 12. Dividing by however many rows
+happen to survive (rather than a hardcoded 12) was tried and rejected: in
+practice that row count reflects which raw columns happened to be null,
+not how many months the entity actually operated, so it doesn’t reliably
+improve on just assuming the full year. Instead, for annual-flagged
+entity-years with fewer than 12 rows, the missing calendar months are
+inserted (as empty rows) before dividing, so the total is always spread
+across the full year it’s meant to cover, and conservation no longer
+depends on how many rows happened to survive upstream.
 
 * **Parameters:**
   * **df** – A dataframe of either generation or boiler-fuel data, loaded from
     [out_eia923_\_monthly_generation](../../../../data_dictionaries/pudl_db.html.md#out-eia923-monthly-generation) or
     [out_eia923_\_yearly_generation](../../../../data_dictionaries/pudl_db.html.md#out-eia923-yearly-generation) and
     [out_eia923_\_monthly_boiler_fuel](../../../../data_dictionaries/pudl_db.html.md#out-eia923-monthly-boiler-fuel) or
-    [out_eia923_\_yearly_boiler_fuel](../../../../data_dictionaries/pudl_db.html.md#out-eia923-yearly-boiler-fuel) or respectively.
+    [out_eia923_\_yearly_boiler_fuel](../../../../data_dictionaries/pudl_db.html.md#out-eia923-yearly-boiler-fuel) or respectively. Must include
+    the column named by `entity_reporting_frequency_col`.
   * **key_columns** – a list of the primary key column names, either
     `["plant_id_eia","boiler_id","energy_source_code"]` or
     `["plant_id_eia","generator_id"]`
   * **data_column_name** – the name of the data column to allocate, either
     “net_generation_mwh” or “fuel_consumed_mmbtu” depending on the df specified
+  * **entity_reporting_frequency_col** – the name of the entity-level reporting
+    frequency code column already present on `df`, either
+    `reporting_frequency_code_generator` or
+    `reporting_frequency_code_boiler`.
   * **freq** – frequency of input df. Must be either `YS` or `MS`.
 * **Returns:**
   Dataframe with the annually reported generation or fuel consumption values

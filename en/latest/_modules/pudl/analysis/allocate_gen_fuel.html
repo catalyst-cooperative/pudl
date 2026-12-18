@@ -15,7 +15,7 @@
         gtag('config', 'G-EXWBBTVMWK');
     </script>
     
-    <title>pudl.analysis.allocate_gen_fuel &#8212; PUDL 2026.12.1.dev10 documentation</title>
+    <title>pudl.analysis.allocate_gen_fuel &#8212; PUDL 2026.12.1.dev11 documentation</title>
   
   
   
@@ -48,7 +48,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=d7514656"></script>
+    <script src="../../../_static/documentation_options.js?v=7e113230"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -496,8 +496,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev10 documentation - Home"/>
-    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev10 documentation - Home"/>
+    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev11 documentation - Home"/>
+    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev11 documentation - Home"/>
   
   
 </a></div>
@@ -1350,7 +1350,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    recent data from the EIA-860M.</span>
 <span class="sd">    """</span>
     <span class="n">gf</span> <span class="o">=</span> <span class="n">gf</span><span class="o">.</span><span class="n">loc</span><span class="p">[:,</span> <span class="n">IDX_PM_ESC</span> <span class="o">+</span> <span class="n">DATA_COLUMNS</span><span class="p">]</span>
-    <span class="n">bf</span> <span class="o">=</span> <span class="n">bf</span><span class="o">.</span><span class="n">loc</span><span class="p">[:,</span> <span class="n">IDX_B_PM_ESC</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"fuel_consumed_mmbtu"</span><span class="p">]]</span>
+    <span class="n">bf</span> <span class="o">=</span> <span class="n">bf</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span>
+        <span class="p">:,</span> <span class="n">IDX_B_PM_ESC</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"fuel_consumed_mmbtu"</span><span class="p">,</span> <span class="s2">"reporting_frequency_code_boiler"</span><span class="p">]</span>
+    <span class="p">]</span>
     <span class="c1"># load boiler generator associations</span>
     <span class="n">bga</span> <span class="o">=</span> <span class="n">bga</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span>
         <span class="p">:,</span>
@@ -1382,7 +1384,10 @@ window.runMermaid = runMermaid;</script>
     <span class="p">]</span>
     <span class="n">_warn_if_missing_pms</span><span class="p">(</span><span class="n">gens</span><span class="p">)</span>
     <span class="n">gen</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="n">gen</span><span class="o">.</span><span class="n">loc</span><span class="p">[:,</span> <span class="n">IDX_GENS</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"net_generation_mwh"</span><span class="p">]]</span>
+        <span class="n">gen</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span>
+            <span class="p">:,</span>
+            <span class="n">IDX_GENS</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"net_generation_mwh"</span><span class="p">,</span> <span class="s2">"reporting_frequency_code_generator"</span><span class="p">],</span>
+        <span class="p">]</span>
         <span class="c1"># removes 4 records with NaN generator_id as of pudl v0.5</span>
         <span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="n">IDX_GENS</span><span class="p">)</span>
     <span class="p">)</span>
@@ -1407,10 +1412,10 @@ window.runMermaid = runMermaid;</script>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Standardize the frequency of the input tables.</span>
 
-<span class="sd">    Employ :func:`distribute_annually_reported_data_to_months_if_annual` on the boiler</span>
-<span class="sd">    fuel and generation table. Employ :func:`pudl.helpers.expand_timeseries` on the</span>
-<span class="sd">    generators table. Also use the expanded generators table to ensure the generation</span>
-<span class="sd">    table has all of the generators present.</span>
+<span class="sd">    Employ :func:`distribute_annually_reported_data_to_months_if_annual` on the</span>
+<span class="sd">    boiler fuel and generation table. Employ :func:`pudl.helpers.expand_timeseries`</span>
+<span class="sd">    on the generators table. Also use the expanded generators table to ensure the</span>
+<span class="sd">    generation table has all of the generators present.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        bf: :ref:`core_eia923__monthly_boiler_fuel` table</span>
@@ -1428,6 +1433,7 @@ window.runMermaid = runMermaid;</script>
             <span class="s2">"report_date"</span><span class="p">,</span>
         <span class="p">],</span>
         <span class="n">data_column_name</span><span class="o">=</span><span class="s2">"fuel_consumed_mmbtu"</span><span class="p">,</span>
+        <span class="n">entity_reporting_frequency_col</span><span class="o">=</span><span class="s2">"reporting_frequency_code_boiler"</span><span class="p">,</span>
         <span class="n">freq</span><span class="o">=</span><span class="n">freq</span><span class="p">,</span>
     <span class="p">)</span>
 
@@ -1444,6 +1450,7 @@ window.runMermaid = runMermaid;</script>
             <span class="n">df</span><span class="o">=</span><span class="n">gen</span><span class="p">,</span>
             <span class="n">key_columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"plant_id_eia"</span><span class="p">,</span> <span class="s2">"generator_id"</span><span class="p">,</span> <span class="s2">"report_date"</span><span class="p">],</span>
             <span class="n">data_column_name</span><span class="o">=</span><span class="s2">"net_generation_mwh"</span><span class="p">,</span>
+            <span class="n">entity_reporting_frequency_col</span><span class="o">=</span><span class="s2">"reporting_frequency_code_generator"</span><span class="p">,</span>
             <span class="n">freq</span><span class="o">=</span><span class="n">freq</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="c1"># the gen table is missing many generator ids. Let's fill this using the gens table</span>
@@ -1867,7 +1874,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">       is decades in the past, but whose annual status was simply never updated to</span>
 <span class="sd">       match, qualifies here just as readily as one that genuinely transitioned</span>
 <span class="sd">       mid-year, OR</span>
-<span class="sd">    B) it reports generator-specific generation data in the g table, OR</span>
+<span class="sd">    B) it reports non-zero generator-specific generation data in the g table, OR</span>
 <span class="sd">    C) it has non-zero generation or fuel reported in the gf table for a PM/ESC combo</span>
 <span class="sd">       that is unique to that generator at the plant.</span>
 
@@ -1893,13 +1900,17 @@ window.runMermaid = runMermaid;</script>
     <span class="n">has_stale_status</span> <span class="o">=</span> <span class="n">operator</span><span class="o">.</span><span class="n">le</span> <span class="k">if</span> <span class="n">operational_status</span> <span class="o">==</span> <span class="s2">"retired"</span> <span class="k">else</span> <span class="n">operator</span><span class="o">.</span><span class="n">ge</span>
     <span class="n">gen_assoc</span> <span class="o">=</span> <span class="n">gen_assoc</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">report_year</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">report_date</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">year</span><span class="p">)</span>
     <span class="c1"># identify the complete set of generator ids that are transitioning mid year</span>
-    <span class="c1"># or have fuel or generation use while being labeled as operational_status.</span>
+    <span class="c1"># or have non-zero fuel or generation use while being labeled as</span>
+    <span class="c1"># operational_status.</span>
     <span class="n">transitioning_generator_ids</span> <span class="o">=</span> <span class="n">gen_assoc</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span>
         <span class="p">(</span><span class="n">gen_assoc</span><span class="o">.</span><span class="n">operational_status</span> <span class="o">==</span> <span class="n">operational_status</span><span class="p">)</span>
         <span class="o">&amp;</span> <span class="p">(</span>
             <span class="n">has_stale_status</span><span class="p">(</span><span class="n">gen_assoc</span><span class="o">.</span><span class="n">report_date</span><span class="p">,</span> <span class="n">gen_assoc</span><span class="p">[</span><span class="n">transition_date_col</span><span class="p">])</span>
             <span class="o">|</span> <span class="p">(</span>
-                <span class="n">gen_assoc</span><span class="o">.</span><span class="n">net_generation_mwh_g_tbl</span><span class="o">.</span><span class="n">notnull</span><span class="p">()</span>
+                <span class="p">(</span>
+                    <span class="n">gen_assoc</span><span class="o">.</span><span class="n">net_generation_mwh_g_tbl</span><span class="o">.</span><span class="n">notnull</span><span class="p">()</span>
+                    <span class="o">&amp;</span> <span class="p">(</span><span class="n">gen_assoc</span><span class="o">.</span><span class="n">net_generation_mwh_g_tbl</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span>
+                <span class="p">)</span>
                 <span class="o">|</span> <span class="p">(</span>
                     <span class="n">gen_assoc</span><span class="p">[</span><span class="s2">"gf_unique_to_gen"</span><span class="p">]</span>
                     <span class="o">&amp;</span> <span class="p">(</span>
@@ -2768,41 +2779,79 @@ window.runMermaid = runMermaid;</script>
     <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
     <span class="n">key_columns</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
     <span class="n">data_column_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">entity_reporting_frequency_col</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">freq</span><span class="p">:</span> <span class="n">pudl</span><span class="o">.</span><span class="n">helpers</span><span class="o">.</span><span class="n">AggregationFreq</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Allocates annually-reported data from the gen or bf table to each month.</span>
 
 <span class="sd">    Certain plants only report data to the generator table and boiler fuel table</span>
-<span class="sd">    on an annual basis. In these cases, their annual total is reported as a single</span>
-<span class="sd">    value in January or December, and the other 11 months are reported as missing</span>
-<span class="sd">    values. This function first identifies which plants are annual respondents by</span>
-<span class="sd">    identifying plants that have 11 months of missing data, with the one month of</span>
-<span class="sd">    existing data being in January or December. This is an assumption based on seeing</span>
-<span class="sd">    that over 40% of the plants that have 11 months of missing data report their one</span>
-<span class="sd">    month of data in January and December (this ratio of reporting is checked and will</span>
-<span class="sd">    raise a warning if it becomes untrue). It then distributes this annually-reported</span>
-<span class="sd">    value evenly across all months in the year. Because we know some of the plants are</span>
-<span class="sd">    reporting in only one month that is not January or December, the assumption about</span>
-<span class="sd">    January and December only reporting is almost certainly resulting in some non-annual</span>
-<span class="sd">    data being allocated across all months, but on average the data will be more</span>
-<span class="sd">    accurate.</span>
+<span class="sd">    on an annual basis. Whether a given entity-year is an annual reporter is</span>
+<span class="sd">    determined using a two-tier hierarchy:</span>
 
-<span class="sd">    Note: We should be able to use the ``reporting_frequency_code`` column for the</span>
-<span class="sd">    identification of annually reported data. This currently does not work because we</span>
-<span class="sd">    assumed this was a plant-level annual attribute (and is thus stored in the</span>
-<span class="sd">    ``core_eia860__scd_plants`` table). See Issue #1933.</span>
+<span class="sd">    1. The entity-level reporting frequency code reported directly on ``df``</span>
+<span class="sd">       (e.g. ``reporting_frequency_code_generator`` or</span>
+<span class="sd">       ``reporting_frequency_code_boiler``), where available. This has only</span>
+<span class="sd">       been reported since 2018, but is highly reliable where present: the</span>
+<span class="sd">       entity-year is treated as annual if and only if this code is "A".</span>
+<span class="sd">    2. Where that's missing -- the norm prior to 2018 -- whether the</span>
+<span class="sd">       entity-year's *own* reported data looks like a single annual lump sum:</span>
+<span class="sd">       exactly one month with a real (non-null, non-zero) value, and every</span>
+<span class="sd">       other month strictly unreported (``NaN``). A reported zero doesn't</span>
+<span class="sd">       count as "unreported": filing an explicit zero for a month is itself</span>
+<span class="sd">       evidence that the entity reports monthly, not annually. Where even</span>
+<span class="sd">       this pattern doesn't hold, the entity-year is left untouched, i.e. we</span>
+<span class="sd">       assume it reports monthly.</span>
+
+<span class="sd">    The plant-level ``reporting_frequency_code_plant`` (from</span>
+<span class="sd">    ``core_eia860__scd_plants``) is deliberately *not* used as a fallback here,</span>
+<span class="sd">    even though it's available going back to 2008. Validated against the</span>
+<span class="sd">    entity-level codes available since 2018, it turned out to be a poor proxy</span>
+<span class="sd">    for entity-level reporting frequency: it is *never* populated for entities</span>
+<span class="sd">    that are genuinely annual reporters (they don't report to the EIA-923 fuel</span>
+<span class="sd">    receipts and cost schedule the plant-level code is sourced from at all),</span>
+<span class="sd">    while carrying roughly an 11% false-positive rate against entities known</span>
+<span class="sd">    to report monthly. Simply assuming every entity-year with no other signal</span>
+<span class="sd">    reports monthly is already far more accurate than using this plant-level</span>
+<span class="sd">    code ever was. The data-driven heuristic above improves on "assume</span>
+<span class="sd">    monthly" further, by recovering most genuine annual reporters that</span>
+<span class="sd">    heuristic would otherwise miss, at a very low false-positive cost.</span>
+
+<span class="sd">    A plant/entity-year is treated as an annual reporter if its code is "A".</span>
+<span class="sd">    Entities coded "AM" report true monthly values via the annual survey form,</span>
+<span class="sd">    so they are treated the same as "M" entities: their data is left untouched.</span>
+<span class="sd">    The monthly values reported by annual reporters are summed to the annual</span>
+<span class="sd">    level, and then distributed evenly across all 12 months.</span>
+
+<span class="sd">    Some annual-flagged entity-years have fewer than 12 monthly rows to begin</span>
+<span class="sd">    with: :func:`pudl.transform.eia923._yearly_to_monthly_records` drops any</span>
+<span class="sd">    month whose raw value was null, so a true annual reporter -- whose lump</span>
+<span class="sd">    sum is recorded in a single raw monthly column, with the rest blank --</span>
+<span class="sd">    often only has 1 surviving row, not 12. Dividing by however many rows</span>
+<span class="sd">    happen to survive (rather than a hardcoded 12) was tried and rejected: in</span>
+<span class="sd">    practice that row count reflects which raw columns happened to be null,</span>
+<span class="sd">    not how many months the entity actually operated, so it doesn't reliably</span>
+<span class="sd">    improve on just assuming the full year. Instead, for annual-flagged</span>
+<span class="sd">    entity-years with fewer than 12 rows, the missing calendar months are</span>
+<span class="sd">    inserted (as empty rows) before dividing, so the total is always spread</span>
+<span class="sd">    across the full year it's meant to cover, and conservation no longer</span>
+<span class="sd">    depends on how many rows happened to survive upstream.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        df: A dataframe of either generation or boiler-fuel data, loaded from</span>
 <span class="sd">            :ref:`out_eia923__monthly_generation` or</span>
 <span class="sd">            :ref:`out_eia923__yearly_generation` and</span>
 <span class="sd">            :ref:`out_eia923__monthly_boiler_fuel` or</span>
-<span class="sd">            :ref:`out_eia923__yearly_boiler_fuel` or respectively.</span>
+<span class="sd">            :ref:`out_eia923__yearly_boiler_fuel` or respectively. Must include</span>
+<span class="sd">            the column named by ``entity_reporting_frequency_col``.</span>
 <span class="sd">        key_columns: a list of the primary key column names, either</span>
 <span class="sd">            ``["plant_id_eia","boiler_id","energy_source_code"]`` or</span>
 <span class="sd">            ``["plant_id_eia","generator_id"]``</span>
 <span class="sd">        data_column_name: the name of the data column to allocate, either</span>
 <span class="sd">            "net_generation_mwh" or "fuel_consumed_mmbtu" depending on the df specified</span>
+<span class="sd">        entity_reporting_frequency_col: the name of the entity-level reporting</span>
+<span class="sd">            frequency code column already present on ``df``, either</span>
+<span class="sd">            ``reporting_frequency_code_generator`` or</span>
+<span class="sd">            ``reporting_frequency_code_boiler``.</span>
 <span class="sd">        freq: frequency of input df. Must be either ``YS`` or ``MS``.</span>
 
 <span class="sd">    Returns:</span>
@@ -2810,98 +2859,131 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        allocated to each month.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">freq</span> <span class="o">==</span> <span class="s2">"MS"</span><span class="p">:</span>
-
-        <span class="k">def</span><span class="w"> </span><span class="nf">assign_plant_year</span><span class="p">(</span><span class="n">df</span><span class="p">):</span>
-            <span class="k">return</span> <span class="n">df</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
-                <span class="n">plant_year</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="p">(</span>
-                    <span class="n">x</span><span class="o">.</span><span class="n">report_date</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">year</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"_"</span> <span class="o">+</span> <span class="n">x</span><span class="o">.</span><span class="n">plant_id_eia</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
-                <span class="p">)</span>
-            <span class="p">)</span>
-
-        <span class="n">reporters</span> <span class="o">=</span> <span class="n">assign_plant_year</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
-        <span class="c1"># get a count of the number of missing values in a year</span>
-        <span class="n">key_columns_annual</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"plant_year"</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span>
-            <span class="n">col</span> <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">key_columns</span> <span class="k">if</span> <span class="n">col</span> <span class="o">!=</span> <span class="s2">"report_date"</span>
+        <span class="n">key_columns_annual</span> <span class="o">=</span> <span class="p">[</span><span class="n">col</span> <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">key_columns</span> <span class="k">if</span> <span class="n">col</span> <span class="o">!=</span> <span class="s2">"report_date"</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span>
+            <span class="s2">"year"</span>
         <span class="p">]</span>
-        <span class="n">reporters</span><span class="p">[</span><span class="s2">"missing_data"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">reporters</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
-                <span class="n">missing_data</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="p">(</span>
-                    <span class="n">x</span><span class="p">[</span><span class="n">data_column_name</span><span class="p">]</span><span class="o">.</span><span class="n">isnull</span><span class="p">()</span>
-                    <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">reporters</span><span class="p">[</span><span class="n">data_column_name</span><span class="p">],</span> <span class="mi">0</span><span class="p">)</span>
-                <span class="p">)</span>
-            <span class="p">)</span>
-            <span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">key_columns_annual</span><span class="p">,</span> <span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">)[[</span><span class="s2">"missing_data"</span><span class="p">]]</span>
-            <span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"sum"</span><span class="p">)</span>
+        <span class="n">df_out</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">year</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">report_date</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">year</span><span class="p">)</span>
+        <span class="n">entity_code</span> <span class="o">=</span> <span class="n">df_out</span><span class="p">[</span><span class="n">entity_reporting_frequency_col</span><span class="p">]</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">df_out</span><span class="p">[</span><span class="n">data_column_name</span><span class="p">]</span>
+
+        <span class="c1"># A data-driven fallback for entity-years with no entity-level code: does</span>
+        <span class="c1"># this look like a single annual lump sum? I.e. exactly one real</span>
+        <span class="c1"># (non-null, non-zero) value, with every other period in the group</span>
+        <span class="c1"># strictly null (not an explicitly-reported zero, which would itself be</span>
+        <span class="c1"># evidence of monthly reporting).</span>
+        <span class="n">df_out</span><span class="p">[</span><span class="s2">"_is_null"</span><span class="p">]</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">isnull</span><span class="p">()</span>
+        <span class="n">df_out</span><span class="p">[</span><span class="s2">"_is_zero"</span><span class="p">]</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="n">df_out</span><span class="p">[</span><span class="s2">"_is_real"</span><span class="p">]</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="n">group</span> <span class="o">=</span> <span class="n">df_out</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">key_columns_annual</span><span class="p">,</span> <span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">n_group_total</span> <span class="o">=</span> <span class="n">group</span><span class="p">[</span><span class="n">data_column_name</span><span class="p">]</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"size"</span><span class="p">)</span>
+        <span class="n">n_group_null</span> <span class="o">=</span> <span class="n">group</span><span class="p">[</span><span class="s2">"_is_null"</span><span class="p">]</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"sum"</span><span class="p">)</span>
+        <span class="n">n_group_zero</span> <span class="o">=</span> <span class="n">group</span><span class="p">[</span><span class="s2">"_is_zero"</span><span class="p">]</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"sum"</span><span class="p">)</span>
+        <span class="n">n_group_real</span> <span class="o">=</span> <span class="n">group</span><span class="p">[</span><span class="s2">"_is_real"</span><span class="p">]</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"sum"</span><span class="p">)</span>
+        <span class="n">looks_like_annual_lump_sum</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="p">(</span><span class="n">n_group_real</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="o">&amp;</span> <span class="p">(</span><span class="n">n_group_zero</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span>
+            <span class="o">&amp;</span> <span class="p">(</span><span class="n">n_group_null</span> <span class="o">==</span> <span class="n">n_group_total</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
         <span class="p">)</span>
 
-        <span class="c1"># separate annual and monthly reporters</span>
-        <span class="n">once_a_year_reporters</span> <span class="o">=</span> <span class="n">reporters</span><span class="p">[</span>
-            <span class="p">(</span>
-                <span class="n">reporters</span><span class="p">[</span><span class="n">data_column_name</span><span class="p">]</span><span class="o">.</span><span class="n">notnull</span><span class="p">()</span>
-                <span class="o">&amp;</span> <span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">reporters</span><span class="p">[</span><span class="n">data_column_name</span><span class="p">],</span> <span class="mi">0</span><span class="p">)</span>
-            <span class="p">)</span>
-            <span class="o">&amp;</span> <span class="p">(</span><span class="n">reporters</span><span class="o">.</span><span class="n">missing_data</span> <span class="o">==</span> <span class="mi">11</span><span class="p">)</span>
-        <span class="p">]</span>
-        <span class="n">annual_reporters</span> <span class="o">=</span> <span class="n">once_a_year_reporters</span><span class="p">[</span>
-            <span class="n">once_a_year_reporters</span><span class="o">.</span><span class="n">report_date</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">month</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">12</span><span class="p">])</span>
-        <span class="p">]</span><span class="o">.</span><span class="n">set_index</span><span class="p">([</span><span class="s2">"plant_year"</span><span class="p">])</span>
+        <span class="n">has_entity_code</span> <span class="o">=</span> <span class="n">entity_code</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
+        <span class="c1"># the entity code is only ever read where has_entity_code is True, so the</span>
+        <span class="c1"># otherwise-NA comparison result for rows with no entity code (which</span>
+        <span class="c1"># would carry through as a pandas NA, not a usable bool) is irrelevant</span>
+        <span class="c1"># and can be safely filled.</span>
+        <span class="n">entity_is_annual</span> <span class="o">=</span> <span class="p">(</span><span class="n">entity_code</span> <span class="o">==</span> <span class="s2">"A"</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
+        <span class="n">is_annual</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+            <span class="n">has_entity_code</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
+            <span class="n">entity_is_annual</span><span class="p">,</span>
+            <span class="n">looks_like_annual_lump_sum</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">bool</span><span class="p">)</span>
 
-        <span class="c1"># check if the plurality of the once_a_year_reporters are in Jan or Dec</span>
-        <span class="n">perc_of_annual</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">annual_reporters</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">once_a_year_reporters</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">perc_of_annual</span> <span class="o">&lt;</span> <span class="mf">0.40</span><span class="p">:</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Less than 40% (</span><span class="si">{</span><span class="n">perc_of_annual</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">) of the once-a-year reporters "</span>
-                <span class="s2">"are in January or December. Examine assumption about annual reporters."</span>
-            <span class="p">)</span>
-
-        <span class="n">reporters</span> <span class="o">=</span> <span class="n">reporters</span><span class="o">.</span><span class="n">set_index</span><span class="p">([</span><span class="s2">"plant_year"</span><span class="p">])</span>
-        <span class="n">monthly_reporters</span> <span class="o">=</span> <span class="n">reporters</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span>
-            <span class="n">reporters</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">difference</span><span class="p">(</span><span class="n">annual_reporters</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
-        <span class="p">]</span>
-
+        <span class="n">n_total</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">df_out</span><span class="p">)</span>
+        <span class="n">n_entity</span> <span class="o">=</span> <span class="n">has_entity_code</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="n">n_heuristic</span> <span class="o">=</span> <span class="p">(</span><span class="o">~</span><span class="n">has_entity_code</span> <span class="o">&amp;</span> <span class="n">looks_like_annual_lump_sum</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="n">n_assumed_monthly</span> <span class="o">=</span> <span class="n">n_total</span> <span class="o">-</span> <span class="n">n_entity</span> <span class="o">-</span> <span class="n">n_heuristic</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"Distributing </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">annual_reporters</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">reporters</span><span class="p">)</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> annually reported"</span>
-            <span class="s2">" records to months."</span>
+            <span class="sa">f</span><span class="s2">"Reporting frequency source for </span><span class="si">{</span><span class="n">entity_reporting_frequency_col</span><span class="si">}</span><span class="s2">: "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n_entity</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n_total</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> entity-level, "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n_heuristic</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n_total</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> heuristic-flagged annual lump sum (no "</span>
+            <span class="s2">"entity-level code), "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n_assumed_monthly</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n_total</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> assumed monthly (no entity-level "</span>
+            <span class="s2">"code, data doesn't look like a lump sum)."</span>
         <span class="p">)</span>
-        <span class="c1"># first convert the december month to january bc expand_timeseries expands from</span>
-        <span class="c1"># the start date and we want january on.</span>
-        <span class="n">annual_reporters_expanded</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">annual_reporters</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
-                <span class="n">report_date</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span>
-                    <span class="p">{</span>
-                        <span class="s2">"year"</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">report_date</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">year</span><span class="p">,</span>
-                        <span class="s2">"month"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
-                        <span class="s2">"day"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
-                    <span class="p">},</span>
+
+        <span class="n">df_out</span><span class="p">[</span><span class="s2">"_is_annual"</span><span class="p">]</span> <span class="o">=</span> <span class="n">is_annual</span>
+
+        <span class="n">n_annual_plant_years</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">df_out</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">is_annual</span><span class="p">,</span> <span class="p">[</span><span class="s2">"plant_id_eia"</span><span class="p">,</span> <span class="s2">"year"</span><span class="p">]]</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="p">)</span>
+        <span class="n">n_plant_years</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">df_out</span><span class="o">.</span><span class="n">loc</span><span class="p">[:,</span> <span class="p">[</span><span class="s2">"plant_id_eia"</span><span class="p">,</span> <span class="s2">"year"</span><span class="p">]]</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Distributing annually reported data across all months for "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n_annual_plant_years</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">n_plant_years</span><span class="si">}</span><span class="s2"> plant-years "</span>
+            <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">n_annual_plant_years</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n_plant_years</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">)."</span>
+        <span class="p">)</span>
+
+        <span class="c1"># This function otherwise never creates new rows, but an annual-flagged</span>
+        <span class="c1"># entity-year with fewer than 12 rows has no way to receive a full,</span>
+        <span class="c1"># evenly-divided-by-12 share without some rows to hold it. Insert the</span>
+        <span class="c1"># missing calendar months (as empty rows) for just these entity-years,</span>
+        <span class="c1"># so the eventual division by 12 below always has a full year of rows</span>
+        <span class="c1"># to write into.</span>
+        <span class="n">short_annual_keys</span> <span class="o">=</span> <span class="n">df_out</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span>
+            <span class="n">df_out</span><span class="p">[</span><span class="s2">"_is_annual"</span><span class="p">]</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">n_group_total</span> <span class="o">&lt;</span> <span class="mi">12</span><span class="p">),</span> <span class="n">key_columns_annual</span>
+        <span class="p">]</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">()</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">short_annual_keys</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+            <span class="n">missing_months</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">short_annual_keys</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span>
+                    <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"month"</span><span class="p">:</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">13</span><span class="p">)}),</span> <span class="n">how</span><span class="o">=</span><span class="s2">"cross"</span>
+                <span class="p">)</span>
+                <span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+                    <span class="n">report_date</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span>
+                        <span class="p">{</span><span class="s2">"year"</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="s2">"year"</span><span class="p">],</span> <span class="s2">"month"</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="s2">"month"</span><span class="p">],</span> <span class="s2">"day"</span><span class="p">:</span> <span class="mi">1</span><span class="p">}</span>
+                    <span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">df_out</span><span class="p">[</span><span class="s2">"report_date"</span><span class="p">]</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+                <span class="p">)</span>
+                <span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"month"</span><span class="p">])</span>
+                <span class="o">.</span><span class="n">merge</span><span class="p">(</span>
+                    <span class="n">df_out</span><span class="p">[[</span><span class="o">*</span><span class="n">key_columns_annual</span><span class="p">,</span> <span class="s2">"report_date"</span><span class="p">]],</span>
+                    <span class="n">on</span><span class="o">=</span><span class="p">[</span><span class="o">*</span><span class="n">key_columns_annual</span><span class="p">,</span> <span class="s2">"report_date"</span><span class="p">],</span>
+                    <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span>
+                    <span class="n">indicator</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
                 <span class="p">)</span>
             <span class="p">)</span>
-            <span class="o">.</span><span class="n">pipe</span><span class="p">(</span>
-                <span class="n">pudl</span><span class="o">.</span><span class="n">helpers</span><span class="o">.</span><span class="n">expand_timeseries</span><span class="p">,</span>
-                <span class="n">key_cols</span><span class="o">=</span><span class="p">[</span><span class="n">col</span> <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">key_columns</span> <span class="k">if</span> <span class="n">col</span> <span class="o">!=</span> <span class="s2">"report_date"</span><span class="p">],</span>
-                <span class="n">date_col</span><span class="o">=</span><span class="s2">"report_date"</span><span class="p">,</span>
-                <span class="n">fill_through_freq</span><span class="o">=</span><span class="s2">"year"</span><span class="p">,</span>
+            <span class="n">missing_months</span> <span class="o">=</span> <span class="n">missing_months</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span>
+                <span class="n">missing_months</span><span class="p">[</span><span class="s2">"_merge"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"left_only"</span>
+            <span class="p">]</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"_merge"</span><span class="p">])</span>
+            <span class="n">missing_months</span><span class="p">[</span><span class="s2">"_is_annual"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Inserted </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">missing_months</span><span class="p">)</span><span class="si">}</span><span class="s2"> missing calendar-month rows "</span>
+                <span class="sa">f</span><span class="s2">"across </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">short_annual_keys</span><span class="p">)</span><span class="si">}</span><span class="s2"> annual-flagged entity-years "</span>
+                <span class="s2">"that had fewer than 12 monthly rows to begin with."</span>
             <span class="p">)</span>
-            <span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="n">data_column_name</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="n">data_column_name</span><span class="p">]</span> <span class="o">/</span> <span class="mi">12</span><span class="p">})</span>
-            <span class="o">.</span><span class="n">pipe</span><span class="p">(</span><span class="n">assign_plant_year</span><span class="p">)</span>
-            <span class="o">.</span><span class="n">pipe</span><span class="p">(</span><span class="n">apply_pudl_dtypes</span><span class="p">,</span> <span class="n">field_namespace</span><span class="o">=</span><span class="s2">"eia"</span><span class="p">)</span>
-            <span class="o">.</span><span class="n">set_index</span><span class="p">([</span><span class="s2">"plant_year"</span><span class="p">])</span>
-        <span class="p">)</span>
-        <span class="c1"># sometimes a plant oscillates btwn annual and monthly reporting. when it does</span>
-        <span class="c1"># expand_timeseries will generate monthly records for years that were not</span>
-        <span class="c1"># included annual_reporters bc expand_timeseries expands from the most recent</span>
-        <span class="c1"># to the last date... so we remove any plant/year combo that didn't show up</span>
-        <span class="c1"># before the expansion</span>
-        <span class="n">annual_reporters_expanded</span> <span class="o">=</span> <span class="n">annual_reporters_expanded</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span>
-            <span class="n">annual_reporters_expanded</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">annual_reporters</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
-        <span class="p">]</span>
+            <span class="n">df_out</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">df_out</span><span class="p">,</span> <span class="n">missing_months</span><span class="p">],</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
-        <span class="n">df_out</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">monthly_reporters</span><span class="p">,</span> <span class="n">annual_reporters_expanded</span><span class="p">])</span>
-            <span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-            <span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"missing_data"</span><span class="p">])</span>
+        <span class="c1"># Recomputed after inserting the rows above, so every annual-flagged</span>
+        <span class="c1"># entity-year's total is spread across its full (now complete) set of</span>
+        <span class="c1"># 12 rows -- the inserted rows contribute no value to the sum, since</span>
+        <span class="c1"># they were never assigned one.</span>
+        <span class="n">annual_total</span> <span class="o">=</span> <span class="n">df_out</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">key_columns_annual</span><span class="p">,</span> <span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">)[</span>
+            <span class="n">data_column_name</span>
+        <span class="p">]</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"sum"</span><span class="p">,</span> <span class="n">min_count</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">df_out</span><span class="p">[</span><span class="n">data_column_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">df_out</span><span class="p">[</span><span class="n">data_column_name</span><span class="p">]</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span>
+            <span class="n">df_out</span><span class="p">[</span><span class="s2">"_is_annual"</span><span class="p">],</span> <span class="n">annual_total</span> <span class="o">/</span> <span class="mi">12</span>
         <span class="p">)</span>
+        <span class="n">df_out</span> <span class="o">=</span> <span class="n">df_out</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span>
+            <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+                <span class="s2">"year"</span><span class="p">,</span>
+                <span class="s2">"_is_null"</span><span class="p">,</span>
+                <span class="s2">"_is_zero"</span><span class="p">,</span>
+                <span class="s2">"_is_real"</span><span class="p">,</span>
+                <span class="s2">"_is_annual"</span><span class="p">,</span>
+                <span class="n">entity_reporting_frequency_col</span><span class="p">,</span>
+            <span class="p">]</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">pipe</span><span class="p">(</span><span class="n">apply_pudl_dtypes</span><span class="p">,</span> <span class="n">field_namespace</span><span class="o">=</span><span class="s2">"eia"</span><span class="p">)</span>
     <span class="k">elif</span> <span class="n">freq</span> <span class="o">==</span> <span class="s2">"YS"</span><span class="p">:</span>
-        <span class="n">df_out</span> <span class="o">=</span> <span class="n">df</span>
+        <span class="n">df_out</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="n">entity_reporting_frequency_col</span><span class="p">])</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Frequency must be either `YS` or `MS`. Got </span><span class="si">{</span><span class="n">freq</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">df_out</span></div>
