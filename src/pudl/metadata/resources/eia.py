@@ -482,12 +482,19 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
     },
     "core_eia__codes_reporting_frequencies": {
         "description": {
-            "additional_summary_text": "the reporting frequencies used by plants in the EIA-923.",
+            "additional_summary_text": "the reporting frequencies used by entities (plants, generators, boilers and prime-mover/energy-source's) in the EIA-923.",
         },
         "schema": {
             "fields": ["code", "label", "description"],
             "primary_key": ["code"],
-            "foreign_key_rules": {"fields": [["reporting_frequency_code"]]},
+            "foreign_key_rules": {
+                "fields": [
+                    ["reporting_frequency_code_plant"],
+                    ["reporting_frequency_code_generator"],
+                    ["reporting_frequency_code_boiler"],
+                    ["reporting_frequency_code_prime_mover_energy_source"],
+                ]
+            },
         },
         "encoder": CODE_METADATA["core_eia__codes_reporting_frequencies"],
         "sources": ["eia923"],
@@ -996,7 +1003,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "pipeline_notes",
                 "primary_purpose_id_naics",
                 "regulatory_status_code",
-                "reporting_frequency_code",
+                "reporting_frequency_code_plant",
                 "sector_id_eia",
                 "sector_name_eia",
                 "service_area",
@@ -1134,6 +1141,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "waste_heat_input_mmbtu_per_hour",
                 "wet_dry_bottom_code",
                 "zip_code",
+                "reporting_frequency_code_boiler",
             ],
             "primary_key": ["plant_id_eia", "boiler_id", "report_date"],
         },
@@ -1342,6 +1350,33 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
         "schema": {
             "fields": [
                 "utility_id_eia",
+                "report_date",
+                "valid_until_date",
+                "column_name",
+                "record_value",
+                "entity_occurrences",
+                "record_occurrences",
+                "consistent_rate",
+                "is_candidate",
+            ]
+        },
+        "sources": ["eia860", "eia923"],
+        "etl_group": "entity_eia",
+        "field_namespace": "eia",
+    },
+    "_core_eia__forensics_entity_resolution_prime_mover_energy_sources": {
+        "description": {
+            "additional_summary_text": (
+                "the statistics determining how we choose a single consistent value during entity resolution for plant_id_eia, prime_mover_code, energy_source_code."
+            ),
+            "usage_warnings": ["harvesting_ingredients"],
+            "additional_details_text": HARVESTING_FORENSIC_DETAIL_TEXT,
+        },
+        "schema": {
+            "fields": [
+                "plant_id_eia",
+                "prime_mover_code",
+                "energy_source_code",
                 "report_date",
                 "valid_until_date",
                 "column_name",

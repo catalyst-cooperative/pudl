@@ -5,19 +5,19 @@ from dagster import asset
 
 from pudl.extract.csv import CsvExtractor
 from pudl.extract.extractor import GenericMetadata, PartitionSelection, raw_df_factory
+from pudl.workspace.datastore import Datastore
 
 
 class Extractor(CsvExtractor):
     """Extractor for EIA form 176."""
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, ds: Datastore):
         """Initialize the module.
 
         Args:
-            ds (:class:datastore.Datastore): Initialized datastore.
+            ds: Initialized datastore.
         """
-        self.METADATA = GenericMetadata("eia176")
-        super().__init__(*args, **kwargs)
+        super().__init__(ds, GenericMetadata("eia176"))
 
     def source_filename(self, page: str, **partition: PartitionSelection) -> str:
         """Produce the source file name as it will appear in the ZIP archive.
@@ -41,7 +41,7 @@ class Extractor(CsvExtractor):
         partition_selection = self._metadata._get_partition_selection(partition)
         # Company list doesn't exist in certain years
         if page == "company_list" and (
-            int(partition_selection[0:4]) in [2000, 2001, 2019]
+            int(partition_selection[0:4]) in [2000, 2001, 2019, 2025]
         ):
             return "-1"
         return f"{self._dataset_name}_{partition_selection}_{page}.csv"

@@ -17,6 +17,48 @@ New Data
 Expanded Data Coverage
 ^^^^^^^^^^^^^^^^^^^^^^
 
+EIA-176
+~~~~~~~
+
+* Updated :doc:`EIA-176 <data_sources/eia176>` with 2025 data. See issue
+  :issue:`5805` and PR :pr:`5809`.
+
+EIA-191
+~~~~~~~
+
+* Updated :doc:`EIA-191 <data_sources/eia191>` data through September 2026. See issue
+  :issue:`5806` and PR :pr:`5809`.
+
+EIA-860M
+~~~~~~~~
+
+* Added Puerto Rico generators to the :ref:`core_eia860m__changelog_generators` table.
+  Previously the Puerto Rico tabs of EIA-860M were only included in the EIA-860 tables.
+  See issue :issue:`5370` and PR :pr:`5769`.
+  The EIA-860 data source page now notes that the August through November 2018
+  EIA-860M spreadsheets lack a Puerto Rico retired generators tab.
+* Added :doc:`EIA-860m <data_sources/eia860>` data through October 2026. See issue
+  :issue:`5803` and PR :pr:`5808`.
+
+EIA-861
+~~~~~~~~
+
+* :ref:`core_eia861__yearly_distribution_systems` now covers 2013-2015 as well as 2016
+  onward. The raw files were always in the archives, but our metadata marked them as
+  missing, so about 5,900 rows were never extracted. See :issue:`5289` and :pr:`5724`.
+
+FERC EQR
+~~~~~~~~
+
+* Refreshed the `raw FERC EQR archives <https://doi.org/10.5281/zenodo.24795564>`__ and
+  processed outputs. Only 2022 and later quarters had data changes, but all of the
+  published zipfiles appear to have been regenerated, including new timestamps, so every
+  file in the archive was updated. Data still runs through 2026Q3, but that last
+  quarter grew by about 265 MB (several percent). Issues with the FERC EQR server led
+  us to make some robustness improvements to the archiving workflow. See
+  `this PR <https://github.com/catalyst-cooperative/pudl-archiver/pull/1496>`__ in the
+  PUDL archiver repo. Zenodo DOI update here in :pr:`5818`.
+
 Documentation
 ^^^^^^^^^^^^^
 
@@ -25,6 +67,26 @@ Documentation
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+* Added ``dbt`` data validation tests for the FERC EQR tables based on the rules in the
+  EQR Data Dictionary (v3.5, which the data follows; v4.0 is a draft). The
+  ``foreign_key`` ``dbt`` generic test can now tolerate a fraction of failing rows
+  (``max_failing_fraction``, strict by default), restrict the rows checked, and returns
+  a sample of failures with the failure rate instead of every failing row. With
+  ``group_by`` it first counts the distinct combinations of the key columns, which is
+  fast on billions of rows, evaluates the failure rate within each group (with
+  per-group tolerances in ``max_failing_fraction_by_group``), and reports each failing
+  combination with its row count and reproducible example rows. We use that to check
+  that each FERC EQR product is priced in units of a plausible dimension (energy,
+  power, ...). The allowed relationships are in the ``ferceqr_unit_classes`` and
+  ``ferceqr_product_unit_classes`` ``dbt`` seeds. Added the
+  ``expect_mostly_unique_key`` generic test, which checks that a key is unique up to
+  a tolerated fraction of duplicate rows (``max_duplicate_fraction``), to set baselines
+  for FERC EQR tables with no enforced primary key.
+  ``expect_column_fraction_outside_range`` now accepts a one-sided range. FERC company
+  IDs now have a ``[CD]\d{6}`` pattern constraint, and ``rate_units`` is required in
+  ``core_ferceqr__transactions``. The lists of valid FERC EQR products and units now
+  live in :mod:`pudl.metadata.enums`. See :issue:`5770` and
+  PRs :pr:`5772,5807`.
 * Added accounting validation tests for ``core_rus12__yearly_balance_sheet_assets`` and
   ``out_rus12__yearly_balance_sheet_assets`` to check that balance sheet components sum
   to their reported totals. See issue :issue:`5728` and PR :pr:`5749`.
@@ -34,6 +96,10 @@ New Data Tests & Validations
   :ref:`out_rus7__yearly_balance_sheet_liabilities` equal the sum of their
   subcomponents. Unapplied payments are subtracted from total long-term debt. See
   issue :issue:`5760` and PR :pr:`5762`.
+* Unit tests check that the mapping files of each CSV and Excel dataset agree with each
+  other, and list the mapping that is still unfinished. An integration test checks that
+  the working and mapped partitions are all in the raw archives. See :issue:`5289` and
+  :pr:`5724`.
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -45,13 +111,34 @@ Bug Fixes & Data Cleaning
   ``subplant_id`` with no change to the underlying plant. This can't guarantee
   ``subplant_id`` is stable across PUDL releases -- discovering a new connection
   between two subplants still renumbers them -- only that unrelated data changes and
-  input ordering don't. See :issue:`5775`.
+  input ordering don't. See :issue:`5775` and :pr:`5779`.
+* The previous plant-level column ``reporting_frequency_code`` was determined to be
+  reported at the level of the primary-key of each original EIA-923 tab, with some
+  plants reporting sub-plant data at more than one reporting frequency. We have made
+  this column a multi-entity column with a suffix delineating the entity (ex:
+  ``reporting_frequency_code_plant`` or ``reporting_frequency_code_generator``).
+  See :issue:`1933` and :pr:`5799`.
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
+* Fixed ``persist_table_as_parquet`` writing a row group for every tiny batch DuckDB
+  emitted, which bloated FERC EQR files (e.g. 437 MB to 8 MB for
+  ``core_ferceqr__quarterly_identity``) and made them memory-hungry to read. See PR
+  :pr:`5772`.
+
 Developer Experience
 ^^^^^^^^^^^^^^^^^^^^
+
+* The files that map the layout of raw spreadsheets and CSVs to our column names are now
+  change logs: a year only needs a row if its layout differs from the year before. Only
+  working partitions are filled in, ``file_map.csv`` lists every year that is mapped,
+  and ``-1`` marks data that doesn't exist. Extractors now take their metadata as a
+  constructor argument. See :issue:`5289` and :pr:`5724`.
+* Pyrefly type checking and a minimum of 80% type coverage are now required, enforced
+  by new ``pyrefly-check`` and ``pyrefly-coverage`` pre-commit hooks and a
+  ``ci-pyrefly`` GitHub Actions job (pre-commit.ci can't run them). The CI logs also
+  summarize the baselined errors and remaining typing gaps. See :pr:`5783`.
 
 .. _release-v2026.11.0:
 

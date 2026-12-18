@@ -10,6 +10,7 @@ import pudl.logging_helpers
 from pudl.extract import excel
 from pudl.extract.extractor import raw_df_factory
 from pudl.helpers import remove_leading_zeros_from_numeric_strings
+from pudl.workspace.datastore import Datastore
 
 logger = pudl.logging_helpers.get_logger(__name__)
 
@@ -17,16 +18,15 @@ logger = pudl.logging_helpers.get_logger(__name__)
 class Extractor(excel.ExcelExtractor):
     """Extractor for EIA form 923."""
 
-    def __init__(self, *args, **kwargs):
+    BLACKLISTED_PAGES = ["plant_frame"]
+
+    def __init__(self, ds: Datastore):
         """Initialize the module.
 
         Args:
-            ds (:class:datastore.Datastore): Initialized datastore.
+            ds: Initialized datastore.
         """
-        self.METADATA = excel.ExcelMetadata("eia923")
-        self.BLACKLISTED_PAGES = ["plant_frame"]
-        self.cols_added = []
-        super().__init__(*args, **kwargs)
+        super().__init__(ds, excel.ExcelMetadata("eia923"))
 
     # Pages not supported by the metadata:
     # oil_stocks, coal_stocks, petcoke_stocks
@@ -56,11 +56,12 @@ class Extractor(excel.ExcelExtractor):
             if col in df.columns:
                 df = remove_leading_zeros_from_numeric_strings(df=df, col_name=col)
         df = self.add_data_maturity(df, page, **partition)
-        # Fill in blank reporting_frequency_code for monthly data
-        if "reporting_frequency_code" in df.columns:
-            df.loc[
-                df["data_maturity"] == "incremental_ytd", "reporting_frequency_code"
-            ] = "M"
+        # Fill in blank reporting_frequency_code_* for monthly data
+        if not (rf_col := df.filter(like="reporting_frequency_code").columns).empty:
+            assert len(rf_col) == 1, (
+                "We should never have more than 1 reporting_frequency_code_* column."
+            )
+            df.loc[df["data_maturity"] == "incremental_ytd", rf_col[0]] = "M"
         # the 2021 early release data had some ding dang "."'s and nulls in the year column
         if "report_year" in df.columns:
             mask = (df.report_year == ".") | df.report_year.isnull()

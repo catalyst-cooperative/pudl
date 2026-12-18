@@ -1,0 +1,175 @@
+product_name,unit_column,allowed_unit_class,basis
+ENERGY,rate_units,energy,Priced per unit of energy; flat rate is the dictionary's neutral unit
+ENERGY,rate_units,flat,Priced per unit of energy; flat rate is the dictionary's neutral unit
+ENERGY,units,energy,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+ENERGY,units,power,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+ENERGY,units,power-period,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+ENERGY,units,flat,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+ENERGY IMBALANCE,rate_units,energy,Priced per unit of energy; flat rate is the dictionary's neutral unit
+ENERGY IMBALANCE,rate_units,flat,Priced per unit of energy; flat rate is the dictionary's neutral unit
+ENERGY IMBALANCE,units,energy,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+ENERGY IMBALANCE,units,power,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+ENERGY IMBALANCE,units,power-period,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+ENERGY IMBALANCE,units,flat,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+GENERATOR IMBALANCE,rate_units,energy,Priced per unit of energy; flat rate is the dictionary's neutral unit
+GENERATOR IMBALANCE,rate_units,flat,Priced per unit of energy; flat rate is the dictionary's neutral unit
+GENERATOR IMBALANCE,units,energy,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+GENERATOR IMBALANCE,units,power,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+GENERATOR IMBALANCE,units,power-period,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+GENERATOR IMBALANCE,units,flat,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+REAL POWER TRANSMISSION LOSS,rate_units,energy,Priced per unit of energy; flat rate is the dictionary's neutral unit
+REAL POWER TRANSMISSION LOSS,rate_units,flat,Priced per unit of energy; flat rate is the dictionary's neutral unit
+REAL POWER TRANSMISSION LOSS,units,energy,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+REAL POWER TRANSMISSION LOSS,units,power,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+REAL POWER TRANSMISSION LOSS,units,power-period,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+REAL POWER TRANSMISSION LOSS,units,flat,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+EXCHANGE,rate_units,energy,Priced per unit of energy; flat rate is the dictionary's neutral unit
+EXCHANGE,rate_units,flat,Priced per unit of energy; flat rate is the dictionary's neutral unit
+EXCHANGE,units,energy,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+EXCHANGE,units,power,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+EXCHANGE,units,power-period,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+EXCHANGE,units,flat,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+EMERGENCY ENERGY,rate_units,energy,Priced per unit of energy; flat rate is the dictionary's neutral unit
+EMERGENCY ENERGY,rate_units,flat,Priced per unit of energy; flat rate is the dictionary's neutral unit
+EMERGENCY ENERGY,units,energy,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+EMERGENCY ENERGY,units,power,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+EMERGENCY ENERGY,units,power-period,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+EMERGENCY ENERGY,units,flat,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+FUEL CHARGE,rate_units,energy,Priced per unit of energy; flat rate is the dictionary's neutral unit
+FUEL CHARGE,rate_units,flat,Priced per unit of energy; flat rate is the dictionary's neutral unit
+FUEL CHARGE,units,energy,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+FUEL CHARGE,units,power,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+FUEL CHARGE,units,power-period,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+FUEL CHARGE,units,flat,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+BOOKED OUT POWER,rate_units,energy,Priced per unit of energy; flat rate is the dictionary's neutral unit
+BOOKED OUT POWER,rate_units,flat,Priced per unit of energy; flat rate is the dictionary's neutral unit
+BOOKED OUT POWER,units,energy,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+BOOKED OUT POWER,units,power,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+BOOKED OUT POWER,units,power-period,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+BOOKED OUT POWER,units,flat,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+CAPACITY,rate_units,power,Dictionary: demand charged on a $/KW or $/MW basis; $/KVA is a demand charge
+CAPACITY,rate_units,power-period,Dictionary: demand charged on a $/KW or $/MW basis; $/KVA is a demand charge
+CAPACITY,rate_units,apparent,Dictionary: demand charged on a $/KW or $/MW basis; $/KVA is a demand charge
+CAPACITY,rate_units,flat,Dictionary: demand charged on a $/KW or $/MW basis; $/KVA is a demand charge
+CAPACITY,units,power,Contract quantity of capacity; some filers report MWH or KWH here
+CAPACITY,units,power-period,Contract quantity of capacity; some filers report MWH or KWH here
+CAPACITY,units,apparent,Contract quantity of capacity; some filers report MWH or KWH here
+CAPACITY,units,flat,Contract quantity of capacity; some filers report MWH or KWH here
+NEGOTIATED-RATE TRANSMISSION,rate_units,power,Merchant transmission priced per MW- or kW-month (all observed rows)
+NEGOTIATED-RATE TRANSMISSION,rate_units,power-period,Merchant transmission priced per MW- or kW-month (all observed rows)
+NEGOTIATED-RATE TRANSMISSION,rate_units,flat,Merchant transmission priced per MW- or kW-month (all observed rows)
+NEGOTIATED-RATE TRANSMISSION,units,power,Merchant transmission quantity in MW or MW-month
+NEGOTIATED-RATE TRANSMISSION,units,power-period,Merchant transmission quantity in MW or MW-month
+NEGOTIATED-RATE TRANSMISSION,units,flat,Merchant transmission quantity in MW or MW-month
+REGULATION & FREQUENCY RESPONSE,rate_units,energy,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+REGULATION & FREQUENCY RESPONSE,rate_units,power,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+REGULATION & FREQUENCY RESPONSE,rate_units,power-period,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+REGULATION & FREQUENCY RESPONSE,rate_units,flat,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+REGULATION & FREQUENCY RESPONSE,units,energy,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+REGULATION & FREQUENCY RESPONSE,units,power,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+REGULATION & FREQUENCY RESPONSE,units,power-period,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+REGULATION & FREQUENCY RESPONSE,units,flat,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+SPINNING RESERVE,rate_units,energy,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+SPINNING RESERVE,rate_units,power,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+SPINNING RESERVE,rate_units,power-period,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+SPINNING RESERVE,rate_units,flat,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+SPINNING RESERVE,units,energy,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+SPINNING RESERVE,units,power,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+SPINNING RESERVE,units,power-period,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+SPINNING RESERVE,units,flat,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+SUPPLEMENTAL RESERVE,rate_units,energy,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+SUPPLEMENTAL RESERVE,rate_units,power,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+SUPPLEMENTAL RESERVE,rate_units,power-period,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+SUPPLEMENTAL RESERVE,rate_units,flat,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+SUPPLEMENTAL RESERVE,units,energy,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+SUPPLEMENTAL RESERVE,units,power,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+SUPPLEMENTAL RESERVE,units,power-period,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+SUPPLEMENTAL RESERVE,units,flat,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+PRIMARY FREQUENCY RESPONSE,rate_units,energy,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+PRIMARY FREQUENCY RESPONSE,rate_units,power,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+PRIMARY FREQUENCY RESPONSE,rate_units,power-period,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+PRIMARY FREQUENCY RESPONSE,rate_units,flat,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+PRIMARY FREQUENCY RESPONSE,units,energy,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+PRIMARY FREQUENCY RESPONSE,units,power,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+PRIMARY FREQUENCY RESPONSE,units,power-period,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+PRIMARY FREQUENCY RESPONSE,units,flat,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+SCHEDULE SYSTEM CONTROL & DISPATCH,rate_units,energy,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+SCHEDULE SYSTEM CONTROL & DISPATCH,rate_units,power,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+SCHEDULE SYSTEM CONTROL & DISPATCH,rate_units,power-period,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+SCHEDULE SYSTEM CONTROL & DISPATCH,rate_units,flat,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+SCHEDULE SYSTEM CONTROL & DISPATCH,units,energy,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+SCHEDULE SYSTEM CONTROL & DISPATCH,units,power,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+SCHEDULE SYSTEM CONTROL & DISPATCH,units,power-period,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+SCHEDULE SYSTEM CONTROL & DISPATCH,units,flat,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+BLACK START SERVICE,rate_units,energy,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+BLACK START SERVICE,rate_units,power,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+BLACK START SERVICE,rate_units,power-period,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+BLACK START SERVICE,rate_units,flat,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+BLACK START SERVICE,units,energy,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+BLACK START SERVICE,units,power,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+BLACK START SERVICE,units,power-period,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+BLACK START SERVICE,units,flat,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+UPLIFT,rate_units,energy,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+UPLIFT,rate_units,power,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+UPLIFT,rate_units,power-period,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+UPLIFT,rate_units,flat,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+UPLIFT,units,energy,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+UPLIFT,units,power,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+UPLIFT,units,power-period,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+UPLIFT,units,flat,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+REQUIREMENTS SERVICE,rate_units,energy,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+REQUIREMENTS SERVICE,rate_units,power,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+REQUIREMENTS SERVICE,rate_units,power-period,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+REQUIREMENTS SERVICE,rate_units,flat,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+REQUIREMENTS SERVICE,units,energy,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+REQUIREMENTS SERVICE,units,power,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+REQUIREMENTS SERVICE,units,power-period,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+REQUIREMENTS SERVICE,units,flat,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+CUSTOMER CHARGE,rate_units,energy,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+CUSTOMER CHARGE,rate_units,power,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+CUSTOMER CHARGE,rate_units,power-period,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+CUSTOMER CHARGE,rate_units,flat,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+CUSTOMER CHARGE,units,energy,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+CUSTOMER CHARGE,units,power,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+CUSTOMER CHARGE,units,power-period,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+CUSTOMER CHARGE,units,flat,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+GRANDFATHERED BUNDLED,rate_units,energy,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+GRANDFATHERED BUNDLED,rate_units,power,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+GRANDFATHERED BUNDLED,rate_units,power-period,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+GRANDFATHERED BUNDLED,rate_units,flat,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+GRANDFATHERED BUNDLED,units,energy,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+GRANDFATHERED BUNDLED,units,power,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+GRANDFATHERED BUNDLED,units,power-period,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+GRANDFATHERED BUNDLED,units,flat,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+TOLLING ENERGY,rate_units,energy,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+TOLLING ENERGY,rate_units,power,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+TOLLING ENERGY,rate_units,power-period,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+TOLLING ENERGY,rate_units,flat,Ancillary or settlement product: priced per MWh or per MW in practice; excludes reactive apparent voltage and cents
+TOLLING ENERGY,units,energy,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+TOLLING ENERGY,units,power,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+TOLLING ENERGY,units,power-period,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+TOLLING ENERGY,units,flat,Contract quantity may be energy or the MW size of the deal; excludes reactive apparent and voltage
+REACTIVE SUPPLY & VOLTAGE CONTROL,rate_units,any,Heterogeneous or contract-only product: no dimensional constraint
+REACTIVE SUPPLY & VOLTAGE CONTROL,units,any,Heterogeneous or contract-only product: no dimensional constraint
+OTHER,rate_units,any,Heterogeneous or contract-only product: no dimensional constraint
+OTHER,units,any,Heterogeneous or contract-only product: no dimensional constraint
+POINT-TO-POINT AGREEMENT,rate_units,any,Heterogeneous or contract-only product: no dimensional constraint
+POINT-TO-POINT AGREEMENT,units,any,Heterogeneous or contract-only product: no dimensional constraint
+NETWORK,rate_units,any,Heterogeneous or contract-only product: no dimensional constraint
+NETWORK,units,any,Heterogeneous or contract-only product: no dimensional constraint
+NETWORK OPERATING AGREEMENT,rate_units,any,Heterogeneous or contract-only product: no dimensional constraint
+NETWORK OPERATING AGREEMENT,units,any,Heterogeneous or contract-only product: no dimensional constraint
+REASSIGNMENT AGREEMENT,rate_units,any,Heterogeneous or contract-only product: no dimensional constraint
+REASSIGNMENT AGREEMENT,units,any,Heterogeneous or contract-only product: no dimensional constraint
+INTERCONNECTION AGREEMENT,rate_units,any,Heterogeneous or contract-only product: no dimensional constraint
+INTERCONNECTION AGREEMENT,units,any,Heterogeneous or contract-only product: no dimensional constraint
+MEMBERSHIP AGREEMENT,rate_units,any,Heterogeneous or contract-only product: no dimensional constraint
+MEMBERSHIP AGREEMENT,units,any,Heterogeneous or contract-only product: no dimensional constraint
+MUST RUN AGREEMENT,rate_units,any,Heterogeneous or contract-only product: no dimensional constraint
+MUST RUN AGREEMENT,units,any,Heterogeneous or contract-only product: no dimensional constraint
+SYSTEM OPERATING AGREEMENTS,rate_units,any,Heterogeneous or contract-only product: no dimensional constraint
+SYSTEM OPERATING AGREEMENTS,units,any,Heterogeneous or contract-only product: no dimensional constraint
+TRANSMISSION OWNERS AGREEMENT,rate_units,any,Heterogeneous or contract-only product: no dimensional constraint
+TRANSMISSION OWNERS AGREEMENT,units,any,Heterogeneous or contract-only product: no dimensional constraint
+DIRECT ASSIGNMENT FACILITIES CHARGE,rate_units,any,Heterogeneous or contract-only product: no dimensional constraint
+DIRECT ASSIGNMENT FACILITIES CHARGE,units,any,Heterogeneous or contract-only product: no dimensional constraint
