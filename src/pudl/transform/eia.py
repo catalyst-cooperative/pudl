@@ -19,7 +19,7 @@ found in :func:`pudl.transform.eia._boiler_generator_assn`.
 from collections import namedtuple
 from collections.abc import Mapping
 from functools import partial
-from typing import Any, Protocol, cast
+from typing import Protocol
 
 import networkx as nx
 import numpy as np
@@ -976,7 +976,7 @@ def harvest_entity_tables(  # noqa: C901
     return entity_df, annual_df, col_dfs
 
 
-@asset(
+@multi_asset(
     ins={
         table_name: AssetIn()
         for table_name in [
@@ -985,6 +985,18 @@ def harvest_entity_tables(  # noqa: C901
             "_core_eia860__generators",
             "_core_eia923__boiler_fuel",
         ]
+    },
+    outs={
+        "core_eia860__assn_boiler_generator": AssetOut(
+            io_manager_key="parquet_io_manager"
+        ),
+        # Private: every generator's unit_id_pudl, including boilerless ones that
+        # core_eia860__assn_boiler_generator's own primary key (which includes
+        # boiler_id) can't represent. Consumed by harvested_entity to populate
+        # unit_id_pudl on core_eia860__scd_generators. Not independently published,
+        # so it skips parquet_io_manager and the schema/Resource registration that
+        # requires.
+        "_core_eia860__generator_unit_ids": AssetOut(),
     },
     config_schema={
         "debug": Field(
@@ -996,17 +1008,19 @@ def harvest_entity_tables(  # noqa: C901
         ),
     },
     required_resource_keys={"global_data_config"},
-    io_manager_key="parquet_io_manager",
 )
-def core_eia860__assn_boiler_generator(context, **clean_dfs) -> pd.DataFrame:
+def _boiler_generator_assn(context, **clean_dfs) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Creates a set of more complete boiler generator associations.
 
     Creates a unique ``unit_id_pudl`` for each collection of boilers and generators
     within a plant that have ever been associated with each other, based on the boiler
-    generator associations reported in EIA860. Unfortunately, this information is not
-    complete for years before 2014, as the gas turbine portion of combined cycle power
-    plants in those earlier years were not reporting their fuel consumption, or
-    existence as part of the plants.
+    generator associations reported in EIA860, or on a shared EIA-reported
+    ``unit_id_eia`` ("Unit Code") even where no boiler association exists at all --
+    e.g. the boilerless combustion turbines of a combined cycle plant. See
+    :func:`_assign_unit_ids_from_bga_graph` for the graph logic. Unfortunately, this
+    information is not complete for years before 2014, as the gas turbine portion of
+    combined cycle power plants in those earlier years were not reporting their fuel
+    consumption, or existence as part of the plants.
 
     For years 2014 and on, EIA860 contains a ``unit_id_eia`` value, allowing the
     combined cycle plant components to be associated with each other. For many plants not
@@ -1023,14 +1037,10 @@ def core_eia860__assn_boiler_generator(context, **clean_dfs) -> pd.DataFrame:
             early transform steps.
 
     Returns:
-        A dataframe containing the boiler generator associations.
-
-    Raises:
-        AssertionError: If the boiler - generator association graphs are not bi-partite,
-            meaning generators only connect to boilers, and boilers only connect to
-            generators.
-        AssertionError: If all boilers do not end up with the same unit_id each year.
-        AssertionError: If all generators do not end up with the same unit_id each year.
+        A tuple of two dataframes: the boiler generator associations (matching
+        ``core_eia860__assn_boiler_generator``'s schema), and every generator's
+        ``unit_id_pudl`` including boilerless generators (for
+        ``_core_eia860__generator_unit_ids``, consumed by :func:`harvested_entity`).
     """
     debug = context.op_config["debug"]
     eia_data_config: EiaDataConfig = context.resources.global_data_config.pudl.eia
@@ -1221,122 +1231,7 @@ def core_eia860__assn_boiler_generator(context, **clean_dfs) -> pd.DataFrame:
     bga_out = bga_compiled_3.drop("net_generation_mwh", axis=1)
     bga_out.loc[bga_out.unit_id_eia.isnull(), "unit_id_eia"] = pd.NA
 
-    bga_for_nx = bga_out[
-        [
-            "plant_id_eia",
-            "report_date",
-            "generator_id",
-            "boiler_id",
-            "unit_id_eia",
-        ]
-    ]
-    # If there's no boiler... there's no boiler-generator association
-    bga_for_nx = bga_for_nx.dropna(subset=["boiler_id"]).drop_duplicates()
-
-    # Need boiler & generator specific ID strings, or they look like
-    # the same node to NX
-    bga_for_nx["generators"] = (
-        "p"
-        + bga_for_nx.plant_id_eia.astype(int).astype(str)
-        + "_g"
-        + bga_for_nx.generator_id.astype(pd.StringDtype())
-    )
-    bga_for_nx["boilers"] = (
-        "p"
-        + bga_for_nx.plant_id_eia.astype(int).astype(str)
-        + "_b"
-        + bga_for_nx.boiler_id.astype(pd.StringDtype())
-    )
-
-    # dataframe to accumulate the unit_ids in
-    bga_w_units = pd.DataFrame()
-    # We want to start our unit_id counter anew for each plant:
-    for pid in bga_for_nx.plant_id_eia.unique():
-        bga_byplant = bga_for_nx[bga_for_nx.plant_id_eia == pid].sort_values(
-            ["generators", "boilers"]
-        )
-
-        # Create a graph from the dataframe of boilers and generators. It's a
-        # multi-graph, meaning the same nodes can be connected by more than one
-        # edge -- this allows us to preserve multiple years worth of boiler
-        # generator association information for later inspection if need be:
-        bga_graph = nx.from_pandas_edgelist(
-            bga_byplant,
-            source="generators",
-            target="boilers",
-            edge_attr=True,
-            create_using=nx.MultiGraph(),
-        )
-
-        # Each connected sub-graph is a generation unit:
-        gen_units = [
-            bga_graph.subgraph(c).copy() for c in nx.connected_components(bga_graph)
-        ]
-
-        # Assign a unit_id to each subgraph, and extract edges into a dataframe
-        for unit_id, unit in zip(range(len(gen_units)), gen_units, strict=True):
-            # All the boiler-generator association graphs should be bi-partite,
-            # meaning generators only connect to boilers, and boilers only
-            # connect to generators.
-            if not nx.algorithms.bipartite.is_bipartite(unit):
-                raise AssertionError(
-                    f"Non-bipartite generation unit graph found."
-                    f"plant_id_eia={pid}, unit_id_pudl={unit_id}."
-                )
-            nx.set_edge_attributes(unit, name="unit_id_pudl", values=unit_id + 1)
-            new_unit_df = nx.to_pandas_edgelist(unit)
-            bga_w_units = pd.concat([bga_w_units, new_unit_df])
-
-    bga_w_units = bga_w_units.drop(["source", "target"], axis=1)
-
-    # Check whether the PUDL unit_id values we've inferred conflict with
-    # the unit_id_eia values that were reported to EIA. Are there any PUDL
-    # unit_id values that have more than 1 EIA unit_id_eia within them?
-    bga_unit_id_eia_counts = (
-        bga_w_units.groupby(["plant_id_eia", "unit_id_pudl"])["unit_id_eia"]
-        .nunique()
-        .to_frame()
-        .reset_index()
-    )
-    bga_unit_id_eia_counts = bga_unit_id_eia_counts.rename(
-        columns={"unit_id_eia": "unit_id_eia_count"}
-    )
-    bga_unit_id_eia_counts = pd.merge(
-        bga_w_units, bga_unit_id_eia_counts, on=["plant_id_eia", "unit_id_pudl"]
-    )
-    too_many_codes = bga_unit_id_eia_counts[
-        bga_unit_id_eia_counts.unit_id_eia_count > 1
-    ]
-    too_many_codes = (
-        too_many_codes[too_many_codes.unit_id_eia.notna()]
-        .groupby(["plant_id_eia", "unit_id_pudl"])["unit_id_eia"]
-        .unique()
-    )
-    for group_key, unit_id_eia in too_many_codes.items():
-        # The groupby keys are (plant_id_eia, unit_id_pudl) tuples.
-        plant_id_eia, unit_id_pudl = cast("tuple[Any, Any]", group_key)
-        logger.warning(
-            f"Multiple EIA unit codes:"
-            f"plant_id_eia={plant_id_eia}, "
-            f"unit_id_pudl={unit_id_pudl}, "
-            f"unit_id_eia={unit_id_eia}"
-        )
-    bga_w_units = bga_w_units.drop("unit_id_eia", axis=1)
-
-    # These assertions test that all boilers and generators ended up in the
-    # same unit_id across all the years of reporting:
-    pgu_gb = bga_w_units.groupby(["plant_id_eia", "generator_id"])["unit_id_pudl"]
-    if pgu_gb.nunique().gt(1).any():
-        logger.error("Inconsistent inter-annual plant-generator-units!")
-    pbu_gb = bga_w_units.groupby(["plant_id_eia", "boiler_id"])["unit_id_pudl"]
-    if pbu_gb.nunique().gt(1).any():
-        logger.error("Inconsistent inter-annual plant-boiler-units!")
-
-    bga_w_units = (
-        bga_w_units.drop("report_date", axis=1)
-        .loc[:, ["plant_id_eia", "unit_id_pudl", "generator_id", "boiler_id"]]
-        .drop_duplicates()
-    )
+    bga_w_units = _assign_unit_ids_from_bga_graph(bga_out)
 
     bga_out = (
         pd.merge(
@@ -1377,7 +1272,134 @@ def core_eia860__assn_boiler_generator(context, **clean_dfs) -> pd.DataFrame:
             )
         )
 
-    return bga_out
+    # Every generator's unit_id_pudl, including boilerless ones that don't survive
+    # the filter above (or never had a boiler_id to key a row on in the first
+    # place) -- see _core_eia860__generator_unit_ids in the outs= above.
+    generator_unit_ids = (
+        bga_w_units[["plant_id_eia", "generator_id", "unit_id_pudl"]]
+        .drop_duplicates()
+        .astype({"unit_id_pudl": pd.Int64Dtype()})
+    )
+
+    return bga_out, generator_unit_ids
+
+
+def _assign_unit_ids_from_bga_graph(bga_out: pd.DataFrame) -> pd.DataFrame:
+    """Assign a ``unit_id_pudl`` to each generator via graph connectivity.
+
+    For each plant, builds one graph -- combining all years of data at once --
+    connecting generators to each other via two kinds of link:
+
+    * A boiler they've ever been associated with in common (an indirect link, via
+      a shared boiler node).
+    * A raw EIA-reported ``unit_id_eia`` ("Unit Code") they share, connecting the
+      generators directly to each other. This is what lets generators with no
+      boiler at all -- e.g. the boilerless combustion turbines of a combined
+      cycle plant -- end up in the same unit as their siblings. See
+      `#5778 <https://github.com/catalyst-cooperative/pudl/issues/5778>`__.
+
+    Every generator becomes a graph node even if it has neither kind of link, so
+    it still gets a ``unit_id_pudl`` of its own (a unit of one). Also logs (but
+    does not raise on) a ``unit_id_pudl`` spanning more than one EIA-reported
+    ``unit_id_eia`` code.
+
+    Args:
+        bga_out: must contain ``plant_id_eia``, ``generator_id``, ``boiler_id``,
+            and ``unit_id_eia`` columns, one row per generator (``boiler_id`` and
+            ``unit_id_eia`` may be null).
+
+    Returns:
+        One row per (``plant_id_eia``, ``generator_id``, ``boiler_id``) pair found
+        in ``bga_out``, with its assigned ``unit_id_pudl`` -- suitable for a
+        left-merge back onto ``bga_out``.
+    """
+    nodes = bga_out[
+        ["plant_id_eia", "generator_id", "boiler_id", "unit_id_eia"]
+    ].drop_duplicates()
+    nodes["generators"] = (
+        "p"
+        + nodes.plant_id_eia.astype(int).astype(str)
+        + "_g"
+        + nodes.generator_id.astype(pd.StringDtype())
+    )
+
+    # Boiler-generator links: only defined where a boiler_id was reported.
+    boiler_rows = nodes.dropna(subset=["boiler_id"]).copy()
+    boiler_rows["boilers"] = (
+        "p"
+        + boiler_rows.plant_id_eia.astype(int).astype(str)
+        + "_b"
+        + boiler_rows.boiler_id.astype(pd.StringDtype())
+    )
+
+    # Unit-code links: only defined where a unit_id_eia was reported.
+    code_rows = nodes.dropna(subset=["unit_id_eia"])
+
+    unit_id_rows = []
+    # We want to start our unit_id counter anew for each plant:
+    for pid, plant_nodes in nodes.groupby("plant_id_eia"):
+        graph = nx.MultiGraph()
+        # Every generator is a node, even one with no boiler or unit code at all.
+        graph.add_nodes_from(plant_nodes["generators"].unique())
+
+        plant_boiler_rows = boiler_rows[boiler_rows.plant_id_eia == pid]
+        for gen_node, boiler_node in zip(
+            plant_boiler_rows["generators"], plant_boiler_rows["boilers"], strict=True
+        ):
+            graph.add_edge(gen_node, boiler_node)
+
+        # Connect generators that share a raw EIA "Unit Code" but have no boiler
+        # in common. Chaining each group to its first member is enough to merge
+        # them into one connected component; a full pairwise connection isn't
+        # needed.
+        plant_code_rows = code_rows[code_rows.plant_id_eia == pid]
+        for _, code_group in plant_code_rows.groupby("unit_id_eia"):
+            gen_nodes = sorted(code_group["generators"].unique())
+            for left, right in zip(gen_nodes[:-1], gen_nodes[1:], strict=True):
+                graph.add_edge(left, right)
+
+        gen_node_to_id = dict(
+            zip(plant_nodes["generators"], plant_nodes["generator_id"], strict=True)
+        )
+        # NOTE: .agg(set) gets silently coerced back into pyarrow-backed lists by
+        # the StringDtype machinery here; .apply(set) keeps real python sets.
+        gen_to_codes = plant_code_rows.groupby("generator_id")["unit_id_eia"].apply(set)
+
+        # Each connected component is a generation unit:
+        for unit_id, component in enumerate(nx.connected_components(graph), start=1):
+            codes_in_unit = set()
+            for node in component:
+                generator_id = gen_node_to_id.get(node)
+                if generator_id is None:
+                    continue  # a boiler node, not a generator
+                unit_id_rows.append(
+                    {
+                        "plant_id_eia": pid,
+                        "generator_id": generator_id,
+                        "unit_id_pudl": unit_id,
+                    }
+                )
+                codes_in_unit |= gen_to_codes.get(generator_id, set())
+            # Check whether the PUDL unit we've inferred conflicts with the
+            # unit_id_eia values that were reported to EIA for its generators.
+            if len(codes_in_unit) > 1:
+                logger.warning(
+                    f"Multiple EIA unit codes:"
+                    f"plant_id_eia={pid}, "
+                    f"unit_id_pudl={unit_id}, "
+                    f"unit_id_eia={sorted(codes_in_unit)}"
+                )
+
+    unit_ids_by_generator = pd.DataFrame(
+        unit_id_rows, columns=["plant_id_eia", "generator_id", "unit_id_pudl"]
+    )
+
+    return pd.merge(
+        bga_out[["plant_id_eia", "generator_id", "boiler_id"]].drop_duplicates(),
+        unit_ids_by_generator,
+        how="left",
+        on=["plant_id_eia", "generator_id"],
+    )
 
 
 def _restrict_years(
@@ -1567,7 +1589,10 @@ def harvested_entity_asset_factory(
 
     @multi_asset(
         ins={table_name: AssetIn() for table_name in HARVESTABLE_ASSETS}
-        | {"_core_censuspep__yearly_geocodes": AssetIn()},
+        | {
+            "_core_censuspep__yearly_geocodes": AssetIn(),
+            "_core_eia860__generator_unit_ids": AssetIn(),
+        },
         outs={
             f"core_eia__entity_{entity.value}": AssetOut(
                 # the pm-esc entity has no static entity columns, so
@@ -1592,6 +1617,7 @@ def harvested_entity_asset_factory(
         """Harvesting IDs & consistent static attributes for EIA entity."""
         logger.info(f"Harvesting IDs & consistent static attributes for EIA {entity}")
         _core_censuspep__yearly_geocodes = clean_dfs["_core_censuspep__yearly_geocodes"]
+        _core_eia860__generator_unit_ids = clean_dfs["_core_eia860__generator_unit_ids"]
         clean_dfs = {
             df_name: PUDL_PACKAGE.encode(clean_dfs[df_name]).pipe(
                 convert_cols_dtypes, "eia"
@@ -1659,6 +1685,19 @@ def harvested_entity_asset_factory(
             annual_df = fillna_balancing_authority_codes_via_names(annual_df).pipe(
                 fix_balancing_authority_codes_with_state,
                 plants_entity=entity_df,
+            )
+
+        if entity == EiaEntity.GENERATORS:
+            # Attach each generator's unit_id_pudl -- including boilerless
+            # generators, which core_eia860__assn_boiler_generator's own primary
+            # key (which includes boiler_id) can't represent. See
+            # _core_eia860__generator_unit_ids and _assign_unit_ids_from_bga_graph.
+            annual_df = pd.merge(
+                annual_df,
+                _core_eia860__generator_unit_ids,
+                on=["plant_id_eia", "generator_id"],
+                how="left",
+                validate="m:1",
             )
 
         # Take all of the column inputs and make them into one big forensics changelog

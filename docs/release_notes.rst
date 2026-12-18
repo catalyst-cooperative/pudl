@@ -38,6 +38,10 @@ Bug Fixes & Data Cleaning
   ``utility_id_pudl`` with the largest existing one. Split two utility IDs that had been
   unintentionally combined previously (4C Acquisition and Kelso Community Solar II). See
   issue :issue:`5823` and PR :pr:`5825`.
+* Filled in ``unit_id_pudl`` for boilerless generators that share an EIA-860 unit
+  code, such as the combustion turbines of a combined cycle plant, and added
+  ``unit_id_pudl`` to :ref:`core_eia860__scd_generators`. See :issue:`5778` and
+  :pr:`5858`. Thanks to :user:`grgmiller` for this contribution!
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
