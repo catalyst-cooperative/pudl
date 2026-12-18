@@ -22,18 +22,26 @@ Documentation
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+* Validated every calculation printed on the RUS Form 12 balance sheet liabilities
+  side (Part A, Section B) for :ref:`core_rus12__yearly_balance_sheet_liabilities`
+  and :ref:`out_rus12__yearly_balance_sheet_liabilities`, adding
+  ``subcomponents_sum_to_total`` checks for net patronage capital (line 34d), total
+  margins & equities (39), total long-term debt (46), total other noncurrent
+  liabilities (49), total current & accrued liabilities (58) and total liabilities
+  and other credits (61). Lines 34d and 46 subtract some of their inputs, so they
+  use ``negative_subcomponents_list``. All six pass with no exceptions. See issue
+  :issue:`5717` and PR :pr:`5725`.
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
-
-* Fixed ``unit_id_pudl`` being null for generators with an EIA-860
-  ``unit_id_eia`` ("Unit Code") but no boiler at all, such as the
-  boilerless combustion turbines of a combined cycle plant. These
-  generators are now connected to their siblings via the shared unit
-  code, and ``unit_id_pudl`` is now also available on
-  ``core_eia860__scd_generators`` for every generator, boilerless ones
-  included. See issue :issue:`5778`, related to :issue:`1769`, and PR
-  :pr:`5858`.
+* Fixed an off-by-one error in ``auto_match_utilities`` that incorrectly combined a new
+  ``utility_id_pudl`` with the largest existing one. Split two utility IDs that had been
+  unintentionally combined previously (4C Acquisition and Kelso Community Solar II). See
+  issue :issue:`5823` and PR :pr:`5825`.
+* Filled in ``unit_id_pudl`` for boilerless generators that share an EIA-860 unit
+  code, such as the combustion turbines of a combined cycle plant, and added
+  ``unit_id_pudl`` to :ref:`core_eia860__scd_generators`. See :issue:`5778` and
+  :pr:`5858`. Thanks to :user:`grgmiller` for this contribution!
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
@@ -189,6 +197,11 @@ New Data Tests & Validations
   :ref:`out_rus7__yearly_balance_sheet_liabilities` equal the sum of their
   subcomponents. Unapplied payments are subtracted from total long-term debt. See
   issue :issue:`5760` and PR :pr:`5762`.
+* Validated that Total Utility Plant in Service and Total Utility Plant in
+  :ref:`core_rus7__yearly_utility_plant_changes` and
+  :ref:`out_rus7__yearly_utility_plant_changes` equal the sum of their Part E
+  subcomponents for additions, retirements, adjustments and transfers, and ending
+  balance. See issue :issue:`5828`.
 * Unit tests check that the mapping files of each CSV and Excel dataset agree with each
   other, and list the mapping that is still unfinished. An integration test checks that
   the working and mapped partitions are all in the raw archives. See issue :issue:`5289`
@@ -205,6 +218,16 @@ Bug Fixes & Data Cleaning
   See issue :issue:`1933` and PR :pr:`5799`.
 * Fixed entries in EIA-860 tables where the wrong county name was specified.
   See issue :issue:`5786` and PR :pr:`5787`.
+* Fixed ``allocate_gen_fuel.py`` misidentifying annual reporters in the
+  :ref:`core_eia923__monthly_boiler_fuel` and :ref:`core_eia923__monthly_generation`
+  tables, using the entity-level reporting-frequency code where available and a
+  data-driven heuristic otherwise, and fixed a related bug that under-distributed
+  an annual total across fewer than 12 months. Thanks to :user:`grgmiller` for
+  identifying and fixing this. See issue :issue:`5420` and PR :pr:`5820`.
+* Narrowly updated ``allocate_gen_fuel.py`` so that generators must now
+  report *non-zero* generator-specific generation to be rescued from removal
+  once its annual status says "retired" or "proposed". See :issue:`5810` and
+  :pr:`5831`. Thanks to :user:`grgmiller` for this contribution!
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
