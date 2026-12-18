@@ -1,0 +1,739 @@
+plant_id_epa,emissions_unit_id_epa,plant_id_eia,generator_id,start_year,end_year,mapping_type,author,last_updated,notes
+3,8,3,A3C1,,,correction,Ben RdO (OGE),2024-12-03,This generator (CEMS unit) had no CEMS unit (generator) assigned
+3,8,3,A3ST,,,correction,Ben RdO (OGE),2024-12-03,This generator (CEMS unit) had no CEMS unit (generator) assigned
+47,CCT10,47,GT10,,,correction,Ben RdO (OGE),2024-12-03,This generator (CEMS unit) had no CEMS unit (generator) assigned
+47,CCT11,47,GT11,,,correction,Ben RdO (OGE),2024-12-03,This generator (CEMS unit) had no CEMS unit (generator) assigned
+47,CCT9,47,GT9,,,correction,Ben RdO (OGE),2024-12-03,This generator (CEMS unit) had no CEMS unit (generator) assigned
+56,CC1,56,LEC1,,,correction,Ben RdO (OGE),2024-12-03,This generator (CEMS unit) had no CEMS unit (generator) assigned
+56,CC1,56,LEC2,,,correction,Ben RdO (OGE),2024-12-03,This generator (CEMS unit) had no CEMS unit (generator) assigned
+116,GT3,116,GT3,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+116,GT4,116,GT4,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+116,GT5,116,GT5,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+116,GT6,116,GT6,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+116,GT7,116,GT7,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+136,CT1,136,CT1,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+136,CT2,136,CT2,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+141,7,141,AF7,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID
+141,8,141,AF8,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID
+147,K-1,147,KY1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+147,K-2,147,KY2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+160,5,160,GT5,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+160,6,160,GT6,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+247,7,247,4,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+310,3,310,3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+310,4,310,4,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+315,CT1,62115,1A,,,correction,Greg Miller (OGE),2023-12-16,"Matched based on plant name, prime mover, and generation. Plant 315 is ""AES Alamitos LLC"" while plant 62115 is ""AES Alamitos Energy Center"""
+315,CT1,62115,1S,,,correction,Greg Miller (OGE),2023-12-16,"Matched based on plant name, prime mover, and generation. Plant 315 is ""AES Alamitos LLC"" while plant 62115 is ""AES Alamitos Energy Center"""
+315,CT2,62115,1B,,,correction,Greg Miller (OGE),2023-12-16,"Matched based on plant name, prime mover, and generation. Plant 315 is ""AES Alamitos LLC"" while plant 62115 is ""AES Alamitos Energy Center"""
+315,CT2,62115,1S,,,correction,Greg Miller (OGE),2023-12-16,"Matched based on plant name, prime mover, and generation. Plant 315 is ""AES Alamitos LLC"" while plant 62115 is ""AES Alamitos Energy Center"""
+335,CT1,62116,1A,,,correction,Greg Miller (OGE),2023-12-16,"Matched based on plant name, prime mover, and generation. Plant 335 is ""Huntington Beach"" while plant 62115 is ""AES Huntington Beach Energy Project"""
+335,CT1,62116,1S,,,correction,Greg Miller (OGE),2023-12-16,"Matched based on plant name, prime mover, and generation. Plant 335 is ""Huntington Beach"" while plant 62115 is ""AES Huntington Beach Energy Project"""
+335,CT2,62116,1B,,,correction,Greg Miller (OGE),2023-12-16,"Matched based on plant name, prime mover, and generation. Plant 335 is ""Huntington Beach"" while plant 62115 is ""AES Huntington Beach Energy Project"""
+335,CT2,62116,1S,,,correction,Greg Miller (OGE),2023-12-16,"Matched based on plant name, prime mover, and generation. Plant 335 is ""Huntington Beach"" while plant 62115 is ""AES Huntington Beach Energy Project"""
+389,3,389,3,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+492,A1,492,A1,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+492,A2,492,A2,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+492,A3,492,A3,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+492,A4,492,A4,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+492,A5,492,A5,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+492,A6,492,A6,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+544,7,544,7,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+544,8,544,8,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+548,1,548,1,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+548,10,548,10,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+548,2,548,2,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+568,BHB5,568,501,,,correction,Greg Miller (OGE),2022-09-23,Matched based on total net generation
+568,BHB5,568,502,,,correction,Greg Miller (OGE),2022-09-23,Matched based on total net generation
+591,11,591,CHCH,,,correction,Ben RdO (OGE),2024-12-18,Matched based on fuel consumption and nameplate cap
+591,14,591,CHCH,,,correction,Ben RdO (OGE),2024-12-18,Matched based on fuel consumption and nameplate cap
+596,10,596,MAD,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+603,15,603,15,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+603,16,603,16,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+613,PFL7A,613,7GT1,,2021.0,correction,Greg Miller (OGE),2024-12-07,"Matched based on plant address, generator id, and generation"
+613,PFL7A,613,ST7,,2021.0,correction,Greg Miller (OGE),2024-12-07,"Matched based on plant address, generator id, and generation"
+613,PFL7A,65978,7GT1,2022.0,,correction,Greg Miller (OGE),2024-12-07,"Matched based on plant address, generator id, and generation"
+613,PFL7A,65978,ST7,2022.0,,correction,Greg Miller (OGE),2024-12-07,"Matched based on plant address, generator id, and generation"
+613,PFL7B,613,7GT2,,2021.0,correction,Greg Miller (OGE),2024-12-07,"Matched based on plant address, generator id, and generation"
+613,PFL7B,613,ST7,,2021.0,correction,Greg Miller (OGE),2024-12-07,"Matched based on plant address, generator id, and generation"
+613,PFL7B,65978,7GT2,2022.0,,correction,Greg Miller (OGE),2024-12-07,"Matched based on plant address, generator id, and generation"
+613,PFL7B,65978,ST7,2022.0,,correction,Greg Miller (OGE),2024-12-07,"Matched based on plant address, generator id, and generation"
+634,1,634,ST1,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+634,2,634,ST2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+634,3,634,ST3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+641,2,641,2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+641,3,641,3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+645,BBCT2,645,GT2,,,addition,Greg Miller (OGE),2024-12-19,CAMPD Facility database mapping
+645,BBCT3,645,GT3,,,addition,Greg Miller (OGE),2024-12-19,CAMPD Facility database mapping
+658,7,658,7,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+658,8,658,8,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+666,CT3,666,GT3,,,addition,Greg Miller (OGE),2024-12-19,CAMPD Facility database mapping
+675,7,675,7,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+676,MGT2,676,GT2,,,correction,Greg Miller (OGE),2022-09-23,Manual fuzzy match of generator ID
+688,2,688,2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+693,**5,693,2,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+693,**5,693,5,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+693,3,693,3,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+693,4,693,4,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+734,12,734,8,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+863,5,863,3,,,correction,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+863,6,863,4,,,correction,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+864,1,864,1,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+864,1,864,2,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+864,2,864,1,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+864,2,864,2,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+864,3,864,1,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+864,3,864,2,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+864,4,864,1,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+864,4,864,2,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+864,5,864,3,,,correction,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+864,6,864,4,,,correction,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+883,17,883,6,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+964,7,964,6,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+964,8,964,7,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+981,3,981,3,,,correction,Greg Miller (OGE),2024-12-07,CAMPD generator mapping matches generator name and nameplate cap
+981,3,981,3A,,,correction,Greg Miller (OGE),2024-12-07,CAMPD generator mapping matches generator name and nameplate cap
+981,4,981,4,,,correction,Greg Miller (OGE),2024-12-07,CAMPD generator mapping matches generator name and nameplate cap
+981,4,981,4A,,,correction,Greg Miller (OGE),2024-12-07,CAMPD generator mapping matches generator name and nameplate cap
+1010,1,1010,1,,2010.0,addition,Greg Miller (OGE),2024-12-19,"unit_id matches generator_id pattern, and part of CC"
+1010,1,1010,1A,,2010.0,addition,Greg Miller (OGE),2024-12-19,"unit_id matches generator_id pattern, and part of CC"
+1010,1,57842,1,2011.0,2016.0,addition,Greg Miller (OGE),2024-12-19,"Changes plant code in 2011, EPA catches up in 2017"
+1010,1,57842,1A,2011.0,2016.0,addition,Greg Miller (OGE),2024-12-19,"Changes plant code in 2011, EPA catches up in 2017"
+1012,1,1012,1,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+1248,1,1248,ST1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+1248,2,1248,ST2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+1248,3,1248,ST3,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+1305,1,1305,1,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+1357,1,1357,1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+1357,1,1357,2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+1357,2,1357,1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+1357,2,1357,2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+1357,3,1357,1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+1357,3,1357,2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+1361,1,1361,1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+1361,2,1361,1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+1361,3,1361,2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+1361,4,1361,2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+1363,7A,1363,7A,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+1363,7B,1363,7B,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+1372,6,1372,6,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+1392,10,1392,10,,,addition,Greg Miller (OGE),2024-12-08,Matches generator name and CAMPD database capacity
+1392,11,1392,11,,,addition,Greg Miller (OGE),2024-12-08,Matches generator name and CAMPD database capacity
+1392,12,1392,12,,,addition,Greg Miller (OGE),2024-12-08,Matches generator name and CAMPD database capacity
+1393,3,1393,3,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+1450,10,1450,10,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+1458,2,1458,2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+1458,3,1458,3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+1570,11,1570,11,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+1570,9,1570,9,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+1571,1,65285,ST1,2021.0,,correction,Greg Miller (OGE),2024-11-23,This generator switches plant IDs the year it retires (2021)
+1571,2,65285,ST2,2021.0,,correction,Greg Miller (OGE),2024-11-23,This generator switches plant IDs the year it retires (2021)
+1571,SMECO,65285,GT1,2021.0,2022.0,correction,Greg Miller (OGE),2024-11-23,This generator switches plant IDs for two years then switches back to its original plant ID
+1588,4,1588,4,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+1588,5,1588,5,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+1588,6,1588,6,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+1589,1,1589,1,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+1589,2,1589,2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+1595,1,1595,1,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+1599,3,1599,3,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+1613,11,1613,JET2,,,correction,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+1613,8,1613,6,,,correction,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+1619,1,1619,1,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+1619,2,1619,2,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+1619,3,1619,3,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+1619,4,1619,4,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+1732,10,1732,6,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+1732,11,1732,6,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+1732,12,1732,6,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+1732,9,1732,6,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+1769,1,1769,1,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+1769,2,1769,2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+1769,3,1769,3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+1769,4,1769,4,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+1822,5,1822,5,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+1822,6,1822,6,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+1822,7,1822,7,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+1822,GT-1,1822,GT1,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+1912,5,1912,5,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+1912,6,1912,6,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+1918,4,1918,3,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+1927,7,1927,ST7,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+1927,8,1927,8,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+1961,NEPP,1961,1,,,correction,Greg Miller (OGE),2024-12-07,CAMPD generator mapping matches generator name and nameplate cap
+2070,1,2070,1,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+2070,2,2070,2,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+2169,2,2169,2,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+2322,1,2322,1,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+2322,2,2322,2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+2322,3,2322,3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+2397,A01001,2397,1,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+2397,A02001,2397,2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+2398,1101,2398,1101,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+2398,1201,2398,1201,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+2398,1301,2398,1301,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+2398,1401,2398,1401,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+2403,8001,2403,3,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+2404,7,2404,7,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+2404,8,2404,8,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+2406,11,2406,1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+2406,12,2406,1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+2406,13,2406,1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+2406,2,2406,2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+2406,7001,2406,3,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+2500,CT0008,2500,GT8,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+2526,11,2526,7,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+2526,12,2526,7,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+2526,13,2526,8,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+2527,4,2527,3,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+2527,5,2527,3,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+2529,1,2529,1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+2529,2,2529,1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+2529,3,2529,2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+2529,4,2529,2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+2531,1,2531,1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+2531,2,2531,1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+2531,3,2531,2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+2531,4,2531,2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+2539,1,2539,1,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+2539,2,2539,2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+2539,3,2539,3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+2539,4,2539,4,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+2594,3,2594,3,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+2629,3,2629,3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+2629,4,2629,4,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+2629,5,2629,5,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+2642,1,2642,1,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+2642,2,2642,2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+2642,3,2642,3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+2642,4,2642,4,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+2706,CT5,2706,CT5,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+2706,CT7,2706,CT7,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+2790,12,2790,4,,,correction,Greg Miller (OGE),2025-07-17,CAMPD Facility database mapping
+2832,5-1,2832,5,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+2832,5-2,2832,5,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+2840,1,2840,1,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+2840,2,2840,2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+2864,1,2864,1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+2864,2,2864,1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+2864,3,2864,2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+2864,4,2864,2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+2953,5A-1,2953,5A,,2018.0,addition,Greg Miller (OGE),2024-12-07,5A and 5B change from Mustang to Tinker plant
+2953,5A-1,63628,5A,2019.0,2020.0,addition,Greg Miller (OGE),2024-12-07,5A and 5B change from Mustang to Tinker plant
+2953,5A-2,2953,5A,,2018.0,addition,Greg Miller (OGE),2024-12-07,5A and 5B change from Mustang to Tinker plant
+2953,5A-2,63628,5A,2019.0,2020.0,addition,Greg Miller (OGE),2024-12-07,5A and 5B change from Mustang to Tinker plant
+2953,5B-1,2953,5B,,2018.0,addition,Greg Miller (OGE),2024-12-07,5A and 5B change from Mustang to Tinker plant
+2953,5B-1,63628,5B,2019.0,2020.0,addition,Greg Miller (OGE),2024-12-07,5A and 5B change from Mustang to Tinker plant
+2953,5B-2,2953,5B,,2018.0,addition,Greg Miller (OGE),2024-12-07,5A and 5B change from Mustang to Tinker plant
+2953,5B-2,63628,5B,2019.0,2020.0,addition,Greg Miller (OGE),2024-12-07,5A and 5B change from Mustang to Tinker plant
+3148,1,3148,1,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+3148,2,3148,2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+3176,6,3176,6,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+3264,4C,3264,4,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+3264,5C,3264,5,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+3264,6C,3264,6,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+3291,CT5,3291,GT5,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+3291,CT6,3291,GT6,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+3406,JCT21,3406,G21,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+3406,JCT22,3406,G22,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+3406,JCT23,3406,G23,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+3406,JCT24,3406,G24,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+3406,JCT25,3406,G25,,,correction,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+3406,JCT26,3406,G26,,,correction,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+3406,JCT27,3406,G27,,,correction,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+3406,JCT28,3406,G28,,,correction,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+3406,JCT29,3406,G29,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+3406,JCT30,3406,G30,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+3438,1,3438,1,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+3438,2,3438,2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+3439,1,3439,1,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+3439,2,3439,2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+3439,3,3439,3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+3440,1,3440,1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3440,2,3440,2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3440,3,3440,3,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3440,4,3440,4,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3441,5,3441,5,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3441,6,3441,6,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3441,7,3441,7,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3442,7,3442,6,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+3443,6,3443,4,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+3443,7,3443,5,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3443,8,3443,6,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3453,2,3453,2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+3453,3A,3453,3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+3453,3B,3453,3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+3454,1,3454,1,,,addition,Greg Miller (OGE),2024-12-19,CAMPD Facility database mapping
+3454,2,3454,2,,,addition,Greg Miller (OGE),2024-12-19,CAMPD Facility database mapping
+3454,3,3454,3,,,addition,Greg Miller (OGE),2024-12-19,CAMPD Facility database mapping
+3460,CBY3,3460,3,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3461,DWP9,3461,7,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3466,PHR1,3466,1,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+3466,PHR2,3466,2,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+3466,PHR3,3466,3,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+3466,PHR4,3466,4,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+3468,SRBG1,3468,GT1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3469,THW2,3469,2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3470,CTSC,58378,GT2,,,addition,Greg Miller (OGE),2024-12-07,CAMPD generator mapping matches plant of same name and nameplate cap
+3471,WEB3,3471,3,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3491,1A,3491,1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3491,1B,3491,1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3491,2,3491,2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3500,1,3500,1,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3506,1,3506,1,,,correction,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+3506,2,3506,2,,,correction,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+3508,1,3508,1,,,correction,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+3508,2,3508,2,,,correction,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+3508,3,3508,3,,,correction,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+3523,1,3523,1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3524,1,3524,1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3524,2,3524,2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3524,3,3524,3,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3524,4,3524,4,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3526,5,3526,5,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3526,6,3526,6,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3527,2,3527,2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3549,3,3549,3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+3549,4,3549,4,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+3613,2,3613,2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+3627,3,3627,3,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+3788,1,3788,1,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+3788,2,3788,2,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+3788,3,3788,3,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+3788,4,3788,4,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+3788,5,3788,5,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+3992,11,3992,3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+4072,3,4072,3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+4072,4,4072,4,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+4146,B1,4146,1,,,correction,Greg Miller (OGE),2024-12-07,CAMPD generator mapping matches generator name and nameplate cap
+4146,B1,4146,2,,,correction,Greg Miller (OGE),2024-12-07,CAMPD generator mapping matches generator name and nameplate cap
+4146,B2,4146,1,,,correction,Greg Miller (OGE),2024-12-07,CAMPD generator mapping matches generator name and nameplate cap
+4146,B2,4146,2,,,correction,Greg Miller (OGE),2024-12-07,CAMPD generator mapping matches generator name and nameplate cap
+4938,1,4938,1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+4938,2,4938,2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+4939,2,4939,2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+6052,6A,55965,CT6A,,2011.0,addition,Greg Miller (OGE),2024-12-08,"CAMPD Facility database mapping, changes plant ID in 2013"
+6052,6A,55965,ST6,,2011.0,addition,Greg Miller (OGE),2024-12-08,"CAMPD Facility database mapping, changes plant ID in 2012"
+6052,6B,55965,CT6B,,2011.0,addition,Greg Miller (OGE),2024-12-08,"CAMPD Facility database mapping, changes plant ID in 2015"
+6052,6B,55965,ST6,,2011.0,addition,Greg Miller (OGE),2024-12-08,"CAMPD Facility database mapping, changes plant ID in 2014"
+6052,7A,55965,CT7A,,2011.0,addition,Greg Miller (OGE),2024-12-08,"CAMPD Facility database mapping, changes plant ID in 2017"
+6052,7A,55965,ST7,,2011.0,addition,Greg Miller (OGE),2024-12-08,"CAMPD Facility database mapping, changes plant ID in 2016"
+6052,7B,55965,CT7B,,2011.0,addition,Greg Miller (OGE),2024-12-08,"CAMPD Facility database mapping, changes plant ID in 2019"
+6052,7B,55965,ST7,,2011.0,addition,Greg Miller (OGE),2024-12-08,"CAMPD Facility database mapping, changes plant ID in 2018"
+6061,3,6061,MOR1,,,correction,Greg Miller (OGE),2023-12-16,"Matched based on operational date, and fuel emission factor. New unit at repowered plant"
+6061,3,6061,MOR2,,,correction,Greg Miller (OGE),2023-12-16,"Matched based on operational date, and fuel emission factor. New unit at repowered plant"
+6137,5,6137,6,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+6137,6,6137,7,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+6481,3SGA,6481,3,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+6481,4SGA,6481,4,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+7063,**1,7063,1,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+7185,**1,7185,1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+7185,**2,7185,2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+7277,17,7277,17,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+7701,PHBLR3,7701,A,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+7701,PHBLR3,7701,B,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+7945,1,7945,1,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+8906,30,8906,3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+8906,40,8906,4,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+8906,50,8906,ST5,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+10025,1E,10025,11TG,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10025,1E,10025,13TG,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10025,1E,10025,14TG,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10025,1F,10025,11TG,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10025,1F,10025,13TG,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10025,1F,10025,14TG,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10025,2C,10025,15TG,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10025,2D,10025,16TG,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10030,1,10030,COG1,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10114,B101,10114,T-2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10114,B101,10114,T-3,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10114,B101,10114,T-4,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10114,B102,10114,T-2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10114,B102,10114,T-3,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10114,B102,10114,T-4,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10244,B001,10244,T-10,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10244,B001,10244,T-11,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10244,B001,10244,T-12,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10244,B001,10244,T-13,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10298,CG801,10298,GT1,2014.0,,correction,Greg Miller (OGE),2024-11-23,Repower of existing generator_id GEN_1
+10298,CG802,10298,GT2,2015.0,,correction,Greg Miller (OGE),2024-11-23,Repower of existing generator_id GEN_2
+10298,CG803,10298,GT3,2015.0,,correction,Greg Miller (OGE),2024-11-23,Repower of existing generator_id GEN_3
+10298,CG804,10298,GT4,2019.0,,correction,Greg Miller (OGE),2024-11-23,Repower of existing generator_id GEN_4
+10350,CTGA,10350,CTGA,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID
+10350,CTGB,10350,CTGB,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID
+10474,501,54995,17TG,,,correction,Ben RdO (OGE),2024-12-18,Matched based on boiler_id and EIA-860 BGA table
+10474,502,54995,17TG,,,correction,Ben RdO (OGE),2024-12-18,Matched based on boiler_id and EIA-860 BGA table
+10474,503,54995,17TG,,,correction,Ben RdO (OGE),2024-12-18,Matched based on boiler_id and EIA-860 BGA table
+10474,504,54995,17TG,,,correction,Ben RdO (OGE),2024-12-18,Matched based on boiler_id and EIA-860 BGA table
+10485,BLR1,10485,GEN1,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10485,BLR2,10485,GEN2,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10485,BLR3,10485,GEN3,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10485,BLR4,10485,GEN4,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10522,CC1,10522,GEN1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10522,CC1,10522,GEN2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10618,1,10618,GEN1,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+10618,1,10618,GEN2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+10670,1001,10670,GEN1,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+10672,CBA,10672,GEN1,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10672,CBB,10672,GEN1,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10672,CBC,10672,GEN1,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10676,32,10676,GEN2,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10676,32,10676,GEN3,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10676,33,10676,GEN2,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10676,33,10676,GEN3,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10676,34,10676,GEN2,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10676,34,10676,GEN3,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10676,35,10676,GEN2,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10676,35,10676,GEN3,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10682,GT4,55209,GT4,,2007.0,correction,Greg Miller (OGE),2025-12-09,Changes plant ID in 2008
+10682,GT4,55209,ST,,2007.0,correction,Greg Miller (OGE),2026-12-09,Changes plant ID in 2008; generator renamed ST4->ST at 55209 per real EIA data
+10682,GT4,10682,GT4,2008.0,,correction,Greg Miller (OGE),2025-12-09,Changes plant ID in 2008
+10682,GT4,10682,ST4,2008.0,,correction,Greg Miller (OGE),2025-12-09,Changes plant ID in 2008
+10682,GT5,55209,GT5,,2007.0,correction,Greg Miller (OGE),2025-12-09,Changes plant ID in 2008
+10682,GT5,55209,ST,,2007.0,correction,Greg Miller (OGE),2026-12-09,Changes plant ID in 2008; generator renamed ST4->ST at 55209 per real EIA data
+10682,GT5,10682,GT5,2008.0,,correction,Greg Miller (OGE),2025-12-09,Changes plant ID in 2008
+10682,GT5,10682,ST4,2008.0,,correction,Greg Miller (OGE),2025-12-09,Changes plant ID in 2008
+10741,G102,10741,G102,,,correction,Greg Miller (OGE),2024-12-07,CAMPD generator mapping matches generator name and nameplate cap
+10741,G102,10741,S101,,,correction,Greg Miller (OGE),2024-12-07,CAMPD generator mapping matches generator name and nameplate cap
+10741,G102,10741,S102,,,correction,Greg Miller (OGE),2024-12-07,CAMPD generator mapping matches generator name and nameplate cap
+10741,G103,10741,G103,,,correction,Greg Miller (OGE),2024-12-07,CAMPD generator mapping matches generator name and nameplate cap
+10741,G103,10741,S101,,,correction,Greg Miller (OGE),2024-12-07,CAMPD generator mapping matches generator name and nameplate cap
+10741,G103,10741,S102,,,correction,Greg Miller (OGE),2024-12-07,CAMPD generator mapping matches generator name and nameplate cap
+10741,G104,10741,G104,,,correction,Greg Miller (OGE),2024-12-07,CAMPD generator mapping matches generator name and nameplate cap
+10741,G104,10741,S101,,,correction,Greg Miller (OGE),2024-12-07,CAMPD generator mapping matches generator name and nameplate cap
+10741,G104,10741,S102,,,correction,Greg Miller (OGE),2024-12-07,CAMPD generator mapping matches generator name and nameplate cap
+10776,GTG,10776,GTG,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID
+10802,1,10802,GEN1,,,correction,Greg Miller (OGE),2024-12-07,CAMPD generator mapping matches generator name and nameplate cap
+10802,1,10802,GEN2,,,correction,Greg Miller (OGE),2024-12-07,CAMPD generator mapping matches generator name and nameplate cap
+10803,1,10803,GEN1,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+10803,2,10803,GEN2,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+13213,AA-001,55080,1,,,addition,Ben RdO (OGE),2024-06-26,"Matched based on plant name, location and CAMD_UNIT_ID vs EIA_GENERATOR_ID"
+13213,AA-002,55080,2,,,addition,Ben RdO (OGE),2024-06-26,"Matched based on plant name, location and CAMD_UNIT_ID vs EIA_GENERATOR_ID"
+13213,AA-003,55080,3,,,addition,Ben RdO (OGE),2024-06-26,"Matched based on plant name, location and CAMD_UNIT_ID vs EIA_GENERATOR_ID"
+13213,AA-004,55080,4,,,addition,Ben RdO (OGE),2024-06-26,"Matched based on plant name, location and CAMD_UNIT_ID vs EIA_GENERATOR_ID"
+13213,AA-005,55080,5,,,addition,Ben RdO (OGE),2024-06-26,"Matched based on plant name, location and CAMD_UNIT_ID vs EIA_GENERATOR_ID"
+13213,AA-006,55080,6,,,addition,Ben RdO (OGE),2024-06-26,"Matched based on plant name, location and CAMD_UNIT_ID vs EIA_GENERATOR_ID"
+50012,BLR4,50012,GEN3,,,correction,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+50130,34,50130,GEN1,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+50130,35,50130,GEN2,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+50189,1,50189,TG7,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+50189,1,50189,TG8,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+50245,GTX017,50245,ABB,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+50245,GTX017,50245,GE,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+50245,GTX017,50245,GT,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+50245,PBX007,50245,ABB,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+50245,PBX007,50245,GE,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+50459,1,50459,GT,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+50459,1,50459,ST,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+50615,GT01,50615,STG1,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+50615,GT02,50615,STG1,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+50615,GT03,50615,STG1,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+50651,BLR1,50651,GEN1,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+50651,BLR1,50651,GEN2,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+50651,BLR2,50651,GEN1,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+50651,BLR2,50651,GEN2,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+50651,BLR3,50651,GEN1,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+50651,BLR3,50651,GEN2,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+50651,BLR4,50651,GEN1,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+50651,BLR4,50651,GEN2,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+50651,BLR5,50651,GEN1,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+50651,BLR5,50651,GEN2,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+50797,1001,50797,GEN1,,,correction,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+50797,1001,50797,GEN2,,,correction,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+50855,1,50855,GEN1,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+50855,1,50855,GEN2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+50855,2,50855,GEN2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+50855,2,50855,GEN3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+52089,BLR007,52089,GEN1,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR007,52089,GEN2,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR007,52089,GEN3,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR007,52089,GEN4,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR008,52089,GEN1,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR008,52089,GEN2,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR008,52089,GEN3,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR008,52089,GEN4,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR010,52089,GEN1,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR010,52089,GEN2,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR010,52089,GEN3,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR010,52089,GEN4,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR011,52089,GEN1,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR011,52089,GEN2,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR011,52089,GEN3,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR011,52089,GEN4,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR012,52089,GEN1,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR012,52089,GEN2,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR012,52089,GEN3,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR012,52089,GEN4,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR013,52089,GEN1,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR013,52089,GEN2,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR013,52089,GEN3,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR013,52089,GEN4,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR014,52089,GEN1,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR014,52089,GEN2,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR014,52089,GEN3,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52089,BLR014,52089,GEN4,,,correction,Greg Miller (OGE),2024-12-07,Matched based on boiler_id and EIA-860 BGA table
+52130,1SPS13,52130,15TG,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+52130,1SPS13,52130,17TG,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+52130,1SPS14,52130,15TG,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+52130,1SPS14,52130,17TG,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+52130,1SPS15,52130,17TG,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+52130,1SPS16,52130,17TG,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+52130,1SPS17,52130,17TG,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+54088,N01PB,54088,GEN1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+54138,1GTDB,54138,GTG,,,addition,Ben RdO (OGE),2024-12-18,CAMPD Facility database mapping
+54144,31,54144,GEN1,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+54271,A01,54271,CTG1,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID and fuel consumption
+54271,A02,54271,CTG2,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID and fuel consumption
+54416,189003,54416,GEN3,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+54423,EU003,54423,GT1,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+54423,EU003,54423,ST1,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+54423,EU004,54423,GT2,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+54423,EU004,54423,ST1,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+54425,1,54425,GT1,,,correction,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+54425,2,54425,GT2,,,correction,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+54532,6,54532,2WH,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+54532,9,54532,2WH,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+54586,1,54586,V643,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+54657,1,54657,NO1,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+54658,1,54658,CT,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+54658,1,54658,ST,,,correction,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+54658,6,55833,CTP,,2008.0,addition,Greg Miller (OGE),2024-12-08,"Matches CAMPD mapping of generator at plant of same name, changes plant ID in 2009"
+55064,1,55064,UNT1,,,addition,Greg Miller (OGE),2026-12-09,"CAMPD Facility database and raw EPA crosswalk (2018+) both show unit 001 maps to UNT1, not UNIT2"
+55082,AA-001,55082,1,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+55082,AA-002,55082,2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+55082,AA-003,55082,3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+55082,AA-004,55082,4,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+55082,AA-005,55082,5,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+55082,AA-006,55082,6,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+55120,CTG-1,10789,GEN1,,,correction,eGRID Table C-5,2024-12-18,Matched based on fuel consumption
+55120,CTG-2,10789,GEN1,,,correction,eGRID Table C-5,2024-12-18,Matched based on fuel consumption
+55129,DBG4,55129,CTG4,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID
+55129,DBG5,55129,CTG5,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID
+55174,1,55174,GEN1,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+55218,2,55218,H02,,,correction,Greg Miller (OGE),2022-09-23,Manual fuzzy match of generator ID
+55219,S01,55219,1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+55219,S02,55219,2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+55219,S03,55219,3,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+55219,S04,55219,4,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+55219,S05,55219,5,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+55219,S06,55219,6,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+55219,S07,55219,7,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+55219,S08,55219,8,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+55243,CT0009,55243,9,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+55248,CT4,55248,GT4,,2018.0,correction,Greg Miller (OGE),2024-12-07,These units change plant ID in 2019
+55248,CT4,2847,GT4,2019.0,,correction,eGRID Table C-5,2024-12-07,These units change plant ID in 2019
+55248,CT5,55248,GT5,,2018.0,correction,Greg Miller (OGE),2024-12-07,These units change plant ID in 2019
+55248,CT5,2847,GT5,2019.0,,correction,eGRID Table C-5,2024-12-07,These units change plant ID in 2019
+55248,CT6,55248,GT6,,2018.0,correction,Greg Miller (OGE),2024-12-07,These units change plant ID in 2019
+55248,CT6,2847,GT6,2019.0,,correction,eGRID Table C-5,2024-12-07,These units change plant ID in 2019
+55248,CT7,55248,GT7,,2018.0,correction,Greg Miller (OGE),2024-12-07,These units change plant ID in 2019
+55248,CT7,2847,GT7,2019.0,,correction,eGRID Table C-5,2024-12-07,These units change plant ID in 2019
+55279,AGS10,55279,CT10,,,correction,Ben RdO (OGE),2024-12-18,CAMPD generator mapping matches generator name and nameplate cap
+55303,AA-001,55303,A001,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+55303,AA-002,55303,A002,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+55303,AA-003,55303,A003,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+55303,AA-004,55303,A004,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+55306,1CTGA,55306,CTG1,,2012.0,correction,Greg Miller (OGE),2024-12-07,These units change plant ID in 2013
+55306,1CTGA,55306,ST9,,2012.0,correction,Greg Miller (OGE),2024-12-07,These units change plant ID in 2013
+55306,1CTGA,59338,CTG1,2013.0,,correction,eGRID Table C-5,2024-12-07,These units change plant ID in 2013
+55306,1CTGA,59338,ST9,2013.0,,correction,eGRID Table C-5,2024-12-07,These units change plant ID in 2013
+55306,1CTGB,55306,CTG2,,2012.0,correction,Greg Miller (OGE),2024-12-07,These units change plant ID in 2013
+55306,1CTGB,55306,ST9,,2012.0,correction,Greg Miller (OGE),2024-12-07,These units change plant ID in 2013
+55306,1CTGB,59338,CTG2,2013.0,,correction,eGRID Table C-5,2024-12-07,These units change plant ID in 2013
+55306,1CTGB,59338,ST9,2013.0,,correction,eGRID Table C-5,2024-12-07,These units change plant ID in 2013
+55306,2CTGA,55306,CTG3,,2012.0,correction,Greg Miller (OGE),2024-12-07,"This changes to power block 2 in 2013, and changes ownership and plant number again in 2016"
+55306,2CTGA,55306,ST10,,2012.0,correction,Greg Miller (OGE),2024-12-07,"This changes to power block 2 in 2013, and changes ownership and plant number again in 2016"
+55306,2CTGA,59338,CTG3,2013.0,2015.0,correction,eGRID Table C-5,2024-12-07,"This changes to power block 2 in 2013, and changes ownership and plant number again in 2016"
+55306,2CTGA,59338,ST10,2013.0,2015.0,correction,eGRID Table C-5,2024-12-07,"This changes to power block 2 in 2013, and changes ownership and plant number again in 2016"
+55306,2CTGA,60768,CTG3,2016.0,,correction,Greg Miller (OGE),2024-12-07,"This changes to power block 2 in 2013, and changes ownership and plant number again in 2016"
+55306,2CTGA,60768,ST10,2016.0,,correction,Greg Miller (OGE),2024-12-07,"This changes to power block 2 in 2013, and changes ownership and plant number again in 2016"
+55306,2CTGB,55306,CTG4,,2012.0,correction,Greg Miller (OGE),2024-12-07,"This changes to power block 2 in 2013, and changes ownership and plant number again in 2016"
+55306,2CTGB,55306,ST10,,2012.0,correction,Greg Miller (OGE),2024-12-07,"This changes to power block 2 in 2013, and changes ownership and plant number again in 2016"
+55306,2CTGB,59338,CTG4,2013.0,2015.0,correction,eGRID Table C-5,2024-12-07,"This changes to power block 2 in 2013, and changes ownership and plant number again in 2016"
+55306,2CTGB,59338,ST10,2013.0,2015.0,correction,eGRID Table C-5,2024-12-07,"This changes to power block 2 in 2013, and changes ownership and plant number again in 2016"
+55306,2CTGB,60768,CTG4,2016.0,,correction,Greg Miller (OGE),2024-12-07,"This changes to power block 2 in 2013, and changes ownership and plant number again in 2016"
+55306,2CTGB,60768,ST10,2016.0,,correction,Greg Miller (OGE),2024-12-07,"This changes to power block 2 in 2013, and changes ownership and plant number again in 2016"
+55306,3CTGA,55306,CTG5,,2013.0,correction,Greg Miller (OGE),2024-12-07,This changes plants to power block 3 in 2014
+55306,3CTGA,55306,ST11,,2013.0,correction,Greg Miller (OGE),2024-12-07,This changes plants to power block 3 in 2014
+55306,3CTGA,59784,CTG5,2014.0,,correction,eGRID Table C-5,2024-12-07,This changes plants to power block 3 in 2014
+55306,3CTGA,59784,ST11,2014.0,,correction,eGRID Table C-5,2024-12-07,This changes plants to power block 3 in 2014
+55306,3CTGB,55306,CTG6,,2013.0,correction,Greg Miller (OGE),2024-12-07,This changes plants to power block 3 in 2014
+55306,3CTGB,55306,ST11,,2013.0,correction,Greg Miller (OGE),2024-12-07,This changes plants to power block 3 in 2014
+55306,3CTGB,59784,CTG6,2014.0,,correction,eGRID Table C-5,2024-12-07,This changes plants to power block 3 in 2014
+55306,3CTGB,59784,ST11,2014.0,,correction,eGRID Table C-5,2024-12-07,This changes plants to power block 3 in 2014
+55373,CT1,55373,CT1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+55373,CT2,55373,CT2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+55373,CT3,55373,CT3,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+55373,CT4,55373,CT4,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+55373,CT5,55373,CT5,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+55373,CT6,55373,CT6,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+55373,CT7,55373,CT7,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+55373,CT8,55373,CT8,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+55460,EUCT1,55460,CT1,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID and generation
+55460,EUCT1,55460,ST1,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID and generation
+55460,EUCT2,55460,CT2,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID and generation
+55460,EUCT2,55460,ST1,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID and generation
+55481,1,55481,GT1,,2012.0,correction,Greg Miller (OGE),2024-12-13,Changes plant ID in 2013
+55481,1,55481,ST1,,2012.0,correction,Greg Miller (OGE),2024-12-13,Changes plant ID in 2013
+55481,1,58557,GT1,2013.0,,correction,eGRID Table C-5,2024-12-13,Changes plant ID in 2013
+55481,1,58557,ST1,2013.0,,correction,eGRID Table C-5,2024-12-13,Changes plant ID in 2013
+55481,2,55481,GT2,,2012.0,correction,Greg Miller (OGE),2024-12-13,Changes plant ID in 2013
+55481,2,55481,ST1,,2012.0,correction,Greg Miller (OGE),2024-12-13,Changes plant ID in 2013
+55481,2,58557,GT2,2013.0,,correction,eGRID Table C-5,2024-12-13,Changes plant ID in 2013
+55481,2,58557,ST1,2013.0,,correction,eGRID Table C-5,2024-12-13,Changes plant ID in 2013
+55486,CTG01,55486,CTG01,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+55486,CTG02,55486,CTG02,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+55494,CT1,55494,CT3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+55494,CT2,55494,CT4,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+55494,CT3,55494,CT1,,,correction,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+55494,CT4,55494,CT2,,,correction,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+55494,CT5,55494,CT5,,,correction,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+55494,CT6,55494,CT6,,,correction,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+55518,CTG2,55518,CTG2,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+55518,CTG3,55518,CTG3,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+55522,CT11,55522,CT11,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+55522,CT12,55522,CT12,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+55524,5,55524,CTG5,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+55524,5,55524,STG2,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+55524,6,55524,CTG6,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+55524,6,55524,STG2,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+55641,CT-03,64020,CTG3,2020.0,,correction,Greg Miller (OGE),2024-12-07,Proposed plant number changed when generator became operational
+55641,CT-04,64020,CTG4,2020.0,,correction,Greg Miller (OGE),2024-12-07,Proposed plant number changed when generator became operational
+55699,2,56141,2,,,correction,Greg Miller (OGE),2023-12-16,"Matched based on plant address, generator id, and generation"
+55733,CT01,55733,FT01,,,correction,Ben RdO (OGE),2024-12-18,Matched based on generator_id and nameplate cap
+55833,6,55833,CTP,2009.0,,correction,Greg Miller (OGE),2024-12-08,"Matches CAMPD mapping of generator at plant of same name, changes plant ID in 2009"
+55841,A09,55841,CT3,,,correction,Greg Miller (OGE),2025-07-17,CAMPD Facility database mapping
+55841,A10,55841,CT4,,,correction,Greg Miller (OGE),2025-07-17,CAMPD Facility database mapping
+55858,UNT1,55858,UNT1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+55858,UNT2,55858,UNT2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+55965,6A,55965,CT6A,2012.0,,correction,Greg Miller (OGE),2024-12-08,"CAMPD Facility database mapping, changes plant ID in 2013"
+55965,6A,55965,ST6,2012.0,,correction,Greg Miller (OGE),2024-12-08,"CAMPD Facility database mapping, changes plant ID in 2012"
+55965,6B,55965,CT6B,2012.0,,correction,Greg Miller (OGE),2024-12-08,"CAMPD Facility database mapping, changes plant ID in 2015"
+55965,6B,55965,ST6,2012.0,,correction,Greg Miller (OGE),2024-12-08,"CAMPD Facility database mapping, changes plant ID in 2014"
+55965,7A,55965,CT7A,2012.0,,correction,Greg Miller (OGE),2024-12-08,"CAMPD Facility database mapping, changes plant ID in 2017"
+55965,7A,55965,ST7,2012.0,,correction,Greg Miller (OGE),2024-12-08,"CAMPD Facility database mapping, changes plant ID in 2016"
+55965,7B,55965,CT7B,2012.0,,correction,Greg Miller (OGE),2024-12-08,"CAMPD Facility database mapping, changes plant ID in 2019"
+55965,7B,55965,ST7,2012.0,,correction,Greg Miller (OGE),2024-12-08,"CAMPD Facility database mapping, changes plant ID in 2018"
+56104,CT-1,56104,CTG1,,,correction,Greg Miller (OGE),2022-09-23,Manual fuzzy match of generator ID
+56189,6,56189,6,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+56298,CT005,56298,4,,,correction,Greg Miller (OGE),2023-12-16,"Matched based on generator ID, fuel consumption"
+56298,CT006,56298,5,,,correction,Greg Miller (OGE),2023-12-16,"Matched based on generator ID, fuel consumption"
+56350,CT-4A,56350,CT4A,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID
+56350,CT-4B,56350,CT4B,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+56668,CGTC,56668,CGT,2018.0,,correction,Greg Miller (OGE),2024-11-23,Repower of existing generator_id CGTG
+56963,E101,56963,E101,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+56963,E102,56963,E102,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+57185,U001,57185,U001,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+57185,U002,57185,U002,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+57185,U003,57185,U003,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+57480,HGS1,57480,GTG1,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+57842,1,57842,1,2017.0,,correction,Greg Miller (OGE),2024-12-19,"Changes plant code in 2011, EPA catches up in 2017"
+57842,1,57842,1A,2017.0,,correction,Greg Miller (OGE),2024-12-19,"Changes plant code in 2011, EPA catches up in 2017"
+57881,CT4,57881,4,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+57881,CT5,57881,5,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+58413,SCCT1,58413,CXGT1,,,correction,Greg Miller (OGE),2025-07-17,CAMPD Facility database mapping
+58413,SCCT2,58413,CXGT2,,,correction,Greg Miller (OGE),2025-07-17,CAMPD Facility database mapping
+59882,J4,59882,4,,,correction,Greg Miller (OGE),2022-09-23,Manual fuzzy match of generator ID
+59882,J5,59882,5,,,correction,Greg Miller (OGE),2022-09-23,Manual fuzzy match of generator ID
+60345,OCEC1A,60345,1A,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+60345,OCEC1A,60345,1ST,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+60345,OCEC1B,60345,1B,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+60345,OCEC1B,60345,1ST,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+60345,OCEC1C,60345,1C,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+60345,OCEC1C,60345,1ST,,,correction,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+60387,3,60387,GEN3,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+60387,4,60387,GEN4,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+60589,CT-1,60589,GEN1,,,correction,Greg Miller (OGE),2022-09-23,Matched based on generator ID and prime mover code
+60589,CT-2,60589,GEN2,,,correction,Greg Miller (OGE),2022-09-23,Matched based on generator ID and prime mover code
+60910,1GT,60910,NPLPS,,,correction,Greg Miller (OGE),2022-12-15,Matched based on plant ID
+60925,CT1,60925,1A,,,correction,Greg Miller (OGE),2022-12-10,Matched based on generator ID and prime mover code
+60925,CT2,60925,1B,,,correction,Greg Miller (OGE),2022-12-10,Matched based on generator ID and prime mover code
+60926,1A,60926,1A,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+60926,1B,60926,1B,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+60927,1A,60927,1A,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+60927,1B,60927,1B,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
+61028,CT1,61028,CTG1,,,correction,Greg Miller (OGE),2022-09-23,Manual fuzzy match of generator ID
+61028,CT2,61028,CTG2,,,correction,Greg Miller (OGE),2022-09-23,Manual fuzzy match of generator ID
+61035,1,61035,GEN1,,,correction,Greg Miller (OGE),2022-09-23,Manual fuzzy match of generator ID
+61241,CT1,61241,VC-1,,,correction,Greg Miller (OGE),2022-09-23,Manual fuzzy match of generator ID
+61241,CT2,61241,VC-2,,,correction,Greg Miller (OGE),2022-09-23,Manual fuzzy match of generator ID
+61242,CT1,61242,VP-1,,,correction,Greg Miller (OGE),2022-09-23,Manual fuzzy match of generator ID
+61242,CT2,61242,VP-2,,,correction,Greg Miller (OGE),2022-09-23,Manual fuzzy match of generator ID
+61966,CT1,61966,VP2-1,,,correction,Greg Miller (OGE),2023-12-16,"Matched based on generator ID, fuel consumption"
+61966,CT2,61966,VP2-2,,,correction,Greg Miller (OGE),2023-12-16,"Matched based on generator ID, fuel consumption"
+62192,11,62192,11,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID
+62192,12,62192,12,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID
+62548,CT1,62548,SJ-1,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID
+62548,CT2,62548,SJ-2,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID
+62926,CTG-01,62926,1,,,correction,Greg Miller (OGE),2023-12-16,"Matched based on generator ID, fuel consumption"
+62926,CTG-02,62926,2,,,correction,Greg Miller (OGE),2023-12-16,"Matched based on generator ID, fuel consumption"
+62949,P001,62949,GPS1,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+62949,P002,62949,GPS2,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+62949,P003,62949,GPS3,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+63259,DEPC2,63259,DEPC2,,,correction,Greg Miller (OGE),2022-12-15,Matched based on generator ID
+63259,DEPC3,63259,DEPC3,,,correction,Greg Miller (OGE),2022-12-15,Matched based on generator ID
+63259,DEPS1,63259,DEPS1,,,correction,Greg Miller (OGE),2022-12-15,Matched based on generator ID
+63559,1,63559,GT1,,,correction,Greg Miller (OGE),2025-07-17,CAMPD Facility database mapping
+63628,5A-1,63628,5A,2021.0,,correction,Greg Miller (OGE),2024-12-07,5A and 5B change from Mustang to Tinker plant
+63628,5A-2,63628,5A,2021.0,,correction,Greg Miller (OGE),2024-12-07,5A and 5B change from Mustang to Tinker plant
+63628,5B-1,63628,5B,2021.0,,correction,Greg Miller (OGE),2024-12-07,5A and 5B change from Mustang to Tinker plant
+63628,5B-2,63628,5B,2021.0,,correction,Greg Miller (OGE),2024-12-07,5A and 5B change from Mustang to Tinker plant
+63931,1,63931,GEN1,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+63931,2,63931,GEN2,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+64383,CT-1,64383,CTG-1,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID
+64383,CT-2,64383,CTG-2,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID
+64383,CT-3,64383,CTG-3,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID
+64383,CT-4,64383,CTG-4,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID
+64383,CT-5,64383,CTG-5,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID
+64383,CT-6,64383,CTG-6,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID
+64383,CT-7,64383,CTG-7,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID
+64383,CT-8,64383,CTG-8,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID
+64547,CT-1,64547,1,,,correction,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+64547,CT-2,64547,2,,,correction,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+65372,CT-1,65372,CTG-1,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID
+65372,CT-2,65372,CTG-2,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID
+65372,CT-3,65372,CTG-3,,,correction,Greg Miller (OGE),2023-12-16,Matched based on generator ID
+65372,CT-4,65372,CTG-4,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+65372,CT-5,65372,CTG-5,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+65372,CT-6,65372,CTG-6,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+65372,CT-7,65372,CTG-7,,,correction,Greg Miller (OGE),2025-07-17,CAMPD Facility database mapping
+65373,CT-1,65373,CTG-1,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+65373,CT-2,65373,CTG-2,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+65373,CT-3,65373,CTG-3,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+65373,CT-4,65373,CTG-4,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+65373,CT-5,65373,CTG-5,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+65373,CT-6,65373,CTG-6,,,correction,Ben RdO (OGE),2024-12-03,Matched based on generator ID
+65373,CT-7,65373,CTG-7,,,correction,Greg Miller (OGE),2025-07-17,CAMPD Facility database mapping
+65373,CT-8,65373,CTG-8,,,correction,Greg Miller (OGE),2025-07-17,CAMPD Facility database mapping
+66600,CT3,66600,CT1,,,correction,Greg Miller (OGE),2025-07-17,CAMPD Facility database mapping
+66604,CT-1,66604,CTG-1,,,correction,Greg Miller (OGE),2025-07-17,CAMPD Facility database mapping
+66604,CT-2,66604,CTG-2,,,correction,Greg Miller (OGE),2025-07-17,CAMPD Facility database mapping
+66604,CT-3,66604,CTG-3,,,correction,Greg Miller (OGE),2025-07-17,CAMPD Facility database mapping
+66604,CT-4,66604,CTG-4,,,correction,Greg Miller (OGE),2025-07-17,CAMPD Facility database mapping
+66604,CT-5,66604,CTG-5,,,correction,Greg Miller (OGE),2025-07-17,CAMPD Facility database mapping
+66604,CT-6,66604,CTG-6,,,correction,Greg Miller (OGE),2025-07-17,CAMPD Facility database mapping
+66604,CT-8,66604,CTG-8,,,correction,Greg Miller (OGE),2025-07-17,CAMPD Facility database mapping
+66918,GT11,66918,GT11,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+66918,GT11,66918,STG,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+66918,GT12,66918,GT12,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+66918,GT12,66918,STG,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+68386,CT-1,68386,MPP_1,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+68386,CT-2,68386,MPP_2,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+68386,CT-3,68386,MPP_3,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+68386,CT-4,68386,MPP_4,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+68386,CT-5,68386,MPP_5,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+68386,CT-6,68386,MPP_6,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+880102,1,61082,UNIT1,,,correction,eGRID Table C-5,2026-11-21,Puerto Rico unit mapping from eGRID
+880102,2,61082,UNIT2,,,correction,eGRID Table C-5,2026-11-21,Puerto Rico unit mapping from eGRID
+880103,PS1,61149,1,,,addition,eGRID Table C-5,2026-11-21,Puerto Rico unit mapping from eGRID
+880103,PS2,61149,2,,,addition,eGRID Table C-5,2026-11-21,Puerto Rico unit mapping from eGRID
+880103,PS3,61149,3,,,addition,eGRID Table C-5,2026-11-21,Puerto Rico unit mapping from eGRID
+880103,PS4,61149,4,,,addition,eGRID Table C-5,2026-11-21,Puerto Rico unit mapping from eGRID
+880104,COS3,61147,3,,,addition,eGRID Table C-5,2026-11-21,Puerto Rico unit mapping from eGRID
+880104,COS4,61147,4,,,addition,eGRID Table C-5,2026-11-21,Puerto Rico unit mapping from eGRID
+880104,COS5,61147,5,,,addition,eGRID Table C-5,2026-11-21,Puerto Rico unit mapping from eGRID
+880104,COS6,61147,6,,,addition,eGRID Table C-5,2026-11-21,Puerto Rico unit mapping from eGRID
+880105,AG1,61146,1,,,addition,eGRID Table C-5,2026-11-21,Puerto Rico unit mapping from eGRID
+880105,AG2,61146,2,,,addition,eGRID Table C-5,2026-11-21,Puerto Rico unit mapping from eGRID
+880106,SJ10,61148,10,,,addition,eGRID Table C-5,2026-11-21,Puerto Rico unit mapping from eGRID
+880106,SJ7,61148,7,,,addition,eGRID Table C-5,2026-11-21,Puerto Rico unit mapping from eGRID
+880106,SJ8,61148,8,,,addition,eGRID Table C-5,2026-11-21,Puerto Rico unit mapping from eGRID
+880106,SJ9,61148,9,,,addition,eGRID Table C-5,2026-11-21,Puerto Rico unit mapping from eGRID

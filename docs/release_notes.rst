@@ -38,6 +38,10 @@ Bug Fixes & Data Cleaning
   ``utility_id_pudl`` with the largest existing one. Split two utility IDs that had been
   unintentionally combined previously (4C Acquisition and Kelso Community Solar II). See
   issue :issue:`5823` and PR :pr:`5825`.
+* Added manually reviewed corrections and additions to the EPA CAMD-to-EIA crosswalk
+  in :ref:`core_epa__assn_eia_epacamd`, migrated from Open Grid Emissions, and fixed a
+  related deduplication bug in :ref:`core_epa__assn_eia_epacamd_subplant_ids`. See
+  :issue:`5776` and :pr:`5848`. Thanks to :user:`grgmiller` for this contribution!
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
