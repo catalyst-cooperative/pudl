@@ -45,6 +45,38 @@ Performance Improvements
 Developer Experience
 ^^^^^^^^^^^^^^^^^^^^
 
+* Gave the ``core_ferc1__*`` and ``core_ferc714__*`` assets explicit ``deps`` on the
+  ``raw_ferc1_dbf__sqlite``, ``raw_ferc1_xbrl__sqlite``, and
+  ``raw_ferc714_xbrl__sqlite`` prerequisite databases. The dependency previously ran
+  only through unexecutable ``AssetSpec`` layers, so a wide multiprocess executor
+  could start a FERC transform before its SQLite database finished converting,
+  failing the run with ``No DB found``. See issue :issue:`5659` and PR :pr:`5565`.
+* Rebalanced Dagster scheduling priorities in the nightly ETL, using the new shared
+  ``HOT_PATH_OP_TAGS`` (``dagster/priority`` +10) and ``COLD_PATH_OP_TAGS`` (-10)
+  constants in :mod:`pudl.dagster.op_tags`. Every asset upstream of the assets that
+  determine the overall runtime (``out_ferc714__hourly_planning_area_demand``,
+  ``out_eia__monthly_generators`` and
+  ``out_pudl__yearly_assn_eia_ferc1_plant_parts``) is now hot, while extracted-but-not-
+  yet-integrated datasets (FERC Forms 2, 6, and 60, PHMSA gas, EIA AEO, VCE RARE, EPA
+  MATS, and RUS 7 and 12) are cold, so they fill idle executor slots late in the run
+  instead of contending for CPU with the critical path at startup. Added a
+  ``hot_path`` script (:mod:`pudl.scripts.hot_path`) which lists an asset's upstream
+  ancestors and their priorities, to help keep the hot path tagged as the DAG
+  evolves. See issue :issue:`5659` and PR :pr:`5565`.
+* Enlarged the nightly build VM (``c4d-highmem-32``) and raised the nightly executor's
+  ``max_concurrent`` and ``memory-use: high`` concurrency limits, so the extra
+  parallelism doesn't just trade CPU contention for memory contention. Also raised
+  ``OMP_NUM_THREADS`` and set ``NUMEXPR_NUM_THREADS`` for the nightly build. See
+  issue :issue:`5659` and PR :pr:`5565`.
+* Added a ``pudl_dagster_postmortem`` script
+  (:mod:`pudl.scripts.pudl_dagster_postmortem`) that the nightly build runs after
+  the Dagster stage. It re-echoes any OOM-style worker-crash engine events, flags
+  steps that started but never finished, and marks a silently-killed run
+  ``FAILED`` so the instance stays consistent. This is the manual analog of the FERC
+  EQR build's ``run_monitoring``, which cannot apply to the in-process nightly ETL.
+  ``builds/pudl_batch.sh`` also now diagnoses a SIGKILL of the orchestrating
+  process explicitly. See issue :issue:`5659` and PR :pr:`5565`.
+
 .. _release-v2026.12.0:
 
 ---------------------------------------------------------------------------------------
