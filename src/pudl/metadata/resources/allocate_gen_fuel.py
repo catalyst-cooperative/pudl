@@ -35,12 +35,13 @@ USAGE_WARNING_ANNUAL_REPORTERS = {
     "type": "custom",
     "description": (
         "A small number of respondents only report annual totals rather than "
-        "true monthly values. PUDL identifies these respondents using their "
-        "reporting_frequency_code, preferring the entity-level code where "
-        "available (since 2018), falling back to the plant-level code where it "
-        "isn't (e.g. prior to 2018), and defaulting to annual if neither is "
-        "available, then evenly distributes the annual total across all 12 "
-        "months."
+        "true monthly values. PUDL identifies these respondents using the "
+        "entity-level reporting_frequency_code where available (since 2018); "
+        "where it isn't, a data-driven heuristic flags an entity-year as an "
+        "annual lump sum only when exactly one month has a real (non-null, "
+        "non-zero) value and every other month is unreported, otherwise "
+        "assuming monthly reporting. The annual total is then evenly "
+        "distributed across all 12 months."
     ),
 }
 KNOWN_DRAWBACKS_DESCRIPTION = (
