@@ -38,6 +38,10 @@ Bug Fixes & Data Cleaning
   ``utility_id_pudl`` with the largest existing one. Split two utility IDs that had been
   unintentionally combined previously (4C Acquisition and Kelso Community Solar II). See
   issue :issue:`5823` and PR :pr:`5825`.
+* ``subplant_id`` in :ref:`core_epa__assn_eia_epacamd_subplant_ids` is now numbered
+  from each plant's oldest generator to its newest, so changes in input row order no
+  longer renumber subplants. See :issue:`5775` and :pr:`5779`. Thanks to
+  :user:`grgmiller` for this contribution!
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
