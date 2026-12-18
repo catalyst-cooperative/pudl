@@ -26,9 +26,7 @@ def entries():
 def test_heading_prefers_type_field_then_kind_label(entries):
     """Free-text ``type`` wins; known kinds use labels; unknown kinds are titled."""
     assert citations._bibtex_entry_heading(entries["wp"]) == "Working Paper"
-    assert (
-        citations._bibtex_entry_heading(entries["new_a"]) == "Journal or News Article"
-    )
+    assert citations._bibtex_entry_heading(entries["new_a"]) == "Journal Article"
     assert citations._bibtex_entry_heading(entries["novel"]) == "Dataset"
 
 
@@ -57,11 +55,11 @@ def test_citations_media_to_rst(tmp_path):
         headings = [
             line
             for line in text.splitlines()
-            if line in {"Dataset", "Journal or News Article", "Other", "Working Paper"}
+            if line in {"Dataset", "Journal Article", "Other", "Working Paper"}
         ]
         assert headings == [
             "Dataset",
-            "Journal or News Article",
+            "Journal Article",
             "Working Paper",
             "Other",
         ]
