@@ -102,10 +102,46 @@ REPORTING_FREQUENCY_CODE_DESCRIPTION: str = (
 
 
 FIELD_METADATA: dict[str, dict[str, Any]] = {
+    "associated_generators_nameplate_capacity_mwe": {
+        "type": "string",
+        "description": (
+            "Associated generator IDs and nameplate capacities for the unit, "
+            "e.g. 'A1ST (191.8), A1CT (170.1)'."
+        ),
+    },
+    "commercial_operation_date": {
+        "type": "date",
+        "description": "Date the unit began commercial operation.",
+    },
+    "county_code": {
+        "type": "string",
+        "description": "County code.",
+    },
     "delivered_gas_heat_content_mmbtu_per_mcf": {
         "description": "The average annual heat content of gas delivered directly to consumers.",
         "unit": "MMBtu / Mcf",
         "type": "number",
+    },
+    "epa_region": {
+        "type": "string",
+        "description": "EPA region number.",
+    },
+    "fips_code": {
+        "type": "string",
+        "description": "FIPS code for the facility location.",
+    },
+    "max_hourly_hi_rate_mmbtu_hr": {
+        "type": "number",
+        "unit": "MMBtu/h",
+        "description": "Maximum hourly heat input rate.",
+    },
+    "nox_phase": {
+        "type": "string",
+        "description": "NOx phase under the Acid Rain Program.",
+    },
+    "operating_status": {
+        "type": "string",
+        "description": "Operating status of the unit (OPR, RET, or LTCS).",
     },
     "operational_consumption_facility_space_heat_mcf": {
         "description": (
@@ -169,6 +205,14 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
         "unit": "Mcf",
         "type": "number",
     },
+    "owner_operator": {
+        "type": "string",
+        "description": "Owner and operator of the facility.",
+    },
+    "primary_rep_info": {
+        "type": "string",
+        "description": "Primary representative information for the facility.",
+    },
     "producer_lease_use_mcf": {
         "description": (
             "The total volume of gas used in the company's well, field and lease operations. This field should only be reported by producers. Reference conditions for measurement are 14.73 psia and 60° Fahrenheit."
@@ -210,6 +254,18 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
         ),
         "unit": "Mcf",
         "type": "number",
+    },
+    "program_code": {
+        "type": "string",
+        "description": "EPA emissions trading program code(s) the unit reports under.",
+    },
+    "so2_phase": {
+        "type": "string",
+        "description": "SO2 phase under the Acid Rain Program.",
+    },
+    "source_category": {
+        "type": "string",
+        "description": "Source category of the facility (e.g. Electric Utility).",
     },
     "total_disposition_mcf": {
         "description": (
