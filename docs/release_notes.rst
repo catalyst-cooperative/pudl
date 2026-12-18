@@ -229,13 +229,17 @@ Bug Fixes & Data Cleaning
   i.e. assumed to be reported monthly -- this is far more accurate than the
   plant-level ``reporting_frequency_code_plant`` fallback used previously, which
   was never populated for genuine annual reporters and had an ~11% false-positive
-  rate against known-monthly entities. Also fixed a related bug where, for an
-  entity-year with fewer than 12 monthly rows (e.g. a generator that began
-  operating partway through the year), the annual total was divided by a
-  hardcoded 12 and only written onto the rows that already existed, silently
-  discarding the undistributed remainder; it's now divided by the actual number
-  of rows so the total is always conserved. Thanks to :user:`grgmiller` for
+  rate against known-monthly entities. Also fixed a related bug where an annual
+  total was divided across however many monthly rows happened to survive upstream
+  null-dropping, rather than the full 12 -- for an annual-flagged entity-year with
+  fewer than 12 rows, the missing calendar months are now inserted first, so the
+  total is always spread across the full year it's meant to cover regardless of
+  how many rows happened to survive upstream. Thanks to :user:`grgmiller` for
   identifying and fixing this. See issue :issue:`5420` and PR :pr:`5820`.
+* Narrowly updated ``allocate_gen_fuel.py`` so that generators must now
+  report *non-zero* generator-specific generation to be rescued from removal
+  once its annual status says "retired" or "proposed". See :issue:`5810` and
+  :pr:`5831`. Thanks to :user:`grgmiller` for this contribution!
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
