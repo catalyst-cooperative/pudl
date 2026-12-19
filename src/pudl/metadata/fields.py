@@ -8909,6 +8909,14 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
             "The record in the changelog is valid until this date. The record is valid from the report_date up until but not including the valid_until_date."
         ),
     },
+    "valid_until_year": {
+        "type": "integer",
+        "description": (
+            "The EPA-EIA crosswalk mapping in this record is valid until this "
+            "report_year. The record is valid from report_year up until but not "
+            "including valid_until_year."
+        ),
+    },
     "variable_peak_pricing": {
         "type": "boolean",
         "description": (
