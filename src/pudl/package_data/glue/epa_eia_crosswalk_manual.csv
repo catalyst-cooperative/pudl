@@ -127,7 +127,8 @@ plant_id_epa,emissions_unit_id_epa,plant_id_eia,generator_id,start_year,end_year
 1570,9,1570,9,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
 1571,1,65285,ST1,2021.0,,correction,Greg Miller (OGE),2024-11-23,This generator switches plant IDs the year it retires (2021)
 1571,2,65285,ST2,2021.0,,correction,Greg Miller (OGE),2024-11-23,This generator switches plant IDs the year it retires (2021)
-1571,SMECO,65285,GT1,2021.0,2022.0,correction,Greg Miller (OGE),2024-11-23,This generator switches plant IDs for two years then switches back to its original plant ID
+1571,SMECO,1571,SGT1,,2016.0,correction,Greg Miller (OGE),2026-12-19,"CAMPD lists SGT1 (93 MW, online 1990-06) as the generator associated with this unit. EIA-860 moved SGT1 from 1571 to NRG Chalk Point CT (61890) in 2017. EIA-923 kept reporting its fuel under 1571 until 61890 first reported in July 2018. Replaces a 2021-2022 mapping to 65285 GT1, which followed the move of GT1 (16 MW, no CEMS unit)"
+1571,SMECO,61890,SGT1,2017.0,,correction,Greg Miller (OGE),2026-12-19,"CAMPD lists SGT1 (93 MW, online 1990-06) as the generator associated with this unit. EIA-860 moved SGT1 from 1571 to NRG Chalk Point CT (61890) in 2017. EIA-923 kept reporting its fuel under 1571 until 61890 first reported in July 2018. Replaces a 2021-2022 mapping to 65285 GT1, which followed the move of GT1 (16 MW, no CEMS unit)"
 1588,4,1588,4,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 1588,5,1588,5,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 1588,6,1588,6,,,correction,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
@@ -224,6 +225,8 @@ plant_id_epa,emissions_unit_id_epa,plant_id_eia,generator_id,start_year,end_year
 2953,5B-1,63628,5B,2019.0,2020.0,addition,Greg Miller (OGE),2024-12-07,5A and 5B change from Mustang to Tinker plant
 2953,5B-2,2953,5B,,2018.0,addition,Greg Miller (OGE),2024-12-07,5A and 5B change from Mustang to Tinker plant
 2953,5B-2,63628,5B,2019.0,2020.0,addition,Greg Miller (OGE),2024-12-07,5A and 5B change from Mustang to Tinker plant
+3006,7,3006,GEN1,2025.0,,addition,Greg Miller (OGE),2026-12-19,"EPA has reported this unit under Anadarko (3006) since it came online in 2001, while EIA reported it under WFEC GenCo (55655) from 2001 to 2024. EIA-860 and EIA-923 moved it into Anadarko (3006) in 2025"
+3006,8,3006,GEN2,2025.0,,addition,Greg Miller (OGE),2026-12-19,"EPA has reported this unit under Anadarko (3006) since it came online in 2001, while EIA reported it under WFEC GenCo (55655) from 2001 to 2024. EIA-860 and EIA-923 moved it into Anadarko (3006) in 2025"
 3148,1,3148,1,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 3148,2,3148,2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 3176,6,3176,6,,,correction,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
