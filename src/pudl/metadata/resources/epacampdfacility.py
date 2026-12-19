@@ -18,15 +18,15 @@ identifiers. Keyed by ``plant_id_epa`` (the ORIS code).""",
                 "plant_id_epa",
                 "plant_name_epa",
                 "state",
+                "state_id_fips",
+                "county",
+                "county_id_fips",
                 "latitude",
                 "longitude",
                 "source_category",
                 "owner_operator",
                 "epa_region",
                 "nerc_region",
-                "county",
-                "county_code",
-                "fips_code",
             ],
             "primary_key": ["plant_id_epa"],
         },
@@ -41,8 +41,8 @@ identifiers. Keyed by ``plant_id_epa`` (the ORIS code).""",
                 "EPA CAMPD emissions unit attributes, by report year."
             ),
             "additional_details_text": """One row per CAMD unit-year, with unit type,
-fuel, operating status, emission controls, and the associated generator IDs and
-nameplate capacities. Keyed by ``(plant_id_epa, emissions_unit_id_epa, report_year)``.
+fuel, operating status, emission controls, and stack associations. Keyed by
+``(plant_id_epa, emissions_unit_id_epa, report_year)``.
 
 The ``operating_status`` values are mapped to the CAMD codes ``OPR`` (operating),
 ``RET`` (retired), and ``LTCS`` (long-term cold storage).""",
@@ -67,11 +67,65 @@ The ``operating_status`` values are mapped to the CAMD codes ``OPR`` (operating)
                 "pm_controls",
                 "hg_controls",
                 "max_hourly_hi_rate_mmbtu_hr",
-                "associated_generators_nameplate_capacity_mwe",
             ],
             "primary_key": [
                 "plant_id_epa",
                 "emissions_unit_id_epa",
+                "report_year",
+            ],
+        },
+        "sources": ["epacampdfacility"],
+        "field_namespace": "epacampdfacility",
+        "etl_group": "epacampdfacility",
+        "create_database_schema": True,
+    },
+    "core_epacampdfacility__scd_generators": {
+        "description": {
+            "additional_summary_text": (
+                "EPA CAMPD generator nameplate capacities, by report year."
+            ),
+            "additional_details_text": """One row per CAMD generator-year, with the
+generator's nameplate capacity. Derived from the associated generator lists on the
+unit attributes. Keyed by ``(plant_id_epa, generator_id_epa, report_year)``.""",
+        },
+        "schema": {
+            "fields": [
+                "plant_id_epa",
+                "generator_id_epa",
+                "report_year",
+                "nameplate_capacity_mw",
+            ],
+            "primary_key": [
+                "plant_id_epa",
+                "generator_id_epa",
+                "report_year",
+            ],
+        },
+        "sources": ["epacampdfacility"],
+        "field_namespace": "epacampdfacility",
+        "etl_group": "epacampdfacility",
+        "create_database_schema": True,
+    },
+    "core_epacampdfacility__assn_unit_generator": {
+        "description": {
+            "additional_summary_text": (
+                "Association between EPA CAMD units and generators."
+            ),
+            "additional_details_text": """One row per unit-generator-year, linking each
+CAMD emissions unit to its associated generators. Keyed by
+``(plant_id_epa, emissions_unit_id_epa, generator_id_epa, report_year)``.""",
+        },
+        "schema": {
+            "fields": [
+                "plant_id_epa",
+                "emissions_unit_id_epa",
+                "generator_id_epa",
+                "report_year",
+            ],
+            "primary_key": [
+                "plant_id_epa",
+                "emissions_unit_id_epa",
+                "generator_id_epa",
                 "report_year",
             ],
         },

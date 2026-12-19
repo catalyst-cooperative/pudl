@@ -102,20 +102,9 @@ REPORTING_FREQUENCY_CODE_DESCRIPTION: str = (
 
 
 FIELD_METADATA: dict[str, dict[str, Any]] = {
-    "associated_generators_nameplate_capacity_mwe": {
-        "type": "string",
-        "description": (
-            "Associated generator IDs and nameplate capacities for the unit, "
-            "e.g. 'A1ST (191.8), A1CT (170.1)'."
-        ),
-    },
     "commercial_operation_date": {
         "type": "date",
         "description": "Date the unit began commercial operation.",
-    },
-    "county_code": {
-        "type": "string",
-        "description": "County code.",
     },
     "delivered_gas_heat_content_mmbtu_per_mcf": {
         "description": "The average annual heat content of gas delivered directly to consumers.",
@@ -126,14 +115,15 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
         "type": "string",
         "description": "EPA region number.",
     },
-    "fips_code": {
-        "type": "string",
-        "description": "FIPS code for the facility location.",
-    },
     "max_hourly_hi_rate_mmbtu_hr": {
         "type": "number",
         "unit": "MMBtu/h",
         "description": "Maximum hourly heat input rate.",
+    },
+    "nameplate_capacity_mw": {
+        "type": "number",
+        "unit": "MW",
+        "description": "Nameplate capacity of the generator.",
     },
     "nox_phase": {
         "type": "string",
