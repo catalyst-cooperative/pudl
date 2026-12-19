@@ -31,6 +31,7 @@ from pudl.deploy.github import dispatch_github_workflow
 from pudl.deploy.zenodo_metadata import get_latest_release_tag
 from pudl.helpers import run_git
 from pudl.logging_helpers import configure_root_logger, get_logger
+from pudl.metadata.ferc import published_metadata_files
 
 logger = get_logger(__name__)
 
@@ -248,6 +249,7 @@ def prepare_outputs_for_distribution(local_path: Path, build_path: UPath) -> Non
 
     Takes raw ETL output structure and produces distribution-ready outputs:
     - Moves parquet files from parquet/ subdirectory to root
+    - Copies the compiled FERC accounts and schedules JSON files to root
     - Compresses SQLite databases with maximum compression
     - Creates parquet archive (no compression, already compressed)
     - Removes test databases and temporary directories
@@ -319,6 +321,11 @@ def prepare_outputs_for_distribution(local_path: Path, build_path: UPath) -> Non
 
     # Remove parquet directory
     shutil.rmtree(pudl_parquet_dir)
+
+    # Publish the compiled FERC charts of accounts and schedule indexes next to the
+    # raw FERC datapackage descriptors they describe.
+    for name, source in published_metadata_files().items():
+        shutil.copyfile(source, local_path / name)
 
     # Compress SQLite databases in parallel. zlib (used by ZIP_DEFLATED) releases
     # the GIL during actual compression, and each file is fully independent, so a
