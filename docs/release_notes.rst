@@ -24,6 +24,10 @@ Expanded Data Coverage
 
 Documentation
 ^^^^^^^^^^^^^
+* Reorganized the direct download links on the :doc:`Data Access <data_access>` page
+  into collapsible tables with each file's format, years and size, including the new
+  FERC metadata files. Recommended Parquet and DuckDB over the deprecated SQLite files.
+  See PR :pr:`5872`.
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
