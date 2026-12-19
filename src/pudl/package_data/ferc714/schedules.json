@@ -1,0 +1,133 @@
+[
+  {
+    "title": "List of Schedules",
+    "description": "The list of schedules for FERC Form 714, the Annual Electric Balancing Authority Area and Planning Area Report, as carried in the XBRL filing. Balancing authority area respondents complete the identification (Part I), balancing authority area schedules (Part II), and Part IV; planning area respondents complete Parts I, III, and IV. Carries no operating data.",
+    "pudl_tables": [],
+    "xbrl_tables": [
+      "list_of_schedules_01_0_duration"
+    ],
+    "dbf_tables": [],
+    "schedule": "01_0",
+    "ferc_accounts": [],
+    "other_form_accounts": {}
+  },
+  {
+    "title": "Identification and Certification",
+    "description": "Part I of Form 714: respondent identification (utility code, legal name, company and legal entity identifiers, mailing address), the respondent type (balancing authority area, planning area, or both, with the area names, and whether unit dispatch is not based on economic dispatch of thermal units), the report year or period, the contact person (name, title, e-mail, telephone), the certifying official and date, and whether the filing is original or revised, with an explanation for revisions. This is the source of respondent and planning area identity for the other Form 714 data in PUDL.",
+    "pudl_tables": [
+      "core_ferc714__respondent_id"
+    ],
+    "xbrl_tables": [
+      "identification_and_certification_01_1_duration"
+    ],
+    "dbf_tables": [],
+    "schedule": "01_1",
+    "ferc_accounts": [],
+    "other_form_accounts": {}
+  },
+  {
+    "title": "Generating Plants Included in Reporting Balancing Authority Area",
+    "description": "Part II, Schedule 1: every generating plant within the respondent's balancing authority area that the area's operators control, meter, or otherwise have data for, plus dynamically scheduled plants or units outside the area (identified as such). For each plant, reports the electric utility name, plant name, available capacity at the hour of the annual peak demand on net energy for load (MW), and the integrated net load on the plant at that hour (MW), with column totals. Only plants with generators in operating or standby status are reported, and the totals reconcile to Schedules 2 and 3.",
+    "pudl_tables": [],
+    "xbrl_tables": [
+      "generating_plants_included_in_reporting_balancing_authority_area_02_1_duration",
+      "generating_plants_included_in_reporting_balancing_authority_area_totals_02_1_duration"
+    ],
+    "dbf_tables": [],
+    "schedule": "02_1",
+    "ferc_accounts": [],
+    "other_form_accounts": {}
+  },
+  {
+    "title": "Balancing Authority Area Monthly Capabilities at Time of Monthly Peak Demand",
+    "description": "Part II, Schedule 2: for each month, the net capability of the balancing authority area at the time of the monthly peak demand, based on net energy for load. Reports available capability from plants (MW), unavailable capability due to planned, unplanned, and other outages and deratings, the resulting net capability from plants reported on Schedule 1, and net unit or firm capability external to the area (available and not available), with the total capability. The value for the month of the annual peak must agree with Schedule 1.",
+    "pudl_tables": [],
+    "xbrl_tables": [
+      "balancing_authority_area_monthly_capabilities_at_time_of_monthly_peak_demand_02_2_duration"
+    ],
+    "dbf_tables": [],
+    "schedule": "02_2",
+    "ferc_accounts": [],
+    "other_form_accounts": {}
+  },
+  {
+    "title": "Balancing Authority Area Net Energy for Load and Peak Demand Sources by Month",
+    "description": "Part II, Schedule 3: for each month and the year, the balancing authority area's net energy for load (the energy the area requires internally including losses) as net generation plus net actual interchange (MWh), with monthly minimum demand and the sources of load at the time of the monthly peak demand: output of generating plants, unit or firm purchases and sales, net non-firm and inadvertent interchange, and the resulting monthly peak demand (MW). Totals reconcile to Schedules 1 and 5.",
+    "pudl_tables": [],
+    "xbrl_tables": [
+      "balancing_authority_area_net_energy_for_load_and_peak_demand_sources_by_month_02_3_duration"
+    ],
+    "dbf_tables": [],
+    "schedule": "02_3",
+    "ferc_accounts": [],
+    "other_form_accounts": {}
+  },
+  {
+    "title": "Adjacent Balancing Authority Area Interconnections",
+    "description": "Part II, Schedule 4: each balancing authority area adjacent to the respondent's area with which there is actual or scheduled interchange, with the names of the interconnection lines or buses and the line or bus voltage (kV). Identifies the physical interconnections underlying the interchange totals on Schedule 5.",
+    "pudl_tables": [],
+    "xbrl_tables": [
+      "adjacent_balancing_authority_area_interconnections_02_4_duration"
+    ],
+    "dbf_tables": [],
+    "schedule": "02_4",
+    "ferc_accounts": [],
+    "other_form_accounts": {}
+  },
+  {
+    "title": "Balancing Authority Area Scheduled and Actual Interchange",
+    "description": "Part II, Schedule 5: annual interchange of energy with each adjacent balancing authority area, in MWh: scheduled interchange received and delivered, and actual interchange received and delivered, with totals. The difference between total actual received and delivered must equal net interchange in Schedule 3, with any difference explained in a footnote.",
+    "pudl_tables": [],
+    "xbrl_tables": [
+      "balancing_authority_area_scheduled_and_actual_interchange_02_5_duration",
+      "balancing_authority_area_scheduled_and_actual_interchange_totals_02_5_duration"
+    ],
+    "dbf_tables": [],
+    "schedule": "02_5",
+    "ferc_accounts": [],
+    "other_form_accounts": {}
+  },
+  {
+    "title": "Balancing Authority Area System Lambda Data and Description of Economic Dispatch",
+    "description": "Part II, Schedule 6: for areas where demand following is mainly done by thermal units, the hourly system lambda (the single incremental cost of energy from the economic dispatch function of automatic generation control) for every hour of the year, with the time zone and the days daylight saving time was observed, plus a narrative description of the economic dispatch method. Unavailable hours are footnoted. Areas that do not dispatch thermal units economically indicate so on the identification page.",
+    "pudl_tables": [],
+    "xbrl_tables": [
+      "balancing_authority_area_system_lambda_data_and_description_of_economic_dispatch_02_6_duration",
+      "balancing_authority_area_system_lambda_data_and_description_of_economic_dispatch_02_6_instant"
+    ],
+    "dbf_tables": [],
+    "schedule": "02_6",
+    "ferc_accounts": [],
+    "other_form_accounts": {}
+  },
+  {
+    "title": "Electric Utilities That Compose the Planning Area",
+    "description": "Part III, Schedule 1: each electric utility, including the respondent, that makes up the planning area, with its coincident summer and winter peak demand in megawatts. Defines the membership of the planning area whose hourly demand is reported on Schedule 2.",
+    "pudl_tables": [],
+    "xbrl_tables": [
+      "electric_utilities_that_compose_the_planning_area_03_1_duration"
+    ],
+    "dbf_tables": [],
+    "schedule": "03_1",
+    "ferc_accounts": [],
+    "other_form_accounts": {}
+  },
+  {
+    "title": "Planning Area Hourly Demand and Forecast Summer and Winter Peak Demand and Annual Net Energy for Load",
+    "description": "Part III, Schedule 2: the planning area's actual hourly demand in megawatts for every hour of the year (365 or 366 rows by 24 hourly columns, with the time zone and the days daylight saving time was observed, and zeros with footnotes for unavailable hours), and a ten-year forecast of summer and winter peak demand (MW) and annual net energy for load (MWh). The hourly data populate the PUDL planning area hourly demand tables and the forecast populates the yearly forecast table.",
+    "pudl_tables": [
+      "core_ferc714__hourly_planning_area_demand",
+      "core_ferc714__yearly_planning_area_demand_forecast",
+      "out_ferc714__hourly_planning_area_demand"
+    ],
+    "xbrl_tables": [
+      "planning_area_hourly_demand_and_forecast_summer_and_winter_peak_demand_and_annual_net_energy_for_load_03_2_duration",
+      "planning_area_hourly_demand_and_forecast_summer_and_winter_peak_demand_and_annual_net_energy_for_load_03_2_instant",
+      "planning_area_hourly_demand_and_forecast_summer_and_winter_peak_demand_and_annual_net_energy_for_load_table_03_2_duration"
+    ],
+    "dbf_tables": [],
+    "schedule": "03_2",
+    "ferc_accounts": [],
+    "other_form_accounts": {}
+  }
+]

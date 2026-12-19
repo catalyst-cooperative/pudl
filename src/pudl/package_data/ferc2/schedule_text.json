@@ -1,0 +1,340 @@
+{
+  "1": {
+    "description": "Respondent identification and corporate officer certification for the natural gas company: exact legal name, previous name and date of change, principal office address, contact person (name, title, address, telephone), whether the filing is an original or resubmission, the report date, and the certifying officer's attestation that the report conforms to the Uniform System of Accounts.",
+    "extra_dbf_tables": [
+      "f2_001_ident_attsttn",
+      "f2a_001_ident_attsttn"
+    ]
+  },
+  "2": {
+    "description": "The form's List of Schedules for natural gas companies (Pages 2-4), indexing every Form 2 schedule by title and reference page number, with a date-revised and remarks column in which the filer enters none, not applicable, or NA for schedules with no information. It carries no financial data of its own.",
+    "title": "List of Schedules (Natural Gas Company)",
+    "extra_dbf_tables": [
+      "f2_002_list_schedules",
+      "f2_002_list_schedules_a",
+      "f2a_002_list_schedules"
+    ]
+  },
+  "101": {
+    "description": "General corporate information: the officer with custody of the general books of account and where the books are kept, the state and date of incorporation (including any special law), whether the property was held by a receiver or trustee during the year, the type of gas utility service provided and the states served, any reorganization, merger or consolidation, and the number of employees."
+  },
+  "102": {
+    "description": "Control over the respondent at year end: each corporation, partnership, business trust or similar organization that directly, indirectly, or jointly held control, with the type of control (M main parent, D direct, I indirect, J joint), state of incorporation, and percent of voting stock owned. Holding company chains and trustee details are given in footnotes."
+  },
+  "103": {
+    "description": "Corporations, business trusts, and similar organizations controlled directly or indirectly by the respondent at any time during the year: company name, type of control (D direct, I indirect, J joint), kind of business, percent of voting stock owned, and footnote references. Control is defined by the Uniform System of Accounts."
+  },
+  "107": {
+    "description": "The ten security holders with the highest voting power at the most recent stock book closing: name, title and address, and the number of votes each could cast in total and by common stock, preferred stock, and other securities, with totals for all voting securities and the number of security holders. Trust particulars are given in footnotes."
+  },
+  "108": {
+    "description": "Narrative disclosure of important changes during the year, answered in numbered inquiries: franchise rights acquired or relinquished, acquisitions or mergers, purchases and sales of operating units, important leaseholds, important extensions or reductions of the transmission or distribution system, securities and obligations issued, contracts with officers and directors, wage scale changes, and regulatory proceedings and other significant events."
+  },
+  "110": {
+    "description": "Comparative balance sheet, assets and other debits, at the end of the current year and the prior year-end, with a reference page for each line: utility plant (Accounts 101-106, 114), construction work in progress (107), accumulated provisions for depreciation, amortization and depletion (108, 110, 111, 115), nuclear fuel (120.1-120.6), other property and investments (121-128), current and accrued assets (131-174, including gas stored in Accounts 117.1-117.4 and 164.1-164.3), and deferred debits (181-190). The liabilities side is on Schedule 112.",
+    "other_form_accounts": {
+      "1": [
+        "183"
+      ]
+    }
+  },
+  "112": {
+    "description": "Comparative balance sheet, liabilities and other credits, at the end of the current year and the prior year-end, with a reference page for each line: proprietary capital (Accounts 201-219), long-term debt (221-226), other noncurrent liabilities (227-230), current and accrued liabilities (231-245), and deferred credits (252-257, 281-283). Pairs with Schedule 110 (assets and other debits)."
+  },
+  "114": {
+    "description": "Statement of income for the year (and by quarter in quarterly filings), in total and by electric, gas, and other utility function: gas operating revenues (Account 400 and revenue accounts), operation and maintenance expenses, depreciation, depletion and amortization (403-407), taxes (408.1-411), other income and deductions (415-421), interest charges (427-431), extraordinary items, and net income, with reference pages to the supporting schedules."
+  },
+  "117": {
+    "description": "Statement of accumulated comprehensive income and hedging activities for the year to date, net of tax: unrealized gains and losses on available-for-sale securities, minimum pension liability adjustments, foreign currency hedges, other adjustments, interest rate swap and other cash flow hedges, totals recorded in Account 219, and the link to net income and comprehensive income. Fair value hedges are explained in a footnote."
+  },
+  "118": {
+    "description": "Statement of retained earnings for the year: beginning balances, credits and debits to unappropriated retained earnings (Accounts 433 and 436-439), appropriations (Accounts 215, 215.1), unappropriated undistributed subsidiary earnings (Account 216.1, with Account 418.1 equity earnings), dividends declared by class of stock, adjustments to opening balances, and ending balances for the current and previous periods."
+  },
+  "120": {
+    "description": "Statement of cash flows for the year to date: cash flows from operating activities (net income, noncash charges and credits to income, changes in operating assets and liabilities), investing activities (gas plant construction and acquisition, investments, proceeds from disposals) and financing activities (debt and stock issuance and retirement, dividends), with the net change in cash and cash equivalents reconciled to the balance sheet. Current and previous year-to-date columns."
+  },
+  "122.1": {
+    "description": "Notes to financial statements: disclosures on the balance sheet, income statement, retained earnings statement and cash flow statement, at the same level of detail required for general purpose financial statements, including significant contingent assets and liabilities, IRS actions on income taxes, dividends in arrears on cumulative preferred stock, accounting policy changes, and other required disclosures.",
+    "extra_dbf_tables": [
+      "f2_122_note_fin_stmnt"
+    ]
+  },
+  "200": {
+    "description": "Summary of utility plant and the accumulated provisions for depreciation, amortization and depletion for the current quarter or year, split by function: total company, electric, gas, other, and common. Covers plant in service, plant leased to others, plant held for future use, construction work in progress, and acquisition adjustments, with the accumulated provisions that offset them (Accounts 101-103, 106, 107, 108 and related).",
+    "extra_accounts": [
+      "101",
+      "102",
+      "103",
+      "106",
+      "107",
+      "108"
+    ]
+  },
+  "204": {
+    "description": "Original cost of gas plant in service by prescribed plant account, covering Account 101 (Gas Plant in Service, classified), 102 (purchased or sold), 103 (experimental, unclassified) and 106 (completed construction not classified). Organized into intangible plant (301-303), production and gathering plant, products extraction, underground storage, other storage, transmission, distribution, and general plant accounts (through 399), each with beginning balance, additions, retirements, adjustments, transfers and ending balance."
+  },
+  "212": {
+    "description": "Gas property and capacity leased from others for gas operations, for leases whose average annual payment over the initial term exceeds $500,000: lessor name and whether it is an associated company, a description of the leased property or capacity, and lease payments for the current year, with a total."
+  },
+  "213": {
+    "description": "Gas property and capacity leased to others for gas operations, for leases whose average annual income over the initial term exceeds $500,000: lessee name and whether it is an associated company, a description of each facility or leased capacity classified as gas plant in service, and lease payments received for the year, with a total."
+  },
+  "214": {
+    "description": "Gas plant held for future use (Account 105): each property with original cost of $1,000,000 or more, listed with description and location, the date originally included in the account, the date expected to enter utility service, and the balance at end of year. Smaller items are grouped, and for property previously used in operations the dates utility use was discontinued and cost transferred to Account 105 are also given.",
+    "extra_accounts": [
+      "104"
+    ]
+  },
+  "216": {
+    "description": "Construction work in progress for gas plant (Account 107): description of each project in process of construction, its balance at end of year, and the estimated additional cost of the project. Research, development and demonstration projects are listed last, and minor projects (under $1,000,000) may be grouped."
+  },
+  "217": {
+    "description": "Non-traditional rate treatment afforded new projects under the Commission's Certificate Policy Statement for interstate pipelines: each facility granted such treatment, the CP docket number, the type of rate treatment approved (for example incremental or at risk), and the related amounts in gas plant in service (Account 101), accumulated depreciation (Account 108), and associated accounts such as accumulated deferred income taxes (190, 281-283) and depreciation expense."
+  },
+  "218": {
+    "description": "Description of construction overhead procedures: for each overhead, the nature of work covered, the procedure for determining the amount capitalized, the method of distribution to construction jobs, whether rates differ by type of construction, and whether overhead is directly or indirectly assigned. Also shows the computation of allowance for funds used during construction (AFUDC) rates under Gas Plant Instruction 3(17): average short-term debt, short-term interest, long-term debt, preferred stock, and common equity with capitalization ratios and cost rates."
+  },
+  "219": {
+    "description": "Accumulated provision for depreciation of gas utility plant (Account 108): beginning balance, depreciation provisions for the year (Accounts 403, 403.1 and related), net charges for plant retired, cost of removal, salvage and other adjustments, and the ending balance, in total and for gas plant in service, plant held for future use (Account 105) and plant leased to others (Account 104), followed by a breakdown by functional classification. Explains differences from retirements on Schedule 204."
+  },
+  "220": {
+    "description": "Gas stored (Accounts 117.1-117.4 and 164.1-164.3) in dekatherms and dollars: base gas, system balancing gas, other noncurrent gas, gas owed to system gas, current gas (Account 164.1), and liquefied natural gas held for processing and for storage (164.2, 164.3), showing beginning balance, gas received and delivered, adjustments, encroachments on base gas, and the ending balance, with the basis for current and noncurrent segregation and the storage accounting method in footnotes."
+  },
+  "222": {
+    "description": "Investments in Accounts 123 (investments in associated companies), 124 (other investments), and 136 (temporary cash investments), listed under each account by security: description (issuer, class and series, principal amount, interest rate), whether pledged, date acquired and matured, book cost at beginning of year, purchases, sales and other changes, and ending book cost, plus revenue and gain or loss. Minor investments are grouped."
+  },
+  "224": {
+    "description": "Investments in subsidiary companies (Account 123.1), listed by subsidiary: securities owned (with date acquired and maturity), investment advances (notes and open accounts subject to repayment), and equity in undistributed subsidiary earnings (including Account 418.1 equity earnings), with amounts at beginning of year, revenues, disposals, and ending balance. Each company is sub-totaled."
+  },
+  "230a": {
+    "description": "Prepayments (Account 165) at end of year by nature of payment: prepaid insurance, prepaid rents, prepaid taxes, prepaid interest, and miscellaneous prepayments, with balances. The same form page also holds extraordinary property losses (Account 182.1) and unrecovered plant and regulatory study costs (Account 182.2), reported on 230b and 230c.",
+    "extra_dbf_tables": [
+      "f2_230_prepayments"
+    ]
+  },
+  "230b": {
+    "description": "Extraordinary property losses (Account 182.1): description of each loss including the date of loss, the date of Commission authorization to use the account and the amortization period, with the balance at beginning of year, losses recognized during the year, the account written off to, and the balance at end of year.",
+    "extra_dbf_tables": [
+      "f2_230_extra_losses"
+    ]
+  },
+  "230c": {
+    "description": "Unrecovered plant and regulatory study costs (Account 182.2): description of each item including the date of Commission authorization and the amortization period, with the balance at beginning of year, amounts recognized during the year, the account written off to, and the balance at end of year.",
+    "extra_dbf_tables": [
+      "f2_230_unrec_costs"
+    ]
+  },
+  "232": {
+    "description": "Other regulatory assets (Account 182.3) created through ratemaking actions, listed by description and purpose with the amortization period and the regulatory citation (Commission order, state order, or court decision) authorizing each: balance at beginning of period, debits, credits (with the account charged), and balance at end of period. Minor items (under 5 percent of the balance or $250,000, whichever is less) may be grouped, and deferred regulatory commission expenses reported on Schedule 350 are shown separately."
+  },
+  "233": {
+    "description": "Miscellaneous deferred debits (Account 186) itemized by description with the amortization period: balance at beginning of year (excluding miscellaneous work in progress), debits, credits (with the account credited and amount), and balance at end of year. Minor items under $250,000 may be grouped by class."
+  },
+  "234": {
+    "description": "Accumulated deferred income taxes (Account 190) by account subdivision for electric, gas, and other functions: balance at beginning of year, amounts debited to Account 410.1 and credited to Account 411.1 (utility operating income) and to Accounts 410.2 and 411.2 (other income and deductions), adjustments with the accounts debited and credited, and balance at end of year. A footnote summarizes the type and amount of deferred taxes that could be included in jurisdictional recourse rates."
+  },
+  "250": {
+    "description": "Common and preferred capital stock at year end (Accounts 201 and 204; reacquired stock in Account 217): class and series of stock and name of stock exchange, shares authorized, par or stated value, call price, shares and amounts outstanding per the balance sheet, and shares and amounts held by the respondent as reacquired stock or in sinking and other funds, with separate totals for common and preferred stock and dividend rates for preferred."
+  },
+  "252": {
+    "description": "Capital stock subscribed (Accounts 202 common, 205 preferred), capital stock liability for conversion (203 common, 206 preferred), premium on capital stock (207), and installments received on capital stock (212): for each account the amounts and number of shares applying to each class and series of stock, with the subscription price and balance due for subscribed stock and a footnote describing any conversion liability."
+  },
+  "253": {
+    "description": "Other paid-in capital by account, each with beginning balance, changes, and ending balance reconciled to the balance sheet (Schedule 112): donations received from stockholders (Account 208), reduction in par or stated value of capital stock (209), gain on resale or cancellation of reacquired capital stock (210), and miscellaneous paid-in capital (211). Changes in each account are explained with the accounting entries."
+  },
+  "255.1": {
+    "description": "Supplemental statement describing security financing and refinancing transactions during the year: securities issued or assumed and securities refunded or retired, identified by Commission authorization numbers and dates, with the full accounting for the principal, par or stated value of each class and series and for premiums, discounts, expenses, and gains or losses, including unamortized amounts on securities retired or refunded. Free-text.",
+    "extra_dbf_tables": [
+      "f2_255_securities"
+    ]
+  },
+  "256": {
+    "description": "Long-term debt in Accounts 221 (bonds), 222 (reacquired bonds), 223 (advances from associated companies) and 224 (other long-term debt), by class and series of obligation and name of stock exchange: nominal date of issue, date of maturity, amount outstanding, interest rate and interest for the year (Accounts 427 and 430), and amounts held by the respondent. Advances from associated companies are split into notes and open accounts, and receivers' certificates show the court and order date."
+  },
+  "258": {
+    "description": "Unamortized debt expense (Account 181), unamortized premium on long-term debt (Account 225), and unamortized discount on long-term debt (Account 226), by designation of long-term debt: principal amount originally issued, total expense, premium or discount, amortization period start and end dates, balance at beginning and end of year, and amortization charged to Accounts 428 and 429. Treatment of issues redeemed during the year is given in footnotes."
+  },
+  "260": {
+    "description": "Unamortized loss (Account 189) and unamortized gain (Account 257) on reacquired debt, by designation of long-term debt: maturity date, date reacquired, principal amount reacquired, net gain or loss on reacquisition (General Instruction 17), balance at beginning and end of year, and amortization through Accounts 428.1 and 429.1."
+  },
+  "261": {
+    "description": "Reconciliation of reported net income with taxable income for federal income taxes, following the detail of Schedule M-1 of the tax return: net income for the year (Schedule 114), taxable income not reported on books, deductions on the return not charged against book income, income recorded on books not included in the return, and deductions on the return not charged against book income, then the computation of the federal income tax accrual. Requires a reconciliation even when there is no taxable income, and for consolidated groups shows each member's tax assigned."
+  },
+  "262": {
+    "description": "Taxes accrued, prepaid, and charged during the year, by kind and type of tax (federal income, state and local income, property, payroll, and others), jurisdiction, and tax year: balance at beginning of year accrued (Account 236) and prepaid (Account 165), taxes charged during the year, taxes paid, adjustments, and end-of-year balances, plus the distribution of taxes charged to Accounts 408.1, 409.1 and other operating and non-operating accounts by utility department. Gasoline and sales taxes charged to the taxed material's account are excluded."
+  },
+  "268": {
+    "description": "Miscellaneous current and accrued liabilities (Account 242): each item described with its balance at end of year, with minor items (under $250,000) grouped under appropriate titles, and a total."
+  },
+  "269": {
+    "description": "Other deferred credits (Account 253) itemized by description: balance at beginning of year, debits (with the contra account and amount), credits, and balance at end of year. The amortization period is shown for items being amortized, and minor items (under $250,000) may be grouped by class."
+  },
+  "274": {
+    "description": "Accumulated deferred income taxes for property not subject to accelerated amortization (Account 282), by account subdivision for electric, gas, and other functions: balance at beginning of year, amounts debited to Account 410.1 and credited to Account 411.1 (utility operating income) and to Accounts 410.2 and 411.2 (other income and deductions), adjustments with accounts debited and credited, and balance at end of year. A footnote summarizes the deferred taxes that could be included in jurisdictional recourse rates."
+  },
+  "276": {
+    "description": "Accumulated deferred income taxes for items other than property (Account 283), by account subdivision for electric, gas, and other functions: balance at beginning of year, amounts debited to Account 410.1 and credited to Account 411.1 (utility operating income) and to Accounts 410.2 and 411.2 (other income and deductions), adjustments with accounts debited and credited, and balance at end of year. A footnote summarizes the deferred taxes that could be included in jurisdictional recourse rates."
+  },
+  "278": {
+    "description": "Other regulatory liabilities (Account 254) created through ratemaking actions, listed by description and purpose with the amortization period: balance at beginning of period, amounts written off or refunded (with the account credited), credits, and balance at end of period. Minor items (under 5 percent of the balance or $250,000, whichever is less) may be grouped, and a footnote gives the regulatory citation directing each refund."
+  },
+  "299": {
+    "description": "Monthly quantity and revenue data by rate schedule for gas transportation, storage, and other services, in dekatherms (Dth) and dollars, with USofA account references in parentheses (Accounts 480-495). For each of the three months of the quarter, reports the quantity, revenues for transition costs and take-or-pay, revenues for GRI and ACA, other revenues (reservation plus usage charges), and total revenue. Quantities are not adjusted for discounts; for storage, Dth withdrawn from storage is reported."
+  },
+  "300": {
+    "description": "Gas operating revenues by prescribed account (Accounts 480-495: sales of gas by customer class, transportation of gas of others through gathering facilities (489.1) and transmission facilities (489.2), transportation for distribution (489.3), storing gas of others (489.4), other gas revenues (495), and related accounts), for the current and previous year. Each account is split into revenues for transition costs and take-or-pay, revenues for GRI and ACA, other revenues (reservation plus usage charges), and total, and must agree with the detail on later schedules."
+  },
+  "302": {
+    "description": "Revenues from transportation of gas of others through gathering facilities (Account 489.1), by rate schedule and zone of receipt (the state where gas enters the system): revenues for transition costs and take-or-pay, GRI and ACA revenues, other revenues, total revenues, and the Dth of gas delivered, for the current and previous year. Penalty revenues are reported on Schedule 308."
+  },
+  "304": {
+    "description": "Revenues from transportation of gas of others through transmission facilities (Account 489.2), by zone of delivery and rate schedule (or by rate schedule if there are no zones), with totals: revenues for transition costs and take-or-pay, GRI and ACA revenues, other revenues (reservation plus usage charges for transportation and hub services), total revenues, and Dth delivered for the current and previous year. Each incremental or individually certificated rate schedule is reported separately."
+  },
+  "306": {
+    "description": "Revenues from storing gas of others (Account 489.4), by rate schedule and in total: revenues for transition costs and take-or-pay, GRI and ACA revenues, other revenues (reservation, deliverability, injection and withdrawal charges), total revenues, and Dth of gas withdrawn from storage for the current and previous year."
+  },
+  "308": {
+    "description": "Other gas revenues (Account 495): each transaction of $250,000 or more (for example commissions on sale or distribution of gas of others, compensation for minor or incidental services, and profit or loss on sale of materials and supplies not ordinarily purchased for resale) with its amount, plus a single grouped amount and item count for transactions below $250,000."
+  },
+  "313": {
+    "description": "Discounted rate services and negotiated rate services by account: revenues and volumes of services provided under discounted rates, and revenues and volumes of services provided under negotiated rates."
+  },
+  "317": {
+    "description": "Gas operation and maintenance expenses for the current and previous year by prescribed expense account (Accounts 700-935): production expenses (manufactured gas, natural gas production and gathering, products extraction, exploration and development, and other gas supply expenses), underground storage, other storage, transmission, distribution, customer accounts, customer service and informational, sales, and administrative and general, each split into operation and maintenance, with totals."
+  },
+  "328": {
+    "description": "Exchange and imbalance transactions by zone and rate schedule: gas quantities and related dollar amounts of imbalances associated with system balancing and no-notice service, and certificated natural gas exchange transactions during the year. For each zone or rate schedule, reports gas received from and delivered to others in dollars and dekatherms (Dth), with subtotals for imbalance and no-notice quantities. Minor exchange transactions (under 100,000 Dth) may be grouped."
+  },
+  "331": {
+    "description": "Gas used in utility operations: credits during the year to Accounts 810 (gas used for compressor station fuel), 811 (gas used for products extraction) and 812 (gas used for other utility operations), by purpose, with the account charged, Dth of gas used, and the dollar amount of the credit. Gas used without a charge to an operating expense account is listed by Dth only."
+  },
+  "332": {
+    "description": "Transmission and compression of gas by others (Account 858): gas transported or compressed for the respondent by others exceeding 1,000,000 Dth, with company name and description of service, points of delivery and receipt, whether the company is associated, amount of payment (including transition costs paid to upstream pipelines), and Dth of gas delivered. Smaller items are grouped."
+  },
+  "334": {
+    "description": "Other gas supply expenses (Account 813) by descriptive title: maintenance expenses, revaluation of monthly encroachments recorded in Account 117.4, and losses on settlements of imbalances and gas losses not associated with storage, each with its functional classification, purpose, and amount. Items of $250,000 or more are listed separately."
+  },
+  "335": {
+    "description": "Miscellaneous general expenses (Account 930.2) for gas operations, itemized: industry association dues, experimental and general research expenses (including Gas Research Institute (GRI) funding and other research), publication and distribution of information to stockholders, and other expenses showing purpose, recipient and amount. Items of $250,000 or more are listed separately and smaller items grouped with the item count shown."
+  },
+  "336": {
+    "description": "Section A of the depreciation, depletion and amortization of gas plant (Accounts 403, 403.1, 404.1, 404.2, 404.3 and 405, excluding amortization of acquisition adjustments): expense for the year by plant functional classification (production and gathering, products extraction, underground storage, transmission, distribution, general), covering depreciation expense (403), asset retirement cost amortization (403.1), amortization and depletion of producing natural gas land and land rights (404.1), amortization of underground storage land and land rights (404.2), amortization of other limited-term gas plant (404.3), amortization of other gas plant (405), and their total.",
+    "extra_accounts": [
+      "406"
+    ]
+  },
+  "338": {
+    "description": "Section B of the depreciation, depletion and amortization of gas plant: for each plant functional classification (production and gathering, products extraction, underground storage, transmission, distribution, general), the depreciable or amortizable plant base in thousands of dollars to which rates are applied, and the applied depreciation or amortization rate in percent (a composite rate where composite rates are prescribed), with a composite total. The form states that the method of averaging balances must be footnoted.",
+    "extra_accounts": [
+      "406"
+    ]
+  },
+  "340": {
+    "description": "Particulars concerning certain income deductions and interest charges accounts, reported in order: miscellaneous amortization (Account 425) with the nature of items, contra account, charges and amortization period; miscellaneous income deductions (Accounts 426.1 donations, 426.2 life insurance, 426.3 penalties, 426.4 civic, political and related activities, 426.5 other deductions) with nature, payee and amount (items under $250,000 grouped); and interest on debt to associated companies (430), other interest expense (431), and related amortization of debt expense and premiums (427-429) with creditor, rate, and amount.",
+    "extra_accounts": [
+      "427",
+      "428",
+      "429"
+    ]
+  },
+  "350": {
+    "description": "Regulatory commission expenses (Account 928) incurred during the year or in previous years and being amortized, for formal cases before a regulatory body: description (commission or body, docket or case number, case description), whether the expenses were assessed by the commission or incurred by the utility, total expenses, deferred amounts in Account 182.3, amounts charged currently to income, plant, or other accounts, amounts amortized with the period and account, and the deferred balance at end of year. Annual charge adjustments (ACA) are identified separately and minor items (under $250,000) may be grouped."
+  },
+  "352": {
+    "description": "Employee pensions and benefits (Account 926) by expense type: defined benefit pensions, other pensions, post-retirement benefits other than pensions (PBOP), post-employment benefit plans, and other (specify), with the amount for each."
+  },
+  "354": {
+    "description": "Distribution of total salaries and wages for the year between operation and maintenance of the electric, gas, and other utility departments, construction, plant removals, and other accounts. Columns give direct payroll distribution, payroll billed by affiliated companies, the allocation of payroll charged to clearing accounts, and the total. Payroll billed by affiliates is assigned to the operating function it relates to."
+  },
+  "357": {
+    "description": "Charges for outside professional and other consultative services exceeding $250,000 in aggregate during the year to any corporation, partnership, organization, or individual (rate, management, construction, engineering, research, financial, valuation, legal, accounting, purchasing, advertising, labor relations, public relations, and similar services, including legislative services except those reported in Account 426.4): description of the person or organization and service, and the amount charged."
+  },
+  "358": {
+    "description": "Transactions with associated (affiliated) companies: goods or services received from or provided to affiliates amounting to more than $250,000, with a description of each good or service, the affiliated company name, the account or accounts charged or credited, and the amount. Amounts of $250,000 or less are summed under Other, and allocation bases are explained in footnotes."
+  },
+  "508": {
+    "description": "Compressor stations by type (field, products extraction, underground storage, transmission, distribution, and other): name and location (with production areas for field stations), compressor type, number of units, certificated horsepower, plant cost, expenses other than depreciation and taxes, fuel or power cost, and related operating data. Stations held under less than full ownership are identified with the owner and percent ownership in footnotes."
+  },
+  "512": {
+    "description": "Gas storage projects, monthly injections and withdrawals: Dth of gas delivered to storage and withdrawn from storage for each month, split between gas belonging to the respondent and gas belonging to others, with totals for all storage projects used by the respondent."
+  },
+  "513": {
+    "description": "Gas storage project statistics at year end: top or working gas, cushion gas (including native gas), total gas in the reservoir, the storage capacity certificated by FERC, and other storage characteristics such as the number of injection and withdrawal wells and compressor capacity, in Dth or another stated unit (with the conversion factor from Mcf footnoted)."
+  },
+  "514": {
+    "description": "Transmission lines by state: for each transmission system operated at year end, the designation of the line or group of lines, state, type of operation and ownership, and total miles of pipe to one decimal place. Lines held under less than full ownership are marked with an asterisk and footnoted with the owner and percent ownership, and lines not operated during the past year are reported with the disposition of their book cost."
+  },
+  "518": {
+    "description": "Transmission system peak deliveries: total gas deliveries (excluding deliveries to storage) in Dth during the heating season peak periods, by single-day peak, three-day peak, and other peak periods, split into no-notice transportation, other firm transportation, interruptible, and other volumes delivered to interstate pipelines and to others, with the dates of each peak."
+  },
+  "519": {
+    "description": "Auxiliary peaking facilities used to meet seasonal peak demand (underground storage projects, liquefied petroleum gas installations, gas liquefaction plants, oil gas sets, and similar): location or name of facility, type of facility, maximum daily delivery capacity in Dth (for storage projects, delivery capacity on February 1 of the heating season), cost of facility in dollars, and an indicator of whether the cost includes jointly used plant."
+  },
+  "520": {
+    "description": "Gas account for natural gas: the quantity in Dth of natural gas received and delivered by the respondent, year to date and for the current quarter, with the reference page of the source schedule. Receipts cover gas purchases (Accounts 800-805), gas of others received for gathering, transmission, distribution and storage, and exchanges; deliveries cover sales to customers (Accounts 480-484), transportation and storage of gas of others (489.1-489.4), gas used by the respondent, and unaccounted-for gas. Quantities of bundled sales and transportation gas are footnoted."
+  },
+  "521": {
+    "description": "Shipper supplied gas for the current quarter, reported monthly: Dth of gas provided by shippers under tariff terms for gathering, production, extraction and processing, transmission, distribution and storage service, and its use for compressor fuel, other operational purposes, and lost and unaccounted-for gas, split by discounted, negotiated and recourse rates with amounts, waived Dth, the disposition of any excess or the source of gas used to meet a deficiency, and the accounts debited and credited."
+  },
+  "522.1": {
+    "description": "System maps: a description of the system map furnished with the report showing transmission lines, incremental facilities, gathering areas, zones and rate areas, storage fields, natural gas fields, compressor stations, and normal direction of gas flow. Maps need not be refiled if no important change has occurred, in which case the report references the earlier year's filing. Free-text; contains no numeric data.",
+    "extra_dbf_tables": [
+      "f2_522_sys_map_files",
+      "f2_522_system_maps"
+    ]
+  },
+  "210": {
+    "description": "Gas plant in service and the accumulated provision for depreciation, depletion and amortization by function, reported as end-of-quarter balances (columns for plant in service and accumulated depreciation balances, one row per functional line). Present only in the DBF-derived database (reports through 2020) and has no XBRL equivalent.",
+    "title": "Gas Plant in Service and Accumulated Provision for Depreciation by Function"
+  },
+  "211": {
+    "title": "General Information on Plant and Operations",
+    "description": "Free-text general information on plant and operations in the Form 2-A (non-major natural gas company) filing. Present only in the DBF-derived database (reports through 2020) and has no XBRL equivalent."
+  },
+  "254": {
+    "description": "Unamortized discount on capital stock (Account 213) and capital stock issuance expense (Account 214) by class and series."
+  },
+  "309": {
+    "description": "Natural gas operating revenues and dekatherms of gas sold for each prescribed account.",
+    "title": "Natural Gas Company Gas Revenues and Dekatherms",
+    "extra_dbf_tables": [
+      "f2_309_gas_rev_and_deks"
+    ]
+  },
+  "310": {
+    "description": "Gas production and other gas supply expenses.",
+    "title": "Gas Production and Other Gas Supply Expenses",
+    "extra_dbf_tables": [
+      "f2_310_gas_prod_sply_exp"
+    ]
+  },
+  "311": {
+    "description": "Natural gas storage, terminaling, processing, transmission and distribution expenses.",
+    "title": "Natural Gas Storage, Terminaling, Processing Services",
+    "extra_dbf_tables": [
+      "f2_311_gas_stor_exp"
+    ]
+  },
+  "312": {
+    "description": "Customer accounts, service, sales, and administrative and general expenses.",
+    "title": "Gas Customer Accounts, Service, Sales, Administrative and General Expenses",
+    "extra_dbf_tables": [
+      "f2_312_gas_admin_exp"
+    ]
+  },
+  "339": {
+    "description": "Year to date amounts of depreciation expense, asset retirement cost depreciation, depletion and amortization, except amortization of acquisition adjustments for the accounts indicated and classified according to the plant functional groups described",
+    "title": "Depreciation, Depletion and Amortization of Gas Plant Except Amortization of Acquisition Adjustments",
+    "extra_dbf_tables": [
+      "f2_339_depr_gas_plant"
+    ],
+    "extra_accounts": [
+      "403",
+      "403.1",
+      "404.1",
+      "404.2",
+      "404.3",
+      "405"
+    ]
+  }
+}
