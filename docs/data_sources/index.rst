@@ -25,9 +25,11 @@ The following data sources serve as the foundation for our data pipeline.
    ferc1
    ferc714
    ferceqr
+   ferccid
    gridpathratoolkit
    nrelatb
    phmsagas
+   pudl
    rus12
    rus7
    sec10k
