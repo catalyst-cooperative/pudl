@@ -29,6 +29,8 @@ from pudl.metadata.classes import (
     all_resources,
 )
 from pudl.metadata.codes import CODE_METADATA
+from pudl.metadata.ferc import FERC_FORMS
+from pudl.metadata.ferc.docs import form_page_context
 from pudl.workspace.datastore import Datastore
 from pudl.workspace.setup import PudlPaths
 
@@ -287,6 +289,7 @@ html_sidebars = {
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
 html_static_path = ["_static"]
+html_js_files = ["open-details-on-anchor.js"]
 
 
 # -- Custom build operations -------------------------------------------------
@@ -303,6 +306,25 @@ def data_dictionary_metadata_to_rst(app):
         docs_dir=PUDL_DOCS_PATH,
         path=PUDL_DOCS_PATH / "data_dictionaries/pudl_db.rst",
     )
+
+
+def ferc_metadata_to_rst(app):
+    """Render each FERC form's compiled schedules and accounts as a data dictionary."""
+    print("Exporting FERC schedule and account metadata to RST.")
+    # autoescape=False: the template produces RST, not HTML. See citations_media_to_rst.
+    env = jinja2.Environment(
+        loader=jinja2.FileSystemLoader(PUDL_DOCS_PATH / "templates"),
+        autoescape=False,  # noqa: S701
+        trim_blocks=True,
+        lstrip_blocks=True,
+    )
+    template = env.get_template("ferc_schedules_accounts.rst.jinja")
+    pudl_ref_names = {res.name: res.sphinx_ref_name for res in all_resources()}
+    for form in FERC_FORMS:
+        context = form_page_context(form, pudl_ref_names)
+        (
+            PUDL_DOCS_PATH / f"data_dictionaries/ferc{form}_schedules_accounts.rst"
+        ).write_text(template.render(**context), encoding="utf-8")
 
 
 # When adding a new data source add it here and ALSO in pyproject.toml in the
@@ -536,6 +558,10 @@ def cleanup_rsts(app, exception):
     (PUDL_DOCS_PATH / "data_dictionaries/codes_and_labels.rst").unlink(missing_ok=True)
     for name in INCLUDED_SOURCES:
         (PUDL_DOCS_PATH / f"data_sources/{name}.rst").unlink(missing_ok=True)
+    for form in FERC_FORMS:
+        (
+            PUDL_DOCS_PATH / f"data_dictionaries/ferc{form}_schedules_accounts.rst"
+        ).unlink(missing_ok=True)
     for page in CITATIONS_MEDIA_PAGES:
         (PUDL_DOCS_PATH / f"citations_media/{page['name']}.rst").unlink(missing_ok=True)
 
@@ -602,6 +628,7 @@ def setup(app):
     app.connect("builder-inited", _create_readme_image_symlink)
     app.connect("builder-inited", data_dictionary_metadata_to_rst)
     app.connect("builder-inited", data_sources_metadata_to_rst)
+    app.connect("builder-inited", ferc_metadata_to_rst)
     app.connect("builder-inited", citations_media_to_rst)
     app.connect("builder-inited", static_dfs_to_rst)
     # Only advertise markdown alternates if sphinx_llm.txt is actually

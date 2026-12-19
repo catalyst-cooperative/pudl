@@ -59,9 +59,10 @@ See :doc:`Data Access </data_access>` for download links, and
 The compiled schedule index covers all {{ ferc_schedules | length }} schedules of the
 form, and the chart of accounts has
 {{ ferc_accounts | rejectattr("implied") | list | length }} accounts.
-Both are published as JSON, which you can use to work out which raw tables hold a given
-piece of information.
-See :ref:`access-ferc-metadata`.
+Browse them in the :doc:`Form 60 schedules and accounts
+</data_dictionaries/ferc60_schedules_accounts>` data dictionary to work out which raw
+tables hold a given piece of information, or download them as JSON
+(see :ref:`access-ferc-metadata`).
 
 The schedule index identifies each schedule by its page number (101, 103, 201 and so
 on).

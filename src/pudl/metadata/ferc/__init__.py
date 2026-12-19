@@ -8,6 +8,7 @@ The compiled files live in ``src/pudl/package_data/fercN/`` and are published wi
 nightly build outputs.
 """
 
+import json
 from pathlib import Path
 
 import pudl
@@ -29,3 +30,20 @@ def published_metadata_files() -> dict[str, Path]:
             if path.exists():
                 files[f"ferc{form}_{kind}.json"] = path
     return files
+
+
+def load_compiled_metadata(source: str, kind: str) -> list[dict]:
+    """Load a compiled ``accounts`` or ``schedules`` file for a FERC data source.
+
+    Args:
+        source: The data source name, e.g. ``ferc1``.
+        kind: Either ``accounts`` or ``schedules``.
+
+    Returns:
+        The records in the compiled file, or an empty list if the source has no such
+        file (for example, Form 714 has no chart of accounts).
+    """
+    path = pudl.PUDL_PACKAGE_DATA_PATH / source / f"{kind}.json"
+    if not path.exists():
+        return []
+    return json.loads(path.read_text(encoding="utf-8"))
