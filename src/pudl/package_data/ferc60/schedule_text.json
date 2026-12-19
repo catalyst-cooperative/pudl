@@ -1,0 +1,71 @@
+{
+  "1": {
+    "description": "Identification and corporate officer certification for the centralized service company: exact legal name of the respondent, year or period of the report, whether the filing is an initial submission or a resubmission, and the certifying officer's attestation. Form 60 is the annual report of centralized service companies required under the Public Utility Holding Company Act of 2005 and 18 C.F.R. 366.23; it is mandatory and not confidential."
+  },
+  "2": {
+    "description": "List of Schedules and Accounts for Form 60 (Page 2), indexing every schedule (Schedules I through XXI) by title and reference page number, with a remarks column. Carries no financial data of its own."
+  },
+  "101": {
+    "description": "Schedule I, the comparative balance sheet of the service company as of December 31 of the current and prior year, by Uniform System of Accounts for service companies, with a reference page for each line. Assets cover service company property (Accounts 101, 101.1, 106, 107, less accumulated provisions for depreciation 108 and amortization 111), investments (123, 124, 128, 136) and current and accrued assets (131-146, 152, 154, 163, 165, 171-176), and deferred debits (181-190). Liabilities cover proprietary capital (201-219), long-term debt (223-227), current and accrued liabilities (231-245), and deferred credits (253-257, 282, 283)."
+  },
+  "103": {
+    "description": "Schedule II, service company property by account: for each plant account (intangible plant 301 and 303 and general plant 389-399.1) and construction work in progress (Account 107), the balance at beginning of year, additions, retirements or sales, other changes, and the balance at end of year. Material other changes are explained in a footnote, and each construction work in progress project is described."
+  },
+  "104": {
+    "description": "Schedule III, accumulated provision for depreciation and amortization of service company property by plant account (intangible 301 and 303, general plant 389-399.1): balance at beginning of year, additions charged to depreciation and amortization expense (Accounts 403, 403.1, 404 and 405), retirements, other changes, and balance at close of year. Material other changes are explained in a footnote."
+  },
+  "105": {
+    "description": "Schedule IV, investments of the service company by account, in four parts: investments in associate companies (Account 123), other investments (124), other special funds (128), and temporary cash investments (136). Each investment is listed with its description and balance at beginning and end of year."
+  },
+  "106": {
+    "description": "Schedule V, accounts receivable from associate companies (Account 146): each associate company with the balance at beginning and end of year, plus a footnote listing total accommodation or convenience payments made on behalf of each associate company."
+  },
+  "107": {
+    "description": "Schedule VI, fuel stock expenses undistributed (Account 152): the labor and other expenses incurred during the year, with the amount attributable to each associate company, and a footnote narrative describing the fuel functions the service company performs."
+  },
+  "108": {
+    "description": "Schedule VII, stores expense undistributed (Account 163): the labor and other expenses incurred during the year, with the amount attributable to each associate company."
+  },
+  "109": {
+    "description": "Schedule VIII, miscellaneous current and accrued assets (Account 174): a list of the items with balances at beginning and close of year. Items under $50,000 may be grouped, with the number of items in each group shown."
+  },
+  "110": {
+    "description": "Schedule IX, miscellaneous deferred debits (Account 186): a list of the items with balances at beginning and close of year. Items under $50,000 may be grouped, with the number of items in each group shown."
+  },
+  "111": {
+    "description": "Schedule X, research, development, or demonstration expenditures (Account 188): each material project that incurred costs during the year with its amount. Items under $50,000 may be grouped, with the number of items in each group shown."
+  },
+  "201": {
+    "description": "Schedule XI, proprietary capital: common stock issued (Account 201) and preferred stock issued (Account 204) with shares authorized, par or stated value, shares outstanding and close-of-period amounts; miscellaneous paid-in capital (211) and appropriated retained earnings (215) classified with explanations; unappropriated retained earnings (216) with a footnote on net income and compensation for use of capital; accumulated other comprehensive income (219); and dividends paid with rate, amount, date declared and date paid."
+  },
+  "202": {
+    "description": "Schedule XII, long-term debt: advances from associate companies (Account 223, by associate company, split into notes and open accounts in a footnote) and other long-term debt (Account 224, by creditor), with term of obligation, class and series, date of maturity, interest rate, amount authorized, balance at beginning of year, additions, deductions (explained in a footnote), and balance at close of year. Totals are shown for each account."
+  },
+  "203": {
+    "description": "Schedule XIII, current and accrued liabilities: notes payable to associate companies (Account 233) and accounts payable to associate companies (Account 234), each by associate company, and miscellaneous current and accrued liabilities (Account 242) itemized, with balances at beginning and close of year. Items under $50,000 may be grouped, with the item count shown."
+  },
+  "204": {
+    "description": "Schedule XIV, notes to the financial statements: significant contingent assets and liabilities, significant increases in services rendered or expenses, amounts in extraordinary income (Account 434) and extraordinary deductions (Account 435), a description of the annual statement supplied to each associate company supporting interest on borrowed capital and compensation for use of capital, and the basis for billing interest to each associate. Free-text."
+  },
+  "301": {
+    "description": "Schedule XV, comparative income statement for the current and prior year by Uniform System of Accounts line: service company operating revenues (Account 400), operating expenses (401, 403-405, taxes 408.1-411.7), other income and deductions (412-421.2, 425-426.5), interest charges (427-431), income taxes, extraordinary items (434, 435), and net income or loss, with account numbers for each line."
+  },
+  "303": {
+    "description": "Schedule XVI, analysis of charges for service to associate and non-associate companies, by account number and title of account (the operating expense and other accounts 403 onward, covering depreciation, taxes, interest, and the service company's operation and maintenance expense accounts in the 500, 800 and 900 series). For each account, reports direct cost, indirect cost, and total cost charged to associate companies, to non-associate companies, and in total. The total cost of service equals the amounts billed on Schedules XVII and XVIII."
+  },
+  "307": {
+    "description": "Schedule XVII, analysis of billing for services rendered to associate companies (Account 457): each associate company with direct costs charged (Account 457.1), indirect costs charged (457.2), compensation for use of capital (457.3), and the total amount billed."
+  },
+  "308": {
+    "description": "Schedule XVIII, analysis of billing for services rendered to non-associate companies (Account 458): each non-associate company with direct costs charged (Account 458.1), indirect costs charged (458.2), compensation for use of capital (458.3), excess or deficiency on servicing non-associate companies (458.4), and the total amount billed. A footnote describes the services rendered to each non-associate company."
+  },
+  "309": {
+    "description": "Schedule XIX, miscellaneous general expenses (Account 930.2): a listing of the amounts classified by nature, with items under $50,000 grouped and the item count shown. Payments and expenses permitted under Section 321(b)(2) of the Federal Election Campaign Act are classified separately."
+  },
+  "401": {
+    "description": "Schedule XX, organization chart: a graphical presentation of the relationships within the service company that identifies lines of authority and responsibility. Free-form attachment; no numeric data."
+  },
+  "402": {
+    "description": "Schedule XXI, methods of allocation: the service department or function and the basis for allocation used when employees render services to more than one department or functional group, including the numerator and denominator of any ratio and other cost allocation methods. Free-text."
+  }
+}
