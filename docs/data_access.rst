@@ -115,25 +115,25 @@ PUDL data is distributed in several file formats:
    **The ``pudl.sqlite`` database is being deprecated.** It is currently provided
    purely for backwards compatibility, and **we will stop producing SQLite versions of
    the fully processed PUDL data in 2027**. Please migrate to the Parquet outputs
-   or the new ``pudl.duckdb`` database. This deprecation does **not** affect the
-   :ref:`minimally processed raw FERC data <access-raw-ferc>`, which will continue to be
-   distributed as SQLite for the time being.
+   or the new ``pudl.duckdb`` database. The SQLite versions of the
+   :ref:`minimally processed raw FERC data <access-raw-ferc>` are also deprecated. That
+   data is available as Parquet, and for the XBRL era as DuckDB.
 
 Not every table is available in every format:
 
 - **Parquet only**: The hourly data tables are distributed only as Parquet files. These
   tables have ``hourly`` in their names, and are excluded from the ``pudl.duckdb`` and
   ``pudl.sqlite`` databases.
-- **SQLite only**: The :ref:`minimally processed FERC data <access-raw-ferc>` which we
-  have converted from XBRL and DBF into SQLite are only available in SQLite (and,
-  experimentally, DuckDB — see :ref:`access-raw-ferc-duckdb`).
+- **No DuckDB for the DBF era**: The :ref:`minimally processed FERC data
+  <access-raw-ferc>` converted from XBRL is available as Parquet and DuckDB, but the
+  data converted from DBF is only available as Parquet and SQLite.
 
 All Parquet data is available through :ref:`access-viewer` for previewing. It can be
 downloaded as a CSV through that platform if you need to work with it in spreadsheets.
 For programmatic use we **strongly recommend** that you access the Parquet files in
 S3 directly. See :ref:`access-cloud`.
 
-The ``pudl.duckdb`` and ``pudl.sqlite`` databases and the raw FERC SQLite databases can
+The ``pudl.duckdb`` and ``pudl.sqlite`` databases and the raw FERC databases can
 be downloaded from S3 (see :ref:`access-cloud`) or our regular versioned releases (see
 :ref:`access-zenodo`). All the converted FERC databases can also be accessed through
 :ref:`access-viewer`.
@@ -371,84 +371,444 @@ To download the full PUDL DuckDB database (9 GB) from the nightly build outputs:
 Direct Links for Bulk Download
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The links below allow bulk download the most recent ``nightly`` builds of the PUDL
+The links below allow bulk download of the most recent ``nightly`` builds of the PUDL
 Parquet, DuckDB, and SQLite outputs, as well as their associated metadata in JSON.
+Each database is listed with every way to get its data and metadata.
+Expand a database to see its downloads.
 
-Fully Processed Parquet Data
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+PUDL databases and metadata
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-* `PUDL Parquet Datapackage (JSON) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/pudl_parquet_datapackage.json>`__:
-  a `Frictionless Data Package v2 <https://datapackage.org/>`__ descriptor listing all
-  PUDL Parquet tables with full column types, constraints, and foreign keys. Browse the
-  schema of every table without downloading any data.
-* `PUDL Parquet Archive (ZIP) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/pudl_parquet.zip>`__:
-  all PUDL Parquet files bundled together with the ``datapackage.json`` descriptor
-  inside. Suitable for bulk download to a local machine.
+.. dropdown:: PUDL: Main Database
+   :animate: fade-in
 
-Fully Processed DuckDB Database
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   .. list-table::
+      :header-rows: 1
+      :widths: 28 14 12 10 36
 
-* `Main PUDL Database <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/pudl.duckdb>`__
+      * - Contents
+        - Format
+        - Years
+        - Size
+        - Download
+      * - Fully processed data, all tables
+        - Parquet (ZIP)
+        - all years
+        - ~12.0 GB
+        - `pudl_parquet.zip
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/pudl_parquet.zip>`__
+      * - Fully processed data, excluding hourly tables
+        - DuckDB
+        - all years
+        - ~10.6 GB
+        - `pudl.duckdb
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/pudl.duckdb>`__
+      * - Parquet Data Package descriptor
+        - JSON
+        - all years
+        - ~3.4 MB
+        - `pudl_parquet_datapackage.json
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/pudl_parquet_datapackage.json>`__
+      * - Fully processed data, excluding hourly tables (deprecated)
+        - SQLite (ZIP)
+        - all years
+        - ~3.5 GB
+        - `pudl.sqlite.zip
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/pudl.sqlite.zip>`__
 
-Fully Processed SQLite Databases
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.. dropdown:: Census DP1: Profile of General Demographic Characteristics
+   :animate: fade-in
 
-.. warning::
+   .. list-table::
+      :header-rows: 1
+      :widths: 28 14 12 10 36
 
-   The fully processed ``pudl.sqlite`` database is deprecated and will no longer be
-   produced starting in 2027. See :ref:`access-format`. Use the Parquet outputs or the
-   ``pudl.duckdb`` database instead.
+      * - Contents
+        - Format
+        - Years
+        - Size
+        - Download
+      * - Census 2010 DP1 data
+        - SQLite (ZIP)
+        - 2010
+        - ~510 MB
+        - `censusdp1tract.sqlite.zip
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/censusdp1tract.sqlite.zip>`__
 
-* `Main PUDL Database <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/pudl.sqlite.zip>`__ (~3GB)
-* `US Census DP1 Database (2010) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/censusdp1tract.sqlite.zip>`__
+The Parquet ZIP file contains one file per table, with a ``datapackage.json``
+descriptor.
+The descriptor is a `Frictionless Data Package v2 <https://datapackage.org/>`__ listing
+every PUDL Parquet table with full column types, constraints, and foreign keys, so you
+can browse the schema of every table without downloading any data.
+The hourly tables are only distributed as Parquet.
+The Census DP1 data is only available as SQLite.
 
 .. _access-raw-ferc:
 
-Raw FERC DBF & XBRL data converted to SQLite
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Raw FERC data and metadata
+~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-* FERC Form 1:
+We convert the raw FERC DBF and XBRL filings into formats that are easier to work with
+and publish them with every nightly build, whether or not the data has been integrated
+into the main PUDL database.
+Each form is listed below with every way to get its data and metadata.
+Expand a form to see its downloads.
+The DBF era (2020 and earlier) and the XBRL era (2021 to the present) are published
+separately because their tables differ.
 
-  * `FERC-1 SQLite derived from DBF (1994-2020) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_dbf.sqlite.zip>`__
-  * `FERC-1 SQLite derived from XBRL (2021-2024) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_xbrl.sqlite.zip>`__
-  * `FERC-1 Datapackage (JSON) describing SQLite derived from XBRL <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_xbrl_datapackage.json>`__
-  * `FERC-1 XBRL Taxonomy Metadata as JSON (2021-2024) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_xbrl_taxonomy_metadata.json>`__
+.. dropdown:: FERC Form 1: Annual Report of Major Electric Utilities
+   :animate: fade-in
 
-* FERC Form 2:
+   .. list-table::
+      :header-rows: 1
+      :widths: 28 14 12 10 36
 
-  * `FERC-2 SQLite derived from DBF (1996-2020) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_dbf.sqlite.zip>`__
-  * `FERC-2 SQLite derived from XBRL (2021-2024) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_xbrl.sqlite.zip>`__
-  * `FERC-2 Datapackage (JSON) describing SQLite derived from XBRL <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_xbrl_datapackage.json>`__
-  * `FERC-2 XBRL Taxonomy Metadata as JSON (2021-2024) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_xbrl_taxonomy_metadata.json>`__
+      * - Contents
+        - Format
+        - Years
+        - Size
+        - Download
+      * - Data derived from DBF
+        - Parquet (ZIP)
+        - 1994-2020
+        - ~130 MB
+        - `ferc1_dbf.zip
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_dbf.zip>`__
+      * - DBF Data Package descriptor
+        - JSON
+        - 1994-2020
+        - ~270 KB
+        - `ferc1_dbf_datapackage.json
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_dbf_datapackage.json>`__
+      * - Data derived from XBRL
+        - Parquet (ZIP)
+        - 2021-present
+        - ~95 MB
+        - `ferc1_xbrl.zip
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_xbrl.zip>`__
+      * - Data derived from XBRL
+        - DuckDB
+        - 2021-present
+        - ~240 MB
+        - `ferc1_xbrl.duckdb
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_xbrl.duckdb>`__
+      * - XBRL Data Package descriptor
+        - JSON
+        - 2021-present
+        - ~2.3 MB
+        - `ferc1_xbrl_datapackage.json
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_xbrl_datapackage.json>`__
+      * - XBRL taxonomy metadata
+        - JSON
+        - 2021-present
+        - ~8.5 MB
+        - `ferc1_xbrl_taxonomy_metadata.json
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_xbrl_taxonomy_metadata.json>`__
+      * - Chart of accounts
+        - JSON
+        - all years
+        - ~230 KB
+        - `ferc1_accounts.json
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_accounts.json>`__
+      * - Schedule index
+        - JSON
+        - all years
+        - ~84 KB
+        - `ferc1_schedules.json
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_schedules.json>`__
+      * - Data derived from DBF (deprecated)
+        - SQLite (ZIP)
+        - 1994-2020
+        - ~280 MB
+        - `ferc1_dbf.sqlite.zip
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_dbf.sqlite.zip>`__
+      * - Data derived from XBRL (deprecated)
+        - SQLite (ZIP)
+        - 2021-present
+        - ~250 MB
+        - `ferc1_xbrl.sqlite.zip
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_xbrl.sqlite.zip>`__
 
-* FERC Form 6:
+.. dropdown:: FERC Form 2: Annual Report of Major Natural Gas Companies
+   :animate: fade-in
 
-  * `FERC-6 SQLite derived from DBF (2000-2020) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_dbf.sqlite.zip>`__
-  * `FERC-6 SQLite derived from XBRL (2021-2024) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_xbrl.sqlite.zip>`__
-  * `FERC-6 Datapackage (JSON) describing SQLite derived from XBRL <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_xbrl_datapackage.json>`__
-  * `FERC-6 XBRL Taxonomy Metadata as JSON (2021-2024) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_xbrl_taxonomy_metadata.json>`__
+   .. list-table::
+      :header-rows: 1
+      :widths: 28 14 12 10 36
 
-* FERC Form 60:
+      * - Contents
+        - Format
+        - Years
+        - Size
+        - Download
+      * - Data derived from DBF
+        - Parquet (ZIP)
+        - 1996-2020
+        - ~34 MB
+        - `ferc2_dbf.zip
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_dbf.zip>`__
+      * - DBF Data Package descriptor
+        - JSON
+        - 1996-2020
+        - ~220 KB
+        - `ferc2_dbf_datapackage.json
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_dbf_datapackage.json>`__
+      * - Data derived from XBRL
+        - Parquet (ZIP)
+        - 2021-present
+        - ~15 MB
+        - `ferc2_xbrl.zip
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_xbrl.zip>`__
+      * - Data derived from XBRL
+        - DuckDB
+        - 2021-present
+        - ~99 MB
+        - `ferc2_xbrl.duckdb
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_xbrl.duckdb>`__
+      * - XBRL Data Package descriptor
+        - JSON
+        - 2021-present
+        - ~2.3 MB
+        - `ferc2_xbrl_datapackage.json
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_xbrl_datapackage.json>`__
+      * - XBRL taxonomy metadata
+        - JSON
+        - 2021-present
+        - ~7.2 MB
+        - `ferc2_xbrl_taxonomy_metadata.json
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_xbrl_taxonomy_metadata.json>`__
+      * - Chart of accounts
+        - JSON
+        - all years
+        - ~230 KB
+        - `ferc2_accounts.json
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_accounts.json>`__
+      * - Schedule index
+        - JSON
+        - all years
+        - ~86 KB
+        - `ferc2_schedules.json
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_schedules.json>`__
+      * - Data derived from DBF (deprecated)
+        - SQLite (ZIP)
+        - 1996-2020
+        - ~75 MB
+        - `ferc2_dbf.sqlite.zip
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_dbf.sqlite.zip>`__
+      * - Data derived from XBRL (deprecated)
+        - SQLite (ZIP)
+        - 2021-present
+        - ~37 MB
+        - `ferc2_xbrl.sqlite.zip
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_xbrl.sqlite.zip>`__
 
-  * `FERC-60 SQLite derived from DBF (2006-2020) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_dbf.sqlite.zip>`__
-  * `FERC-60 SQLite derived from XBRL (2021-2024) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_xbrl.sqlite.zip>`__
-  * `FERC-60 Datapackage (JSON) describing SQLite derived from XBRL <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_xbrl_datapackage.json>`__
-  * `FERC-60 XBRL Taxonomy Metadata as JSON (2021-2024) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_xbrl_taxonomy_metadata.json>`__
+.. dropdown:: FERC Form 6: Annual Report of Oil Pipeline Companies
+   :animate: fade-in
 
-* FERC Form 714:
+   .. list-table::
+      :header-rows: 1
+      :widths: 28 14 12 10 36
 
-  * `FERC-714 SQLite derived from XBRL (2021-2024) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc714_xbrl.sqlite.zip>`__
-  * `FERC-714 Datapackage (JSON) describing SQLite derived from XBRL <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc714_xbrl_datapackage.json>`__
-  * `FERC-714 XBRL Taxonomy Metadata as JSON (2021-2024) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc714_xbrl_taxonomy_metadata.json>`__
+      * - Contents
+        - Format
+        - Years
+        - Size
+        - Download
+      * - Data derived from DBF
+        - Parquet (ZIP)
+        - 2000-2020
+        - ~19 MB
+        - `ferc6_dbf.zip
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_dbf.zip>`__
+      * - DBF Data Package descriptor
+        - JSON
+        - 2000-2020
+        - ~130 KB
+        - `ferc6_dbf_datapackage.json
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_dbf_datapackage.json>`__
+      * - Data derived from XBRL
+        - Parquet (ZIP)
+        - 2021-present
+        - ~11 MB
+        - `ferc6_xbrl.zip
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_xbrl.zip>`__
+      * - Data derived from XBRL
+        - DuckDB
+        - 2021-present
+        - ~56 MB
+        - `ferc6_xbrl.duckdb
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_xbrl.duckdb>`__
+      * - XBRL Data Package descriptor
+        - JSON
+        - 2021-present
+        - ~1.3 MB
+        - `ferc6_xbrl_datapackage.json
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_xbrl_datapackage.json>`__
+      * - XBRL taxonomy metadata
+        - JSON
+        - 2021-present
+        - ~3.0 MB
+        - `ferc6_xbrl_taxonomy_metadata.json
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_xbrl_taxonomy_metadata.json>`__
+      * - Chart of accounts
+        - JSON
+        - all years
+        - ~46 KB
+        - `ferc6_accounts.json
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_accounts.json>`__
+      * - Schedule index
+        - JSON
+        - all years
+        - ~45 KB
+        - `ferc6_schedules.json
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_schedules.json>`__
+      * - Data derived from DBF (deprecated)
+        - SQLite (ZIP)
+        - 2000-2020
+        - ~44 MB
+        - `ferc6_dbf.sqlite.zip
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_dbf.sqlite.zip>`__
+      * - Data derived from XBRL (deprecated)
+        - SQLite (ZIP)
+        - 2021-present
+        - ~30 MB
+        - `ferc6_xbrl.sqlite.zip
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_xbrl.sqlite.zip>`__
+
+.. dropdown:: FERC Form 60: Annual Report of Centralized Service Companies
+   :animate: fade-in
+
+   .. list-table::
+      :header-rows: 1
+      :widths: 28 14 12 10 36
+
+      * - Contents
+        - Format
+        - Years
+        - Size
+        - Download
+      * - Data derived from DBF
+        - Parquet (ZIP)
+        - 2006-2020
+        - ~2.0 MB
+        - `ferc60_dbf.zip
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_dbf.zip>`__
+      * - DBF Data Package descriptor
+        - JSON
+        - 2006-2020
+        - ~72 KB
+        - `ferc60_dbf_datapackage.json
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_dbf_datapackage.json>`__
+      * - Data derived from XBRL
+        - Parquet (ZIP)
+        - 2021-present
+        - ~3.9 MB
+        - `ferc60_xbrl.zip
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_xbrl.zip>`__
+      * - Data derived from XBRL
+        - DuckDB
+        - 2021-present
+        - ~21 MB
+        - `ferc60_xbrl.duckdb
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_xbrl.duckdb>`__
+      * - XBRL Data Package descriptor
+        - JSON
+        - 2021-present
+        - ~980 KB
+        - `ferc60_xbrl_datapackage.json
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_xbrl_datapackage.json>`__
+      * - XBRL taxonomy metadata
+        - JSON
+        - 2021-present
+        - ~2.0 MB
+        - `ferc60_xbrl_taxonomy_metadata.json
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_xbrl_taxonomy_metadata.json>`__
+      * - Chart of accounts
+        - JSON
+        - all years
+        - ~58 KB
+        - `ferc60_accounts.json
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_accounts.json>`__
+      * - Schedule index
+        - JSON
+        - all years
+        - ~27 KB
+        - `ferc60_schedules.json
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_schedules.json>`__
+      * - Data derived from DBF (deprecated)
+        - SQLite (ZIP)
+        - 2006-2020
+        - ~2.9 MB
+        - `ferc60_dbf.sqlite.zip
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_dbf.sqlite.zip>`__
+      * - Data derived from XBRL (deprecated)
+        - SQLite (ZIP)
+        - 2021-present
+        - ~5.5 MB
+        - `ferc60_xbrl.sqlite.zip
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_xbrl.sqlite.zip>`__
+
+.. dropdown:: FERC Form 714: Annual Electric Balancing Authority Area and Planning Area Report
+   :animate: fade-in
+
+   .. list-table::
+      :header-rows: 1
+      :widths: 28 14 12 10 36
+
+      * - Contents
+        - Format
+        - Years
+        - Size
+        - Download
+      * - Data derived from XBRL
+        - Parquet (ZIP)
+        - 2021-present
+        - ~31 MB
+        - `ferc714_xbrl.zip
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc714_xbrl.zip>`__
+      * - Data derived from XBRL
+        - DuckDB
+        - 2021-present
+        - ~60 MB
+        - `ferc714_xbrl.duckdb
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc714_xbrl.duckdb>`__
+      * - XBRL Data Package descriptor
+        - JSON
+        - 2021-present
+        - ~66 KB
+        - `ferc714_xbrl_datapackage.json
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc714_xbrl_datapackage.json>`__
+      * - XBRL taxonomy metadata
+        - JSON
+        - 2021-present
+        - ~190 KB
+        - `ferc714_xbrl_taxonomy_metadata.json
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc714_xbrl_taxonomy_metadata.json>`__
+      * - Schedule index
+        - JSON
+        - all years
+        - ~9 KB
+        - `ferc714_schedules.json
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc714_schedules.json>`__
+      * - Data derived from XBRL (deprecated)
+        - SQLite (ZIP)
+        - 2021-present
+        - ~240 MB
+        - `ferc714_xbrl.sqlite.zip
+          <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc714_xbrl.sqlite.zip>`__
+
+The Parquet ZIP files contain one file per table, with a ``datapackage.json``
+descriptor.
+The XBRL taxonomy metadata describes the structure of the XBRL filings.
+There is no DuckDB version of the DBF-derived data yet, and Form 714 has no DBF era.
 
 .. _access-raw-ferc-duckdb:
 
-Raw FERC XBRL data converted to DuckDB
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Querying the raw FERC DuckDB files
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-To enable remote querying of the converted FERC databases, we have started using DuckDB
-as an output format. Currently it only includes the more recent XBRL data. Within DuckDB
-you can now do queries like this:
+The DuckDB files let you query the raw FERC XBRL data remotely, without downloading it.
+Within DuckDB you can do queries like this:
 
 .. code-block:: sql
 
@@ -464,11 +824,23 @@ You can also use the `DuckDB Python API <https://duckdb.org/docs/stable/clients/
 to create a connection and execute the above statements, and then use that connection
 with :meth:`pandas.read_sql` and other libraries that understand DBAPI connections.
 
-* FERC Form 1: ``s3://pudl.catalyst.coop/nightly/ferc1_xbrl.duckdb`` (`direct download <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_xbrl.duckdb>`__)
-* FERC Form 2: ``s3://pudl.catalyst.coop/nightly/ferc2_xbrl.duckdb`` (`direct download <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_xbrl.duckdb>`__)
-* FERC Form 6: ``s3://pudl.catalyst.coop/nightly/ferc6_xbrl.duckdb`` (`direct download <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_xbrl.duckdb>`__)
-* FERC Form 60: ``s3://pudl.catalyst.coop/nightly/ferc60_xbrl.duckdb`` (`direct download <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_xbrl.duckdb>`__)
-* FERC Form 714: ``s3://pudl.catalyst.coop/nightly/ferc714_xbrl.duckdb`` (`direct download <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc714_xbrl.duckdb>`__)
+.. _access-ferc-metadata:
+
+FERC charts of accounts and schedule indexes
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Two JSON files per form help you find the raw tables that hold a given schedule or
+account.
+Their download links are in the tables above.
+
+* ``ferc{N}_accounts.json`` (Forms 1, 2, 6 and 60): the form's chart of accounts from
+  18 C.F.R., with each account's description, chart, section, parent account, and
+  eCFR citation.
+* ``ferc{N}_schedules.json`` (Forms 1, 2, 6, 60 and 714): every schedule of the form,
+  with its title, a description, the XBRL, DBF and PUDL tables that hold its data, and
+  the FERC accounts it reports.
+
+See :ref:`ferc-account-schedule-metadata` for how they are compiled.
 
 .. _access-ferceqr:
 
