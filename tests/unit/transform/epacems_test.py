@@ -1,8 +1,10 @@
 """Unit tests for the pudl.transform.epacems module."""
 
+import pandas as pd
 import polars as pl
 import pytest
 
+import pudl.dagster.assets.core.glue as glue_assets
 import pudl.transform.epacems as epacems
 
 
@@ -87,6 +89,71 @@ def test_harmonize_eia_epa_orispl_falls_back_outside_known_segment_years():
         epacems.harmonize_eia_epa_orispl(cems_test_df.lazy(), crosswalk_test_df.lazy())
     ).collect()
     assert expected_df.equals(actual_df)
+
+
+def test_harmonize_eia_epa_orispl_extends_earliest_segment_to_sentinel_year():
+    """A pre-2018 CEMS row still gets the benefit of the crosswalk's earliest segment.
+
+    End-to-end check for the exact regression this guards against (#5777): EPA's
+    automated crosswalk only has data from 2018 on, so without the sentinel-year
+    backward extension in :func:`pudl.dagster.assets.core.glue._segment_crosswalk_by_year`,
+    a CEMS row from before a unit's first automated-observed year would fall
+    through to the unmatched fallback (the uncorrected ``plant_id_epa``) even
+    though the mapping was almost certainly also valid earlier. This builds a
+    segmented crosswalk the same way the real ETL does -- rather than hand-writing
+    ``report_year``/``valid_until_year`` values -- and feeds it into the CEMS join,
+    to prove the two pieces compose correctly and not just that each works alone.
+    """
+    core_epa__assn_eia_epacamd = pd.DataFrame(
+        {
+            "report_year": [2018, 2019, 2020],
+            "plant_id_epa": [5000, 5000, 5000],
+            "emissions_unit_id_epa": ["A", "A", "A"],
+            "generator_id_epa": ["A", "A", "A"],
+            "plant_id_eia": [6000, 6000, 6000],
+            "boiler_id": pd.array([pd.NA, pd.NA, pd.NA], dtype="Int64"),
+            "generator_id": ["G1", "G1", "G1"],
+        }
+    )
+    no_manual_overrides = pd.DataFrame(
+        columns=[
+            "plant_id_epa",
+            "emissions_unit_id_epa",
+            "plant_id_eia",
+            "generator_id",
+            "start_year",
+            "end_year",
+            "mapping_type",
+            "notes",
+        ]
+    ).astype({"start_year": "Int64", "end_year": "Int64"})
+
+    # dg.asset-decorated functions type-check as returning `object`, not their
+    # declared return type, when called directly.
+    crosswalk: pd.DataFrame = glue_assets._core_epa__assn_eia_epacamd_unique(  # type: ignore[bad-return]
+        core_epa__assn_eia_epacamd=core_epa__assn_eia_epacamd,
+        _core_epa__assn_eia_epacamd_manual=no_manual_overrides,
+    )
+    segment = crosswalk.iloc[0]
+    assert segment["report_year"] == glue_assets.PRE_CROSSWALK_SENTINEL_YEAR, (
+        f"\n{crosswalk}"
+    )
+
+    # Well before 2018 (the automated crosswalk's own first observed year for this
+    # unit), but after the sentinel year, so it should still match this segment.
+    pre_2018_year = (glue_assets.PRE_CROSSWALK_SENTINEL_YEAR + 2018) // 2
+    cems_test_df = pl.DataFrame(
+        {
+            "plant_id_epa": [5000],
+            "emissions_unit_id_epa": ["A"],
+            "year": [pre_2018_year],
+        }
+    )
+    actual_df = epacems.harmonize_eia_epa_orispl(
+        cems_test_df.lazy(), pl.from_pandas(crosswalk).lazy()
+    ).collect()
+
+    assert actual_df["plant_id_eia"].to_list() == [6000], f"\n{actual_df}"
 
 
 def test_validate_crosswalk_uniqueness_passes_non_overlapping_segments():
