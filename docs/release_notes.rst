@@ -110,15 +110,9 @@ Bug Fixes & Data Cleaning
   this column a multi-entity column with a suffix delineating the entity (ex:
   ``reporting_frequency_code_plant`` or ``reporting_frequency_code_generator``).
   See :issue:`1933` and :pr:`5799`.
-* EIA-860 2025 moved six of Elwood Energy's (``plant_id_eia`` 55199) nine gas
-  turbines to a new plant, MPH Elwood (``plant_id_eia`` 69979), while EPA CEMS,
-  EIA-923, and EIA-860M's December 2025 monthly update all still treat the nine
-  turbines as belonging to 55199. This split caused ``allocate_gen_fuel`` to
-  allocate all nine turbines' combined EIA-923 generation and fuel to only the
-  three generators EIA-860 still lists at 55199, roughly doubling the two
-  plants' apparent net generation when combined with CEMS data. We revert the
-  split for 2025 until EIA-923/EIA-860M catch up with the EIA-860 annual form.
-  See :issue:`5877` and :pr:`5878`.
+* Reverted EIA-860 2025's apparent split of Elwood Energy (``plant_id_eia`` 55199)
+  into a new plant, MPH Elwood (69979), since EPA CEMS, EIA-923, and EIA-860M
+  still report all nine turbines under 55199. See :issue:`5877` and :pr:`5878`.
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
