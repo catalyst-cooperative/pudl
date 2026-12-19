@@ -647,13 +647,18 @@ SOURCES: dict[str, Any] = {
     },
     "ferc2": {
         "title": "FERC Form 2 -- Annual Report of Major Natural Gas Companies",
-        "path": "https://www.ferc.gov/industries-data/natural-gas/industry-forms/form-2-2a-3-q-gas-historical-vfp-data",
+        "path": "https://www.ferc.gov/industries-data/natural-gas/resources/industry-forms/form-no-2-major-natural-gas-pipeline-annual",
         "description": (
             "The Federal Energy Regulatory Commission (FERC) Form 2 is a "
             "comprehensive financial and operating report submitted for natural gas "
             "pipelines rate regulation and financial audits."
         ),
         "concept_doi": "10.5281/zenodo.5879542",
+        "source_file_dict": {
+            "respondents": "Major interstate natural gas pipeline companies.",
+            "records_liberated": "~5.5 million (409 raw tables)",
+            "source_format": "XBRL (.XBRL) and Visual FoxPro Database (.DBC/.DBF)",
+        },
         "working_partitions": {
             # Years 1991-1995 use strange formats that need to be investigated further.
             # Years 1996-1999 come in split archives and full archives and we are going
@@ -679,13 +684,18 @@ SOURCES: dict[str, Any] = {
     },
     "ferc6": {
         "title": "FERC Form 6 -- Annual Report of Oil Pipeline Companies",
-        "path": "https://www.ferc.gov/industries-data/electric/general-information/electric-industry-forms/form-66-q-overview-orders",
+        "path": "https://www.ferc.gov/industries-data/oil/oil-industry-forms",
         "description": (
             "The Federal Energy Regulatory Commission (FERC) Form 6 is a "
             "comprehensive financial and operating report submitted for oil "
             "pipelines rate regulation and financial audits."
         ),
         "concept_doi": "10.5281/zenodo.7126395",
+        "source_file_dict": {
+            "respondents": "Interstate oil pipeline carriers.",
+            "records_liberated": "~3.5 million (218 raw tables)",
+            "source_format": "XBRL (.XBRL) and Visual FoxPro Database (.DBC/.DBF)",
+        },
         "working_partitions": {
             # Years 2000-2020 are backed by DBF format.
             # Years 2021-present are backed by XBRL.
@@ -710,13 +720,18 @@ SOURCES: dict[str, Any] = {
     },
     "ferc60": {
         "title": "FERC Form 60 -- Annual Report of Centralized Service Companies",
-        "path": "https://www.ferc.gov/ferc-online/ferc-online/filing-forms/service-companies-filing-forms/form-60-annual-report",
+        "path": "https://www.ferc.gov/filing-forms/service-companies-filing-forms",
         "description": (
             "The Federal Energy Regulatory Commission (FERC) Form 60 is a "
             "comprehensive financial and operating report submitted for centralized "
             "service companies."
         ),
         "concept_doi": "10.5281/zenodo.7126434",
+        "source_file_dict": {
+            "respondents": "Centralized service companies in utility holding company systems.",
+            "records_liberated": "~0.2 million (110 raw tables)",
+            "source_format": "XBRL (.XBRL) and Visual FoxPro Database (.DBC/.DBF)",
+        },
         "working_partitions": {
             "years": sorted(set(range(2006, 2026))),
         },
