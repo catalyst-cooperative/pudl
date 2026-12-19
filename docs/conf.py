@@ -308,6 +308,7 @@ def data_dictionary_metadata_to_rst(app):
 # When adding a new data source add it here and ALSO in pyproject.toml in the
 # docs-clean pixi task so generated files are removed.
 INCLUDED_SOURCES = [
+    "pudl",
     "censusdp1tract",
     "censuspep",
     "eiaapi",
@@ -321,6 +322,7 @@ INCLUDED_SOURCES = [
     "ferc1",
     "ferc714",
     "ferceqr",
+    "ferccid",
     "epacems",
     "epamats",
     "epacamd_eia",
@@ -369,14 +371,21 @@ def data_sources_metadata_to_rst(app):
     print("Exporting data source metadata to RST.")
     resources = all_resources()
     datastore = Datastore(local_cache_path=PudlPaths().pudl_input)
+    documented: set[str] = set()
     for name in INCLUDED_SOURCES:
         source = DataSource.from_id(name)
         groups = _source_resource_groups(name, resources)
+        documented |= {res.name for group in groups.values() for res in group}
         source.to_rst(
             docs_dir=PUDL_DOCS_PATH,
             output_path=str(PUDL_DOCS_PATH / f"data_sources/{name}.rst"),
             resource_groups=groups,
             datastore=datastore,
+        )
+    if undocumented := sorted({res.name for res in resources} - documented):
+        raise ValueError(
+            f"Tables not listed on any data source page: {undocumented}. Check their "
+            "`sources` and the data sources in INCLUDED_SOURCES."
         )
 
 

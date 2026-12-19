@@ -36,9 +36,11 @@ pages for each source:
 * :doc:`data_sources/ferc1`
 * :doc:`data_sources/ferc714`
 * :doc:`data_sources/ferceqr`
+* :doc:`data_sources/ferccid`
 * :doc:`data_sources/gridpathratoolkit`
 * :doc:`data_sources/nrelatb`
 * :doc:`data_sources/phmsagas`
+* :doc:`data_sources/pudl`
 * :doc:`data_sources/rus12`
 * :doc:`data_sources/rus7`
 * :doc:`data_sources/sec10k`

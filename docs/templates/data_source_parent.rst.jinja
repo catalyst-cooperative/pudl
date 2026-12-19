@@ -19,8 +19,15 @@
      - {{ source.get_temporal_coverage() }}
    * - PUDL Code
      - ``{{ source.name }}``
+{%- if source.name == "pudl" %}
+   * - PUDL Repository Archive
+     - `{{ source.concept_doi }} <https://doi.org/{{ source.concept_doi }}>`__ (Zenodo
+       archives of the PUDL GitHub repository, including the data we compile by hand,
+       which is checked in under ``src/pudl/package_data``)
+{%- else %}
    * - Unprocessed Source Data Archive
      - `{{ source.concept_doi }} <https://doi.org/{{ source.concept_doi }}>`__
+{%- endif %}
    * - Issues
      - `Open {{ source.title }} issues <https://github.com/catalyst-cooperative/pudl/issues?utf8=%E2%9C%93&q=is%3Aissue+is%3Aopen+label%3A{{ source.name }}>`__
 

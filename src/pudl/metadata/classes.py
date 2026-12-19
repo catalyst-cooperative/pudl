@@ -79,7 +79,7 @@ from pudl.metadata.helpers import (
 from pudl.metadata.resources import FOREIGN_KEYS, RESOURCE_METADATA
 from pudl.metadata.sources import SOURCES
 from pudl.metadata.units import unit_registry_to_frictionless
-from pudl.workspace.datastore import Datastore, ZenodoDoi
+from pudl.workspace.datastore import Datastore, ZenodoDoi, ZenodoDoiSettings
 from pudl.workspace.setup import PudlPaths
 
 logger = pudl.logging_helpers.get_logger(__name__)
@@ -1311,7 +1311,12 @@ class DataSource(PudlMeta):
         return temporal_coverage
 
     def add_datastore_metadata(self, datastore: Datastore | None = None) -> None:
-        """Get source file metadata from the datastore."""
+        """Get source file metadata from the datastore.
+
+        Sources without a Zenodo archive of raw inputs (e.g. ``pudl``) are skipped.
+        """
+        if self.name not in ZenodoDoiSettings.model_fields:
+            return
         if datastore is None:
             datastore = Datastore(local_cache_path=PudlPaths().pudl_input)
         dp_desc = datastore.get_datapackage_descriptor(self.name)
