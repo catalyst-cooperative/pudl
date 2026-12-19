@@ -128,6 +128,13 @@ def test_prepare_outputs_for_distribution(tmp_path):
     assert not (output_dir / "pudl_dbt_tests.duckdb").exists()
     assert not (output_dir / "parquet").exists()
 
+    # Compiled FERC metadata is published alongside the raw FERC datapackages.
+    for form in ["1", "2", "6", "60"]:
+        assert (output_dir / f"ferc{form}_accounts.json").exists()
+        assert (output_dir / f"ferc{form}_schedules.json").exists()
+    assert (output_dir / "ferc714_schedules.json").exists()
+    assert not (output_dir / "ferc714_accounts.json").exists()
+
     # A marker file named after (and containing) the build ID gives distributed
     # outputs provenance, now that the build log's filename is no longer
     # distributed. It can't be empty -- Zenodo rejects zero-byte uploads.
