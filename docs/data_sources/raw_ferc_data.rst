@@ -103,8 +103,13 @@ Finding your way around
 
 Each form has hundreds of raw tables.
 We have compiled each form's chart of accounts, and an index relating every schedule of
-the form to the raw tables that hold it, as JSON files published with the other outputs.
-See :ref:`access-ferc-metadata`.
+the form to the raw tables that hold it. They are published as JSON files with the other
+outputs (see :ref:`access-ferc-metadata`), and listed in the schedule and account data
+dictionaries for :doc:`Form 1 </data_dictionaries/ferc1_schedules_accounts>`,
+:doc:`Form 2 </data_dictionaries/ferc2_schedules_accounts>`,
+:doc:`Form 6 </data_dictionaries/ferc6_schedules_accounts>`,
+:doc:`Form 60 </data_dictionaries/ferc60_schedules_accounts>` and
+:doc:`Form 714 </data_dictionaries/ferc714_schedules_accounts>`.
 
 Things to watch out for
 -----------------------

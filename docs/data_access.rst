@@ -841,6 +841,8 @@ Their download links are in the tables above.
   with its title, a description, the XBRL, DBF and PUDL tables that hold its data, and
   the FERC accounts it reports.
 
+They are also rendered as browsable pages in the
+:doc:`data dictionaries </data_dictionaries/index>`.
 See :ref:`ferc-account-schedule-metadata` for how they are compiled.
 
 .. _access-ferceqr:

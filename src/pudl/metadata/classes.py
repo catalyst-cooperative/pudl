@@ -2,7 +2,6 @@
 
 import copy
 import datetime as dt
-import json
 import re
 import sys
 import warnings
@@ -65,6 +64,7 @@ from pudl.metadata.dtypes import (
     PERIODS,
     PandasDtype,
 )
+from pudl.metadata.ferc import load_compiled_metadata
 from pudl.metadata.fields import (
     FIELD_METADATA,
     FIELD_METADATA_BY_NAMESPACE,
@@ -1348,21 +1348,13 @@ class DataSource(PudlMeta):
                 if path.is_file()
             ]
         download_paths = sorted(download_paths)
-        # Compiled FERC charts of accounts and schedule indexes, where they exist.
-        compiled = {
-            kind: json.loads(path.read_text(encoding="utf-8"))
-            for kind in ("accounts", "schedules")
-            if (
-                path := pudl.PUDL_PACKAGE_DATA_PATH / self.name / f"{kind}.json"
-            ).exists()
-        }
         rendered = template.render(
             source=self,
             source_resources=source_resources,
             extra_resources=extra_resources,
             download_paths=download_paths,
-            ferc_accounts=compiled.get("accounts", []),
-            ferc_schedules=compiled.get("schedules", []),
+            ferc_accounts=load_compiled_metadata(self.name, "accounts"),
+            ferc_schedules=load_compiled_metadata(self.name, "schedules"),
         )
         if output_path:
             Path(output_path).write_text(rendered)

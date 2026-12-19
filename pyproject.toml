@@ -287,6 +287,7 @@ bash -c 'shopt -s nullglob; rm -rf \
     docs/data_dictionaries/pudl_db.rst \
     docs/data_dictionaries/codes_and_labels.rst \
     docs/data_dictionaries/code_csvs \
+    docs/data_dictionaries/ferc*_schedules_accounts.rst \
     docs/data_sources/census*.rst \
     docs/data_sources/eia*.rst \
     docs/data_sources/epacems*.rst \
