@@ -1,0 +1,465 @@
+{
+  "1": {
+    "description": "Respondent identification and annual corporate officer certification: exact legal name, previous name and date of change, principal office address, contact person (name, title, address, telephone), whether the filing is an original or a resubmission, the report date, and the certifying officer's attestation that the report and its financial statements are correct. The page also holds the form's List of Schedules, in which the filer marks each schedule as complete or not applicable.",
+    "extra_dbf_tables": [
+      "f1_ident_attsttn"
+    ]
+  },
+  "2": {
+    "description": "The form's List of Schedules (Page 2), indexing every Form 1 schedule by title and reference page number, with a remarks column where the respondent marks schedules as not applicable or explains omissions. It carries no financial data of its own.",
+    "extra_dbf_tables": [
+      "f1_schedules_list"
+    ]
+  },
+  "101": {
+    "description": "General corporate information: the officer who has custody of the general books of account and where the books are kept, the state and date of incorporation (including any special law), whether the property was held by a receiver or trustee during the year, the type of utility service provided (electric, gas, other) and the states served, the date and state of any reorganization, merger or consolidation, and the number of employees at year end.",
+    "extra_dbf_tables": [
+      "f1_general_info"
+    ]
+  },
+  "102": {
+    "description": "Control over the respondent at year end: the name of any corporation, business trust or similar organization (or jointly acting group) that held control, how and to what extent control was held, the chain of ownership up to the main parent in a holding company structure, and trustee and beneficiary details where control was held in trust. Free-text; one respondent usually has zero to a few rows.",
+    "extra_dbf_tables": [
+      "f1_control_respdnt"
+    ]
+  },
+  "103": {
+    "description": "Corporations, business trusts and similar organizations controlled directly or indirectly by the respondent at any time during the year (subsidiaries and affiliates): company name, kind of business, and percent of voting stock owned. Footnotes explain how indirect, joint or ended control was exercised. Control is defined by the Uniform System of Accounts.",
+    "extra_dbf_tables": [
+      "f1_respdnt_control"
+    ]
+  },
+  "104": {
+    "description": "Executive officers earning $50,000 or more (president, secretary, treasurer, vice presidents in charge of a principal business unit, and others with policy-making roles): title, name, salary for the year, and the dates each incumbent started and ended in the position, including previous incumbents when a change was made during the year.",
+    "extra_dbf_tables": [
+      "f1_officers_co"
+    ]
+  },
+  "105": {
+    "description": "Directors who held office at any time during the year: name (and title if also an officer of the respondent), principal business address, whether the director was a member of the Executive Committee, and whether the director chaired it.",
+    "extra_dbf_tables": [
+      "f1_co_directors"
+    ]
+  },
+  "106": {
+    "description": "Whether the respondent has FERC-accepted formula rates and, if so, the FERC rate schedule or tariff number and the FERC proceeding (docket number) that accepted each rate or a change to it. Used to identify respondents with formula-rate transmission or wholesale tariffs.",
+    "extra_dbf_tables": [
+      "f1_106a_2009",
+      "f1_106b_2009"
+    ]
+  },
+  "108": {
+    "description": "Narrative disclosure of important changes during the year, answered in numbered inquiries: franchise rights acquired or relinquished, acquisitions or mergers, purchases and sales of operating units, important leaseholds, important extension or reduction of transmission or distribution systems, obligations and securities issued, changes in articles of incorporation, contracts with officers and directors, wage scale changes, and regulatory proceedings and other significant events. Responses are free text and often cross-reference other schedules.",
+    "extra_dbf_tables": [
+      "f1_important_chg"
+    ]
+  },
+  "110": {
+    "description": "The comparative balance sheet at the end of the current year and the prior year-end, in dollars, organized by Uniform System of Accounts line items, each with a reference to its supporting schedule page. Assets and other debits: utility plant (Accounts 101-106, 114), construction work in progress (107), accumulated depreciation and amortization (108, 110, 111, 115), nuclear fuel (120.1-120.6), other property and investments (121-128), current and accrued assets (131-176, including cash, receivables, fuel and materials inventories, prepayments, and derivative assets), and deferred debits (181-190). Liabilities and other credits: proprietary capital (201-219), long-term debt (221-226), other noncurrent liabilities (227-230), current and accrued liabilities (231-245), and deferred credits (252-257, 281-283).",
+    "extra_dbf_tables": [
+      "f1_bal_sheet_cr",
+      "f1_comp_balance_db"
+    ]
+  },
+  "114": {
+    "description": "The statement of income for the year (and by quarter in quarterly filings), reported in total and split into electric, gas and other utility functions. Covers utility operating income (operating revenues Account 400, operation and maintenance expenses 401-402, depreciation and amortization 403-407, taxes 408.1-411), other income and deductions (415-421), interest charges (427-431), extraordinary items (434-435), and net income, with page references to the supporting schedules for each line.",
+    "extra_dbf_tables": [
+      "f1_incm_stmnt_2",
+      "f1_income_stmnt"
+    ]
+  },
+  "118": {
+    "description": "The statement of retained earnings for the year: beginning balances, credits and debits to unappropriated retained earnings (Accounts 433 and 436-439), appropriations (Account 215, 215.1), appropriated amortization reserve (Account 214), unappropriated undistributed subsidiary earnings (Account 216.1), dividends declared by class of stock, adjustments to opening retained earnings, and ending balances for the current and previous periods.",
+    "extra_dbf_tables": [
+      "f1_retained_erng"
+    ]
+  },
+  "120": {
+    "description": "The statement of cash flows for the year to date: cash flows from operating activities (net income, noncash charges and credits to income, changes in operating assets and liabilities), investing activities (construction and acquisition of plant, investments, proceeds from disposals), and financing activities (proceeds from and payments on long-term debt, preferred and common stock issuance and retirement, dividends), with the net change in cash and cash equivalents reconciled to the balance sheet. Current and previous year columns.",
+    "extra_dbf_tables": [
+      "f1_cash_flow"
+    ]
+  },
+  "122": {
+    "description": "Notes to the financial statements: free-text notes on the balance sheet, income statement, retained earnings statement and cash flow statement, including significant contingent assets and liabilities, IRS actions, dividends in arrears on cumulative preferred stock, accounting policy changes, regulatory assets and liabilities, and other required disclosures.",
+    "extra_dbf_tables": [
+      "f1_note_fin_stmnt"
+    ]
+  },
+  "122a": {
+    "description": "Statement of accumulated other comprehensive income, comprehensive income, and hedging activities for the year to date. Columns report, net of tax, unrealized gains and losses on available-for-sale securities, minimum pension liability adjustments, foreign currency hedges, other adjustments, interest rate swap cash flow hedges, and other cash flow hedges, with totals recorded in Account 219 and the link to net income and comprehensive income. Fair value hedges are explained in a footnote.",
+    "title": "Statement of Accumulated Other Comprehensive Income, Comprehensive Income, and Hedging Activities",
+    "extra_dbf_tables": [
+      "f1_cmpinc_hedge",
+      "f1_cmpinc_hedge_a"
+    ]
+  },
+  "200": {
+    "description": "Summary of total utility plant and the accumulated provisions for depreciation, amortization and depletion, split by function: electric, gas, up to three other utility functions, and common, plus the total company. Covers plant in service, plant leased to others, plant held for future use, construction work in progress, nuclear fuel, and the accumulated provisions that offset them. Feeds the utility plant lines of the balance sheet (Schedule 110).",
+    "title": "Summary of Utility Plant & Accumulated Provisions for Depreciation, Amortization & Depletion",
+    "extra_dbf_tables": [
+      "f1_utltyplnt_smmry"
+    ]
+  },
+  "202": {
+    "description": "Nuclear fuel materials (Accounts 120.1 through 120.6 and 157) owned by the respondent: costs of fuel in process of refinement, conversion, enrichment and fabrication, fuel in stock, fuel in reactor, and spent fuel in cooling. Reports beginning balance, additions, amortization, other reductions and ending balance; leased nuclear fuel is described in an attached statement.",
+    "extra_dbf_tables": [
+      "f1_nuclear_fuel"
+    ]
+  },
+  "204": {
+    "description": "Original cost of electric plant in service by prescribed plant account, covering Account 101 (Electric Plant in Service, classified), 102 (purchased or sold), 103 (experimental, unclassified), 104 (leased to others) and 106 (completed construction not classified). Organized into intangible (301-303), steam production (310-316), nuclear production (320-325), hydraulic production (330-336), other production (340-346), transmission (350-359), distribution (360-374), and general plant (389-399) accounts, with beginning-of-year balance, additions, retirements, adjustments, transfers, and end-of-year balance for each. Asset retirement cost revisions are included in additions and adjustments.",
+    "extra_dbf_tables": [
+      "f1_plant",
+      "f1_plant_in_srvce"
+    ],
+    "extra_accounts": [
+      "104",
+      "105"
+    ]
+  },
+  "213": {
+    "description": "Electric plant leased to others (Account 104): lessee name and whether it is an associated company, description of the property leased, Commission authorization, lease expiration date, and the balance at end of year.",
+    "extra_dbf_tables": [
+      "f1_leased"
+    ]
+  },
+  "214": {
+    "description": "Electric plant held for future use (Account 105): each property with original cost of $250,000 or more, listed with description and location, the date originally included in the account, the date expected to enter utility service, and the balance at end of year. Smaller items are grouped. For property previously used in operations, also gives the date utility use was discontinued and the date cost was transferred to Account 105.",
+    "extra_dbf_tables": [
+      "f1_plant"
+    ]
+  },
+  "216": {
+    "description": "Construction work in progress for electric plant (Account 107): description of each project in process of construction and its balance at end of year. Research, development and demonstration projects are listed last, and minor projects (under 5 percent of the Account 107 balance or $1,000,000, whichever is less) may be grouped.",
+    "title": "Construction Work in Progress - Electric",
+    "extra_dbf_tables": [
+      "f1_work"
+    ]
+  },
+  "219": {
+    "description": "Accumulated provision for depreciation of electric utility plant (Account 108) in two sections. Section A gives the balance at beginning of year, depreciation provisions (Accounts 403, 403.1 and related), net charges for plant retired, cost of removal, salvage, other adjustments, and the ending balance, in total and for plant in service, plant held for future use (Account 105) and plant leased to others (Account 104). Section B breaks the ending balance down by functional classification: intangible, steam, nuclear, hydraulic, other production, transmission, distribution, and general plant.",
+    "extra_dbf_tables": [
+      "f1_accumdepr_prvsn"
+    ]
+  },
+  "224": {
+    "description": "Investments in subsidiary companies (Account 123.1), listed by subsidiary: securities owned (with date acquired, maturity, and amount at beginning of year), investment advances (notes and open accounts subject to repayment), and equity in undistributed subsidiary earnings (including earnings from Account 418.1), with revenues for the year, amounts of investment disposed of, and the ending balance. Each company is sub-totaled.",
+    "extra_dbf_tables": [
+      "f1_sbsdry_detail",
+      "f1_sbsdry_totals"
+    ]
+  },
+  "227": {
+    "description": "Materials and supplies inventory at beginning and end of year by Uniform System of Accounts classification: fuel stock (Account 151), fuel stock expenses undistributed (152), residuals and extracted products (153), plant materials and operating supplies (154) by function (production, transmission, distribution, regional market, and so on), merchandise (155), other materials and supplies (156), nuclear materials held for sale (157), and stores expense undistributed (163), with the departments that use each class of material. Important inventory adjustments are explained in footnotes.",
+    "extra_dbf_tables": [
+      "f1_mtrl_spply"
+    ]
+  },
+  "228": {
+    "description": "Emission allowance inventories and transactions, reported in counts (number) and dollar amounts by year of first eligibility for use: the current year, the three succeeding years, and the remaining later years. Section A covers SO2 allowances (Account 158.1) and Section B covers NOx allowances (Account 158.2); newer XBRL tables are titled Allowances and Environmental Credits and also cover Accounts 158.3 and 158.4. Lines give the beginning balance, allowances issued and returned by EPA, acquisitions by purchase or transfer (with vendor names and associated-company flags), relinquishments (charged to Account 509), sales and transfers (with purchaser names, cost, proceeds, and gains or losses), EPA-withheld allowances and their sale proceeds, and the ending balance.",
+    "extra_accounts": [
+      "158.3",
+      "158.4"
+    ],
+    "extra_dbf_tables": [
+      "f1_allowances",
+      "f1_allowances_nox",
+      "f1_mtrl_spply"
+    ]
+  },
+  "230a": {
+    "description": "Extraordinary property losses (Account 182.1) written off during the year: description of each loss (including the date of Commission authorization to use Account 182.1 and the amortization period), total amount of loss, losses recognized during the year, and the amounts written off or yet to be recognized at year end.",
+    "extra_dbf_tables": [
+      "f1_xtraordnry_loss"
+    ]
+  },
+  "230b": {
+    "description": "Unrecovered plant and regulatory study costs (Account 182.2) written off during the year: description of each item (including the date of Commission authorization and the amortization period), total amount of charges, amounts recognized during the year, and amounts not yet recognized.",
+    "extra_dbf_tables": [
+      "f1_unrcvrd_cost"
+    ]
+  },
+  "231": {
+    "description": "Transmission service and generation interconnection study costs: each study listed separately with its description, the cost incurred during the period, the account charged with that cost, reimbursements received from the requester, and the account credited with the reimbursement. Transmission studies and generator interconnection studies are reported in separate groups."
+  },
+  "232": {
+    "description": "Other regulatory assets (Account 182.3), listed by description and purpose, including the rate order docket number where applicable: balance at beginning of period, debits, amounts written off during the period with the account charged, credits, and balance at end of period. Minor items (under 5 percent of the Account 182.3 balance or $100,000, whichever is less) may be grouped, and the amortization period is shown for assets being amortized.",
+    "extra_dbf_tables": [
+      "f1_othr_reg_assets"
+    ]
+  },
+  "233": {
+    "description": "Miscellaneous deferred debits (Account 186) itemized by class: balance at beginning of year, debits, credits (with the account credited and the amount), and balance at end of year. The amortization period is shown for items being amortized, and minor items (1 percent of the Account 186 balance or $100,000, whichever is less) may be grouped. Includes a line for miscellaneous work in progress and deferred regulatory commission expenses.",
+    "extra_dbf_tables": [
+      "f1_misc_dfrrd_dr"
+    ]
+  },
+  "234": {
+    "description": "Accumulated deferred income taxes (Account 190) with a description and location of each item, balance at beginning and end of year, reported separately for electric, gas, and other utility functions, with a total. Deferrals relating to other income and deductions are included in the Other (Specify) lines.",
+    "extra_dbf_tables": [
+      "f1_adit_190_detail",
+      "f1_adit_190_notes"
+    ]
+  },
+  "250": {
+    "description": "Common and preferred capital stock at year end (Accounts 201 and 204; reacquired stock in Account 217): class and series of stock with the name of the stock exchange, shares authorized by charter, par or stated value per share, call price at year end, shares and dollar amounts outstanding per the balance sheet, and shares and amounts held by the respondent as reacquired stock or in sinking and other funds. Separate totals are shown for common and preferred stock.",
+    "extra_dbf_tables": [
+      "f1_capital_stock"
+    ]
+  },
+  "253": {
+    "description": "Other paid-in capital by account, each with beginning balance, changes, and ending balance reconciled to the balance sheet: donations received from stockholders (Account 208), reduction in par or stated value of capital stock (209), gain on resale or cancellation of reacquired capital stock (210), and miscellaneous paid-in capital (211). Changes in each account are explained with the accounting entries.",
+    "extra_dbf_tables": [
+      "f1_othr_pd_in_cptl"
+    ]
+  },
+  "254b": {
+    "description": "Capital stock expense (Account 214) by class and series of stock: balance at end of year, with an attached statement of any change during the year and the reason for any charge-off and the account charged.",
+    "extra_dbf_tables": [
+      "f1_cptl_stk_expns"
+    ]
+  },
+  "256": {
+    "description": "Long-term debt included in Accounts 221 (bonds), 222 (reacquired bonds), 223 (advances from associated companies), and 224 (other long-term debt), listed by class and series of obligation with coupon rate, related account number, principal amount issued, total expense, premium or discount, amounts outstanding, interest for the year (Accounts 427 and 430), and dates of issue and maturity. Advances from associated companies are split into notes and open accounts, and receivers' certificates show the court and order date.",
+    "extra_dbf_tables": [
+      "f1_long_term_debt"
+    ]
+  },
+  "261": {
+    "description": "Reconciliation of reported net income with taxable income for federal income taxes, following the detail of Schedule M-1 of the tax return: net income for the year, taxable income not reported on books, deductions on the return not charged against book income, income recorded on books not included in the return, and deductions on the return not charged against book income, then the computation of the federal income tax accrual. Requires a reconciliation even with no taxable income, and for consolidated groups shows each member's separate-return basis and tax assigned.",
+    "title": "Reconciliation of Reported Net Income with Taxable Income for Federal Income Taxes",
+    "extra_dbf_tables": [
+      "f1_reconrpt_netinc"
+    ]
+  },
+  "262": {
+    "description": "Taxes accrued, prepaid, and charged during the year, by kind and type of tax (federal income, state and local income, property, payroll, and others), state, and tax year: balance at beginning of year, taxes charged during the year, taxes paid, adjustments, and balance at end of year as accrued (Account 236) or prepaid (Account 165), plus the distribution of taxes charged to Accounts 408.1, 409.1 and other accounts such as utility plant and other income and deductions. Gasoline and sales taxes charged to the taxed material's account are excluded.",
+    "extra_dbf_tables": [
+      "f1_taxacc_ppchrgyr"
+    ]
+  },
+  "266": {
+    "description": "Accumulated deferred investment tax credits (Account 255) by account subdivision (for example by credit rate of 3, 4, 7, or 10 percent), segregated between utility and nonutility operations: balance at beginning of year, credits deferred for the year, allocations to current year income (with the account and amount), adjustments, balance at end of year, and the average period of allocation to income.",
+    "extra_dbf_tables": [
+      "f1_accumdfrrdtaxcr"
+    ]
+  },
+  "269": {
+    "description": "Other deferred credits (Account 253) itemized by description: balance at beginning of year, debits (with the contra account and amount), credits, and balance at end of year. The amortization period is shown for items being amortized, and minor items (5 percent of the account balance or $100,000, whichever is greater) may be grouped.",
+    "extra_dbf_tables": [
+      "f1_othr_dfrrd_cr"
+    ]
+  },
+  "272": {
+    "description": "Accumulated deferred income taxes for accelerated amortization property (Account 281), reported by electric, gas, and other utility function: balance at beginning of year, amounts debited to Account 410.1 and credited to Account 411.1 (utility operating income) and to Accounts 410.2 and 411.2 (other income and deductions), adjustments with the accounts credited and debited, and balance at end of year.",
+    "title": "Accumulated Deferred Income Taxes - Accelerated Amortization Property",
+    "extra_dbf_tables": [
+      "f1_adit_amrt_prop"
+    ]
+  },
+  "274": {
+    "description": "Accumulated deferred income taxes for property not subject to accelerated amortization (Account 282), reported by electric, gas, and other function: balance at beginning of year, amounts debited to Account 410.1 and credited to Account 411.1 (utility operating income) and to Accounts 410.2 and 411.2 (other income and deductions), adjustments, and balance at end of year.",
+    "title": "Accumulated Deferred Income Taxes - Other Property",
+    "extra_dbf_tables": [
+      "f1_adit_other_prop"
+    ]
+  },
+  "276": {
+    "description": "Accumulated deferred income taxes for items other than property (Account 283), reported by electric, gas, and other function: balance at beginning of year, amounts debited to Account 410.1 and credited to Account 411.1 (utility operating income) and to Accounts 410.2 and 411.2 (other income and deductions), adjustments, and balance at end of year. An explanation of significant items is provided in the space below the schedule.",
+    "title": "Accumulated Deferred Income Taxes - Other",
+    "extra_dbf_tables": [
+      "f1_adit_other"
+    ]
+  },
+  "278": {
+    "description": "Other regulatory liabilities (Account 254), listed by description and purpose, including the rate order docket number where applicable: balance at beginning of period, debits (with the account credited and amount), credits, and balance at end of period. Minor items (under 5 percent of the account balance or $100,000, whichever is less) may be grouped, and the amortization period is shown for liabilities being amortized.",
+    "extra_dbf_tables": [
+      "f1_othr_reg_liab"
+    ]
+  },
+  "300": {
+    "description": "Electric operating revenues by prescribed revenue account (Accounts 440-457: residential, commercial and industrial, public street and highway lighting, other sales to public authorities, sales to railroads, interdepartmental sales, sales for resale (447), forfeited discounts, miscellaneous service revenues, rent from electric property, interdepartmental rents, other electric revenues, and transmission revenues in Accounts 456, 456.1 and 457.1), with current and previous year revenue, megawatt-hours sold, and average number of customers per month. Customers are counted on a meter basis, and unbilled revenues are included in the annual report.",
+    "extra_dbf_tables": [
+      "f1_elc_oper_rev_nb",
+      "f1_elctrc_oper_rev"
+    ],
+    "exclude_accounts": {
+      "457": "Not cited by the form text, which lists 457.1 and 457.2 only; the hand-entered bare 457 also matches Form 60's account 457 (Services rendered to associate companies), which is a different account."
+    }
+  },
+  "302": {
+    "description": "Regional transmission service revenues (Account 457.1): revenue collected for each service performed under a Commission-approved tariff (for example control area administration or market administration), with balances reported by quarter and for the year. All separately billed amounts are detailed.",
+    "extra_dbf_tables": [
+      "f1_rg_trn_srv_rev"
+    ]
+  },
+  "304": {
+    "description": "Sales of electricity by rate schedule, excluding sales for resale (which are on Schedule 310): for each rate schedule in effect during the year, grouped under the prescribed operating revenue account from Schedule 300, the megawatt-hours sold, revenue, average number of customers, kilowatt-hours of sales per customer, and revenue per kilowatt-hour. Includes billed and unbilled totals for all accounts.",
+    "extra_dbf_tables": [
+      "f1_sales_by_sched"
+    ]
+  },
+  "310": {
+    "description": "Sales for resale (Account 447) on a settlement basis: all sales to purchasers other than ultimate consumers, excluding exchanges (which go on Schedule 326). For each purchaser: name and affiliation, statistical classification code (for example RQ requirements service, and other firm and non-firm codes), FERC rate schedule or tariff number, average monthly billing, non-coincident and coincident peak demand in megawatts, megawatt-hours sold, and demand, energy, other, and total charges in dollars.",
+    "extra_dbf_tables": [
+      "f1_sale_for_resale"
+    ]
+  },
+  "320": {
+    "description": "Electric operation and maintenance expenses for the current and previous year by prescribed expense account (Accounts 500-935): power production (steam, nuclear, hydraulic and other power generation, other power supply expenses), transmission, regional market, distribution, customer accounts, customer service and information, sales, and administrative and general, each split into operation and maintenance. Includes purchased power (555), transmission by others (565), and totals for each group.",
+    "extra_dbf_tables": [
+      "f1_elc_op_mnt_expn",
+      "f1_nbr_elc_deptemp"
+    ]
+  },
+  "326": {
+    "description": "Purchased power (Account 555): all power purchases during the year plus exchanges of electricity and settlements of imbalanced exchanges. For each seller or exchange party: name and affiliation, statistical classification code (for example RQ requirements service, and long-term, intermediate-term and short-term firm and non-firm codes), FERC rate schedule or tariff number, average monthly billing, non-coincident peak and coincident peak demand in megawatts, megawatt-hours purchased and received/delivered for exchanges, and demand, energy, other, and total settlement charges in dollars.",
+    "extra_dbf_tables": [
+      "f1_purchased_pwr"
+    ]
+  },
+  "328": {
+    "description": "Transmission of electricity for others (Account 456.1), including wheeling, provided to other utilities, cooperatives, public authorities, qualifying facilities, non-traditional suppliers, and ultimate customers: the company that paid for the service, where the energy was received from and delivered to, statistical classification of the service, FERC rate schedule or tariff, megawatt-hours received and delivered, demand figures, and revenue by type (transmission, energy, other, total).",
+    "extra_dbf_tables": [
+      "f1_xmssn_elc_fothr"
+    ]
+  },
+  "331": {
+    "description": "Transmission of electricity by ISO/RTOs: the transmission owner receiving revenue from the ISO/RTO, a statistical classification code (firm network, point-to-point, non-firm, other and out-of-period adjustment codes), the FERC rate schedule or tariff number, and total revenue by rate schedule and in total."
+  },
+  "332": {
+    "description": "Transmission of electricity by others (Account 565), including wheeling provided by other utilities, cooperatives, municipalities, public authorities, and qualifying facilities: provider name and affiliation, statistical classification code, megawatt-hours received and delivered, and demand, transmission, energy, other, and total charges in dollars.",
+    "extra_dbf_tables": [
+      "f1_xmssn_elc_bothr"
+    ]
+  },
+  "335": {
+    "description": "Miscellaneous general expenses (Account 930.2) for the electric function, itemized: industry association dues, nuclear power research expenses, other experimental and general research expenses, publication and distribution of information to stockholders and expenses of servicing outstanding securities, and other miscellaneous general expenses. Other expenses of $5,000 or more show their purpose, recipient, and amount; smaller items are grouped. Total ties to Account 930.2.",
+    "title": "Miscellaneous General Expenses - Electric",
+    "extra_dbf_tables": [
+      "f1_miscgen_expnelc"
+    ]
+  },
+  "336": {
+    "description": "Depreciation and amortization of electric plant (Accounts 403, 403.1, 404 and 405). Section A gives the year's depreciation expense (403), depreciation expense for asset retirement costs (403.1), amortization of limited-term electric plant (404), amortization of other electric plant (405) and their total by functional classification of plant. Section B reports the rates and basis used for amortization charges under Accounts 404 and 405. Section C reports depreciable plant base, estimated service life, net salvage, applied depreciation rate, mortality curve type, and average remaining life by plant account, given in full every fifth year and with only changes in intervening years.",
+    "title": "Depreciation and Amortization of Electric Plant (Accounts 403, 404, 405)",
+    "extra_dbf_tables": [
+      "f1_acb_epda",
+      "f1_dacs_epda",
+      "f1_edcfu_epda"
+    ]
+  },
+  "350": {
+    "description": "Regulatory commission expenses incurred during the year or in prior years that are being amortized, for formal cases before a regulatory body: description (commission or body, docket or case number, and case description), expenses assessed by the commission and expenses of the utility, deferred and amortized amounts (with the period of amortization and the account charged), amounts charged currently to income, plant, and other accounts, and the deferred balance in Account 182.3 at beginning and end of year. Minor items (under $25,000) may be grouped.",
+    "extra_dbf_tables": [
+      "f1_reg_comm_expn"
+    ]
+  },
+  "352": {
+    "description": "Research, development, and demonstration (R, D and D) activities: costs incurred and accounts charged for technological research projects initiated, continued, or concluded during the year, classified by area (for example hydroelectric, fossil-fuel steam, nuclear, transmission, distribution, environmental, and other), with a description, costs incurred internally and externally, the account charged (including Accounts 107 and 188), the amounts, and support given to others for jointly sponsored projects. The respondent's cost and the cost chargeable to others are shown separately.",
+    "extra_dbf_tables": [
+      "f1_r_d_demo_actvty"
+    ]
+  },
+  "354": {
+    "description": "Distribution of total salaries and wages for the year between operation and maintenance of the electric, gas, and other utility departments (production, transmission, regional market, distribution, customer accounts, customer service, sales, administrative and general), construction, plant removals, and other accounts. Columns give direct payroll distribution, the allocation of payroll originally charged to clearing accounts, and the total; an approximation method is permitted for the clearing-account allocation.",
+    "extra_dbf_tables": [
+      "f1_slry_wg_dstrbtn"
+    ]
+  },
+  "356": {
+    "description": "Common utility plant and expenses: a description of property carried as common utility plant (Electric Plant Instruction 13), its book cost at year end by account, the allocation of cost to the utility departments that use it with the basis and factors of allocation, the accumulated provisions for depreciation and amortization and their allocation, and the year's common-plant expenses (including depreciation and amortization) and their allocation.",
+    "extra_dbf_tables": [
+      "f1_cmmn_utlty_p_e"
+    ]
+  },
+  "397": {
+    "description": "Amounts included in ISO/RTO settlement statements that were recorded in Account 555 (Purchased Power, including 555.1) and Account 447 (Sales for Resale). Transactions are netted hourly for each ISO/RTO energy market, so net megawatt-hours decide whether the respondent was a net seller or net purchaser in each hour. Lines cover energy, net purchases, net sales, transmission rights, ancillary services, and other items, with balances at the end of each of the first three quarters and at year end.",
+    "title": "Amounts Included in ISO/RTO Settlement Statements"
+  },
+  "398": {
+    "description": "Purchases and sales of ancillary services as defined in Order No. 888 and the respondent's Open Access Transmission Tariff: scheduling, system control and dispatch; reactive supply and voltage control; regulation and frequency response; energy imbalance; spinning and supplemental operating reserves; and other services. For purchases and sales separately, reports the number of units, the unit of measure, and dollars."
+  },
+  "400": {
+    "description": "Monthly peak load on the respondent's transmission system (one block per non-integrated system): total monthly peak megawatts, day and hour of the peak, and the monthly maximum megawatt load by statistical service classification (firm network service for self, firm network service for others, long-term firm point-to-point reservations, other long-term firm service, short-term firm point-to-point reservations, and other service)."
+  },
+  "400a": {
+    "description": "Monthly peak load on the transmission system of a respondent in an ISO/RTO: total monthly peak megawatts, day and hour of the peak, imports into and exports from the ISO/RTO, through and out service, network service usage, point-to-point service usage, and total usage (the sum of network and point-to-point usage). One block is reported for each non-integrated system, with quarterly totals."
+  },
+  "401a": {
+    "description": "Electric energy account in megawatt-hours for the year. Sources of energy: generation excluding station use (steam, nuclear, hydro, pumped storage, other), purchases, power exchanges received and delivered, and net transmission for others (wheeling) and by others. Disposition of energy: sales to ultimate consumers (including interdepartmental sales), requirements and non-requirements sales for resale, energy furnished without charge, energy used by the company, and total energy losses.",
+    "extra_dbf_tables": [
+      "f1_elctrc_erg_acct"
+    ]
+  },
+  "401b": {
+    "description": "Monthly peaks and output: for each month, the system's total energy output in megawatt-hours, non-requirements sales for resale with associated losses, the monthly maximum megawatt load (60-minute integration), and the day and hour of that peak. One block is reported for each non-integrated system.",
+    "extra_dbf_tables": [
+      "f1_mthly_peak_otpt"
+    ]
+  },
+  "402": {
+    "description": "Statistics for large steam electric generating plants in service (steam of 25,000 kW or more installed capacity, plus gas turbine and internal combustion plants of 10,000 kW or more and nuclear plants), one column per plant: kind and type of construction, year built, installed and net capability, net peak demand, plant hours connected to load, average number of employees, net generation, cost of plant by land, structures, and equipment accounts (including Accounts 501, 547, 549, 553 and 554 fuel and expense lines), cost per kilowatt of installed capacity, production expenses (operation, maintenance, fuel), fuel burned by type (coal, oil, gas, nuclear) with quantity, average cost per unit and per million Btu, and generation per kilowatt-hour.",
+    "extra_dbf_tables": [
+      "f1_fuel",
+      "f1_steam"
+    ]
+  },
+  "404": {
+    "description": "Statistics for large renewable generating plants (solar, wind, and similar), one entry per plant: plant name, kind of plant and type of construction, year originally constructed and year last unit installed, installed capacity, net peak demand, hours connected to load, net continuous plant capability, net generation excluding plant use, cost of plant by category (land, structures, solar panels, wind turbines and generators, collector system, step-up transformers, inverters, other equipment, computer hardware and software, communication equipment, asset retirement costs), cost per kilowatt of installed capacity, and production expenses for operation and maintenance. Reported only in XBRL filings.",
+    "title": "Renewable Generating Plant Statistics (Large Plants)"
+  },
+  "406": {
+    "description": "Statistics for large hydroelectric generating plants (10,000 kW or more installed capacity), one column per plant: FERC licensed project number, kind of plant (run-of-river or storage), type of construction, year built, installed capacity, net peak demand, plant hours connected to load, net plant capability under most favorable and most adverse operating conditions, average employees, net generation, cost of plant (land and land rights, structures and improvements, reservoirs, dams and waterways, equipment, roads, railroads and bridges, asset retirement costs), cost per kilowatt of installed capacity, and production expenses for operation (water for power, hydraulic and electric expenses) and maintenance.",
+    "extra_dbf_tables": [
+      "f1_hydro"
+    ]
+  },
+  "408": {
+    "description": "Statistics for large pumped storage generating plants (10,000 kW or more installed capacity), one column per plant: FERC licensed project number, type of construction, year built, installed and net capability, net peak demand, hours connected to load while generating, hours pumping, average employees, net generation, energy used for pumping, net output for load, cost of plant by account, cost per kilowatt of installed capacity, pumping expenses, and operation and maintenance production expenses.",
+    "extra_dbf_tables": [
+      "f1_pumped_storage"
+    ]
+  },
+  "410": {
+    "description": "Statistics for small generating plants (steam under 25,000 kW; internal combustion, gas turbine, conventional hydro and pumped storage under 10,000 kW), one row per plant under subheadings by plant type: plant name, year originally constructed, installed capacity (nameplate), net peak demand, net generation excluding plant use, cost of plant and plant cost per megawatt, operation expenses, maintenance expenses, production expenses per net kilowatt-hour, and fuel used (fuel cost per megawatt-hour). Two XBRL taxonomy table names (generating plant statistics and small plants) carry the same data.",
+    "extra_dbf_tables": [
+      "f1_gnrt_plant"
+    ]
+  },
+  "414": {
+    "description": "Energy storage operations for large plants (10,000 kW or more): per storage project, the name, functional classification (production, transmission, distribution), and location, megawatt-hours purchased, generated, or received for storage, megawatt-hours delivered to the grid to support production, transmission and distribution, megawatt-hours lost in conversion, storage and discharge, megawatt-hours sold, revenues from storage operations, and costs including purchased energy (Accounts 501 and 555.1)."
+  },
+  "422": {
+    "description": "Transmission line statistics: each transmission line of 132 kV or greater listed individually (lower voltages in group totals), with start and end points, operating and designed voltage, type of supporting structure, line length on structures of the designated line and on structures shared with other lines, number of circuits, size and specification of conductor, land and right-of-way cost, construction and other costs, total cost, and operation, maintenance, and rent expenses. Lines carried in Account 121 (nonutility property) are excluded and substations are not reported here.",
+    "extra_dbf_tables": [
+      "f1_xmssn_line"
+    ]
+  },
+  "424": {
+    "description": "Transmission lines added or substantially altered during the year (minor revisions excluded), listed separately for overhead and underground construction: start and end points, line length in miles, type and average number of supporting structures per mile, number of circuits, conductor size and material, voltage (operating and designed), land and right-of-way cost, poles, towers and fixtures, conductors and devices, asset retirement costs, and total cost. Estimated costs are designated as such.",
+    "extra_dbf_tables": [
+      "f1_xmssn_adds"
+    ]
+  },
+  "426": {
+    "description": "Substations at year end: name and location, functional character (transmission or distribution, attended or unattended), primary, secondary and tertiary voltage, capacity in megavolt-amperes, number of transformers and spare transformers, and special equipment such as rotary converters, rectifiers and condensers. Substations under 10 MVA may be grouped by functional character, and capacities are summarized by function at the end of the schedule.",
+    "extra_dbf_tables": [
+      "f1_substations"
+    ]
+  },
+  "429": {
+    "description": "Transactions with associated (affiliated) companies: non-power goods and services received from or provided to affiliates with annual amounts of $250,000 or more. Each entry gives a description of the specific good or service, the affiliated company name, the account or accounts charged or credited, and the amount, in separate groups for goods and services provided by and to affiliates. Allocation-based amounts are explained in footnotes."
+  },
+  "450": {
+    "description": "Footnote data: the text of footnotes associated with schedule entries elsewhere in the form, cross-referenced to the schedule and data element they explain.",
+    "extra_dbf_tables": [
+      "f1_footnote_data"
+    ]
+  },
+  "419": {
+    "description": "Same as Schedule 414 but for small energy storage facilities (<10,000 kW).",
+    "title": "Energy Storage Operations (Small Plants)"
+  }
+}

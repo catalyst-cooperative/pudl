@@ -1,0 +1,31 @@
+"""Compile FERC charts of accounts and schedule-to-table indexes.
+
+Each FERC form that PUDL covers has a chart of accounts defined in 18 C.F.R. and a list
+of schedules in its blank form.
+The modules here derive compact JSON records for both and relate each schedule to the
+raw XBRL and DBF tables, PUDL tables, and accounts that can be traced to a source.
+The compiled files live in ``src/pudl/package_data/fercN/`` and are published with the
+nightly build outputs.
+"""
+
+from pathlib import Path
+
+import pudl
+
+FERC_FORMS = ("1", "2", "6", "60", "714")
+"""FERC forms with a compiled schedule index. Form 714 has no chart of accounts."""
+
+
+def published_metadata_files() -> dict[str, Path]:
+    """Map the published name of each compiled file to its path in ``package_data``.
+
+    The names (``ferc1_accounts.json``, ``ferc1_schedules.json``, ...) are the ones used
+    alongside the other build outputs, such as ``ferc1_xbrl_datapackage.json``.
+    """
+    files = {}
+    for form in FERC_FORMS:
+        for kind in ("accounts", "schedules"):
+            path = pudl.PUDL_PACKAGE_DATA_PATH / f"ferc{form}" / f"{kind}.json"
+            if path.exists():
+                files[f"ferc{form}_{kind}.json"] = path
+    return files
