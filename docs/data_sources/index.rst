@@ -24,6 +24,9 @@ The following data sources serve as the foundation for our data pipeline.
    epamats
    raw_ferc_data
    ferc1
+   ferc2
+   ferc6
+   ferc60
    ferc714
    ferceqr
    gridpathratoolkit
@@ -33,7 +36,6 @@ The following data sources serve as the foundation for our data pipeline.
    rus7
    sec10k
    vcerare
-   other_data
 
 .. toctree::
    :caption: Future Target Data

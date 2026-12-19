@@ -1,0 +1,111 @@
+{% extends "data_source_parent.rst.jinja" %}
+
+{% block background %}
+The FERC Form 2, otherwise known as the **Annual Report of Major Natural Gas
+Companies**, contains financial and operating data for the interstate natural gas
+pipeline companies that FERC regulates. It is the natural gas counterpart of the
+electric utility :doc:`FERC Form 1 <ferc1>`: a balance sheet, income statement,
+statement of retained earnings and cash flows, followed by detailed schedules for gas
+plant, revenues from transportation and storage, operating and maintenance expenses,
+and the pipeline system itself (compressor stations, storage projects, transmission
+lines, peak deliveries and the monthly gas account). The accounts are defined by the
+Uniform System of Accounts for natural gas companies
+(`18 C.F.R. Part 201 <https://www.ecfr.gov/current/title-18/part-201>`__).
+
+.. note::
+
+   FERC's jurisdiction over natural gas is narrower than over electricity. Form 2
+   mostly describes interstate gas transmission pipeline companies and not the local
+   gas distribution utilities that most customers buy from.
+
+Form 2 is accompanied by the abbreviated Form 2-A, filed by nonmajor natural gas
+companies, and the quarterly Form 3-Q, which supplements both.
+
+.. note::
+
+   PUDL has not yet integrated any Form 2 data into the main PUDL database. This page
+   collects the raw data and the documentation we have gathered about it.
+{% endblock %}
+
+{% block download_docs %}
+Blank forms and instructions archived from FERC.
+The PDFs are from the DBF reporting era (2020 and earlier), and the HTML form is the
+current XBRL-era form.
+
+{% for filename in download_paths %}
+* :download:`{{ filename.stem.replace("_", " ").title() }} ({{ filename.suffix.replace('.', '').upper() }}) <{{ filename }}>`
+{% endfor %}
+
+Other resources:
+
+* `FERC's Form No. 2 page <https://www.ferc.gov/industries-data/natural-gas/resources/industry-forms/form-no-2-major-natural-gas-pipeline-annual>`__
+  has the current form, filing instructions and orders.
+* `FERC Form 2, 2-A and 3-Q (gas) historical VFP data <https://www.ferc.gov/industries-data/natural-gas/industry-forms/form-2-2a-3-q-gas-historical-vfp-data>`__
+  is where FERC publishes the DBF-era database.
+* `18 C.F.R. § 260.1 <https://www.ecfr.gov/current/title-18/section-260.1>`__ and
+  `§ 260.2 <https://www.ecfr.gov/current/title-18/section-260.2>`__ prescribe Forms 2
+  and 2-A.
+* The `Form 2 XBRL taxonomy <https://xbrlview.ferc.gov/yeti/resources/yeti-gwt/Yeti.jsp#tax~(id~1*v~155)!net~(a~3*l~4)!lang~(code~en)!rg~(rg~5*p~1)>`__ in FERC's taxonomy viewer shows the structure of
+  the XBRL filings.
+{% endblock %}
+
+{% block availability %}
+No Form 2 tables have been integrated into the main PUDL database yet.
+The raw data covers 1996 to the present, in about 410 tables and 5.5 million records.
+It is published as Apache Parquet files and, for the XBRL era, as a DuckDB database.
+SQLite databases are also available while they are being deprecated.
+See :doc:`Data Access </data_access>` for download links, and
+:doc:`Raw FERC Data <raw_ferc_data>` for how the DBF and XBRL reporting eras differ.
+
+The compiled schedule index covers all {{ ferc_schedules | length }} schedules of the
+form, and the chart of accounts has
+{{ ferc_accounts | rejectattr("implied") | list | length }} accounts.
+Both are published as JSON, which you can use to work out which raw tables hold a given
+piece of information.
+See :ref:`access-ferc-metadata`.
+{% endblock %}
+
+{% block respondents %}
+Under `18 C.F.R. § 260.1 <https://www.ecfr.gov/current/title-18/section-260.1>`__ a
+natural gas company must file Form 2 if its combined gas transported or stored for a fee
+exceeded 50 million dekatherms (Dth) in each of the three previous calendar years.
+Nonmajor companies whose total gas sales or volume transactions exceeded 200,000 Dth in
+each of those years file the abbreviated Form 2-A
+(`§ 260.2 <https://www.ecfr.gov/current/title-18/section-260.2>`__).
+Newly established entities use projected data to decide which applies.
+Annual reports are due on April 18 of the following year and must be filed
+electronically.
+{% endblock %}
+
+{% block original_data %}
+Form 2 data comes in the two reporting eras described on the
+:doc:`Raw FERC Data <raw_ferc_data>` page.
+
+* **DBF era (1996-2020):** Years 1996 to 1999 come both as split archives and as full
+  archives, and we use the aggregated archives.
+  Data for 1991 to 1995 uses different formats that we haven't yet investigated, so
+  PUDL's coverage begins in 1996.
+  The raw DBF database has 117 tables, most named ``f2_<page>_<description>``.
+* **XBRL era (2021-present):** The raw XBRL database has 292 tables.
+  The unprocessed filings are archived on Zenodo under
+  `concept DOI 10.5281/zenodo.5879542 <https://doi.org/10.5281/zenodo.5879542>`__.
+{% endblock %}
+
+{% block notable_irregularities %}
+Besides the general issues described on the :doc:`Raw FERC Data <raw_ferc_data>` page,
+we noticed this about Form 2:
+
+* **An account number the form gets wrong.** On page 336 the blank form labels
+  amortization of underground storage land "Account 402.2", but the number of that
+  account in the regulations is 404.2.
+  The schedule index flags the reference as unconfirmed.
+{% endblock %}
+
+{% block transformations %}
+PUDL Data Transformations
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Form 2 data hasn't been integrated into the main PUDL database yet, so there are no
+PUDL transformations to describe.
+The raw data is published as FERC reported it.
+{% endblock %}
