@@ -667,6 +667,25 @@ CROSSWALK_EDGE_COLS = [
 CROSSWALK_UNIT_COLS = ["plant_id_epa", "emissions_unit_id_epa"]
 """Columns identifying one EPA emissions unit, independent of what it maps to."""
 
+PRE_CROSSWALK_SENTINEL_YEAR = min(
+    int(year_quarter[:4])
+    for year_quarter in DataSource.from_id("epacems").working_partitions[
+        "year_quarters"
+    ]
+)
+"""Stand-in ``report_year`` for a mapping with no known earlier boundary.
+
+EPA's automated crosswalk only exists from 2018 on, but a mapping it first observes
+in 2018 isn't necessarily *new* in 2018 -- that's just where the automated source's
+own history happens to start. When nothing (automated or manual) claims an earlier
+year for an EPA unit, its earliest segment should apply to all relevant historical
+years, not just from its first observed year forward (#5777). This sentinel, rather
+than a null bound, expresses that "as far back as relevant." It's derived from EPA
+CEMS's own declared earliest working year (not hardcoded) so it can never drift out
+of sync with the extraction pipeline's own idea of how far back real data goes, while
+still keeping ``report_year`` non-null like every other bound in this table.
+"""
+
 
 def _segment_crosswalk_by_year(
     core_epa__assn_eia_epacamd: pd.DataFrame,
@@ -693,16 +712,20 @@ def _segment_crosswalk_by_year(
 
     * Manual segments: every non-``"exclude"`` row of
       ``_core_epa__assn_eia_epacamd_manual`` becomes one output segment.
-      ``report_year`` comes from the manual row's own ``start_year`` when given, or
-      (when blank) the earliest year any data exists for that EPA unit at all -- the
-      best concrete stand-in for "as far back as our data goes, this was already the
-      mapping." A manual row's own ``end_year``, when given, is authoritative and
-      converted directly to the exclusive ``valid_until_year`` (``end_year + 1``);
-      a blank ``end_year`` is resolved the same way as an automated segment's (see
-      below). ``"exclude"`` rows never emit a segment of their own -- by the time
-      this function runs, :func:`apply_manual_crosswalk_overrides` has already
-      dropped the automated rows they cover with no replacement, so there's nothing
-      left to segment for that span.
+      ``report_year`` comes from the manual row's own ``start_year`` when given --
+      always kept verbatim, since a declared ``start_year`` is an authoritative
+      claim that the mapping didn't apply before then (e.g. a known repower date)
+      -- or, when blank, :data:`PRE_CROSSWALK_SENTINEL_YEAR`, the same backward
+      extension an automated segment gets (see below) for the same reason: a blank
+      ``start_year`` isn't a claim about anything, so there's no reason to assume
+      the mapping didn't also hold for earlier, unobserved years. A manual row's
+      own ``end_year``, when given, is authoritative and converted directly to the
+      exclusive ``valid_until_year`` (``end_year + 1``); a blank ``end_year`` is
+      resolved the same way as an automated segment's (see below). ``"exclude"``
+      rows never emit a segment of their own -- by the time this function runs,
+      :func:`apply_manual_crosswalk_overrides` has already dropped the automated
+      rows they cover with no replacement, so there's nothing left to segment for
+      that span.
     * Automated segments: run-length-encoded over the remainder of
       ``core_epa__assn_eia_epacamd`` whose ``(plant_id_epa, emissions_unit_id_epa,
       report_year)`` isn't manually covered. For each remaining edge, consecutive
@@ -710,7 +733,12 @@ def _segment_crosswalk_by_year(
       is "claimed" by something else for the same EPA unit (another edge, or a
       manual override) -- in which case the gap is a real boundary, not just a
       reporting gap to bridge over. A segment's ``report_year`` is its own first
-      observed year.
+      observed year, *unless* nothing (automated or manual) claims an earlier year
+      for that unit at all, in which case it's :data:`PRE_CROSSWALK_SENTINEL_YEAR`
+      instead -- EPA's automated crosswalk only exists from 2018 on, so a mapping
+      first observed in 2018 isn't necessarily new in 2018, just unobserved before
+      then; see that constant's docstring for why extending it back to all
+      relevant years matters (#5777).
 
     Every segment's ``valid_until_year`` (unless a manual row's own ``end_year``
     already fixed it) is the *next* segment's ``report_year`` for the same EPA
@@ -821,12 +849,20 @@ def _segment_crosswalk_by_year(
         ):
             run_rows = edge_rows.iloc[start_idx:end_idx]
             representative = run_rows.iloc[-1]
+            run_min_year = run_rows["report_year"].min()
             automated_segments.append(
                 {
                     **dict(zip(CROSSWALK_EDGE_COLS, edge_key, strict=True)),
                     "generator_id_epa": representative["generator_id_epa"],
                     "boiler_id": representative["boiler_id"],
-                    "report_year": run_rows["report_year"].min(),
+                    # Nothing (automated or manual) claims an earlier year for this
+                    # unit, so extend this segment back to the sentinel rather than
+                    # pinning it to the automated source's own first observed year.
+                    "report_year": (
+                        PRE_CROSSWALK_SENTINEL_YEAR
+                        if run_min_year == unit_min_year[unit_key]
+                        else run_min_year
+                    ),
                     "_declared_valid_until_year": pd.NA,
                 }
             )
@@ -843,18 +879,13 @@ def _segment_crosswalk_by_year(
     manual_segments = _core_epa__assn_eia_epacamd_manual.query(
         "mapping_type != 'exclude'"
     )[[*CROSSWALK_EDGE_COLS, "start_year", "end_year"]].drop_duplicates()
-    manual_unit_key = pd.Series(
-        list(
-            zip(
-                manual_segments["plant_id_epa"],
-                manual_segments["emissions_unit_id_epa"],
-                strict=True,
-            )
-        ),
-        index=manual_segments.index,
-    )
-    manual_segments["report_year"] = manual_segments["start_year"].where(
-        manual_segments["start_year"].notna(), manual_unit_key.map(unit_min_year)
+    # A blank start_year is never an authoritative declaration -- extend it back to
+    # the sentinel just like an automated segment with nothing claiming an earlier
+    # year, rather than merely to the earliest year any data happens to exist for
+    # this unit. A *declared* start_year is authoritative and always kept verbatim,
+    # even if it happens to equal that earliest year (e.g. a known repower date).
+    manual_segments["report_year"] = manual_segments["start_year"].fillna(
+        PRE_CROSSWALK_SENTINEL_YEAR
     )
     manual_segments["_declared_valid_until_year"] = manual_segments["end_year"] + 1
     manual_segments["generator_id_epa"] = pd.NA

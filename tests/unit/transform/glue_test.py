@@ -1148,7 +1148,10 @@ def test_unique_crosswalk_segments_a_manually_explained_plant_move():
     Rather than collapsing to the latest year's mapping (the old, lossy behavior),
     this should produce one segment per plant_id_eia with correct report_year/
     valid_until_year boundaries (#5777), one row per segment rather than one row
-    per input report_year.
+    per input report_year. The pre-2019 segment's own report_year should extend
+    back to PRE_CROSSWALK_SENTINEL_YEAR, not its first observed year (2018) --
+    nothing claims an earlier mapping for this unit, so it should apply to all
+    relevant historical years, not just from the automated crosswalk's own start.
     """
     crosswalk = pd.DataFrame(
         {
@@ -1178,8 +1181,48 @@ def test_unique_crosswalk_segments_a_manually_explained_plant_move():
     actual = actual.sort_values("plant_id_eia")
     assert actual["plant_id_eia"].tolist() == [2847, 55248], f"\n{actual}"
     before, after = actual.set_index("plant_id_eia").loc[[55248, 2847]].itertuples()
-    assert (before.report_year, before.valid_until_year) == (2018, 2019), f"\n{actual}"
+    assert (before.report_year, before.valid_until_year) == (
+        glue_assets.PRE_CROSSWALK_SENTINEL_YEAR,
+        2019,
+    ), f"\n{actual}"
     assert (after.report_year, after.valid_until_year) == (2019, 2021), f"\n{actual}"
+
+
+def test_unique_crosswalk_manual_addition_with_blank_start_year_extends_to_sentinel():
+    """A manual "addition" with a blank start_year applies to all relevant years.
+
+    Unlike a declared start_year (which is an authoritative claim the mapping
+    didn't hold earlier), a blank start_year isn't a claim about anything -- it
+    should extend back to PRE_CROSSWALK_SENTINEL_YEAR just like an automated
+    segment with nothing claiming an earlier year, rather than only to the
+    earliest year any data happens to exist for this EPA unit (#5777).
+    """
+    crosswalk = pd.DataFrame(
+        {
+            "report_year": [2020],
+            "plant_id_epa": [1],
+            "emissions_unit_id_epa": ["A"],
+            "generator_id_epa": ["A"],
+            "plant_id_eia": [1],
+            "boiler_id": [pd.NA],
+            "generator_id": ["A"],
+        }
+    )
+    manual = _manual_overrides_df(
+        [_manual_override_row(999, "U1", 999, "G1", mapping_type="addition")]
+    )
+
+    # dg.asset-decorated functions type-check as returning `object`, not their
+    # declared return type, when called directly.
+    actual: pd.DataFrame = glue_assets._core_epa__assn_eia_epacamd_unique(  # type: ignore[bad-return]
+        core_epa__assn_eia_epacamd=crosswalk,
+        _core_epa__assn_eia_epacamd_manual=manual,
+    )
+
+    added = actual[actual["plant_id_epa"] == 999].iloc[0]
+    assert added["report_year"] == glue_assets.PRE_CROSSWALK_SENTINEL_YEAR, (
+        f"\n{actual}"
+    )
 
 
 def test_unique_crosswalk_still_raises_on_unexplained_mismatch():
