@@ -394,6 +394,29 @@ def _core_eia860__generators(
             f"2024-01-01, but found {len_observed}"
         )
     gens_df = gens_df[~bad_gen_mask]
+
+    # Spot fix: EIA-860 2025 moved six of Elwood Energy's (55199) nine gas turbines
+    # (GT1-GT4, GT8, GT9) to a new plant, MPH Elwood (69979), while EPA's CEMS
+    # facility registry and EIA-923 still report all nine turbines under 55199.
+    # EIA-860M's December 2025 monthly update also still shows all nine turbines at
+    # 55199, with no mention of plant 69979, so the annual split appears premature.
+    # We revert it until EIA-923/EIA-860M agree with the EIA-860 annual split.
+    elwood_energy_generators = {"GT1", "GT2", "GT3", "GT4", "GT8", "GT9"}
+    elwood_mask = (
+        (gens_df["report_date"] == "2025-01-01")
+        & (gens_df["plant_id_eia"] == 69979)
+        & (gens_df["generator_id"].isin(elwood_energy_generators))
+    )
+    if (len_observed := len(gens_df[elwood_mask])) not in (
+        0,
+        len(elwood_energy_generators),
+    ):
+        raise AssertionError(
+            "Spot fixing: We expect to find 0 or 6 records for plant_id_eia 69979 "
+            f"matching Elwood Energy's generator_ids in 2025, but found {len_observed}"
+        )
+    gens_df.loc[elwood_mask, "plant_id_eia"] = 55199
+
     return gens_df
 
 
