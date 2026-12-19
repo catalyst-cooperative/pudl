@@ -308,6 +308,7 @@ def data_dictionary_metadata_to_rst(app):
 # When adding a new data source add it here and ALSO in pyproject.toml in the
 # docs-clean pixi task so generated files are removed.
 INCLUDED_SOURCES = [
+    "pudl",
     "censusdp1tract",
     "censuspep",
     "eiaapi",
@@ -321,6 +322,7 @@ INCLUDED_SOURCES = [
     "ferc1",
     "ferc714",
     "ferceqr",
+    "ferccid",
     "epacems",
     "epamats",
     "epacamd_eia",
@@ -334,34 +336,56 @@ INCLUDED_SOURCES = [
 ]
 
 
+# Data sources that don't get their own page, mapped to the page they appear on.
+# EIA-860M is archived separately because it's updated monthly, but it's the same form.
+SOURCE_PAGES = {"eia860m": "eia860"}
+
+# Table name prefix -> heading for that processing stage, in display order.
+TABLE_STAGES = {
+    "core_": "Core tables",
+    "out_": "Output tables",
+    "_core_": "Pre-core tables",
+}
+
+
+def _source_resource_groups(
+    name: str, resources: list[Resource]
+) -> dict[str, list[Resource]]:
+    """Group the tables derived from a data source by processing stage."""
+    groups: dict[str, list[Resource]] = {stage: [] for stage in TABLE_STAGES.values()}
+    for res in sorted(resources, key=lambda r: r.name):
+        if name not in {SOURCE_PAGES.get(src.name, src.name) for src in res.sources}:
+            continue
+        # Longest prefix first, since "_core_" and "core_" differ only by the underscore.
+        for prefix in sorted(TABLE_STAGES, key=len, reverse=True):
+            if res.name.startswith(prefix):
+                groups[TABLE_STAGES[prefix]].append(res)
+                break
+        else:
+            raise ValueError(f"Table {res.name} is not core_, out_ or _core_.")
+    return groups
+
+
 def data_sources_metadata_to_rst(app):
     """Export data source metadata to RST for inclusion in the documentation."""
     print("Exporting data source metadata to RST.")
     resources = all_resources()
-    extra_etl_groups = {
-        "eia860": ["entity_eia"],
-        "ferc1": ["glue"],
-        "epacamd_eia": ["glue"],
-    }
     datastore = Datastore(local_cache_path=PudlPaths().pudl_input)
+    documented: set[str] = set()
     for name in INCLUDED_SOURCES:
         source = DataSource.from_id(name)
-        source_resources = [res for res in resources if res.etl_group == name]
-        extra_resources: list[Resource] = []
-        if name in extra_etl_groups:
-            # get resources for this source from extra etl groups
-            extra_resources = [
-                res
-                for res in resources
-                if res.etl_group in extra_etl_groups[name]
-                and name in [src.name for src in res.sources]
-            ]
+        groups = _source_resource_groups(name, resources)
+        documented |= {res.name for group in groups.values() for res in group}
         source.to_rst(
             docs_dir=PUDL_DOCS_PATH,
             output_path=str(PUDL_DOCS_PATH / f"data_sources/{name}.rst"),
-            source_resources=source_resources,
-            extra_resources=extra_resources,
+            resource_groups=groups,
             datastore=datastore,
+        )
+    if undocumented := sorted({res.name for res in resources} - documented):
+        raise ValueError(
+            f"Tables not listed on any data source page: {undocumented}. Check their "
+            "`sources` and the data sources in INCLUDED_SOURCES."
         )
 
 

@@ -1,0 +1,27 @@
+{% extends "data_source_parent.rst.jinja" %}
+
+{% block background %}
+Most of PUDL's tables are processed versions of public data published by someone else.
+The tables on this page are different: they contain information that Catalyst
+assembled itself, usually by hand, in order to connect and standardize those sources.
+
+What we compile
+^^^^^^^^^^^^^^^
+
+**Identifiers**
+    PUDL assigns its own plant and utility IDs, since the same entity is often
+    reported under different IDs, or none at all, in different datasets. Each year,
+    when new FERC and EIA reporting is integrated, newly identified plants and
+    utilities are assigned IDs and the associations between them are updated. The
+    FERC-714 respondent ID tables work the same way.
+
+**Code and label tables**
+    Controlled vocabularies that we define, such as the sub-national political
+    subdivisions, the data sources PUDL integrates, and the reasons a value may be
+    flagged as imputed.
+
+Tables that connect other data sources are also listed on the pages for the sources
+they connect, for example :doc:`ferc714` for its respondent ID tables.
+{% endblock %}
+
+{% block transformations %}{% endblock %}

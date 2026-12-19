@@ -79,7 +79,7 @@ from pudl.metadata.helpers import (
 from pudl.metadata.resources import FOREIGN_KEYS, RESOURCE_METADATA
 from pudl.metadata.sources import SOURCES
 from pudl.metadata.units import unit_registry_to_frictionless
-from pudl.workspace.datastore import Datastore, ZenodoDoi
+from pudl.workspace.datastore import Datastore, ZenodoDoi, ZenodoDoiSettings
 from pudl.workspace.setup import PudlPaths
 
 logger = pudl.logging_helpers.get_logger(__name__)
@@ -1311,7 +1311,12 @@ class DataSource(PudlMeta):
         return temporal_coverage
 
     def add_datastore_metadata(self, datastore: Datastore | None = None) -> None:
-        """Get source file metadata from the datastore."""
+        """Get source file metadata from the datastore.
+
+        Sources without a Zenodo archive of raw inputs (e.g. ``pudl``) are skipped.
+        """
+        if self.name not in ZenodoDoiSettings.model_fields:
+            return
         if datastore is None:
             datastore = Datastore(local_cache_path=PudlPaths().pudl_input)
         dp_desc = datastore.get_datapackage_descriptor(self.name)
@@ -1320,12 +1325,20 @@ class DataSource(PudlMeta):
     def to_rst(
         self,
         docs_dir: DirectoryPath,
-        source_resources: list[Resource],
-        extra_resources: list[Resource],
+        resource_groups: dict[str, list[Resource]],
         output_path: str | None = None,
         datastore: Datastore | None = None,
     ) -> None:
-        """Output a representation of the data source in RST for documentation."""
+        """Output a representation of the data source in RST for documentation.
+
+        Args:
+            docs_dir: Root of the documentation source tree.
+            resource_groups: Tables derived from this data source, keyed by processing
+                stage heading (e.g. core, output), in the order they should appear.
+                Empty groups are omitted from the page.
+            output_path: Where to write the RST. Defaults to stdout.
+            datastore: Datastore to read source archive metadata from.
+        """
         self.add_datastore_metadata(datastore=datastore)
         template = _get_jinja_environment(docs_dir).get_template(
             f"{self.name}_child.rst.jinja"
@@ -1349,8 +1362,7 @@ class DataSource(PudlMeta):
         download_paths = sorted(download_paths)
         rendered = template.render(
             source=self,
-            source_resources=source_resources,
-            extra_resources=extra_resources,
+            resource_groups={k: v for k, v in resource_groups.items() if v},
             download_paths=download_paths,
         )
         if output_path:

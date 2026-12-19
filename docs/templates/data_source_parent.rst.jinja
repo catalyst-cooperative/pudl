@@ -19,12 +19,19 @@
      - {{ source.get_temporal_coverage() }}
    * - PUDL Code
      - ``{{ source.name }}``
+{%- if source.name == "pudl" %}
+   * - PUDL Repository Archive
+     - `{{ source.concept_doi }} <https://doi.org/{{ source.concept_doi }}>`__ (Zenodo
+       archives of the PUDL GitHub repository, including the data we compile by hand,
+       which is checked in under ``src/pudl/package_data``)
+{%- else %}
    * - Unprocessed Source Data Archive
      - `{{ source.concept_doi }} <https://doi.org/{{ source.concept_doi }}>`__
+{%- endif %}
    * - Issues
      - `Open {{ source.title }} issues <https://github.com/catalyst-cooperative/pudl/issues?utf8=%E2%9C%93&q=is%3Aissue+is%3Aopen+label%3A{{ source.name }}>`__
 
-{% if source_resources -%}
+{% if resource_groups -%}
 PUDL Database Tables
 ^^^^^^^^^^^^^^^^^^^^
 {% block database_text %}
@@ -32,74 +39,83 @@ We've segmented the processed data into the following normalized data tables.
 Clicking on the links will show you a description of the table as well as
 the names and descriptions of each of its fields.
 {% endblock %}
+All tables that list this data source as an input are included, so a table that
+combines several sources appears on the page for each of them.
 
-.. list-table::
-   :header-rows: 1
-   :widths: auto
+Tables are grouped by processing stage. ``core_`` tables are cleaned and normalized
+data, and ``out_`` tables are denormalized outputs built from them. ``_core_`` tables
+are works in progress: they have defined schemas and dtypes and some cleaning and
+standardization, but haven't yet been normalized or had the entities they describe
+reconciled. Some, like the ``forensics`` tables, mainly support analysis of the raw
+data.
+{% for stage, stage_resources in resource_groups.items() %}
+.. dropdown:: {{ stage }} ({{ stage_resources | length }})
+   :animate: fade-in
 
-   * - Data Dictionary
-     - Browse Online
-   {%- for resource in source_resources %}
-   * - :ref:`{{ resource.sphinx_ref_name }}`
-   {%- block browse_online scoped %}
-     - https://data.catalyst.coop/preview/pudl/{{ resource.name }}
-   {% endblock %}
-   {%- endfor %}
+   .. list-table::
+      :header-rows: 1
+      :widths: auto
 
-{%- endif %}
-{% if extra_resources -%}
-
-{% block extra_table_text %}
-We've also created the following tables modeled after data collected from
-existing tables.
-{% endblock %}
-
-.. list-table::
-   :header-rows: 1
-   :widths: auto
-
-   * - Data Dictionary
-     - Browse Online
-   {%- for resource in extra_resources %}
-   * - :ref:`{{ resource.sphinx_ref_name }}`
-   {%- block browse_extra_online scoped %}
-     - https://data.catalyst.coop/preview/pudl/{{ resource.name }}
-   {% endblock %}
-   {%- endfor %}
+      * - Data Dictionary
+        - Browse Online
+      {%- for resource in stage_resources %}
+      * - :ref:`{{ resource.sphinx_ref_name }}`
+        - `Preview <https://data.catalyst.coop/preview/pudl/{{ resource.name }}>`__
+      {%- endfor %}
+{% endfor %}
 {%- endif %}
 
+{% set background %}{% block background %}{% endblock %}{% endset -%}
+{% if background.strip() %}
 Background
 ^^^^^^^^^^
-{% block background %}{% endblock %}
+{{ background }}
+{% endif %}
 
+{% set download_docs %}{% block download_docs %}{% endblock %}{% endset -%}
+{% if download_docs.strip() %}
 {% block download_title %}
 Download additional documentation
 ---------------------------------
 {% endblock %}
-{% block download_docs %}{% endblock %}
+{{ download_docs }}
+{% endif %}
 
+{% set availability %}{% block availability %}{% endblock %}{% endset -%}
+{% if availability.strip() %}
 {% block availability_title %}
 Data available through PUDL
 ---------------------------
 {% endblock %}
-{% block availability %}{% endblock %}
+{{ availability }}
+{% endif %}
 
+{% set respondents %}{% block respondents %}{% endblock %}{% endset -%}
+{% if respondents.strip() %}
 {% block respondents_title %}
 Who submits this data?
 ----------------------
 {% endblock %}
-{% block respondents %}{% endblock %}
+{{ respondents }}
+{% endif %}
 
+{% set original_data %}{% block original_data %}{% endblock %}{% endset -%}
+{% if original_data.strip() %}
 {% block original_data_title %}
 What does the original data look like?
 --------------------------------------
 {% endblock %}
-{% block original_data %}{% endblock %}
+{{ original_data }}
+{% endif %}
 
+{% set irregularities %}{% block notable_irregularities %}{% endblock %}{% endset -%}
+{% if irregularities.strip() %}
 Notable Irregularities
 ^^^^^^^^^^^^^^^^^^^^^^
-{% block notable_irregularities %}{% endblock %}
+{{ irregularities }}
+{% endif %}
 
+{% block transformations %}
 PUDL Data Transformations
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -107,3 +123,4 @@ To see the transformations applied to the data in each table, you can read the
 docstrings for :mod:`pudl.transform.{{ source.name }}` created for each table's
 respective transform function.
 {% block extra_pudl_transform_text %}{% endblock %}
+{% endblock %}

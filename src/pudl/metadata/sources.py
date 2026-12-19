@@ -956,11 +956,11 @@ SOURCES: dict[str, Any] = {
             CONTRIBUTORS["catalyst-cooperative"],
             CONTRIBUTORS["switchbox"],
         ],
-        "email": "phmsa.pipelinesafety@dot.gov",
+        "email": "CID@ferc.gov",
     },
     "pudl": {
         "title": "The Public Utility Data Liberation (PUDL) Project",
-        "path": "https://catalyst.coop/pudl",
+        "path": "https://github.com/catalyst-cooperative/pudl",
         "description": (
             "PUDL is a data processing pipeline created by Catalyst Cooperative that "
             "cleans, integrates, and standardizes some of the most widely used public "
