@@ -25,17 +25,17 @@ The pages for the individual forms describe what is specific to each.
      - 1994-2020
      - 2021-present
      - A subset of the tables
-   * - FERC Form 2
+   * - :doc:`FERC Form 2 <ferc2>`
      - Major interstate natural gas pipeline companies
      - 1996-2020
      - 2021-present
      - No
-   * - FERC Form 6
+   * - :doc:`FERC Form 6 <ferc6>`
      - Interstate oil pipeline carriers
      - 2000-2020
      - 2021-present
      - No
-   * - FERC Form 60
+   * - :doc:`FERC Form 60 <ferc60>`
      - Centralized service companies in holding company systems
      - 2006-2020
      - 2021-present
