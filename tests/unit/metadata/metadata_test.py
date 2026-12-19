@@ -958,6 +958,41 @@ def test_frictionless_data_package_non_empty():
     )
 
 
+def test_frictionless_schema_omits_empty_primary_and_foreign_keys():
+    """Tables without keys must not write ``primaryKey: []`` / ``foreignKeys: []``.
+
+    The Table Schema standard requires these properties to be non-empty if present, so
+    an empty list makes the descriptor fail validation against the Data Package v2
+    profile. Tables that do have keys must still write them.
+    """
+    descriptors = {
+        r["name"]: r["schema"]
+        for package in (PUDL_PACKAGE, FERCEQR_PACKAGE)
+        for r in json.loads(package.to_frictionless().to_json())["resources"]
+    }
+    for name, schema in descriptors.items():
+        assert schema.get("primaryKey", ["placeholder"]), f"{name}: empty primaryKey"
+        assert schema.get("foreignKeys", ["placeholder"]), f"{name}: empty foreignKeys"
+
+    resources = {
+        r.name: r for p in (PUDL_PACKAGE, FERCEQR_PACKAGE) for r in p.resources
+    }
+    for name, resource in resources.items():
+        pk = resource.schema.primary_key
+        fks = resource.schema.foreign_keys
+        assert descriptors[name].get("primaryKey") == (pk or None), (
+            f"{name}: primaryKey doesn't match the resource metadata"
+        )
+        assert ("foreignKeys" in descriptors[name]) == bool(fks), (
+            f"{name}: foreignKeys presence doesn't match the resource metadata"
+        )
+    # Guard against the check passing vacuously.
+    assert any(r.schema.primary_key for r in resources.values())
+    assert any(not r.schema.primary_key for r in resources.values())
+    assert any(r.schema.foreign_keys for r in resources.values())
+    assert any(not r.schema.foreign_keys for r in resources.values())
+
+
 def _descriptor_source_names(package: Package) -> list[str]:
     return [
         s["name"] for s in json.loads(package.to_frictionless().to_json())["sources"]

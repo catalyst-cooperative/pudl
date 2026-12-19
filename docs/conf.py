@@ -9,6 +9,7 @@
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 
 import datetime as dt
+import html
 import importlib.metadata
 import os
 import pathlib
@@ -159,6 +160,7 @@ autoapi_add_toctree_entry = False
 # dynamic file generation and cleanup, this results in a race condition and
 # conflicts between the two builds, so we disable the parallel build.
 llms_txt_build_parallel = False
+llms_txt_suffix_mode = "append"
 # Not every Sphinx node type (especially those added via extensions) can be rendered by
 # the markdown builder. This is expected. Suppress warnings about those nodes.
 llms_txt_suppress_unknown_node_warnings = True
@@ -555,7 +557,7 @@ def add_markdown_alternate_link(app, pagename, templatename, context, doctree):
     """Advertise the sphinx_llm.txt markdown twin of each page via <link rel="alternate">.
 
     sphinx_llm.txt generates a ``<page>.html.md`` file alongside every HTML
-    page (see llms_txt_suffix_mode="auto" default), but doesn't add any
+    page (see ``llms_txt_suffix_mode`` above), but doesn't add any
     in-page signal pointing to it. This makes that markdown version
     discoverable to crawlers/agents that check for standard alternate-format
     links, without requiring them to already know the llms.txt convention.
@@ -579,6 +581,58 @@ def add_markdown_alternate_link(app, pagename, templatename, context, doctree):
     context["metatags"] = context.get("metatags", "") + link_tag
 
 
+def use_page_relative_download_links(app):
+    """Make ``:download:`` links in the markdown mirror relative to their own page.
+
+    sphinx_llm.txt builds the markdown mirror in a sub-build (``sphinx -b
+    llms-markdown -t sphinx_llm_markdown``) whose builder returns opaque link tokens
+    from ``get_target_uri()``, which are resolved to real paths after the fact. The
+    parent markdown translator computes a download link as
+    ``relative_uri(get_target_uri(current_doc), "_downloads/<hash>/<file>")``. With a
+    token in place of the page's URI there is no directory to be relative to, so every
+    link comes out as ``_downloads/...`` regardless of how deeply the page is nested.
+    That is only correct for pages at the top level: from ``data_sources/ferc1.html.md``
+    it resolves to ``data_sources/_downloads/...``, which 404s. The HTML builder
+    correctly emits ``../_downloads/...`` for the same link.
+
+    The mirror file is published next to its HTML page, so the right target is the
+    download path relative to the directory containing the document. Setting
+    ``refuri`` makes the parent translator emit it verbatim.
+    """
+    # The markdown translator is only used by the markdown sub-build, which sphinx_llm
+    # distinguishes from the primary build with this tag. sphinx_markdown_builder is a
+    # hard dependency of sphinx_llm, so it is importable whenever sphinx_llm is.
+    if not app.tags.has("sphinx_llm_markdown"):
+        return
+
+    import posixpath
+
+    from sphinx_llm.markdown_builder import (
+        SphinxLlmMarkdownBuilder,
+        SphinxLlmMarkdownTranslator,
+    )
+    from sphinx_markdown_builder.translator import pushing_context
+
+    class PageRelativeDownloadTranslator(SphinxLlmMarkdownTranslator):
+        # The decorator marks the method so that the matching depart_download_reference
+        # pops the context the parent pushes. Without it the link text is never closed.
+        @pushing_context
+        def visit_download_reference(self, node):
+            if "refuri" not in node and "filename" in node:
+                # current_doc_name is typed Optional, but is always set while a
+                # document is being written, which is the only time this runs.
+                doc_dir = posixpath.dirname(self.builder.current_doc_name or "")
+                node["refuri"] = posixpath.relpath(
+                    posixpath.join(self.builder.download_dir, node["filename"]),
+                    start=doc_dir or ".",
+                )
+            super().visit_download_reference(node)
+
+    app.set_translator(
+        SphinxLlmMarkdownBuilder.name, PageRelativeDownloadTranslator, override=True
+    )
+
+
 def _create_readme_image_symlink(app):
     """Create docs/docs/images symlink so README.rst image paths resolve.
 
@@ -593,6 +647,22 @@ def _create_readme_image_symlink(app):
         images.symlink_to("../images")
 
 
+def unescape_llms_txt(app, exception):
+    """Decode the HTML entities that sphinx_llm leaves in ``llms.txt`` descriptions.
+
+    sphinx_llm builds each page description from the Markdown builder's output, which
+    escapes characters such as ``*`` and ``&``, so descriptions in ``llms.txt`` appear
+    as e.g. ``&#42; PUDL Data Viewer`` or ``Citations &amp; Media``. The index is plain
+    text, not HTML, so decode them.
+    """
+    if exception:
+        return
+    for path in pathlib.Path(app.outdir).rglob("llms.txt"):
+        path.write_text(
+            html.unescape(path.read_text(encoding="utf-8")), encoding="utf-8"
+        )
+
+
 def setup(app):
     """Add custom CSS defined in _static/custom.css."""
     app.add_css_file("custom.css")
@@ -601,12 +671,17 @@ def setup(app):
     app.connect("builder-inited", data_sources_metadata_to_rst)
     app.connect("builder-inited", citations_media_to_rst)
     app.connect("builder-inited", static_dfs_to_rst)
+    if "sphinx_llm.txt" in app.extensions:
+        use_page_relative_download_links(app)
     # Only advertise markdown alternates if sphinx_llm.txt is actually
     # installed, loaded, and not explicitly disabled via llms_txt_enabled.
     if "sphinx_llm.txt" in app.extensions and getattr(
         app.config, "llms_txt_enabled", True
     ):
         app.connect("html-page-context", add_markdown_alternate_link)
+        # sphinx_llm writes llms.txt in its own build-finished handler (default
+        # priority 500), so run after it.
+        app.connect("build-finished", unescape_llms_txt, priority=900)
     if not keep_generated_files:
         app.connect("build-finished", cleanup_rsts)
         app.connect("build-finished", cleanup_csv_dir)

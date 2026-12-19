@@ -11,6 +11,16 @@ v2027.XX.X (2027-XX-XX)
 Enhancements
 ^^^^^^^^^^^^
 
+* The ``datapackage.json`` descriptors for the PUDL and FERC EQR Parquet outputs no
+  longer contain empty ``primaryKey`` or ``foreignKeys`` lists for tables that have no
+  such keys. The Table Schema standard requires these properties to be non-empty if
+  present, so the empty lists caused the descriptors to fail validation against the
+  Data Package v2 profile. The descriptor asset checks now validate against a vendored
+  copy of the official Data Package v2 profile, which ``frictionless`` itself does not
+  enforce, so this kind of error is caught before publication.
+* The generated ``llms.txt`` indexes in the documentation no longer contain raw HTML
+  entities (e.g. ``&#42;`` or ``&amp;``) in page descriptions.
+
 New Data
 ^^^^^^^^
 
