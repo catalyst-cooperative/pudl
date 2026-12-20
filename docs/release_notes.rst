@@ -34,6 +34,10 @@ Documentation
 * Pointed the table links in the :doc:`FERC Form 1 data dictionary
   <data_dictionaries/ferc1_db>` at the current PUDL Data Viewer table previews, and
   removed the note saying they were not working. See PR :pr:`5870`.
+* Added the ``compile-ferc-metadata`` agent skill for maintaining the compiled FERC
+  charts of accounts and schedule indexes, and the ``ferc_account_text`` command, which
+  prints the eCFR text of one account. See :ref:`ferc-account-schedule-metadata` and PR
+  :pr:`5881`.
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
