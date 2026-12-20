@@ -49,6 +49,7 @@ from pudl.dagster.asset_checks import (
     _build_registry_from_descriptor,
     _validate_datapackage_descriptor,
     _validate_datapackage_parquet_columns,
+    _validate_datapackage_sources,
     _validate_datapackage_unit_strings,
     asset_check_from_packages,
     asset_check_from_schema,
@@ -873,3 +874,45 @@ def test_validate_datapackage_descriptor_rejects_unknown_field_type() -> None:
     descriptor = _valid_descriptor()
     descriptor["resources"][0]["schema"]["fields"][0]["type"] = "not_a_type"
     assert _validate_datapackage_descriptor(descriptor)
+
+
+def _descriptor_with_sources() -> dict:
+    descriptor = _valid_descriptor()
+    descriptor["sources"] = [
+        {"name": "ferc1", "title": "FERC Form 1", "path": "https://example.com/ferc1"},
+        {"name": "eia860", "title": "EIA Form 860"},
+    ]
+    descriptor["resources"][0]["sources"] = [
+        {"name": "ferc1", "title": "FERC Form 1"},
+        {"name": "eia860", "title": "EIA Form 860"},
+    ]
+    return descriptor
+
+
+def test_validate_datapackage_sources_accepts_matching_sources() -> None:
+    assert _validate_datapackage_sources(_descriptor_with_sources()) == []
+    assert _validate_datapackage_descriptor(_descriptor_with_sources()) == []
+
+
+def test_validate_datapackage_sources_ignores_a_descriptor_without_sources() -> None:
+    assert _validate_datapackage_sources(_valid_descriptor()) == []
+
+
+@pytest.mark.parametrize(
+    ("source", "message"),
+    [
+        ({"title": "FERC Form 1"}, "missing the source's short name"),
+        ({"name": "nope", "title": "Nope"}, "'nope' is not in the package sources"),
+        ({"name": "ferc1", "title": "Something else"}, "differs from the package"),
+    ],
+)
+def test_validate_datapackage_sources_rejects_unresolved_sources(
+    source: dict, message: str
+) -> None:
+    descriptor = _descriptor_with_sources()
+    descriptor["resources"][0]["sources"] = [source]
+    errors = _validate_datapackage_sources(descriptor)
+    assert len(errors) == 1
+    assert errors[0].startswith("/resources/0/sources/0: ")
+    assert message in errors[0]
+    assert _validate_datapackage_descriptor(descriptor) == errors

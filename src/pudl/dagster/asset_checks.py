@@ -623,6 +623,31 @@ def _datapackage_v2_validator() -> jsonschema.Draft7Validator:
     return jsonschema.Draft7Validator(profile)
 
 
+def _validate_datapackage_sources(descriptor: dict) -> list[str]:
+    """Check that every resource's sources are listed at the package level.
+
+    A resource lists each data source it draws on by short ``name`` (``ferc1``) and
+    ``title``. The full provenance record is written once, in the package-level
+    ``sources``, so the name must be found there and the title must agree with it.
+    """
+    package_sources = {s.get("name"): s for s in descriptor.get("sources", [])}
+    errors = []
+    for i, resource in enumerate(descriptor.get("resources", [])):
+        for j, source in enumerate(resource.get("sources", [])):
+            where = f"/resources/{i}/sources/{j}"
+            name = source.get("name")
+            if name is None:
+                errors.append(f"{where}: missing the source's short name")
+            elif name not in package_sources:
+                errors.append(f"{where}: {name!r} is not in the package sources")
+            elif source.get("title") != package_sources[name].get("title"):
+                errors.append(
+                    f"{where}: title {source.get('title')!r} differs from the "
+                    f"package source {name!r}"
+                )
+    return errors
+
+
 def _validate_datapackage_descriptor(descriptor: dict) -> list[str]:
     """Validate the descriptor against the Data Package v2 standard; return errors.
 
@@ -637,6 +662,9 @@ def _validate_datapackage_descriptor(descriptor: dict) -> list[str]:
       Schema can't express. For certain structural errors (e.g. an unrecognised field
       type) it raises ``FrictionlessException`` rather than yielding; this wrapper
       ensures list[str] output whether an error occurs or not.
+
+    The resources' sources are also checked against the package-level ``sources``; see
+    :func:`_validate_datapackage_sources`.
     """
     errors = [
         f"/{'/'.join(str(part) for part in error.absolute_path)}: {error.message}"
@@ -649,7 +677,7 @@ def _validate_datapackage_descriptor(descriptor: dict) -> list[str]:
         errors += [str(e) for e in frictionless.Package.metadata_validate(descriptor)]
     except frictionless.FrictionlessException as exc:
         errors.append(str(exc))
-    return errors
+    return errors + _validate_datapackage_sources(descriptor)
 
 
 class _ColumnMismatch(NamedTuple):

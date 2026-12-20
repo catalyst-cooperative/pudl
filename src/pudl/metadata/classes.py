@@ -2040,6 +2040,11 @@ class Resource(PudlMeta):
     def to_frictionless(self) -> frictionless.Resource:
         """Convert to a Frictionless Resource.
 
+        Each of the resource's ``sources`` has the short ``name`` of the data source
+        (``ferc1``) and its ``title``. The ``name`` is the same field the package-level
+        ``sources`` use, so it is the key to join on; the full provenance record is
+        written once, at the package level.
+
         A table with no primary key or foreign keys omits those properties from its
         schema rather than writing them as empty lists. Frictionless serializes either
         property whenever it is passed, even if empty, but the Table Schema standard
@@ -2061,7 +2066,10 @@ class Resource(PudlMeta):
             name=self.name,
             title=self.title,
             description=self.description,
-            sources=[{"title": source.title} for source in self.sources],
+            sources=[
+                {k: v for k, v in (("name", s.name), ("title", s.title)) if v}
+                for s in self.sources
+            ],
             licenses=[
                 lic.model_dump(mode="json", exclude_none=True) for lic in self.licenses
             ],
