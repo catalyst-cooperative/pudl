@@ -21,6 +21,7 @@ from pandera.errors import SchemaErrors
 from shapely import Point
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
+from pudl.dagster.asset_checks import _validate_datapackage_sources
 from pudl.metadata.classes import (
     DATAPACKAGES,
     FERCEQR_PACKAGE,
@@ -746,6 +747,28 @@ def test_get_sorted_resources() -> None:
     assert last_resource_name.startswith("_core"), (
         f"{last_resource_name} is the last resource. Expected a resource with the prefix '_core'"
     )
+
+
+def test_resource_sources_carry_the_short_name_and_title() -> None:
+    """A resource lists each source by the package-level ``name`` and its title."""
+    resource = PUDL_RESOURCES["core_eia860__scd_generators"].to_frictionless()
+    sources = {s["name"]: s["title"] for s in resource.sources}
+    assert sources["eia860"] == SOURCES["eia860"]["title"]
+    assert all(set(s) == {"name", "title"} for s in resource.sources)
+    assert [s["name"] for s in resource.sources] == [
+        s.name for s in PUDL_RESOURCES["core_eia860__scd_generators"].sources
+    ]
+
+
+def test_ferceqr_descriptor_resource_sources_resolve_at_the_package_level() -> None:
+    """Every resource source name is in the package ``sources`` with the same title."""
+    descriptor = json.loads(FERCEQR_PACKAGE.to_frictionless().to_json())
+    assert descriptor["resources"]
+    assert _validate_datapackage_sources(descriptor) == []
+    names = {s["name"] for s in descriptor["sources"]}
+    used = {s["name"] for r in descriptor["resources"] for s in r["sources"]}
+    assert used
+    assert used <= names
 
 
 def test_resource_descriptors_valid():
