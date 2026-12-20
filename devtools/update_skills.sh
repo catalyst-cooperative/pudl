@@ -46,6 +46,9 @@ import json
 with open('${LOCKFILE}') as f:
     data = json.load(f)
 for name, entry in data['skills'].items():
+    # Skills authored in this repo (sourceType local) have no upstream to re-pin.
+    if entry.get('sourceType') == 'local':
+        continue
     print(f\"{name}\t{entry['source']}\t{entry.get('ref', '')}\")
 ")
 
