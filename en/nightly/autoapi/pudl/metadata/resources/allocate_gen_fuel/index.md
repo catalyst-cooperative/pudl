@@ -4,12 +4,13 @@ Resource metadata for the allocate_gen_fuel tables.
 
 ## Attributes
 
-| [`AGG_FREQS`](#pudl.metadata.resources.allocate_gen_fuel.AGG_FREQS)                   |    |
-|------------------------------------------------------------------------------|----|
-| [`USAGE_WARNING_DRAWBACK`](#pudl.metadata.resources.allocate_gen_fuel.USAGE_WARNING_DRAWBACK)      |    |
-| [`UPSTREAM_ALLOCATION_CONTEXT`](#pudl.metadata.resources.allocate_gen_fuel.UPSTREAM_ALLOCATION_CONTEXT) |    |
-| [`KNOWN_DRAWBACKS_DESCRIPTION`](#pudl.metadata.resources.allocate_gen_fuel.KNOWN_DRAWBACKS_DESCRIPTION) |    |
-| [`RESOURCE_METADATA`](#pudl.metadata.resources.allocate_gen_fuel.RESOURCE_METADATA)           |    |
+| [`AGG_FREQS`](#pudl.metadata.resources.allocate_gen_fuel.AGG_FREQS)                      |    |
+|---------------------------------------------------------------------------------|----|
+| [`USAGE_WARNING_DRAWBACK`](#pudl.metadata.resources.allocate_gen_fuel.USAGE_WARNING_DRAWBACK)         |    |
+| [`UPSTREAM_ALLOCATION_CONTEXT`](#pudl.metadata.resources.allocate_gen_fuel.UPSTREAM_ALLOCATION_CONTEXT)    |    |
+| [`USAGE_WARNING_ANNUAL_REPORTERS`](#pudl.metadata.resources.allocate_gen_fuel.USAGE_WARNING_ANNUAL_REPORTERS) |    |
+| [`KNOWN_DRAWBACKS_DESCRIPTION`](#pudl.metadata.resources.allocate_gen_fuel.KNOWN_DRAWBACKS_DESCRIPTION)    |    |
+| [`RESOURCE_METADATA`](#pudl.metadata.resources.allocate_gen_fuel.RESOURCE_METADATA)              |    |
 
 ## Module Contents
 
@@ -42,6 +43,8 @@ EIA-860 and EIA-923 data:
 
 """
 ```
+
+### pudl.metadata.resources.allocate_gen_fuel.USAGE_WARNING_ANNUAL_REPORTERS
 
 ### pudl.metadata.resources.allocate_gen_fuel.KNOWN_DRAWBACKS_DESCRIPTION *= "This process does not distinguish between primary and secondary energy_sources for generators....*
 

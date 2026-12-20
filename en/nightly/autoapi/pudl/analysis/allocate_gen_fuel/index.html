@@ -19,7 +19,7 @@
 <link rel="alternate" type="text/markdown" title="Markdown version of this page" href="index.html.md" />
 <link rel="alternate" type="text/markdown" href="index.html.md">
 <link rel="describedby" href="llms.txt">
-    <title>pudl.analysis.allocate_gen_fuel &#8212; PUDL 2026.12.1.dev10 documentation</title>
+    <title>pudl.analysis.allocate_gen_fuel &#8212; PUDL 2026.12.1.dev12 documentation</title>
   
   
   
@@ -52,7 +52,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../../_static/documentation_options.js?v=d7514656"></script>
+    <script src="../../../../_static/documentation_options.js?v=5ea0a8db"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -144,8 +144,8 @@
       
     
     
-    <img src="../../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev10 documentation - Home"/>
-    <img src="../../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev10 documentation - Home"/>
+    <img src="../../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev12 documentation - Home"/>
+    <img src="../../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev12 documentation - Home"/>
   
   
 </a></div>
@@ -1200,10 +1200,10 @@ recent data from the EIA-860M.</p>
 <dt class="sig sig-object py" id="pudl.analysis.allocate_gen_fuel.standardize_input_frequency">
 <span class="sig-prename descclassname"><span class="pre">pudl.analysis.allocate_gen_fuel.</span></span><span class="sig-name descname"><span class="pre">standardize_input_frequency</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bf</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">pandas.DataFrame</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">gens</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">pandas.DataFrame</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">gen</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">pandas.DataFrame</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../helpers/index.html#pudl.helpers.AggregationFreq" title="pudl.helpers.AggregationFreq"><span class="pre">pudl.helpers.AggregationFreq</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">pandas.DataFrame</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">pandas.DataFrame</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">pandas.DataFrame</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../../_modules/pudl/analysis/allocate_gen_fuel.html#standardize_input_frequency"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pudl.analysis.allocate_gen_fuel.standardize_input_frequency" title="Link to this definition">#</a></dt>
 <dd><p>Standardize the frequency of the input tables.</p>
-<p>Employ <a class="reference internal" href="#pudl.analysis.allocate_gen_fuel.distribute_annually_reported_data_to_months_if_annual" title="pudl.analysis.allocate_gen_fuel.distribute_annually_reported_data_to_months_if_annual"><code class="xref py py-func docutils literal notranslate"><span class="pre">distribute_annually_reported_data_to_months_if_annual()</span></code></a> on the boiler
-fuel and generation table. Employ <a class="reference internal" href="../../helpers/index.html#pudl.helpers.expand_timeseries" title="pudl.helpers.expand_timeseries"><code class="xref py py-func docutils literal notranslate"><span class="pre">pudl.helpers.expand_timeseries()</span></code></a> on the
-generators table. Also use the expanded generators table to ensure the generation
-table has all of the generators present.</p>
+<p>Employ <a class="reference internal" href="#pudl.analysis.allocate_gen_fuel.distribute_annually_reported_data_to_months_if_annual" title="pudl.analysis.allocate_gen_fuel.distribute_annually_reported_data_to_months_if_annual"><code class="xref py py-func docutils literal notranslate"><span class="pre">distribute_annually_reported_data_to_months_if_annual()</span></code></a> on the
+boiler fuel and generation table. Employ <a class="reference internal" href="../../helpers/index.html#pudl.helpers.expand_timeseries" title="pudl.helpers.expand_timeseries"><code class="xref py py-func docutils literal notranslate"><span class="pre">pudl.helpers.expand_timeseries()</span></code></a>
+on the generators table. Also use the expanded generators table to ensure the
+generation table has all of the generators present.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1444,7 +1444,7 @@ bound on <em>how</em> stale the label is – a generator whose recorded transiti
 is decades in the past, but whose annual status was simply never updated to
 match, qualifies here just as readily as one that genuinely transitioned
 mid-year, OR</p></li>
-<li><p>it reports generator-specific generation data in the g table, OR</p></li>
+<li><p>it reports non-zero generator-specific generation data in the g table, OR</p></li>
 <li><p>it has non-zero generation or fuel reported in the gf table for a PM/ESC combo
 that is unique to that generator at the plant.</p></li>
 </ol>
@@ -1743,26 +1743,57 @@ duplicates.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pudl.analysis.allocate_gen_fuel.distribute_annually_reported_data_to_months_if_annual">
-<span class="sig-prename descclassname"><span class="pre">pudl.analysis.allocate_gen_fuel.</span></span><span class="sig-name descname"><span class="pre">distribute_annually_reported_data_to_months_if_annual</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">pandas.DataFrame</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_columns</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_column_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../helpers/index.html#pudl.helpers.AggregationFreq" title="pudl.helpers.AggregationFreq"><span class="pre">pudl.helpers.AggregationFreq</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">pandas.DataFrame</span></a></span></span><a class="reference internal" href="../../../../_modules/pudl/analysis/allocate_gen_fuel.html#distribute_annually_reported_data_to_months_if_annual"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pudl.analysis.allocate_gen_fuel.distribute_annually_reported_data_to_months_if_annual" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">pudl.analysis.allocate_gen_fuel.</span></span><span class="sig-name descname"><span class="pre">distribute_annually_reported_data_to_months_if_annual</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">pandas.DataFrame</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_columns</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_column_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">entity_reporting_frequency_col</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../helpers/index.html#pudl.helpers.AggregationFreq" title="pudl.helpers.AggregationFreq"><span class="pre">pudl.helpers.AggregationFreq</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">pandas.DataFrame</span></a></span></span><a class="reference internal" href="../../../../_modules/pudl/analysis/allocate_gen_fuel.html#distribute_annually_reported_data_to_months_if_annual"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pudl.analysis.allocate_gen_fuel.distribute_annually_reported_data_to_months_if_annual" title="Link to this definition">#</a></dt>
 <dd><p>Allocates annually-reported data from the gen or bf table to each month.</p>
 <p>Certain plants only report data to the generator table and boiler fuel table
-on an annual basis. In these cases, their annual total is reported as a single
-value in January or December, and the other 11 months are reported as missing
-values. This function first identifies which plants are annual respondents by
-identifying plants that have 11 months of missing data, with the one month of
-existing data being in January or December. This is an assumption based on seeing
-that over 40% of the plants that have 11 months of missing data report their one
-month of data in January and December (this ratio of reporting is checked and will
-raise a warning if it becomes untrue). It then distributes this annually-reported
-value evenly across all months in the year. Because we know some of the plants are
-reporting in only one month that is not January or December, the assumption about
-January and December only reporting is almost certainly resulting in some non-annual
-data being allocated across all months, but on average the data will be more
-accurate.</p>
-<p>Note: We should be able to use the <code class="docutils literal notranslate"><span class="pre">reporting_frequency_code</span></code> column for the
-identification of annually reported data. This currently does not work because we
-assumed this was a plant-level annual attribute (and is thus stored in the
-<code class="docutils literal notranslate"><span class="pre">core_eia860__scd_plants</span></code> table). See Issue #1933.</p>
+on an annual basis. Whether a given entity-year is an annual reporter is
+determined using a two-tier hierarchy:</p>
+<ol class="arabic simple">
+<li><p>The entity-level reporting frequency code reported directly on <code class="docutils literal notranslate"><span class="pre">df</span></code>
+(e.g. <code class="docutils literal notranslate"><span class="pre">reporting_frequency_code_generator</span></code> or
+<code class="docutils literal notranslate"><span class="pre">reporting_frequency_code_boiler</span></code>), where available. This has only
+been reported since 2018, but is highly reliable where present: the
+entity-year is treated as annual if and only if this code is “A”.</p></li>
+<li><p>Where that’s missing – the norm prior to 2018 – whether the
+entity-year’s <em>own</em> reported data looks like a single annual lump sum:
+exactly one month with a real (non-null, non-zero) value, and every
+other month strictly unreported (<code class="docutils literal notranslate"><span class="pre">NaN</span></code>). A reported zero doesn’t
+count as “unreported”: filing an explicit zero for a month is itself
+evidence that the entity reports monthly, not annually. Where even
+this pattern doesn’t hold, the entity-year is left untouched, i.e. we
+assume it reports monthly.</p></li>
+</ol>
+<p>The plant-level <code class="docutils literal notranslate"><span class="pre">reporting_frequency_code_plant</span></code> (from
+<code class="docutils literal notranslate"><span class="pre">core_eia860__scd_plants</span></code>) is deliberately <em>not</em> used as a fallback here,
+even though it’s available going back to 2008. Validated against the
+entity-level codes available since 2018, it turned out to be a poor proxy
+for entity-level reporting frequency: it is <em>never</em> populated for entities
+that are genuinely annual reporters (they don’t report to the EIA-923 fuel
+receipts and cost schedule the plant-level code is sourced from at all),
+while carrying roughly an 11% false-positive rate against entities known
+to report monthly. Simply assuming every entity-year with no other signal
+reports monthly is already far more accurate than using this plant-level
+code ever was. The data-driven heuristic above improves on “assume
+monthly” further, by recovering most genuine annual reporters that
+heuristic would otherwise miss, at a very low false-positive cost.</p>
+<p>A plant/entity-year is treated as an annual reporter if its code is “A”.
+Entities coded “AM” report true monthly values via the annual survey form,
+so they are treated the same as “M” entities: their data is left untouched.
+The monthly values reported by annual reporters are summed to the annual
+level, and then distributed evenly across all 12 months.</p>
+<p>Some annual-flagged entity-years have fewer than 12 monthly rows to begin
+with: <a class="reference internal" href="../../transform/eia923/index.html#pudl.transform.eia923._yearly_to_monthly_records" title="pudl.transform.eia923._yearly_to_monthly_records"><code class="xref py py-func docutils literal notranslate"><span class="pre">pudl.transform.eia923._yearly_to_monthly_records()</span></code></a> drops any
+month whose raw value was null, so a true annual reporter – whose lump
+sum is recorded in a single raw monthly column, with the rest blank –
+often only has 1 surviving row, not 12. Dividing by however many rows
+happen to survive (rather than a hardcoded 12) was tried and rejected: in
+practice that row count reflects which raw columns happened to be null,
+not how many months the entity actually operated, so it doesn’t reliably
+improve on just assuming the full year. Instead, for annual-flagged
+entity-years with fewer than 12 rows, the missing calendar months are
+inserted (as empty rows) before dividing, so the total is always spread
+across the full year it’s meant to cover, and conservation no longer
+depends on how many rows happened to survive upstream.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1770,12 +1801,17 @@ assumed this was a plant-level annual attribute (and is thus stored in the
 <a class="reference internal" href="../../../../data_dictionaries/pudl_db.html#out-eia923-monthly-generation"><span class="std std-ref">out_eia923__monthly_generation</span></a> or
 <a class="reference internal" href="../../../../data_dictionaries/pudl_db.html#out-eia923-yearly-generation"><span class="std std-ref">out_eia923__yearly_generation</span></a> and
 <a class="reference internal" href="../../../../data_dictionaries/pudl_db.html#out-eia923-monthly-boiler-fuel"><span class="std std-ref">out_eia923__monthly_boiler_fuel</span></a> or
-<a class="reference internal" href="../../../../data_dictionaries/pudl_db.html#out-eia923-yearly-boiler-fuel"><span class="std std-ref">out_eia923__yearly_boiler_fuel</span></a> or respectively.</p></li>
+<a class="reference internal" href="../../../../data_dictionaries/pudl_db.html#out-eia923-yearly-boiler-fuel"><span class="std std-ref">out_eia923__yearly_boiler_fuel</span></a> or respectively. Must include
+the column named by <code class="docutils literal notranslate"><span class="pre">entity_reporting_frequency_col</span></code>.</p></li>
 <li><p><strong>key_columns</strong> – a list of the primary key column names, either
 <code class="docutils literal notranslate"><span class="pre">[&quot;plant_id_eia&quot;,&quot;boiler_id&quot;,&quot;energy_source_code&quot;]</span></code> or
 <code class="docutils literal notranslate"><span class="pre">[&quot;plant_id_eia&quot;,&quot;generator_id&quot;]</span></code></p></li>
 <li><p><strong>data_column_name</strong> – the name of the data column to allocate, either
 “net_generation_mwh” or “fuel_consumed_mmbtu” depending on the df specified</p></li>
+<li><p><strong>entity_reporting_frequency_col</strong> – the name of the entity-level reporting
+frequency code column already present on <code class="docutils literal notranslate"><span class="pre">df</span></code>, either
+<code class="docutils literal notranslate"><span class="pre">reporting_frequency_code_generator</span></code> or
+<code class="docutils literal notranslate"><span class="pre">reporting_frequency_code_boiler</span></code>.</p></li>
 <li><p><strong>freq</strong> – frequency of input df. Must be either <code class="docutils literal notranslate"><span class="pre">YS</span></code> or <code class="docutils literal notranslate"><span class="pre">MS</span></code>.</p></li>
 </ul>
 </dd>
