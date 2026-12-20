@@ -38,6 +38,10 @@ Documentation
   removed the note saying they were not working. See PR :pr:`5870`.
 * Added description of EPA plants in :ref:`core_eia__entity_plants` table
   description. See :issue:`5791` and :pr:`5943`.
+* Added the ``compile-ferc-metadata`` agent skill for maintaining the compiled FERC
+  charts of accounts and schedule indexes, and the ``ferc_account_text`` command, which
+  prints the eCFR text of one account. See :ref:`ferc-account-schedule-metadata` and PR
+  :pr:`5881`.
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
