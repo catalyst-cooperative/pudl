@@ -73,6 +73,7 @@ from . import (
     eia930,
     eiaaeo,
     eiaapi,
+    epacampdfacility,
     epacems,
     epamats,
     ferc,
