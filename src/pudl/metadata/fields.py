@@ -208,10 +208,6 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
             "across years, and the value may differ between units of the same plant."
         ),
     },
-    "primary_rep_info": {
-        "type": "string",
-        "description": "Primary representative information for the facility.",
-    },
     "producer_lease_use_mcf": {
         "description": (
             "The total volume of gas used in the company's well, field and lease operations. This field should only be reported by producers. Reference conditions for measurement are 14.73 psia and 60° Fahrenheit."
@@ -8791,7 +8787,14 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
     },
     "unit_type": {
         "type": "string",
-        "description": "Type of emissions unit (e.g. boiler, combustion turbine).",
+        "description": (
+            "Type of emissions unit (e.g. boiler, combustion turbine). "
+            "Start and end date annotations (e.g. ``(Started May 04, 2010)``) "
+            "are stripped. When a unit changes type mid-year, the raw value "
+            "reports both types (e.g. ``old (Ended ...), new (Started ...)``); "
+            "the old type is kept for the transition year and the new type "
+            "appears in subsequent years."
+        ),
     },
     "uprate_derate_completed_date": {
         "type": "date",
