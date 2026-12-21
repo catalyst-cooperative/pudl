@@ -164,7 +164,7 @@ function pudl_logfile_links() {
     # shellcheck disable=SC2016
     printf '* GCS URL: `gs://builds.catalyst.coop/%s/%s.log`\n' "${build_id}" "${build_id}"
     printf '* [Download PUDL build logs to review locally](%s)\n' "${download_url}"
-    printf '* [View the PUDL diff summary](%s)\n' "${diff_summary_url}"
+    printf '* [EXPERIMENTAL: View the PUDL diff summary](%s)\n' "${diff_summary_url}"
     printf '* [Review PUDL build logs in the Google Cloud Console](%s)\n' "${console_url}"
     printf '* [Browse full build outputs in the Google Cloud Console](%s)\n' "${browser_url}"
 }
