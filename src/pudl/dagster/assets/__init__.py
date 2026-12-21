@@ -78,6 +78,7 @@ core_module_groups = {
     "core_eia861": [pudl.transform.eia861],
     "core_eia923": [pudl.transform.eia923],
     "core_eia930": [pudl.transform.eia930],
+    "core_epacampdfacility": [pudl.transform.epacampdfacility],
     "core_epacems": [pudl.transform.epacems],
     "core_epamats": [pudl.transform.epamats],
     "core_ferc1": [pudl.transform.ferc1],

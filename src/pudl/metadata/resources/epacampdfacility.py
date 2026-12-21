@@ -10,8 +10,8 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
             ),
             "additional_details_text": """Harvested from the annual facility/unit
 attribute snapshots. Contains the facility-level fields that are consistent across
-report years: name, state, location, source category, owner/operator, and regional
-identifiers. Keyed by ``plant_id_epa`` (the ORIS code).""",
+report years: name, state, location, source category, and regional identifiers.
+Keyed by ``plant_id_epa`` (the ORIS code).""",
         },
         "schema": {
             "fields": [
@@ -24,7 +24,6 @@ identifiers. Keyed by ``plant_id_epa`` (the ORIS code).""",
                 "latitude",
                 "longitude",
                 "source_category",
-                "owner_operator",
                 "epa_region",
                 "nerc_region",
             ],
@@ -41,11 +40,12 @@ identifiers. Keyed by ``plant_id_epa`` (the ORIS code).""",
                 "EPA CAMPD emissions unit attributes, by report year."
             ),
             "additional_details_text": """One row per CAMD unit-year, with unit type,
-fuel, operating status, emission controls, and stack associations. Keyed by
-``(plant_id_epa, emissions_unit_id_epa, report_year)``.
+fuel, operating status, emission controls, stack associations, and owner/operator.
+Keyed by ``(plant_id_epa, emissions_unit_id_epa, report_year)``.
 
 The ``operating_status`` values are mapped to the CAMD codes ``OPR`` (operating),
-``RET`` (retired), and ``LTCS`` (long-term cold storage).""",
+``RET`` (retired), and ``LTCS`` (long-term cold storage). The ``owner_operator``
+field is reported as-is and is not normalized; see its field description.""",
         },
         "schema": {
             "fields": [
@@ -60,6 +60,7 @@ The ``operating_status`` values are mapped to the CAMD codes ``OPR`` (operating)
                 "associated_stacks",
                 "program_code",
                 "primary_rep_info",
+                "owner_operator",
                 "so2_phase",
                 "nox_phase",
                 "so2_controls",

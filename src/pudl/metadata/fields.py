@@ -197,7 +197,16 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
     },
     "owner_operator": {
         "type": "string",
-        "description": "Owner and operator of the facility.",
+        "description": (
+            "Owner and operator of the emissions unit, as reported by EPA CAMD. "
+            "Free-form string combining owner and operator names, pipe-separated "
+            "(``|``), each annotated with its role in parentheses (e.g. "
+            "``(Owner)``, ``(Operator)``, ``(Owner/Operator)``). A unit may list "
+            "multiple owners, and names may carry an ``(Ended <date>)`` annotation "
+            "marking the end of an ownership period. The string is not normalized: "
+            "the same entity may appear with different spellings or annotations "
+            "across years, and the value may differ between units of the same plant."
+        ),
     },
     "primary_rep_info": {
         "type": "string",
