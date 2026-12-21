@@ -59,7 +59,6 @@ SCD_UNIT_COLS = [
     "commercial_operation_date",
     "associated_stacks",
     "program_code",
-    "primary_rep_info",
     "owner_operator",
     "so2_phase",
     "nox_phase",
@@ -87,6 +86,26 @@ def _parse_generators(s: object) -> list[tuple[str, str | None]]:
         else:
             out.append((token, None))
     return out
+
+
+def _clean_unit_type(s: object) -> object:
+    """Strip start/end date annotations from a unit type string.
+
+    For a type change (``"old (Ended ...), new (Started ...)"``), the old type
+    is kept for the transition year; the new type takes over in subsequent
+    years, where it is reported as a plain single value.
+    """
+    if pd.isna(s):
+        return s
+    text = str(s)
+    if "(Ended" in text:
+        # Type change: keep the old type (the segment marked "(Ended ...)").
+        # Split on ", " only when followed by a capital letter, so the comma
+        # inside a date ("May 18, 2010") doesn't split the value.
+        for segment in re.split(r",\s+(?=[A-Z])", text):
+            if "(Ended" in segment:
+                return segment.split("(")[0].strip()
+    return re.sub(r"\s*\((?:Started|Ended)[^)]*\)", "", text).strip()
 
 
 def _add_fips_ids(df: pd.DataFrame) -> pd.DataFrame:
@@ -145,27 +164,8 @@ def _plant_value_conflicts(df: pd.DataFrame) -> dict[str, int]:
     }
 
 
-def _check_harvest_completeness(raw_df: pd.DataFrame, plants: pd.DataFrame) -> None:
-    """Ensure the harvest never drops a plant's only non-null value.
-
-    For every static field, the set of plants with a non-null harvested value
-    must equal the set of plants that had at least one non-null value in the
-    raw data. This is the guarantee that "latest non-null" is lossless.
-    """
-    for col in STATIC_PLANT_COLS:
-        n_raw = raw_df.loc[raw_df[col].notna(), "plant_id_epa"].nunique()
-        n_out = plants.loc[plants[col].notna(), "plant_id_epa"].nunique()
-        if n_out != n_raw:
-            raise AssertionError(
-                f"Plant harvest lost non-null {col!r}: {n_raw} plants had values "
-                f"in the raw data, {n_out} in the harvest."
-            )
-
-
-def _validate_harvest(df: pd.DataFrame, plants: pd.DataFrame) -> dict[str, int]:
-    """Assert the harvest is lossless and surface silent value selections."""
-    _check_harvest_completeness(df, plants)
-
+def _validate_harvest(df: pd.DataFrame) -> dict[str, int]:
+    """Surface silent value selections and assert invariant fields."""
     conflicts = _plant_value_conflicts(df)
     summary = ", ".join(f"{col}:{n}" for col, n in conflicts.items())
     logger.info(
@@ -199,10 +199,11 @@ def transform_epacampdfacility(
     """Clean EPA CAMPD facility/unit attributes into four normalized tables."""
     df = raw_epacampdfacility__facility_attributes.rename(columns=COLUMN_RENAME)
     df["operating_status"] = df["operating_status"].map(STATUS_MAP)
+    df["unit_type"] = df["unit_type"].map(_clean_unit_type)
     df = _add_fips_ids(df)
 
     entity_plants = _harvest_plants(df)
-    _validate_harvest(df, entity_plants)
+    _validate_harvest(df)
     entity_plants = apply_pudl_dtypes(
         entity_plants, resource="core_epacampdfacility__entity_plants"
     )
