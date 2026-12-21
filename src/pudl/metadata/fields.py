@@ -111,9 +111,23 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
         "unit": "MMBtu / Mcf",
         "type": "number",
     },
-    "epa_region": {
+    "epa_region_name": {
         "type": "string",
-        "description": "EPA region number.",
+        "description": "EPA region name.",
+        "constraints": {
+            "enum": [
+                "new_england",
+                "new_york",
+                "mid_atlantic",
+                "southeast",
+                "great_lakes",
+                "south_central",
+                "midwest",
+                "mountains_and_plains",
+                "pacific_southwest",
+                "pacific_northwest",
+            ]
+        },
     },
     "max_hourly_hi_rate_mmbtu_hr": {
         "type": "number",
@@ -128,10 +142,19 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
     "nox_phase": {
         "type": "string",
         "description": "NOx phase under the Acid Rain Program.",
+        "constraints": {
+            "enum": [
+                "early_election",
+                "phase_2_group_1",
+                "phase_1_group_1",
+                "phase_2_group_2",
+            ]
+        },
     },
     "operating_status": {
         "type": "string",
-        "description": "Operating status of the unit (OPR, RET, or LTCS).",
+        "description": "Operating status of the unit.",
+        "constraints": {"enum": ["operating", "retired", "long_term_cold_storage"]},
     },
     "operational_consumption_facility_space_heat_mcf": {
         "description": (
@@ -257,6 +280,15 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
     "so2_phase": {
         "type": "string",
         "description": "SO2 phase under the Acid Rain Program.",
+        "constraints": {
+            "enum": [
+                "phase_2",
+                "table_1",
+                "substitution",
+                "opt_in",
+                "compensating",
+            ]
+        },
     },
     "source_category": {
         "type": "string",
@@ -8795,6 +8827,32 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
             "the old type is kept for the transition year and the new type "
             "appears in subsequent years."
         ),
+        "constraints": {
+            "enum": [
+                "combustion_turbine",
+                "dry_bottom_wall_fired_boiler",
+                "combined_cycle",
+                "tangentially_fired",
+                "cyclone_boiler",
+                "other_boiler",
+                "stoker",
+                "circulating_fluidized_bed_boiler",
+                "cell_burner_boiler",
+                "dry_bottom_vertically_fired_boiler",
+                "wet_bottom_wall_fired_boiler",
+                "dry_bottom_turbo_fired_boiler",
+                "arch_fired_boiler",
+                "wet_bottom_vertically_fired_boiler",
+                "wet_bottom_turbo_fired_boiler",
+                "integrated_gasification_combined_cycle",
+                "bubbling_fluidized_bed_boiler",
+                "process_heater",
+                "internal_combustion_engine",
+                "cement_kiln",
+                "other_turbine",
+                "pressurized_fluidized_bed_boiler",
+            ]
+        },
     },
     "uprate_derate_completed_date": {
         "type": "date",
