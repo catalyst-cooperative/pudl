@@ -12,6 +12,9 @@
 
 ### Documentation
 
+* Pointed the table links in the [FERC Form 1 data dictionary](data_dictionaries/ferc1_db.md) at the current PUDL Data Viewer table previews, and
+  removed the note saying they were not working. See PR [#5870](https://github.com/catalyst-cooperative/pudl/pull/5870).
+
 ### New Data Tests & Validations
 
 * Validated every calculation printed on the RUS Form 12 balance sheet liabilities
