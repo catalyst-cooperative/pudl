@@ -17,7 +17,7 @@ def _plant_df(rows: list[dict]) -> pd.DataFrame:
         "latitude": 30.0,
         "longitude": -88.0,
         "source_category": "Electric Utility",
-        "epa_region": "4",
+        "epa_region_name": "southeast",
         "nerc_region": "SERC",
     }
     cols = ["plant_id_epa", "report_year", *epacampd.STATIC_PLANT_COLS]
@@ -77,16 +77,16 @@ def test_clean_unit_type():
     """Date annotations are stripped; type changes keep the old type."""
     assert (
         epacampd._clean_unit_type("Combustion turbine (Started May 04, 2010)")
-        == "Combustion turbine"
+        == "combustion_turbine"
     )
-    assert epacampd._clean_unit_type("Combined cycle") == "Combined cycle"
+    assert epacampd._clean_unit_type("Combined cycle") == "combined_cycle"
     # Type change: keep the old type (the "(Ended ...)" part).
     assert (
         epacampd._clean_unit_type(
             "Cell burner boiler (Ended May 18, 2010), "
             "Dry bottom wall-fired boiler (Started May 18, 2010)"
         )
-        == "Cell burner boiler"
+        == "cell_burner_boiler"
     )
     # Reversed order still resolves to the old type.
     assert (
@@ -94,7 +94,7 @@ def test_clean_unit_type():
             "Combined cycle (Started Apr 01, 2013), "
             "Combustion turbine (Ended Apr 01, 2013)"
         )
-        == "Combustion turbine"
+        == "combustion_turbine"
     )
     # Old type carrying both start and end annotations.
     assert (
@@ -102,13 +102,22 @@ def test_clean_unit_type():
             "Combustion turbine (Started Mar 01, 1999) (Ended Apr 24, 1999), "
             "Combined cycle (Started Apr 24, 1999)"
         )
-        == "Combustion turbine"
+        == "combustion_turbine"
     )
     # New type reported without an annotation.
     assert (
         epacampd._clean_unit_type(
             "Combined cycle, Combustion turbine (Ended Jan 01, 2005)"
         )
-        == "Combustion turbine"
+        == "combustion_turbine"
     )
     assert pd.isna(epacampd._clean_unit_type(pd.NA))
+
+
+def test_snake_case():
+    """Human-readable strings are converted to snake_case."""
+    assert epacampd._snake_case("Phase 2") == "phase_2"
+    assert epacampd._snake_case("Opt-In") == "opt_in"
+    assert epacampd._snake_case("Early Election") == "early_election"
+    assert epacampd._snake_case("Tangentially-fired") == "tangentially_fired"
+    assert pd.isna(epacampd._snake_case(pd.NA))

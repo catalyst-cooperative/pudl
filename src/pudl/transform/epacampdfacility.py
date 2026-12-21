@@ -11,11 +11,25 @@ from pudl.metadata.dtypes import apply_pudl_dtypes
 
 logger = pudl.logging_helpers.get_logger(__name__)
 
-#: Map EASEY operating status text to the CAMD status codes used by the crosswalk.
+#: Map EASEY operating status text to snake_case values.
 STATUS_MAP = {
-    "Operating": "OPR",
-    "Retired": "RET",
-    "Long-term Cold Storage": "LTCS",
+    "Operating": "operating",
+    "Retired": "retired",
+    "Long-term Cold Storage": "long_term_cold_storage",
+}
+
+#: Map EPA region numbers to their standard names.
+EPA_REGION_MAP = {
+    1: "new_england",
+    2: "new_york",
+    3: "mid_atlantic",
+    4: "southeast",
+    5: "great_lakes",
+    6: "south_central",
+    7: "midwest",
+    8: "mountains_and_plains",
+    9: "pacific_southwest",
+    10: "pacific_northwest",
 }
 
 COLUMN_RENAME = {
@@ -34,7 +48,7 @@ STATIC_PLANT_COLS = [
     "latitude",
     "longitude",
     "source_category",
-    "epa_region",
+    "epa_region_name",
     "nerc_region",
 ]
 
@@ -88,12 +102,20 @@ def _parse_generators(s: object) -> list[tuple[str, str | None]]:
     return out
 
 
+def _snake_case(s: object) -> object:
+    """Convert a human-readable string to snake_case."""
+    if pd.isna(s):
+        return s
+    return re.sub(r"[\s-]+", "_", str(s).strip().lower())
+
+
 def _clean_unit_type(s: object) -> object:
     """Strip start/end date annotations from a unit type string.
 
     For a type change (``"old (Ended ...), new (Started ...)"``), the old type
     is kept for the transition year; the new type takes over in subsequent
-    years, where it is reported as a plain single value.
+    years, where it is reported as a plain single value. The result is
+    snake_cased.
     """
     if pd.isna(s):
         return s
@@ -104,8 +126,8 @@ def _clean_unit_type(s: object) -> object:
         # inside a date ("May 18, 2010") doesn't split the value.
         for segment in re.split(r",\s+(?=[A-Z])", text):
             if "(Ended" in segment:
-                return segment.split("(")[0].strip()
-    return re.sub(r"\s*\((?:Started|Ended)[^)]*\)", "", text).strip()
+                return _snake_case(segment.split("(")[0])
+    return _snake_case(re.sub(r"\s*\((?:Started|Ended)[^)]*\)", "", text))
 
 
 def _add_fips_ids(df: pd.DataFrame) -> pd.DataFrame:
@@ -200,6 +222,9 @@ def transform_epacampdfacility(
     df = raw_epacampdfacility__facility_attributes.rename(columns=COLUMN_RENAME)
     df["operating_status"] = df["operating_status"].map(STATUS_MAP)
     df["unit_type"] = df["unit_type"].map(_clean_unit_type)
+    df["so2_phase"] = df["so2_phase"].map(_snake_case)
+    df["nox_phase"] = df["nox_phase"].map(_snake_case)
+    df["epa_region_name"] = df["epa_region"].map(EPA_REGION_MAP)
     df = _add_fips_ids(df)
 
     entity_plants = _harvest_plants(df)
