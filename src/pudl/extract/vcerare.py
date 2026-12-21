@@ -22,6 +22,7 @@ import pandas as pd
 from dagster import AssetOut, Output, asset, multi_asset
 
 from pudl import logging_helpers
+from pudl.dagster.op_tags import COLD_PATH_OP_TAGS
 from pudl.helpers import (
     ParquetData,
     duckdb_extract_zipped_csv,
@@ -74,6 +75,11 @@ def _vcerare_column_types(year: int) -> Callable[[list[str]], dict[str, str]]:
         "datastore",
         "global_data_config",
     },
+    # VCE RARE is extracted but not yet integrated downstream, so nothing waits on
+    # it. Deprioritize this heavy per-year weather extraction so it backfills idle
+    # executor slots during the serial tail of the ETL rather than competing with
+    # the critical path at startup.
+    op_tags=COLD_PATH_OP_TAGS,
 )
 def extract_vcerare(context) -> Iterator[Output]:
     """Extract data from all vcerare pages and write to parquet files."""
@@ -107,7 +113,11 @@ def extract_vcerare(context) -> Iterator[Output]:
         yield Output(output_name=table_name, value=extracted_tables[table_name])
 
 
-@asset(required_resource_keys={"datastore", "global_data_config"})
+@asset(
+    required_resource_keys={"datastore", "global_data_config"},
+    # See extract_vcerare: VCE RARE is not yet integrated downstream.
+    op_tags=COLD_PATH_OP_TAGS,
+)
 def raw_vcerare__lat_lon_fips(context) -> pd.DataFrame:
     """Extract lat/lon to FIPS and county mapping CSV.
 

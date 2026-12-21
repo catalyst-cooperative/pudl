@@ -11,6 +11,7 @@ import pandas as pd
 import polars as pl
 
 import pudl.logging_helpers
+from pudl.dagster.op_tags import COLD_PATH_OP_TAGS
 from pudl.metadata.dtypes import apply_pudl_dtypes_polars
 from pudl.transform.epacems import (
     _load_plant_utc_offset,
@@ -164,6 +165,7 @@ def transform_epamats(
 @dg.asset(
     required_resource_keys={"global_data_config", "pudl_paths"},
     io_manager_key="parquet_io_manager",
+    op_tags=COLD_PATH_OP_TAGS,
 )
 def core_epamats__hourly_emissions(
     context,
