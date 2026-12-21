@@ -235,6 +235,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "owned_by_non_utility",
                 "reactive_power_output_mvar",
                 "ferc_qualifying_facility",
+                "unit_id_pudl",
                 "data_maturity",
                 "reporting_frequency_code_generator",
             ],
