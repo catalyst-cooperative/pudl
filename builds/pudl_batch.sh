@@ -71,6 +71,57 @@ function save_outputs_to_gcs() {
         rm -f "$PUDL_OUTPUT/success"
 }
 
+function run_pudl_diff() {
+    local output_path="${PUDL_ROOT_PATH}/pudl-diff"
+    local report_path="${output_path}/pudl_diff_report.json"
+    local summary_path="${output_path}/pudl_diff_summary.txt"
+    local gcs_path="${PUDL_GCS_OUTPUT}/pudl-diff"
+    local diff_status=0
+
+    echo "Comparing this build with the latest successful nightly build"
+    pixi run pudl_diff \
+        --right "$PUDL_OUTPUT/parquet" \
+        --output-path "$output_path" \
+        --download \
+        --max-compare-rows 0 || # Compare all rows
+        diff_status=$?
+
+    if [[ ! -f "$report_path" ]]; then
+        echo "pudl_diff did not produce its expected report at $output_path" >&2
+        return 2
+    fi
+
+    # We upload the outputs of the diff before we generate the report,
+    # as we need to specify the content-type of the report on upload.
+    echo "Uploading pudl_diff report and table-level comparisons to ${PUDL_GCS_OUTPUT}/pudl-diff"
+    gcloud storage --quiet cp "$output_path/"* "$gcs_path/" || return $?
+
+    # Re-create the diff from the report and pipe it to a summary txt file.
+    pixi run pudl_diff --from-report "$report_path" >"$summary_path" 2>&1
+
+    # Upload the processed report as a textfile
+    # specifying charset in order to render emojis as expected
+    gcloud storage --quiet cp \
+        --content-type='text/plain; charset=utf-8' \
+        "$summary_path" "$gcs_path/"
+
+    # Fix the encoding of the
+    gcloud storage objects update \
+      "${PUDL_GCS_OUTPUT}/pudl-diff/pudl_diff_summary.txt" \
+      --content-type="text/plain; charset=utf-8" || return $?
+
+    if [[ "$diff_status" == 1 ]]; then
+        echo "PUDL outputs differ from the latest successful nightly build"
+        return 0
+    elif [[ "$diff_status" != 0 ]]; then
+        echo "pudl_diff failed with exit code $diff_status" >&2
+        return "$diff_status"
+    fi
+
+    return 0
+}
+
+
 function trigger_deployment() {
     set +x &&
         echo "Triggering the PUDL deployment workflow using the GitHub CLI" &&
@@ -105,6 +156,7 @@ function stage_emoji() {
 function pudl_logfile_links() {
     local build_id="${BUILD_ID}"
     local download_url="https://storage.cloud.google.com/builds.catalyst.coop/${build_id}/${build_id}.log"
+    local diff_summary_url="https://storage.cloud.google.com/builds.catalyst.coop/${build_id}/pudl-diff/pudl_diff_summary.txt"
     # we need to trim off the last dash-delimited section off the build ID to get a valid log link
     local console_url="https://console.cloud.google.com/batch/jobsDetail/regions/us-west1/jobs/run-etl-${build_id%-*}/logs?project=catalyst-cooperative-pudl"
     local browser_url="https://console.cloud.google.com/storage/browser/builds.catalyst.coop/${build_id}"
@@ -112,6 +164,7 @@ function pudl_logfile_links() {
     # shellcheck disable=SC2016
     printf '* GCS URL: `gs://builds.catalyst.coop/%s/%s.log`\n' "${build_id}" "${build_id}"
     printf '* [Download PUDL build logs to review locally](%s)\n' "${download_url}"
+    printf '* [EXPERIMENTAL: View the PUDL diff summary](%s)\n' "${diff_summary_url}"
     printf '* [Review PUDL build logs in the Google Cloud Console](%s)\n' "${console_url}"
     printf '* [Browse full build outputs in the Google Cloud Console](%s)\n' "${browser_url}"
 }
@@ -225,6 +278,7 @@ function notify_zulip() {
     message+="| Data Validations (FKs/dbt) | $(stage_emoji "$DATA_VALIDATION_STATUS") | \`[${DATA_VALIDATION_DURATION:---:--:--}]\` |${nl}"
     message+="| Row Count Checks (dbt) | $(stage_emoji "$ROW_COUNT_VALIDATION_STATUS") | \`[${ROW_COUNT_VALIDATION_DURATION:---:--:--}]\` |${nl}"
     message+="| Save Build Outputs | $(stage_emoji "$SAVE_OUTPUTS_STATUS") | \`[${SAVE_OUTPUTS_DURATION:---:--:--}]\` |${nl}"
+    message+="| EXPERIMENTAL: Compare Outputs with Nightly | $(stage_emoji "$PUDL_DIFF_STATUS") | \`[${PUDL_DIFF_DURATION:---:--:--}]\` |${nl}"
     message+="| Trigger Deployment | $(stage_emoji "$TRIGGER_DEPLOYMENT_STATUS") | \`[${TRIGGER_DEPLOYMENT_DURATION:---:--:--}]\` |${nl}${nl}"
     message+="$(pudl_logfile_links)"
 
@@ -250,7 +304,8 @@ function cleanup_on_exit() {
         "$PIPELINE_TEST_STATUS" \
         "$DATA_VALIDATION_STATUS" \
         "$ROW_COUNT_VALIDATION_STATUS" \
-        "$SAVE_OUTPUTS_STATUS"; then
+        "$SAVE_OUTPUTS_STATUS" \
+        "$PUDL_DIFF_STATUS"; then
         notify_zulip "success" || true
     else
         notify_zulip "failure" || true
@@ -278,6 +333,7 @@ PIPELINE_TEST_STATUS="$STAGE_SKIPPED"
 DATA_VALIDATION_STATUS="$STAGE_SKIPPED"
 ROW_COUNT_VALIDATION_STATUS="$STAGE_SKIPPED"
 SAVE_OUTPUTS_STATUS="$STAGE_SKIPPED"
+PUDL_DIFF_STATUS="$STAGE_SKIPPED"
 TRIGGER_DEPLOYMENT_STATUS="$STAGE_SKIPPED"
 
 # Set to true when we find an existing successful build for this commit and skip the ETL.
@@ -290,6 +346,7 @@ PIPELINE_TEST_DURATION=""
 DATA_VALIDATION_DURATION=""
 ROW_COUNT_VALIDATION_DURATION=""
 SAVE_OUTPUTS_DURATION=""
+PUDL_DIFF_DURATION=""
 TRIGGER_DEPLOYMENT_DURATION=""
 
 # Set these variables *only* if they are not already set by the container or workflow:
@@ -360,6 +417,10 @@ require_stage_success "$DATA_VALIDATION_STATUS"
 require_stage_success "$ROW_COUNT_VALIDATION_STATUS"
 require_stage_success "$SAVE_OUTPUTS_STATUS"
 
+# Once everything has been generated, validated and uploaded,
+# run the diff against the latest nightly build.
+run_stage PUDL_DIFF_STATUS PUDL_DIFF_DURATION run_pudl_diff
+
 if any_deployment_target_enabled; then
     run_stage TRIGGER_DEPLOYMENT_STATUS TRIGGER_DEPLOYMENT_DURATION trigger_deployment
 else
@@ -375,6 +436,7 @@ if any_stage_failed \
     "$DATA_VALIDATION_STATUS" \
     "$ROW_COUNT_VALIDATION_STATUS" \
     "$SAVE_OUTPUTS_STATUS" \
+    "$PUDL_DIFF_STATUS" \
     "$TRIGGER_DEPLOYMENT_STATUS"; then
     exit 1
 fi
