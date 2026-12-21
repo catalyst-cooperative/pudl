@@ -82,7 +82,9 @@ function run_pudl_diff() {
     pixi run pudl_diff \
         --right "$PUDL_OUTPUT/parquet" \
         --output-path "$output_path" \
-        --download || diff_status=$?
+        --download \
+        --max-compare-rows 0 || # Compare all rows
+        diff_status=$?
 
     if [[ ! -f "$report_path" ]]; then
         echo "pudl_diff did not produce its expected report at $output_path" >&2
