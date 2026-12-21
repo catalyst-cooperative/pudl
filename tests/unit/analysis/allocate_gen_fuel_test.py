@@ -7,7 +7,8 @@ these are labeled "condition A/B/C" by this scheme:
 
 * Condition A: `report_date` already reflects the generator's actual transition
   date (`generator_retirement_date`/`generator_operating_date`) this report_year.
-* Condition B: it reports generator-specific data in the more granular `g` table.
+* Condition B: it reports non-zero generator-specific data in the more granular
+  `g` table.
 * Condition C: it has non-zero data in the less granular `gf` table for a PM/ESC
   combo that is unique to it at its plant.
 
@@ -32,87 +33,325 @@ from pudl.metadata.dtypes import apply_pudl_dtypes
 #  generation_eia923 table
 
 
-def test_distribute_annually_reported_data_to_months_if_annual():
-    """Test :func:`distribute_annually_reported_data_to_months_if_annual`."""
-    annual_2021 = 22_222.0
-    annual_2020 = 20_202.0
-    bf_with_monthly_annual_mix = pd.read_csv(
+def test_distribute_annually_reported_data_entity_code_sums_multiple_months():
+    """An entity-coded 'A' plant-year is summed and spread, regardless of how many
+    months have non-null, non-zero values.
+
+    Unlike the data-pattern heuristic used when no entity-level code is available
+    (which intentionally only flags a single-value lump-sum pattern, to avoid
+    false positives), the entity-level code is trusted outright: an annual
+    reporter that happens to have values in more than one month (e.g. a
+    correction or a partial re-report) should still have its total summed and
+    spread evenly across all 12 months.
+    """
+    value_1 = 100.0
+    value_2 = 140.0
+    df = pd.read_csv(
         StringIO(
-            f"""plant_id_eia,report_date,boiler_id,energy_source_code,prime_mover_code,fuel_consumed_mmbtu
-    41,2021-01-01,a,NG,GT,1.0
-    41,2021-02-01,a,NG,GT,2.0
-    41,2021-03-01,a,NG,GT,3.0
-    41,2021-04-01,a,NG,GT,4.0
-    41,2021-05-01,a,NG,GT,5.0
-    41,2021-06-01,a,NG,GT,6.0
-    41,2021-07-01,a,NG,GT,6.0
-    41,2021-08-01,a,NG,GT,5.0
-    41,2021-09-01,a,NG,GT,4.0
-    41,2021-10-01,a,NG,GT,3.0
-    41,2021-11-01,a,NG,GT,2.0
-    41,2021-12-01,a,NG,GT,1.0
-    41,2020-01-01,a,NG,GT,2.0
-    41,2020-02-01,a,NG,GT,3.0
-    41,2020-03-01,a,NG,GT,4.0
-    41,2020-04-01,a,NG,GT,5.0
-    41,2020-05-01,a,NG,GT,6.0
-    41,2020-06-01,a,NG,GT,7.0
-    41,2020-07-01,a,NG,GT,7.0
-    41,2020-08-01,a,NG,GT,6.0
-    41,2020-09-01,a,NG,GT,5.0
-    41,2020-10-01,a,NG,GT,4.0
-    41,2020-11-01,a,NG,GT,3.0
-    41,2020-12-01,a,NG,GT,2.0
-    200,2021-01-01,B1,SUB,ST,{annual_2021}
-    200,2021-02-01,B1,SUB,ST,
-    200,2021-03-01,B1,SUB,ST,
-    200,2021-04-01,B1,SUB,ST,
-    200,2021-05-01,B1,SUB,ST,
-    200,2021-06-01,B1,SUB,ST,
-    200,2021-07-01,B1,SUB,ST,
-    200,2021-08-01,B1,SUB,ST,
-    200,2021-09-01,B1,SUB,ST,
-    200,2021-10-01,B1,SUB,ST,
-    200,2021-11-01,B1,SUB,ST,
-    200,2021-12-01,B1,SUB,ST,
-    200,2020-01-01,B1,BIT,ST,0.0
-    200,2020-02-01,B1,BIT,ST,0.0
-    200,2020-03-01,B1,BIT,ST,0.0
-    200,2020-04-01,B1,BIT,ST,0.0
-    200,2020-05-01,B1,BIT,ST,0.0
-    200,2020-06-01,B1,BIT,ST,0.0
-    200,2020-07-01,B1,BIT,ST,0.0
-    200,2020-08-01,B1,BIT,ST,0.0
-    200,2020-09-01,B1,BIT,ST,0.0
-    200,2020-10-01,B1,BIT,ST,0.0
-    200,2020-11-01,B1,BIT,ST,0.0
-    200,2020-12-01,B1,BIT,ST,{annual_2020}"""
+            f"""plant_id_eia,report_date,generator_id,net_generation_mwh,reporting_frequency_code_generator
+70,2021-01-01,1,{value_1},A
+70,2021-02-01,1,,A
+70,2021-03-01,1,,A
+70,2021-04-01,1,,A
+70,2021-05-01,1,,A
+70,2021-06-01,1,{value_2},A
+70,2021-07-01,1,,A
+70,2021-08-01,1,,A
+70,2021-09-01,1,,A
+70,2021-10-01,1,,A
+70,2021-11-01,1,,A
+70,2021-12-01,1,,A
+"""
         )
     ).pipe(apply_pudl_dtypes, field_namespace="eia")
 
     out = allocate_gen_fuel.distribute_annually_reported_data_to_months_if_annual(
-        df=bf_with_monthly_annual_mix,
-        key_columns=allocate_gen_fuel.IDX_B_PM_ESC,
-        data_column_name="fuel_consumed_mmbtu",
+        df=df,
+        key_columns=["plant_id_eia", "generator_id", "report_date"],
+        data_column_name="net_generation_mwh",
+        entity_reporting_frequency_col="reporting_frequency_code_generator",
         freq="MS",
     )
+    assert (out["net_generation_mwh"] == (value_1 + value_2) / 12).all()
 
-    out = out.sort_values(["plant_id_eia", "report_date"]).reset_index(drop=True)
-    yearly_out = out[out["plant_id_eia"] == 200]
-    report_years = pd.to_datetime(yearly_out.report_date).dt.year
-    fuel_2020 = yearly_out[report_years == 2020]["fuel_consumed_mmbtu"]
-    fuel_2021 = yearly_out[report_years == 2021]["fuel_consumed_mmbtu"]
 
-    assert (fuel_2020 == annual_2020 / 12).all()
-    assert (fuel_2021 == annual_2021 / 12).all()
+def test_distribute_annually_reported_data_am_code_left_untouched():
+    """'AM' plants report true monthly values, just filed once a year.
 
-    monthly_in = bf_with_monthly_annual_mix[
-        bf_with_monthly_annual_mix["plant_id_eia"] == 41
-    ].sort_values("report_date", ignore_index=True)
-    monthly_out = out[out["plant_id_eia"] == 41]
-    # the function we are testing spreads annual data into monthly data; the
-    # plant that reports monthly should have its data completely untouched.
-    pd.testing.assert_frame_equal(monthly_in, monthly_out)
+    Unlike 'A' plants, their monthly values should be left alone, not summed and
+    redistributed.
+    """
+    reported_value = 500.0
+    df = pd.read_csv(
+        StringIO(
+            f"""plant_id_eia,report_date,generator_id,net_generation_mwh,reporting_frequency_code_generator
+60,2021-01-01,1,{reported_value},AM
+60,2021-02-01,1,,AM
+60,2021-03-01,1,,AM
+60,2021-04-01,1,,AM
+60,2021-05-01,1,,AM
+60,2021-06-01,1,,AM
+60,2021-07-01,1,,AM
+60,2021-08-01,1,,AM
+60,2021-09-01,1,,AM
+60,2021-10-01,1,,AM
+60,2021-11-01,1,,AM
+60,2021-12-01,1,,AM
+"""
+        )
+    ).pipe(apply_pudl_dtypes, field_namespace="eia")
+
+    out = allocate_gen_fuel.distribute_annually_reported_data_to_months_if_annual(
+        df=df,
+        key_columns=["plant_id_eia", "generator_id", "report_date"],
+        data_column_name="net_generation_mwh",
+        entity_reporting_frequency_col="reporting_frequency_code_generator",
+        freq="MS",
+    )
+    pd.testing.assert_frame_equal(
+        df.drop(columns=["reporting_frequency_code_generator"]),
+        out,
+    )
+
+
+def test_distribute_annually_reported_data_heuristic_flags_lump_sum(caplog):
+    """With no entity-level code, a single real value with every other month
+    strictly null (never reported at all) is flagged as an annual lump sum by
+    the data-pattern heuristic, summed, and spread evenly across all 12 months.
+
+    This is the only signal available prior to 2018, when entity-level reporting
+    frequency codes don't exist yet.
+    """
+    annual_total = 1200.0
+    df = pd.read_csv(
+        StringIO(
+            f"""plant_id_eia,report_date,generator_id,net_generation_mwh,reporting_frequency_code_generator
+50,2021-01-01,1,{annual_total},
+50,2021-02-01,1,,
+50,2021-03-01,1,,
+50,2021-04-01,1,,
+50,2021-05-01,1,,
+50,2021-06-01,1,,
+50,2021-07-01,1,,
+50,2021-08-01,1,,
+50,2021-09-01,1,,
+50,2021-10-01,1,,
+50,2021-11-01,1,,
+50,2021-12-01,1,,
+"""
+        )
+    ).pipe(apply_pudl_dtypes, field_namespace="eia")
+
+    with caplog.at_level("INFO"):
+        out = allocate_gen_fuel.distribute_annually_reported_data_to_months_if_annual(
+            df=df,
+            key_columns=["plant_id_eia", "generator_id", "report_date"],
+            data_column_name="net_generation_mwh",
+            entity_reporting_frequency_col="reporting_frequency_code_generator",
+            freq="MS",
+        )
+    assert (out["net_generation_mwh"] == annual_total / 12).all()
+    assert "heuristic-flagged annual lump sum" in caplog.text
+
+
+def test_distribute_annually_reported_data_heuristic_ignores_explicit_zeros():
+    """Regression test for the plant 2406 / boiler 1101 example from :issue:`5420`.
+
+    Boiler 1101's raw DFO fuel consumption is explicitly reported as 0 for every
+    month of 2024 except December (3,973 mmBtu) -- a real backup-fuel usage
+    pattern, not an annual total. The old data-pattern heuristic treated null and
+    explicit-zero months the same way ("missing"), so it misclassified this unit
+    as an annual reporter and spread the December value evenly across all 12
+    months. Filing an explicit zero for a month is itself evidence of monthly
+    reporting, so the heuristic must not flag this pattern: no entity-level
+    ``reporting_frequency_code_boiler`` is available here, and there's no lump-sum
+    pattern to flag (the other 11 months are zeros, not nulls), so the data is
+    left untouched.
+    """
+    december_value = 3973.0
+    df = pd.read_csv(
+        StringIO(
+            f"""plant_id_eia,report_date,boiler_id,energy_source_code,prime_mover_code,fuel_consumed_mmbtu,reporting_frequency_code_boiler
+2406,2024-01-01,1101,DFO,ST,0.0,
+2406,2024-02-01,1101,DFO,ST,0.0,
+2406,2024-03-01,1101,DFO,ST,0.0,
+2406,2024-04-01,1101,DFO,ST,0.0,
+2406,2024-05-01,1101,DFO,ST,0.0,
+2406,2024-06-01,1101,DFO,ST,0.0,
+2406,2024-07-01,1101,DFO,ST,0.0,
+2406,2024-08-01,1101,DFO,ST,0.0,
+2406,2024-09-01,1101,DFO,ST,0.0,
+2406,2024-10-01,1101,DFO,ST,0.0,
+2406,2024-11-01,1101,DFO,ST,0.0,
+2406,2024-12-01,1101,DFO,ST,{december_value},
+"""
+        )
+    ).pipe(apply_pudl_dtypes, field_namespace="eia")
+
+    out = allocate_gen_fuel.distribute_annually_reported_data_to_months_if_annual(
+        df=df,
+        key_columns=allocate_gen_fuel.IDX_B_PM_ESC,
+        data_column_name="fuel_consumed_mmbtu",
+        entity_reporting_frequency_col="reporting_frequency_code_boiler",
+        freq="MS",
+    )
+    out = out.sort_values("report_date", ignore_index=True)
+
+    december = out.loc[out["report_date"] == "2024-12-01", "fuel_consumed_mmbtu"]
+    other_months = out.loc[out["report_date"] != "2024-12-01", "fuel_consumed_mmbtu"]
+    assert (december == december_value).all()
+    assert (other_months == 0.0).all()
+
+
+def test_distribute_annually_reported_data_heuristic_requires_single_real_value():
+    """With no entity-level code, a lump-sum pattern is only flagged if exactly
+    one month has a real value.
+
+    Contrast with
+    :func:`test_distribute_annually_reported_data_entity_code_sums_multiple_months`,
+    where an entity-level "A" code sums and spreads regardless of how many real
+    months there are. Without that code, two real months (e.g. a correction or a
+    partial re-report) don't match the single-lump-sum pattern, so -- to avoid
+    false positives -- the heuristic doesn't flag it, and the data is left
+    untouched entirely.
+    """
+    value_1 = 100.0
+    value_2 = 140.0
+    df = pd.read_csv(
+        StringIO(
+            f"""plant_id_eia,report_date,generator_id,net_generation_mwh,reporting_frequency_code_generator
+70,2021-01-01,1,{value_1},
+70,2021-02-01,1,,
+70,2021-03-01,1,,
+70,2021-04-01,1,,
+70,2021-05-01,1,,
+70,2021-06-01,1,{value_2},
+70,2021-07-01,1,,
+70,2021-08-01,1,,
+70,2021-09-01,1,,
+70,2021-10-01,1,,
+70,2021-11-01,1,,
+70,2021-12-01,1,,
+"""
+        )
+    ).pipe(apply_pudl_dtypes, field_namespace="eia")
+
+    out = allocate_gen_fuel.distribute_annually_reported_data_to_months_if_annual(
+        df=df,
+        key_columns=["plant_id_eia", "generator_id", "report_date"],
+        data_column_name="net_generation_mwh",
+        entity_reporting_frequency_col="reporting_frequency_code_generator",
+        freq="MS",
+    )
+    pd.testing.assert_frame_equal(
+        df.drop(columns=["reporting_frequency_code_generator"]),
+        out,
+    )
+
+
+def test_distribute_annually_reported_data_heuristic_handles_partial_year():
+    """The lump-sum heuristic generalizes to entity-years with fewer than 12
+    monthly rows (e.g. because the raw EIA-923 row for some months was null
+    and got dropped upstream), not just a literal count of 11 missing months.
+
+    The missing months (January-August here) are inserted as new rows before
+    dividing, so the annual total is conserved by spreading it evenly across
+    a full 12 months, rather than across however few rows happened to survive.
+    """
+    annual_total = 300.0
+    df = pd.read_csv(
+        StringIO(
+            f"""plant_id_eia,report_date,generator_id,net_generation_mwh,reporting_frequency_code_generator
+90,2021-09-01,1,,
+90,2021-10-01,1,,
+90,2021-11-01,1,,
+90,2021-12-01,1,{annual_total},
+"""
+        )
+    ).pipe(apply_pudl_dtypes, field_namespace="eia")
+
+    out = allocate_gen_fuel.distribute_annually_reported_data_to_months_if_annual(
+        df=df,
+        key_columns=["plant_id_eia", "generator_id", "report_date"],
+        data_column_name="net_generation_mwh",
+        entity_reporting_frequency_col="reporting_frequency_code_generator",
+        freq="MS",
+    )
+    assert len(out) == 12
+    assert sorted(out["report_date"].dt.month) == list(range(1, 13))
+    assert (out["net_generation_mwh"] == annual_total / 12).all()
+    assert out["net_generation_mwh"].sum() == annual_total
+
+
+def test_distribute_annually_reported_data_no_signal_left_untouched(caplog):
+    """With no entity-level code and no single-lump-sum data pattern at all, the
+    data is left untouched -- i.e. we assume the entity reports monthly.
+    """
+    df = pd.read_csv(
+        StringIO(
+            """plant_id_eia,report_date,generator_id,net_generation_mwh,reporting_frequency_code_generator
+41,2021-01-01,a,1.0,
+41,2021-02-01,a,2.0,
+41,2021-03-01,a,3.0,
+41,2021-04-01,a,4.0,
+41,2021-05-01,a,5.0,
+41,2021-06-01,a,6.0,
+41,2021-07-01,a,6.0,
+41,2021-08-01,a,5.0,
+41,2021-09-01,a,4.0,
+41,2021-10-01,a,3.0,
+41,2021-11-01,a,2.0,
+41,2021-12-01,a,1.0,
+"""
+        )
+    ).pipe(apply_pudl_dtypes, field_namespace="eia")
+
+    with caplog.at_level("INFO"):
+        out = allocate_gen_fuel.distribute_annually_reported_data_to_months_if_annual(
+            df=df,
+            key_columns=["plant_id_eia", "generator_id", "report_date"],
+            data_column_name="net_generation_mwh",
+            entity_reporting_frequency_col="reporting_frequency_code_generator",
+            freq="MS",
+        )
+    pd.testing.assert_frame_equal(
+        df.drop(columns=["reporting_frequency_code_generator"]),
+        out,
+    )
+    assert "assumed monthly" in caplog.text
+
+
+def test_distribute_annually_reported_data_conserves_total_with_single_row():
+    """Regression test: an entity-year with only one reported row still has its
+    total conserved exactly, not divided by a hardcoded 12 and left as the only
+    row.
+
+    Before this fix, a hardcoded ``/ 12`` here would silently discard 11/12 of
+    the annual total for an entity-year with just one row, since this function
+    never created new rows to hold the undistributed remainder. Now the 11
+    missing months are inserted first, so the total is spread across a full
+    12 months and conserved exactly.
+    """
+    annual_total = 1200.0
+    df = pd.read_csv(
+        StringIO(
+            f"""plant_id_eia,report_date,generator_id,net_generation_mwh,reporting_frequency_code_generator
+95,2021-06-01,1,{annual_total},A
+"""
+        )
+    ).pipe(apply_pudl_dtypes, field_namespace="eia")
+
+    out = allocate_gen_fuel.distribute_annually_reported_data_to_months_if_annual(
+        df=df,
+        key_columns=["plant_id_eia", "generator_id", "report_date"],
+        data_column_name="net_generation_mwh",
+        entity_reporting_frequency_col="reporting_frequency_code_generator",
+        freq="MS",
+    )
+    assert len(out) == 12
+    assert sorted(out["report_date"].dt.month) == list(range(1, 13))
+    assert out["net_generation_mwh"].sum() == annual_total
+    assert (out["net_generation_mwh"] == annual_total / 12).all()
 
 
 # Test data constants
@@ -130,11 +369,11 @@ GENS_EIA860_BASE = pd.read_csv(
 # Base boiler fuel EIA923 data
 BOILER_FUEL_EIA923_BASE = pd.read_csv(
     StringIO(
-        """report_date,plant_id_eia,boiler_id,energy_source_code,prime_mover_code,fuel_consumed_mmbtu
-2019-01-01,8023,1,DFO,ST,17853.519999999997
-2019-01-01,8023,1,RC,ST,27681065.276
-2019-01-01,8023,2,DFO,ST,17712.999999999996
-2019-01-01,8023,2,RC,ST,29096935.279
+        """report_date,plant_id_eia,boiler_id,energy_source_code,prime_mover_code,fuel_consumed_mmbtu,reporting_frequency_code_boiler
+2019-01-01,8023,1,DFO,ST,17853.519999999997,M
+2019-01-01,8023,1,RC,ST,27681065.276,M
+2019-01-01,8023,2,DFO,ST,17712.999999999996,M
+2019-01-01,8023,2,RC,ST,29096935.279,M
 """
     ),
 ).pipe(apply_pudl_dtypes, field_namespace="eia")
@@ -142,9 +381,9 @@ BOILER_FUEL_EIA923_BASE = pd.read_csv(
 # Base generation EIA923 data
 GEN_EIA923_BASE = pd.read_csv(
     StringIO(
-        """report_date,plant_id_eia,generator_id,net_generation_mwh
-2019-01-01,8023,1,2606737.0
-2019-01-01,8023,2,2759826.0
+        """report_date,plant_id_eia,generator_id,net_generation_mwh,reporting_frequency_code_generator
+2019-01-01,8023,1,2606737.0,M
+2019-01-01,8023,2,2759826.0,M
 """
     ),
 ).pipe(apply_pudl_dtypes, field_namespace="eia")
@@ -311,7 +550,12 @@ def test_allocate_gen_fuel_dfo_ratios_match(gf):
         gens=GENS_EIA860_BASE,
     )
     allocated = allocate_gen_fuel.allocate_gen_fuel_by_generator_energy_source(
-        gf=gf_selected, bf=bf, gen=gen, bga=bga, gens=gens, freq="YS"
+        gf=gf_selected,
+        bf=bf,
+        gen=gen,
+        bga=bga,
+        gens=gens,
+        freq="YS",
     )
 
     assert gf.fuel_consumed_mmbtu.sum() == allocated.fuel_consumed_mmbtu.sum()
@@ -500,6 +744,26 @@ def test_identify_retiring_generators_mixed_pm_esc_no_gen():
     assert allocate_gen_fuel.identify_retiring_generators(plant1_mixed_no_gen).empty
 
 
+def test_identify_retiring_generators_zero_generation_not_rescued():
+    """Condition B requires non-zero g-table generation, not just non-null.
+
+    A retired generator that reports a literal ``0.0`` in the g table is not
+    "generator-specific generation data" in any meaningful sense -- it's
+    indistinguishable from a retired generator that was never updated to report
+    nothing at all. Treating it as real data let long-retired generators keep a
+    capacity-based share of their plant's fuel indefinitely. Regression test for
+    issue #5810 (e.g. plant_id_eia 54809, generator TG2, report_year 2023).
+    """
+    plant1_zero_gen = _make_tiny_plant_example(
+        report_date="2022-10-01",
+        existing_pm="GT",
+        retiring_pm="IC",
+        retirement_date="2022-09-01",
+        retiring_net_generation_mwh_g_tbl=0,
+    )
+    assert allocate_gen_fuel.identify_retiring_generators(plant1_zero_gen).empty
+
+
 def test_identify_retiring_generators_same_pm_esc():
     plant1_same = _make_tiny_plant_example(
         report_date="2022-10-01",
@@ -619,6 +883,19 @@ def test_identify_newly_operating_generators_g_tbl_or_gf_unique_to_gen():
         len(allocate_gen_fuel.identify_newly_operating_generators(gf_unique_to_gen))
         == 1
     )
+
+
+def test_identify_newly_operating_generators_zero_generation_not_rescued():
+    """Mirrors ``test_identify_retiring_generators_zero_generation_not_rescued``:
+    condition B requires non-zero g-table generation, not just non-null, on the
+    proposed side too.
+    """
+    zero_gen = _read_gen_assoc(
+        """plant_id_eia,generator_id,report_date,operational_status,generator_operating_date,gf_unique_to_gen,net_generation_mwh_g_tbl,net_generation_mwh_gf_tbl
+23456,GEN1,2023-03-01,proposed,,False,0,
+"""
+    )
+    assert allocate_gen_fuel.identify_newly_operating_generators(zero_gen).empty
 
 
 def test_identify_newly_operating_generators_sweeps_whole_generator_year():
@@ -997,6 +1274,38 @@ def test_identify_plants_excludes_mid_year_transition(
     )
 
     assert identify_fn(gen_assoc).empty
+
+
+def test_remove_inactive_generators_plant_3845_regression():
+    """Regression test for the Centralia (plant_id_eia 3845) example in issue #5810.
+
+    Generator 1 retired in December 2020. In 2021 it reports a literal ``0.0`` net
+    generation in January and nothing (blank) afterward -- not real activity, just a
+    stale zero left over from before it retired. It shares its prime_mover/
+    energy_source_code group with generator 2, which is still existing and
+    genuinely generating. Before this fix, generator 1's reported ``0.0`` satisfied
+    condition B (``notnull()`` with no non-zero check), so it kept a capacity-based
+    share of the plant's coal fuel all year, cutting generator 2's share roughly in
+    half and giving generator 1 an implied heat rate of infinity.
+
+    Only generator 2 should survive here: generator 1 is excluded entirely (not just
+    after its one zero-valued month), since it was fully retired before the
+    report_year began and the group is mixed status, so the plant-level rescue
+    (``identify_retired_groups``) doesn't apply either.
+    """
+    gen_assoc = _read_gen_assoc(
+        """plant_id_eia,generator_id,report_date,operational_status,prime_mover_code,energy_source_code,generator_retirement_date,generator_operating_date,net_generation_mwh_g_tbl,net_generation_mwh_gf_tbl,fuel_consumed_mmbtu_gf_tbl
+3845,1,2021-01-01,retired,ST,BIT,2020-12-01,,0.0,,
+3845,2,2021-01-01,existing,ST,BIT,,,359037,,
+3845,1,2021-02-01,retired,ST,BIT,2020-12-01,,,,
+3845,2,2021-02-01,existing,ST,BIT,,,340000,,
+"""
+    )
+
+    out = allocate_gen_fuel.remove_inactive_generators(gen_assoc)
+
+    assert out.generator_id.unique().tolist() == [2]
+    assert len(out) == 2
 
 
 # =====================================================================================
