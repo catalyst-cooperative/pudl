@@ -243,7 +243,6 @@ sources:
                   - generation_and_transmission_capital_credits
                   - income_or_loss_from_equity_investments
                   - interest_income
-                  - operating_margins
                   - other_capital_credits_and_patronage_dividends
                   - other_nonoperating_income
                 total_label: total_net_patronage_capital_or_margins
@@ -262,7 +261,6 @@ sources:
                   - generation_and_transmission_capital_credits
                   - income_or_loss_from_equity_investments
                   - interest_income
-                  - operating_margins
                   - other_capital_credits_and_patronage_dividends
                   - other_nonoperating_income
                 total_label: total_net_patronage_capital_or_margins
@@ -283,7 +281,6 @@ sources:
                   - generation_and_transmission_capital_credits
                   - income_or_loss_from_equity_investments
                   - interest_income
-                  - operating_margins
                   - other_capital_credits_and_patronage_dividends
                   - other_nonoperating_income
                 total_label: total_net_patronage_capital_or_margins
