@@ -73,9 +73,9 @@ Enhancements
 New Data
 ^^^^^^^^
 
-* Added EPA CAMPD facility data as a new data source, in preparation for moving
-  the EPA-EIA crosswalk pipeline into PUDL. See issue :issue:`5705` and
-  PRs :pr:`5816,5826`.
+* Added EPA CAMPD facility/unit attribute tables (``core_epacampdfacility__*``)
+  as a new data source, in preparation for moving the EPA-EIA crosswalk pipeline
+  into PUDL. See issue :issue:`5894` and PRs :pr:`5816,5826,5896`.
 
 Expanded Data Coverage
 ^^^^^^^^^^^^^^^^^^^^^^
