@@ -31,3 +31,9 @@ sources:
           - name: net_output_penalty
           - name: opex_fixed_per_kw
           - name: opex_variable_per_mwh
+          - name: round_trip_efficiency
+            data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 1.0

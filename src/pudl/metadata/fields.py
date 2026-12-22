@@ -7297,6 +7297,10 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
         "description": "Total revenue from the sale of by-products.",
         "unit": "USD",
     },
+    "round_trip_efficiency": {
+        "type": "number",
+        "description": "The ratio of useful energy output to useful energy input.",
+    },
     "row_type_xbrl": {
         "type": "string",
         "description": (

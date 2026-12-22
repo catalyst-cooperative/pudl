@@ -115,6 +115,7 @@ projections.
                 "net_output_penalty",
                 "opex_fixed_per_kw",
                 "opex_variable_per_mwh",
+                "round_trip_efficiency",
             ],
         },
         "sources": ["nrelatb"],
