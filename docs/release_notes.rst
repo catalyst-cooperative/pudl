@@ -19,6 +19,9 @@ Expanded Data Coverage
 
 Documentation
 ^^^^^^^^^^^^^
+* Pointed the table links in the :doc:`FERC Form 1 data dictionary
+  <data_dictionaries/ferc1_db>` at the current PUDL Data Viewer table previews, and
+  removed the note saying they were not working. See PR :pr:`5870`.
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -218,6 +221,16 @@ Bug Fixes & Data Cleaning
   See issue :issue:`1933` and PR :pr:`5799`.
 * Fixed entries in EIA-860 tables where the wrong county name was specified.
   See issue :issue:`5786` and PR :pr:`5787`.
+* Fixed ``allocate_gen_fuel.py`` misidentifying annual reporters in the
+  :ref:`core_eia923__monthly_boiler_fuel` and :ref:`core_eia923__monthly_generation`
+  tables, using the entity-level reporting-frequency code where available and a
+  data-driven heuristic otherwise, and fixed a related bug that under-distributed
+  an annual total across fewer than 12 months. Thanks to :user:`grgmiller` for
+  identifying and fixing this. See issue :issue:`5420` and PR :pr:`5820`.
+* Narrowly updated ``allocate_gen_fuel.py`` so that generators must now
+  report *non-zero* generator-specific generation to be rescued from removal
+  once its annual status says "retired" or "proposed". See :issue:`5810` and
+  :pr:`5831`. Thanks to :user:`grgmiller` for this contribution!
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
