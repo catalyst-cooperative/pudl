@@ -12,3 +12,8 @@ sources:
           - name: subsidiary_company_location
           - name: subsidiary_company_id_sec10k
           - name: fraction_owned
+            data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 1.0

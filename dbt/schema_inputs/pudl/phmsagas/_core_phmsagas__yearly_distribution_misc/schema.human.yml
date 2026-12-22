@@ -33,6 +33,10 @@ sources:
         columns:
           - name: unaccounted_for_gas_fraction
             data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 1.0
               - expect_quantile_constraints:
                   description: Accept negative values in at most 17% of rows
                   arguments:

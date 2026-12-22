@@ -22,8 +22,9 @@ sources:
           - name: state
           - name: external_financial_risk_ratio
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
+                    max_value: 1.0
                   config:
                     error_if: ">18"

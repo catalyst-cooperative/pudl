@@ -502,6 +502,11 @@ sources:
           - name: hrsg
           - name: max_steam_flow_lbs_per_hour
           - name: turndown_ratio
+            data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 1.0
           - name: efficiency_100pct_load
             data_tests:
               - dbt_expectations.expect_column_values_to_be_between:

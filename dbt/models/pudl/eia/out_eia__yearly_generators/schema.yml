@@ -281,6 +281,10 @@ sources:
           - name: planned_generator_retirement_date
           - name: capacity_factor
             data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 1.0
               - expect_quantile_constraints:
                   description: Historical note, EIA natural gas reporting really only becomes usable in 2015.
                   arguments:

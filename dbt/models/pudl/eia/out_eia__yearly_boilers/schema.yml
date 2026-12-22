@@ -606,11 +606,21 @@ sources:
           - name: standard_nox_rate
           - name: standard_particulate_rate
           - name: standard_so2_scrubbed_fraction
+            data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 1.0
           - name: standard_so2_rate
           - name: state
           - name: street_address
           - name: timezone
           - name: turndown_ratio
+            data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 1.0
           - name: unit_id_pudl
           - name: unit_nox
           - name: unit_particulate

@@ -42,6 +42,11 @@ sources:
           - name: utility_id_eia
           - name: ownership_record_type
           - name: fraction_owned
+            data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 1.0
           - name: capacity_mw
           - name: energy_source_code_num
           - name: net_generation_mwh
