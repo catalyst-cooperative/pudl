@@ -34,6 +34,8 @@ New Data Tests & Validations
   and other credits (61). Lines 34d and 46 subtract some of their inputs, so they
   use ``negative_subcomponents_list``. All six pass with no exceptions. See issue
   :issue:`5717` and PR :pr:`5725`.
+* Validated that ratios and fractions are between 0 and 1 across all PUDL tables.
+  See PR :pr:`5899`.
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
