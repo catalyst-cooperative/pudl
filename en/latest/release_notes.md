@@ -37,6 +37,9 @@
   `subcomponents_sum_to_total` tests for `total_net_patronage_capital_or_margins` in
   `core_rus12__yearly_statement_of_operations`. See issue [#5865](https://github.com/catalyst-cooperative/pudl/issues/5865) and PR
   [#5868](https://github.com/catalyst-cooperative/pudl/pull/5868).
+* Reverted EIA-860 2025’s apparent split of Elwood Energy (`plant_id_eia` 55199)
+  into a new plant, MPH Elwood (69979), since EPA CEMS, EIA-923, and EIA-860M
+  still report all nine turbines under 55199. See [#5877](https://github.com/catalyst-cooperative/pudl/issues/5877) and [#5878](https://github.com/catalyst-cooperative/pudl/pull/5878).
 
 ### Performance Improvements
 
