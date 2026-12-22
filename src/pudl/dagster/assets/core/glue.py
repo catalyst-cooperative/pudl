@@ -11,6 +11,7 @@ from itertools import repeat
 
 import dagster as dg
 import networkx as nx
+import numpy as np
 import pandas as pd
 
 import pudl.glue.ferc1_eia
@@ -183,6 +184,15 @@ def _core_epa__assn_eia_epacamd_manual(
     return manual
 
 
+def _rows_match_on(
+    rows: pd.DataFrame, candidates: pd.DataFrame, cols: list
+) -> np.ndarray:
+    """Boolean mask: does each row of ``rows`` have a matching ``cols`` key in ``candidates``?"""
+    return pd.MultiIndex.from_frame(rows[cols]).isin(
+        pd.MultiIndex.from_frame(candidates[cols].drop_duplicates())
+    )
+
+
 def _validate_manual_crosswalk_overrides(
     manual: pd.DataFrame,
     raw_pudl__assn_eia_epacamd: pd.DataFrame,
@@ -213,12 +223,11 @@ def _validate_manual_crosswalk_overrides(
             f"both are given. Found:\n{manual.loc[bad_years]}"
         )
 
-    unknown_generators = manual.merge(
-        core_eia__entity_generators[["plant_id_eia", "generator_id"]].drop_duplicates(),
-        on=["plant_id_eia", "generator_id"],
-        how="left",
-        indicator=True,
-    ).query("_merge == 'left_only'")
+    unknown_generators = manual[
+        ~_rows_match_on(
+            manual, core_eia__entity_generators, ["plant_id_eia", "generator_id"]
+        )
+    ]
     if not unknown_generators.empty:
         raise AssertionError(
             "Every (plant_id_eia, generator_id) in the manual EPA-EIA crosswalk "
@@ -241,16 +250,12 @@ def _validate_manual_crosswalk_overrides(
         )
         .drop_duplicates()
     )
-    unknown_corrections = (
-        manual.query("mapping_type == 'correction'")
-        .merge(
-            raw_epa_units,
-            on=["plant_id_epa", "emissions_unit_id_epa"],
-            how="left",
-            indicator=True,
+    corrections = manual.query("mapping_type == 'correction'")
+    unknown_corrections = corrections[
+        ~_rows_match_on(
+            corrections, raw_epa_units, ["plant_id_epa", "emissions_unit_id_epa"]
         )
-        .query("_merge == 'left_only'")
-    )
+    ]
     if not unknown_corrections.empty:
         raise AssertionError(
             "Every row marked mapping_type='correction' in the manual EPA-EIA "
@@ -327,36 +332,16 @@ def apply_manual_crosswalk_overrides(
     Returns:
         A copy of ``crosswalk_clean`` with manual overrides applied.
     """
-    _warn_about_stale_manual_overrides(context, crosswalk_clean, manual_overrides)
-
     key_cols = ["plant_id_epa", "emissions_unit_id_epa", "report_year"]
     expanded = _expand_manual_overrides_by_year(
         manual_overrides, crosswalk_clean["report_year"]
-    ).drop(columns=["mapping_type", "notes"])
-
-    is_manually_covered = (
-        crosswalk_clean.merge(
-            expanded[key_cols].drop_duplicates(),
-            on=key_cols,
-            how="left",
-            indicator=True,
-        )["_merge"]
-        == "both"
-    ).to_numpy()
-    n_replaced = int(is_manually_covered.sum())
-    n_added = int(
-        (
-            expanded.merge(
-                crosswalk_clean[key_cols].drop_duplicates(),
-                on=key_cols,
-                how="left",
-                indicator=True,
-            )["_merge"]
-            == "left_only"
-        )
-        .to_numpy()
-        .sum()
     )
+    _warn_about_stale_manual_overrides(context, crosswalk_clean, expanded)
+    expanded = expanded.drop(columns=["mapping_type", "notes"])
+
+    is_manually_covered = _rows_match_on(crosswalk_clean, expanded, key_cols)
+    n_replaced = int(is_manually_covered.sum())
+    n_added = int((~_rows_match_on(expanded, crosswalk_clean, key_cols)).sum())
     context.log.info(
         f"Replaced {n_replaced} automated crosswalk row(s) and added {n_added} new "
         "row(s) with manually-reviewed mapping(s) (counted per report_year covered)."
@@ -372,7 +357,7 @@ def apply_manual_crosswalk_overrides(
 
 
 def _warn_about_stale_manual_overrides(
-    context, crosswalk_clean: pd.DataFrame, manual_overrides: pd.DataFrame
+    context, crosswalk_clean: pd.DataFrame, expanded: pd.DataFrame
 ) -> None:
     """Flag manual overrides that upstream EPA/EIA data may have since caught up with.
 
@@ -400,33 +385,14 @@ def _warn_about_stale_manual_overrides(
     """
     key_cols = ["plant_id_epa", "emissions_unit_id_epa", "report_year"]
     edge_cols = [*key_cols, "plant_id_eia", "generator_id"]
-    expanded = _expand_manual_overrides_by_year(
-        manual_overrides, crosswalk_clean["report_year"]
-    )
 
     # Does the raw crosswalk already have this *exact* edge (same unit, year, and
     # target)? If so, the override is a no-op for that year.
-    has_exact_edge = (
-        expanded.merge(
-            crosswalk_clean[edge_cols].drop_duplicates(),
-            on=edge_cols,
-            how="left",
-            indicator=True,
-        )["_merge"]
-        == "both"
-    ).to_numpy()
+    has_exact_edge = _rows_match_on(expanded, crosswalk_clean, edge_cols)
 
     # Does the raw crosswalk have *any* row at all for this unit/year, regardless of
     # target?
-    has_any_upstream_row = (
-        expanded.merge(
-            crosswalk_clean[key_cols].drop_duplicates(),
-            on=key_cols,
-            how="left",
-            indicator=True,
-        )["_merge"]
-        == "both"
-    ).to_numpy()
+    has_any_upstream_row = _rows_match_on(expanded, crosswalk_clean, key_cols)
 
     now_redundant = expanded[
         has_exact_edge & (expanded["mapping_type"] == "correction")
