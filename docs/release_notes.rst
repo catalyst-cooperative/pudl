@@ -19,6 +19,9 @@ Expanded Data Coverage
 
 Documentation
 ^^^^^^^^^^^^^
+* Pointed the table links in the :doc:`FERC Form 1 data dictionary
+  <data_dictionaries/ferc1_db>` at the current PUDL Data Viewer table previews, and
+  removed the note saying they were not working. See PR :pr:`5870`.
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -42,6 +45,10 @@ Bug Fixes & Data Cleaning
   from each plant's oldest generator to its newest, so changes in input row order no
   longer renumber subplants. See :issue:`5775` and :pr:`5779`. Thanks to
   :user:`grgmiller` for this contribution!
+* Removed the duplicated ``operating_margins`` entry from the
+  ``subcomponents_sum_to_total`` tests for ``total_net_patronage_capital_or_margins`` in
+  ``core_rus12__yearly_statement_of_operations``. See issue :issue:`5865` and PR
+  :pr:`5868`.
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
