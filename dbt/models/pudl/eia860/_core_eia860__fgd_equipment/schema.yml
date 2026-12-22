@@ -154,6 +154,11 @@ sources:
           - name: fgd_trains_100pct
           - name: fgd_trains_total
           - name: flue_gas_entering_fgd_pct_of_total
+            data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 1.0
           - name: flue_gas_exit_rate_cubic_feet_per_minute
           - name: flue_gas_exit_temperature_fahrenheit
           - name: so2_emission_rate_lbs_per_hour

@@ -5,3 +5,16 @@ sources:
         data_tests:
           - expect_columns_not_all_null
           - check_row_counts_per_partition
+        columns:
+          - name: turbulence_intensity_a
+            data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 1.0
+          - name: turbulence_intensity_b
+            data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 1.0
