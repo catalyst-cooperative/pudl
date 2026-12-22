@@ -33,6 +33,10 @@
   `utility_id_pudl` with the largest existing one. Split two utility IDs that had been
   unintentionally combined previously (4C Acquisition and Kelso Community Solar II). See
   issue [#5823](https://github.com/catalyst-cooperative/pudl/issues/5823) and PR [#5825](https://github.com/catalyst-cooperative/pudl/pull/5825).
+* Removed the duplicated `operating_margins` entry from the
+  `subcomponents_sum_to_total` tests for `total_net_patronage_capital_or_margins` in
+  `core_rus12__yearly_statement_of_operations`. See issue [#5865](https://github.com/catalyst-cooperative/pudl/issues/5865) and PR
+  [#5868](https://github.com/catalyst-cooperative/pudl/pull/5868).
 
 ### Performance Improvements
 
