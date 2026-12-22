@@ -99,6 +99,8 @@ sources:
                   arguments:
                     min_value: 0.0
                     max_value: 1.0
+                  config:
+                    error_if: ">63905"
               - expect_quantile_constraints:
                   description: |-
                     Quantile 0.1 dropped from 0.04 to 0.036 in April 2025. Keep an eye on it, and

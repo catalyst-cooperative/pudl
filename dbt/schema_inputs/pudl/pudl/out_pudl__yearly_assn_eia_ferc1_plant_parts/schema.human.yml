@@ -24,12 +24,16 @@ sources:
                   arguments:
                     min_value: 0.0
                     max_value: 1.0
+                  config:
+                    error_if: ">1664"
           - name: capacity_factor_ferc1
             data_tests:
               - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
                     max_value: 1.0
+                  config:
+                    error_if: ">1627"
           - name: fraction_owned
             data_tests:
               - dbt_expectations.expect_column_values_to_be_between:

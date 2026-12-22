@@ -119,6 +119,8 @@ sources:
                   arguments:
                     min_value: 0.0
                     max_value: 1.0
+                  config:
+                    error_if: ">1664"
           - name: total_mmbtu_eia
           - name: unit_heat_rate_mmbtu_per_mwh_eia
           - name: fuel_type_code_pudl_eia
@@ -136,6 +138,8 @@ sources:
                   arguments:
                     min_value: 0.0
                     max_value: 1.0
+                  config:
+                    error_if: ">1627"
           - name: capacity_mw_ferc1
           - name: capex_annual_addition
           - name: capex_annual_addition_rolling

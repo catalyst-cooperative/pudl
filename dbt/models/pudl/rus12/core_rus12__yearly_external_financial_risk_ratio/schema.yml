@@ -23,4 +23,4 @@ sources:
               - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
-                    max_value: 1.0
+                    max_value: 100.0

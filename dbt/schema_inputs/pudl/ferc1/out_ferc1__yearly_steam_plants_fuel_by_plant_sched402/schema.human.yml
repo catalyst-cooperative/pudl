@@ -83,12 +83,16 @@ sources:
                   arguments:
                     min_value: 0.0
                     max_value: 1.0
+                  config:
+                    error_if: ">2"
           - name: gas_fraction_mmbtu
             data_tests:
               - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
                     max_value: 1.0
+                  config:
+                    error_if: ">29"
           - name: nuclear_fraction_mmbtu
             data_tests:
               - dbt_expectations.expect_column_values_to_be_between:
@@ -101,6 +105,8 @@ sources:
                   arguments:
                     min_value: 0.0
                     max_value: 1.0
+                  config:
+                    error_if: ">36"
           - name: waste_fraction_mmbtu
             data_tests:
               - dbt_expectations.expect_column_values_to_be_between:

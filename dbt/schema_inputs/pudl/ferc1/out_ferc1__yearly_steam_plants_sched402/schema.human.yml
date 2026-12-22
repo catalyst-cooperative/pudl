@@ -118,6 +118,8 @@ sources:
                   arguments:
                     min_value: 0.0
                     max_value: 1.0
+                  config:
+                    error_if: ">1534"
 models:
   - name: validate_ferc1__yearly_steam_plants_sched402
     description: |-

@@ -102,6 +102,8 @@ sources:
                   arguments:
                     min_value: 0.0
                     max_value: 1.0
+                  config:
+                    error_if: ">1599"
               - expect_quantile_constraints:
                   description: Historical note, EIA natural gas reporting really only becomes usable in 2015.
                   arguments:

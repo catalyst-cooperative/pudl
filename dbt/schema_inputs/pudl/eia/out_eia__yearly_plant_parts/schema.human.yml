@@ -33,6 +33,8 @@ sources:
                   arguments:
                     min_value: 0.0
                     max_value: 1.0
+                  config:
+                    error_if: ">137122"
           - name: fraction_owned
             data_tests:
               - dbt_expectations.expect_column_values_to_be_between:

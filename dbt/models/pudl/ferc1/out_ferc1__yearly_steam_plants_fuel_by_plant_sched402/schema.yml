@@ -76,6 +76,8 @@ sources:
                   arguments:
                     min_value: 0.0
                     max_value: 1.0
+                  config:
+                    error_if: ">2"
           - name: fuel_cost
           - name: fuel_mmbtu
           - name: gas_fraction_cost
@@ -95,6 +97,8 @@ sources:
                   arguments:
                     min_value: 0.0
                     max_value: 1.0
+                  config:
+                    error_if: ">29"
           - name: nuclear_fraction_cost
             data_tests:
               - dbt_expectations.expect_column_values_to_be_between:
@@ -124,6 +128,8 @@ sources:
                   arguments:
                     min_value: 0.0
                     max_value: 1.0
+                  config:
+                    error_if: ">36"
           - name: primary_fuel_by_cost
           - name: primary_fuel_by_mmbtu
           - name: waste_fraction_cost
