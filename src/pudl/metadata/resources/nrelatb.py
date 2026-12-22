@@ -63,6 +63,8 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {  # }
                 "cost_recovery_period_years",
                 "capital_recovery_factor",
                 "debt_fraction",
+                "debt_fraction_investment_tax_credit",
+                "debt_fraction_investment_and_production_tax_credit",
                 "fixed_charge_rate",
                 "wacc_nominal",
                 "wacc_real",
