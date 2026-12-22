@@ -1,0 +1,27 @@
+version: 2
+sources:
+  - name: pudl
+    tables:
+      - name: core_epacampdfacility__scd_units
+        data_tests:
+          - expect_columns_not_all_null
+          - check_row_counts_per_partition
+        columns:
+          - name: plant_id_epa
+          - name: emissions_unit_id_epa
+          - name: report_year
+          - name: unit_type
+          - name: primary_fuel_type
+          - name: secondary_fuel_type
+          - name: operating_status
+          - name: commercial_operation_date
+          - name: associated_stacks
+          - name: program_code
+          - name: owner_operator
+          - name: so2_phase
+          - name: nox_phase
+          - name: so2_controls
+          - name: nox_controls
+          - name: pm_controls
+          - name: hg_controls
+          - name: max_hourly_hi_rate_mmbtu_hr
