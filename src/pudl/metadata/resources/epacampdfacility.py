@@ -10,8 +10,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
             ),
             "additional_details_text": """Harvested from the annual facility/unit
 attribute snapshots. Contains the facility-level fields that are consistent across
-report years: name, state, location, source category, and regional identifiers.
-Keyed by ``plant_id_epa`` (the ORIS code).""",
+report years.""",
         },
         "schema": {
             "fields": [
@@ -39,13 +38,6 @@ Keyed by ``plant_id_epa`` (the ORIS code).""",
             "additional_summary_text": (
                 "EPA CAMPD emissions unit attributes, by report year."
             ),
-            "additional_details_text": """One row per CAMD unit-year, with unit type,
-fuel, operating status, emission controls, stack associations, and owner/operator.
-Keyed by ``(plant_id_epa, emissions_unit_id_epa, report_year)``.
-
-The ``operating_status`` values are mapped to the CAMD codes ``OPR`` (operating),
-``RET`` (retired), and ``LTCS`` (long-term cold storage). The ``owner_operator``
-field is reported as-is and is not normalized; see its field description.""",
         },
         "schema": {
             "fields": [
@@ -84,9 +76,6 @@ field is reported as-is and is not normalized; see its field description.""",
             "additional_summary_text": (
                 "EPA CAMPD generator nameplate capacities, by report year."
             ),
-            "additional_details_text": """One row per CAMD generator-year, with the
-generator's nameplate capacity. Derived from the associated generator lists on the
-unit attributes. Keyed by ``(plant_id_epa, generator_id_epa, report_year)``.""",
         },
         "schema": {
             "fields": [
@@ -111,9 +100,6 @@ unit attributes. Keyed by ``(plant_id_epa, generator_id_epa, report_year)``.""",
             "additional_summary_text": (
                 "Association between EPA CAMD units and generators."
             ),
-            "additional_details_text": """One row per unit-generator-year, linking each
-CAMD emissions unit to its associated generators. Keyed by
-``(plant_id_epa, emissions_unit_id_epa, generator_id_epa, report_year)``.""",
         },
         "schema": {
             "fields": [
