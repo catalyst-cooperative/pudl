@@ -38,6 +38,10 @@ Bug Fixes & Data Cleaning
   ``utility_id_pudl`` with the largest existing one. Split two utility IDs that had been
   unintentionally combined previously (4C Acquisition and Kelso Community Solar II). See
   issue :issue:`5823` and PR :pr:`5825`.
+* Removed the duplicated ``operating_margins`` entry from the
+  ``subcomponents_sum_to_total`` tests for ``total_net_patronage_capital_or_margins`` in
+  ``core_rus12__yearly_statement_of_operations``. See issue :issue:`5865` and PR
+  :pr:`5868`.
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
