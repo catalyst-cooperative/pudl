@@ -45,6 +45,9 @@ Bug Fixes & Data Cleaning
   ``subcomponents_sum_to_total`` tests for ``total_net_patronage_capital_or_margins`` in
   ``core_rus12__yearly_statement_of_operations``. See issue :issue:`5865` and PR
   :pr:`5868`.
+* Reverted EIA-860 2025's apparent split of Elwood Energy (``plant_id_eia`` 55199)
+  into a new plant, MPH Elwood (69979), since EPA CEMS, EIA-923, and EIA-860M
+  still report all nine turbines under 55199. See :issue:`5877` and :pr:`5878`.
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
