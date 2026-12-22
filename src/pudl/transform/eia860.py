@@ -400,22 +400,25 @@ def _core_eia860__generators(
     # facility registry and EIA-923 still report all nine turbines under 55199.
     # EIA-860M's December 2025 monthly update also still shows all nine turbines at
     # 55199, with no mention of plant 69979, so the annual split appears premature.
-    # We revert it until EIA-923/EIA-860M agree with the EIA-860 annual split.
-    elwood_energy_generators = {"GT1", "GT2", "GT3", "GT4", "GT8", "GT9"}
-    elwood_mask = (
-        (gens_df["report_date"] == "2025-01-01")
-        & (gens_df["plant_id_eia"] == 69979)
-        & (gens_df["generator_id"].isin(elwood_energy_generators))
-    )
-    if (len_observed := len(gens_df[elwood_mask])) not in (
-        0,
-        len(elwood_energy_generators),
-    ):
-        raise AssertionError(
-            "Spot fixing: We expect to find 0 or 6 records for plant_id_eia 69979 "
-            f"matching Elwood Energy's generator_ids in 2025, but found {len_observed}"
+    # We revert it until EIA-923/EIA-860M agree with the EIA-860 annual split. The
+    # assertion is gated on 2025 data being present (rather than on the mask itself)
+    # so that if EIA corrects the split upstream, the mask quietly finding 0 rows
+    # still raises instead of silently no-opping, telling us this fix can be removed.
+    if 2025 in gens_df["report_date"].dt.year.unique():
+        elwood_energy_generators = {"GT1", "GT2", "GT3", "GT4", "GT8", "GT9"}
+        elwood_mask = (
+            (gens_df["report_date"] == "2025-01-01")
+            & (gens_df["plant_id_eia"] == 69979)
+            & (gens_df["generator_id"].isin(elwood_energy_generators))
         )
-    gens_df.loc[elwood_mask, "plant_id_eia"] = 55199
+        if (len_observed := len(gens_df[elwood_mask])) != len(elwood_energy_generators):
+            raise AssertionError(
+                "Spot fixing: We expect to find 6 records for plant_id_eia 69979 "
+                f"matching Elwood Energy's generator_ids in 2025, but found "
+                f"{len_observed}. If EIA has reverted or further revised the 2025 "
+                "plant split, this spot fix may no longer be needed."
+            )
+        gens_df.loc[elwood_mask, "plant_id_eia"] = 55199
 
     return gens_df
 

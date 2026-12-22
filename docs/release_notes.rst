@@ -2,10 +2,10 @@
 PUDL Release Notes
 =======================================================================================
 
-.. _release-v2026.12.0:
+.. _release-v2027.2.X:
 
 ---------------------------------------------------------------------------------------
-v2026.12.X (2026-12-XX)
+v2027.XX.X (2027-XX-XX)
 ---------------------------------------------------------------------------------------
 
 Enhancements
@@ -17,17 +17,87 @@ New Data
 Expanded Data Coverage
 ^^^^^^^^^^^^^^^^^^^^^^
 
+Documentation
+^^^^^^^^^^^^^
+* Pointed the table links in the :doc:`FERC Form 1 data dictionary
+  <data_dictionaries/ferc1_db>` at the current PUDL Data Viewer table previews, and
+  removed the note saying they were not working. See PR :pr:`5870`.
+
+New Data Tests & Validations
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+* Validated every calculation printed on the RUS Form 12 balance sheet liabilities
+  side (Part A, Section B) for :ref:`core_rus12__yearly_balance_sheet_liabilities`
+  and :ref:`out_rus12__yearly_balance_sheet_liabilities`, adding
+  ``subcomponents_sum_to_total`` checks for net patronage capital (line 34d), total
+  margins & equities (39), total long-term debt (46), total other noncurrent
+  liabilities (49), total current & accrued liabilities (58) and total liabilities
+  and other credits (61). Lines 34d and 46 subtract some of their inputs, so they
+  use ``negative_subcomponents_list``. All six pass with no exceptions. See issue
+  :issue:`5717` and PR :pr:`5725`.
+
+Bug Fixes & Data Cleaning
+^^^^^^^^^^^^^^^^^^^^^^^^^
+* Fixed an off-by-one error in ``auto_match_utilities`` that incorrectly combined a new
+  ``utility_id_pudl`` with the largest existing one. Split two utility IDs that had been
+  unintentionally combined previously (4C Acquisition and Kelso Community Solar II). See
+  issue :issue:`5823` and PR :pr:`5825`.
+* Removed the duplicated ``operating_margins`` entry from the
+  ``subcomponents_sum_to_total`` tests for ``total_net_patronage_capital_or_margins`` in
+  ``core_rus12__yearly_statement_of_operations``. See issue :issue:`5865` and PR
+  :pr:`5868`.
+* Reverted EIA-860 2025's apparent split of Elwood Energy (``plant_id_eia`` 55199)
+  into a new plant, MPH Elwood (69979), since EPA CEMS, EIA-923, and EIA-860M
+  still report all nine turbines under 55199. See :issue:`5877` and :pr:`5878`.
+
+Performance Improvements
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+Developer Experience
+^^^^^^^^^^^^^^^^^^^^
+
+.. _release-v2026.12.0:
+
+---------------------------------------------------------------------------------------
+v2026.12.0 (2026-12-08)
+---------------------------------------------------------------------------------------
+
+This is a regular monthly PUDL data release, primarily motivated by
+updating the EIA-860M monthly data through October 2026. We also
+include 2025 data for EIA-176, fresh data for FERC EQR,
+previously-mistakenly-excluded data for EIA-861, and the usual fresh
+data for EIA-191.
+
+**Due to reduced funding, 2027 will return to quarterly releases only.**
+If your work relies on having monthly releases available,
+`get in touch! <mailto:hello@catalyst.coop>`__
+
+Enhancements
+^^^^^^^^^^^^
+
+* Updated the configured log retention period of PUDL's data viewer to match what
+  we say it is in the privacy policy (5 years). See PR :pr:`5780`.
+
+New Data
+^^^^^^^^
+
+* Added EPA CAMPD facility data as a new data source, in preparation for moving
+  the EPA-EIA crosswalk pipeline into PUDL. See issue :issue:`5705` and
+  PRs :pr:`5816,5826`.
+
+Expanded Data Coverage
+^^^^^^^^^^^^^^^^^^^^^^
+
 EIA-176
 ~~~~~~~
 
 * Updated :doc:`EIA-176 <data_sources/eia176>` with 2025 data. See issue
-  :issue:`5805` and PR :pr:`5809`.
+  :issue:`5806` and PR :pr:`5809`.
 
 EIA-191
 ~~~~~~~
 
 * Updated :doc:`EIA-191 <data_sources/eia191>` data through September 2026. See issue
-  :issue:`5806` and PR :pr:`5809`.
+  :issue:`5805` and PRs :pr:`5809,5829`.
 
 EIA-860M
 ~~~~~~~~
@@ -47,6 +117,30 @@ EIA-861
   onward. The raw files were always in the archives, but our metadata marked them as
   missing, so about 5,900 rows were never extracted. See :issue:`5289` and :pr:`5724`.
 
+EIA-930
+~~~~~~~
+
+* Updated :doc:`EIA-930 <data_sources/eia930>` data through December 2026.
+  See PR :pr:`5829`.
+
+EIA API Bulk Electricity Data
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* Updated :doc:`EIA Bulk API <data_sources/eiaapi>` data through September 2026.
+  See PR :pr:`5829`.
+
+EPA CEMS
+~~~~~~~~
+
+* Updated :doc:`EPA CEMS <data_sources/epacems>` data through October 2026.
+  See PR :pr:`5829`.
+
+EPA MATS
+~~~~~~~~
+
+* Updated :doc:`EPA MATS <data_sources/epamats>` data through October 2026.
+  See PR :pr:`5829`.
+
 FERC EQR
 ~~~~~~~~
 
@@ -59,10 +153,23 @@ FERC EQR
   `this PR <https://github.com/catalyst-cooperative/pudl-archiver/pull/1496>`__ in the
   PUDL archiver repo. Zenodo DOI update here in :pr:`5818`.
 
+PHMSA
+~~~~~
+
+* Updated :doc:`PHMSA <data_sources/phmsagas>` data through January 2025.
+  See PR :pr:`5829`
+
 Documentation
 ^^^^^^^^^^^^^
 
-* Added data source page for :doc:`EPA MATS <data_sources/epamats>`.
+* Added data source page for :doc:`EPA MATS <data_sources/epamats>`. See PR :pr:`5567`.
+* Fixed spacing issue in ``is_technology_mature``. See PR :pr:`5794`.
+* Made the PUDL Data Dictionary more prominent in the data documentation.
+  See issue :issue:`5708` and PR :pr:`5798`.
+* Fixed formatting issue in table metadata front matter. See issue :issue:`5517` and
+  PR :pr:`5796`.
+* Cleaned up citations, made them easier to navigate, and updated old preprints to
+  their peer-reviewed versions. See PRs :pr:`5781,5804`.
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -85,7 +192,7 @@ New Data Tests & Validations
   ``expect_column_fraction_outside_range`` now accepts a one-sided range. FERC company
   IDs now have a ``[CD]\d{6}`` pattern constraint, and ``rate_units`` is required in
   ``core_ferceqr__transactions``. The lists of valid FERC EQR products and units now
-  live in :mod:`pudl.metadata.enums`. See :issue:`5770` and
+  live in :mod:`pudl.metadata.enums`. See issue :issue:`5770` and
   PRs :pr:`5772,5807`.
 * Added accounting validation tests for ``core_rus12__yearly_balance_sheet_assets`` and
   ``out_rus12__yearly_balance_sheet_assets`` to check that balance sheet components sum
@@ -96,10 +203,15 @@ New Data Tests & Validations
   :ref:`out_rus7__yearly_balance_sheet_liabilities` equal the sum of their
   subcomponents. Unapplied payments are subtracted from total long-term debt. See
   issue :issue:`5760` and PR :pr:`5762`.
+* Validated that Total Utility Plant in Service and Total Utility Plant in
+  :ref:`core_rus7__yearly_utility_plant_changes` and
+  :ref:`out_rus7__yearly_utility_plant_changes` equal the sum of their Part E
+  subcomponents for additions, retirements, adjustments and transfers, and ending
+  balance. See issue :issue:`5828`.
 * Unit tests check that the mapping files of each CSV and Excel dataset agree with each
   other, and list the mapping that is still unfinished. An integration test checks that
-  the working and mapped partitions are all in the raw archives. See :issue:`5289` and
-  :pr:`5724`.
+  the working and mapped partitions are all in the raw archives. See issue :issue:`5289`
+  and PR :pr:`5724`.
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -109,10 +221,19 @@ Bug Fixes & Data Cleaning
   plants reporting sub-plant data at more than one reporting frequency. We have made
   this column a multi-entity column with a suffix delineating the entity (ex:
   ``reporting_frequency_code_plant`` or ``reporting_frequency_code_generator``).
-  See :issue:`1933` and :pr:`5799`.
-* Reverted EIA-860 2025's apparent split of Elwood Energy (``plant_id_eia`` 55199)
-  into a new plant, MPH Elwood (69979), since EPA CEMS, EIA-923, and EIA-860M
-  still report all nine turbines under 55199. See :issue:`5877` and :pr:`5878`.
+  See issue :issue:`1933` and PR :pr:`5799`.
+* Fixed entries in EIA-860 tables where the wrong county name was specified.
+  See issue :issue:`5786` and PR :pr:`5787`.
+* Fixed ``allocate_gen_fuel.py`` misidentifying annual reporters in the
+  :ref:`core_eia923__monthly_boiler_fuel` and :ref:`core_eia923__monthly_generation`
+  tables, using the entity-level reporting-frequency code where available and a
+  data-driven heuristic otherwise, and fixed a related bug that under-distributed
+  an annual total across fewer than 12 months. Thanks to :user:`grgmiller` for
+  identifying and fixing this. See issue :issue:`5420` and PR :pr:`5820`.
+* Narrowly updated ``allocate_gen_fuel.py`` so that generators must now
+  report *non-zero* generator-specific generation to be rescued from removal
+  once its annual status says "retired" or "proposed". See :issue:`5810` and
+  :pr:`5831`. Thanks to :user:`grgmiller` for this contribution!
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
@@ -129,11 +250,15 @@ Developer Experience
   change logs: a year only needs a row if its layout differs from the year before. Only
   working partitions are filled in, ``file_map.csv`` lists every year that is mapped,
   and ``-1`` marks data that doesn't exist. Extractors now take their metadata as a
-  constructor argument. See :issue:`5289` and :pr:`5724`.
+  constructor argument. See issue :issue:`5289` and PR :pr:`5724`.
 * Pyrefly type checking and a minimum of 80% type coverage are now required, enforced
   by new ``pyrefly-check`` and ``pyrefly-coverage`` pre-commit hooks and a
   ``ci-pyrefly`` GitHub Actions job (pre-commit.ci can't run them). The CI logs also
-  summarize the baselined errors and remaining typing gaps. See :pr:`5783`.
+  summarize the baselined errors and remaining typing gaps. See PR :pr:`5783`.
+* Updated our community development workflow to permit it to be called from other
+  repositories without having to maintain manual copies. See PR :pr:`5793`.
+* Fixed bug in metadata tests causing erroneous failures on irrelevant files. See PR
+  :pr:`5802`.
 
 .. _release-v2026.11.0:
 
@@ -188,8 +313,8 @@ EIA-923
 EIA-930
 ~~~~~~~
 
-* Updated :doc:`EIA-930 <data_sources/eia930>` data through the beginning of November
-  2026. See issue :issue:`5742` and PR :pr:`5743`.
+* Updated :doc:`EIA-930 <data_sources/eia930>` data through the beginning of
+  November 2026. See issue :issue:`5742` and PR :pr:`5743`.
 
 EIA API Bulk Electricity Data
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
