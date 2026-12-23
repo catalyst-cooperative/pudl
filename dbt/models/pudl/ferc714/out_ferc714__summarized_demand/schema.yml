@@ -20,7 +20,15 @@ sources:
           - name: respondent_id_ferc714
           - name: demand_annual_mwh
           - name: population
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: area_km2
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: population_density_km2
           - name: demand_annual_per_capita_mwh
           - name: demand_density_mwh_km2

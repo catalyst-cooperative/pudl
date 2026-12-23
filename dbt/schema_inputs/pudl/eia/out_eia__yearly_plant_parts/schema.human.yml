@@ -26,3 +26,19 @@ sources:
                 compare_table_name: out_eia__yearly_assn_plant_parts_plant_gen
                 compare_cols:
                   - record_id_eia
+        columns:
+          - name: capacity_mw
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
+          - name: unit_heat_rate_mmbtu_per_mwh
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
+          - name: net_generation_mwh
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0

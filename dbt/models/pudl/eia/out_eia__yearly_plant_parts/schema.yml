@@ -92,6 +92,10 @@ sources:
           - name: capacity_eoy_mw
           - name: capacity_factor
           - name: capacity_mw
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: construction_year
           - name: fraction_owned
           - name: fuel_cost_per_mmbtu
@@ -99,8 +103,16 @@ sources:
           - name: fuel_type_code_pudl
           - name: generator_retirement_date
           - name: unit_heat_rate_mmbtu_per_mwh
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: installation_year
           - name: net_generation_mwh
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: generator_operating_year
           - name: operational_status
           - name: operational_status_pudl

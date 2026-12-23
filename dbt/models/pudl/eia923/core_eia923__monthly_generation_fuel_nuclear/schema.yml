@@ -72,4 +72,7 @@ sources:
                     numerator_row_condition: fuel_type_code_pudl='nuclear'
                     min_fraction: 0.9999
                     max_fraction: 1.0
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: data_maturity

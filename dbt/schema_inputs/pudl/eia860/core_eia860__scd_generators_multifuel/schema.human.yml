@@ -60,3 +60,8 @@ sources:
                   arguments:
                     min_value: 0.0
                     max_value: 1.0
+          - name: capacity_mw
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0

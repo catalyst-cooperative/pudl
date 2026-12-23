@@ -12,6 +12,10 @@ sources:
           - name: datetime_utc
           - name: balancing_authority_code_eia
           - name: net_generation_reported_mwh
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: net_generation_adjusted_mwh
           - name: net_generation_imputed_eia_mwh
           - name: interchange_reported_mwh
@@ -21,3 +25,7 @@ sources:
           - name: demand_adjusted_mwh
           - name: demand_imputed_eia_mwh
           - name: demand_forecast_mwh
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0

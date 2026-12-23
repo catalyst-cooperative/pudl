@@ -27,3 +27,6 @@ sources:
                   description: Expect SAIDI minutes don't exceed minutes in a year.
                   config:
                     error_if: ">2"
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0

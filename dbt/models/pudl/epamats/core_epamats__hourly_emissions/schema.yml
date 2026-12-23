@@ -85,6 +85,9 @@ sources:
                   description: |-
                     Operating time is the fraction of the hour the unit operated, so it must be between 0
                     and 1.
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: gross_load_mw
             data_tests:
               - dbt_expectations.expect_column_min_to_be_between:
@@ -111,6 +114,9 @@ sources:
                     lower_bound: 0.97
                     upper_bound: 1.0
                   description: Steam load is only reported by some units; ~97.7% of rows are null in the current data.
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: hg_output_rate_lb_per_gwh
           - name: hg_input_rate_lb_per_tbtu
           - name: hg_mass_lbs
@@ -124,6 +130,9 @@ sources:
                   description: |-
                     HCl emissions are rarely reported under MATS; ~99.5% of rows are null in the current
                     data.
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: hcl_input_rate_lb_per_mmbtu
             data_tests:
               - expect_missingness_between:
@@ -133,6 +142,9 @@ sources:
                   description: |-
                     HCl emissions are rarely reported under MATS; ~99.4% of rows are null in the current
                     data.
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: hcl_mass_lbs
             data_tests:
               - expect_missingness_between:
@@ -142,6 +154,9 @@ sources:
                   description: |-
                     HCl emissions are rarely reported under MATS; ~99.4% of rows are null in the current
                     data.
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: hcl_mass_measurement_code
           - name: associated_stacks
           - name: primary_fuel_type

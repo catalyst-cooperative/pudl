@@ -5,3 +5,9 @@ sources:
         data_tests:
           - expect_columns_not_all_null
           - check_row_counts_per_partition
+        columns:
+          - name: capacity_mw
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0

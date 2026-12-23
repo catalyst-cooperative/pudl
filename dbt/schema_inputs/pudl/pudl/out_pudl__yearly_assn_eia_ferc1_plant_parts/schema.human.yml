@@ -17,3 +17,14 @@ sources:
           - check_row_counts_per_partition:
               arguments:
                 partition_expr: report_year
+        columns:
+          - name: peak_demand_mw
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
+          - name: plant_hours_connected_while_generating
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0

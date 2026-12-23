@@ -270,6 +270,10 @@ sources:
           - name: operational_status
           - name: ownership_code
           - name: capacity_mw
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: summer_capacity_mw
           - name: summer_capacity_estimate
           - name: winter_capacity_mw

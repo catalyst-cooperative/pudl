@@ -39,5 +39,13 @@ sources:
           - name: main_size
           - name: material
           - name: mains_miles
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: services
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: main_other_material_detail

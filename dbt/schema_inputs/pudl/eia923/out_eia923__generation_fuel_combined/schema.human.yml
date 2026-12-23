@@ -44,3 +44,8 @@ sources:
                       - quantile: 0.95
                         max_value: 6.6
                     weight_column: fuel_consumed_units
+          - name: net_generation_mwh
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0

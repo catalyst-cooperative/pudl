@@ -26,6 +26,9 @@ sources:
                   arguments:
                     lower_bound: 0.0
                     upper_bound: 0.02
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: interchange_reported_mwh
             data_tests:
               - expect_missingness_between:
@@ -60,3 +63,6 @@ sources:
                   arguments:
                     lower_bound: 0.1
                     upper_bound: 0.2
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0

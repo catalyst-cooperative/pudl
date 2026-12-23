@@ -66,6 +66,10 @@ sources:
           - name: generator_id
           - name: balancing_authority_code_eia
           - name: capacity_mw
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: county
           - name: current_planned_generator_operating_date
           - name: data_maturity

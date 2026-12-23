@@ -12,3 +12,9 @@ sources:
                 compare_model: source("pudl", "out_eia__yearly_generators")
                 multiplier: 12
                 date_column: report_date
+        columns:
+          - name: net_generation_mwh
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0

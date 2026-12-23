@@ -13,5 +13,9 @@ sources:
           - name: balancing_authority_code_eia
           - name: generation_energy_source
           - name: net_generation_reported_mwh
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: net_generation_adjusted_mwh
           - name: net_generation_imputed_eia_mwh

@@ -67,3 +67,7 @@ sources:
           - name: generator_operating_year_plant_gen
           - name: operational_status_pudl_plant_gen
           - name: generators_number
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0

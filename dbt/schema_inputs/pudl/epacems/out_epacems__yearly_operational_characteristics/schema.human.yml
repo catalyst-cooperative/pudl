@@ -31,6 +31,9 @@ sources:
                     max_value: 12000
                   config:
                     enabled: "{{ target.name == 'etl-full' }}"
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: min_down_time_hours
             data_tests:
               - dbt_expectations.expect_column_values_to_be_between:
@@ -45,6 +48,9 @@ sources:
                     max_value: 26304
                   config:
                     enabled: "{{ target.name == 'etl-full' }}"
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: heat_rate_at_max_load_factor_mmbtu_per_mwh
             data_tests:
               # Per-unit median heat rate over each unit's single highest load-factor bin.
@@ -291,6 +297,9 @@ sources:
                       row_condition: "report_year = 2025",
                     } # observed 0.95%
                   config: { enabled: "{{ target.name == 'etl-full' }}" }
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: heat_rate_at_min_stable_load_factor_mmbtu_per_mwh
             data_tests:
               # Same metric and floor reasoning as heat_rate_at_max_load_factor above, but
@@ -532,12 +541,18 @@ sources:
                       row_condition: "report_year = 2025",
                     } # observed 0.20%
                   config: { enabled: "{{ target.name == 'etl-full' }}" }
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: ramp_up_rate_per_min
             data_tests:
               - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
                     max_value: 0.017
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: ramp_down_rate_per_min
             data_tests:
               - dbt_expectations.expect_column_values_to_be_between:

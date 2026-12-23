@@ -19,9 +19,15 @@ sources:
               - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: fgd_electricity_consumption_mwh
             data_tests:
               - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+              - dbt_expectations.expect_column_min_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: fgd_sorbent_consumption_tons
@@ -29,14 +35,23 @@ sources:
               - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: hours_in_service
             data_tests:
               - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: mercury_emission_rate_lb_per_trillion_btu
             data_tests:
               - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+              - dbt_expectations.expect_column_min_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: mercury_removal_efficiency
@@ -50,9 +65,15 @@ sources:
               - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: particulate_emission_rate_lb_per_mmbtu
             data_tests:
               - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+              - dbt_expectations.expect_column_min_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: particulate_removal_efficiency_tested
