@@ -72,6 +72,78 @@ def create_glue_tables(context):
 # EPA - EIA Crosswalk
 #####################
 
+#: Renewable prime movers excluded from the crosswalk (from the upstream R code).
+RENEWABLE_PRIME_MOVERS: frozenset[str] = frozenset(
+    {"BA", "CE", "CP", "FC", "FW", "HA", "HY", "PS", "PV", "WS", "WT"}
+)
+
+#: Units retired before this year are excluded (matches the crosswalk's config).
+EARLIEST_RETIREMENT_YEAR = 2010
+
+
+@dg.asset
+def _core_eia860__generators_raw(
+    raw_eia860__generator_existing: pd.DataFrame,
+    raw_eia860__generator_retired: pd.DataFrame,
+) -> pd.DataFrame:
+    """Build a raw-ID generator table for the EPA-EIA crosswalk.
+
+    PUDL strips leading zeros from ``generator_id`` at extract time; the
+    crosswalk matches on the original identifiers, so this table uses the
+    ``generator_id_raw`` column preserved in the raw tables. Operating and
+    retired (since ``EARLIEST_RETIREMENT_YEAR``) generators are combined, and
+    renewable prime movers are excluded.
+    """
+    cols = [
+        "report_year",
+        "plant_id_eia",
+        "plant_name_eia",
+        "state",
+        "generator_id_raw",
+        "prime_mover_code",
+        "capacity_mw",
+        "energy_source_code_1",
+    ]
+    operating = raw_eia860__generator_existing[cols].copy()
+    operating["retirement_year"] = 0
+
+    retired = raw_eia860__generator_retired[cols + ["generator_retirement_year"]].copy()
+    retired = retired.rename(columns={"generator_retirement_year": "retirement_year"})
+    retired["retirement_year"] = pd.to_numeric(
+        retired["retirement_year"], errors="coerce"
+    )
+    retired = retired[
+        retired["retirement_year"].notna()
+        & (retired["retirement_year"] >= EARLIEST_RETIREMENT_YEAR)
+    ]
+
+    generators = pd.concat([operating, retired], ignore_index=True)
+    generators = generators.rename(columns={"generator_id_raw": "generator_id"})
+    generators["retirement_year"] = generators["retirement_year"].astype("Int64")
+    generators = generators[
+        ~generators["prime_mover_code"].isin(RENEWABLE_PRIME_MOVERS)
+    ]
+    return generators
+
+
+@dg.asset
+def _core_eia860__boiler_generator_assn_raw(
+    raw_eia860__boiler_generator_assn: pd.DataFrame,
+) -> pd.DataFrame:
+    """Build a raw-ID boiler-generator association for the EPA-EIA crosswalk."""
+    return (
+        raw_eia860__boiler_generator_assn[
+            ["report_year", "plant_id_eia", "generator_id_raw", "boiler_id_raw"]
+        ]
+        .rename(
+            columns={
+                "generator_id_raw": "generator_id",
+                "boiler_id_raw": "boiler_id",
+            }
+        )
+        .drop_duplicates()
+    )
+
 
 @dg.asset(required_resource_keys={"datastore"})
 def raw_pudl__assn_eia_epacamd(context) -> pd.DataFrame:

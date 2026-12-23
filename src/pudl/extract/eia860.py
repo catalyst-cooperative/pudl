@@ -17,6 +17,12 @@ from pudl.workspace.datastore import Datastore
 
 logger = pudl.logging_helpers.get_logger(__name__)
 
+#: Pages whose raw (un-cleaned) generator/boiler IDs are preserved for the
+#: EPA-EIA crosswalk, which matches on the original identifiers.
+RAW_ID_PAGES: frozenset[str] = frozenset(
+    {"generator_existing", "generator_retired", "boiler_generator_assn"}
+)
+
 
 class Extractor(excel.ExcelExtractor):
     """Extractor for the excel dataset EIA860."""
@@ -36,6 +42,8 @@ class Extractor(excel.ExcelExtractor):
         * Add report_year if it is missing
         * Add a flag indicating if record came from EIA 860, or EIA 860M
         * Fix any generator_id values with leading zeroes.
+        * Preserve the raw (un-cleaned) generator_id/boiler_id for the pages
+          the EPA-EIA crosswalk matches on.
         """
         df = df.rename(columns=self._metadata.get_column_map(page, **partition))
         if "report_year" not in df.columns:
@@ -44,6 +52,9 @@ class Extractor(excel.ExcelExtractor):
         # Eventually we should probably make this a transform
         for col in ["generator_id", "boiler_id"]:
             if col in df.columns:
+                if page in RAW_ID_PAGES:
+                    df[f"{col}_raw"] = df[col]
+                    self.cols_added.append(f"{col}_raw")
                 df = remove_leading_zeros_from_numeric_strings(df=df, col_name=col)
         df = self.add_data_maturity(df, page, **partition)
         return df
