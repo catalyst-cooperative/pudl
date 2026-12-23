@@ -88,6 +88,7 @@ These are the smallest coherent units of aggregation.""",
         },
         "schema": {
             "fields": [
+                "report_year",
                 "plant_id_eia",
                 "plant_id_epa",
                 "subplant_id",

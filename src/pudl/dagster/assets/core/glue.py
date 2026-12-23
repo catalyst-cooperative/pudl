@@ -439,8 +439,17 @@ def core_epa__assn_eia_epacamd_subplant_ids(
         EPA units, EIA generators, and EIA-860 boiler-generator ``unit_id_pudl``
         associations, based on 1:1, 1:m, m:1, or m:m relationships.
 
+    The subplant graph is built once from a single, already-collapsed crosswalk
+    mapping (:func:`_core_epa__assn_eia_epacamd_unique`), not separately per year --
+    rebuilding it independently for each year would risk renumbering the same
+    physical subplant differently across years, since ``subplant_id`` numbering
+    depends on the full set of connections :func:`make_subplant_ids` sees. The single
+    result is instead cross-joined against every year in
+    :func:`_crosswalk_report_years` (#5777), to match ``core_epa__assn_eia_epacamd``'s
+    annual shape for downstream per-year joins.
+
     Returns:
-        table of cems_ids and with subplant_id added
+        table of cems_ids and with subplant_id and report_year added
     """
     # Ensure ALL relevant IDs are present. Basically just merge in all the IDs
     # Later note: As of April 2023, there is an experimental augmentation of the
@@ -491,7 +500,12 @@ def core_epa__assn_eia_epacamd_subplant_ids(
             "when none are expected. Duplicates found: \n"
             f"{subplant_ids_updated[epacamd_eia_dupe_mask]}"
         )
-    return subplant_ids_updated
+    # Cross-join to broadcast the single result across every covered report_year,
+    # since there's no native year-to-year variation to preserve here (unlike
+    # core_epa__assn_eia_epacamd, see _backfill_and_forward_fill_report_years).
+    return subplant_ids_updated.merge(
+        pd.DataFrame({"report_year": _crosswalk_report_years()}), how="cross"
+    ).pipe(apply_pudl_dtypes, "glue")
 
 
 def augment_crosswalk_with_generators_eia860(
