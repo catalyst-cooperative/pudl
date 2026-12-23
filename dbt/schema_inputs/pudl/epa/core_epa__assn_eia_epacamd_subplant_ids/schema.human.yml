@@ -4,17 +4,23 @@ sources:
       - name: core_epa__assn_eia_epacamd_subplant_ids
         data_tests:
           - expect_columns_not_all_null
-          - check_row_counts_per_partition
+          - check_row_counts_per_partition:
+              arguments:
+                partition_expr: report_year
           - dbt_expectations.expect_compound_columns_to_be_unique:
               arguments:
                 column_list:
+                  - report_year
                   - plant_id_eia
                   - generator_id
                   - subplant_id
                   - emissions_unit_id_epa
                 description: |-
-                  Each association should be unique, but some generator_id values are null so this cannot
-                  be used as a natural primary key.
+                  Each association should be unique within a report_year, but some generator_id values
+                  are null so this cannot be used as a natural primary key. subplant_id itself doesn't
+                  vary by report_year (see pudl.dagster.assets.core.glue docs), so the same combination
+                  reappears, unchanged, in every covered year -- report_year is included here only to
+                  avoid flagging that expected cross-year repetition as a false duplicate.
           # These three checks each key on a composite (plant_id_eia, other_id) expression
           # rather than a single real column, so they're declared at the table level rather
           # than attached to one column.
