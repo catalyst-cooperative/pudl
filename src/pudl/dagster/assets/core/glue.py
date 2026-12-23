@@ -95,6 +95,83 @@ def raw_pudl__assn_eia_epacamd(context) -> pd.DataFrame:
     return pd.concat(year_matches, ignore_index=True)
 
 
+def _crosswalk_report_years() -> list[int]:
+    """All years where both EIA-860 and EPA CEMS report data.
+
+    core_epa__assn_eia_epacamd is extended to cover this full range (#5777) --
+    whichever years EIA-860 and EPA CEMS both cover is the range a plant/generator to
+    EPA unit mapping could actually be used for, regardless of which years PUDL has
+    so far run EPA's crosswalk-matching code against.
+
+    Returns:
+        A sorted list of years present in both the EIA-860 and EPA CEMS working
+        partitions.
+    """
+    eia860_years = set(DataSource.from_id("eia860").working_partitions["years"])
+    epacems_years = {
+        int(year_quarter[:4])
+        for year_quarter in DataSource.from_id("epacems").working_partitions[
+            "year_quarters"
+        ]
+    }
+    return sorted(eia860_years & epacems_years)
+
+
+def _backfill_and_forward_fill_report_years(
+    crosswalk_clean: pd.DataFrame,
+) -> pd.DataFrame:
+    """Extend the automated crosswalk's native years to the full EIA-860/CEMS overlap.
+
+    core_epa__assn_eia_epacamd's native data only covers the years PUDL has so far run
+    EPA's crosswalk-matching code against (currently 2018-2024) -- PUDL re-runs that
+    code for each new year of EIA-860/923 data it processes, rather than just
+    archiving a single, EPA-published file, so the limited range is a reflection of
+    which years' EIA data this reprocessing has been run for so far, not evidence the
+    mapping doesn't apply outside that window (#5777). This leaves those native years
+    completely unchanged -- any real difference within them (e.g. plant_id_epa 63628's
+    EIA plant ID changing between the 2018 and 2019 runs, handled in
+    _core_epa__assn_eia_epacamd_unique) stays exactly as produced -- and only adds
+    replicated rows for years outside the native range: the earliest native year's
+    rows, copied back to every year from the start of _crosswalk_report_years()
+    through the year before the earliest native year; and the latest native year's
+    rows, copied forward to every year from the year after the latest native year
+    through the end of _crosswalk_report_years().
+
+    Args:
+        crosswalk_clean: the cleaned automated crosswalk, with its native report_year
+            range (currently 2018-2024).
+
+    Returns:
+        crosswalk_clean extended to cover every year in _crosswalk_report_years(),
+        with the native years unchanged.
+    """
+    report_years = _crosswalk_report_years()
+    native_years = crosswalk_clean["report_year"].unique()
+    earliest_native_year = native_years.min()
+    latest_native_year = native_years.max()
+
+    backfill_years = [year for year in report_years if year < earliest_native_year]
+    forward_fill_years = [year for year in report_years if year > latest_native_year]
+
+    earliest_year_rows = crosswalk_clean.loc[
+        crosswalk_clean["report_year"] == earliest_native_year
+    ]
+    latest_year_rows = crosswalk_clean.loc[
+        crosswalk_clean["report_year"] == latest_native_year
+    ]
+
+    backfilled = pd.concat(
+        [earliest_year_rows.assign(report_year=year) for year in backfill_years],
+        ignore_index=True,
+    )
+    forward_filled = pd.concat(
+        [latest_year_rows.assign(report_year=year) for year in forward_fill_years],
+        ignore_index=True,
+    )
+
+    return pd.concat([backfilled, crosswalk_clean, forward_filled], ignore_index=True)
+
+
 @dg.asset(
     required_resource_keys={"global_data_config"}, io_manager_key="parquet_io_manager"
 )
@@ -156,6 +233,15 @@ def core_epa__assn_eia_epacamd(
     warnings and errors from any foreign key discrepancies. This isn't an ideal
     solution, but it works for now.
 
+    This reprocessing has so far only been run against 2018-2024 EIA data, which
+    reflects how far this effort has gotten, not a claim that the mapping stops
+    applying outside that window (#5777). To make this table usable for every year
+    EIA-860 and EPA CEMS both report data (currently 2001-2025, see
+    :func:`_crosswalk_report_years`), :func:`_backfill_and_forward_fill_report_years`
+    extends the native 2018-2024 rows outward: years before 2018 get the 2018 run's
+    rows, and years after 2024 get the 2024 run's rows, while the native 2018-2024 rows
+    themselves are left completely unchanged.
+
     Args:
         context: dagster keyword that provides access to resources and config. For this
             asset, this determines whether the years from the Eia860DataConfig object
@@ -200,6 +286,7 @@ def core_epa__assn_eia_epacamd(
         .pipe(apply_pudl_dtypes, field_namespace="eia")
         .dropna(subset=["plant_id_eia"])
         .pipe(correct_epa_eia_plant_id_mapping)
+        .pipe(_backfill_and_forward_fill_report_years)
     )
     pudl_data_config = context.resources.global_data_config.pudl
     processing_all_eia_years = (
@@ -236,12 +323,16 @@ def _core_epa__assn_eia_epacamd_unique(
 ) -> pd.DataFrame:
     """Intermediate asset that contains all unique core_epa__assn_eia_epacamd matches.
 
-    The core_epa__assn_eia_epacamd asset contains crosswalk matches from 2018 through
-    the latest full year of EIA 860 data. This means there are many duplicate matches
-    found from both years. Several downstream assets expect these matches to be unique,
-    so this asset will drop duplicates to serve as the input to those downstream assets.
-    This asset, however, will not itself be written to the PUDL DB. This asset will also
-    address conflicting matches by taking the match from the most recent year.
+    The core_epa__assn_eia_epacamd asset contains crosswalk matches for every year in
+    _crosswalk_report_years() (#5777), most of which just replicate the native
+    2018-2024 data (see _backfill_and_forward_fill_report_years). This means there are
+    many duplicate matches across years. Several downstream assets expect these
+    matches to be unique, so this asset will drop duplicates to serve as the input to
+    those downstream assets. This asset, however, will not itself be written to the
+    PUDL DB. This asset will also address conflicting matches -- a mapping that
+    genuinely changed at some point within the native years, like plant_id_epa 63628's
+    EIA plant ID changing between the 2018 and 2019 runs of EPA's crosswalk-matching
+    code -- by taking the match from the most recent year.
 
     Args:
         core_epa__assn_eia_epacamd: Cleaned crosswalk with duplicate matches.
@@ -272,18 +363,34 @@ def _core_epa__assn_eia_epacamd_unique(
     if (
         not one_to_many.empty
     ):  # When running the fast ETL, there are no rows of data here.
-        # Assert some expectations about the duplicated matches
-        assert len(one_to_many) <= 8, (
-            f"{len(one_to_many)} rows found with changes in matches over time."
+        # Assert some expectations about the duplicated matches. This is a known,
+        # narrowly-scoped case (plant_id_epa 63628's EIA plant ID changed from 2953 to
+        # 63628 between the 2018 and 2019 runs of EPA's crosswalk-matching code) -- a
+        # genuinely new conflict should fail loudly here rather than be silently
+        # resolved, so it gets reviewed (and, if real, added to a manual override
+        # table in a future PR).
+        affected_units = one_to_many[
+            ["plant_id_epa", "emissions_unit_id_epa"]
+        ].drop_duplicates()
+        assert len(affected_units) <= 8, (
+            f"{len(affected_units)} units found with changes in matches over time."
         )
-        assert one_to_many.plant_id_eia.unique() == 63628
-        # Check there are only two years of data, so we can drop one below
-        assert one_to_many.report_year.unique() == (2018, 2019)
+        assert set(one_to_many.plant_id_eia.unique()) == {2953, 63628}
+        # Check there are only two distinct years of data per unit, so we can
+        # unambiguously identify which to drop below.
+        assert one_to_many.report_year.nunique() == 2
 
-    # For this one plant, we drop the first year of data and keep 2019 records.
+    # For each affected unit, drop every segment except the one with the most
+    # recent report_year.
+    is_most_recent_segment = (
+        one_to_many.groupby(["plant_id_epa", "emissions_unit_id_epa"])[
+            "report_year"
+        ].transform("max")
+        == one_to_many["report_year"]
+    )
     return core_epa__assn_eia_epacamd.drop(
-        one_to_many[one_to_many.report_year == 2018].index
-    ).drop(["report_year"], axis=1)
+        one_to_many[~is_most_recent_segment].index
+    ).drop(columns=["report_year"])
 
 
 def correct_epa_eia_plant_id_mapping(df: pd.DataFrame) -> pd.DataFrame:

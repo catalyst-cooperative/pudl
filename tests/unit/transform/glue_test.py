@@ -765,3 +765,84 @@ plant_id_eia,plant_id_epa,unit_id_pudl,emissions_unit_id_epa,generator_id,subpla
         actual.set_index(crosswalk_index),
         check_like=True,
     )
+
+
+def _crosswalk_row_with_year(
+    plant_id_eia: int,
+    emissions_unit_id_epa: str,
+    generator_id: str,
+    report_year: int,
+) -> dict:
+    """Build one crosswalk row with a ``report_year``, for the year-aware helpers."""
+    return _crosswalk_row(plant_id_eia, emissions_unit_id_epa, generator_id) | {
+        "report_year": report_year
+    }
+
+
+def test_crosswalk_report_years_spans_eia860_and_epacems_overlap():
+    """_crosswalk_report_years() should be every year both EIA-860 and EPACEMS cover.
+
+    This is the full range core_epa__assn_eia_epacamd is backfilled/forward-filled to
+    (#5777) -- as of this writing that's 2001-2025, the full span of EIA-860's working
+    partitions (EPACEMS covers a wider range, so EIA-860 is the binding constraint).
+    """
+    assert glue_assets._crosswalk_report_years() == list(range(2001, 2026))
+
+
+def test_backfill_and_forward_fill_report_years_extends_native_years_outward():
+    """Years outside the native range get the nearest native year's values, unchanged.
+
+    Mirrors the real plant_id_epa 63628 case: the mapping genuinely changes partway
+    through the native range (2015 -> 2016 here, standing in for 2018 -> 2019), and
+    that change must be preserved -- years before it should see the earlier value,
+    years after should see the later value, not one value broadcast over everything.
+    """
+    crosswalk_clean = pd.DataFrame(
+        [
+            _crosswalk_row_with_year(63628, "5A-1", "OLD", 2015),
+            _crosswalk_row_with_year(63628, "5A-1", "NEW", 2016),
+        ]
+    )
+    actual = glue_assets._backfill_and_forward_fill_report_years(crosswalk_clean)
+
+    report_years = glue_assets._crosswalk_report_years()
+    assert sorted(actual.report_year.unique()) == report_years
+
+    before_and_including_change = actual[actual.report_year <= 2015]
+    after_change = actual[actual.report_year >= 2016]
+    assert (before_and_including_change.generator_id == "OLD").all()
+    assert (after_change.generator_id == "NEW").all()
+
+
+def test_core_epa__assn_eia_epacamd_unique_resolves_known_conflict_without_crashing():
+    """A known, narrowly-scoped conflict should resolve to its most recent segment.
+
+    Reproduces the real plant_id_epa 63628 case (EIA plant ID 2953 changed to 63628
+    between the 2018 and 2019 runs of EPA's crosswalk-matching code) after
+    backfill/forward-fill, alongside an unrelated, stable edge that should pass
+    through untouched. Regression test for a bug where comparing the full set of
+    conflicting plant_id_eia values to a single literal (rather than checking the
+    surviving segment) raised a ValueError instead of resolving cleanly.
+    """
+    core_epa__assn_eia_epacamd = pd.DataFrame(
+        [
+            _crosswalk_row_with_year(100, "U1", "G1", 2018),
+            _crosswalk_row_with_year(63628, "5A-1", "5A", 2001)
+            | {"plant_id_eia": 2953},
+            _crosswalk_row_with_year(63628, "5A-1", "5A", 2019)
+            | {"plant_id_eia": 63628},
+        ]
+    )
+
+    # dg.asset-decorated functions type-check as returning `object`, not their
+    # declared return type, when called directly.
+    actual: pd.DataFrame = glue_assets._core_epa__assn_eia_epacamd_unique(  # type: ignore[bad-return]
+        core_epa__assn_eia_epacamd
+    )
+
+    assert "report_year" not in actual.columns
+    assert len(actual) == 2
+    stable_edge = actual[actual.plant_id_epa == 100].iloc[0]
+    assert stable_edge.plant_id_eia == 100
+    resolved_edge = actual[actual.plant_id_epa == 63628].iloc[0]
+    assert resolved_edge.plant_id_eia == 63628
