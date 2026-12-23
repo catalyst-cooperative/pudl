@@ -4,6 +4,7 @@ This module handles distribution of completed ETL builds to public cloud storage
 (GCS and S3), git branch updates, Zenodo releases, and Cloud Run deployments.
 """
 
+import json
 import os
 import re
 import shutil
@@ -28,6 +29,11 @@ from upath import UPath
 
 from pudl import PUDL_ROOT_PATH
 from pudl.deploy.github import dispatch_github_workflow
+from pudl.deploy.release_identity import (
+    ReleaseIdentity,
+    stamp_release_metadata,
+    verify_release_metadata,
+)
 from pudl.deploy.zenodo_metadata import get_latest_release_tag
 from pudl.helpers import run_git
 from pudl.logging_helpers import configure_root_logger, get_logger
@@ -243,10 +249,33 @@ def download_build_outputs(local_path: Path, build_path: UPath) -> None:
     fs.get(f"{build_path.as_uri()}/", str(local_path), recursive=True)
 
 
-def prepare_outputs_for_distribution(local_path: Path, build_path: UPath) -> None:
+def _get_build_version(local_path: Path) -> str:
+    """Return the PUDL version the build recorded in its datapackage descriptor.
+
+    Builds record the version they computed in the ``build`` block of the descriptor,
+    because the descriptor's own top-level ``version`` is overwritten when the outputs
+    are stamped. Builds made before the ``build`` block existed only have the top-level
+    ``version``, which is the build's version in that case since nothing has stamped it.
+
+    Args:
+        local_path: Path on local filesystem containing the raw build outputs, with the
+            PUDL datapackage descriptor at ``parquet/datapackage.json``.
+
+    Returns:
+        The version of PUDL that ran the build, as computed by hatch-vcs.
+    """
+    descriptor = json.loads((local_path / "parquet" / "datapackage.json").read_text())
+    return descriptor.get("build", {}).get("version", descriptor["version"])
+
+
+def prepare_outputs_for_distribution(
+    local_path: Path, build_path: UPath, plan: DeploymentPlan
+) -> None:
     """Prepare already-downloaded ETL outputs for distribution.
 
     Takes raw ETL output structure and produces distribution-ready outputs:
+    - Stamps the outputs with the identity they are deployed under (see
+    ``pudl.deploy.release_identity``) and verifies the result
     - Moves parquet files from parquet/ subdirectory to root
     - Compresses SQLite databases with maximum compression
     - Creates parquet archive (no compression, already compressed)
@@ -259,8 +288,10 @@ def prepare_outputs_for_distribution(local_path: Path, build_path: UPath) -> Non
     Args:
         local_path: Path on local filesystem containing raw outputs downloaded by
             ``download_build_outputs``, which this prepares for distribution in place.
-        build_path: Remote path the raw build outputs came from -- only used here to
-            derive the build ID for the provenance marker file.
+        build_path: Remote path the raw build outputs came from, whose name is the
+            build ID recorded in the provenance marker file.
+        plan: The deployment plan, which determines the identity (tag and version) the
+            outputs are stamped with.
     """
     logger.info(f"Preparing outputs in {local_path} for distribution")
 
@@ -287,13 +318,20 @@ def prepare_outputs_for_distribution(local_path: Path, build_path: UPath) -> Non
     if success_marker.exists():
         success_marker.unlink()
 
-    # Write a file named after the build ID (containing that same build ID) so
-    # anyone looking at the distributed outputs can trace them back to the build
-    # that produced them -- this used to be implicit in the build log's filename,
-    # which we no longer distribute. The file can't be empty: Zenodo rejects
-    # zero-byte uploads.
-    build_id = build_path.name
-    (local_path / build_id).write_text(build_id)
+    # Stamp everything that depends on what these outputs are being deployed as,
+    # which the build couldn't know: the datapackage version, docs URLs and tags, the
+    # git tag recorded in the data, and a marker file tracing the outputs back to the
+    # build that produced them. This must happen before zipping so the stamped
+    # datapackage is also the one inside the zip archives.
+    identity = ReleaseIdentity.create(
+        git_tag=plan.git_tag,
+        deploy_type=plan.deploy_type.value,
+        build_id=build_path.name,
+        build_version=_get_build_version(local_path),
+    )
+    stamp_release_metadata(local_path, identity)
+    tag_sha = run_git(["rev-parse", f"{plan.git_tag}^{{}}"]).strip()
+    verify_release_metadata(local_path, identity, tag_sha)
 
     # Zip parquet files (for main pudl outputs + ferc extracted outputs)
     pudl_parquet_dir = local_path / "parquet"
