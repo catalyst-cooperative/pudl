@@ -412,12 +412,17 @@ def _core_eia860__generators(
             & (gens_df["generator_id"].isin(elwood_energy_generators))
         )
         if (len_observed := len(gens_df[elwood_mask])) != len(elwood_energy_generators):
-            raise AssertionError(
-                "Spot fixing: We expect to find 6 records for plant_id_eia 69979 "
-                f"matching Elwood Energy's generator_ids in 2025, but found "
-                f"{len_observed}. If EIA has reverted or further revised the 2025 "
-                "plant split, this spot fix may no longer be needed."
-            )
+            if len_observed == 0:
+                logger.warning(
+                    "Expected to correct Elwood generators but found none to correct."
+                )
+            else:
+                raise AssertionError(
+                    "Spot fixing: We expect to find 6 records for plant_id_eia 69979 "
+                    f"matching Elwood Energy's generator_ids in 2025, but found "
+                    f"{len_observed}. If EIA has reverted or further revised the 2025 "
+                    "plant split, this spot fix may no longer be needed."
+                )
         gens_df.loc[elwood_mask, "plant_id_eia"] = 55199
 
     return gens_df
