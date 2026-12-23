@@ -73,6 +73,12 @@ Bug Fixes & Data Cleaning
 * Reverted EIA-860 2025's apparent split of Elwood Energy (``plant_id_eia`` 55199)
   into a new plant, MPH Elwood (69979), since EPA CEMS, EIA-923, and EIA-860M
   still report all nine turbines under 55199. See :issue:`5877` and :pr:`5878`.
+* Fixed a pre-existing bug in :ref:`core_epa__assn_eia_epacamd_subplant_ids` that
+  raised an assertion error on real full-ETL data whenever an EPA emissions unit
+  legitimately covers more than one physical sub-component (e.g. a combined-cycle
+  unit's separate combustion- and steam-turbine ``generator_id_epa`` values) mapped
+  to the same EIA generator; such rows are now explicitly collapsed instead. See
+  issue :issue:`5777`.
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
