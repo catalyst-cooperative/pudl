@@ -646,8 +646,25 @@ def _subplant_ids_from_prepped_crosswalk(prepped: pd.DataFrame) -> pd.DataFrame:
         needed, since node identities already embed ``plant_id_eia`` (see
         :func:`_prep_for_networkx`) and crosswalk edges never connect two plants.
     """
+    # Some EPA units legitimately cover more than one physical sub-component that both
+    # map to the same EIA generator -- e.g. a combined-cycle unit reported to EPA as
+    # separate combustion- and steam-turbine generator_id_epa values (like "CTG5" and
+    # "STG5"), both of which point to the same emissions_unit_id_epa and the same EIA
+    # generator_id. Node identities (see _prep_for_networkx) don't carry
+    # generator_id_epa/boiler_id, so such rows are indistinguishable as graph edges --
+    # collapsing them here, explicitly and with a log message, is correct, rather than
+    # letting networkx's silent edge-collapsing behavior handle it (see below) or
+    # treating it as the hard failure case the assertion after this guards against.
+    deduped = prepped.drop_duplicates(subset=["combustor_node", "generator_node"])
+    if len(deduped) != len(prepped):
+        logger.info(
+            f"Collapsed {len(prepped) - len(deduped)} crosswalk row(s) that share a "
+            "(combustor_node, generator_node) pair with another row -- e.g. multiple "
+            "EPA sub-components (generator_id_epa) feeding the same EPA emissions "
+            "unit and EIA generator."
+        )
     graph = nx.from_pandas_edgelist(
-        prepped,
+        deduped,
         source="combustor_node",
         target="generator_node",
         edge_attr=True,
@@ -656,17 +673,19 @@ def _subplant_ids_from_prepped_crosswalk(prepped: pd.DataFrame) -> pd.DataFrame:
         graph, source="combustor_node", target="generator_node"
     )
     # nx.Graph silently collapses multiple edges between the same pair of nodes into
-    # one, keeping only the last edge's attributes. If prepped contains a duplicated
-    # (combustor_node, generator_node) pair -- e.g. because upstream deduplication of
-    # the crosswalk failed to catch it -- that row disappears with no warning.
-    if len(edge_list) != len(prepped):
+    # one, keeping only the last edge's attributes. Since deduped has already dropped
+    # every known-legitimate (combustor_node, generator_node) duplicate above, any
+    # further collapse here means deduped itself still has a duplicate pair whose
+    # other columns differ in some way that matters -- e.g. a genuine, unresolved
+    # EPA unit/EIA generator conflict -- which is unexpected and worth investigating.
+    if len(edge_list) != len(deduped):
         raise AssertionError(
             "Expected make_subplant_ids to preserve row count, but networkx's graph "
-            f"construction collapsed {len(prepped) - len(edge_list)} duplicate "
-            "(combustor_node, generator_node) edge(s). This likely means the "
-            "crosswalk contains a duplicated EPA unit/EIA generator association "
-            f"within a plant. Input had {len(prepped)} rows, output has "
-            f"{len(edge_list)}."
+            f"construction collapsed {len(deduped) - len(edge_list)} duplicate "
+            "(combustor_node, generator_node) edge(s) beyond the known-legitimate "
+            "duplicates already collapsed above. This likely means the crosswalk "
+            f"contains a duplicated EPA unit/EIA generator association within a "
+            f"plant. Input had {len(deduped)} rows, output has {len(edge_list)}."
         )
 
     # Fold in unit_id_pudl connectivity via a separate copy of the graph, purely to

@@ -621,32 +621,32 @@ def test_subplant_id_table_preserves_row_count():
     )
 
 
-def test_duplicate_crosswalk_edges_raise_instead_of_silently_dropping_rows():
-    """A duplicated (EPA unit, EIA generator) edge should raise, not vanish.
+def test_legitimate_duplicate_crosswalk_edges_are_collapsed_explicitly():
+    """Two rows sharing one (combustor_node, generator_node) pair collapse to one.
 
-    make_subplant_ids builds a networkx graph with one edge per crosswalk row. A
-    plain nx.Graph silently collapses duplicate edges between the same pair of nodes,
-    keeping only the last one's attributes -- so a duplicated (combustor_node,
-    generator_node) pair would otherwise make a row disappear with no warning.
-
-    make_subplant_ids itself already deduplicates its input before this can happen in
-    normal use (see test_subplant_id_table_preserves_row_count above and
-    make_subplant_ids's docstring), so this exercises the lower-level function
-    directly to confirm its own row-count guarantee holds independent of that
-    caller-side protection.
+    Some EPA units legitimately cover more than one physical sub-component that both
+    map to the same EIA generator -- e.g. a combined-cycle unit reported to EPA as
+    separate combustion- and steam-turbine generator_id_epa values, both pointing to
+    the same emissions_unit_id_epa and EIA generator_id. _prep_for_networkx discards
+    generator_id_epa/boiler_id, so such rows are indistinguishable as graph edges.
+    _subplant_ids_from_prepped_crosswalk should collapse them to one row rather than
+    raise, since this is expected on real data, not a sign of a genuine conflict.
     """
     prepped = pd.DataFrame(
         {
             "plant_id_eia": [6501, 6501],
             "emissions_unit_id_epa": ["U1", "U1"],
             "generator_id": ["G1", "G1"],
+            "unit_id_pudl": [None, None],
             "combustor_node": [("combustor", 6501, "U1"), ("combustor", 6501, "U1")],
             "generator_node": [("generator", 6501, "G1"), ("generator", 6501, "G1")],
+            "unit_node": [("unit", 6501, None), ("unit", 6501, None)],
         }
     )
 
-    with pytest.raises(AssertionError, match="row"):
-        glue_assets._subplant_ids_from_prepped_crosswalk(prepped)
+    actual = glue_assets._subplant_ids_from_prepped_crosswalk(prepped)
+
+    assert len(actual) == 1
 
 
 def test_subplant_id_is_one_indexed_and_contiguous_per_plant():
