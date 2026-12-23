@@ -1,6 +1,7 @@
 """Unit tests for the pudl.transform.epacems module."""
 
 import polars as pl
+import pytest
 
 import pudl.transform.epacems as epacems
 
@@ -40,3 +41,49 @@ def test_harmonize_eia_epa_orispl():
         epacems.harmonize_eia_epa_orispl(cems_test_df.lazy(), crosswalk_test_df.lazy())
     ).collect()
     assert expected_df.equals(actual_df)
+
+
+def test_crosswalk_for_report_year_resolves_known_conflict_without_crashing():
+    """A per-year slice should see one unambiguous value, even for a plant whose
+    mapping genuinely changed between report years.
+
+    This mirrors plant_id_epa 63628's EIA plant ID changing from 2953 (2018) to
+    63628 (2019+, #5777): each year's own report_year slice should return that
+    year's single correct value, not raise or silently collapse to one answer
+    shared across both years, since _crosswalk_for_report_year is how CEMS/MATS now
+    join against the annual core_epa__assn_eia_epacamd table.
+    """
+    crosswalk = pl.DataFrame(
+        {
+            "plant_id_epa": [63628, 63628],
+            "plant_id_eia": [2953, 63628],
+            "emissions_unit_id_epa": ["5A-1", "5A-1"],
+            "report_year": [2018, 2019],
+        }
+    )
+    assert epacems._crosswalk_for_report_year(crosswalk, 2018).to_dicts() == [
+        {"plant_id_epa": 63628, "plant_id_eia": 2953, "emissions_unit_id_epa": "5A-1"}
+    ]
+    assert epacems._crosswalk_for_report_year(crosswalk, 2019).to_dicts() == [
+        {"plant_id_epa": 63628, "plant_id_eia": 63628, "emissions_unit_id_epa": "5A-1"}
+    ]
+
+
+def test_crosswalk_for_report_year_raises_on_within_year_conflict():
+    """A real conflict within a single report_year should still fail loudly.
+
+    _crosswalk_for_report_year only resolves conflicts that are resolved by
+    selecting a single report_year -- if two different plant_id_eia values are
+    mapped to the same EPA unit within the *same* year, that's a genuine data
+    problem, not a year-to-year difference, and should keep raising.
+    """
+    crosswalk = pl.DataFrame(
+        {
+            "plant_id_epa": [63628, 63628],
+            "plant_id_eia": [2953, 63628],
+            "emissions_unit_id_epa": ["5A-1", "5A-1"],
+            "report_year": [2018, 2018],
+        }
+    )
+    with pytest.raises(AssertionError, match="more than one plant_id_eia"):
+        epacems._crosswalk_for_report_year(crosswalk, 2018)

@@ -13,8 +13,8 @@ import polars as pl
 import pudl.logging_helpers
 from pudl.metadata.dtypes import apply_pudl_dtypes_polars
 from pudl.transform.epacems import (
+    _crosswalk_for_report_year,
     _load_plant_utc_offset,
-    _validate_crosswalk_uniqueness,
     convert_to_utc,
     harmonize_eia_epa_orispl,
 )
@@ -168,16 +168,25 @@ def transform_epamats(
 def core_epamats__hourly_emissions(
     context,
     raw_epamats__hourly_emissions: pd.DataFrame,
-    _core_epa__assn_eia_epacamd_unique: pd.DataFrame,
+    core_epa__assn_eia_epacamd: pd.DataFrame,
     core_eia__entity_plants: pd.DataFrame,
 ) -> pl.LazyFrame:
     """Transform raw EPA MATS hourly emissions data and write to Parquet."""
-    unique_crosswalk = pl.DataFrame(_core_epa__assn_eia_epacamd_unique)
-    _validate_crosswalk_uniqueness(unique_crosswalk)
+    raw_df = pl.DataFrame(raw_epamats__hourly_emissions)
+    crosswalk = pl.DataFrame(core_epa__assn_eia_epacamd)
     plant_utc_offset = _load_plant_utc_offset(pl.DataFrame(core_eia__entity_plants))
 
-    return transform_epamats(
-        pl.DataFrame(raw_epamats__hourly_emissions).lazy(),
-        core_epa__assn_eia_epacamd=unique_crosswalk,
-        plant_utc_offset=plant_utc_offset,
-    )
+    # Transform one report_year at a time, joining each year's raw MATS data against
+    # that year's own crosswalk slice (#5777), rather than a single mapping collapsed
+    # across years.
+    year_lazyframes = [
+        transform_epamats(
+            raw_df.filter(pl.col("year") == report_year).lazy(),
+            core_epa__assn_eia_epacamd=_crosswalk_for_report_year(
+                crosswalk, report_year
+            ),
+            plant_utc_offset=plant_utc_offset,
+        )
+        for report_year in raw_df.get_column("year").unique().sort().to_list()
+    ]
+    return pl.concat(year_lazyframes)

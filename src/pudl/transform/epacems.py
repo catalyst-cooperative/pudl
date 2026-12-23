@@ -182,6 +182,32 @@ def _validate_crosswalk_uniqueness(crosswalk_df: pl.DataFrame) -> None:
         )
 
 
+def _crosswalk_for_report_year(
+    core_epa__assn_eia_epacamd: pl.DataFrame, report_year: int
+) -> pl.DataFrame:
+    """Slice the annual crosswalk down to the one report_year a dataset-year needs.
+
+    core_epa__assn_eia_epacamd carries one row per (EPA unit, EIA plant) association
+    per report_year (#5777) -- CEMS and MATS data should each be joined against the
+    single year's slice that actually applies to them, not a mapping collapsed across
+    years, so that e.g. plant_id_epa 63628's EIA plant ID correctly reads as 2953 for
+    2018 CEMS data and 63628 for 2019+ data.
+
+    Args:
+        core_epa__assn_eia_epacamd: the full annual crosswalk, with a report_year
+            column.
+        report_year: the year to slice down to.
+
+    Returns:
+        The report_year slice, with the report_year column dropped.
+    """
+    year_crosswalk = core_epa__assn_eia_epacamd.filter(
+        pl.col("report_year") == report_year
+    ).drop("report_year")
+    _validate_crosswalk_uniqueness(year_crosswalk)
+    return year_crosswalk
+
+
 def transform_epacems(
     raw_lf: pl.LazyFrame,
     core_epa__assn_eia_epacamd: pl.DataFrame,
@@ -257,13 +283,11 @@ def _partitioned_path(pudl_paths: PudlPaths) -> Path:
 )
 def core_epacems__hourly_emissions(
     context,
-    _core_epa__assn_eia_epacamd_unique: pd.DataFrame,
+    core_epa__assn_eia_epacamd: pd.DataFrame,
     core_eia__entity_plants: pd.DataFrame,
 ) -> pl.LazyFrame:
     """Extract EPA CEMS data by quarter and write to partitioned Parquet files."""
-    # Validate uniqueness once before processing all partitions
-    unique_crosswalk = pl.DataFrame(_core_epa__assn_eia_epacamd_unique)
-    _validate_crosswalk_uniqueness(unique_crosswalk)
+    crosswalk = pl.DataFrame(core_epa__assn_eia_epacamd)
     plant_utc_offset = _load_plant_utc_offset(pl.DataFrame(core_eia__entity_plants))
     partitioned_path = _partitioned_path(context.resources.pudl_paths)
 
@@ -272,12 +296,17 @@ def core_epacems__hourly_emissions(
     # avoid CPU resource contention.
     output_paths = []
     for year_quarter in context.resources.global_data_config.pudl.epacems.year_quarters:
+        # Join each year_quarter's CEMS data against that year's own crosswalk slice
+        # (#5777), rather than a single mapping collapsed across years.
+        year_crosswalk = _crosswalk_for_report_year(
+            crosswalk, report_year=int(year_quarter[:4])
+        )
         output_path = partitioned_path / f"{year_quarter}.parquet"
         logger.info(f"Processing EPA CEMS {year_quarter}")
 
         extract_quarter(context, year_quarter).pipe(
             transform_epacems,
-            core_epa__assn_eia_epacamd=unique_crosswalk,
+            core_epa__assn_eia_epacamd=year_crosswalk,
             plant_utc_offset=plant_utc_offset,
         ).sink_parquet(
             output_path,

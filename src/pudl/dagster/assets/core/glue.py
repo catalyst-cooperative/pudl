@@ -326,13 +326,17 @@ def _core_epa__assn_eia_epacamd_unique(
     The core_epa__assn_eia_epacamd asset contains crosswalk matches for every year in
     _crosswalk_report_years() (#5777), most of which just replicate the native
     2018-2024 data (see _backfill_and_forward_fill_report_years). This means there are
-    many duplicate matches across years. Several downstream assets expect these
-    matches to be unique, so this asset will drop duplicates to serve as the input to
-    those downstream assets. This asset, however, will not itself be written to the
-    PUDL DB. This asset will also address conflicting matches -- a mapping that
-    genuinely changed at some point within the native years, like plant_id_epa 63628's
-    EIA plant ID changing between the 2018 and 2019 runs of EPA's crosswalk-matching
-    code -- by taking the match from the most recent year.
+    many duplicate matches across years. core_epa__assn_eia_epacamd_subplant_ids
+    builds its subplant graph once from a single, year-agnostic mapping (#5777, see
+    its docstring), so this asset drops duplicates to serve as that input. CEMS and
+    MATS, by contrast, each join against one report_year's own slice of
+    core_epa__assn_eia_epacamd directly (see pudl.transform.epacems and
+    pudl.transform.epamats), since they need that genuine year-to-year variation
+    preserved, not collapsed. This asset will not itself be written to the PUDL DB.
+    This asset will also address conflicting matches -- a mapping that genuinely
+    changed at some point within the native years, like plant_id_epa 63628's EIA
+    plant ID changing between the 2018 and 2019 runs of EPA's crosswalk-matching code
+    -- by taking the match from the most recent year.
 
     Args:
         core_epa__assn_eia_epacamd: Cleaned crosswalk with duplicate matches.
