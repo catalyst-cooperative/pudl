@@ -280,6 +280,10 @@ Each new row in the overrides CSV should provide the following information:
 * Mapping type: "addition" if the existing crosswalk has no association for this
   EPA unit at all, or "correction" if the crosswalk incorrectly specifies the
   connection.
+* Author of the commit: Allows us to trace back changes to a single author
+  if questions arise.
+* Date change made
+* Notes: A brief note identifying how this connection was verified.
 
 .. important::
     Because of the possibility for m:m unit matches, the manual crosswalk overrides *all*
