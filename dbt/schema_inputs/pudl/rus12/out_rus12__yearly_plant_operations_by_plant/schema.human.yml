@@ -28,12 +28,10 @@ sources:
                     min_value: 0.0
           - name: ownership_pct
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
-              - dbt_expectations.expect_column_max_to_be_between:
-                  arguments:
-                    min_value: 100.0
+                    max_value: 100.0
           - name: fuel_consumption_coal_lbs
             data_tests:
               - dbt_expectations.expect_column_min_to_be_between:

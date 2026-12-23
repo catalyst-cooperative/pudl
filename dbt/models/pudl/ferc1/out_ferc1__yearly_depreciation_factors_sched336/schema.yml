@@ -33,6 +33,13 @@ sources:
           - name: depreciation_factors
           - name: depreciable_plant_base
           - name: net_salvage_pct
+            data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 100.0
+                  config:
+                    error_if: ">71663"
           - name: depreciation_rate
           - name: mortality_curve_type
           - name: order_num
