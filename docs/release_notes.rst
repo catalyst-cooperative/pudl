@@ -55,6 +55,19 @@ Bug Fixes & Data Cleaning
 * Reverted EIA-860 2025's apparent split of Elwood Energy (``plant_id_eia`` 55199)
   into a new plant, MPH Elwood (69979), since EPA CEMS, EIA-923, and EIA-860M
   still report all nine turbines under 55199. See :issue:`5877` and :pr:`5878`.
+* Added a manual override mechanism (``epa_eia_crosswalk_manual.csv``) for the EPA
+  CAMD-to-EIA crosswalk used to build :ref:`core_epa__assn_eia_epacamd` and
+  :ref:`core_epa__assn_eia_epacamd_subplant_ids`, migrated from corrections previously
+  maintained outside PUDL for Open Grid Emissions, replacing the old
+  ``epa_eia_crosswalk_from_epa.csv``. Also fixed ``make_subplant_ids``'s
+  deduplication, which could silently collapse EPA unit/EIA generator edges that
+  differ only in ``plant_id_epa`` (not part of subplant node identity) using an
+  arbitrary row-order tiebreak; a few manual override rows that collided this way
+  turned out to be erroneous and were removed, and the one remaining legitimate case
+  (an EPA facility ID renamed over time) is now resolved deterministically by
+  preferring the most recent ``report_year``. Full year-aware crosswalking, which
+  would make that tiebreak unnecessary, is tracked as a follow-up in :issue:`5777`.
+  See :issue:`5776` and :pr:`5848`.
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
