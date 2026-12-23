@@ -34,3 +34,15 @@ sources:
                   arguments:
                     min_value: 0.0
                     max_value: 1.0
+          - name: specifications_of_coal_ash
+            data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 100.0
+          - name: specifications_of_coal_sulfur
+            data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 100.0

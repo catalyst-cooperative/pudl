@@ -99,6 +99,10 @@ sources:
                     weight_column: fuel_consumed_units
           - name: sulfur_content_pct
             data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 100.0
               - expect_quantile_constraints:
                   arguments:
                     row_condition: fuel_type_code_pudl='coal'
@@ -110,6 +114,10 @@ sources:
                     weight_column: fuel_consumed_units
           - name: ash_content_pct
             data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 100.0
               - expect_quantile_constraints:
                   arguments:
                     row_condition: energy_source_code='BIT'
