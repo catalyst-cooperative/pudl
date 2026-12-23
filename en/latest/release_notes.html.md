@@ -10,6 +10,12 @@
 
 ### Expanded Data Coverage
 
+#### NREL-ATB
+
+* Updated [NREL ATB](data_sources/nrelatb.html.md) with V2 of 2025 data, and
+  rescue three columns that were added in 2025 but dropped on write-out.
+  See issue [#5892](https://github.com/catalyst-cooperative/pudl/issues/5892) and PR [#5898](https://github.com/catalyst-cooperative/pudl/pull/5898).
+
 ### Documentation
 
 * Pointed the table links in the [FERC Form 1 data dictionary](data_dictionaries/ferc1_db.html.md) at the current PUDL Data Viewer table previews, and

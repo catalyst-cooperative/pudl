@@ -19,7 +19,7 @@
 <link rel="alternate" type="text/markdown" title="Markdown version of this page" href="pudl_db.html.md" />
 <link rel="alternate" type="text/markdown" href="pudl_db.html.md">
 <link rel="describedby" href="llms.txt">
-    <title>PUDL Data Dictionary &#8212; PUDL 2026.12.1.dev16 documentation</title>
+    <title>PUDL Data Dictionary &#8212; PUDL 2026.12.1.dev17 documentation</title>
   
   
   
@@ -52,7 +52,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=96327380"></script>
+    <script src="../_static/documentation_options.js?v=3f7207e6"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
@@ -144,8 +144,8 @@
       
     
     
-    <img src="../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev16 documentation - Home"/>
-    <img src="../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev16 documentation - Home"/>
+    <img src="../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev17 documentation - Home"/>
+    <img src="../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev17 documentation - Home"/>
   
   
 </a></div>
@@ -51251,22 +51251,27 @@ R</label><div class="sd-tab-content docutils" id="sd-tab-item-1133-content">
 <td></td>
 <td><p>Four-digit year in which the data was reported.</p></td>
 </tr>
-<tr class="row-even"><td><p>scenario_atb</p></td>
+<tr class="row-even"><td><p>round_trip_efficiency</p></td>
+<td><p>number</p></td>
+<td></td>
+<td><p>The ratio of useful energy output to useful energy input.</p></td>
+</tr>
+<tr class="row-odd"><td><p>scenario_atb</p></td>
 <td><p>string</p></td>
 <td></td>
 <td><p>Technology innovation scenarios. <a class="reference external" href="https://atb.nrel.gov/electricity/2023/definitions#scenarios">https://atb.nrel.gov/electricity/2023/definitions#scenarios</a></p></td>
 </tr>
-<tr class="row-odd"><td><p>technology_description</p></td>
+<tr class="row-even"><td><p>technology_description</p></td>
 <td><p>string</p></td>
 <td></td>
 <td><p>High level description of the technology used by the generator to produce electricity.</p></td>
 </tr>
-<tr class="row-even"><td><p>technology_description_detail_1</p></td>
+<tr class="row-odd"><td><p>technology_description_detail_1</p></td>
 <td><p>string</p></td>
 <td></td>
 <td><p>Technology details indicate resource levels and specific technology subcategories.</p></td>
 </tr>
-<tr class="row-odd"><td><p>technology_description_detail_2</p></td>
+<tr class="row-even"><td><p>technology_description_detail_2</p></td>
 <td><p>string</p></td>
 <td></td>
 <td><p>Technology details indicate resource levels and specific technology subcategories.</p></td>
@@ -51503,7 +51508,17 @@ R</label><div class="sd-tab-content docutils" id="sd-tab-item-1141-content">
 <tr class="row-even"><td><p>debt_fraction</p></td>
 <td><p>number</p></td>
 <td></td>
-<td><p>Fraction of capital financed with debt; Debt fraction is assumed financed with equity; also referred to as the leverage ratio.</p></td>
+<td><p>Fraction of capital financed with debt, where the remainder is assumed financed with equity; also referred to as the leverage ratio.</p></td>
+</tr>
+<tr class="row-odd"><td><p>debt_fraction_investment_and_production_tax_credit</p></td>
+<td><p>number</p></td>
+<td></td>
+<td><p>Fraction of capital financed with debt under the ATB investment and production tax credit scenario, where the remainder is assumed financed with equity; also referred to as the leverage ratio.</p></td>
+</tr>
+<tr class="row-even"><td><p>debt_fraction_investment_tax_credit</p></td>
+<td><p>number</p></td>
+<td></td>
+<td><p>Fraction of capital financed with debt under the ATB investment tax credit scenario, where the remainder is assumed financed with equity; also referred to as the leverage ratio.</p></td>
 </tr>
 <tr class="row-odd"><td><p>fixed_charge_rate</p></td>
 <td><p>number</p></td>
