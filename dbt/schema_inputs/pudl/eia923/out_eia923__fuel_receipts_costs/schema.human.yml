@@ -355,6 +355,8 @@ sources:
                   arguments:
                     min_value: 0.0
                     max_value: 100.0
+                  config:
+                    error_if: ">12"
               - expect_quantile_constraints:
                   arguments:
                     row_condition: energy_source_code='BIT'

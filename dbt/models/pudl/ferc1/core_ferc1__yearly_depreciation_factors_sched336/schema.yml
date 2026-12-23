@@ -27,6 +27,8 @@ sources:
                   arguments:
                     min_value: 0.0
                     max_value: 100.0
+                  config:
+                    error_if: ">71663"
           - name: depreciation_rate
           - name: mortality_curve_type
           - name: order_num
