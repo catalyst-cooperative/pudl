@@ -145,6 +145,51 @@ def _core_eia860__boiler_generator_assn_raw(
     )
 
 
+@dg.asset
+def _core_epacampdfacility__units_crosswalk(
+    core_epacampdfacility__assn_unit_generator: pd.DataFrame,
+    core_epacampdfacility__scd_generators: pd.DataFrame,
+    core_epacampdfacility__scd_units: pd.DataFrame,
+    core_epacampdfacility__entity_plants: pd.DataFrame,
+) -> pd.DataFrame:
+    """Build the CAMD unit universe for the EPA-EIA crosswalk.
+
+    One row per (plant, unit, generator, year), enriched with the facility
+    name, generator nameplate capacity, and primary fuel type.
+    """
+    return (
+        core_epacampdfacility__assn_unit_generator.merge(
+            core_epacampdfacility__scd_generators[
+                [
+                    "plant_id_epa",
+                    "generator_id_epa",
+                    "report_year",
+                    "nameplate_capacity_mw",
+                ]
+            ],
+            on=["plant_id_epa", "generator_id_epa", "report_year"],
+            how="left",
+        )
+        .merge(
+            core_epacampdfacility__scd_units[
+                [
+                    "plant_id_epa",
+                    "emissions_unit_id_epa",
+                    "report_year",
+                    "primary_fuel_type",
+                ]
+            ],
+            on=["plant_id_epa", "emissions_unit_id_epa", "report_year"],
+            how="left",
+        )
+        .merge(
+            core_epacampdfacility__entity_plants[["plant_id_epa", "plant_name_epa"]],
+            on=["plant_id_epa"],
+            how="left",
+        )
+    )
+
+
 @dg.asset(required_resource_keys={"datastore"})
 def raw_pudl__assn_eia_epacamd(context) -> pd.DataFrame:
     """Extract the EPACAMD-EIA Crosswalk from the Datastore."""
