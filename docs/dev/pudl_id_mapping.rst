@@ -312,6 +312,32 @@ genuine year-to-year differences described above are preserved downstream instea
 being collapsed to a single mapping. See
 :func:`pudl.transform.epacems._crosswalk_for_report_year`.
 
+Stable, age-based subplant_id ordering
+----------------------------------------------------
+
+Within each ``plant_id_eia``, ``subplant_id`` is assigned by graph analysis: EPA
+emissions units, EIA generators, and EIA-860 boiler-generator ``unit_id_pudl``
+groupings are treated as nodes in a graph, and each connected component becomes one
+subplant (see :func:`pudl.dagster.assets.core.glue.make_subplant_ids`). Subplants are
+numbered within each plant from oldest to newest generator, rather than in whatever
+order graph construction happens to discover them in. A component's age key is each
+member generator's best-available in-service date -- operating date, falling back to
+retirement date and then original planned operating date -- with EIA-860's earliest
+report date for the generator as a tiebreaker; a component with no EIA generator
+match at all (a CEMS-only emissions unit) sorts last within its plant, since it has
+no age data. See :func:`pudl.dagster.assets.core.glue._generator_age_keys` and
+:func:`pudl.dagster.assets.core.glue._subplant_ids_from_prepped_crosswalk`.
+
+This matters because graph-discovery order tracks the crosswalk's row order through
+several outer merges -- an accident of upstream processing, not a property of the
+plant -- so without age-based ordering, an unrelated change to input row order or
+shape could silently renumber a plant's subplants with no change to the plant itself.
+Age-based ordering doesn't make ``subplant_id`` fully stable across PUDL releases: the
+crosswalk itself can improve, e.g. by discovering that two previously-separate
+subplants are actually connected via a shared ``unit_id_pudl``, which still renumbers
+them (keeping the older of the two original subplants' id) -- only that unrelated
+data changes and input ordering don't cause renumbering on their own.
+
 .. note::
     A mechanism for manually correcting individual crosswalk matches -- for cases
     where the automated matching gets a connection wrong, or misses one entirely -- is

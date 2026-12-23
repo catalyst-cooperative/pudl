@@ -82,6 +82,10 @@ Bug Fixes & Data Cleaning
   unit's separate combustion- and steam-turbine ``generator_id_epa`` values) mapped
   to the same EIA generator; such rows are now explicitly collapsed instead. See
   issue :issue:`5777`.
+* ``subplant_id`` in :ref:`core_epa__assn_eia_epacamd_subplant_ids` is now assigned
+  within each plant by generator age (oldest first) instead of crosswalk row order,
+  so unrelated changes to input ordering or shape no longer cause spurious
+  renumbering. See :issue:`5775`.
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
