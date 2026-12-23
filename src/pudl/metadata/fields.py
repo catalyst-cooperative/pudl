@@ -7297,6 +7297,10 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
         "description": "Total revenue from the sale of by-products.",
         "unit": "USD",
     },
+    "round_trip_efficiency": {
+        "type": "number",
+        "description": "The ratio of useful energy output to useful energy input.",
+    },
     "row_type_xbrl": {
         "type": "string",
         "description": (
@@ -9403,7 +9407,21 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
     "debt_fraction": {
         "type": "number",
         "description": (
-            "Fraction of capital financed with debt; Debt fraction is assumed financed with equity; "
+            "Fraction of capital financed with debt, where the remainder is assumed financed with equity; "
+            "also referred to as the leverage ratio."
+        ),
+    },
+    "debt_fraction_investment_tax_credit": {
+        "type": "number",
+        "description": (
+            "Fraction of capital financed with debt under the ATB investment tax credit scenario, where the remainder is assumed financed with equity; "
+            "also referred to as the leverage ratio."
+        ),
+    },
+    "debt_fraction_investment_and_production_tax_credit": {
+        "type": "number",
+        "description": (
+            "Fraction of capital financed with debt under the ATB investment and production tax credit scenario, where the remainder is assumed financed with equity; "
             "also referred to as the leverage ratio."
         ),
     },
