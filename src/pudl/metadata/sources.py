@@ -503,13 +503,11 @@ SOURCES: dict[str, Any] = {
             "for facilities reporting data under one of the EPA's federal emissions "
             "trading programs."
         ),
-        # "concept_doi": "10.5281/zenodo.10233185",
+        "concept_doi": "10.5281/zenodo.25206479",
         "source_file_dict": {
             "source_format": "Comma Separated Value (.csv)",
         },
-        # "working_partitions": { # Not yet integrated
-        #     {"years": sorted(set(range(1985, 2027)))},
-        # },
+        "working_partitions": {"years": [1980, 1985, 1990, *range(1995, 2027)]},
         "contributors": [
             CONTRIBUTORS["catalyst-cooperative"],
         ],

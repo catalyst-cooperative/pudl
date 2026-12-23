@@ -1745,6 +1745,10 @@ core_epa__assn_eia_epacamd,2022,6410
 core_epa__assn_eia_epacamd,2023,6371
 core_epa__assn_eia_epacamd,2024,6340
 core_epa__assn_eia_epacamd_subplant_ids,,45450
+core_epacampdfacility__assn_unit_generator,,169147
+core_epacampdfacility__entity_plants,,1969
+core_epacampdfacility__scd_generators,,140063
+core_epacampdfacility__scd_units,,138675
 core_epacems__hourly_emissions,1995,3846120
 core_epacems__hourly_emissions,1996,3645432
 core_epacems__hourly_emissions,1997,17660784
