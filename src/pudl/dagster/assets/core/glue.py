@@ -13,6 +13,7 @@ import dagster as dg
 import networkx as nx
 import pandas as pd
 
+import pudl.glue.epa_eia
 import pudl.glue.ferc1_eia
 import pudl.glue.ferc714
 import pudl.helpers
@@ -187,6 +188,55 @@ def _core_epacampdfacility__units_crosswalk(
             on=["plant_id_epa"],
             how="left",
         )
+    )
+
+
+@dg.asset
+def _core_epa__assn_eia_epacamd_deterministic(
+    _core_epacampdfacility__units_crosswalk: pd.DataFrame,
+    _core_eia860__generators_raw: pd.DataFrame,
+    _core_eia860__boiler_generator_assn_raw: pd.DataFrame,
+) -> pd.DataFrame:
+    """Build the deterministic EPA-EIA crosswalk (static, single EIA vintage).
+
+    Matches the CAMD unit universe against the latest EIA-860 vintage using
+    the upstream crosswalk's deterministic matching, and emits the same
+    7-column contract as ``core_epa__assn_eia_epacamd``.
+    """
+    latest_year = _core_eia860__generators_raw["report_year"].max()
+
+    eia_gen = _core_eia860__generators_raw[
+        _core_eia860__generators_raw["report_year"] == latest_year
+    ]
+    eia_boiler = _core_eia860__boiler_generator_assn_raw[
+        _core_eia860__boiler_generator_assn_raw["report_year"] == latest_year
+    ]
+    camd = (
+        _core_epacampdfacility__units_crosswalk.sort_values("report_year")
+        .drop_duplicates(
+            ["plant_id_epa", "emissions_unit_id_epa", "generator_id_epa"],
+            keep="last",
+        )
+        .drop(columns=["report_year"])
+    )
+
+    crosswalk = pudl.glue.epa_eia.build_crosswalk(camd, eia_gen, eia_boiler)
+    crosswalk["report_year"] = latest_year
+
+    return (
+        crosswalk[
+            [
+                "report_year",
+                "plant_id_epa",
+                "emissions_unit_id_epa",
+                "generator_id_epa",
+                "plant_id_eia",
+                "boiler_id",
+                "generator_id",
+            ]
+        ]
+        .dropna(subset=["plant_id_eia"])
+        .astype({"report_year": "Int64"})
     )
 
 
