@@ -34,6 +34,7 @@ New Data Tests & Validations
   and other credits (61). Lines 34d and 46 subtract some of their inputs, so they
   use ``negative_subcomponents_list``. All six pass with no exceptions. See issue
   :issue:`5717` and PR :pr:`5725`.
+* Added 0-100 bounds tests for percentage columns in PUDL tables. See PR :pr:`5902`.
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
