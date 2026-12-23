@@ -19,13 +19,22 @@ sources:
               - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: petroleum_liquids_stock_barrels
             data_tests:
               - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: petroleum_coke_stock_tons
             data_tests:
               - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+              - dbt_expectations.expect_column_min_to_be_between:
                   arguments:
                     min_value: 0.0

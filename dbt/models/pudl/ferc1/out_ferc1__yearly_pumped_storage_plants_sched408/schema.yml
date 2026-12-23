@@ -46,6 +46,10 @@ sources:
           - name: avg_num_employees
           - name: capacity_factor
           - name: capacity_mw
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: capex_equipment_electric
           - name: capex_equipment_misc
           - name: capex_facilities
@@ -60,6 +64,10 @@ sources:
           - name: energy_used_for_pumping_mwh
           - name: installation_year
           - name: net_generation_mwh
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: net_load_mwh
           - name: opex_dams
           - name: opex_electric
@@ -78,7 +86,15 @@ sources:
           - name: opex_total_nonfuel
           - name: opex_water_for_power
           - name: peak_demand_mw
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: plant_capability_mw
           - name: plant_hours_connected_while_generating
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: plant_id_pudl
           - name: project_num

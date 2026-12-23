@@ -112,6 +112,10 @@ sources:
           - name: sector_name_eia
           - name: sector_id_eia
           - name: capacity_mw
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: summer_capacity_mw
           - name: winter_capacity_mw
           - name: current_planned_generator_operating_date

@@ -15,3 +15,7 @@ sources:
           - name: projection_year
           - name: customer_class
           - name: sales_mwh
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0

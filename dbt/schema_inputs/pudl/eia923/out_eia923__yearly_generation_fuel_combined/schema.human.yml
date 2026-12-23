@@ -12,3 +12,9 @@ sources:
                 column_A: fuel_consumed_mmbtu
                 column_B: fuel_consumed_for_electricity_mmbtu
                 or_equal: true
+        columns:
+          - name: net_generation_mwh
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0

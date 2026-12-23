@@ -87,6 +87,9 @@ sources:
                     constraints:
                       - quantile: 0.95
                         max_value: 2500.0
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: capex_annual_addition
           - name: capex_annual_addition_rolling
           - name: capex_annual_per_kw
@@ -119,6 +122,10 @@ sources:
           - name: construction_year
           - name: installation_year
           - name: net_generation_mwh
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: not_water_limited_capacity_mw
           - name: opex_allowances
           - name: opex_boiler
@@ -168,6 +175,10 @@ sources:
           - name: opex_total_nonfuel
           - name: opex_transfer
           - name: peak_demand_mw
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: plant_capability_mw
           - name: plant_hours_connected_while_generating
             data_tests:
@@ -182,6 +193,9 @@ sources:
                       - quantile: 1.0
                         max_value: 8760.0
                     weight_column: capacity_mw
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: plant_type
           - name: record_id
             data_tests:

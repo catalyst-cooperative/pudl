@@ -40,3 +40,7 @@ sources:
           - name: leak_source
           - name: mains
           - name: services
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
