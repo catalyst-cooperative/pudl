@@ -2,6 +2,9 @@
 PUDL ID Mapping
 ===============================================================================
 
+FERC-EIA Entity Mapping
+=======================
+
 The Status of FERC 1 and EIA IDs
 --------------------------------
 
@@ -253,3 +256,37 @@ This ensures that the newly mapped IDs get integrated into the PUDL database and
 tables that folks are using. Make sure to tell everyone else to do so as well so that
 you can all use the newly mapped PUDL IDs. But first, make sure to head back to the
 :doc:`existing_data_updates` page to wrap up the validation tests!
+
+EIA-EPA Entity Mapping
+=======================
+
+EIA and EPA units are mapped through a crosswalk produced by methods derived from
+the EPA. See :doc:`../data_sources/epacems` for more details on the distinction
+between EPA and EIA units, and :doc:`../data_sources/epacamd_eia` for details on
+the crosswalk itself.
+
+As needed, the connections specified in this crosswalk can be manually
+overridden by updating a manual overrides CSV in
+``pudl.package_data.glue.epa_eia_crosswalk_manual.csv``.
+Each new row in the overrides CSV should provide the following information:
+
+* EPA plant and emissions unit IDs
+* EIA plant and generator IDs
+* Start and end year over which the correction should be applied: if blank,
+  the correction applies to all years for which both EIA and EPA report data
+  for the specified unit.
+  Leaving the start or end year blank applies the fix over all available years
+  before or after the provided date, respectively.
+* Mapping type: "addition" if the existing crosswalk has no association for this
+  EPA unit at all, or "correction" if the crosswalk incorrectly specifies the
+  connection.
+* Author of the commit: Allows us to trace back changes to a single author
+  if questions arise.
+* Date change made
+* Notes: A brief note identifying how this connection was verified.
+
+.. important::
+    Because of the possibility for m:m unit matches, the manual crosswalk overrides *all*
+    connected EIA generators for a given EPA unit. If you wish to keep some of the existing
+    connections for a generator while making a correction, manually specify them in the manual
+    crosswalk CSV to preserve these linkages.
