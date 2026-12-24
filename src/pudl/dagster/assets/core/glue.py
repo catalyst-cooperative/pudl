@@ -191,8 +191,8 @@ def _core_epacampdfacility__units_crosswalk(
     )
 
 
-@dg.asset
-def _core_epa__assn_eia_epacamd_deterministic(
+@dg.asset(io_manager_key="parquet_io_manager")
+def core_epa__assn_eia_epacamd_deterministic(
     _core_epacampdfacility__units_crosswalk: pd.DataFrame,
     _core_eia860__generators_raw: pd.DataFrame,
     _core_eia860__boiler_generator_assn_raw: pd.DataFrame,

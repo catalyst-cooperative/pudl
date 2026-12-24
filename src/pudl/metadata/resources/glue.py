@@ -37,6 +37,32 @@ what changes are made from the EPA's version.""",
         "etl_group": "glue",
         "sources": ["epacamd_eia"],
     },
+    "core_epa__assn_eia_epacamd_deterministic": {
+        "description": {
+            "additional_summary_text": (
+                "EPA units and EIA plants, boilers, and generators, matched "
+                "deterministically."
+            ),
+            "additional_details_text": """A deterministic re-implementation of the
+upstream EPA-EIA crosswalk's matching, built from the ``epacampdfacility`` tables and
+raw EIA-860 identifiers rather than EPA's published crosswalk CSV. Emits the same
+7-column contract as ``core_epa__assn_eia_epacamd``.""",
+        },
+        "schema": {
+            "fields": [
+                "report_year",
+                "plant_id_epa",
+                "emissions_unit_id_epa",
+                "generator_id_epa",
+                "plant_id_eia",
+                "boiler_id",
+                "generator_id",
+            ],
+        },
+        "field_namespace": "glue",
+        "etl_group": "glue",
+        "sources": ["epacampdfacility", "eia860"],
+    },
     "core_epa__assn_eia_epacamd_subplant_ids": {
         "description": {
             "additional_summary_text": "EPA units and EIA units/generators, at the subplant level.",

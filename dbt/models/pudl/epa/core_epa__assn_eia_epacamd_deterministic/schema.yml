@@ -1,0 +1,22 @@
+version: 2
+sources:
+  - name: pudl
+    tables:
+      - name: core_epa__assn_eia_epacamd_deterministic
+        data_tests:
+          - expect_crosswalk_matches_seed:
+              arguments:
+                seed_name: epa_eia_crosswalk_2024
+                report_year: 2024
+              description: |-
+                The deterministic crosswalk should reproduce the EPA-published crosswalk
+                for the 2024 vintage. Any row present in one but not the other is a
+                discrepancy to reconcile.
+        columns:
+          - name: report_year
+          - name: plant_id_epa
+          - name: emissions_unit_id_epa
+          - name: generator_id_epa
+          - name: plant_id_eia
+          - name: boiler_id
+          - name: generator_id
