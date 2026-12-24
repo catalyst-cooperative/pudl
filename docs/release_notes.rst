@@ -38,6 +38,9 @@ Documentation
   into collapsible tables with each file's format, years and size, including the new
   FERC metadata files. Recommended Parquet and DuckDB over the deprecated SQLite files.
   See PR :pr:`5872`.
+* Added a :ref:`raw-ferc-data` page describing the raw FERC Forms 1, 2, 6, 60 and 714
+  data, how it differs between the DBF and XBRL eras, and the problems common to all
+  the forms. See PR :pr:`5873`.
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
