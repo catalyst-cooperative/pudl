@@ -37,7 +37,8 @@ Documentation
 * Added the ``compile-ferc-metadata`` agent skill for maintaining the compiled FERC
   charts of accounts and schedule indexes, and the ``ferc_account_text`` command, which
   prints the eCFR text of one account. See :ref:`ferc-account-schedule-metadata` and PR
-  :pr:`5881`.
+  :pr:`5881`. A ``skill-validator`` pre-commit hook and workflow check the skills in
+  ``skills/`` against the Agent Skills specification.
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
