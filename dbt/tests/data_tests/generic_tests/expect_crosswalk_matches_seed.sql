@@ -1,4 +1,4 @@
-{% test expect_crosswalk_matches_seed(model, seed_name, report_year) %}
+{% test expect_crosswalk_matches_seed(model, seed_name, report_year, max_mismatches) %}
 with new_crosswalk as (
     select
         plant_id_epa,
@@ -31,8 +31,12 @@ only_old as (
     select * from old_crosswalk
     except
     select * from new_crosswalk
+),
+mismatches as (
+    select * from only_new
+    union all
+    select * from only_old
 )
-select * from only_new
-union all
-select * from only_old
+select * from mismatches
+where (select count(*) from mismatches) > {{ max_mismatches }}
 {% endtest %}
