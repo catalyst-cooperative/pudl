@@ -10,6 +10,11 @@ v2027.XX.X (2027-XX-XX)
 
 Enhancements
 ^^^^^^^^^^^^
+* Added compiled metadata for the raw FERC forms: each form's chart of accounts
+  (Forms 1, 2, 6 and 60) and an index relating each schedule (also Form 714) to its raw
+  XBRL and DBF tables, PUDL tables and accounts. Published as ``ferc{N}_accounts.json``
+  and ``ferc{N}_schedules.json`` with the build outputs. See
+  :ref:`ferc-account-schedule-metadata` and PR :pr:`5869`.
 
 New Data
 ^^^^^^^^

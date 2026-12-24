@@ -365,3 +365,48 @@ you can do something like:
    from pudl.metadata.units import PUDL_UNIT_REGISTRY as pudl_units
 
    [unit for unit in dir(pudl_units) if not str(unit).startswith("_")]
+
+.. _ferc-account-schedule-metadata:
+
+FERC charts of accounts and schedule indexes
+--------------------------------------------
+
+Each FERC form PUDL covers has a chart of accounts defined in 18 C.F.R. and a list of
+schedules in its blank form. We compile two JSON files per form from those sources, in
+``src/pudl/package_data/ferc{N}/``:
+
+* ``accounts.json`` (Forms 1, 2, 6, 60): one record per account, compiled from the eCFR
+  text of Part 101, 201, 352 or 367 by ``compile_ferc_accounts``.
+* ``schedules.json`` (Forms 1, 2, 6, 60, 714): one record per schedule, relating it to
+  the raw XBRL and DBF tables, PUDL tables, and accounts that can be traced to a
+  source, compiled by ``compile_ferc_schedules``.
+
+Two further files hold the hand-maintained inputs and review state.
+``schedule_text.json`` has the titles and descriptions the blank forms don't provide,
+and the ``extra_accounts``, ``exclude_accounts`` and ``other_form_accounts``
+corrections. ``unconfirmed_accounts.json`` is written by the compiler and lists the
+account references that no chart confirms, so that a person can decide whether the form
+or the CFR is the odd one out.
+
+The release process publishes ``accounts.json`` and ``schedules.json`` next to the raw
+FERC datapackages as ``ferc{N}_accounts.json`` and ``ferc{N}_schedules.json``.
+
+To recompile after a change in the eCFR text, a new blank form, or new tables, compile
+the charts first and then the schedules:
+
+.. code-block:: bash
+
+   pixi run compile_ferc_accounts 1 2 6 60
+   pixi run compile_ferc_schedules 1 2 6 60 714
+
+``compile_ferc_accounts`` needs network access to www.ecfr.gov.
+``compile_ferc_schedules`` reads the raw FERC datapackages, DBF SQLite databases and
+Parquet outputs in ``$PUDL_OUTPUT`` and the blank forms in ``docs/data_sources/``.
+It keeps existing Form 1, 2 and 6 content unless a source confirms a replacement; pass
+``--from-scratch`` to derive everything from the sources instead.
+Review the diff before committing.
+
+The offline checks are in ``tests/unit/metadata/ferc_accounts_test.py`` and
+``tests/unit/metadata/ferc_schedules_test.py``. Running
+``pytest --live-pudl-output tests/integration/metadata`` also checks every table name
+against a complete build.
