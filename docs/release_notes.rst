@@ -41,6 +41,10 @@ Documentation
 * Added a :ref:`raw-ferc-data` page describing the raw FERC Forms 1, 2, 6, 60 and 714
   data, how it differs between the DBF and XBRL eras, and the problems common to all
   the forms. See PR :pr:`5873`.
+* Added data source pages for :doc:`FERC Form 2 <data_sources/ferc2>`,
+  :doc:`Form 6 <data_sources/ferc6>` and :doc:`Form 60 <data_sources/ferc60>`,
+  replacing the Other Data page, with archived DBF-era blank forms for Forms 6 and 60
+  and links to each form's XBRL taxonomy. See PR :pr:`5874`.
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -369,10 +373,10 @@ FERC EQR
 FERC Forms 2 and 6
 ~~~~~~~~~~~~~~~~~~
 
-* Re-archived the raw :ref:`FERC Form 2 <data-ferc2>` and :ref:`FERC Form 6
-  <data-ferc6>` XBRL data. Coverage still ends with 2025. This data is converted to
-  SQLite, but not deeply integrated into PUDL. See issue :issue:`5742` and PR
-  :pr:`5743`.
+* Re-archived the raw :doc:`FERC Form 2 <data_sources/ferc2>` and
+  :doc:`FERC Form 6 <data_sources/ferc6>` XBRL data. Coverage still ends with 2025. This
+  data is converted to SQLite, but not deeply integrated into PUDL. See issue
+  :issue:`5742` and PR :pr:`5743`.
 
 PHMSA
 ~~~~~
