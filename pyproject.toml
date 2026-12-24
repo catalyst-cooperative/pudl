@@ -97,6 +97,7 @@ grpcio-status = ">=1.78.1"
 hypothesis = ">=6.123"
 jellyfish = ">=1"
 jinja2 = ">=3.1"
+jsonschema = ">=4"
 jupyter = ">=1.1"
 jupyter-lsp = ">=2.3"
 jupyter-resource-usage = ">=1.2"
@@ -193,6 +194,7 @@ types-pyyaml = ">=6.0.12"
 types-pytz = ">=2026.3.1"
 types-python-dateutil = ">=2.9.0"
 types-shapely = ">=2.1.0"
+types-jsonschema = ">=4.26"
 
 # On conda-forge, linux-aarch64 only has marimo <=0.13, which doesn't support our
 # minimum supported Python version, so to get a modern version in all the other

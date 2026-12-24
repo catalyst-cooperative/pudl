@@ -11,6 +11,21 @@ v2027.XX.X (2027-XX-XX)
 Enhancements
 ^^^^^^^^^^^^
 
+* Each ``sources`` entry on a resource in the ``datapackage.json`` descriptors now has
+  the data source's short ``name`` (``ferc1``, ``eia860``) as well as its ``title``.
+  The ``name`` is the same field the package-level ``sources`` use, so it is the key
+  to join the two on. The descriptor asset checks now fail if a resource's source is
+  missing from the package-level ``sources``. See PR :pr:`5862`.
+* The ``datapackage.json`` descriptors for the PUDL and FERC EQR Parquet outputs no
+  longer contain empty ``primaryKey`` or ``foreignKeys`` lists for tables that have no
+  such keys. The Table Schema standard requires these properties to be non-empty if
+  present, so the empty lists caused the descriptors to fail validation against the
+  Data Package v2 profile. The descriptor asset checks now validate against a vendored
+  copy of the official Data Package v2 profile, which ``frictionless`` itself does not
+  enforce, so this kind of error is caught before publication.
+* The generated ``llms.txt`` indexes in the documentation no longer contain raw HTML
+  entities (e.g. ``&#42;`` or ``&amp;``) in page descriptions.
+
 New Data
 ^^^^^^^^
 

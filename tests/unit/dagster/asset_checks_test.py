@@ -47,7 +47,9 @@ import pudl.dagster.asset_checks as asset_checks
 from pudl.dagster.asset_checks import (
     SCHEMA_CHECK_NAME,
     _build_registry_from_descriptor,
+    _validate_datapackage_descriptor,
     _validate_datapackage_parquet_columns,
+    _validate_datapackage_sources,
     _validate_datapackage_unit_strings,
     asset_check_from_packages,
     asset_check_from_schema,
@@ -832,3 +834,85 @@ def test_validate_datapackage_parquet_columns_groups_mismatched_partitions(
     assert "2 Parquet file(s)" in errors[0]
     assert "Extra in file: ['extra']" in errors[0]
     assert "Missing from file: ['b']" in errors[0]
+
+
+def _valid_descriptor() -> dict:
+    return {
+        "name": "test",
+        "$schema": "https://datapackage.org/profiles/2.0/datapackage.json",
+        "resources": [
+            {
+                "name": "table_a",
+                "path": "table_a.parquet",
+                "schema": {
+                    "fields": [{"name": "id", "type": "integer"}],
+                    "primaryKey": ["id"],
+                },
+            }
+        ],
+    }
+
+
+def test_validate_datapackage_descriptor_accepts_valid_descriptor() -> None:
+    assert _validate_datapackage_descriptor(_valid_descriptor()) == []
+
+
+@pytest.mark.parametrize("key", ["primaryKey", "foreignKeys"])
+def test_validate_datapackage_descriptor_rejects_empty_key_lists(key: str) -> None:
+    """The Table Schema standard requires keys to be non-empty if present.
+
+    ``frictionless``'s own profile accepts empty lists, so the vendored v2 profile is
+    what catches them.
+    """
+    descriptor = _valid_descriptor()
+    descriptor["resources"][0]["schema"][key] = []
+    errors = _validate_datapackage_descriptor(descriptor)
+    assert any(f"/resources/0/schema/{key}" in error for error in errors), errors
+
+
+def test_validate_datapackage_descriptor_rejects_unknown_field_type() -> None:
+    descriptor = _valid_descriptor()
+    descriptor["resources"][0]["schema"]["fields"][0]["type"] = "not_a_type"
+    assert _validate_datapackage_descriptor(descriptor)
+
+
+def _descriptor_with_sources() -> dict:
+    descriptor = _valid_descriptor()
+    descriptor["sources"] = [
+        {"name": "ferc1", "title": "FERC Form 1", "path": "https://example.com/ferc1"},
+        {"name": "eia860", "title": "EIA Form 860"},
+    ]
+    descriptor["resources"][0]["sources"] = [
+        {"name": "ferc1", "title": "FERC Form 1"},
+        {"name": "eia860", "title": "EIA Form 860"},
+    ]
+    return descriptor
+
+
+def test_validate_datapackage_sources_accepts_matching_sources() -> None:
+    assert _validate_datapackage_sources(_descriptor_with_sources()) == []
+    assert _validate_datapackage_descriptor(_descriptor_with_sources()) == []
+
+
+def test_validate_datapackage_sources_ignores_a_descriptor_without_sources() -> None:
+    assert _validate_datapackage_sources(_valid_descriptor()) == []
+
+
+@pytest.mark.parametrize(
+    ("source", "message"),
+    [
+        ({"title": "FERC Form 1"}, "missing the source's short name"),
+        ({"name": "nope", "title": "Nope"}, "'nope' is not in the package sources"),
+        ({"name": "ferc1", "title": "Something else"}, "differs from the package"),
+    ],
+)
+def test_validate_datapackage_sources_rejects_unresolved_sources(
+    source: dict, message: str
+) -> None:
+    descriptor = _descriptor_with_sources()
+    descriptor["resources"][0]["sources"] = [source]
+    errors = _validate_datapackage_sources(descriptor)
+    assert len(errors) == 1
+    assert errors[0].startswith("/resources/0/sources/0: ")
+    assert message in errors[0]
+    assert _validate_datapackage_descriptor(descriptor) == errors

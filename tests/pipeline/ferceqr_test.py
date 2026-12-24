@@ -29,7 +29,10 @@ from upath import UPath
 from upath.implementations.local import LocalPath
 
 from pudl import PUDL_ROOT_PATH
-from pudl.dagster.assets.deploy.ferceqr import FERCEQR_TRANSFORM_ASSETS
+from pudl.dagster.assets.deploy.ferceqr import (
+    DEPLOYED_DATAPACKAGE_FILENAME,
+    FERCEQR_TRANSFORM_ASSETS,
+)
 from pudl.metadata.classes import FERCEQR_PACKAGE
 
 logger = logging.getLogger(__name__)
@@ -283,16 +286,16 @@ def test_ferceqr_parquet_deployed(ferceqr_outputs: Path, table: str):
 
 
 def test_ferceqr_datapackage_deployed(ferceqr_outputs: Path):
-    """A ``ferceqr_parquet_datapackage.json`` must be written to the deploy directory.
+    """A ``datapackage.json`` must be written to the deploy directory.
 
     Also checks that it contains the expected resources corresponding to the transformed
     tables.
     """
-    datapackage = ferceqr_outputs / "ferceqr_parquet_datapackage.json"
+    datapackage = ferceqr_outputs / DEPLOYED_DATAPACKAGE_FILENAME
     assert datapackage.exists(), (
-        "ferceqr_parquet_datapackage.json not found in deploy dir"
+        f"{DEPLOYED_DATAPACKAGE_FILENAME} not found in deploy dir"
     )
-    assert datapackage.stat().st_size > 0, "ferceqr_parquet_datapackage.json is empty"
+    assert datapackage.stat().st_size > 0, f"{DEPLOYED_DATAPACKAGE_FILENAME} is empty"
 
     with datapackage.open("r") as f:
         data = json.load(f)

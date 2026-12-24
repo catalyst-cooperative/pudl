@@ -20,6 +20,7 @@ to SQL/dbt data tests are also defined here, but in general all data validation 
 should go in dbt.
 """
 
+import functools
 import itertools
 import json
 import time
@@ -31,6 +32,7 @@ from typing import Any, NamedTuple
 import dagster as dg
 import frictionless
 import geopandas as gpd  # noqa: ICN002
+import jsonschema
 import pandas as pd
 import pandera.pandas as pr_pandas
 import pandera.polars as pr_polars
@@ -40,6 +42,7 @@ import pyarrow.parquet as pq
 from pandera.config import ValidationDepth, config_context
 from pandera.errors import SchemaError, SchemaErrors
 
+from pudl import PUDL_PACKAGE_DATA_PATH
 from pudl.dagster.assets import all_asset_modules, asset_keys
 from pudl.dagster.assets.core.datapackage import _resource_paths
 from pudl.dagster.assets.core.unmapped_ids import UNMAPPED_ID_ASSET_NAMES
@@ -607,19 +610,74 @@ def asset_check_from_schema(  # noqa: C901
     return pandera_schema_check
 
 
-def _validate_datapackage_descriptor(descriptor: dict) -> list[str]:
-    """Validate the descriptor against the frictionless spec; return error list.
+DATAPACKAGE_V2_PROFILE_PATH = (
+    PUDL_PACKAGE_DATA_PATH / "frictionless" / "datapackage_v2_profile.json"
+)
+"""Vendored copy of the official Data Package v2 JSON Schema profile."""
 
-    ``frictionless.Package.metadata_validate`` validates recursively through
-    resources, schemas, and fields.  For certain structural errors (e.g. an
-    unrecognised field type) it raises ``FrictionlessException`` rather than
-    yielding; this wrapper ensures list[str] output whether an error
-    occurs or not.
+
+@functools.cache
+def _datapackage_v2_validator() -> jsonschema.Draft7Validator:
+    """Return a validator for the vendored Data Package v2 profile."""
+    profile = json.loads(DATAPACKAGE_V2_PROFILE_PATH.read_text(encoding="utf-8"))
+    return jsonschema.Draft7Validator(profile)
+
+
+def _validate_datapackage_sources(descriptor: dict) -> list[str]:
+    """Check that every resource's sources are listed at the package level.
+
+    A resource lists each data source it draws on by short ``name`` (``ferc1``) and
+    ``title``. The full provenance record is written once, in the package-level
+    ``sources``, so the name must be found there and the title must agree with it.
     """
+    package_sources = {s.get("name"): s for s in descriptor.get("sources", [])}
+    errors = []
+    for i, resource in enumerate(descriptor.get("resources", [])):
+        for j, source in enumerate(resource.get("sources", [])):
+            where = f"/resources/{i}/sources/{j}"
+            name = source.get("name")
+            if name is None:
+                errors.append(f"{where}: missing the source's short name")
+            elif name not in package_sources:
+                errors.append(f"{where}: {name!r} is not in the package sources")
+            elif source.get("title") != package_sources[name].get("title"):
+                errors.append(
+                    f"{where}: title {source.get('title')!r} differs from the "
+                    f"package source {name!r}"
+                )
+    return errors
+
+
+def _validate_datapackage_descriptor(descriptor: dict) -> list[str]:
+    """Validate the descriptor against the Data Package v2 standard; return errors.
+
+    Two validations are combined:
+
+    * The vendored Data Package v2 JSON Schema. It inlines the Data Resource, Table
+      Schema, and Table Dialect profiles, so it validates every resource, schema,
+      field, and key in the package. This is the authority on the published
+      standard. ``frictionless`` doesn't enforce it: its own bundled profiles are more
+      permissive (e.g. they accept ``"primaryKey": []``).
+    * ``frictionless.Package.metadata_validate``, which also catches problems the JSON
+      Schema can't express. For certain structural errors (e.g. an unrecognised field
+      type) it raises ``FrictionlessException`` rather than yielding; this wrapper
+      ensures list[str] output whether an error occurs or not.
+
+    The resources' sources are also checked against the package-level ``sources``; see
+    :func:`_validate_datapackage_sources`.
+    """
+    errors = [
+        f"/{'/'.join(str(part) for part in error.absolute_path)}: {error.message}"
+        for error in sorted(
+            _datapackage_v2_validator().iter_errors(descriptor),
+            key=lambda error: list(map(str, error.absolute_path)),
+        )
+    ]
     try:
-        return [str(e) for e in frictionless.Package.metadata_validate(descriptor)]
+        errors += [str(e) for e in frictionless.Package.metadata_validate(descriptor)]
     except frictionless.FrictionlessException as exc:
-        return [str(exc)]
+        errors.append(str(exc))
+    return errors + _validate_datapackage_sources(descriptor)
 
 
 class _ColumnMismatch(NamedTuple):
