@@ -12,8 +12,8 @@ import pytest
 from pytest_mock import MockerFixture
 
 from pudl.dagster.assets import default_assets
-from pudl.dagster.assets.core import datapackage
-from pudl.dagster.assets.core.datapackage import (
+from pudl.dagster.assets.output import datapackage
+from pudl.dagster.assets.output.datapackage import (
     _collect_dagster_file_metadata,
     _collect_git_provenance,
     _docs_version_slug,
@@ -25,7 +25,7 @@ from pudl.dagster.assets.core.datapackage import (
 from pudl.metadata.classes import FERCEQR_PACKAGE, PUDL_PACKAGE
 from pudl.workspace.datastore import ZenodoDoiSettings
 
-MODULE = "pudl.dagster.assets.core.datapackage"
+MODULE = "pudl.dagster.assets.output.datapackage"
 
 FAKE_SHA256 = "ab" * 32
 FAKE_BYTES = 4096
@@ -248,7 +248,7 @@ def test_unpartitioned_asset_definition():
 
     spec = next(iter(asset_def.specs))
     assert spec.key == dg.AssetKey("pudl_datapackage")
-    assert spec.group_name == "core_pudl"
+    assert spec.group_name == "out_pudl"
     assert {dep.asset_key for dep in spec.deps} == set(keys)
     assert all(dep.partition_mapping is None for dep in spec.deps)
 

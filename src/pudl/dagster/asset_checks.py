@@ -41,8 +41,8 @@ from pandera.config import ValidationDepth, config_context
 from pandera.errors import SchemaError, SchemaErrors
 
 from pudl.dagster.assets import all_asset_modules, asset_keys
-from pudl.dagster.assets.core.datapackage import _resource_paths
 from pudl.dagster.assets.core.unmapped_ids import UNMAPPED_ID_ASSET_NAMES
+from pudl.dagster.assets.output.datapackage import _resource_paths
 from pudl.dagster.partitions import ferceqr_year_quarters
 from pudl.helpers import ParquetData, get_parquet_table_polars
 from pudl.metadata.classes import (

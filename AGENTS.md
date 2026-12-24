@@ -284,8 +284,8 @@ where to move it.
 
 ### Unit tests
 
-Unit tests live under `tests/unit/`, take up to 2 minutes, don't require any ETL
-outputs, and run automatically via the pre-commit hook on every commit.
+Unit tests live under `tests/unit/`, take up to 2 minutes, and don't require any ETL
+outputs.
 
 ```bash
 pixi run pytest-unit                                                           # all unit tests

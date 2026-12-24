@@ -24,12 +24,13 @@ import pudl.extract
 import pudl.output
 import pudl.transform
 from pudl.dagster.assets.core import eiaapi_electricity, glue, static, unmapped_ids
-from pudl.dagster.assets.core.datapackage import build_datapackage_asset
 from pudl.dagster.assets.deploy import ferceqr as deploy_ferceqr
 from pudl.dagster.assets.output.databases import (
     build_pudl_duckdb_asset,
     build_pudl_sqlite_asset,
 )
+from pudl.dagster.assets.output.datapackage import build_datapackage_asset
+from pudl.dagster.assets.output.pudl_diff import pudl_diff
 from pudl.dagster.assets.raw import ferc_to_sqlite
 from pudl.metadata.classes import FERCEQR_PACKAGE, PUDL_PACKAGE
 
@@ -210,6 +211,7 @@ default_assets = _base_assets + [
         # TODO(#5733): partitioning is per asset, not per package.
         partitioned=True,
     ),
+    pudl_diff,
     build_pudl_sqlite_asset(_sql_asset_keys),
     build_pudl_duckdb_asset(_sql_asset_keys),
 ]

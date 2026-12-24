@@ -1,8 +1,16 @@
+import json
 import logging
 import os
+import zipfile
+from collections.abc import Callable
+from pathlib import Path
 
+import polars as pl
 import pytest
+from pudl_diff.dataset import PudlDiffDataset
 
+from pudl import diff
+from pudl.deploy.pudl import PARQUET_DATAPACKAGE_NAME
 from pudl.workspace.setup import PudlPaths
 
 logger = logging.getLogger(__name__)
@@ -62,3 +70,76 @@ def suppress_sqlalchemy_pool_noise():
     sa_pool_logger.setLevel(logging.CRITICAL)
     yield
     sa_pool_logger.setLevel(original_level)
+
+
+@pytest.fixture
+def write_diff_dataset() -> Callable[..., PudlDiffDataset]:
+    """A factory for writing small PUDL Diff datasets to compare.
+
+    The returned function is called as ``write(root, ys)``. It writes to the directory
+    ``root`` a table ``t`` and the datapackage descriptor for it, and
+    returns the dataset. ``ys`` are the values of the table's string column ``y``, one
+    per row, and its integer primary key ``x`` numbers the rows from zero. So datasets
+    written with different ``ys`` differ. ``git_tags`` are the tags recorded in the
+    descriptor, which is named ``descriptor_name``. A ``primary_key`` that names no
+    column makes a table that can't be compared.
+    """
+
+    def write(
+        root: Path,
+        ys: list[str],
+        git_tags: list[str] | None = None,
+        primary_key: str = "x",
+        descriptor_name: str = PARQUET_DATAPACKAGE_NAME,
+    ) -> PudlDiffDataset:
+        root.mkdir(parents=True, exist_ok=True)
+        resource = {
+            "name": "t",
+            "schema": {
+                "fields": [
+                    {"name": "x", "type": "integer"},
+                    {"name": "y", "type": "string"},
+                ],
+                "primaryKey": [primary_key],
+            },
+        }
+        descriptor = {"resources": [resource], "git_tags": git_tags}
+        (root / descriptor_name).write_text(json.dumps(descriptor))
+        pl.DataFrame({"x": list(range(len(ys))), "y": ys}).write_parquet(
+            root / "t.parquet"
+        )
+        return PudlDiffDataset(root, descriptor_name=descriptor_name)
+
+    return write
+
+
+@pytest.fixture
+def publish_baseline(mocker) -> Callable[[PudlDiffDataset], None]:
+    """Stand in a local dataset for whatever baseline a PUDL Diff asks to read.
+
+    Reports still record the requested root as the baseline's location, so tests can
+    check which baseline was chosen without reading from the public buckets. Like a
+    published dataset, the stand-in also has a ``pudl_parquet.zip`` archive of itself,
+    made when it's published.
+    """
+
+    def publish(baseline: PudlDiffDataset) -> None:
+        root = Path(str(baseline.root))
+        if root.is_dir():
+            with zipfile.ZipFile(root / "pudl_parquet.zip", "w") as zf:
+                for path in root.glob("*.parquet"):
+                    zf.write(path, arcname=path.name)
+                descriptor = root / baseline.descriptor_name
+                if descriptor.exists():
+                    zf.write(descriptor, arcname="datapackage.json")
+        mocker.patch.object(
+            diff,
+            "public_dataset",
+            side_effect=lambda root: PudlDiffDataset(
+                baseline.root,
+                descriptor_name=baseline.descriptor_name,
+                display_root=root,
+            ),
+        )
+
+    return publish
