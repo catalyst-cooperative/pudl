@@ -233,6 +233,8 @@ def core_epa__assn_eia_epacamd_deterministic(
                 "plant_id_eia",
                 "boiler_id",
                 "generator_id",
+                "match_type_gen",
+                "match_type_boiler",
             ]
         ]
         .dropna(subset=["plant_id_eia"])

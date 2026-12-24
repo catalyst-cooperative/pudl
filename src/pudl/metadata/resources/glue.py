@@ -57,6 +57,8 @@ raw EIA-860 identifiers rather than EPA's published crosswalk CSV. Emits the sam
                 "plant_id_eia",
                 "boiler_id",
                 "generator_id",
+                "match_type_gen",
+                "match_type_boiler",
             ],
         },
         "field_namespace": "glue",

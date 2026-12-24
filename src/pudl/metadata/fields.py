@@ -4961,6 +4961,18 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
             "Indicates the source and validation of the match between EIA and FERC. Match types include matches was generated from the model, verified by the training data, overridden by the training data, etc."
         ),
     },
+    "match_type_boiler": {
+        "type": "string",
+        "description": (
+            "The matching step that produced the boiler match in the EPA-EIA crosswalk (e.g. exact, special characters removed, numeric conversion, leading letters removed)."
+        ),
+    },
+    "match_type_gen": {
+        "type": "string",
+        "description": (
+            "The matching step that produced the generator match in the EPA-EIA crosswalk (e.g. exact, special characters removed, numeric conversion, leading letters removed)."
+        ),
+    },
     "material": {
         "type": "string",
         "description": (
