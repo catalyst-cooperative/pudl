@@ -30,6 +30,11 @@ Documentation
   <data_dictionaries/ferc1_db>` at the current PUDL Data Viewer table previews, and
   removed the note saying they were not working. See PR :pr:`5870`.
 
+* The :doc:`usage warnings <data_dictionaries/usage_warnings>` page is now generated
+  from the same definitions that supply the warnings in table descriptions, so the two
+  can no longer drift apart. It now includes two harvesting-related warnings that were
+  previously missing. See PR :pr:`5684`.
+
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 * Validated every calculation printed on the RUS Form 12 balance sheet liabilities
@@ -61,6 +66,12 @@ Performance Improvements
 
 Developer Experience
 ^^^^^^^^^^^^^^^^^^^^
+
+* The code that generates our dynamic documentation pages now lives in a new
+  :mod:`pudl.docs` subpackage, rather than in ``docs/conf.py`` and the metadata classes.
+  It no longer depends on Sphinx, has unit tests, and tracks the files it generates in
+  one place for cleanup. Removed the unused ``metadata_to_rst`` script. See PR
+  :pr:`5684`.
 
 .. _release-v2026.12.0:
 
