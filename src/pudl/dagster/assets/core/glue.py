@@ -236,6 +236,18 @@ def core_epa__assn_eia_epacamd_deterministic(
             ]
         ]
         .dropna(subset=["plant_id_eia"])
+        .pipe(
+            pudl.helpers.remove_leading_zeros_from_numeric_strings,
+            col_name="emissions_unit_id_epa",
+        )
+        .pipe(
+            pudl.helpers.remove_leading_zeros_from_numeric_strings,
+            col_name="boiler_id",
+        )
+        .pipe(
+            pudl.helpers.remove_leading_zeros_from_numeric_strings,
+            col_name="generator_id",
+        )
         .astype({"report_year": "Int64"})
     )
 
