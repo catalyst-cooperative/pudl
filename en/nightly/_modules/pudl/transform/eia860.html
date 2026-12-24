@@ -15,7 +15,7 @@
         gtag('config', 'G-EXWBBTVMWK');
     </script>
     
-    <title>pudl.transform.eia860 &#8212; PUDL 2026.12.1.dev14 documentation</title>
+    <title>pudl.transform.eia860 &#8212; PUDL 2026.12.1.dev17 documentation</title>
   
   
   
@@ -48,7 +48,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=1fc39d0d"></script>
+    <script src="../../../_static/documentation_options.js?v=3f7207e6"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -496,8 +496,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev14 documentation - Home"/>
-    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev14 documentation - Home"/>
+    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev17 documentation - Home"/>
+    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev17 documentation - Home"/>
   
   
 </a></div>
@@ -1274,6 +1274,37 @@ window.runMermaid = runMermaid;</script>
             <span class="sa">f</span><span class="s2">"2024-01-01, but found </span><span class="si">{</span><span class="n">len_observed</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span>
     <span class="n">gens_df</span> <span class="o">=</span> <span class="n">gens_df</span><span class="p">[</span><span class="o">~</span><span class="n">bad_gen_mask</span><span class="p">]</span>
+
+    <span class="c1"># Spot fix: EIA-860 2025 moved six of Elwood Energy's (55199) nine gas turbines</span>
+    <span class="c1"># (GT1-GT4, GT8, GT9) to a new plant, MPH Elwood (69979), while EPA's CEMS</span>
+    <span class="c1"># facility registry and EIA-923 still report all nine turbines under 55199.</span>
+    <span class="c1"># EIA-860M's December 2025 monthly update also still shows all nine turbines at</span>
+    <span class="c1"># 55199, with no mention of plant 69979, so the annual split appears premature.</span>
+    <span class="c1"># We revert it until EIA-923/EIA-860M agree with the EIA-860 annual split. The</span>
+    <span class="c1"># assertion is gated on 2025 data being present (rather than on the mask itself)</span>
+    <span class="c1"># so that if EIA corrects the split upstream, the mask quietly finding 0 rows</span>
+    <span class="c1"># still raises instead of silently no-opping, telling us this fix can be removed.</span>
+    <span class="k">if</span> <span class="mi">2025</span> <span class="ow">in</span> <span class="n">gens_df</span><span class="p">[</span><span class="s2">"report_date"</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">year</span><span class="o">.</span><span class="n">unique</span><span class="p">():</span>
+        <span class="n">elwood_energy_generators</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"GT1"</span><span class="p">,</span> <span class="s2">"GT2"</span><span class="p">,</span> <span class="s2">"GT3"</span><span class="p">,</span> <span class="s2">"GT4"</span><span class="p">,</span> <span class="s2">"GT8"</span><span class="p">,</span> <span class="s2">"GT9"</span><span class="p">}</span>
+        <span class="n">elwood_mask</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="p">(</span><span class="n">gens_df</span><span class="p">[</span><span class="s2">"report_date"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"2025-01-01"</span><span class="p">)</span>
+            <span class="o">&amp;</span> <span class="p">(</span><span class="n">gens_df</span><span class="p">[</span><span class="s2">"plant_id_eia"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">69979</span><span class="p">)</span>
+            <span class="o">&amp;</span> <span class="p">(</span><span class="n">gens_df</span><span class="p">[</span><span class="s2">"generator_id"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">elwood_energy_generators</span><span class="p">))</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">len_observed</span> <span class="o">:=</span> <span class="nb">len</span><span class="p">(</span><span class="n">gens_df</span><span class="p">[</span><span class="n">elwood_mask</span><span class="p">]))</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">elwood_energy_generators</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">len_observed</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                    <span class="s2">"Expected to correct Elwood generators but found none to correct."</span>
+                <span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span>
+                    <span class="s2">"Spot fixing: We expect to find 6 records for plant_id_eia 69979 "</span>
+                    <span class="sa">f</span><span class="s2">"matching Elwood Energy's generator_ids in 2025, but found "</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">len_observed</span><span class="si">}</span><span class="s2">. If EIA has reverted or further revised the 2025 "</span>
+                    <span class="s2">"plant split, this spot fix may no longer be needed."</span>
+                <span class="p">)</span>
+        <span class="n">gens_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">elwood_mask</span><span class="p">,</span> <span class="s2">"plant_id_eia"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">55199</span>
+
     <span class="k">return</span> <span class="n">gens_df</span></div>
 
 

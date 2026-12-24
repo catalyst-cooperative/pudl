@@ -14,7 +14,7 @@ NREL Annual Technology Baseline (ATB) for Electricity
    * - Source Format
      - Parquet
    * - Download Size
-     - 478 MB
+     - 623 MB
    * - Temporal Coverage
      - 2021-2025
    * - PUDL Code

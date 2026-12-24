@@ -47063,6 +47063,10 @@ Columns
     - integer
     - 
     - Four-digit year in which the data was reported.
+  * - round_trip_efficiency
+    - number
+    - 
+    - The ratio of useful energy output to useful energy input.
   * - scenario_atb
     - string
     - 
@@ -47298,7 +47302,15 @@ Columns
   * - debt_fraction
     - number
     - 
-    - Fraction of capital financed with debt; Debt fraction is assumed financed with equity; also referred to as the leverage ratio.
+    - Fraction of capital financed with debt, where the remainder is assumed financed with equity; also referred to as the leverage ratio.
+  * - debt_fraction_investment_and_production_tax_credit
+    - number
+    - 
+    - Fraction of capital financed with debt under the ATB investment and production tax credit scenario, where the remainder is assumed financed with equity; also referred to as the leverage ratio.
+  * - debt_fraction_investment_tax_credit
+    - number
+    - 
+    - Fraction of capital financed with debt under the ATB investment tax credit scenario, where the remainder is assumed financed with equity; also referred to as the leverage ratio.
   * - fixed_charge_rate
     - number
     - 
