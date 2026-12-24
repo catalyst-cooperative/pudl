@@ -249,6 +249,12 @@ pixi run prek run ruff-format --all-files # format everything before committing
 Skills are defined in `skills-lock.json`. If not already installed, run
 `pixi run install-skills`.
 
+- **`compile-ferc-metadata`** -- Maintainer workflow for the compiled FERC charts of
+  accounts and schedule indexes in `src/pudl/package_data/ferc{N}/`. Use when updating
+  schedule descriptions, reacting to a new blank form, eCFR change or new tables,
+  resolving unconfirmed account references, or adding a FERC form. Authored in this
+  repository, in `skills/`, where the `skill-validator` pre-commit hook and workflow
+  check every skill against the Agent Skills specification.
 - **`dagster-expert`** — Dagster and `dg` CLI reference. Use when adding or modifying
   assets, resources, IO managers, jobs, sensors, or any other Dagster construct.
 - **`datapackage`** -- Explains how to work with the Frictionless Datapackage

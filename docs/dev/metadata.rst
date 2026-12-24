@@ -405,6 +405,9 @@ Parquet outputs in ``$PUDL_OUTPUT`` and the blank forms in ``docs/data_sources/`
 It keeps existing Form 1, 2 and 6 content unless a source confirms a replacement; pass
 ``--from-scratch`` to derive everything from the sources instead.
 Review the diff before committing.
+The ``compile-ferc-metadata`` agent skill in ``skills/`` walks an agent through
+writing ``schedule_text.json``, reviewing the compilers' output and checking the result.
+To print the CFR text of one account, run ``pixi run ferc_account_text 1 182.3``.
 
 The offline checks are in ``tests/unit/metadata/ferc_accounts_test.py`` and
 ``tests/unit/metadata/ferc_schedules_test.py``. Running
