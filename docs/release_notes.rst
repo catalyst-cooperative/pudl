@@ -45,6 +45,10 @@ Documentation
   :doc:`Form 6 <data_sources/ferc6>` and :doc:`Form 60 <data_sources/ferc60>`,
   replacing the Other Data page, with archived DBF-era blank forms for Forms 6 and 60
   and links to each form's XBRL taxonomy. See PR :pr:`5874`.
+* Added a schedules and accounts data dictionary page for each FERC form, such as
+  :doc:`Form 1 <data_dictionaries/ferc1_schedules_accounts>`, generated from the
+  compiled FERC metadata. Each schedule and account has its own link target. See PR
+  :pr:`5875`.
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
