@@ -34,6 +34,10 @@ Documentation
 * Pointed the table links in the :doc:`FERC Form 1 data dictionary
   <data_dictionaries/ferc1_db>` at the current PUDL Data Viewer table previews, and
   removed the note saying they were not working. See PR :pr:`5870`.
+* Reorganized the direct download links on the :doc:`Data Access <data_access>` page
+  into collapsible tables with each file's format, years and size, including the new
+  FERC metadata files. Recommended Parquet and DuckDB over the deprecated SQLite files.
+  See PR :pr:`5872`.
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
