@@ -20,9 +20,9 @@ import jinja2
 from pudl import PUDL_DOCS_PATH
 from pudl.docs.build import generate_all, remove_generated_files
 from pudl.docs.citations import BIBTEX_DEFAULT_STYLE, BIBTEX_FILES
+from pudl.docs.ferc import form_page_context
 from pudl.metadata.classes import all_resources
 from pudl.metadata.ferc import FERC_FORMS
-from pudl.metadata.ferc.docs import form_page_context
 
 # -- Path setup --------------------------------------------------------------
 # We are building and installing the pudl package in order to get access to

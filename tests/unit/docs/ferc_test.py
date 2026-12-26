@@ -2,8 +2,8 @@
 
 import pytest
 
+from pudl.docs.ferc import cfr_url, form_page_context, rst_escape
 from pudl.metadata.ferc import FERC_FORMS, load_compiled_metadata
-from pudl.metadata.ferc.docs import cfr_url, form_page_context, rst_escape
 from pudl.metadata.resources import RESOURCE_METADATA
 
 PUDL_REF_NAMES = {name: name for name in RESOURCE_METADATA}
