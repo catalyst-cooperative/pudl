@@ -612,10 +612,10 @@ In this example, we're running quantile checks for ``out_eia__yearly_generators`
     18:39:46
     18:39:46  Completed with 1 error, 0 partial successes, and 0 warnings:
     18:39:46
-    18:39:46  Failure in test source_expect_quantile_constraints_pudl_out_eia__yearly_generators_fuel_type_code_pudl__capacity_factor___quantile_0_15_min_value_0_005_[...]_capacity_mw (models/eia/out_eia__yearly_generators/schema.yml)
+    18:39:46  Failure in test out_eia__yearly_generators__capacity_factor__gas_quantiles (models/eia/out_eia__yearly_generators/schema.yml)
     18:39:46    Got 1 result, configured to fail if != 0
     18:39:46
-    18:39:46    compiled code at target/compiled/pudl_validation_tests/models/pudl/eia/out_eia__yearly_generators/schema.yml/source_expect_quantile_constra_392a2df5d1590fb6bc46821e0b879c86.sql
+    18:39:46    compiled code at target/compiled/pudl_validation_tests/models/pudl/eia/out_eia__yearly_generators/schema.yml/out_eia__yearly_generators__capacity_factor__gas_quantiles.sql
     18:39:46
     18:39:46  Done. PASS=23 WARN=0 ERROR=1 SKIP=0 NO-OP=0 TOTAL=24
     Traceback (most recent call last):
@@ -640,7 +640,7 @@ In this example, we're running quantile checks for ``out_eia__yearly_generators`
             f"failure contexts:\n{test_result.format_failure_contexts()}"
         )
     AssertionError: failure contexts:
-    source_expect_quantile_constraints_pudl_out_eia__yearly_generators_fuel_type_code_pudl__capacity_factor___quantile_0_15_min_value_0_005_[...]_capacity_mw:
+    out_eia__yearly_generators__capacity_factor__gas_quantiles:
 
      table: source.pudl_validation_tests.pudl.out_eia__yearly_generators
      test: expect_quantile_constraints
@@ -656,6 +656,8 @@ In this example, we're running quantile checks for ``out_eia__yearly_generators`
 
 Constraints that failed are listed first. In this example, quantile 0.65 for gas was
 expected to be between 0.5 and 0.6, but was instead 0.46, outside of the expected range.
+
+To rerun only this check, pass its name to ``dbt_helper validate --select``.
 
 Locate the quantile check in the table's ``schema.human.yml`` file. This will be at
 ``dbt/schema_inputs/<dbt_source>/<data_source>/<table_name>/schema.human.yml``.
@@ -790,6 +792,7 @@ looks the way we expect. Each constraint has a ``quantile``, and a ``min_value``
     - name: capacity_mw
       data_tests:
         - expect_quantile_constraints:
+            name: out_eia__yearly_generators__capacity_mw__quantiles
             arguments:
               constraints:
                 - quantile: 0.5
@@ -807,6 +810,7 @@ records:
     - name: fuel_mmbtu_per_unit
       data_tests:
         - expect_quantile_constraints:
+            name: out_eia923__fuel_receipts_costs__fuel_mmbtu_per_unit__quantiles
             arguments:
               weight_column: fuel_received_units
               category_column: energy_source_code
@@ -829,6 +833,11 @@ records:
   need different ones have to go in separate tests.
 * Both the whole test and individual constraints can have a ``description``. Only the
   one for the whole test is shown when the test fails.
+* Give every test a ``name``, following the pattern ``<table>__<column>__quantiles``.
+  Otherwise dbt generates one from all of the arguments, which can be hundreds of
+  characters long. If a column has several quantile tests, say what's different about
+  each one, e.g. ``<table>__<column>__gas_quantiles``. Names must be unique across all
+  tables. dbt doesn't check this, but our unit tests do.
 
 .. _adding_new_tables:
 

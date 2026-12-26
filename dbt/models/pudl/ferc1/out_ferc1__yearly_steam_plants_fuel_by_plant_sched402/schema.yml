@@ -128,6 +128,7 @@ models:
       - name: gas_cost_per_mmbtu
         data_tests:
           - expect_quantile_constraints:
+              name: validate_ferc1__yearly_steam_plants_fuel_by_plant_sched402__gas_cost_per_mmbtu__quantiles
               arguments:
                 constraints:
                   - quantile: 0.05
@@ -140,6 +141,7 @@ models:
       - name: oil_cost_per_mmbtu
         data_tests:
           - expect_quantile_constraints:
+              name: validate_ferc1__yearly_steam_plants_fuel_by_plant_sched402__oil_cost_per_mmbtu__quantiles
               description: |-
                 Quantile 0.9 raised from 25.0 to 26.1 April 2025 to pass etl-fast. Keep an eye on it,
                 and investigate if it gets worse.
@@ -155,6 +157,7 @@ models:
       - name: coal_cost_per_mmbtu
         data_tests:
           - expect_quantile_constraints:
+              name: validate_ferc1__yearly_steam_plants_fuel_by_plant_sched402__coal_cost_per_mmbtu__quantiles
               arguments:
                 constraints:
                   - quantile: 0.1

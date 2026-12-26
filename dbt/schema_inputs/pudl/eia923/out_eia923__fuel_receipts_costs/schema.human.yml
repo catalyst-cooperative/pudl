@@ -23,6 +23,7 @@ sources:
           - name: fuel_mmbtu_per_unit
             data_tests:
               - expect_quantile_constraints:
+                  name: out_eia923__fuel_receipts_costs__fuel_mmbtu_per_unit__quantiles
                   description: |-
                     BIT: April 2025 - reduced bounds for quantile 0.05 from 18 to 17.5 to permit passing in
                     etl-fast. Keep an eye on this, and investigate if it falls further.
@@ -118,6 +119,7 @@ sources:
           - name: sulfur_content_pct
             data_tests:
               - expect_quantile_constraints:
+                  name: out_eia923__fuel_receipts_costs__sulfur_content_pct__quantiles
                   arguments:
                     weight_column: fuel_received_units
                     category_column: fuel_type_code_pudl
@@ -130,6 +132,7 @@ sources:
           - name: ash_content_pct
             data_tests:
               - expect_quantile_constraints:
+                  name: out_eia923__fuel_receipts_costs__ash_content_pct__energy_source_quantiles
                   arguments:
                     weight_column: fuel_received_units
                     category_column: energy_source_code
@@ -147,6 +150,7 @@ sources:
                           min_value: 7.0
                           max_value: 30.0
               - expect_quantile_constraints:
+                  name: out_eia923__fuel_receipts_costs__ash_content_pct__coal_quantiles
                   arguments:
                     weight_column: fuel_received_units
                     category_column: fuel_type_code_pudl
@@ -158,6 +162,7 @@ sources:
           - name: mercury_content_ppm
             data_tests:
               - expect_quantile_constraints:
+                  name: out_eia923__fuel_receipts_costs__mercury_content_ppm__quantiles
                   description: |-
                     Based on USGS FS095-01. Historically, upper tail may fail because of a population of
                     extremely high mercury content coal (9.0ppm) which is likely a reporting error.
@@ -174,6 +179,7 @@ sources:
           - name: moisture_content_pct
             data_tests:
               - expect_quantile_constraints:
+                  name: out_eia923__fuel_receipts_costs__moisture_content_pct__energy_source_quantiles
                   arguments:
                     weight_column: fuel_received_units
                     category_column: energy_source_code
@@ -191,6 +197,7 @@ sources:
                           min_value: 25.0
                           max_value: 45.0
               - expect_quantile_constraints:
+                  name: out_eia923__fuel_receipts_costs__moisture_content_pct__coal_quantiles
                   arguments:
                     weight_column: fuel_received_units
                     category_column: fuel_type_code_pudl

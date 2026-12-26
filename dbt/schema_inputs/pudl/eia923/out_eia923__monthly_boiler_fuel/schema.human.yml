@@ -16,6 +16,7 @@ sources:
           - name: fuel_mmbtu_per_unit
             data_tests:
               - expect_quantile_constraints:
+                  name: out_eia923__monthly_boiler_fuel__fuel_mmbtu_per_unit__energy_source_quantiles
                   arguments:
                     weight_column: fuel_consumed_units
                     category_column: energy_source_code
@@ -83,6 +84,7 @@ sources:
                         - quantile: 0.95
                           max_value: 0.6
               - expect_quantile_constraints:
+                  name: out_eia923__monthly_boiler_fuel__fuel_mmbtu_per_unit__coal_oil_quantiles
                   description: |-
                     oil: Quantile 0.05 dropped from 5.0 to 4.99 April 2025. Keep an eye on it and
                     investigate if it drops further.
@@ -100,6 +102,7 @@ sources:
                         - quantile: 0.95
                           max_value: 6.6
               - expect_quantile_constraints:
+                  name: out_eia923__monthly_boiler_fuel__fuel_mmbtu_per_unit__gas_quantiles
                   description: |-
                     Demoted to warning in April 2025 when quantile 0.01 dropped from 0.95 to 0.068.
                     Investigate this further in issue 4181. Historically, this test may fail because of a
@@ -122,6 +125,7 @@ sources:
           - name: sulfur_content_pct
             data_tests:
               - expect_quantile_constraints:
+                  name: out_eia923__monthly_boiler_fuel__sulfur_content_pct__quantiles
                   arguments:
                     weight_column: fuel_consumed_units
                     category_column: fuel_type_code_pudl
@@ -134,6 +138,7 @@ sources:
           - name: ash_content_pct
             data_tests:
               - expect_quantile_constraints:
+                  name: out_eia923__monthly_boiler_fuel__ash_content_pct__energy_source_quantiles
                   arguments:
                     weight_column: fuel_consumed_units
                     category_column: energy_source_code
@@ -151,6 +156,7 @@ sources:
                           min_value: 7.0
                           max_value: 30.0
               - expect_quantile_constraints:
+                  name: out_eia923__monthly_boiler_fuel__ash_content_pct__coal_quantiles
                   arguments:
                     weight_column: fuel_consumed_units
                     category_column: fuel_type_code_pudl

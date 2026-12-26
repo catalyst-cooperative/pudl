@@ -11,6 +11,7 @@ sources:
           - name: fuel_mmbtu_per_unit
             data_tests:
               - expect_quantile_constraints:
+                  name: out_eia923__generation_fuel_combined__fuel_mmbtu_per_unit__coal_oil_quantiles
                   description: |-
                     coal: The Generation Fuel table does not break different coal types out separately, so
                     we can only test the validity of the entire suite of coal records.
@@ -29,6 +30,7 @@ sources:
                         - quantile: 0.95
                           max_value: 6.6
               - expect_quantile_constraints:
+                  name: out_eia923__generation_fuel_combined__fuel_mmbtu_per_unit__dfo_quantiles
                   description: Quantile 0.05 dropped from 5.5 to 5.49 April 2025; keep an eye on it.
                   arguments:
                     weight_column: fuel_consumed_units

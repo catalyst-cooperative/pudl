@@ -77,11 +77,13 @@ sources:
           - name: capacity_mw
             data_tests:
               - expect_quantile_constraints:
+                  name: out_ferc1__yearly_steam_plants_sched402__capacity_mw__all_plants_quantiles
                   arguments:
                     constraints:
                       - quantile: 0.95
                         max_value: 2000.0
               - expect_quantile_constraints:
+                  name: out_ferc1__yearly_steam_plants_sched402__capacity_mw__steam_quantiles
                   arguments:
                     category_column: plant_type
                     constraints:
@@ -100,6 +102,7 @@ sources:
           - name: capex_per_mw
             data_tests:
               - expect_quantile_constraints:
+                  name: out_ferc1__yearly_steam_plants_sched402__capex_per_mw__quantiles
                   description: |-
                     Quantile 0.95 raised from 2.2M to 2.35M April 2025 to pass etl-fast. Demoted to warning
                     in April 2025 when quantile 0.5 rose from 600K to 740K. Investigate this in issue 4191.
@@ -130,6 +133,7 @@ sources:
           - name: opex_fuel_per_mwh
             data_tests:
               - expect_quantile_constraints:
+                  name: out_ferc1__yearly_steam_plants_sched402__opex_fuel_per_mwh__quantiles
                   arguments:
                     row_condition: opex_fuel_per_mwh>0
                     constraints:
@@ -144,6 +148,7 @@ sources:
           - name: opex_nonfuel_per_mwh
             data_tests:
               - expect_quantile_constraints:
+                  name: out_ferc1__yearly_steam_plants_sched402__opex_nonfuel_per_mwh__quantiles
                   description: |-
                     Quantile 0.95 raised from 25.0 to 25.1 April 2025 to pass etl-fast. Keep an eye on it,
                     and investigate if it gets worse.
@@ -173,6 +178,7 @@ sources:
           - name: plant_hours_connected_while_generating
             data_tests:
               - expect_quantile_constraints:
+                  name: out_ferc1__yearly_steam_plants_sched402__plant_hours_connected_while_generating__quantiles
                   description: Migrated xfail in April 2025; ~10% (weighted) report over 8760 hours.
                   config:
                     severity: warn
@@ -199,6 +205,7 @@ models:
       - name: capacity_factor
         data_tests:
           - expect_quantile_constraints:
+              name: validate_ferc1__yearly_steam_plants_sched402__capacity_factor__quantiles
               description: |-
                 Demoted to warning in April 2025 when quantile 0.5 dropped from 0.5 to 0.33 and quantile
                 0.7 dropped from 0.6 to 0.5. Investigate in issue 4194.
@@ -217,6 +224,7 @@ models:
       - name: water_limited_ratio
         data_tests:
           - expect_quantile_constraints:
+              name: validate_ferc1__yearly_steam_plants_sched402__water_limited_ratio__quantiles
               description: |-
                 Exclude reported zeros, which almost always mean "not applicable" rather than a plant
                 with no capacity. They only appear in 2021 and later, because zeros in the older DBF
@@ -234,6 +242,7 @@ models:
       - name: not_water_limited_ratio
         data_tests:
           - expect_quantile_constraints:
+              name: validate_ferc1__yearly_steam_plants_sched402__not_water_limited_ratio__quantiles
               description: |-
                 Exclude reported zeros, which almost always mean "not applicable" rather than a plant
                 with no capacity. They only appear in 2021 and later, because zeros in the older DBF
@@ -251,6 +260,7 @@ models:
       - name: peak_demand_ratio
         data_tests:
           - expect_quantile_constraints:
+              name: validate_ferc1__yearly_steam_plants_sched402__peak_demand_ratio__quantiles
               description: |-
                 Demoted to warning in April 2025 when quantile 0.05 dropped from 0.4 to 0.31.
                 Investigate in issue 4196.
@@ -268,6 +278,7 @@ models:
       - name: capability_ratio
         data_tests:
           - expect_quantile_constraints:
+              name: validate_ferc1__yearly_steam_plants_sched402__capability_ratio__median_quantiles
               arguments:
                 constraints:
                   - quantile: 0.5
@@ -277,6 +288,7 @@ models:
                       Quantile 0.5 reduced from 0.9 to 0.85 in April 2025 to pass etl-fast. Keep an eye on it,
                       and investigate if it gets worse.
           - expect_quantile_constraints:
+              name: validate_ferc1__yearly_steam_plants_sched402__capability_ratio__tail_quantiles
               description: XBRL data (post-2021) reports 0 capability for ~22% of plants, so we exclude.
               arguments:
                 row_condition: report_year < 2021 or plant_capability_mw > 0

@@ -96,6 +96,7 @@ sources:
           - name: capacity_factor
             data_tests:
               - expect_quantile_constraints:
+                  name: out_eia__monthly_generators__capacity_factor__quantiles
                   description: |-
                     Quantile 0.1 dropped from 0.04 to 0.036 in April 2025. Keep an eye on it, and
                     investigate if it gets worse.
@@ -115,6 +116,7 @@ sources:
           - name: fuel_cost_per_mmbtu
             data_tests:
               - expect_quantile_constraints:
+                  name: out_eia__monthly_generators__fuel_cost_per_mmbtu__coal_quantiles
                   arguments:
                     weight_column: total_mmbtu
                     category_column: fuel_type_code_pudl
@@ -128,6 +130,7 @@ sources:
                         - quantile: 0.95
                           max_value: 4.5
               - expect_quantile_constraints:
+                  name: out_eia__monthly_generators__fuel_cost_per_mmbtu__gas_quantiles
                   description: |-
                     Quantile 0.05 dropped from 1.65 to 1.489 in April 2025. Keep an eye on it, and
                     investigate if it gets worse. Historical note, EIA natural gas reporting really only
@@ -148,6 +151,7 @@ sources:
           - name: fuel_cost_per_mwh
             data_tests:
               - expect_quantile_constraints:
+                  name: out_eia__monthly_generators__fuel_cost_per_mwh__coal_quantiles
                   arguments:
                     weight_column: net_generation_mwh
                     category_column: fuel_type_code_pudl
@@ -161,6 +165,7 @@ sources:
                         - quantile: 0.95
                           max_value: 50.0
               - expect_quantile_constraints:
+                  name: out_eia__monthly_generators__fuel_cost_per_mwh__gas_quantiles
                   description: |-
                     Demoted to warning in April 2025 when quantile 0.5 dropped from 20.0 to 16.42.
                     Investigate in issue 4187. Historical note, EIA natural gas reporting really only
@@ -183,6 +188,7 @@ sources:
           - name: unit_heat_rate_mmbtu_per_mwh
             data_tests:
               - expect_quantile_constraints:
+                  name: out_eia__monthly_generators__unit_heat_rate_mmbtu_per_mwh__gas_quantiles
                   description: |-
                     Quantile 0.05 has gradually been dropping as combined-cycle turbines become more
                     efficient and come to dominate gas generation, while open cycle combustion turbines
@@ -204,6 +210,7 @@ sources:
                         - quantile: 0.95
                           max_value: 13.0
               - expect_quantile_constraints:
+                  name: out_eia__monthly_generators__unit_heat_rate_mmbtu_per_mwh__coal_quantiles
                   arguments:
                     weight_column: net_generation_mwh
                     category_column: fuel_type_code_pudl

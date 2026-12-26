@@ -282,6 +282,7 @@ sources:
           - name: capacity_factor
             data_tests:
               - expect_quantile_constraints:
+                  name: out_eia__yearly_generators__capacity_factor__gas_quantiles
                   description: Historical note, EIA natural gas reporting really only becomes usable in 2015.
                   arguments:
                     weight_column: capacity_mw
@@ -297,6 +298,7 @@ sources:
                         - quantile: 0.95
                           max_value: 0.95
               - expect_quantile_constraints:
+                  name: out_eia__yearly_generators__capacity_factor__coal_quantiles
                   description: |-
                     Quantile 0.6 dropped from 0.5 to 0.444 in April 2025. Keep an eye on it, and investigate
                     if it gets worse.
@@ -317,6 +319,7 @@ sources:
           - name: fuel_cost_per_mmbtu
             data_tests:
               - expect_quantile_constraints:
+                  name: out_eia__yearly_generators__fuel_cost_per_mmbtu__coal_quantiles
                   arguments:
                     weight_column: total_mmbtu
                     category_column: fuel_type_code_pudl
@@ -330,6 +333,7 @@ sources:
                         - quantile: 0.95
                           max_value: 4.5
               - expect_quantile_constraints:
+                  name: out_eia__yearly_generators__fuel_cost_per_mmbtu__gas_quantiles
                   description: |-
                     Quantile 0.05 dropped from 1.65 to 1.63 (etl-fast), and quantile 0.95 rose from 8.0 to
                     8.08, in April 2025. Keep an eye on it, and investigate if it gets worse. Historical
@@ -350,6 +354,7 @@ sources:
           - name: fuel_cost_per_mwh
             data_tests:
               - expect_quantile_constraints:
+                  name: out_eia__yearly_generators__fuel_cost_per_mwh__coal_quantiles
                   arguments:
                     weight_column: net_generation_mwh
                     category_column: fuel_type_code_pudl
@@ -363,6 +368,7 @@ sources:
                         - quantile: 0.95
                           max_value: 50.0
               - expect_quantile_constraints:
+                  name: out_eia__yearly_generators__fuel_cost_per_mwh__gas_quantiles
                   description: |-
                     Demoted to warning in April 2025 when quantile 0.5 dropped from 20.0 to 16.55.
                     Investigate in issue 4188. Historical note, EIA natural gas reporting really only
@@ -385,6 +391,7 @@ sources:
           - name: unit_heat_rate_mmbtu_per_mwh
             data_tests:
               - expect_quantile_constraints:
+                  name: out_eia__yearly_generators__unit_heat_rate_mmbtu_per_mwh__gas_quantiles
                   description: Historical note, EIA natural gas reporting really only becomes usable in 2015.
                   arguments:
                     weight_column: net_generation_mwh
@@ -400,6 +407,7 @@ sources:
                         - quantile: 0.95
                           max_value: 13.0
               - expect_quantile_constraints:
+                  name: out_eia__yearly_generators__unit_heat_rate_mmbtu_per_mwh__coal_quantiles
                   arguments:
                     weight_column: net_generation_mwh
                     category_column: fuel_type_code_pudl
