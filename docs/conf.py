@@ -15,14 +15,9 @@ import os
 import pathlib
 import shutil
 
-import jinja2
-
 from pudl import PUDL_DOCS_PATH
 from pudl.docs.build import generate_all, remove_generated_files
 from pudl.docs.citations import BIBTEX_DEFAULT_STYLE, BIBTEX_FILES
-from pudl.docs.ferc import form_page_context
-from pudl.metadata.classes import all_resources
-from pudl.metadata.ferc import FERC_FORMS
 
 # -- Path setup --------------------------------------------------------------
 # We are building and installing the pudl package in order to get access to
@@ -235,38 +230,14 @@ html_js_files = ["open-details-on-anchor.js"]
 
 
 # -- Custom build operations -------------------------------------------------
-def ferc_metadata_to_rst(app):
-    """Render each FERC form's compiled schedules and accounts as a data dictionary."""
-    print("Exporting FERC schedule and account metadata to RST.")
-    # autoescape=False: the template produces RST, not HTML. See citations_media_to_rst.
-    env = jinja2.Environment(
-        loader=jinja2.FileSystemLoader(PUDL_DOCS_PATH / "templates"),
-        autoescape=False,  # noqa: S701
-        trim_blocks=True,
-        lstrip_blocks=True,
-    )
-    template = env.get_template("ferc_schedules_accounts.rst.jinja")
-    pudl_ref_names = {res.name: res.sphinx_ref_name for res in all_resources()}
-    for form in FERC_FORMS:
-        context = form_page_context(form, pudl_ref_names)
-        (
-            PUDL_DOCS_PATH / f"data_dictionaries/ferc{form}_schedules_accounts.rst"
-        ).write_text(template.render(**context), encoding="utf-8")
-
-
 def generate_docs_content(app):
     """Generate the dynamic documentation pages before the build starts."""
     generate_all(PUDL_DOCS_PATH)
-    ferc_metadata_to_rst(app)
 
 
 def cleanup_generated_files(app, exception):
     """Remove generated files when the build is finished."""
     remove_generated_files(PUDL_DOCS_PATH)
-    for form in FERC_FORMS:
-        (
-            PUDL_DOCS_PATH / f"data_dictionaries/ferc{form}_schedules_accounts.rst"
-        ).unlink(missing_ok=True)
 
 
 def cleanup_docs_img_hack_dir(app, exception):

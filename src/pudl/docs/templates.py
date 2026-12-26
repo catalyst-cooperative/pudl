@@ -5,7 +5,7 @@ from pydantic import DirectoryPath
 
 
 def get_environment(
-    templates_dir: DirectoryPath, autoescape: bool = True
+    templates_dir: DirectoryPath, autoescape: bool = True, trim_blocks: bool = False
 ) -> jinja2.Environment:
     """Return a Jinja environment that loads templates from ``templates_dir``.
 
@@ -21,6 +21,8 @@ def get_environment(
             that produce RST containing hand-written markup (hyperlinks, or
             apostrophes in headings) need this to be False, since escaping
             would corrupt that markup. Only disable it for trusted input.
+        trim_blocks: Whether to drop the whitespace around block tags, so that tags
+            on their own lines leave no blank lines behind.
 
     Returns:
         A Jinja environment rooted at ``templates_dir``.
@@ -28,4 +30,6 @@ def get_environment(
     return jinja2.Environment(
         loader=jinja2.FileSystemLoader(templates_dir),
         autoescape=autoescape,  # noqa: S701
+        trim_blocks=trim_blocks,
+        lstrip_blocks=trim_blocks,
     )

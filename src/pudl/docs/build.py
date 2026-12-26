@@ -15,16 +15,17 @@ from pudl.docs.data_dictionary import (
     usage_warnings_to_rst,
 )
 from pudl.docs.data_sources import data_source_page_paths, data_sources_to_rst
+from pudl.docs.ferc import ferc_page_paths, ferc_schedules_accounts_to_rst
 
 
 def generate_all(docs_dir: Path = PUDL_DOCS_PATH) -> None:
     """Generate all dynamic documentation content under ``docs_dir``.
 
-    Runs, in order, the data dictionary, data source, Citations & Media, code table
-    and usage warnings generators. Everything written here is listed by
-    :func:`generated_files` (plus the CSV directory removed by
-    :func:`remove_generated_files`), so a new generator must be added to both
-    this function and that registry. Existing generated files are overwritten.
+    Runs, in order, the data dictionary, data source, FERC schedule and account,
+    Citations & Media, code table and usage warnings generators. Everything written
+    here is listed by :func:`generated_files` (plus the CSV directory removed by
+    :func:`remove_generated_files`), so a new generator must be added to both this
+    function and that registry. Existing generated files are overwritten.
 
     Args:
         docs_dir: The documentation source directory.
@@ -37,6 +38,7 @@ def generate_all(docs_dir: Path = PUDL_DOCS_PATH) -> None:
     """
     data_dictionary_to_rst(docs_dir)
     data_sources_to_rst(docs_dir)
+    ferc_schedules_accounts_to_rst(docs_dir)
     citations_media_to_rst(docs_dir)
     codes_to_rst(docs_dir)
     usage_warnings_to_rst(docs_dir)
@@ -54,14 +56,15 @@ def generated_files(docs_dir: Path = PUDL_DOCS_PATH) -> list[Path]:
         docs_dir: The documentation source directory.
 
     Returns:
-        Paths of the data dictionary, code tables, data source and Citations &
-        Media pages. The files need not exist.
+        Paths of the data dictionary, code tables, data source, FERC form
+        and Citations & Media pages. The files need not exist.
     """
     return [
         docs_dir / DATA_DICTIONARY_RST,
         docs_dir / CODES_RST,
         docs_dir / USAGE_WARNINGS_RST,
         *data_source_page_paths(docs_dir),
+        *ferc_page_paths(docs_dir),
         *citations_media_page_paths(docs_dir),
     ]
 

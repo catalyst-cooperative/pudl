@@ -183,6 +183,7 @@ def data_sources_to_rst(
     Raises:
         FileNotFoundError: If the ``data_sources/`` output directory is missing.
         jinja2.TemplateNotFound: If a source has no child template.
+        ValueError: If a table isn't listed on any data source page.
     """
     logger.info("Exporting data source metadata to RST.")
     resources = all_resources()

@@ -11,9 +11,16 @@ anchor (``#ferc1-account-101-1``).
 
 import re
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any
 
-from pudl.metadata.ferc import load_compiled_metadata
+import pudl.logging_helpers
+from pudl import PUDL_DOCS_PATH
+from pudl.docs.templates import get_environment
+from pudl.metadata.classes import all_resources
+from pudl.metadata.ferc import FERC_FORMS, load_compiled_metadata
+
+logger = pudl.logging_helpers.get_logger(__name__)
 
 PREVIEW_URL = "https://data.catalyst.coop/preview"
 """Base URL of the PUDL Data Viewer table previews."""
@@ -253,3 +260,40 @@ def form_page_context(form: str, pudl_ref_names: Mapping[str, str]) -> dict[str,
         "charts": _charts(form, accounts),
         "account_count": len(accounts),
     }
+
+
+def ferc_page_paths(docs_dir: Path = PUDL_DOCS_PATH) -> list[Path]:
+    """Return the paths of the generated schedule and account pages.
+
+    Args:
+        docs_dir: The documentation source directory.
+
+    Returns:
+        One path per form in :data:`pudl.metadata.ferc.FERC_FORMS`, in the same order.
+        The files need not exist yet.
+    """
+    return [
+        docs_dir / "data_dictionaries" / f"ferc{form}_schedules_accounts.rst"
+        for form in FERC_FORMS
+    ]
+
+
+def ferc_schedules_accounts_to_rst(docs_dir: Path = PUDL_DOCS_PATH) -> None:
+    """Write a page of schedules and accounts for every FERC form.
+
+    Args:
+        docs_dir: The documentation source directory. It must contain the
+            ``ferc_schedules_accounts.rst.jinja`` template and an existing
+            ``data_dictionaries/`` output directory.
+
+    Raises:
+        ValueError: If a schedule refers to a table or account that doesn't exist.
+    """
+    logger.info("Exporting FERC schedule and account metadata to RST.")
+    # The template produces RST, not HTML, so escaping would corrupt it.
+    env = get_environment(docs_dir / "templates", autoescape=False, trim_blocks=True)
+    template = env.get_template("ferc_schedules_accounts.rst.jinja")
+    pudl_ref_names = {res.name: res.sphinx_ref_name for res in all_resources()}
+    for form, path in zip(FERC_FORMS, ferc_page_paths(docs_dir), strict=True):
+        context = form_page_context(form, pudl_ref_names)
+        path.write_text(template.render(**context), encoding="utf-8")
