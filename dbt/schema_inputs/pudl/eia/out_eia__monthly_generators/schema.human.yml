@@ -97,9 +97,6 @@ sources:
             data_tests:
               - expect_quantile_constraints:
                   name: out_eia__monthly_generators__capacity_factor__coal_quantiles
-                  description: |-
-                    Quantile 0.1 dropped from 0.04 to 0.036 in April 2025. Keep an eye on it, and
-                    investigate if it gets worse.
                   arguments:
                     weight_column: capacity_mw
                     row_condition: capacity_factor<>0.0
@@ -107,7 +104,7 @@ sources:
                     constraints:
                       coal:
                         - quantile: 0.1
-                          min_value: 0.036
+                          min_value: 0.04
                         - quantile: 0.6
                           min_value: 0.5
                           max_value: 0.9
@@ -147,10 +144,7 @@ sources:
                           max_value: 4.5
               - expect_quantile_constraints:
                   name: out_eia__monthly_generators__fuel_cost_per_mmbtu__gas_quantiles
-                  description: |-
-                    Quantile 0.05 dropped from 1.65 to 1.489 in April 2025. Keep an eye on it, and
-                    investigate if it gets worse. Historical note, EIA natural gas reporting really only
-                    becomes usable in 2015.
+                  description: Historical note, EIA natural gas reporting really only becomes usable in 2015.
                   arguments:
                     weight_column: total_mmbtu
                     row_condition: report_date>=CAST('2015-01-01' AS DATE)
@@ -158,7 +152,7 @@ sources:
                     constraints:
                       gas:
                         - quantile: 0.05
-                          min_value: 1.48
+                          min_value: 1.65
                         - quantile: 0.5
                           min_value: 2.0
                           max_value: 4.0

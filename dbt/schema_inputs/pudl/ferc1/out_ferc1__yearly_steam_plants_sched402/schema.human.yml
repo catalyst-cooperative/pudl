@@ -86,9 +86,6 @@ sources:
             data_tests:
               - expect_quantile_constraints:
                   name: out_ferc1__yearly_steam_plants_sched402__opex_nonfuel_per_mwh__quantiles
-                  description: |-
-                    Quantile 0.95 raised from 25.0 to 25.1 April 2025 to pass etl-fast. Keep an eye on it,
-                    and investigate if it gets worse.
                   arguments:
                     row_condition: opex_nonfuel_per_mwh>0
                     constraints:
@@ -98,7 +95,7 @@ sources:
                       - quantile: 0.05
                         min_value: 1.2
                       - quantile: 0.95
-                        max_value: 25.1
+                        max_value: 25.0
                     weight_column: net_generation_mwh
           - name: plant_hours_connected_while_generating
             data_tests:
@@ -207,11 +204,8 @@ models:
               arguments:
                 constraints:
                   - quantile: 0.5
-                    min_value: 0.85
+                    min_value: 0.9
                     max_value: 0.98
-                    description: |-
-                      Quantile 0.5 reduced from 0.9 to 0.85 in April 2025 to pass etl-fast. Keep an eye on it,
-                      and investigate if it gets worse.
           - expect_quantile_constraints:
               name: validate_ferc1__yearly_steam_plants_sched402__capability_ratio__tail_quantiles
               description: XBRL data (post-2021) reports 0 capability for ~22% of plants, so we exclude.

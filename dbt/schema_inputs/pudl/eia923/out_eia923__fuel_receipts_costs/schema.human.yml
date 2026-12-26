@@ -25,8 +25,6 @@ sources:
               - expect_quantile_constraints:
                   name: out_eia923__fuel_receipts_costs__fuel_mmbtu_per_unit__quantiles
                   description: |-
-                    BIT: April 2025 - reduced bounds for quantile 0.05 from 18 to 17.5 to permit passing in
-                    etl-fast. Keep an eye on this, and investigate if it falls further.
                     OG: Based on values given in the EIA 923 instructions, but with the lower bound set by
                     the expected lower bound of heat content on blast furnace gas (since there were "other"
                     gasses with bounds lower than the expected 0.32 in the data)
@@ -36,7 +34,7 @@ sources:
                     constraints:
                       BIT:
                         - quantile: 0.05
-                          min_value: 17.5
+                          min_value: 18.0
                         - quantile: 0.5
                           min_value: 20.5
                           max_value: 26.5

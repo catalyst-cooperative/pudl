@@ -102,9 +102,6 @@ sources:
                           max_value: 0.12
               - expect_quantile_constraints:
                   name: out_eia923__monthly_boiler_fuel__fuel_mmbtu_per_unit__coal_oil_quantiles
-                  description: |-
-                    oil: Quantile 0.05 dropped from 5.0 to 4.99 April 2025. Keep an eye on it and
-                    investigate if it drops further.
                   arguments:
                     weight_column: fuel_consumed_units
                     category_column: fuel_type_code_pudl
@@ -115,7 +112,7 @@ sources:
                           max_value: 30.0
                       oil:
                         - quantile: 0.05
-                          min_value: 4.9
+                          min_value: 5.0
                         - quantile: 0.95
                           max_value: 6.6
           - name: sulfur_content_pct
