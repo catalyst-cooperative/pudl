@@ -575,17 +575,18 @@ def _core_rus7__yearly_energy_purchased(
         raw_df=raw_rus7__energy_purchased,
         boolean_columns_to_fix=["is_supplier_eia_respondent"],
     )
-    # Convert units
+    # Convert units. Prices per kWh have to be converted before quantities in kWh,
+    # because their column names also end with "_kwh".
     df = rus.convert_units(
         df,
+        old_unit="cents_per_kwh",
+        new_unit="dollars_per_mwh",
+        converter=10,
+    ).pipe(
+        rus.convert_units,
         old_unit="kwh",
         new_unit="mwh",
         converter=0.001,
-    ).pipe(
-        rus.convert_units,
-        old_unit="cents_per_mwh",
-        new_unit="dollars_per_mwh",
-        converter=0.01,
     )
     # Spot fix fuel_types
     df["fuel_type"] = df.fuel_type.replace(
