@@ -38,19 +38,8 @@
         - the upper bound (from the test yaml)
 #}
 {% set expression %}
-with
-{% for constraint in kwargs.constraints %}
-    Quantile_{{ loop.index }} as
-    (
-    {% if kwargs.weight_column %}{{ weighted_quantile(model, column_name, weight_column, constraint.quantile, row_condition) }}
-    {% else %}select percentile_cont({{ constraint.quantile }}) within group (order by {{ column_name }}) as interpolated_value from {{ model }} {% if row_condition %}where {{ row_condition }}{% endif %}
-    {% endif %}
-    ){% if not loop.last %},{% endif %}
-{% endfor %}
-{% for constraint in kwargs.constraints %}
-select {{ constraint.quantile }} as quantile, interpolated_value, {{ constraint.min_value | default("NULL") }} as min_value, {{ constraint.max_value | default("NULL") }} as max_value from Quantile_{{ loop.index }}
-{% if not loop.last %}UNION ALL{% endif %}
-{% endfor %}
+SELECT quantile, quantile_value, min_value, max_value
+FROM ({{ quantile_constraint_results(model, column_name, kwargs.constraints, weight_column, row_condition) }})
 {% endset %}
 
 {# Print out some convenience info to:

@@ -592,6 +592,16 @@ not ``--asset-select`` for **Dagster** selection syntax.
 
     $ dbt_helper validate --select "test_name:expect_quantile_constraints"
 
+Some things to keep in mind when interpreting the results:
+
+* The value of a quantile is the smallest value in the data for which at least that
+  fraction of the total weight is at or below it, so it's always a reported value.
+* Quantile checks only run against the full ETL outputs (the ``etl-full`` target). The
+  expectations describe the whole history of the data, and the few years included in the
+  fast ETL can have legitimately different distributions.
+* If there's no data to check, the test fails and the value is shown as ``None``. This
+  usually means that the ``row_condition`` doesn't match any records.
+
 In this example, we're running quantile checks for ``out_eia__yearly_generators``.
 
 .. code-block:: console

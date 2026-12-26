@@ -13,6 +13,42 @@ macros:
       - name: source_name
         type: string
         description: Name of dbt source corresponding to table. This should be either 'pudl' or 'ferceqr'. Defaults to 'pudl'
+  - name: weighted_quantile
+    description: Calculate a weighted quantile, defined as the smallest value for which at least the given fraction of the total weight is at or below that value. Returns NULL if there are no records with a finite value and a positive weight.
+    arguments:
+      - name: model
+        type: string
+        description: The table or model containing the data.
+      - name: column_name
+        type: string
+        description: Numeric column to calculate the quantile of.
+      - name: weight_col
+        type: string
+        description: Numeric column (or SQL expression) to weight the records by.
+      - name: quantile
+        type: float
+        description: The quantile to calculate, between 0 and 1.
+      - name: row_condition
+        type: string
+        description: Optional SQL condition used to filter the records.
+  - name: quantile_constraint_results
+    description: Logic behind the expect_quantile_constraints data test. Returns one row per constraint with the observed quantile, its bounds, and whether it passes. Constraints with no data to check do not pass.
+    arguments:
+      - name: model
+        type: string
+        description: The table or model to check.
+      - name: column_name
+        type: string
+        description: Numeric column to check.
+      - name: constraints
+        type: list[dict[string, float]]
+        description: List of constraints, each with a quantile and a min_value, a max_value, or both.
+      - name: weight_column
+        type: string
+        description: Optional numeric column to weight the records by. Without it, all records are weighted equally.
+      - name: row_condition
+        type: string
+        description: Optional SQL condition used to filter the records.
   - name: subcomponents_sum_to_total_check
     description: Logic behind the subcomponents_sum_to_total data test, which checks that subcomponent records sum to a reported total record within each group. Subcomponents and totals are identified by the values of one or more categorical columns.
     arguments:

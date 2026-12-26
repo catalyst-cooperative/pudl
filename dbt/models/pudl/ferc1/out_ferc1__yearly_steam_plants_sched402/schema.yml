@@ -217,12 +217,11 @@ models:
         data_tests:
           - expect_quantile_constraints:
               description: |-
-                Demoted to warning in April 2025 when quantile 0.05 dropped from 0.6 to 0.0. Investigate
-                in issue 4197. Quantile 0.5 dropped from 0.89 to 0.88 in April 2025. Keep an eye on it,
-                and investigate if it gets worse.
-              config:
-                severity: warn
+                Exclude reported zeros, which almost always mean "not applicable" rather than a plant
+                with no capacity. They only appear in 2021 and later, because zeros in the older DBF
+                data are converted to nulls when it is extracted. See issue 5909.
               arguments:
+                row_condition: water_limited_ratio > 0
                 constraints:
                   - quantile: 0.5
                     min_value: 0.88
@@ -235,11 +234,11 @@ models:
         data_tests:
           - expect_quantile_constraints:
               description: |-
-                Demoted to warning in April 2025 when quantile 0.05 dropped from 0.7 to 0.0. Investigate
-                in issue 4195.
-              config:
-                severity: warn
+                Exclude reported zeros, which almost always mean "not applicable" rather than a plant
+                with no capacity. They only appear in 2021 and later, because zeros in the older DBF
+                data are converted to nulls when it is extracted. See issue 5909.
               arguments:
+                row_condition: not_water_limited_ratio > 0
                 constraints:
                   - quantile: 0.5
                     min_value: 0.92
