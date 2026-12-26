@@ -50,10 +50,9 @@ def data_dictionary_to_rst(docs_dir: Path = PUDL_DOCS_PATH) -> None:
     """Write the PUDL database data dictionary page as RST.
 
     Builds a :class:`~pudl.metadata.classes.Package` from every table returned by
-    :func:`~pudl.metadata.classes.all_resources` except those in
-    :data:`SKIPPED_TABLES`, sorts the fields of each table by name, and renders the
-    package with :func:`package_to_rst` into :data:`DATA_DICTIONARY_RST`. An existing
-    file is overwritten.
+    :func:`~pudl.metadata.classes.all_resources`, sorts the fields of each table by
+    name, and renders the package with :func:`package_to_rst` into
+    :data:`DATA_DICTIONARY_RST`. An existing file is overwritten.
 
     Args:
         docs_dir: The documentation source directory. It must contain the
