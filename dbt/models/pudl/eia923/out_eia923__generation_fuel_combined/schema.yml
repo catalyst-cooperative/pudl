@@ -88,39 +88,37 @@ sources:
           - name: fuel_mmbtu_per_unit
             data_tests:
               - expect_quantile_constraints:
+                  name: out_eia923__generation_fuel_combined__fuel_mmbtu_per_unit__coal_oil_quantiles
                   description: |-
-                    The Generation Fuel table does not break different coal types out separately, so we can
-                    only test the validity of the entire suite of coal records.
+                    coal: The Generation Fuel table does not break different coal types out separately, so
+                    we can only test the validity of the entire suite of coal records.
                   arguments:
-                    row_condition: fuel_type_code_pudl='coal'
-                    constraints:
-                      - quantile: 0.5
-                        min_value: 10.0
-                        max_value: 30.0
                     weight_column: fuel_consumed_units
+                    category_column: fuel_type_code_pudl
+                    constraints:
+                      coal:
+                        - quantile: 0.5
+                          min_value: 10.0
+                          max_value: 30.0
+                      oil:
+                        - quantile: 0.05
+                          min_value: 5.0
+                        - quantile: 0.95
+                          max_value: 6.6
               - expect_quantile_constraints:
-                  description: Quantile 0.05 dropped from 5.5 to 5.49 April 2025; keep an eye on it.
+                  name: out_eia923__generation_fuel_combined__fuel_mmbtu_per_unit__dfo_quantiles
                   arguments:
-                    row_condition: fuel_type_code_agg='DFO'
-                    constraints:
-                      - quantile: 0.05
-                        min_value: 5.4
-                      - quantile: 0.95
-                        max_value: 6.0
-                      - quantile: 0.5
-                        min_value: 5.75
-                        max_value: 5.85
                     weight_column: fuel_consumed_units
-              - expect_quantile_constraints:
-                  description: Quantile 0.05 dropped from 5.0 to 4.79 April 2025; keep an eye on it.
-                  arguments:
-                    row_condition: fuel_type_code_pudl='oil'
+                    category_column: fuel_type_code_agg
                     constraints:
-                      - quantile: 0.05
-                        min_value: 4.7
-                      - quantile: 0.95
-                        max_value: 6.6
-                    weight_column: fuel_consumed_units
+                      DFO:
+                        - quantile: 0.05
+                          min_value: 5.5
+                        - quantile: 0.5
+                          min_value: 5.75
+                          max_value: 5.85
+                        - quantile: 0.95
+                          max_value: 6.0
           - name: fuel_consumed_mmbtu
           - name: fuel_consumed_for_electricity_mmbtu
           - name: net_generation_mwh

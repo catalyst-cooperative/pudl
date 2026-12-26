@@ -1,41 +1,19 @@
 {% test expect_quantile_constraints(model, column_name,
                                            constraints,
                                            weight_column=None,
-                                           group_by=None,
                                            row_condition=None,
-                                           strictly=False
+                                           category_column=None
                                            ) %}
-with
-{% for constraint in constraints %}
-constraint_{{ loop.index0 }} as (
-{% if weight_column %}
-{{ test_expect_column_weighted_quantile_values_to_be_between(
-    model=model,
-    column_name=column_name,
-    quantile=constraint.quantile,
-    weight_column=weight_column,
-    min_value=constraint.min_value|default(None),
-    max_value=constraint.max_value|default(None),
-    group_by=group_by,
-    row_condition=row_condition,
-    strictly=strictly
+
+-- Expectations are based on the full history of the data. The fast ETL only includes a
+-- few years, whose distributions (especially of prices) can be legitimately different.
+{{ config(
+  enabled=(target.name == 'etl-full')
 ) }}
-{% else %}
-{{ dbt_expectations.test_expect_column_quantile_values_to_be_between(
-    model=model,
-    column_name=column_name,
-    quantile=constraint.quantile,
-    min_value=constraint.min_value|default(None),
-    max_value=constraint.max_value|default(None),
-    group_by=group_by,
-    row_condition=row_condition,
-    strictly=strictly
-) }}
-{% endif %}
-){%- if not loop.last %},{%- endif %} -- end constraint_{{ loop.index0 }}
-{% endfor %}
-{% for constraint in constraints %}
-select distinct '{{ constraint.quantile }}' as quantile, expression from constraint_{{ loop.index0 }}
-{% if not loop.last %}UNION ALL{% endif %}
-{% endfor %}
+
+-- The logic is in a macro so that we can unit test it, and use it to debug failures.
+SELECT category, quantile, quantile_value, min_value, max_value
+FROM ({{ quantile_constraint_results(model, column_name, constraints, weight_column, row_condition, category_column) }}) AS results
+WHERE NOT passes
+
 {% endtest %}

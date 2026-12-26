@@ -30,12 +30,6 @@ from pudl.scripts.dbt_helper import (
 
 GivenExpect = namedtuple("GivenExpect", ["given", "expect"])
 
-TEMPLATE = {
-    "data_col": "data",
-    "query": "",
-    "weight_col": "weight",
-}
-
 
 @pytest.fixture
 def schema_factory():
@@ -509,113 +503,6 @@ def test__calculate_row_counts_(case, mocker):
         f"was not used in the SQL: {sql_arg}"
     )
     assert "COUNT(*)" in sql_arg.upper(), f"SQL is missing a row count: {sql_arg}"
-
-
-GENERATE_QUANTILE_BOUNDS = [
-    GivenExpect(
-        given=[dict(title="Hi only", hi_q=0, hi_bound=1, **TEMPLATE)],
-        expect=[
-            {
-                "expect_quantile_constraints": {
-                    "row_condition": "",
-                    "weight_column": "weight",
-                    "constraints": [
-                        {
-                            "quantile": 0,
-                            "max_value": 1,
-                        }
-                    ],
-                }
-            }
-        ],
-    ),
-    GivenExpect(
-        given=[dict(title="Low only", low_q=0, low_bound=1, **TEMPLATE)],
-        expect=[
-            {
-                "expect_quantile_constraints": {
-                    "row_condition": "",
-                    "weight_column": "weight",
-                    "constraints": [
-                        {
-                            "quantile": 0,
-                            "min_value": 1,
-                        }
-                    ],
-                }
-            }
-        ],
-    ),
-    GivenExpect(
-        given=[
-            dict(title="Both", low_q=0, low_bound=1, hi_q=2, hi_bound=3, **TEMPLATE)
-        ],
-        expect=[
-            {
-                "expect_quantile_constraints": {
-                    "row_condition": "",
-                    "weight_column": "weight",
-                    "constraints": [
-                        {
-                            "quantile": 0,
-                            "min_value": 1,
-                        },
-                        {
-                            "quantile": 2,
-                            "max_value": 3,
-                        },
-                    ],
-                }
-            },
-        ],
-    ),
-    GivenExpect(
-        given=[
-            dict(title="Median", low_q=0, low_bound=1, hi_q=0, hi_bound=3, **TEMPLATE)
-        ],
-        expect=[
-            {
-                "expect_quantile_constraints": {
-                    "row_condition": "",
-                    "weight_column": "weight",
-                    "constraints": [
-                        {
-                            "quantile": 0,
-                            "min_value": 1,
-                            "max_value": 3,
-                        }
-                    ],
-                }
-            },
-        ],
-    ),
-    GivenExpect(
-        given=[
-            dict(
-                title="One-tailed",
-                low_q=False,
-                low_bound=False,
-                hi_q=0,
-                hi_bound=1,
-                **TEMPLATE,
-            )
-        ],
-        expect=[
-            {
-                "expect_quantile_constraints": {
-                    "row_condition": "",
-                    "weight_column": "weight",
-                    "constraints": [
-                        {
-                            "quantile": 0,
-                            "max_value": 1,
-                        }
-                    ],
-                }
-            }
-        ],
-    ),
-]
 
 
 @pytest.mark.parametrize(

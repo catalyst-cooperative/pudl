@@ -74,6 +74,14 @@ def weighted_quantile(data: pd.Series, weights: pd.Series, quantile: float) -> f
     distribution, and calculate the values that the scaled distribution will have at
     various quantiles.
 
+    The weighted quantile is the smallest value in the data for which at least a fraction
+    ``quantile`` of the total weight is at or below that value. This means the result is
+    always a value which appears in the data. Records with null or infinite data or
+    weights are ignored, as are records whose weights aren't positive.
+
+    This needs to stay consistent with the ``weighted_quantile`` dbt macro in
+    ``dbt/macros/weighted_quantile.sql``, which is what our data validation tests use.
+
     Args:
         data: A series containing numeric data.
         weights: Weights to use in scaling the data. Must have the same length as data.
@@ -92,22 +100,13 @@ def weighted_quantile(data: pd.Series, weights: pd.Series, quantile: float) -> f
         pd.DataFrame({"data": data, "weights": weights})
         .replace([np.inf, -np.inf], np.nan)
         .dropna()
-        # dbt weighted quantiles detour: the following group/sum operation is necessary to
-        # match our weighted quantile definition in dbt, which treats repeated data values
-        # as an n-way tie and pools the weights. see "Migrate vs_bounds" issue on github
-        # for details:
-        # https://github.com/catalyst-cooperative/pudl/issues/4106#issuecomment-2810774598
-        .groupby("data")
-        .sum()
-        .reset_index()
-        # /end dbt weighted quantiles detour
+        .query("weights > 0")
         .sort_values(by="data")
     )
-    Sn = df.weights.cumsum()  # noqa: N806
-    # This conditional is necessary because sometimes new columns get
-    # added to the EIA data, and so they won't show up in prior years.
-    if len(Sn) > 0:
-        Pn = (Sn - 0.5 * df.weights) / Sn.iloc[-1]  # noqa: N806
-        return np.interp(quantile, Pn, df.data)
+    if df.empty:
+        return np.nan
 
-    return np.nan
+    cumulative_weight = df["weights"].to_numpy(dtype=float).cumsum()
+    idx = np.searchsorted(cumulative_weight, quantile * cumulative_weight[-1])
+    # Floating point error can put the threshold just beyond the last record.
+    return float(df["data"].iloc[min(idx, len(df) - 1)])

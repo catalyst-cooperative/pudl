@@ -14,24 +14,29 @@ from pudl.validate import quality as pv
         ([1, 2, 3, 4, 5], [0, 0, 0, 1, 0], 0.5, 4),
         # Uniform weights - should behave like regular quantile
         ([1, 2, 3, 4, 5], [1, 1, 1, 1, 1], 0.5, 3),
-        ([1, 2, 3, 4], [1, 1, 1, 1], 0.5, 2.5),
+        ([1, 2, 3, 4], [1, 1, 1, 1], 0.5, 2),
         # Edge cases for quantiles
         ([1, 2, 3, 4, 5], [1, 1, 1, 1, 1], 0.0, 1),
         ([1, 2, 3, 4, 5], [1, 1, 1, 1, 1], 1.0, 5),
         # Non-uniform weights
-        ([1, 2, 3], [1, 1, 3], 0.5, 2.5),
-        ([10, 20, 40], [1, 1, 3], 0.5, 30),
+        ([1, 2, 3], [1, 1, 3], 0.5, 3),
+        ([10, 20, 40], [1, 1, 3], 0.3, 20),
         # Single data point
         ([5], [1], 0.5, 5),
         ([5], [1], 0.0, 5),
         ([5], [1], 1.0, 5),
         # Two data points
-        ([1, 3], [1, 1], 0.5, 2),
-        ([1, 3], [1, 3], 0.5, 2.5),
-        ([1, 3], [3, 1], 0.5, 1.5),
-        # Repeated values (tests the groupby logic)
-        ([1, 1, 2, 2], [1, 1, 1, 1], 0.5, 1.5),
-        ([1, 1, 3, 3], [1, 1, 1, 1], 0.5, 2),
+        ([1, 3], [1, 1], 0.5, 1),
+        ([1, 3], [1, 3], 0.5, 3),
+        ([1, 3], [3, 1], 0.5, 1),
+        # Repeated values, including when they have most of the weight
+        ([1, 1, 2, 2], [1, 1, 1, 1], 0.5, 1),
+        ([1, 1, 2, 2], [1, 1, 1, 1], 0.51, 2),
+        ([1, 5, 5, 5, 9], [1, 2, 5, 1, 1], 0.15, 5),
+        ([5, 5, 6], [48, 48, 4], 0.05, 5),
+        ([5, 5, 6], [48, 48, 4], 0.95, 5),
+        # Input order doesn't matter
+        ([3, 1, 2], [1, 1, 1], 0.5, 2),
     ],
 )
 def test_weighted_quantile(data, weights, quantile, expected):
@@ -84,12 +89,15 @@ def test_weighted_quantile_nan_cases(data, weights, quantile):
     "data,weights,quantile,expected",
     [
         # Data with inf values - function filters out inf but processes remaining data
-        ([1, np.inf, 3], [1, 1, 1], 0.5, 2.0),
-        ([1, -np.inf, 3], [1, 1, 1], 0.5, 2.0),
+        ([1, np.inf, 3], [1, 1, 1], 1.0, 3),
+        ([1, -np.inf, 3], [1, 1, 1], 0.0, 1),
         # NaN weights - function filters out rows with NaN weights
-        ([1, 2, 3], [1, np.nan, 1], 0.5, 2.0),
+        ([1, 2, 3], [1, np.nan, 1], 0.51, 3),
         # Mix of NaN and inf - function filters out problematic rows
-        ([1, np.nan, np.inf, 4], [1, 1, 1, 1], 0.5, 2.5),
+        ([1, np.nan, np.inf, 4], [1, 1, 1, 1], 0.5, 1),
+        # Zero and negative weights - function filters out those rows
+        ([1, 2, 3], [0, 1, 1], 0.0, 2),
+        ([1, 2, 3], [-5, 1, 1], 0.5, 2),
     ],
 )
 def test_weighted_quantile_filtering(data, weights, quantile, expected):

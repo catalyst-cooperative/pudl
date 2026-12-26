@@ -597,6 +597,11 @@ extend-select = ["NPY201"] # preview rule to easy migration to Numpy 2.0
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"] # Ignore unused imports
 "tests/*" = ["D"]
+# Marimo notebooks are Python files, but have different conventions than real modules.
+# Ruff can only select files by path, so exempt the places where notebooks live. For
+# notebooks elsewhere, add "# ruff: noqa" as the first line. Marimo preserves it.
+"notebooks/*" = ["ALL"]
+"devtools/dbt-quantile-constraints/*" = ["ALL"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["pudl"]

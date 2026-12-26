@@ -29,28 +29,20 @@
 {% set column_name = kwargs.column_name %}
 {% set weight_column = kwargs.weight_column %}
 {% set row_condition = kwargs.row_condition %}
+{% set category_column = kwargs.category_column %}
 
 {# Construct a SQL query (but do not run it yet) to fetch:
     - for each constraint,
+        - the category (from the test yaml, if there's a category_column)
         - the quantile (from the test yaml)
         - the computed quantile value (based on the data)
         - the lower bound (from the test yaml)
         - the upper bound (from the test yaml)
+        - whether the constraint passes
 #}
 {% set expression %}
-with
-{% for constraint in kwargs.constraints %}
-    Quantile_{{ loop.index }} as
-    (
-    {% if kwargs.weight_column %}{{ weighted_quantile(model, column_name, weight_column, constraint.quantile, row_condition) }}
-    {% else %}select percentile_cont({{ constraint.quantile }}) within group (order by {{ column_name }}) as interpolated_value from {{ model }} {% if row_condition %}where {{ row_condition }}{% endif %}
-    {% endif %}
-    ){% if not loop.last %},{% endif %}
-{% endfor %}
-{% for constraint in kwargs.constraints %}
-select {{ constraint.quantile }} as quantile, interpolated_value, {{ constraint.min_value | default("NULL") }} as min_value, {{ constraint.max_value | default("NULL") }} as max_value from Quantile_{{ loop.index }}
-{% if not loop.last %}UNION ALL{% endif %}
-{% endfor %}
+SELECT category, quantile, quantile_value, min_value, max_value, passes
+FROM ({{ quantile_constraint_results(model, column_name, kwargs.constraints, weight_column, row_condition, category_column) }})
 {% endset %}
 
 {# Print out some convenience info to:
@@ -61,25 +53,31 @@ select {{ constraint.quantile }} as quantile, interpolated_value, {{ constraint.
 {% do log("test: " ~ node.test_metadata.name, info=True) %}
 {% do log("column: " ~ column_name, info=True) %}
 {% do log("row_condition: " ~ row_condition, info=True) %}
+{% if category_column %}{% do log("category column: " ~ category_column, info=True) %}{% endif %}
 {% do log("weight column: " ~ weight_column, info=True) %}
 {% do log("description: " ~ node.description, info=True) %}
 
 {# Run the SQL query and collect the results #}
 {% set results = run_query(expression) %}
 
-{# For each constraint, print out:
+{# For each constraint, starting with the ones that fail, print out:
+    - FAIL, if it fails
+    - the category (from the test yaml, if there's a category_column)
     - the quantile (from the test yaml)
     - the computed quantile value (based on the data)
     - the lower bound "min" (from the test yaml)
     - the upper bound "max" (from the test yaml)
 #}
-{% do log(" quantile |     value |       min |       max", info=True) %}
-{% for row in results.rows %}
+{% do log("     | " ~ ("    category | " if category_column else "") ~ " quantile |     value |       min |       max", info=True) %}
+{% for passes in [false, true] %}
+{% for row in results.rows if row[5] == passes %}
     {# we use %s here because it knows how to handle nulls, but that means any value more
     than 1e9 will get silently truncated. this will be obvious as soon as you look at the
     test yaml though, and hopefully you will find this comment and increase these field
     widths accordingly. #}
-{% do log("%9.9s | %9.9s | %9.9s | %9.9s" % (row[0], row[1], row[2], row[3]), info=True) %}
+{% set category = "%12.12s | " % row[0] if category_column else "" %}
+{% do log(("     | " if passes else "FAIL | ") ~ category ~ "%9.9s | %9.9s | %9.9s | %9.9s" % (row[1], row[2], row[3], row[4]), info=True) %}
+{% endfor %}
 {% endfor %}
 
 {% endfor %}
