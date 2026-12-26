@@ -137,7 +137,7 @@ TABLE_DESCRIPTIONS = {
             {
                 "type": "custom",
                 "description": (
-                    "Units of revenue_per_kwh are suspected to include a mix of dollars and possibly cents."
+                    "A small number of revenue_per_kwh values after 2020 appear to be in cents rather than dollars."
                 ),
             },
         ],
@@ -187,13 +187,11 @@ This is important to consider if you're endeavoring to compare the subtotal
 values with the total values. We have not attempted to fix or verify any
 subtotals or totals that don't add up.
 
-Another important note is the possibility of unit discrepancies in certain
-columns. The revenue_per_kwh column does not specify reporting units, and
-closer inspection of the data reveals two clear peaks approximate two orders
-of magnitude apart. This indicates that values may be reported in both
-dollars and cents. However, because the price of energy per kwh varies
-so much regionally, we cannot guarantee which is which and have not put
-any cleaning mechanisms in place to account for this."""
+The revenue_per_kwh column was originally reported in cents from 1994 to 1997,
+and in dollars from 1998 onward. We have converted the earlier values to
+dollars. A small number of values after 2020 still appear to be in cents,
+based on comparing them to dollar_value and sales_mwh, and have not been
+corrected."""
         ),
     },
     "yearly_steam_plants_fuel_sched402": {
