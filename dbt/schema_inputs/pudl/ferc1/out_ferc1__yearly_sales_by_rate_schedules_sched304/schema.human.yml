@@ -7,3 +7,16 @@ sources:
           - check_row_counts_per_partition:
               arguments:
                 partition_expr: report_year
+        columns:
+          - name: revenue_per_kwh
+            data_tests:
+              - expect_column_fraction_outside_range:
+                  description: |-
+                    Check for unit errors by comparing the reported price to the total revenue and quantity.
+                    See issue 5908.
+                  arguments:
+                    min_value: 0.9 * dollar_value / (sales_mwh * 1000)
+                    max_value: 1.1 * dollar_value / (sales_mwh * 1000)
+                    max_fraction_below: 0.02
+                    max_fraction_above: 0.02
+                    row_condition: sales_mwh > 0 AND dollar_value > 0 AND revenue_per_kwh > 0
