@@ -611,6 +611,7 @@ extend-select = ["NPY201"] # preview rule to easy migration to Numpy 2.0
 # notebooks elsewhere, add "# ruff: noqa" as the first line. Marimo preserves it.
 "notebooks/*" = ["ALL"]
 "devtools/dbt-quantile-constraints/*" = ["ALL"]
+"devtools/dbt-distribution-ui/*" = ["ALL"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["pudl"]
