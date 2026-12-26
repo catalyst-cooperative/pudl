@@ -32,3 +32,13 @@ sources:
                   row_condition: utility_name_eia != '*Adjustments'
                   config:
                     error_if: ">30"
+              - expect_column_fraction_outside_range:
+                  description: |-
+                    Check for unit errors by comparing the reported price to the total cost and quantity.
+                    See issue 5907.
+                  arguments:
+                    min_value: 0.9 * purchased_energy_cost_total / purchased_mwh
+                    max_value: 1.1 * purchased_energy_cost_total / purchased_mwh
+                    max_fraction_below: 0.02
+                    max_fraction_above: 0.02
+                    row_condition: purchased_mwh > 0 AND purchased_energy_cost_total > 0 AND average_energy_cost_dollars_per_mwh > 0
