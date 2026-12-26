@@ -41,6 +41,12 @@ New Data Tests & Validations
   and other credits (61). Lines 34d and 46 subtract some of their inputs, so they
   use ``negative_subcomponents_list``. All six pass with no exceptions. See issue
   :issue:`5717` and PR :pr:`5725`.
+* Fixed the weighted quantile calculation in our dbt tests, which mishandled tied values
+  and let constraints pass when there was no data to check. Quantile tests now only run
+  on the full ETL outputs. See issue :issue:`4185` and PR :pr:`5912`.
+* Resolved the quantile tests that had been demoted to warnings, and restored bounds
+  that had been loosened. See issues
+  :issue:`4129,4181,4186,4187,4188,4189,4191,4194,4195,4196,4197` and PR :pr:`5912`.
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -61,6 +67,9 @@ Performance Improvements
 
 Developer Experience
 ^^^^^^^^^^^^^^^^^^^^
+* A single ``expect_quantile_constraints`` dbt test can now cover several categories,
+  each with its own constraints. The tests have short names, and failures are easier to
+  read. See :ref:`quantile_constraints` and PR :pr:`5912`.
 
 .. _release-v2026.12.0:
 
