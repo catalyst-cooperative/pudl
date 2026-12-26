@@ -96,7 +96,7 @@ sources:
           - name: capacity_factor
             data_tests:
               - expect_quantile_constraints:
-                  name: out_eia__monthly_generators__capacity_factor__quantiles
+                  name: out_eia__monthly_generators__capacity_factor__coal_quantiles
                   description: |-
                     Quantile 0.1 dropped from 0.04 to 0.036 in April 2025. Keep an eye on it, and
                     investigate if it gets worse.
@@ -111,6 +111,22 @@ sources:
                         - quantile: 0.6
                           min_value: 0.5
                           max_value: 0.9
+                        - quantile: 0.95
+                          max_value: 0.95
+              - expect_quantile_constraints:
+                  name: out_eia__monthly_generators__capacity_factor__gas_quantiles
+                  description: Historical note, EIA natural gas reporting really only becomes usable in 2015.
+                  arguments:
+                    weight_column: capacity_mw
+                    row_condition: report_date>=CAST('2015-01-01' AS DATE) and capacity_factor<>0.0
+                    category_column: fuel_type_code_pudl
+                    constraints:
+                      gas:
+                        - quantile: 0.15
+                          min_value: 0.005
+                        - quantile: 0.65
+                          min_value: 0.4
+                          max_value: 0.7
                         - quantile: 0.95
                           max_value: 0.95
           - name: fuel_cost_per_mmbtu
@@ -166,12 +182,7 @@ sources:
                           max_value: 50.0
               - expect_quantile_constraints:
                   name: out_eia__monthly_generators__fuel_cost_per_mwh__gas_quantiles
-                  description: |-
-                    Demoted to warning in April 2025 when quantile 0.5 dropped from 20.0 to 16.42.
-                    Investigate in issue 4187. Historical note, EIA natural gas reporting really only
-                    becomes usable in 2015.
-                  config:
-                    severity: warn
+                  description: Historical note, EIA natural gas reporting really only becomes usable in 2015.
                   arguments:
                     weight_column: net_generation_mwh
                     row_condition: report_date>=CAST('2015-01-01' AS DATE)

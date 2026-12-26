@@ -185,12 +185,7 @@ sources:
                           max_value: 50.0
               - expect_quantile_constraints:
                   name: out_eia__yearly_generators__fuel_cost_per_mwh__gas_quantiles
-                  description: |-
-                    Demoted to warning in April 2025 when quantile 0.5 dropped from 20.0 to 16.55.
-                    Investigate in issue 4188. Historical note, EIA natural gas reporting really only
-                    becomes usable in 2015.
-                  config:
-                    severity: warn
+                  description: Historical note, EIA natural gas reporting really only becomes usable in 2015.
                   arguments:
                     weight_column: net_generation_mwh
                     row_condition: report_date>=CAST('2015-01-01' AS DATE)

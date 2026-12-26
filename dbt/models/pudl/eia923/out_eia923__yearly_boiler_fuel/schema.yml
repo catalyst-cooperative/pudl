@@ -88,6 +88,10 @@ sources:
             data_tests:
               - expect_quantile_constraints:
                   name: out_eia923__yearly_boiler_fuel__fuel_mmbtu_per_unit__energy_source_quantiles
+                  description: |-
+                    NG, BFG: Test natural gas and blast furnace gas separately, rather than all of the fuels
+                    in the gas category together. Blast furnace gas has about a tenth of the heat content of
+                    natural gas, which is why there are many legitimate values around 0.1.
                   arguments:
                     weight_column: fuel_consumed_units
                     category_column: energy_source_code
@@ -124,6 +128,19 @@ sources:
                           max_value: 5.85
                         - quantile: 0.95
                           max_value: 6.0
+                      NG:
+                        - quantile: 0.01
+                          min_value: 0.95
+                        - quantile: 0.5
+                          min_value: 1.018
+                          max_value: 1.036
+                        - quantile: 0.99
+                          max_value: 1.15
+                      BFG:
+                        - quantile: 0.05
+                          min_value: 0.07
+                        - quantile: 0.95
+                          max_value: 0.12
               - expect_quantile_constraints:
                   name: out_eia923__yearly_boiler_fuel__fuel_mmbtu_per_unit__coal_oil_quantiles
                   description: |-
@@ -142,27 +159,6 @@ sources:
                           min_value: 4.8
                         - quantile: 0.95
                           max_value: 6.6
-              - expect_quantile_constraints:
-                  name: out_eia923__yearly_boiler_fuel__fuel_mmbtu_per_unit__gas_quantiles
-                  description: |-
-                    Demoted to warning in April 2025 when quantile 0.01 dropped from 0.95 to 0.049 on
-                    etl-fast. Investigate in issue 4186. Historically, this test may fail because of a
-                    population of bad data around 0.1 mmbtu/unit. This appears to be an off-by-10x error,
-                    possibly due to reporting error in units used.
-                  config:
-                    severity: warn
-                  arguments:
-                    weight_column: fuel_consumed_units
-                    category_column: fuel_type_code_pudl
-                    constraints:
-                      gas:
-                        - quantile: 0.01
-                          min_value: 0.95
-                        - quantile: 0.5
-                          min_value: 1.018
-                          max_value: 1.036
-                        - quantile: 0.99
-                          max_value: 1.15
           - name: fuel_consumed_mmbtu
           - name: sulfur_content_pct
             data_tests:

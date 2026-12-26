@@ -104,17 +104,15 @@ sources:
               - expect_quantile_constraints:
                   name: out_ferc1__yearly_steam_plants_sched402__capex_per_mw__quantiles
                   description: |-
-                    Quantile 0.95 raised from 2.2M to 2.35M April 2025 to pass etl-fast. Demoted to warning
-                    in April 2025 when quantile 0.5 rose from 600K to 740K. Investigate this in issue 4191.
-                  config:
-                    severity: warn
+                    These are nominal costs which have been accumulating for decades, so expect the values
+                    to rise slowly as new years of data are added.
                   arguments:
                     constraints:
                       - quantile: 0.5
                         min_value: 200000.0
                         max_value: 600000.0
                       - quantile: 0.95
-                        max_value: 2350000.0
+                        max_value: 2200000.0
                     weight_column: capacity_mw
           - name: capex_structures
           - name: capex_total
@@ -179,15 +177,18 @@ sources:
             data_tests:
               - expect_quantile_constraints:
                   name: out_ferc1__yearly_steam_plants_sched402__plant_hours_connected_while_generating__quantiles
-                  description: Migrated xfail in April 2025; ~10% (weighted) report over 8760 hours.
-                  config:
-                    severity: warn
+                  description: |-
+                    There are at most 8784 hours in a year, but around 10% of records (by capacity) report
+                    more, apparently because some respondents add up the hours for all of the units in a
+                    plant. See issue 488. Until that's addressed, we can only check that it doesn't get
+                    worse.
                   arguments:
                     constraints:
-                      - quantile: 0.0
-                        min_value: 0.0
-                      - quantile: 1.0
-                        max_value: 8760.0
+                      - quantile: 0.5
+                        min_value: 7000.0
+                        max_value: 8784.0
+                      - quantile: 0.95
+                        max_value: 13000.0
                     weight_column: capacity_mw
           - name: plant_type
           - name: record_id
@@ -207,15 +208,15 @@ models:
           - expect_quantile_constraints:
               name: validate_ferc1__yearly_steam_plants_sched402__capacity_factor__quantiles
               description: |-
-                Demoted to warning in April 2025 when quantile 0.5 dropped from 0.5 to 0.33 and quantile
-                0.7 dropped from 0.6 to 0.5. Investigate in issue 4194.
-              config:
-                severity: warn
+                Plants have been running less over time. The median for a single year fell from above
+                0.6 in 2002-2008 to around 0.3 in 2021-2024, so the median across all years is falling
+                slowly too. Lowered the minimum for quantile 0.5 from 0.5 to 0.45 in December 2026, when
+                the actual value was 0.509.
               arguments:
                 row_condition: capacity_factor>0.05
                 constraints:
                   - quantile: 0.5
-                    min_value: 0.5
+                    min_value: 0.45
                   - quantile: 0.95
                     max_value: 0.9
                   - quantile: 0.7
@@ -262,11 +263,10 @@ models:
           - expect_quantile_constraints:
               name: validate_ferc1__yearly_steam_plants_sched402__peak_demand_ratio__quantiles
               description: |-
-                Demoted to warning in April 2025 when quantile 0.05 dropped from 0.4 to 0.31.
-                Investigate in issue 4196.
-              config:
-                severity: warn
+                Exclude reported zeros, which only appear in 2021 and later, because zeros in the older
+                DBF data are converted to nulls when it is extracted. See issue 5909.
               arguments:
+                row_condition: peak_demand_ratio > 0
                 constraints:
                   - quantile: 0.5
                     min_value: 0.91
