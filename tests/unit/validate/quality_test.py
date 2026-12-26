@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import polars as pl
 import pytest
 import yaml
 
@@ -251,6 +252,63 @@ def test_weighted_histogram(fuel_parquet):
     bit = pv.select_category(distribution, "BIT")
     assert pv.weighted_histogram(bit, [19, 21, 23, 25]) == pytest.approx([0.3, 0, 0.7])
     assert pv.weighted_histogram(bit, [19, 21]) == pytest.approx([0.3])
+
+
+def _distribution(values) -> pl.DataFrame:
+    """Make a distribution with equal weights, like a category with no weight column."""
+    return (
+        pl.DataFrame({"value": values}, schema={"value": pl.Float64})
+        .group_by("value")
+        .agg(weight=pl.len().cast(pl.Float64), records=pl.len())
+        .sort("value")
+        .with_columns(cumulative_weight=pl.col("weight").cum_sum())
+    )
+
+
+@pytest.mark.parametrize("n_records,n_bins", [(20, 10), (1_000, 20), (1_000_000, 80)])
+@pytest.mark.parametrize("log_scale", [True, False])
+def test_histogram_bins_depend_on_records(n_records, n_bins, log_scale):
+    """Categories with fewer records get fewer bins, within limits."""
+    # Irrational values, so that they don't look rounded.
+    values = np.linspace(np.sqrt(2), 10 * np.sqrt(2), n_records)
+    if log_scale:
+        values = np.geomspace(np.sqrt(2), 10 * np.sqrt(2), n_records)
+    edges = pv.histogram_bin_edges(
+        _distribution(values), values[0], values[-1], log_scale
+    )
+    assert len(edges) - 1 == pytest.approx(n_bins, abs=2)
+    assert edges[0] <= values[0] or edges[0] == pytest.approx(values[0])
+    assert edges[-1] >= values[-1] or edges[-1] == pytest.approx(values[-1])
+
+
+@pytest.mark.parametrize("step,high", [(0.01, 0.3), (0.1, 7), (1, 250), (100, 9000)])
+def test_histogram_bins_fit_rounded_data(step, high):
+    """Evenly spread rounded data should look flat, instead of having gaps."""
+    n_values = round(high / step) + 1
+    values = np.tile(np.arange(n_values) * step, 200)
+    distribution = _distribution(values.round(6))
+    edges = pv.histogram_bin_edges(distribution, 0, high)
+    counts = pv.weighted_histogram(distribution, edges)
+    # The first and last bins can extend past the data.
+    assert counts[1:-1] == pytest.approx(counts[1])
+    assert counts[1] > 0
+    assert counts.sum() == pytest.approx(1)
+
+
+@pytest.mark.parametrize("values", [[], [0], [2.5] * 60, [-3, 0, 4]])
+def test_histogram_bins_with_little_data(values):
+    edges = pv.histogram_bin_edges(_distribution(values), -5, 5)
+    assert (np.diff(edges) > 0).all()
+    assert edges[0] <= -5
+    assert edges[-1] >= 5
+    assert 5 <= len(edges) <= 105
+
+
+def test_log_histogram_bins_with_zeros():
+    """Zeros can't be shown on a log scale, but shouldn't cause an error."""
+    edges = pv.histogram_bin_edges(_distribution([0, 0, 1, 10]), 0.5, 20, True)
+    assert edges[[0, -1]] == pytest.approx([0.5, 20])
+    assert (np.diff(edges) > 0).all()
 
 
 @pytest.mark.parametrize(
