@@ -309,6 +309,40 @@ macros:
         type: integer
         description: The number of acceptable ``groupby_column`` values having more than one ``counted_column`` value associated with them.
 
+  - name: test_expect_quantile_constraints
+    description: >
+      Check that quantiles of a column, optionally weighted by another column, fall within
+      the expected bounds. Fails for every quantile that's out of bounds, or that can't be
+      calculated because there are no records to check. Only enabled for the etl-full
+      target, since the bounds describe the full history of the data.
+    arguments:
+      - name: model
+        type: relation
+        description: The model (table) the test is applied to.
+      - name: column_name
+        type: string
+        description: The numeric column to check.
+      - name: constraints
+        type: any
+        description: >
+          List of constraints, each with a quantile and a min_value, a max_value, or both.
+          If there's a category_column, a dictionary mapping each category to its own list
+          of constraints.
+      - name: weight_column
+        type: string
+        description: >
+          Optional numeric column to weight the records by. Without it, all records are
+          weighted equally.
+      - name: row_condition
+        type: string
+        description: >
+          Optional SQL condition used to filter the records. Applies to all categories.
+      - name: category_column
+        type: string
+        description: >
+          Optional column identifying the category each set of constraints applies to.
+          Categories that aren't listed in the constraints are ignored.
+
   - name: test_expect_unique_utility_id_eia
     description: >
       Check whether each generator has exactly one operator utility on any particular

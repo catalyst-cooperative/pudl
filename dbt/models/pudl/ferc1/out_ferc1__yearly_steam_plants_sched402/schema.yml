@@ -83,10 +83,11 @@ sources:
                         max_value: 2000.0
               - expect_quantile_constraints:
                   arguments:
-                    row_condition: plant_type='steam'
+                    category_column: plant_type
                     constraints:
-                      - quantile: 0.95
-                        max_value: 2500.0
+                      steam:
+                        - quantile: 0.95
+                          max_value: 2500.0
           - name: capex_annual_addition
           - name: capex_annual_addition_rolling
           - name: capex_annual_per_kw

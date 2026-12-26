@@ -17,72 +17,88 @@ sources:
             data_tests:
               - expect_quantile_constraints:
                   arguments:
-                    row_condition: energy_source_code='BIT'
-                    constraints:
-                      - quantile: 0.5
-                        min_value: 20.5
-                        max_value: 26.5
-                      - quantile: 0.05
-                        min_value: 17.0
-                      - quantile: 0.95
-                        max_value: 30.0
                     weight_column: fuel_consumed_units
-              - expect_quantile_constraints:
-                  arguments:
-                    row_condition: energy_source_code='SUB'
+                    category_column: energy_source_code
                     constraints:
-                      - quantile: 0.5
-                        min_value: 16.5
-                        max_value: 18.0
-                      - quantile: 0.05
-                        min_value: 15.0
-                      - quantile: 0.95
-                        max_value: 20.5
-                    weight_column: fuel_consumed_units
-              - expect_quantile_constraints:
-                  arguments:
-                    row_condition: energy_source_code='LIG'
-                    constraints:
-                      - quantile: 0.5
-                        min_value: 12.0
-                        max_value: 14.0
-                      - quantile: 0.05
-                        min_value: 10.0
-                      - quantile: 0.95
-                        max_value: 15.0
-                    weight_column: fuel_consumed_units
-              - expect_quantile_constraints:
-                  arguments:
-                    row_condition: fuel_type_code_pudl='coal'
-                    constraints:
-                      - quantile: 0.5
-                        min_value: 10.0
-                        max_value: 30.0
-                    weight_column: fuel_consumed_units
-              - expect_quantile_constraints:
-                  arguments:
-                    row_condition: energy_source_code='DFO'
-                    constraints:
-                      - quantile: 0.05
-                        min_value: 5.5
-                      - quantile: 0.95
-                        max_value: 6.06
-                      - quantile: 0.5
-                        min_value: 5.75
-                        max_value: 5.85
-                    weight_column: fuel_consumed_units
+                      BIT:
+                        - quantile: 0.05
+                          min_value: 17.0
+                        - quantile: 0.5
+                          min_value: 20.5
+                          max_value: 26.5
+                        - quantile: 0.95
+                          max_value: 30.0
+                      SUB:
+                        - quantile: 0.05
+                          min_value: 15.0
+                        - quantile: 0.5
+                          min_value: 16.5
+                          max_value: 18.0
+                        - quantile: 0.95
+                          max_value: 20.5
+                      LIG:
+                        - quantile: 0.05
+                          min_value: 10.0
+                        - quantile: 0.5
+                          min_value: 12.0
+                          max_value: 14.0
+                        - quantile: 0.95
+                          max_value: 15.0
+                      DFO:
+                        - quantile: 0.05
+                          min_value: 5.5
+                        - quantile: 0.5
+                          min_value: 5.75
+                          max_value: 5.85
+                        - quantile: 0.95
+                          max_value: 6.06
+                      SGC:
+                        - quantile: 0.05
+                          min_value: 0.2
+                        - quantile: 0.95
+                          max_value: 0.3
+                      AB:
+                        - quantile: 0.05
+                          min_value: 7.0
+                        - quantile: 0.95
+                          max_value: 18.0
+                      WDS:
+                        - quantile: 0.05
+                          min_value: 7.0
+                        - quantile: 0.95
+                          max_value: 18.0
+                      OBG:
+                        - quantile: 0.05
+                          min_value: 0.36
+                        - quantile: 0.95
+                          max_value: 1.6
+                      BLQ:
+                        - quantile: 0.05
+                          min_value: 10.0
+                        - quantile: 0.95
+                          max_value: 14.0
+                      LFG:
+                        - quantile: 0.05
+                          min_value: 0.3
+                        - quantile: 0.95
+                          max_value: 0.6
               - expect_quantile_constraints:
                   description: |-
-                    Quantile 0.05 dropped from 5.0 to 4.99 April 2025. Keep an eye on it and investigate if
-                    it drops further.
+                    oil: Quantile 0.05 dropped from 5.0 to 4.99 April 2025. Keep an eye on it and
+                    investigate if it drops further.
                   arguments:
-                    row_condition: fuel_type_code_pudl='oil'
-                    constraints:
-                      - quantile: 0.05
-                        min_value: 4.9
-                      - quantile: 0.95
-                        max_value: 6.6
                     weight_column: fuel_consumed_units
+                    category_column: fuel_type_code_pudl
+                    constraints:
+                      coal:
+                        - quantile: 0.5
+                          min_value: 10.0
+                          max_value: 30.0
+                      oil:
+                        - quantile: 0.05
+                          min_value: 4.9
+                        - quantile: 0.95
+                          max_value: 6.6
               - expect_quantile_constraints:
                   description: |-
                     Demoted to warning in April 2025 when quantile 0.01 dropped from 0.95 to 0.068.
@@ -92,112 +108,54 @@ sources:
                   config:
                     severity: warn
                   arguments:
-                    row_condition: fuel_type_code_pudl='gas'
-                    constraints:
-                      - quantile: 0.5
-                        min_value: 1.018
-                        max_value: 1.036
-                      - quantile: 0.01
-                        min_value: 0.95
-                      - quantile: 0.99
-                        max_value: 1.15
                     weight_column: fuel_consumed_units
-              - expect_quantile_constraints:
-                  arguments:
-                    row_condition: energy_source_code='SGC'
+                    category_column: fuel_type_code_pudl
                     constraints:
-                      - quantile: 0.05
-                        min_value: 0.2
-                      - quantile: 0.95
-                        max_value: 0.3
-                    weight_column: fuel_consumed_units
-              - expect_quantile_constraints:
-                  arguments:
-                    row_condition: energy_source_code='AB'
-                    constraints:
-                      - quantile: 0.05
-                        min_value: 7.0
-                      - quantile: 0.95
-                        max_value: 18.0
-                    weight_column: fuel_consumed_units
-              - expect_quantile_constraints:
-                  arguments:
-                    row_condition: energy_source_code='WDS'
-                    constraints:
-                      - quantile: 0.05
-                        min_value: 7.0
-                      - quantile: 0.95
-                        max_value: 18.0
-                    weight_column: fuel_consumed_units
-              - expect_quantile_constraints:
-                  arguments:
-                    row_condition: energy_source_code='OBG'
-                    constraints:
-                      - quantile: 0.05
-                        min_value: 0.36
-                      - quantile: 0.95
-                        max_value: 1.6
-                    weight_column: fuel_consumed_units
-              - expect_quantile_constraints:
-                  arguments:
-                    row_condition: energy_source_code='BLQ'
-                    constraints:
-                      - quantile: 0.05
-                        min_value: 10.0
-                      - quantile: 0.95
-                        max_value: 14.0
-                    weight_column: fuel_consumed_units
-              - expect_quantile_constraints:
-                  arguments:
-                    row_condition: energy_source_code='LFG'
-                    constraints:
-                      - quantile: 0.05
-                        min_value: 0.3
-                      - quantile: 0.95
-                        max_value: 0.6
-                    weight_column: fuel_consumed_units
+                      gas:
+                        - quantile: 0.01
+                          min_value: 0.95
+                        - quantile: 0.5
+                          min_value: 1.018
+                          max_value: 1.036
+                        - quantile: 0.99
+                          max_value: 1.15
           - name: sulfur_content_pct
             data_tests:
               - expect_quantile_constraints:
                   arguments:
-                    row_condition: fuel_type_code_pudl='coal'
-                    constraints:
-                      - quantile: 0.05
-                        min_value: 0.15
-                      - quantile: 0.95
-                        max_value: 4.0
                     weight_column: fuel_consumed_units
+                    category_column: fuel_type_code_pudl
+                    constraints:
+                      coal:
+                        - quantile: 0.05
+                          min_value: 0.15
+                        - quantile: 0.95
+                          max_value: 4.0
           - name: ash_content_pct
             data_tests:
               - expect_quantile_constraints:
                   arguments:
-                    row_condition: energy_source_code='BIT'
-                    constraints:
-                      - quantile: 0.5
-                        min_value: 6.0
-                        max_value: 15.0
                     weight_column: fuel_consumed_units
+                    category_column: energy_source_code
+                    constraints:
+                      BIT:
+                        - quantile: 0.5
+                          min_value: 6.0
+                          max_value: 15.0
+                      SUB:
+                        - quantile: 0.5
+                          min_value: 4.5
+                          max_value: 7.0
+                      LIG:
+                        - quantile: 0.5
+                          min_value: 7.0
+                          max_value: 30.0
               - expect_quantile_constraints:
                   arguments:
-                    row_condition: energy_source_code='SUB'
-                    constraints:
-                      - quantile: 0.5
-                        min_value: 4.5
-                        max_value: 7.0
                     weight_column: fuel_consumed_units
-              - expect_quantile_constraints:
-                  arguments:
-                    row_condition: energy_source_code='LIG'
+                    category_column: fuel_type_code_pudl
                     constraints:
-                      - quantile: 0.5
-                        min_value: 7.0
-                        max_value: 30.0
-                    weight_column: fuel_consumed_units
-              - expect_quantile_constraints:
-                  arguments:
-                    row_condition: fuel_type_code_pudl='coal'
-                    constraints:
-                      - quantile: 0.5
-                        min_value: 4.0
-                        max_value: 20.0
-                    weight_column: fuel_consumed_units
+                      coal:
+                        - quantile: 0.5
+                          min_value: 4.0
+                          max_value: 20.0

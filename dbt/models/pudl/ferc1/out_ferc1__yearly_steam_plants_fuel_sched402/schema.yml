@@ -47,42 +47,44 @@ sources:
             data_tests:
               - expect_quantile_constraints:
                   arguments:
-                    row_condition: fuel_type_code_pudl='coal'
-                    constraints:
-                      - quantile: 0.05
-                        min_value: 0.75
-                      - quantile: 0.95
-                        max_value: 4.2
                     weight_column: fuel_consumed_mmbtu
-              - expect_quantile_constraints:
-                  arguments:
-                    row_condition: fuel_type_code_pudl='oil'
+                    category_column: fuel_type_code_pudl
                     constraints:
-                      - quantile: 0.05
-                        min_value: 5.0
-                      - quantile: 0.95
-                        max_value: 25.0
-                    weight_column: fuel_consumed_mmbtu
-              - expect_quantile_constraints:
-                  arguments:
-                    row_condition: fuel_type_code_pudl='gas'
-                    constraints:
-                      - quantile: 0.05
-                        min_value: 1.8
-                      - quantile: 0.95
-                        max_value: 12.0
-                    weight_column: fuel_consumed_mmbtu
+                      coal:
+                        - quantile: 0.05
+                          min_value: 0.75
+                        - quantile: 0.95
+                          max_value: 4.2
+                      oil:
+                        - quantile: 0.05
+                          min_value: 5.0
+                        - quantile: 0.95
+                          max_value: 25.0
+                      gas:
+                        - quantile: 0.05
+                          min_value: 1.8
+                        - quantile: 0.95
+                          max_value: 12.0
           - name: fuel_cost_per_unit_burned
             data_tests:
               - expect_quantile_constraints:
+                  description: |-
+                    gas: Quantile 0.05 may have dropped from 2.0 to 1.63 (etl-full) in April 2025 (had been
+                    marked xfail with tracking issue 2073).
                   arguments:
-                    row_condition: fuel_type_code_pudl='coal'
-                    constraints:
-                      - quantile: 0.1
-                        min_value: 7.0
-                      - quantile: 0.95
-                        max_value: 100.0
                     weight_column: fuel_consumed_units
+                    category_column: fuel_type_code_pudl
+                    constraints:
+                      coal:
+                        - quantile: 0.1
+                          min_value: 7.0
+                        - quantile: 0.95
+                          max_value: 100.0
+                      gas:
+                        - quantile: 0.05
+                          min_value: 1.6
+                        - quantile: 0.95
+                          max_value: 12.0
               - expect_quantile_constraints:
                   description: |-
                     Demoted to warning April 2025 when quantile 0.05 dropped from 25.0 to 1.6. Investigate
@@ -90,49 +92,35 @@ sources:
                   config:
                     severity: warn
                   arguments:
-                    row_condition: fuel_type_code_pudl='oil'
-                    constraints:
-                      - quantile: 0.05
-                        min_value: 25.0
-                      - quantile: 0.95
-                        max_value: 140.0
                     weight_column: fuel_consumed_units
-              - expect_quantile_constraints:
-                  description: |-
-                    Quantile 0.05 may have dropped from 2.0 to 1.63 (etl-full) in April 2025 (had been
-                    marked xfail with tracking issue 2073).
-                  arguments:
-                    row_condition: fuel_type_code_pudl='gas'
+                    category_column: fuel_type_code_pudl
                     constraints:
-                      - quantile: 0.05
-                        min_value: 1.6
-                      - quantile: 0.95
-                        max_value: 12.0
-                    weight_column: fuel_consumed_units
+                      oil:
+                        - quantile: 0.05
+                          min_value: 25.0
+                        - quantile: 0.95
+                          max_value: 140.0
           - name: fuel_cost_per_unit_delivered
           - name: fuel_mmbtu_per_unit
             data_tests:
               - expect_quantile_constraints:
-                  arguments:
-                    row_condition: fuel_type_code_pudl='oil'
-                    constraints:
-                      - quantile: 0.05
-                        min_value: 5.5
-                      - quantile: 0.95
-                        max_value: 6.8
-                    weight_column: fuel_consumed_units
-              - expect_quantile_constraints:
                   description: |-
-                    Quantile 0.95 rose from 1.08 to 1.096 April 2025. Keep an eye on it, and investigate if
-                    it gets worse.
+                    gas: Quantile 0.95 rose from 1.08 to 1.096 April 2025. Keep an eye on it, and
+                    investigate if it gets worse.
                   arguments:
-                    row_condition: fuel_type_code_pudl='gas'
-                    constraints:
-                      - quantile: 0.05
-                        min_value: 0.98
-                      - quantile: 0.95
-                        max_value: 1.096
                     weight_column: fuel_consumed_units
+                    category_column: fuel_type_code_pudl
+                    constraints:
+                      oil:
+                        - quantile: 0.05
+                          min_value: 5.5
+                        - quantile: 0.95
+                          max_value: 6.8
+                      gas:
+                        - quantile: 0.05
+                          min_value: 0.98
+                        - quantile: 0.95
+                          max_value: 1.096
           - name: fuel_type_code_pudl
           - name: fuel_units
           - name: record_id

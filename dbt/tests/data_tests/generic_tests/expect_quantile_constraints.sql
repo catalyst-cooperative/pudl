@@ -1,7 +1,8 @@
 {% test expect_quantile_constraints(model, column_name,
                                            constraints,
                                            weight_column=None,
-                                           row_condition=None
+                                           row_condition=None,
+                                           category_column=None
                                            ) %}
 
 -- Expectations are based on the full history of the data. The fast ETL only includes a
@@ -11,8 +12,8 @@
 ) }}
 
 -- The logic is in a macro so that we can unit test it, and use it to debug failures.
-SELECT quantile, quantile_value, min_value, max_value
-FROM ({{ quantile_constraint_results(model, column_name, constraints, weight_column, row_condition) }}) AS results
+SELECT category, quantile, quantile_value, min_value, max_value
+FROM ({{ quantile_constraint_results(model, column_name, constraints, weight_column, row_condition, category_column) }}) AS results
 WHERE NOT passes
 
 {% endtest %}

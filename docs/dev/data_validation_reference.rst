@@ -612,7 +612,7 @@ In this example, we're running quantile checks for ``out_eia__yearly_generators`
     18:39:46
     18:39:46  Completed with 1 error, 0 partial successes, and 0 warnings:
     18:39:46
-    18:39:46  Failure in test source_expect_quantile_constraints_pudl_out_eia__yearly_generators_capacity_factor___quantile_0_65_min_value_0_5_max_value_0_6____quantile_0_15_min_value_0_005____quantile_0_95_max_value_0_95___fuel_type_code_pudl_gas_and_report_date_CAST_2015_01_01_AS_DATE_and_capacity_factor_0_0__capacity_mw (models/eia/out_eia__yearly_generators/schema.yml)
+    18:39:46  Failure in test source_expect_quantile_constraints_pudl_out_eia__yearly_generators_fuel_type_code_pudl__capacity_factor___quantile_0_15_min_value_0_005_[...]_capacity_mw (models/eia/out_eia__yearly_generators/schema.yml)
     18:39:46    Got 1 result, configured to fail if != 0
     18:39:46
     18:39:46    compiled code at target/compiled/pudl_validation_tests/models/pudl/eia/out_eia__yearly_generators/schema.yml/source_expect_quantile_constra_392a2df5d1590fb6bc46821e0b879c86.sql
@@ -640,35 +640,34 @@ In this example, we're running quantile checks for ``out_eia__yearly_generators`
             f"failure contexts:\n{test_result.format_failure_contexts()}"
         )
     AssertionError: failure contexts:
-    source_expect_quantile_constraints_pudl_out_eia__yearly_generators_capacity_factor___quantile_0_65_min_value_0_5_max_value_0_6____quantile_0_15_min_value_0_005____quantile_0_95_max_value_0_95___fuel_type_code_pudl_gas_and_report_date_CAST_2015_01_01_AS_DATE_and_capacity_factor_0_0__capacity_mw:
+    source_expect_quantile_constraints_pudl_out_eia__yearly_generators_fuel_type_code_pudl__capacity_factor___quantile_0_15_min_value_0_005_[...]_capacity_mw:
 
      table: source.pudl_validation_tests.pudl.out_eia__yearly_generators
      test: expect_quantile_constraints
      column: capacity_factor
-     row_condition: fuel_type_code_pudl='gas' and report_date>=CAST('2015-01-01' AS DATE) and capacity_factor<>0.0
+     row_condition: report_date>=CAST('2015-01-01' AS DATE) and capacity_factor<>0.0
+     category column: fuel_type_code_pudl
      weight column: capacity_mw
      description: Historical note, EIA natural gas reporting really only becomes usable in 2015.
-      quantile |     value |       min |       max
-          0.65 | 0.4638245 |     0.500 |      0.60
-          0.15 | 0.0246494 |     0.005 |      None
-          0.95 | 0.7754576 |      None |      0.95
+          |     category |  quantile |     value |       min |       max
+     FAIL |          gas |      0.65 | 0.4638245 |       0.5 |       0.6
+          |          gas |      0.15 | 0.0246494 |     0.005 |      None
+          |          gas |      0.95 | 0.7754576 |      None |      0.95
 
-In this example, quantile 0.65 was expected to be between 0.5 and 0.6,
-but was instead 0.46, outside of the expected range.
+Constraints that failed are listed first. In this example, quantile 0.65 for gas was
+expected to be between 0.5 and 0.6, but was instead 0.46, outside of the expected range.
 
-Locate the quantile check in the table's ``schema.yml`` file.
-This will be at ``dbt/models/<dbt_source>/<data_source>/<table_name>/schema.yml``.
+Locate the quantile check in the table's ``schema.human.yml`` file. This will be at
+``dbt/schema_inputs/<dbt_source>/<data_source>/<table_name>/schema.human.yml``.
 
-Find the column name and the row condition in the failure output.
+Find the column name, category, and row condition in the failure output.
 In this example, the check we want is for column ``capacity_factor``,
-and it's the entry with the row condition
-``fuel_type_code_pudl='gas'
-and report_date>=CAST('2015-01-01' AS DATE)
-and capacity_factor<>0.0``.
+and it's the entry with constraints for the ``gas`` category of ``fuel_type_code_pudl``.
+See :ref:`quantile_constraints` for how these checks are written.
 
 .. code-block:: console
 
-  [pudl/dbt] $ $EDITOR models/eia/out_eia__monthly_generators/schema.yml
+  [pudl/dbt] $ $EDITOR schema_inputs/pudl/eia/out_eia__yearly_generators/schema.human.yml
 
 Depending on the situation, from here you can:
 
@@ -678,7 +677,8 @@ Depending on the situation, from here you can:
 * ask folks if we expect these quantiles to have shifted
 * fix a bug, re-run the pipeline, and repeat the check
 * adjust the quantile constraints (& consider leaving a dated note for followup in
-  case it gets worse)
+  case it gets worse), and then regenerate ``schema.yml`` with
+  ``dbt_helper update-tables --schema --clobber <table_name>``
 
 --------------------------------------------------------------------------------
 Applying pre-defined validations to existing data
@@ -775,6 +775,60 @@ Documentation for the tests that we define is in
 .. todo::
 
    * Integrate documentation of our existing generic tests into the docs build.
+
+.. _quantile_constraints:
+
+Quantile constraints
+~~~~~~~~~~~~~~~~~~~~
+
+``expect_quantile_constraints`` checks that the distribution of values in a column
+looks the way we expect. Each constraint has a ``quantile``, and a ``min_value``, a
+``max_value``, or both:
+
+.. code-block:: yaml
+
+    - name: capacity_mw
+      data_tests:
+        - expect_quantile_constraints:
+            arguments:
+              constraints:
+                - quantile: 0.5
+                  min_value: 10.0
+                  max_value: 50.0
+                - quantile: 0.95
+                  max_value: 2000.0
+
+Often different kinds of records have different distributions. Use ``category_column``
+to give each category its own list of constraints, and ``weight_column`` to weight the
+records:
+
+.. code-block:: yaml
+
+    - name: fuel_mmbtu_per_unit
+      data_tests:
+        - expect_quantile_constraints:
+            arguments:
+              weight_column: fuel_received_units
+              category_column: energy_source_code
+              constraints:
+                BIT:
+                  - quantile: 0.05
+                    min_value: 17.5
+                  - quantile: 0.95
+                    max_value: 29.0
+                SUB:
+                  - quantile: 0.05
+                    min_value: 15.0
+                  - quantile: 0.95
+                    max_value: 20.0
+
+* Categories that aren't listed are ignored. A listed category with no data fails.
+* ``row_condition`` filters the records for every category. It's applied in addition to
+  selecting the category.
+* The ``row_condition`` and ``severity`` apply to the whole test, so categories which
+  need different ones have to go in separate tests.
+* Both the whole test and individual constraints can have a ``description``. Only the
+  one for the whole test is shown when the test fails.
 
 .. _adding_new_tables:
 
