@@ -44,6 +44,11 @@ New Data Tests & Validations
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
+* Fixed the units of ``average_energy_cost_dollars_per_mwh`` in
+  :ref:`core_rus7__yearly_energy_purchased` and
+  :ref:`out_rus7__yearly_energy_purchased`, which was too small by a factor of
+  1,000,000, and added a data validation test comparing it to the total cost and
+  quantity of energy purchased. See issue :issue:`5907` and PR :pr:`5910`.
 * Fixed an off-by-one error in ``auto_match_utilities`` that incorrectly combined a new
   ``utility_id_pudl`` with the largest existing one. Split two utility IDs that had been
   unintentionally combined previously (4C Acquisition and Kelso Community Solar II). See
