@@ -18,30 +18,36 @@ def imports():
     import difflib
     import html
 
+    import anywidget
     import duckdb
     import marimo as mo
     import numpy as np
     import plotly.graph_objects as go
     import polars as pl
-    from plotly.subplots import make_subplots
+    import traitlets
     from pydantic import ValidationError
 
     from pudl import PUDL_DBT_PATH
+    from pudl.metadata.fields import FIELD_METADATA, FIELD_METADATA_BY_RESOURCE
     from pudl.validate import quality as pv
     from pudl.workspace.setup import PudlPaths
 
     return (
+        FIELD_METADATA,
+        FIELD_METADATA_BY_RESOURCE,
         PUDL_DBT_PATH,
         PudlPaths,
         ValidationError,
+        anywidget,
         difflib,
         duckdb,
+        go,
         html,
-        make_subplots,
         mo,
         np,
         pl,
         pv,
+        traitlets,
     )
 
 
@@ -98,29 +104,85 @@ def intro(PUDL_DBT_PATH, PudlPaths, mo):
 @app.cell(column=0, hide_code=True)
 def ui_memory(mo):
     # Plain dicts, because these only need to be remembered, and shouldn't trigger updates.
-    # The current selections, so that they survive reloading the tests. This starts with an
-    # example that has many categories.
-    choices = {
+    # The controls start with these values, so they survive reloading the tests or the page.
+    # The default is an example that has many categories.
+    DEFAULT_CHOICES = {
         "table": "out_eia923__fuel_receipts_costs",
         "column": "fuel_mmbtu_per_unit",
     }
-    drafts = {}  # Unsaved edits to the constraints, for each test.
+    choices = dict(DEFAULT_CHOICES)
+    drafts = {}  # Unsaved changes to each test.
 
     get_version, set_version = mo.state(0)  # Changes when a test is saved.
     get_editor_version, set_editor_version = mo.state(
         0
     )  # Changes when rows are replaced.
+    get_page_version, set_page_version = mo.state(
+        0
+    )  # Changes to make all controls again.
     get_message, set_message = mo.state(None)  # The outcome of the last save.
+
+    def remember(name):
+        """Get a function that remembers the value of a control."""
+        return lambda value: choices.update({name: value})
+
+    def remember_draft(key, name):
+        """Get a function that remembers an unsaved change to a test."""
+        return lambda value: drafts.setdefault(key, {}).update({name: value})
+
     return (
+        DEFAULT_CHOICES,
         choices,
         drafts,
         get_editor_version,
         get_message,
+        get_page_version,
         get_version,
+        remember,
+        remember_draft,
         set_editor_version,
         set_message,
+        set_page_version,
         set_version,
     )
+
+
+@app.cell(column=0, hide_code=True)
+def page_reloads(anywidget, mo, traitlets):
+    class PageLoad(anywidget.AnyWidget):
+        """Report when a browser opens the page.
+
+        When a page is reloaded, marimo shows the first value of each control, even though
+        Python still has the current value. Making the controls again fixes this.
+        """
+
+        _esm = """
+        function render({ model }) {
+          if (window.quantilePageLoaded) return;
+          window.quantilePageLoaded = true;
+          model.set("page", crypto.randomUUID());
+          model.save_changes();
+        }
+        export default { render };
+        """
+        page = traitlets.Unicode("").tag(sync=True)
+
+    page_load = mo.ui.anywidget(PageLoad())
+    page_load
+    return (page_load,)
+
+
+@app.cell(column=0, hide_code=True)
+def refresh_controls(
+    DEFAULT_CHOICES,
+    choices,
+    drafts,
+    page_load,
+    set_page_version,
+):
+    page_load.value  # Run this cell whenever the page is loaded.
+    if choices != DEFAULT_CHOICES or drafts:
+        set_page_version(lambda version: version + 1)
 
 
 @app.cell(column=0, hide_code=True)
@@ -134,17 +196,25 @@ def load_tests(PUDL_DBT_PATH, get_version, pv):
 
 
 @app.cell(column=0, hide_code=True)
-def choose_tables(choices, mo):
+def choose_tables(choices, get_page_version, mo, remember):
+    get_page_version()
     show_all_tables = mo.ui.switch(
         value=choices.get("all_tables", False),
         label="Include tables with no quantile tests",
-        on_change=lambda value: choices.update(all_tables=value),
+        on_change=remember("all_tables"),
     )
     return (show_all_tables,)
 
 
 @app.cell(column=0, hide_code=True)
-def choose_table(PudlPaths, choices, mo, show_all_tables, tests_by_table):
+def choose_table(
+    PudlPaths,
+    choices,
+    mo,
+    remember,
+    show_all_tables,
+    tests_by_table,
+):
     _tables = set(tests_by_table)
     if show_all_tables.value:
         _tables |= {path.stem for path in PudlPaths().parquet_path().iterdir()}
@@ -162,7 +232,7 @@ def choose_table(PudlPaths, choices, mo, show_all_tables, tests_by_table):
         searchable=True,
         full_width=True,
         label="Table (number of tests)",
-        on_change=lambda value: choices.update(table=value),
+        on_change=remember("table"),
     )
     return (table_picker,)
 
@@ -188,7 +258,14 @@ def read_schema(PUDL_DBT_PATH, duckdb, pv, table_picker):
 
 
 @app.cell(column=0, hide_code=True)
-def choose_column(choices, mo, numeric_columns, table, tests_by_table):
+def choose_column(
+    choices,
+    mo,
+    numeric_columns,
+    remember,
+    table,
+    tests_by_table,
+):
     _counts = {
         name: sum(test.column == name for test in tests_by_table.get(table, []))
         for name in numeric_columns
@@ -206,14 +283,27 @@ def choose_column(choices, mo, numeric_columns, table, tests_by_table):
         searchable=True,
         full_width=True,
         label="Column (number of tests)",
-        on_change=lambda value: choices.update(column=value),
+        on_change=remember("column"),
     )
     return (column_picker,)
 
 
 @app.cell(column=0, hide_code=True)
-def choose_test(choices, column_picker, mo, table, tests_by_table):
+def choose_test(
+    FIELD_METADATA,
+    FIELD_METADATA_BY_RESOURCE,
+    choices,
+    column_picker,
+    mo,
+    remember,
+    table,
+    tests_by_table,
+):
     column = column_picker.value
+    _field = FIELD_METADATA.get(column, {}) | FIELD_METADATA_BY_RESOURCE.get(
+        table, {}
+    ).get(column, {})
+    column_unit = _field.get("unit")
     NEW_TEST = "New test"
     _prefix = f"{table}__{column}__"
     _options = {
@@ -232,9 +322,9 @@ def choose_test(choices, column_picker, mo, table, tests_by_table):
         allow_select_none=False,
         full_width=True,
         label="Test",
-        on_change=lambda value: choices.update(test=value),
+        on_change=remember("test"),
     )
-    return column, test_picker, tests_by_label
+    return column, column_unit, test_picker, tests_by_label
 
 
 @app.cell(column=0, hide_code=True)
@@ -260,8 +350,10 @@ def show_pickers(
 def choose_settings(
     category_columns,
     column,
+    drafts,
     mo,
     numeric_columns,
+    remember_draft,
     table,
     test_picker,
     tests_by_label,
@@ -271,7 +363,9 @@ def choose_settings(
     draft_key = (table, column, test_picker.value)
     NO_COLUMN = "(none)"
 
-    def _pick(options, current, label):
+    def _pick(name, options, label):
+        current = getattr(saved_test, name) if saved_test else None
+        current = drafts.get(draft_key, {}).get(name, current)
         return mo.ui.dropdown(
             [NO_COLUMN, *options],
             value=current if current in options else NO_COLUMN,
@@ -279,23 +373,23 @@ def choose_settings(
             searchable=True,
             full_width=True,
             label=label,
+            on_change=remember_draft(draft_key, name),
         )
 
     weight_picker = _pick(
+        "weight_column",
         [name for name in numeric_columns if name != column],
-        saved_test.weight_column if saved_test else None,
         "Weight by",
     )
-    category_picker = _pick(
-        category_columns,
-        saved_test.category_column if saved_test else None,
-        "Group by",
-    )
+    category_picker = _pick("category_column", category_columns, "Group by")
     row_condition_box = mo.ui.text(
-        value=(saved_test.row_condition or "") if saved_test else "",
+        value=drafts.get(draft_key, {}).get(
+            "row_condition", (saved_test.row_condition or "") if saved_test else ""
+        ),
         placeholder="e.g. report_date >= '2015-01-01'",
         full_width=True,
         label="Only include rows where (SQL)",
+        on_change=remember_draft(draft_key, "row_condition"),
     )
     return (
         NO_COLUMN,
@@ -417,7 +511,15 @@ def suggest(distribution, pv):
 
 
 @app.cell(column=0, hide_code=True)
-def choose_categories(category_column, category_records, mo, saved_test):
+def choose_categories(
+    category_column,
+    category_records,
+    draft_key,
+    drafts,
+    mo,
+    remember_draft,
+    saved_test,
+):
     _same_column = (
         saved_test is not None and saved_test.category_column == category_column
     )
@@ -429,7 +531,10 @@ def choose_categories(category_column, category_records, mo, saved_test):
             *(c for c in _configured if c not in category_records),
         ]
     }
-    _default = _configured or list(category_records)[:4]
+    _draft_name = f"shown_{category_column}"
+    _default = drafts.get(draft_key, {}).get(
+        _draft_name, _configured or list(category_records)[:4]
+    )
     category_filter = mo.ui.multiselect(
         category_labels,
         value=[
@@ -437,6 +542,7 @@ def choose_categories(category_column, category_records, mo, saved_test):
         ],
         full_width=True,
         label=f"Show these values of `{category_column}` (number of records)",
+        on_change=remember_draft(draft_key, _draft_name),
     )
     category_filter if category_column else None
     return (category_filter,)
@@ -451,6 +557,7 @@ def edit_constraints(
     get_editor_version,
     mo,
     pl,
+    remember_draft,
     saved_test,
     suggest_rows,
 ):
@@ -464,8 +571,8 @@ def edit_constraints(
         "description": pl.String,
     }
 
-    if draft_key in drafts:
-        _rows = drafts[draft_key]
+    if "rows" in drafts.get(draft_key, {}):
+        _rows = drafts[draft_key]["rows"]
     elif saved_test is not None:
         _rows = [
             {"category": category, **constraint.model_dump()}
@@ -479,7 +586,7 @@ def edit_constraints(
     editor = mo.ui.data_editor(
         pl.DataFrame(_rows, schema=ROW_SCHEMA).select(_columns),
         pagination=False,
-        on_change=lambda df: drafts.update({draft_key: df.to_dicts()}),
+        on_change=lambda df: remember_draft(draft_key, "rows")(df.to_dicts()),
     )
     # Display this in the same cell, because marimo deletes the data that it needs otherwise.
     mo.vstack(
@@ -509,18 +616,21 @@ def editor_buttons(
     drafts,
     editor,
     mo,
+    remember_draft,
     set_editor_version,
+    set_page_version,
     suggest_rows,
 ):
     def _reset(_):
         drafts.pop(draft_key, None)
-        set_editor_version(lambda version: version + 1)
+        set_page_version(lambda version: version + 1)
 
     def _suggest(_):
         rows = editor.value.to_dicts()
         existing = {row.get("category") for row in rows}
         shown = category_filter.value if category_column else [None]
-        drafts[draft_key] = rows + suggest_rows([c for c in shown if c not in existing])
+        rows += suggest_rows([c for c in shown if c not in existing])
+        remember_draft(draft_key, "rows")(rows)
         set_editor_version(lambda version: version + 1)
 
     reset_button = mo.ui.button(label="Discard edits", on_change=_reset)
@@ -565,28 +675,45 @@ def read_constraints(
 
 
 @app.cell(column=0, hide_code=True)
-def save_settings(column, mo, saved_test, table):
+def save_settings(
+    column,
+    draft_key,
+    drafts,
+    mo,
+    remember_draft,
+    saved_test,
+    table,
+):
     _default_name = f"{table}__{column}__quantiles"
+    _draft = drafts.get(draft_key, {})
     name_box = mo.ui.text(
-        value=(saved_test.name or _default_name) if saved_test else _default_name,
+        value=_draft.get(
+            "name", (saved_test.name if saved_test else None) or _default_name
+        ),
         full_width=True,
         label="Test name",
+        on_change=remember_draft(draft_key, "name"),
     )
     description_box = mo.ui.text_area(
-        value=(saved_test.description or "") if saved_test else "",
+        value=_draft.get(
+            "description", (saved_test.description if saved_test else None) or ""
+        ),
         full_width=True,
         rows=3,
         label="Description (why these constraints?)",
+        on_change=remember_draft(draft_key, "description"),
     )
     severity_picker = mo.ui.dropdown(
         ["error", "warn"],
-        value=(
-            (saved_test.config or {}).get("severity", "error")
-            if saved_test
-            else "error"
+        value=_draft.get(
+            "severity",
+            ((saved_test.config if saved_test else None) or {}).get(
+                "severity", "error"
+            ),
         ),
         allow_select_none=False,
         label="If it fails",
+        on_change=remember_draft(draft_key, "severity"),
     )
     return description_box, name_box, severity_picker
 
@@ -760,13 +887,15 @@ def chart_style():
         "background": "#181b20",
         "panel": "#1f2329",
         "data": "#4fa6ed",
+        "allowed": "#6f7888",
         "pass": "#8ebd6b",
         "fail": "#e55561",
         "text": "#b4bbc8",
         "muted": "#8b929f",
         "grid": "#2b3038",
     }
-    return (COLORS,)
+    FONT = "PT Sans, sans-serif"
+    return COLORS, FONT
 
 
 @app.cell(column=1, hide_code=True)
@@ -806,34 +935,63 @@ def chart_helpers(np, pv):
 @app.cell(column=1, hide_code=True)
 def plot_category(
     COLORS,
+    FONT,
+    column,
+    column_unit,
     distribution,
     format_number,
     format_share,
     get_x_range,
-    make_subplots,
+    go,
     np,
     pl,
     pv,
 ):
-    def _label_position(row, low, high, cumulative, log_scale):
-        """Put labels where they don't cover the allowed range, the curve, or the edges."""
+    def _add_value_label(fig, row, y, low, high, cumulative, log_scale):
+        """Label the actual value of a quantile, close to its dot."""
+        x, start, end = row["quantile_value"], low, high
+        if log_scale:  # The positions of annotations on a log scale are exponents.
+            x, start, end = np.log10(x), np.log10(low), np.log10(high)
+        share = (x - start) / (end - start)
         if cumulative:
             # The curve goes up and to the right, so there's space below right, or above left.
-            return "bottom right" if row["quantile"] >= 0.5 else "top left"
-        value = row["quantile_value"]
-        if log_scale:
-            low, high, value = np.log10(low), np.log10(high), np.log10(value)
-        share = (value - low) / (high - low)
+            below = row["quantile"] >= 0.5
+            position = {"xanchor": "left", "yanchor": "top", "xshift": 8, "yshift": -4}
+            if not below:
+                position = {
+                    "xanchor": "right",
+                    "yanchor": "bottom",
+                    "xshift": -8,
+                    "yshift": 4,
+                }
+        else:
+            # Don't let labels go past the edges.
+            anchor = "left" if share < 0.06 else "right" if share > 0.94 else "center"
+            position = {"xanchor": anchor, "yanchor": "bottom", "yshift": 6}
+        fig.add_annotation(
+            x=x,
+            y=y,
+            yref="y" if cumulative else "y2",
+            text=format_number(row["quantile_value"]),
+            showarrow=False,
+            font={"color": COLORS["text"], "size": 15},
+            **position,
+        )
+
+    def _describe_range(low, high):
+        if None not in (low, high):
+            return f"{format_number(low)} to {format_number(high)}"
         return (
-            "top right"
-            if share < 0.15
-            else "top left"
-            if share > 0.85
-            else "top center"
+            f"at least {format_number(low)}"
+            if high is None
+            else f"at most {format_number(high)}"
         )
 
     def plot_category(category, category_results, view, log_scale, n_bins, width):
-        """Plot a weighted distribution, along with the constraints on its quantiles."""
+        """Plot a weighted distribution, along with the constraints on its quantiles.
+
+        Choose bins that suit the data if n_bins is None.
+        """
         data = pv.select_category(distribution, category)
         cumulative = view == "Cumulative"
         # The cumulative view needs extra space for labels beside the curve.
@@ -843,26 +1001,21 @@ def plot_category(
         rows = list(
             category_results.sort("quantile", descending=True).iter_rows(named=True)
         )
-        strip_height = 0 if cumulative else 40 * len(rows) + 10
         # Keep about the same proportions at any width, but don't fill the whole screen.
         plot_height = (
             min(max(0.62 * width, 300), 700)
             if cumulative
             else min(max(0.5 * width, 240), 560)
         )
+        gap = 12
+        strip_height = 0 if cumulative or not rows else 48 * len(rows) + gap
+        # The histogram and the constraints share one x-axis, so that hovering works on both.
+        strip_top = (
+            (strip_height - gap) / (plot_height + strip_height) if strip_height else 0
+        )
+        plot_bottom = strip_height / (plot_height + strip_height)
 
-        if strip_height:
-            fig = make_subplots(
-                rows=2,
-                cols=1,
-                shared_xaxes=True,
-                vertical_spacing=0.02,
-                row_heights=[plot_height, strip_height],
-            )
-            bounds_axes = {"row": 2, "col": 1}
-        else:
-            fig = make_subplots(rows=1, cols=1)
-            bounds_axes = {"row": 1, "col": 1}
+        fig = go.Figure()
 
         # The distribution
         beyond = data.filter(~pl.col("value").is_between(low, high))["weight"].sum()
@@ -893,27 +1046,39 @@ def plot_category(
                 y=shares,
                 mode="lines",
                 line={"color": COLORS["data"], "width": 2, "shape": "hv"},
-                hovertemplate="%{y:.1%} of weight is at or below %{x:,.4~g}<extra></extra>",
-                row=1,
-                col=1,
+                hovertemplate="%{y:.1%} at or below<extra></extra>",
+                zorder=1,  # Above the bars, but below the dots
             )
         else:
-            edges = (np.geomspace if log_scale else np.linspace)(low, high, n_bins + 1)
+            if n_bins is None:
+                edges = pv.histogram_bin_edges(data, low, high, log_scale)
+            else:
+                edges = (np.geomspace if log_scale else np.linspace)(
+                    low, high, n_bins + 1
+                )
             shares = pv.weighted_histogram(data, edges)
-            labels = [
-                f"{format_number(a)} to {format_number(b)}"
-                for a, b in zip(edges, edges[1:])
-            ]
             fig.add_scatter(
                 x=edges,
                 y=[*shares, shares[-1]],
-                customdata=[*labels, labels[-1]],
+                mode="lines",
                 line={"color": COLORS["data"], "width": 1.5, "shape": "hv"},
                 fill="tozeroy",
                 fillcolor="rgba(79, 166, 237, 0.3)",
-                hovertemplate="%{customdata}: %{y:.1%} of weight<extra></extra>",
-                row=1,
-                col=1,
+                hoverinfo="skip",
+            )
+            # Invisible points in the middle of each bin, for hovering
+            fig.add_scatter(
+                x=np.sqrt(edges[1:] * edges[:-1])
+                if log_scale
+                else (edges[1:] + edges[:-1]) / 2,
+                y=shares,
+                customdata=[
+                    f"{format_number(a)} to {format_number(b)}"
+                    for a, b in zip(edges, edges[1:])
+                ],
+                mode="markers",
+                marker={"opacity": 0, "color": COLORS["data"]},
+                hovertemplate="%{y:.1%} from %{customdata}<extra></extra>",
             )
 
         # The range allowed by each constraint, and the actual value of the quantile
@@ -921,17 +1086,9 @@ def plot_category(
         for i, row in enumerate(rows):
             color = COLORS["pass" if row["passes"] else "fail"]
             y = row["quantile"] if cumulative else i
-            ticks[y] = f"{'✓' if row['passes'] else '✗'} {row['quantile']:g}  "
-            allowed = (
-                f"{format_number(row['min_value'])} to {format_number(row['max_value'])}"
-                if None not in (row["min_value"], row["max_value"])
-                else f"at least {format_number(row['min_value'])}"
-                if row["max_value"] is None
-                else f"at most {format_number(row['max_value'])}"
-            )
-            hover = (
-                f"Quantile {row['quantile']:g} is {format_number(row['quantile_value'])}"
-                f"<br>Allowed: {allowed}<extra></extra>"
+            ticks[y] = (
+                f"<span style='color:{color}'>{'✓' if row['passes'] else '✗'}</span> "
+                f"{row['quantile']:g}  "
             )
             fig.add_scatter(
                 x=[
@@ -940,10 +1097,9 @@ def plot_category(
                 ],
                 y=[y, y],
                 mode="lines",
-                line={"color": color, "width": 12},
-                opacity=0.4,
-                hovertemplate=hover,
-                **bounds_axes,
+                line={"color": COLORS["allowed"], "width": 12},
+                hoverinfo="skip",
+                yaxis="y" if cumulative else "y2",
             )
             if row["quantile_value"] is None or (
                 log_scale and row["quantile_value"] <= 0
@@ -952,25 +1108,30 @@ def plot_category(
             fig.add_scatter(
                 x=[row["quantile_value"]],
                 y=[y],
-                mode="markers+text",
+                mode="markers",
                 marker={
                     "color": color,
-                    "size": 13,
+                    "size": 14,
                     "symbol": "circle" if row["passes"] else "x",
                     "line": {"color": COLORS["background"], "width": 2},
                 },
-                text=format_number(row["quantile_value"]),
-                textposition=_label_position(row, low, high, cumulative, log_scale),
-                textfont={"color": COLORS["text"], "size": 15},
-                hovertemplate=hover,
-                **bounds_axes,
+                hovertemplate=(
+                    f"Quantile {row['quantile']:g} is {format_number(row['quantile_value'])}, "
+                    f"allowed {_describe_range(row['min_value'], row['max_value'])}<extra></extra>"
+                ),
+                yaxis="y" if cumulative else "y2",
+                zorder=2,
             )
+            _add_value_label(fig, row, y, low, high, cumulative, log_scale)
             if not cumulative:
-                fig.add_vline(
-                    x=row["quantile_value"],
-                    line={"color": color, "width": 1, "dash": "dot"},
-                    row=1,
-                    col=1,
+                fig.add_shape(
+                    type="line",
+                    x0=row["quantile_value"],
+                    x1=row["quantile_value"],
+                    y0=0,
+                    y1=1,
+                    yref="y domain",
+                    line={"color": color, "width": 2, "dash": "dot"},
                 )
 
         n_passing = sum(row["passes"] for row in rows)
@@ -978,6 +1139,7 @@ def plot_category(
         status_color = COLORS[
             "muted" if not rows else "pass" if n_passing == len(rows) else "fail"
         ]
+        axis_title_font = {"size": 14, "color": COLORS["muted"]}
         fig.update_layout(
             title={
                 "text": (
@@ -989,65 +1151,116 @@ def plot_category(
                 "x": 0,
                 "xref": "container",
                 "xanchor": "left",
-                "pad": {"l": 8},
                 "font": {"size": 19},
             },
-            height=plot_height + strip_height + 110,
-            margin={"l": 76, "r": 16, "t": 70, "b": 40},
+            height=plot_height + strip_height + 138,
+            margin={"l": 80, "r": 16, "t": 78, "b": 60},
             showlegend=False,
             template="none",
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            font={"color": COLORS["text"], "size": 15},
-            hoverlabel={"bgcolor": COLORS["panel"], "font": {"color": COLORS["text"]}},
+            paper_bgcolor=COLORS["background"],
+            plot_bgcolor=COLORS["background"],
+            font={"family": FONT, "color": COLORS["text"], "size": 15},
+            hovermode="x",
+            hoversubplots="axis",
+            hoverlabel={
+                "bgcolor": COLORS["panel"],
+                "font": {"family": FONT, "color": COLORS["text"], "size": 14},
+            },
+            xaxis={
+                "type": "log" if log_scale else "linear",
+                "range": [np.log10(low), np.log10(high)] if log_scale else [low, high],
+                "anchor": "y2" if strip_height else "y",
+                "gridcolor": COLORS["grid"],
+                "zeroline": False,
+                "title": {
+                    "text": f"{column} ({column_unit})" if column_unit else column,
+                    "font": axis_title_font,
+                    "standoff": 10,
+                },
+                # A line through the whole chart that follows the mouse
+                "showspikes": True,
+                "spikemode": "across",
+                "spikesnap": "cursor",
+                "spikedash": "solid",
+                "spikethickness": 1,
+                "spikecolor": COLORS["text"],
+                "hoverformat": ",.4~g",
+            },
+            yaxis={
+                "domain": [plot_bottom, 1],
+                "gridcolor": COLORS["grid"],
+                "zeroline": False,
+                "fixedrange": True,
+                "tickformat": ".0%",
+                "title": {
+                    "text": "Share at or below" if cumulative else "Share in each bin",
+                    "font": axis_title_font,
+                },
+                **(
+                    {"range": [-0.03, 1.03]}
+                    if cumulative
+                    else {"rangemode": "tozero", "nticks": 6}
+                ),
+            },
         )
-        x_range = [np.log10(low), np.log10(high)] if log_scale else [low, high]
-        fig.update_xaxes(
-            type="log" if log_scale else "linear",
-            range=x_range,
-            gridcolor=COLORS["grid"],
-            zeroline=False,
-        )
-        fig.update_yaxes(gridcolor=COLORS["grid"], zeroline=False, fixedrange=True)
-        if cumulative:
-            fig.update_yaxes(range=[-0.03, 1.03], tickformat=".0%")
-        else:
-            fig.update_yaxes(
-                tickformat=".0%", rangemode="tozero", nticks=6, row=1, col=1
+        if strip_height:
+            fig.update_layout(
+                yaxis2={
+                    "domain": [0, strip_top],
+                    "anchor": "x",
+                    "range": [-0.35, len(rows) - 0.35],
+                    "tickvals": list(ticks),
+                    "ticktext": list(ticks.values()),
+                    "showgrid": False,
+                    "zeroline": False,
+                    "fixedrange": True,
+                }
             )
-            if rows:
-                fig.update_yaxes(
-                    tickvals=list(ticks),
-                    ticktext=list(ticks.values()),
-                    range=[-0.4, len(rows) - 0.25],
-                    showgrid=False,
-                    row=2,
-                    col=1,
-                )
         return fig
 
     return (plot_category,)
 
 
 @app.cell(column=1, hide_code=True)
-def chart_controls(mo):
+def chart_controls(choices, get_page_version, mo, remember):
+    get_page_version()
+
     view_picker = mo.ui.radio(
-        ["Histogram", "Cumulative"], value="Histogram", inline=True
+        ["Histogram", "Cumulative"],
+        value=choices.get("view", "Histogram"),
+        inline=True,
+        on_change=remember("view"),
     )
-    log_switch = mo.ui.switch(label="Log scale")
+    log_switch = mo.ui.switch(
+        value=choices.get("log_scale", False),
+        label="Log scale",
+        on_change=remember("log_scale"),
+    )
+    auto_bins_switch = mo.ui.switch(
+        value=choices.get("auto_bins", True),
+        label="Automatic bins",
+        on_change=remember("auto_bins"),
+    )
     bins_slider = mo.ui.slider(
-        20, 200, step=10, value=80, label="Bins", show_value=True
+        10,
+        200,
+        step=10,
+        value=choices.get("bins", 80),
+        label="Bins",
+        show_value=True,
+        on_change=remember("bins"),
     )
     width_slider = mo.ui.slider(
         360,
         1800,
         step=40,
-        value=720,
+        value=choices.get("width", 720),
         label="Chart width",
         show_value=True,
         debounce=True,
+        on_change=remember("width"),
     )
-    return bins_slider, log_switch, view_picker, width_slider
+    return auto_bins_switch, bins_slider, log_switch, view_picker, width_slider
 
 
 @app.cell(column=1, hide_code=True)
@@ -1062,8 +1275,10 @@ def chart_legend(COLORS, html, mo):
                 f"{drawing}</svg><span>{text}</span></div>"
             )
 
-        def bar(color):
-            return f"<rect y='5' width='40' height='10' fill='{COLORS[color]}' opacity='0.45'/>"
+        def bar(width):
+            return (
+                f"<rect y='5' width='{width}' height='10' fill='{COLORS['allowed']}'/>"
+            )
 
         weight = (
             f"weighted by <code>{html.escape(weight_column)}</code>"
@@ -1086,21 +1301,20 @@ def chart_legend(COLORS, html, mo):
         keys = [
             distribution_key,
             key(
-                bar("pass")
-                + f"<circle cx='20' cy='10' r='5.5' fill='{COLORS['pass']}' "
+                bar(40) + f"<circle cx='20' cy='10' r='5.5' fill='{COLORS['pass']}' "
                 f"stroke='{COLORS['background']}' stroke-width='1.5'/>",
                 "<b>Pass:</b> the quantile's actual value (dot) is in its allowed range (bar)",
             ),
             key(
-                f"<rect y='5' width='24' height='10' fill='{COLORS['fail']}' opacity='0.45'/>"
-                f"<path d='M29 6L37 14M37 6L29 14' stroke='{COLORS['fail']}' stroke-width='3'/>",
+                bar(24)
+                + f"<path d='M29 6L37 14M37 6L29 14' stroke='{COLORS['fail']}' stroke-width='3'/>",
                 "<b>Fail:</b> the quantile's actual value (✕) is outside its allowed range",
             ),
         ]
         if view != "Cumulative":
             keys.append(
                 key(
-                    f"<path d='M20 0V20' stroke='{COLORS['pass']}' stroke-width='1.5' "
+                    f"<path d='M20 0V20' stroke='{COLORS['pass']}' stroke-width='2' "
                     "stroke-dasharray='3 2'/>",
                     "The same actual value, marked on the distribution",
                 )
@@ -1112,6 +1326,7 @@ def chart_legend(COLORS, html, mo):
             "grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr))'>"
             f"{''.join(keys)}</div>"
             f"<div style='margin-top:12px;color:{COLORS['muted']}'>"
+            "<b>Each chart has its own scales</b>, so compare their shapes, not their heights. "
             "The bars and dots can't be dragged: dots come from the data, and bars come from the "
             "constraints table. A bar that reaches the edge of a chart has no limit on that side. "
             "“Off chart” is the share of a category's data that's beyond the edges. "
@@ -1124,6 +1339,7 @@ def chart_legend(COLORS, html, mo):
 
 @app.cell(column=1, hide_code=True, expand_output=True)
 def show_charts(
+    auto_bins_switch,
     bins_slider,
     category_column,
     category_filter,
@@ -1149,7 +1365,7 @@ def show_charts(
                 results.filter(pl.col("category").eq_missing(pl.lit(category))),
                 view_picker.value,
                 log_switch.value,
-                bins_slider.value,
+                None if auto_bins_switch.value else bins_slider.value,
                 width_slider.value,
             )
         )
@@ -1159,6 +1375,13 @@ def show_charts(
         f"{row['category'] or ''} {row['quantile']:g}".strip()
         for row in results.filter(~pl.col("passes")).iter_rows(named=True)
     ]
+    _controls = [view_picker, log_switch]
+    if view_picker.value == "Histogram":
+        _controls += (
+            [auto_bins_switch]
+            if auto_bins_switch.value
+            else [auto_bins_switch, bins_slider]
+        )
     _summary = (
         f"✗ **{len(_failures)} of {len(results)} constraints fail:** {', '.join(_failures)}"
         if _failures
@@ -1169,12 +1392,7 @@ def show_charts(
     mo.vstack(
         [
             mo.md(f"## `{column}`\n\n{_summary}"),
-            mo.hstack(
-                [view_picker, log_switch, bins_slider, width_slider],
-                justify="start",
-                gap=2,
-                wrap=True,
-            ),
+            mo.hstack([*_controls, width_slider], justify="start", gap=2, wrap=True),
             make_legend(view_picker.value, weight_column),
             # Put as many charts of the chosen width in each row as there's space for.
             mo.Html(
