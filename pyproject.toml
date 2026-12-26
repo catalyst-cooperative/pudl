@@ -198,10 +198,19 @@ types-shapely = ">=2.1.0"
 # minimum supported Python version, so to get a modern version in all the other
 # platforms, we hae to pull it in for them explicitly.
 [tool.pixi.feature.dev.target.osx-arm64.dependencies]
+anywidget = ">=0.11" # Required by marimo-lens
 marimo = ">=0.26"
 
 [tool.pixi.feature.dev.target.linux-64.dependencies]
+anywidget = ">=0.11" # Required by marimo-lens
 marimo = ">=0.26"
+
+# marimo-lens lets people point at notebook outputs to show coding agents what they mean.
+[tool.pixi.feature.dev.target.osx-arm64.pypi-dependencies]
+marimo-lens = ">=0.2.6"
+
+[tool.pixi.feature.dev.target.linux-64.pypi-dependencies]
+marimo-lens = ">=0.2.6"
 
 # pyrefly is a dev-only dependency (see above), so this task is scoped to the dev
 # feature rather than the default task table. That makes it uniquely defined in the
