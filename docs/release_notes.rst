@@ -70,6 +70,10 @@ Developer Experience
 * A single ``expect_quantile_constraints`` dbt test can now cover several categories,
   each with its own constraints. The tests have short names, and failures are easier to
   read. See :ref:`quantile_constraints` and PR :pr:`5912`.
+* Added a Marimo notebook for viewing the distributions that our dbt quantile tests
+  check, and editing their constraints. To use it, run ``marimo edit`` on
+  ``devtools/dbt-distribution-ui/dbt-distribution-ui.py`` in the ``dev`` pixi
+  environment. See PR :pr:`5916`.
 
 .. _release-v2026.12.0:
 

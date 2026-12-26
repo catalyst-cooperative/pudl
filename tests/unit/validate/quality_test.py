@@ -1,9 +1,14 @@
 """Unit tests for pudl.validate.quality."""
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
+import polars as pl
 import pytest
+import yaml
 
+from pudl import PUDL_DBT_PATH
 from pudl.validate import quality as pv
 
 
@@ -147,3 +152,320 @@ def test_no_null_rows_raises(rows, cols, max_null_fraction, expected_null_count)
     with pytest.raises(pv.ExcessiveNullRowsError) as exc_info:
         pv.no_null_rows(df, cols=cols, max_null_fraction=max_null_fraction)
     assert len(exc_info.value.null_rows) == expected_null_count
+
+
+################################################################################
+# Exploring and editing the expect_quantile_constraints dbt tests
+################################################################################
+@pytest.fixture
+def fuel_parquet(tmp_path) -> Path:
+    """A tiny table with ties, categories, and records that should be ignored."""
+    pd.DataFrame(
+        [
+            ("BIT", 20.0, 1.0, 2020),
+            ("BIT", 20.0, 2.0, 2021),
+            ("BIT", 24.0, 7.0, 2021),
+            ("SUB", 17.0, 5.0, 2020),
+            ("SUB", 18.0, 5.0, 2021),
+            (None, 99.0, 5.0, 2021),
+            ("BIT", np.nan, 5.0, 2021),
+            ("BIT", np.inf, 5.0, 2021),
+            ("BIT", 99.0, 0.0, 2021),
+            ("BIT", 99.0, -1.0, 2021),
+            ("BIT", 99.0, None, 2021),
+        ],
+        columns=["fuel", "heat", "units", "year"],
+    ).to_parquet(tmp_path / "fuel.parquet")
+    return tmp_path
+
+
+def test_weighted_distribution(fuel_parquet):
+    """Ties are pooled, and records without a usable value or weight are ignored."""
+    relation = pv.dbt_relation("fuel", dbt_root=Path(), parquet_path=fuel_parquet)
+    distribution = pv.weighted_distribution(relation, "heat", "units", "fuel")
+    assert distribution.rows() == [
+        ("BIT", 20.0, 3.0, 2, 3.0),
+        ("BIT", 24.0, 7.0, 1, 10.0),
+        ("SUB", 17.0, 5.0, 1, 5.0),
+        ("SUB", 18.0, 5.0, 1, 10.0),
+    ]
+    # The condition applies to the whole expression, even if it contains an OR.
+    distribution = pv.weighted_distribution(
+        relation, "heat", "units", "fuel", row_condition="year = 2020 OR year = 1999"
+    )
+    assert distribution.rows() == [
+        ("BIT", 20.0, 1.0, 1, 1.0),
+        ("SUB", 17.0, 5.0, 1, 5.0),
+    ]
+    # With no weights or categories, all records with a value count equally.
+    distribution = pv.weighted_distribution(relation, "heat")
+    assert distribution["category"].to_list() == [None] * 5
+    assert distribution["records"].sum() == distribution["weight"].sum() == 9
+
+
+def test_dbt_relation(tmp_path, fuel_parquet):
+    """Tests can refer to intermediate models, as well as to PUDL tables."""
+    model_dir = tmp_path / "dbt" / "models" / "pudl"
+    model_dir.mkdir(parents=True)
+    (model_dir / "validate_fuel.sql").write_text(
+        "SELECT heat * 2 AS double_heat FROM {{ source('pudl', 'fuel') }}"
+    )
+    relation = pv.dbt_relation("validate_fuel", tmp_path / "dbt", fuel_parquet)
+    assert pv.weighted_distribution(relation, "double_heat")["value"].min() == 34.0
+    with pytest.raises(FileNotFoundError, match="missing_table"):
+        pv.dbt_relation("missing_table", tmp_path / "dbt", fuel_parquet)
+
+
+@pytest.mark.parametrize("quantile", [0, 0.01, 0.25, 0.3, 0.5, 0.95, 1])
+def test_distribution_quantile_matches_weighted_quantile(fuel_parquet, quantile):
+    """The two ways to calculate a weighted quantile need to agree."""
+    rng = np.random.default_rng(seed=0)
+    df = pd.DataFrame({"x": rng.integers(0, 50, 500), "w": rng.random(500)})
+    df.to_parquet(fuel_parquet / "random.parquet")
+    relation = pv.dbt_relation("random", Path(), fuel_parquet)
+    distribution = pv.weighted_distribution(relation, "x", "w")
+    assert pv.distribution_quantile(distribution, quantile) == pv.weighted_quantile(
+        df["x"], df["w"], quantile
+    )
+
+
+def test_evaluate_quantile_constraints(fuel_parquet):
+    """Bounds are inclusive, and a category with no data doesn't pass."""
+    relation = pv.dbt_relation("fuel", Path(), fuel_parquet)
+    distribution = pv.weighted_distribution(relation, "heat", "units", "fuel")
+    constraints: dict[str | None, list[pv.QuantileConstraint]] = {
+        "BIT": [
+            pv.QuantileConstraint(quantile=0.3, min_value=20, max_value=20),
+            pv.QuantileConstraint(quantile=0.31, max_value=23),
+        ],
+        "LIG": [pv.QuantileConstraint(quantile=0.5, min_value=0)],
+    }
+    results = pv.evaluate_quantile_constraints(distribution, constraints)
+    assert results["quantile_value"].to_list() == [20.0, 24.0, None]
+    assert results["passes"].to_list() == [True, False, False]
+
+
+def test_weighted_histogram(fuel_parquet):
+    """Values outside of the bins still count towards the total weight."""
+    relation = pv.dbt_relation("fuel", Path(), fuel_parquet)
+    distribution = pv.weighted_distribution(relation, "heat", "units", "fuel")
+    bit = pv.select_category(distribution, "BIT")
+    assert pv.weighted_histogram(bit, [19, 21, 23, 25]) == pytest.approx([0.3, 0, 0.7])
+    assert pv.weighted_histogram(bit, [19, 21]) == pytest.approx([0.3])
+
+
+def _distribution(values) -> pl.DataFrame:
+    """Make a distribution with equal weights, like a category with no weight column."""
+    return (
+        pl.DataFrame({"value": values}, schema={"value": pl.Float64})
+        .group_by("value")
+        .agg(weight=pl.len().cast(pl.Float64), records=pl.len())
+        .sort("value")
+        .with_columns(cumulative_weight=pl.col("weight").cum_sum())
+    )
+
+
+@pytest.mark.parametrize("n_records,n_bins", [(20, 10), (1_000, 20), (1_000_000, 80)])
+@pytest.mark.parametrize("log_scale", [True, False])
+def test_histogram_bins_depend_on_records(n_records, n_bins, log_scale):
+    """Categories with fewer records get fewer bins, within limits."""
+    # Irrational values, so that they don't look rounded.
+    values = np.linspace(np.sqrt(2), 10 * np.sqrt(2), n_records)
+    if log_scale:
+        values = np.geomspace(np.sqrt(2), 10 * np.sqrt(2), n_records)
+    edges = pv.histogram_bin_edges(
+        _distribution(values), values[0], values[-1], log_scale
+    )
+    assert len(edges) - 1 == pytest.approx(n_bins, abs=2)
+    assert edges[0] <= values[0] or edges[0] == pytest.approx(values[0])
+    assert edges[-1] >= values[-1] or edges[-1] == pytest.approx(values[-1])
+
+
+@pytest.mark.parametrize("step,high", [(0.01, 0.3), (0.1, 7), (1, 250), (100, 9000)])
+def test_histogram_bins_fit_rounded_data(step, high):
+    """Evenly spread rounded data should look flat, instead of having gaps."""
+    n_values = round(high / step) + 1
+    values = np.tile(np.arange(n_values) * step, 200)
+    distribution = _distribution(values.round(6))
+    edges = pv.histogram_bin_edges(distribution, 0, high)
+    counts = pv.weighted_histogram(distribution, edges)
+    # The first and last bins can extend past the data.
+    assert counts[1:-1] == pytest.approx(counts[1])
+    assert counts[1] > 0
+    assert counts.sum() == pytest.approx(1)
+
+
+@pytest.mark.parametrize("values", [[], [0], [2.5] * 60, [-3, 0, 4]])
+def test_histogram_bins_with_little_data(values):
+    edges = pv.histogram_bin_edges(_distribution(values), -5, 5)
+    assert (np.diff(edges) > 0).all()
+    assert edges[0] <= -5
+    assert edges[-1] >= 5
+    assert 5 <= len(edges) <= 105
+
+
+def test_log_histogram_bins_with_zeros():
+    """Zeros can't be shown on a log scale, but shouldn't cause an error."""
+    edges = pv.histogram_bin_edges(_distribution([0, 0, 1, 10]), 0.5, 20, True)
+    assert edges[[0, -1]] == pytest.approx([0.5, 20])
+    assert (np.diff(edges) > 0).all()
+
+
+@pytest.mark.parametrize(
+    "constraint,match",
+    [
+        ({"quantile": 0.5}, "needs a min_value"),
+        ({"quantile": 95, "max_value": 1}, "less than or equal to 1"),
+        ({"quantile": 0.5, "min_value": 2, "max_value": 1}, "greater than"),
+        ({"quantile": 0.5, "min": 2}, "Extra inputs"),
+    ],
+)
+def test_bad_quantile_constraints(constraint, match):
+    with pytest.raises(ValueError, match=match):
+        pv.QuantileConstraint(**constraint)
+
+
+SCHEMA_YAML = """\
+sources:
+  - name: pudl
+    tables:
+      - name: fuel
+        data_tests:
+          - expect_columns_not_all_null
+        columns:
+          - name: heat
+            data_tests:
+              - not_null
+              # Comments should survive.
+              - expect_quantile_constraints:
+                  name: fuel__heat__quantiles
+                  arguments:
+                    weight_column: units
+                    category_column: fuel
+                    constraints:
+                      BIT:
+                        - quantile: 0.5
+                          min_value: 20.0
+                          max_value: 26.0
+
+              # This comment is about the next test.
+              - expect_quantile_constraints:
+                  name: fuel__heat__all_quantiles
+                  description: |-
+                    A long description that takes up more than one line in the file, because it has
+                    a lot to say.
+                  arguments:
+                    constraints:
+                      - quantile: 0.95
+                        max_value: 30.0 # Why 30?
+          - name: units
+            data_tests:
+              - not_null
+models:
+  - name: validate_fuel
+    columns:
+      - name: double_heat
+"""
+
+
+@pytest.fixture
+def heat_tests() -> list[pv.QuantileTest]:
+    return pv._get_quantile_tests(yaml.safe_load(SCHEMA_YAML))
+
+
+def test_replace_quantile_test(heat_tests):
+    """Changing a bound changes only that line, and preserves comments elsewhere."""
+    original, other = heat_tests
+    changed = original.model_copy(deep=True)
+    changed.constraints["BIT"][0].max_value = 27.5
+    updated = pv.update_quantile_test_yaml(SCHEMA_YAML, changed, original)
+    assert updated == SCHEMA_YAML.replace("max_value: 26.0", "max_value: 27.5")
+    # Replace the second one too, now that the file has changed.
+    changed = other.model_copy(update={"description": "Short."})
+    updated = pv.update_quantile_test_yaml(updated, changed, other)
+    assert pv._get_quantile_tests(yaml.safe_load(updated))[1] == changed
+    assert "# This comment is about the next test." in updated
+    # Nothing to do.
+    assert pv.update_quantile_test_yaml(SCHEMA_YAML, original, original) == SCHEMA_YAML
+
+
+@pytest.mark.parametrize(
+    "table,column",
+    [
+        ("fuel", "heat"),  # Already has quantile tests
+        ("fuel", "units"),  # Has other tests
+        ("fuel", "year"),  # Not in the file yet
+        ("validate_fuel", "double_heat"),  # Has no tests
+    ],
+)
+def test_add_quantile_test(heat_tests, table, column):
+    new = pv.QuantileTest(
+        table=table,
+        column=column,
+        name="new_quantiles",
+        constraints={None: [pv.QuantileConstraint(quantile=0.5, min_value=1.0)]},
+    )
+    updated = pv.update_quantile_test_yaml(SCHEMA_YAML, new)
+    tests = pv._get_quantile_tests(yaml.safe_load(updated))
+    assert len(tests) == 3
+    assert new in tests
+    # All of the original lines are still there, in the same order.
+    remaining = iter(updated.splitlines())
+    assert all(line in remaining for line in SCHEMA_YAML.splitlines())
+
+
+def test_add_quantile_test_without_columns():
+    schema_yaml = "sources:\n  - name: pudl\n    tables:\n      - name: fuel\n"
+    new = pv.QuantileTest(
+        table="fuel",
+        column="heat",
+        constraints={None: [pv.QuantileConstraint(quantile=0.5, min_value=1.0)]},
+    )
+    updated = pv.update_quantile_test_yaml(schema_yaml, new)
+    assert pv._get_quantile_tests(yaml.safe_load(updated)) == [new]
+
+
+def test_update_quantile_test_errors(heat_tests):
+    original, other = heat_tests
+    with pytest.raises(ValueError, match="already a quantile test named"):
+        pv.update_quantile_test_yaml(
+            SCHEMA_YAML, original.model_copy(update={"name": other.name}), original
+        )
+    stale = original.model_copy(update={"weight_column": "something_else"})
+    with pytest.raises(KeyError, match="changed since it was read"):
+        pv.update_quantile_test_yaml(SCHEMA_YAML, original, stale)
+    with pytest.raises(KeyError, match="not in this schema file"):
+        pv.update_quantile_test_yaml(
+            SCHEMA_YAML, original.model_copy(update={"table": "gas", "name": "new"})
+        )
+
+
+def test_load_quantile_tests():
+    """All of our real tests can be read, and written back without any changes."""
+    tests = pv.load_quantile_tests(PUDL_DBT_PATH)
+    assert tests
+    for path, path_tests in tests.items():
+        schema = yaml.safe_load(path.read_text())
+        assert pv._drop_quantile_tests(schema) != schema
+        for test in path_tests:
+            definition = test.to_dbt()
+            assert pv.QuantileTest.from_dbt(test.table, test.column, definition) == test
+
+
+def test_read_human_schema(tmp_path):
+    """Models are defined in the file of the table that they're based on."""
+    table_dir = tmp_path / "models" / "pudl" / "eia" / "out_eia__fuel"
+    table_dir.mkdir(parents=True)
+    (table_dir / "validate_eia__fuel.sql").touch()
+    path, text = pv.read_human_schema("out_eia__fuel", tmp_path)
+    assert path == (
+        tmp_path / "schema_inputs/pudl/eia/out_eia__fuel" / "schema.human.yml"
+    )
+    assert yaml.safe_load(text) == {
+        "sources": [{"name": "pudl", "tables": [{"name": "out_eia__fuel"}]}]
+    }
+    path.parent.mkdir(parents=True)
+    path.write_text("version: 2")
+    assert pv.read_human_schema("validate_eia__fuel", tmp_path) == (path, "version: 2")
+    with pytest.raises(FileNotFoundError, match="No dbt schema"):
+        pv.read_human_schema("out_eia__missing", tmp_path)

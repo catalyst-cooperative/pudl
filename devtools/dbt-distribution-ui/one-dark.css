@@ -1,0 +1,65 @@
+/* One Dark (darker variant) colors on top of marimo's dark theme. */
+.dark, .dark body, [data-theme="dark"] {
+  --background: #181b20;
+  --foreground: #b4bbc8;
+  --card: #1f2329;
+  --card-foreground: #b4bbc8;
+  --popover: #1f2329;
+  --popover-foreground: #b4bbc8;
+  --muted: #1f2329;
+  --muted-foreground: #8b929f;
+  --border: #30363f;
+  --input: #3b424e;
+  --primary: #4fa6ed;
+  --primary-foreground: #181b20;
+  --secondary: #282c34;
+  --secondary-foreground: #b4bbc8;
+  --accent: #323641;
+  --accent-foreground: #dfe3ea;
+  --ring: #4fa6ed;
+}
+
+/* Narrow controls on the left, and charts in the rest of the window on the right.
+
+Marimo has no setting for this, so these rules depend on the structure of its pages.
+If that changes, the columns go back to having equal widths. */
+:root {
+  /* Fits the constraints table, including the empty space that marimo adds on its right,
+  and a scroll bar. */
+  --controls-width: 700px;
+}
+
+/* App view in the editor, from `marimo edit` */
+[data-config-width="columns"] div:has(> .w-fit > .grid .published) {
+  padding-inline: 32px;
+}
+.grid > div:first-child:not(:last-child) [data-testid="column-frame"] {
+  --content-width: var(--controls-width);
+}
+.grid > div:nth-child(2) [data-testid="column-frame"] {
+  --content-width: max(560px, calc(100vw - var(--controls-width) - 160px));
+}
+
+/* Read-only app view, from `marimo run` */
+[data-config-width="columns"] > div:has(.flex-row.gap-8.w-full) {
+  padding-inline: 32px;
+}
+[data-config-width="columns"] .w-fit:has(.flex-row.gap-8.w-full) {
+  width: 100%;
+}
+.flex-row.gap-8.w-full > .flex-1.flex-col:first-child:not(:last-child) {
+  flex: 0 0 var(--controls-width);
+  width: var(--controls-width);
+}
+.flex-row.gap-8.w-full > .flex-1.flex-col:last-child:not(:first-child) {
+  flex: 1 1 0;
+  min-width: 560px;
+}
+
+/* Edit view, where columns can still be resized by dragging their edges. */
+.grid > div:first-child [data-testid="column-frame"] {
+  --content-width-medium: var(--controls-width);
+}
+.grid > div:nth-child(2) [data-testid="column-frame"] {
+  --content-width-medium: max(700px, calc(100vw - var(--controls-width) - 460px));
+}
