@@ -21,8 +21,9 @@ def imports():
     import marimo as mo
     import numpy as np
     import polars as pl
+    from pydantic import ValidationError
 
-    return duckdb, html, mo, np, pl
+    return ValidationError, duckdb, html, mo, np, pl
 
 
 @app.cell(column=0, hide_code=True)
@@ -103,6 +104,20 @@ def step_headings(mo):
 
 
 @app.cell(column=0, hide_code=True)
+def explain_disabled(html, mo):
+    def explain_disabled(button, reason):
+        """Say why a button is disabled, if there's a reason, when the mouse is over it."""
+        if not reason:
+            return button
+        # Disabled buttons ignore the mouse, so the tooltip has to be on something around it.
+        return mo.Html(
+            f"<div data-tooltip='{html.escape(reason)}' style='cursor:not-allowed'>{button}</div>"
+        )
+
+    return (explain_disabled,)
+
+
+@app.cell(column=0, hide_code=True)
 def ui_memory(mo):
     # Plain dicts, because these only need to be remembered, and shouldn't trigger updates.
     # The controls start with these values, so they survive reloading the tests or the page.
@@ -112,8 +127,12 @@ def ui_memory(mo):
         "column": "fuel_mmbtu_per_unit",
     }
     choices = dict(DEFAULT_CHOICES)
-    drafts = {}  # Changes to the settings of each test.
+    drafts = {}  # Unsaved changes to each test.
 
+    get_rows_version, set_rows_version = mo.state(0)  # Changes when a constraint does.
+    get_table_version, set_table_version = mo.state(
+        0
+    )  # Changes to make the table again.
     get_page_version, set_page_version = mo.state(
         0
     )  # Changes to make all controls again.
@@ -123,7 +142,7 @@ def ui_memory(mo):
         return lambda value: choices.update({name: value})
 
     def remember_draft(key, name):
-        """Get a function that remembers a change to a test's settings."""
+        """Get a function that remembers an unsaved change to a test."""
         return lambda value: drafts.setdefault(key, {}).update({name: value})
 
     return (
@@ -131,9 +150,13 @@ def ui_memory(mo):
         choices,
         drafts,
         get_page_version,
+        get_rows_version,
+        get_table_version,
         remember,
         remember_draft,
         set_page_version,
+        set_rows_version,
+        set_table_version,
     )
 
 
@@ -506,6 +529,50 @@ def read_distribution(
 
 
 @app.cell(column=1, hide_code=True)
+def suggest(distribution, np, pv):
+    def suggest_rows(categories):
+        """Get a starting point for new constraints, based on the current data.
+
+        These always pass. Limits are beyond the current value by at least 10% of the distance
+        between quantiles 0.05 and 0.95, so that small changes don't matter.
+        """
+        rows = []
+        for category in categories:
+            data = pv.select_category(distribution, category)
+            if data.is_empty():
+                continue
+            low, mid, high = (
+                pv.distribution_quantile(data, q) for q in (0.05, 0.5, 0.95)
+            )
+            margin = 0.1 * (high - low) or 0.1 * abs(mid) or 1
+            step = 10.0 ** np.floor(np.log10(margin))
+
+            def below(value):
+                limit = np.floor((value - margin) / step) * step
+                if limit <= 0 <= data["value"].min():
+                    # No values are negative, so a limit of 0 or less wouldn't do anything.
+                    return float(f"{value / 2:.1g}")
+                return float(f"{limit:.10g}")
+
+            def above(value):
+                return float(f"{np.ceil((value + margin) / step) * step:.10g}")
+
+            rows += [
+                {"category": category, "quantile": 0.05, "min_value": below(low)},
+                {
+                    "category": category,
+                    "quantile": 0.5,
+                    "min_value": below(mid),
+                    "max_value": above(mid),
+                },
+                {"category": category, "quantile": 0.95, "max_value": above(high)},
+            ]
+        return rows
+
+    return (suggest_rows,)
+
+
+@app.cell(column=1, hide_code=True)
 def name_codes(CODE_METADATA, FOREIGN_KEYS, category_column, table):
     def get_code_names(table, column):
         """Get the label and description of each code, if a column refers to a table of codes."""
@@ -574,14 +641,96 @@ def choose_categories(
 
 
 @app.cell(column=0, hide_code=True)
-def read_constraints(category_column, distribution, pv, saved_test):
-    # The test's constraints only make sense for the column of categories that it uses.
-    _same_column = (
-        saved_test is not None and saved_test.category_column == category_column
-    )
-    constraints = saved_test.constraints if _same_column else {}
+def store_constraints(
+    category_column,
+    category_filter,
+    draft_key,
+    drafts,
+    pl,
+    saved_test,
+    set_rows_version,
+    set_table_version,
+    suggest_rows,
+):
+    # Unsaved constraints are kept in `drafts`. The charts and the table both read them there.
+    # Each way of grouping a test has its own, so that changing the column doesn't leave any
+    # constraints behind on categories that don't exist.
+    ROW_SCHEMA = {
+        "category": pl.String,
+        "quantile": pl.Float64,
+        "min_value": pl.Float64,
+        "max_value": pl.Float64,
+        "description": pl.String,
+    }
+    _rows_name = f"rows_{category_column}"
+
+    def get_rows():
+        """Get the current constraints on each category."""
+        draft = drafts.get(draft_key, {})
+        if _rows_name in draft:
+            return draft[_rows_name]
+        if saved_test is not None and saved_test.category_column == category_column:
+            return [
+                {"category": category, **constraint.model_dump()}
+                for category, constraints in saved_test.constraints.items()
+                for constraint in constraints
+            ]
+        return suggest_rows(category_filter.value if category_column else [None])
+
+    def set_rows(rows, update_table=True):
+        """Change the constraints, and update everything that depends on them."""
+        drafts.setdefault(draft_key, {})[_rows_name] = rows
+        set_rows_version(lambda version: version + 1)
+        if update_table:
+            set_table_version(lambda version: version + 1)
+
+    return ROW_SCHEMA, get_rows, set_rows
+
+
+@app.cell(column=0, hide_code=True)
+def read_rows(get_rows, get_rows_version):
+    get_rows_version()
+    constraint_table = get_rows()
+    return (constraint_table,)
+
+
+@app.cell(column=0, hide_code=True)
+def read_constraints(
+    ValidationError,
+    category_column,
+    constraint_table,
+    distribution,
+    pv,
+):
+    constraints = {}
+    problems = []
+    for _i, _row in enumerate(constraint_table, start=1):
+        _row = dict(_row)
+        _category = (_row.pop("category", None) or None) if category_column else None
+        _row = {k: v for k, v in _row.items() if v is not None and v != ""}
+        if not _row and _category is None:
+            continue  # A blank row that hasn't been filled in yet.
+        _name = " ".join(
+            str(v) for v in (_category, _row.get("quantile")) if v is not None
+        )
+        _name = (
+            f"{_name} (row {_i} in the table)" if _name else f"Row {_i} in the table"
+        )
+        if category_column and _category is None:
+            problems.append(f"{_name} needs a category.")
+            continue
+        try:
+            _constraint = pv.QuantileConstraint(**_row)
+        except ValidationError as err:
+            problems += [
+                f"{_name}: {'.'.join(map(str, e['loc']))} {e['msg'].removeprefix('Value error, ')}"
+                for e in err.errors()
+            ]
+            continue
+        constraints.setdefault(_category, []).append(_constraint)
+
     results = pv.evaluate_quantile_constraints(distribution, constraints)
-    return constraints, results
+    return constraints, problems, results
 
 
 @app.cell(column=0, hide_code=True)
@@ -627,6 +776,44 @@ def chart_controls(choices, get_page_version, mo, remember):
         log_switch,
         view_picker,
     )
+
+
+@app.cell(column=0, hide_code=True)
+def suggest_button(
+    category_column,
+    category_filter,
+    constraint_table,
+    explain_disabled,
+    mo,
+    set_rows,
+    suggest_rows,
+):
+    _shown = category_filter.value if category_column else [None]
+    _constrained = {
+        row.get("category") or None
+        for row in constraint_table
+        if any(value not in (None, "") for value in row.values())
+    }
+    _unconstrained = [category for category in _shown if category not in _constrained]
+    _suggestions = suggest_rows(_unconstrained)
+
+    suggest_button = mo.ui.button(
+        label="💡 Suggest constraints for charts without any",
+        on_change=lambda _: set_rows([*constraint_table, *_suggestions]),
+        disabled=not _suggestions,
+    )
+    if _suggestions:
+        _reason = None
+    elif not _shown:
+        _reason = "No charts are shown. Choose some categories first."
+    elif _unconstrained:
+        _reason = (
+            "The charts without any constraints have no data to base suggestions on."
+        )
+    else:
+        _reason = "Every chart already has constraints. To add more, use the table."
+    suggest_button_view = explain_disabled(suggest_button, _reason)
+    return (suggest_button_view,)
 
 
 @app.cell(column=0, hide_code=True)
@@ -708,7 +895,17 @@ def chart_legend(COLORS, html, mo):
 
 
 @app.cell(column=0, hide_code=True)
-def show_status(COLORS, html, mo, pl, results, step_heading):
+def show_status(
+    COLORS,
+    html,
+    mo,
+    pl,
+    problems,
+    results,
+    step_heading,
+    suggest_button_view,
+):
+    _hint = "; ".join(problems)
     _failures = [
         f"{row['category'] or ''} {row['quantile']:g}".strip()
         for row in results.filter(~pl.col("passes")).iter_rows(named=True)
@@ -717,6 +914,8 @@ def show_status(COLORS, html, mo, pl, results, step_heading):
         _verb = "fails" if len(_failures) == 1 else "fail"
         _symbol, _color = "✗", COLORS["fail"]
         _text = f"{len(_failures)} of {len(results)} constraints {_verb}"
+    elif problems:
+        _symbol, _color, _text = "✗", COLORS["fail"], "Some constraints aren't valid"
     elif len(results):
         _symbol, _color = "✓", COLORS["pass"]
         _text = (
@@ -725,14 +924,15 @@ def show_status(COLORS, html, mo, pl, results, step_heading):
             else f"All {len(results)} constraints pass"
         )
     else:
-        _symbol, _color, _text = "", COLORS["muted"], "There are no constraints"
+        _symbol, _color, _text = "", COLORS["muted"], "There are no constraints yet"
     mo.vstack(
         [
-            step_heading(2, "Check the constraints"),
+            step_heading(2, "Edit the constraints"),
             mo.Html(
                 f"<div class='test-status' style='color:{_color}'><span>{_symbol}</span> {_text}</div>"
-                f"<div>{html.escape(', '.join(_failures))}</div>"
+                f"<div>{html.escape(', '.join(_failures) or _hint)}</div>"
             ),
+            suggest_button_view,
         ],
         gap=0.75,
     )
@@ -767,6 +967,70 @@ def show_chart_options(
             make_legend(view_picker.value, x_title, weight_column),
         ],
         gap=0.75,
+    )
+
+
+@app.cell(column=0, hide_code=True)
+def explain_editing(mo):
+    # This has its own cell because marimo closes it whenever the cell runs.
+    mo.accordion(
+        {
+            "How constraints are suggested": mo.md(
+                """
+                Suggestions are a starting point based on the current data. You get them from
+                the **Suggest constraints** button above, and when you start a new test or choose
+                a new column to **Group by**.
+
+                1. Find quantiles 0.05, 0.5 and 0.95 of each category, using the weights and
+                   row filter.
+                2. Set limits below 0.05, on both sides of 0.5, and above 0.95. Each is at
+                   least 10% of the distance between quantiles 0.05 and 0.95 away from the
+                   current value.
+                3. Round the limits outward, to tidy numbers.
+                4. If no values are negative, but a minimum would be 0 or less, use about half
+                   of the current value instead.
+
+                **Suggestions always pass at first**, even if the data is wrong. They also
+                don't consider how much the data changes from year to year, so check them
+                against what you know, and widen them if necessary.
+                """
+            ),
+        }
+    )
+
+
+@app.cell(column=0, hide_code=True)
+def show_table(
+    ROW_SCHEMA,
+    category_column,
+    get_rows,
+    get_table_version,
+    mo,
+    pl,
+    set_rows,
+):
+    get_table_version()
+    table_editor = mo.ui.data_editor(
+        pl.DataFrame(get_rows(), schema=ROW_SCHEMA).select(
+            [name for name in ROW_SCHEMA if name != "category" or category_column]
+        ),
+        pagination=False,
+        on_change=lambda df: set_rows(df.to_dicts(), update_table=False),
+    )
+    # Display this in the same cell, because marimo deletes the data that it needs otherwise.
+    mo.vstack(
+        [
+            # one-dark.css makes this column wide enough for the table if it finds this.
+            mo.Html("<span class='shows-table'></span>"),
+            table_editor,
+            mo.md(
+                """
+                Click a cell and type, like in a spreadsheet. Leave `min_value` or `max_value` empty
+                (null) if there's no limit on that side. Add a row with **New row**. To delete one,
+                click its number, then **Delete row**.
+                """
+            ),
+        ]
     )
 
 
