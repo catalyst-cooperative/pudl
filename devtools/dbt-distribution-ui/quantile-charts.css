@@ -100,9 +100,18 @@
   stroke-width: 2;
   paint-order: stroke;
 }
+.quantile-charts .end {
+  outline: none;
+}
 .quantile-charts .end.active .grip,
 .quantile-charts .end.active .arrow {
   fill: var(--bright);
+}
+.quantile-charts .end:focus-visible .grip,
+.quantile-charts .end:focus-visible .arrow {
+  stroke: var(--data);
+  stroke-width: 5;
+  paint-order: stroke;
 }
 .quantile-charts .limit,
 .quantile-charts .value {
@@ -126,6 +135,7 @@
 }
 .quantile-charts .actual-handle {
   --status: var(--pass);
+  outline: none;
 }
 .quantile-charts .actual-handle.fail {
   --status: var(--fail);
@@ -150,6 +160,15 @@
 .quantile-charts .actual-handle.active .actual-line {
   stroke-width: 3;
   stroke-dasharray: none;
+}
+.quantile-charts .actual-handle:focus-visible .actual:not(.cross),
+.quantile-charts .actual-handle:focus-visible .actual-grip {
+  stroke: var(--data);
+  stroke-width: 5;
+}
+/* The outline of a cross is what makes it red. */
+.quantile-charts .actual-handle:focus-visible .cross {
+  filter: drop-shadow(0 0 2px var(--data)) drop-shadow(0 0 2px var(--data));
 }
 .quantile-charts .actual-handle .value.name {
   fill: var(--bright);

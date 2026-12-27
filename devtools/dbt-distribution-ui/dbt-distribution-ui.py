@@ -1033,6 +1033,9 @@ def explain_editing(mo):
                   you want it, which snaps to round quantiles.
                 - **Change your mind:** press Escape while you're still dragging. Afterwards,
                   use **Undo last change** above the chart.
+                - **Use the keyboard:** click a limit or a dotted line, or select it with Tab.
+                  Then move it with the arrow keys (ten times as far with Shift).
+                  Press Delete to remove a limit. Ctrl+Z or ⌘Z undoes the last change.
                 """
             ),
             "How constraints are suggested": mo.md(

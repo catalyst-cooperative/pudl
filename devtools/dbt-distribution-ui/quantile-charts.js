@@ -2,7 +2,7 @@
 quantile.
 
 The constraints can be edited here: drag the ends of the bars, or the line that marks a
-quantile.
+quantile, or move them with the arrow keys.
 
 This is an anywidget, with two traits:
 
@@ -46,7 +46,7 @@ After some helper functions, there's a class for each job:
 - ChartData: a distribution, and the constraints on its quantiles.
 - Layout: where everything goes, and what's at a given point.
 - Drawing: turns the data and the layout into SVG.
-- Chart: responds to the mouse, using all of the above.
+- Chart: responds to the mouse and keyboard, using all of the above.
 
 `render`, at the end, makes a Chart for each category, and talks to Python.
 
@@ -69,8 +69,8 @@ const FONT = "PT Sans, sans-serif";
 
 // How the two ends of a bar differ
 const SIDES = {
-  min: { other: "max", edge: "left", outward: -1, anchor: "end" },
-  max: { other: "min", edge: "right", outward: 1, anchor: "start" },
+  min: { other: "max", edge: "left", outward: -1, anchor: "end", name: "lowest" },
+  max: { other: "min", edge: "right", outward: 1, anchor: "start", name: "highest" },
 };
 
 // What Python calls the values that can be edited
@@ -79,6 +79,8 @@ const COLUMN_NAMES = {
   min: "min_value",
   max: "max_value",
 };
+
+const ARROW_KEYS = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 };
 
 /* ---------------------------------- Numbers ---------------------------------- */
 
@@ -195,10 +197,36 @@ function textWidth(text, size) {
   return canvas.measureText(text).width;
 }
 
+/** Change an element and everything in it to match another one, replacing as little as
+possible. That way, the browser doesn't lose track of what's being clicked, or what has
+the focus. */
+function morph(before, after) {
+  for (const { name } of [...before.attributes]) {
+    if (!after.hasAttribute(name)) before.removeAttribute(name);
+  }
+  for (const { name, value } of after.attributes) {
+    if (before.getAttribute(name) !== value) before.setAttribute(name, value);
+  }
+  const existing = [...before.childNodes];
+  const wanted = [...after.childNodes];
+  existing.slice(wanted.length).forEach((node) => node.remove());
+  wanted.forEach((node, i) => {
+    const old = existing[i];
+    if (!old) before.append(node);
+    else if (old.nodeName !== node.nodeName) old.replaceWith(node);
+    else if (node.nodeType !== Node.TEXT_NODE) morph(old, node);
+    else if (old.data !== node.data) old.data = node.data;
+  });
+}
+
+/** Find what has the keyboard's focus. Marimo puts the widget in a shadow root. */
+const getFocusedElement = (host) => host.getRootNode().activeElement;
+
 /* --------------------------------- Constraints --------------------------------- */
 
-// Each constraint is a row: {quantile, value, min, max, id}. `value` is the quantile's
-// actual value. A limit is null if there isn't one, but there's always at least one.
+// Each constraint is a row: {quantile, value, min, max, id, key}. `value` is the
+// quantile's actual value. A limit is null if there isn't one, but there's always at
+// least one.
 
 const passes = ({ value, min, max }) =>
   value !== null && (min === null || value >= min) && (max === null || value <= max);
@@ -212,12 +240,14 @@ function describeEdit(row, before) {
   return { row: row.id, quantile: before.quantile, changes };
 }
 
-/* The mouse acts on parts of rows, like {row, part: "min"}. These are the
+/* The mouse and keyboard act on parts of rows, like {row, part: "min"}. These are the
 parts:
 
 - "min" and "max" are the ends of the bar.
 - "value" is the line and dot that mark the quantile's actual value.
-*/
+
+In the SVG, they're identified by keys like "0.05-1-min". */
+const getPartKey = (row, part) => `${row.key}-${part}`;
 
 /** The distribution of one category, and the constraints on its quantiles. */
 class ChartData {
@@ -225,10 +255,29 @@ class ChartData {
     Object.assign(this, data);
     // Editing changes these, so make copies.
     this.rows = data.rows.map((row) => ({ ...row }));
+    this.nameRows();
+  }
+
+  /** Name rows in a way that stays the same when others are moved. */
+  nameRows() {
+    const counts = {};
+    for (const row of this.rows) {
+      counts[row.quantile] = (counts[row.quantile] ?? 0) + 1;
+      row.key = `${row.quantile}-${counts[row.quantile]}`;
+    }
   }
 
   sortRows() {
     this.rows.sort((a, b) => a.quantile - b.quantile);
+    this.nameRows();
+  }
+
+  /** Find the {row, part} that has this key. */
+  findPart(key) {
+    if (!key) return null;
+    const part = key.slice(key.lastIndexOf("-") + 1);
+    const row = this.rows.find((r) => getPartKey(r, part) === key);
+    return row ? { row, part } : null;
   }
 
   /** Is there another constraint on this quantile? */
@@ -374,7 +423,7 @@ class Layout {
 /** Draws a chart's SVG. This only reads the chart's state, and never changes it. */
 class Drawing {
   /** The options are:
-  - active: the {row, part} that's being pointed at or dragged
+  - active: the {row, part} that's being pointed at, dragged, or has the focus
   - highlighted: the rows to show everything about, including what's usually hidden
   - isStuck: is the user trying to remove the only limit?
   - xTitle, yTitle: titles for the axes, which are blank if another chart shows them */
@@ -387,6 +436,7 @@ class Drawing {
     const { data, layout } = this;
     // Do this before the axes, which leave space for the lowest labels.
     const rows = data.rows.map((row) => this.drawRow(row));
+    // These groups keep each part in the same place if the number of ticks changes.
     return group(
       group(...this.drawAxes()),
       group(...data.rows.map((row) => this.drawBar(row))),
@@ -397,6 +447,16 @@ class Drawing {
 
   isActive(row, part) {
     return this.active?.row === row && this.active.part === part;
+  }
+
+  /** The attributes of something that can be used with the mouse and keyboard */
+  control(row, part, role, description) {
+    return {
+      "data-key": getPartKey(row, part),
+      tabindex: 0,
+      role,
+      "aria-label": `${this.data.title}, ${description}`,
+    };
   }
 
   drawAxes() {
@@ -478,8 +538,9 @@ class Drawing {
   drawRow(row) {
     // The cumulative view's y-axis shows quantiles, so only cover its labels on demand.
     const hasName = this.highlighted.includes(row) || !this.layout.isCumulative;
+    // Keep each part in the same place, whether or not the name is shown.
     return group(
-      ...(hasName ? [this.drawName(row)] : []),
+      group(...(hasName ? [this.drawName(row)] : [])),
       this.drawEnd(row, "min"),
       this.drawEnd(row, "max"),
       this.drawActual(row),
@@ -510,6 +571,11 @@ class Drawing {
     const isActive = this.isActive(row, "value");
     const handle = svg("g", {
       class: `actual-handle ${status} ${isActive ? "active" : ""}`,
+      ...this.control(row, "value", "slider", "choose a quantile by its value"),
+      "aria-valuemin": 0,
+      "aria-valuemax": 1,
+      "aria-valuenow": row.quantile,
+      "aria-valuetext": `Quantile ${row.quantile} is ${formatNumber(row.value)}`,
     });
     const { top } = MARGIN;
     if (!isCumulative) {
@@ -568,7 +634,17 @@ class Drawing {
     const y = layout.rowY(row);
     const handle = svg(
       "g",
-      { class: `end ${isActive ? "active" : ""}` },
+      {
+        class: `end ${isActive ? "active" : ""}`,
+        ...this.control(
+          row,
+          side,
+          "slider",
+          `quantile ${row.quantile}, ${SIDES[side].name} allowed value`,
+        ),
+        "aria-valuetext": limit === null ? "no limit" : formatNumber(limit),
+        "aria-valuenow": limit ?? "",
+      },
       limit === null
         ? this.drawArrow(position, y, SIDES[side].outward)
         : rect(position - 3.5, y - 12, 7, 24, "grip", 3),
@@ -642,15 +718,18 @@ class Drawing {
 
 /* ------------------------------------ Chart ------------------------------------ */
 
-/** One category's chart, which can be edited with the mouse. */
+/** One category's chart, which can be edited with the mouse and keyboard. */
 class Chart {
   /** Call `sendEdit(edit)` when the user has changed something, or `sendEdit(null)`
   when they're done but nothing changed. */
   constructor(sendEdit) {
     this.sendEdit = sendEdit;
-    this.active = null; // The {row, part} that's pointed at or dragged
+    this.active = null; // The {row, part} that's pointed at, dragged, or has the focus
     this.hovered = null; // The row that the mouse is closest to
     this.gesture = null; // What the mouse is doing while its button is down
+    this.pendingKeys = null; // Changes made with the arrow keys: {row, before, timer}
+    this.isDrawing = false;
+    this.isFocusedByMouse = false;
     this.makeElements();
     this.listen();
   }
@@ -690,7 +769,10 @@ class Chart {
       pointerup: this.onPointerUp,
       pointercancel: () => this.endGesture("cancel"),
       pointerleave: this.onPointerLeave,
+      keydown: this.onKeyDown,
     });
+    // If the SVG listened for these, Chrome would let the whole chart have the focus.
+    on(this.host, { focusin: this.onFocus, focusout: this.onBlur });
     this.cancelOnEscape = (event) =>
       event.key === "Escape" && this.endGesture("cancel");
     this.resizes = new ResizeObserver(() => {
@@ -700,6 +782,7 @@ class Chart {
   }
 
   remove() {
+    this.commitKeys();
     window.removeEventListener("keydown", this.cancelOnEscape);
     this.resizes.disconnect();
     cancelAnimationFrame(this.frame);
@@ -708,18 +791,19 @@ class Chart {
 
   /** Is there a change that Python doesn't know about yet? */
   get isBusy() {
-    return Boolean(this.gesture);
+    return Boolean(this.gesture || this.pendingKeys);
   }
 
   /* ---- Showing data ---- */
 
   /** Show new data from Python. */
   update(data, settings) {
-    const { view } = this;
+    const { view, active, hovered } = this;
     this.data = new ChartData(data);
     this.settings = settings;
-    this.active = null;
-    this.hovered = null;
+    // The row that's being pointed at has been replaced by a new object.
+    this.active = active && this.data.findPart(getPartKey(active.row, active.part));
+    this.hovered = this.data.rows.find((row) => row.key === hovered?.key) ?? null;
     this.animateFrom(view);
   }
 
@@ -759,7 +843,8 @@ class Chart {
     this.draw();
   }
 
-  draw() {
+  /** Draw everything, and keep the focus on a {row, part}, even if its row moves. */
+  draw(focused = this.focused) {
     const width = this.host.clientWidth;
     if (!width || !this.data) return;
     const { data, settings, hovered, active } = this;
@@ -782,7 +867,10 @@ class Chart {
       this.layout.bottom + MARGIN.bottom - (isLast ? 0 : AXIS_TITLE_HEIGHT);
     this.svg.setAttribute("width", width);
     this.svg.setAttribute("height", height);
-    this.marks.replaceChildren(drawing.draw());
+    this.isDrawing = true; // Ignore changes to the focus that the user didn't make.
+    morph(this.marks, drawing.draw());
+    if (focused) this.focus(focused);
+    this.isDrawing = false;
     this.drawHeader();
   }
 
@@ -812,13 +900,40 @@ class Chart {
     this.undoButton.hidden = !this.data.can_undo;
   }
 
-  setActive(active, hovered) {
+  /* ---- Focus ---- */
+
+  /** The {row, part} that has the keyboard's focus, if it's in this chart */
+  get focused() {
+    const element = getFocusedElement(this.host);
+    return this.marks.contains(element)
+      ? this.data.findPart(element.dataset.key)
+      : null;
+  }
+
+  focus({ row, part }) {
+    const element = this.marks.querySelector(`[data-key="${getPartKey(row, part)}"]`);
+    element?.focus({ preventScroll: true });
+  }
+
+  setActive(active, hovered = this.hovered) {
     const isSame =
       active?.row === this.active?.row && active?.part === this.active?.part;
     if (isSame && hovered === this.hovered) return;
     this.active = active;
     this.hovered = hovered;
     this.draw();
+  }
+
+  onFocus({ target }) {
+    if (this.isDrawing || !this.marks.contains(target)) return;
+    this.isFocusedByMouse = false;
+    this.setActive(this.focused);
+  }
+
+  onBlur({ target }) {
+    if (this.isDrawing || !this.marks.contains(target)) return;
+    this.commitKeys();
+    this.setActive(null);
   }
 
   /* ---- Changing constraints ---- */
@@ -851,6 +966,7 @@ class Chart {
 
   onPointerDown(event) {
     if (event.button !== 0) return;
+    this.commitKeys();
     this.finishAnimation();
     const [px, py] = this.getPoint(event);
     const handle = this.layout.findHandle(px, py);
@@ -879,7 +995,8 @@ class Chart {
     const offset = startX - this.layout.partX(row, part);
     let hasMoved = false;
     this.active = { row, part };
-    this.draw();
+    this.draw(this.active);
+    this.isFocusedByMouse = true;
     const gesture = {
       isStuck: false, // Is the user trying to remove the only limit?
       move: (px) => {
@@ -891,7 +1008,7 @@ class Chart {
         } else {
           gesture.isStuck = !this.dragLimit(row, part, position);
         }
-        this.draw();
+        this.draw({ row, part });
       },
       finish: () => {
         this.draw();
@@ -900,7 +1017,7 @@ class Chart {
       cancel: () => {
         Object.assign(row, before);
         this.data.sortRows();
-        this.draw();
+        this.draw({ row, part });
       },
     };
     return gesture;
@@ -925,7 +1042,7 @@ class Chart {
     if (this.gesture) return this.gesture.move(px);
     const target = this.layout.findHandle(px, py);
     this.setCursor(target);
-    this.setActive(target, this.layout.findRow(py) ?? null);
+    this.setActive(target ?? this.focused, this.layout.findRow(py) ?? null);
     this.showHover(px, py, target);
   }
 
@@ -937,11 +1054,89 @@ class Chart {
   onPointerLeave() {
     this.hideHover();
     if (this.gesture) return;
-    this.setActive(null, null);
+    // Clicking on an end selects it for the arrow keys, but only while the mouse is
+    // nearby.
+    if (this.isFocusedByMouse && this.focused) getFocusedElement(this.host).blur();
+    this.setActive(this.focused, null);
   }
 
   setCursor(target) {
     this.svg.style.cursor = target ? "ew-resize" : "";
+  }
+
+  /* ---- Keyboard ---- */
+
+  onKeyDown(event) {
+    const target = this.focused;
+    if (!target || this.gesture || !this.useKey(event, target)) return;
+    event.preventDefault();
+    event.stopPropagation(); // Marimo has its own shortcuts.
+  }
+
+  /** Arrow keys move a limit or a quantile, ten times as far with Shift. Delete removes
+  a limit. Return whether the key does anything. */
+  useKey({ key, shiftKey, ctrlKey, metaKey, altKey }, target) {
+    const { row, part } = target;
+    const isLimit = part in SIDES;
+    const direction = ARROW_KEYS[key];
+    if (key === "z" && (ctrlKey || metaKey) && this.data.can_undo) {
+      this.sendEdit({ action: "undo" });
+    } else if (ctrlKey || metaKey || altKey) {
+      return false;
+    } else if (direction && isLimit) {
+      this.changeWithKeys(target, () =>
+        this.stepLimit(row, part, direction * (shiftKey ? 10 : 1)),
+      );
+    } else if (direction) {
+      this.changeWithKeys(target, () =>
+        this.stepQuantile(row, direction, shiftKey ? 0.1 : 0.01),
+      );
+    } else if ((key === "Delete" || key === "Backspace") && isLimit) {
+      this.changeWithKeys(target, () => {
+        if (row[SIDES[part].other] !== null) row[part] = null;
+      });
+    } else {
+      return false;
+    }
+    return true;
+  }
+
+  /** Change a row, but wait until the user stops pressing keys to tell Python. */
+  changeWithKeys({ row, part }, change) {
+    this.finishAnimation();
+    this.pendingKeys ??= { row, before: { ...row } };
+    clearTimeout(this.pendingKeys.timer);
+    this.pendingKeys.timer = setTimeout(() => this.commitKeys(), 500);
+    change();
+    this.active = { row, part };
+    this.draw(this.active);
+  }
+
+  commitKeys() {
+    if (!this.pendingKeys) return;
+    const { row, before, timer } = this.pendingKeys;
+    clearTimeout(timer);
+    this.pendingKeys = null;
+    this.commit(row, before);
+  }
+
+  stepLimit(row, side, nSteps) {
+    const { x } = this.layout;
+    const value = row[side] ?? x.toValue(x[SIDES[side].edge]);
+    this.setLimit(row, side, value + nSteps * x.stepAt(value));
+  }
+
+  /** Move to the next quantile, skipping any that already have a constraint. */
+  stepQuantile(row, direction, step) {
+    let { quantile } = row;
+    do {
+      const next = roundTo(quantile + direction * step, 0.001);
+      // Take smaller steps close to 0 and 1.
+      quantile =
+        next > 0 && next < 1 ? next : roundTo(quantile + direction * 0.001, 0.001);
+      if (quantile <= 0 || quantile >= 1) return;
+    } while (this.data.isTaken(quantile, row));
+    this.data.setQuantile(row, quantile);
   }
 
   /* ---- Hover ---- */
