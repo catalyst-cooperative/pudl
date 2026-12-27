@@ -1,9 +1,14 @@
 /* Charts of weighted distributions, with bars that show the range allowed for each
 quantile.
 
-This is an anywidget. Its `chart_data` trait comes from Python, and has everything that's
-needed to draw the charts:
+The constraints can be edited here: drag the ends of the bars, or the line that marks a
+quantile.
 
+This is an anywidget, with two traits:
+
+`chart_data` comes from Python, and has everything that's needed to draw the charts:
+
+- applied: the number of the last edit that Python has applied (see below)
 - version: changes when the page is reloaded, so that the data is always sent again
 - view: "Histogram" or "Cumulative"
 - log: whether the x-axis has a log scale
@@ -21,19 +26,32 @@ needed to draw the charts:
   - x, y: the distribution. In a histogram, x has the edges of the bins, so it has one
     more item than y, which has the share in each bin. In the cumulative view, y is the
     share of the weight at or below each x.
-  - rows: the constraints, sorted by quantile. Each has a quantile, its current value,
-    and the min and max allowed. Any of the last three can be null.
+  - quantile_values: the values of quantiles 0.001, 0.002, ... 0.999
+  - rows: the constraints, sorted by quantile. Each has an id, a quantile, its current
+    value, and the min and max allowed. Any of the last three can be null.
+  - can_undo: whether the last edit was in this chart
+
+`edits` goes to Python, and lists the edits that it might not have applied yet:
+
+- n: the number of the edit, counting up from 1. Python sends back the last one that
+  it has applied, so that we can ignore charts that were made before our latest edit.
+- category: which chart was edited
+- action: "change" or "undo"
+- row: the id of the constraint to change
+- quantile: its quantile before the edit
+- changes: the new values, by the names in COLUMN_NAMES
 
 After some helper functions, there's a class for each job:
 
+- ChartData: a distribution, and the constraints on its quantiles.
 - Layout: where everything goes, and what's at a given point.
 - Drawing: turns the data and the layout into SVG.
-- Chart: shows a category, and responds to the mouse, using all of the above.
+- Chart: responds to the mouse, using all of the above.
 
-`render`, at the end, makes a Chart for each category.
+`render`, at the end, makes a Chart for each category, and talks to Python.
 
 Whenever something changes, a Chart makes a new Layout and draws all of its SVG again.
-That's fast enough, and means there's only one way to draw things.
+That's fast enough to do while dragging, and means there's only one way to draw things.
 */
 
 const MARGIN = { left: 98, right: 48, top: 10, bottom: 58 };
@@ -42,14 +60,24 @@ const ROW_GAP = 14; // Between the histogram and the first quantile
 const AXIS_TITLE_HEIGHT = 26; // How much space the title of the x-axis needs
 const BAR_HEIGHT = 12;
 const ARROW_LENGTH = 16;
+const GRAB_DISTANCE = 14; // How close the mouse has to be to the end of a bar
+const LINE_DISTANCE = 7; // How close it has to be to the line that marks a quantile
+const REMOVE_DISTANCE = 12; // How far past the edge to drag a limit to remove it
 const MIN_WIDTH = 330; // Show fewer charts in each row if they'd be narrower than this.
 const GAP = 24; // Between charts
 const FONT = "PT Sans, sans-serif";
 
 // How the two ends of a bar differ
 const SIDES = {
-  min: { edge: "left", outward: -1, anchor: "end" },
-  max: { edge: "right", outward: 1, anchor: "start" },
+  min: { other: "max", edge: "left", outward: -1, anchor: "end" },
+  max: { other: "min", edge: "right", outward: 1, anchor: "start" },
+};
+
+// What Python calls the values that can be edited
+const COLUMN_NAMES = {
+  quantile: "quantile",
+  min: "min_value",
+  max: "max_value",
 };
 
 /* ---------------------------------- Numbers ---------------------------------- */
@@ -120,6 +148,9 @@ function makeScale(low, high, left, right, log = false) {
     toPixel: (value) =>
       log && value <= 0 ? -Infinity : left + (transform(value) - start) / perPixel,
     toValue: (pixel) => invert(start + (pixel - left) * perPixel),
+    // Limits that are dragged snap to tidy numbers that are at least 3 pixels apart,
+    // because more digits than that would be noise.
+    stepAt: (value) => niceStep(3 * perPixel * (log ? Math.abs(value) : 1)),
     ticks: (log ? logTicks : linearTicks)(low, high, Math.max(3, (right - left) / 80)),
   };
 }
@@ -152,6 +183,12 @@ const line = (x1, y1, x2, y2, className) =>
 const label = (x, y, anchor, className, ...content) =>
   svg("text", { x, y, "text-anchor": anchor, class: className }, ...content);
 
+function linkButton(text, onClick) {
+  const button = html("button", "link", text);
+  button.addEventListener("click", onClick);
+  return button;
+}
+
 const canvas = document.createElement("canvas").getContext("2d");
 function textWidth(text, size) {
   canvas.font = `${size}px ${FONT}`;
@@ -160,20 +197,61 @@ function textWidth(text, size) {
 
 /* --------------------------------- Constraints --------------------------------- */
 
-// Each constraint is a row: {quantile, value, min, max}. `value` is the quantile's actual
-// value. A limit is null if there isn't one, but there's always at
-// least one.
+// Each constraint is a row: {quantile, value, min, max, id}. `value` is the quantile's
+// actual value. A limit is null if there isn't one, but there's always at least one.
 
 const passes = ({ value, min, max }) =>
   value !== null && (min === null || value >= min) && (max === null || value <= max);
+
+/** Describe what's different about a row, which Python finds using its old quantile. */
+function describeEdit(row, before) {
+  const changes = {};
+  for (const [name, columnName] of Object.entries(COLUMN_NAMES)) {
+    if (row[name] !== before[name]) changes[columnName] = row[name];
+  }
+  return { row: row.id, quantile: before.quantile, changes };
+}
+
+/* The mouse acts on parts of rows, like {row, part: "min"}. These are the
+parts:
+
+- "min" and "max" are the ends of the bar.
+- "value" is the line and dot that mark the quantile's actual value.
+*/
+
+/** The distribution of one category, and the constraints on its quantiles. */
+class ChartData {
+  constructor(data) {
+    Object.assign(this, data);
+    // Editing changes these, so make copies.
+    this.rows = data.rows.map((row) => ({ ...row }));
+  }
+
+  sortRows() {
+    this.rows.sort((a, b) => a.quantile - b.quantile);
+  }
+
+  /** Is there another constraint on this quantile? */
+  isTaken(quantile, row) {
+    return this.rows.some((other) => other !== row && other.quantile === quantile);
+  }
+
+  /** Change which quantile a constraint is about. */
+  setQuantile(row, quantile) {
+    // This lists the values of quantiles 0.001, 0.002... 0.999.
+    const value = this.quantile_values[roundTo(quantile * 1000, 1e-6) - 1] ?? null;
+    Object.assign(row, { quantile, value });
+    this.sortRows();
+  }
+}
 
 /* ----------------------------------- Layout ----------------------------------- */
 
 /** Where everything goes in a chart, and what's at a given point. */
 class Layout {
-  constructor(data, { width, isCumulative, isLog }) {
-    const { low, high } = data;
-    const top = 1.05 * Math.max(...data.y, 0) || 1;
+  /** `view` has the limits of both axes: [low, high, top]. */
+  constructor(data, view, { width, isCumulative, isLog }) {
+    const [low, high, top] = view;
     this.data = data;
     this.width = width;
     this.isCumulative = isCumulative;
@@ -203,10 +281,12 @@ class Layout {
     return row[part] === null ? this.x[SIDES[part].edge] : this.x.toPixel(row[part]);
   }
 
-  /** Is this limit on the chart? It isn't if it's 0 on a log scale, for example. */
+  /** Is this limit on the chart? It isn't if it's 0 on a log scale, for example.
+  Rounding can put a limit that's dragged to the edge slightly past it, so allow for
+  that. */
   isLimitVisible(row, side) {
     const position = this.partX(row, side);
-    return position >= this.x.left && position <= this.x.right;
+    return position >= this.x.left - 4 && position <= this.x.right + 4;
   }
 
   /** Where the actual value of a quantile is, or null if it's not on the chart */
@@ -220,6 +300,73 @@ class Layout {
     const reach = this.isCumulative ? 10 : ROW_HEIGHT / 2;
     return this.data.rows.find((row) => Math.abs(py - this.rowY(row)) < reach);
   }
+
+  /** Find what can be dragged from this point: a bar's end, or a quantile's value. */
+  findHandle(px, py) {
+    const candidates = this.data.rows.flatMap((row) => [
+      { row, part: "min", distance: this.distanceToEnd(row, "min", px, py) },
+      { row, part: "max", distance: this.distanceToEnd(row, "max", px, py) },
+      { row, part: "value", distance: this.distanceToActual(row, px, py) },
+    ]);
+    const closest = candidates.reduce((a, b) => (b.distance < a.distance ? b : a), {
+      distance: Infinity,
+    });
+    return closest.row ? { row: closest.row, part: closest.part } : null;
+  }
+
+  /** How far this point is from a bar's end, or Infinity if that can't be grabbed */
+  distanceToEnd(row, side, px, py) {
+    if (!this.isLimitVisible(row, side)) return Infinity;
+    const { outward } = SIDES[side];
+    const middleOfArrow = row[side] === null ? (outward * ARROW_LENGTH) / 2 : 0;
+    // This is positive if the point is outside of the bar.
+    const dx = (px - this.partX(row, side) - middleOfArrow) * outward;
+    const dy = Math.abs(py - this.rowY(row));
+    if (Math.abs(dx) > GRAB_DISTANCE || dy > GRAB_DISTANCE + 2) return Infinity;
+    // If both ends are in the same place, prefer the one on this side.
+    return Math.hypot(dx, dy) - (dx > 0 ? 0.5 : 0);
+  }
+
+  /** How far this point is from a quantile's line or dot, or Infinity, as above */
+  distanceToActual(row, px, py) {
+    const position = this.actualX(row);
+    if (position === null) return Infinity;
+    const dx = px - position;
+    const toDot = Math.hypot(dx, py - this.rowY(row));
+    const isOnLine =
+      !this.isCumulative && py <= this.plotBottom && Math.abs(dx) <= LINE_DISTANCE;
+    if (!isOnLine && toDot > GRAB_DISTANCE - 3) return Infinity;
+    // If several quantiles have the same value, get the lowest from the left, or the
+    // highest from the right, so that they can be pulled apart.
+    const tie = 0.01 * (dx < 0 ? row.quantile : -row.quantile);
+    return (isOnLine ? Math.abs(dx) : toDot) + tie;
+  }
+
+  /** Find the tidiest quantile whose value is within a few pixels of a position. */
+  findQuantile(position, row) {
+    const { x, data } = this;
+    const px = clamp(position, x.left, x.right);
+    const values = data.quantile_values;
+    let first = values.findIndex((value) => x.toPixel(value) >= px - 3);
+    let last = values.findLastIndex((value) => x.toPixel(value) <= px + 3);
+    if (first === -1) first = last;
+    if (last === -1) last = first;
+    if (first > last) {
+      // There's no data here, so use whichever side is closer.
+      const isLast = px - x.toPixel(values[last]) < x.toPixel(values[first]) - px;
+      [first, last] = isLast ? [last, last] : [first, first];
+    }
+    for (const step of [500, 250, 100, 50, 10, 5, 1]) {
+      const nearest = Math.round(((first + last) / 2 + 1) / step) * step;
+      // If the nearest one already has a constraint, try the ones beside it.
+      for (const thousandths of [nearest, nearest - step, nearest + step]) {
+        const quantile = thousandths / 1000;
+        const isClose = thousandths > first && thousandths <= last + 1;
+        if (isClose && !data.isTaken(quantile, row)) return quantile;
+      }
+    }
+    return row.quantile;
+  }
 }
 
 /* ----------------------------------- Drawing ----------------------------------- */
@@ -227,7 +374,9 @@ class Layout {
 /** Draws a chart's SVG. This only reads the chart's state, and never changes it. */
 class Drawing {
   /** The options are:
-  - highlighted: the row to show everything about, including what's usually hidden
+  - active: the {row, part} that's being pointed at or dragged
+  - highlighted: the rows to show everything about, including what's usually hidden
+  - isStuck: is the user trying to remove the only limit?
   - xTitle, yTitle: titles for the axes, which are blank if another chart shows them */
   constructor(data, layout, options) {
     Object.assign(this, { data, layout }, options);
@@ -244,6 +393,10 @@ class Drawing {
       group(...this.drawDistribution()), // Above the bars, so they don't hide the curve
       group(...rows),
     );
+  }
+
+  isActive(row, part) {
+    return this.active?.row === row && this.active.part === part;
   }
 
   drawAxes() {
@@ -324,7 +477,7 @@ class Drawing {
   /** Draw a quantile's name, the ends of its bar, and its actual value. */
   drawRow(row) {
     // The cumulative view's y-axis shows quantiles, so only cover its labels on demand.
-    const hasName = row === this.highlighted || !this.layout.isCumulative;
+    const hasName = this.highlighted.includes(row) || !this.layout.isCumulative;
     return group(
       ...(hasName ? [this.drawName(row)] : []),
       this.drawEnd(row, "min"),
@@ -346,17 +499,21 @@ class Drawing {
     );
   }
 
-  /** Mark the actual value of a quantile, on its bar and in the histogram. */
+  /** Mark the actual value of a quantile, on its bar and in the histogram. Dragging
+  this changes the quantile. */
   drawActual(row) {
     const { x, plotBottom, isCumulative } = this.layout;
     const actual = this.layout.actualX(row);
     if (actual === null) return group();
     const y = this.layout.rowY(row);
     const status = passes(row) ? "pass" : "fail";
-    const mark = svg("g", { class: `actual-handle ${status}` });
+    const isActive = this.isActive(row, "value");
+    const handle = svg("g", {
+      class: `actual-handle ${status} ${isActive ? "active" : ""}`,
+    });
     const { top } = MARGIN;
     if (!isCumulative) {
-      mark.append(
+      handle.append(
         line(actual, top, actual, plotBottom, "actual-line"),
         svg("path", { d: `M${actual - 6} ${top - 8}h12l-6 9Z`, class: "actual-grip" }),
       );
@@ -365,7 +522,7 @@ class Drawing {
     const isCrowded = [row.min, row.max].some(
       (limit) => limit !== null && Math.abs(x.toPixel(limit) - actual) < 11,
     );
-    mark.append(
+    handle.append(
       status === "pass"
         ? svg("circle", { cx: actual, cy: y, r: isCrowded ? 5 : 7, class: "actual" })
         : svg("path", {
@@ -374,7 +531,15 @@ class Drawing {
           }),
       this.drawActualLabel(row, actual),
     );
-    return mark;
+    if (isActive && !isCumulative) {
+      const text = `Quantile ${row.quantile}`;
+      const isRight = actual + 12 + textWidth(text, 16) > x.right;
+      const position = isRight ? actual - 10 : actual + 10;
+      handle.append(
+        label(position, top + 14, isRight ? "end" : "start", "value name", text),
+      );
+    }
+    return handle;
   }
 
   /** Label the actual value of a quantile, close to its dot. */
@@ -398,18 +563,26 @@ class Drawing {
     const { layout } = this;
     if (!layout.isLimitVisible(row, side)) return this.drawHiddenLimit(row, side);
     const limit = row[side];
+    const isActive = this.isActive(row, side);
     const position = layout.partX(row, side);
     const y = layout.rowY(row);
-    const end = group(
+    const handle = svg(
+      "g",
+      { class: `end ${isActive ? "active" : ""}` },
       limit === null
         ? this.drawArrow(position, y, SIDES[side].outward)
         : rect(position - 3.5, y - 12, 7, 24, "grip", 3),
     );
     // The curve is in the way of these in the cumulative view, so show them on demand.
-    if (row === this.highlighted || (limit !== null && !layout.isCumulative)) {
-      end.append(this.drawLimitLabel(row, side));
+    if (this.highlighted.includes(row) || (limit !== null && !layout.isCumulative)) {
+      handle.append(this.drawLimitLabel(row, side));
     }
-    return end;
+    if (isActive && limit !== null) {
+      // Show where this limit is in the distribution.
+      const end = layout.isCumulative ? layout.plotBottom : y - 12;
+      handle.append(line(position, MARGIN.top, position, end, "limit-line"));
+    }
+    return handle;
   }
 
   drawArrow(edge, y, outward) {
@@ -438,11 +611,16 @@ class Drawing {
     const { x, width } = this.layout;
     const { outward, anchor } = SIDES[side];
     const limit = row[side];
+    const isActive = this.isActive(row, side);
     const position = this.layout.partX(row, side);
     const y = this.layout.rowY(row);
 
-    const text = limit === null ? "no limit" : formatNumber(limit);
-    const length = textWidth(text, 14);
+    let text = limit === null ? "no limit" : formatNumber(limit);
+    if (isActive && this.isStuck) text += " (at least one limit is needed)";
+    const size = isActive ? 15 : 14;
+    const length = textWidth(text, size) * (isActive ? 1.08 : 1); // Bold text is wider.
+    const className = `limit ${isActive ? "active" : ""}`;
+
     const inner = position + outward * 14;
     const outer = inner + outward * length;
     const actual = this.layout.actualX(row);
@@ -453,21 +631,26 @@ class Drawing {
       (actual !== null &&
         actual > Math.min(inner, outer) - 12 &&
         actual < Math.max(inner, outer) + 12);
-    if (!isBlocked) return label(inner, y + 5, anchor, "limit", text);
+    if (!isBlocked) return label(inner, y + 5, anchor, className, text);
     const middle = clamp(position, x.left + length / 2 - 20, x.right - length / 2 + 20);
     if (limit !== null && row === this.data.rows.at(-1)) {
       this.lowLabels.push([middle - length / 2, middle + length / 2]);
     }
-    return label(middle, y + 25, "middle", "limit", text);
+    return label(middle, y + 25, "middle", className, text);
   }
 }
 
 /* ------------------------------------ Chart ------------------------------------ */
 
-/** One category's chart */
+/** One category's chart, which can be edited with the mouse. */
 class Chart {
-  constructor() {
+  /** Call `sendEdit(edit)` when the user has changed something, or `sendEdit(null)`
+  when they're done but nothing changed. */
+  constructor(sendEdit) {
+    this.sendEdit = sendEdit;
+    this.active = null; // The {row, part} that's pointed at or dragged
     this.hovered = null; // The row that the mouse is closest to
+    this.gesture = null; // What the mouse is doing while its button is down
     this.makeElements();
     this.listen();
   }
@@ -477,6 +660,9 @@ class Chart {
     this.label = html("span", "label");
     this.status = html("span", "status");
     this.note = html("span", "note");
+    this.undoButton = linkButton("Undo last change", () =>
+      this.sendEdit({ action: "undo" }),
+    );
     this.marks = svg("g");
     this.overlay = svg("g", { class: "overlay" }); // What's drawn under the mouse
     this.svg = svg("svg", {}, this.marks, this.overlay);
@@ -486,15 +672,27 @@ class Chart {
       "div",
       "chart",
       html("div", "title", this.name, this.label, this.status),
-      html("div", "subtitle", this.note),
+      html("div", "subtitle", this.note, this.undoButton),
       this.svg,
       this.tooltip,
     );
   }
 
   listen() {
-    this.svg.addEventListener("pointermove", (event) => this.onPointerMove(event));
-    this.svg.addEventListener("pointerleave", () => this.onPointerLeave());
+    const on = (element, handlers) => {
+      for (const [name, handler] of Object.entries(handlers)) {
+        element.addEventListener(name, handler.bind(this));
+      }
+    };
+    on(this.svg, {
+      pointerdown: this.onPointerDown,
+      pointermove: this.onPointerMove,
+      pointerup: this.onPointerUp,
+      pointercancel: () => this.endGesture("cancel"),
+      pointerleave: this.onPointerLeave,
+    });
+    this.cancelOnEscape = (event) =>
+      event.key === "Escape" && this.endGesture("cancel");
     this.resizes = new ResizeObserver(() => {
       if (this.host.clientWidth !== this.layout?.width) this.draw();
     });
@@ -502,34 +700,81 @@ class Chart {
   }
 
   remove() {
+    window.removeEventListener("keydown", this.cancelOnEscape);
     this.resizes.disconnect();
+    cancelAnimationFrame(this.frame);
     this.host.remove();
+  }
+
+  /** Is there a change that Python doesn't know about yet? */
+  get isBusy() {
+    return Boolean(this.gesture);
   }
 
   /* ---- Showing data ---- */
 
   /** Show new data from Python. */
   update(data, settings) {
-    this.data = data;
+    const { view } = this;
+    this.data = new ChartData(data);
     this.settings = settings;
+    this.active = null;
     this.hovered = null;
+    this.animateFrom(view);
+  }
+
+  /** The limits of both axes: [low, high, top] */
+  get targetView() {
+    const { low, high, y } = this.data;
+    return [low, high, 1.05 * Math.max(...y, 0) || 1];
+  }
+
+  /** Slide to a new range instead of jumping, so that it's clear what has moved. */
+  animateFrom(before) {
+    const after = this.targetView;
+    const isStill = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!before || isStill || before.every((value, i) => value === after[i])) {
+      return this.finishAnimation();
+    }
+    const mix = (a, b, t, isLog) => (isLog ? a * (b / a) ** t : a + (b - a) * t);
+    const start = performance.now();
+    const step = (now) => {
+      const t = (now - start) / 250;
+      if (t >= 1) return this.finishAnimation();
+      const eased = 1 - (1 - Math.max(t, 0)) ** 3;
+      this.view = after.map((end, i) =>
+        mix(before[i], end, eased, this.settings.log && i < 2),
+      );
+      this.draw();
+      this.frame = requestAnimationFrame(step);
+    };
+    cancelAnimationFrame(this.frame);
+    step(start);
+  }
+
+  /** Skip the rest of an animation, so that nothing moves away from the mouse. */
+  finishAnimation() {
+    cancelAnimationFrame(this.frame);
+    this.view = this.targetView;
     this.draw();
   }
 
   draw() {
     const width = this.host.clientWidth;
     if (!width || !this.data) return;
-    const { data, settings, hovered } = this;
+    const { data, settings, hovered, active } = this;
     const isCumulative = settings.view === "Cumulative";
     // All charts have the same axis titles, so only show them at the left and bottom.
     const { isLeft, isLast } = findPlace(this.host);
-    this.layout = new Layout(data, {
+    this.layout = new Layout(data, this.view, {
       width,
       isCumulative,
       isLog: settings.log,
     });
     const drawing = new Drawing(data, this.layout, {
-      highlighted: hovered,
+      active,
+      highlighted: [active?.row, hovered],
+      isStuck: this.gesture?.isStuck,
       xTitle: isLast ? settings.x_title : "",
       yTitle: !isLeft ? "" : isCumulative ? "Share at or below" : "Share in each bin",
     });
@@ -564,50 +809,165 @@ class Chart {
     const offChart = this.data.off_chart;
     const extra = offChart ? ` · ${formatShare(offChart)} off chart` : "";
     this.note.textContent = `${records.toLocaleString("en-US")} records${extra}`;
+    this.undoButton.hidden = !this.data.can_undo;
   }
 
-  /* ---- Hover ---- */
+  setActive(active, hovered) {
+    const isSame =
+      active?.row === this.active?.row && active?.part === this.active?.part;
+    if (isSame && hovered === this.hovered) return;
+    this.active = active;
+    this.hovered = hovered;
+    this.draw();
+  }
+
+  /* ---- Changing constraints ---- */
+
+  /** Tell Python about a row that has changed, if it's different. */
+  commit(row, before) {
+    const edit = describeEdit(row, before);
+    this.sendEdit(
+      Object.keys(edit.changes).length ? { action: "change", ...edit } : null,
+    );
+  }
+
+  /** Change a limit, rounding it to a tidy number, without crossing the other limit. */
+  setLimit(row, side, value) {
+    const rounded = roundTo(value, this.layout.x.stepAt(value));
+    const other = row[SIDES[side].other];
+    if (other === null) {
+      row[side] = rounded;
+    } else {
+      row[side] = side === "min" ? Math.min(rounded, other) : Math.max(rounded, other);
+    }
+  }
+
+  /* ---- Mouse ---- */
 
   getPoint(event) {
     const box = this.svg.getBoundingClientRect();
     return [event.clientX - box.left, event.clientY - box.top];
   }
 
+  onPointerDown(event) {
+    if (event.button !== 0) return;
+    this.finishAnimation();
+    const [px, py] = this.getPoint(event);
+    const handle = this.layout.findHandle(px, py);
+    if (!handle) return;
+    this.gesture = this.startDragging(handle, px);
+    this.hideHover();
+    window.addEventListener("keydown", this.cancelOnEscape);
+    this.svg.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  }
+
+  /** Finish or cancel what the mouse is doing. */
+  endGesture(action) {
+    const { gesture } = this;
+    if (!gesture) return;
+    this.gesture = null;
+    window.removeEventListener("keydown", this.cancelOnEscape);
+    gesture[action]();
+    this.sendEdit(null); // Show any data that arrived in the meantime.
+  }
+
+  /** Drag a limit, or the line that marks a quantile. Return functions to call when the
+  mouse moves, and when the user finishes or cancels. */
+  startDragging({ row, part }, startX) {
+    const before = { ...row };
+    const offset = startX - this.layout.partX(row, part);
+    let hasMoved = false;
+    this.active = { row, part };
+    this.draw();
+    const gesture = {
+      isStuck: false, // Is the user trying to remove the only limit?
+      move: (px) => {
+        hasMoved ||= Math.abs(px - startX) >= 2;
+        if (!hasMoved) return; // This is only a click so far.
+        const position = px - offset;
+        if (part === "value") {
+          this.data.setQuantile(row, this.layout.findQuantile(position, row));
+        } else {
+          gesture.isStuck = !this.dragLimit(row, part, position);
+        }
+        this.draw();
+      },
+      finish: () => {
+        this.draw();
+        this.commit(row, before);
+      },
+      cancel: () => {
+        Object.assign(row, before);
+        this.data.sortRows();
+        this.draw();
+      },
+    };
+    return gesture;
+  }
+
+  /** Move a limit, or remove it past the edge. Return whether that's allowed. */
+  dragLimit(row, side, position) {
+    const { x } = this.layout;
+    const { other, edge, outward } = SIDES[side];
+    const past = (position - x[edge]) * outward;
+    const isRemoving = past > REMOVE_DISTANCE;
+    const isAllowed = !isRemoving || row[other] !== null;
+    if (isRemoving && isAllowed) row[side] = null;
+    else if (row[side] !== null || past < 0) {
+      this.setLimit(row, side, x.toValue(clamp(position, x.left, x.right)));
+    }
+    return isAllowed;
+  }
+
   onPointerMove(event) {
     const [px, py] = this.getPoint(event);
-    this.setHovered(this.layout.findRow(py) ?? null);
-    this.showHover(px, py);
+    if (this.gesture) return this.gesture.move(px);
+    const target = this.layout.findHandle(px, py);
+    this.setCursor(target);
+    this.setActive(target, this.layout.findRow(py) ?? null);
+    this.showHover(px, py, target);
+  }
+
+  onPointerUp(event) {
+    this.endGesture("finish");
+    this.setCursor(this.layout.findHandle(...this.getPoint(event)));
   }
 
   onPointerLeave() {
     this.hideHover();
-    this.setHovered(null);
+    if (this.gesture) return;
+    this.setActive(null, null);
   }
 
-  setHovered(row) {
-    if (row === this.hovered) return;
-    this.hovered = row;
-    this.draw();
+  setCursor(target) {
+    this.svg.style.cursor = target ? "ew-resize" : "";
   }
+
+  /* ---- Hover ---- */
 
   /** Show a line and a description of whatever is under the mouse. */
-  showHover(px, py) {
+  showHover(px, py, target) {
     const { data, layout } = this;
     const { x, y, bottom, isCumulative } = layout;
     const isInside = px >= x.left && px <= x.right && py >= MARGIN.top && py <= bottom;
-    if (!isInside) return this.hideHover();
+    if (!isInside && !target) return this.hideHover();
     const row = layout.findRow(py);
     const value = x.toValue(clamp(px, x.left, x.right));
     const bin = data.x.findLastIndex((edge) => edge <= value); // -1 if there isn't one
-    const marks = [line(px, MARGIN.top, px, bottom, "crosshair")];
-    if (!row && isCumulative && data.x.length) {
+    const marks = [];
+    // The line of the limit that's being pointed at already shows its position.
+    if (!target) marks.push(line(px, MARGIN.top, px, bottom, "crosshair"));
+    if (!target && !row && isCumulative && data.x.length) {
       const cy = y.toPixel(data.y[bin] ?? 0);
       marks.push(svg("circle", { cx: px, cy, r: 4, class: "crosshair-dot" }));
     }
     this.overlay.replaceChildren(...marks);
 
     let text = "";
-    if (!row && py < layout.plotBottom && data.x.length) {
+    if (target?.part === "value") {
+      text = "Drag to choose a different quantile";
+    } else if (!row && py < layout.plotBottom && data.x.length) {
       const share = formatShare(data.y[bin] ?? 0);
       if (isCumulative) {
         text = `${share} at or below ${formatNumber(value)}`;
@@ -658,21 +1018,45 @@ function render({ model, el }) {
   const grid = html("div", "quantile-charts");
   el.append(grid);
   let charts = new Map();
+  let lastEdit = 0;
+  let edits = []; // The ones that Python hasn't applied yet
+  let isWaiting = false; // There's new data that can't be shown until the user is done.
 
   function update() {
     const data = model.get("chart_data");
     if (!data.charts) return;
+    // Python hasn't seen our latest edit yet, but it will soon, and then it'll send new
+    // data.
+    if (data.applied < lastEdit) return;
+    lastEdit = data.applied;
+    edits = edits.filter((edit) => edit.n > data.applied);
+    isWaiting = [...charts.values()].some((chart) => chart.isBusy);
+    if (isWaiting) return;
 
     styleGrid(grid, data);
     const before = charts;
     charts = new Map(
-      data.charts.map(({ key }) => [key, before.get(key) ?? new Chart()]),
+      data.charts.map(({ key, category }) => [
+        key,
+        before.get(key) ?? new Chart((edit) => sendEdit(category, edit)),
+      ]),
     );
     before.forEach((chart, key) => charts.has(key) || chart.remove());
     const hosts = [...charts.values()].map((chart) => chart.host);
     if (hosts.some((host, i) => host !== grid.children[i]))
       grid.replaceChildren(...hosts);
     for (const item of data.charts) charts.get(item.key).update(item, data);
+  }
+
+  function sendEdit(category, edit) {
+    if (edit) {
+      lastEdit += 1;
+      edits = [...edits, { n: lastEdit, category, ...edit }];
+      model.set("edits", edits);
+      model.save_changes();
+    } else if (isWaiting) {
+      update();
+    }
   }
 
   model.on("change:chart_data", update);

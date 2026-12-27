@@ -39,6 +39,17 @@
 .quantile-charts .status.fail {
   color: var(--fail);
 }
+.quantile-charts .link {
+  margin-left: 10px;
+  color: var(--data);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.quantile-charts [hidden] {
+  display: none;
+}
+
 .quantile-charts svg {
   display: block;
   overflow: visible;
@@ -89,6 +100,10 @@
   stroke-width: 2;
   paint-order: stroke;
 }
+.quantile-charts .end.active .grip,
+.quantile-charts .end.active .arrow {
+  fill: var(--bright);
+}
 .quantile-charts .limit,
 .quantile-charts .value {
   stroke: var(--background);
@@ -99,6 +114,15 @@
 .quantile-charts .limit {
   fill: var(--muted);
   font-size: 14px;
+}
+.quantile-charts .limit.active {
+  fill: var(--bright);
+  font-weight: bold;
+  font-size: 15px;
+}
+.quantile-charts .limit-line {
+  stroke: var(--bright);
+  stroke-width: 1.5;
 }
 .quantile-charts .actual-handle {
   --status: var(--pass);
@@ -123,6 +147,16 @@
   stroke: var(--status);
   stroke-width: 4;
 }
+.quantile-charts .actual-handle.active .actual-line {
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+.quantile-charts .actual-handle .value.name {
+  fill: var(--bright);
+  font-weight: bold;
+  font-size: 16px;
+}
+
 .quantile-charts .cover {
   fill: var(--background);
 }

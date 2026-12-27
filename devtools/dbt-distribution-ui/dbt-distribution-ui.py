@@ -1023,6 +1023,18 @@ def explain_editing(mo):
     # This has its own cell because marimo closes it whenever the cell runs.
     mo.accordion(
         {
+            "How to edit the charts": mo.md(
+                """
+                - **Change a limit:** drag the end of a bar, which snaps to round numbers. For an exact
+                  value, use the table.
+                - **Remove a limit:** drag it off the edge of the chart.
+                - **Add a limit:** drag an arrow inward.
+                - **Change a quantile:** drag its dotted line, or the dot on its bar, to the value where
+                  you want it, which snaps to round quantiles.
+                - **Change your mind:** press Escape while you're still dragging. Afterwards,
+                  use **Undo last change** above the chart.
+                """
+            ),
             "How constraints are suggested": mo.md(
                 """
                 Suggestions are a starting point based on the current data. You get them from
