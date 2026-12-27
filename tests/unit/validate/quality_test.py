@@ -2,6 +2,7 @@
 
 import numpy as np
 import pandas as pd
+import polars as pl
 import pytest
 
 from pudl.validate import quality as pv
@@ -41,8 +42,8 @@ from pudl.validate import quality as pv
 )
 def test_weighted_quantile(data, weights, quantile, expected):
     """Test the weighted quantile function with various inputs."""
-    data_series = pd.Series(data)
-    weights_series = pd.Series(weights)
+    data_series = pl.Series(data, dtype=pl.Float64)
+    weights_series = pl.Series(weights, dtype=pl.Float64)
     result = pv.weighted_quantile(data_series, weights_series, quantile)
     assert np.isclose(result, expected)
 
@@ -60,8 +61,8 @@ def test_weighted_quantile(data, weights, quantile, expected):
 )
 def test_weighted_quantile_errors(data, weights, quantile, expected_error):
     """Test that weighted_quantile raises appropriate errors for invalid inputs."""
-    data_series = pd.Series(data)
-    weights_series = pd.Series(weights)
+    data_series = pl.Series(data, dtype=pl.Float64)
+    weights_series = pl.Series(weights, dtype=pl.Float64)
     with pytest.raises(expected_error):
         pv.weighted_quantile(data_series, weights_series, quantile)
 
@@ -79,8 +80,8 @@ def test_weighted_quantile_errors(data, weights, quantile, expected_error):
 )
 def test_weighted_quantile_nan_cases(data, weights, quantile):
     """Test that weighted_quantile returns NaN for degenerate cases."""
-    data_series = pd.Series(data)
-    weights_series = pd.Series(weights)
+    data_series = pl.Series(data, dtype=pl.Float64)
+    weights_series = pl.Series(weights, dtype=pl.Float64)
     result = pv.weighted_quantile(data_series, weights_series, quantile)
     assert np.isnan(result)
 
@@ -93,6 +94,9 @@ def test_weighted_quantile_nan_cases(data, weights, quantile):
         ([1, -np.inf, 3], [1, 1, 1], 0.0, 1),
         # NaN weights - function filters out rows with NaN weights
         ([1, 2, 3], [1, np.nan, 1], 0.51, 3),
+        # Null data or weights - function filters out those rows too
+        ([None, 2, 3], [1, 1, 1], 0.0, 2),
+        ([1, 2, 3], [1, None, 1], 0.51, 3),
         # Mix of NaN and inf - function filters out problematic rows
         ([1, np.nan, np.inf, 4], [1, 1, 1, 1], 0.5, 1),
         # Zero and negative weights - function filters out those rows
@@ -102,8 +106,8 @@ def test_weighted_quantile_nan_cases(data, weights, quantile):
 )
 def test_weighted_quantile_filtering(data, weights, quantile, expected):
     """Test that weighted_quantile filters out problematic rows of data and weights."""
-    data_series = pd.Series(data)
-    weights_series = pd.Series(weights)
+    data_series = pl.Series(data, dtype=pl.Float64)
+    weights_series = pl.Series(weights, dtype=pl.Float64)
     result = pv.weighted_quantile(data_series, weights_series, quantile)
     assert result == expected
 

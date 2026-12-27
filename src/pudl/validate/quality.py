@@ -6,8 +6,8 @@ context. Add validation functions here when they are meant to be reused across m
 asset checks, or when they don't cleanly apply to an individual asset.
 """
 
-import numpy as np
 import pandas as pd
+import polars as pl
 
 import pudl.logging_helpers
 
@@ -64,10 +64,10 @@ def no_null_rows(
     return df
 
 
-def weighted_quantile(data: pd.Series, weights: pd.Series, quantile: float) -> float:
+def weighted_quantile(data: pl.Series, weights: pl.Series, quantile: float) -> float:
     """Calculate the weighted quantile of a Series or DataFrame column.
 
-    This function allows us to take two columns from a :class:`pandas.DataFrame` one of
+    This function allows us to take two columns from a :class:`polars.DataFrame` one of
     which contains an observed value (data) like heat content per unit of fuel, and the
     other of which (weights) contains a quantity like quantity of fuel delivered which
     should be used to scale the importance of the observed value in an overall
@@ -90,23 +90,24 @@ def weighted_quantile(data: pd.Series, weights: pd.Series, quantile: float) -> f
 
     Returns:
         The value in the weighted data corresponding to the given quantile. If there are
-        no values in the data, return :mod:`numpy.nan`.
+        no values in the data, return NaN.
     """
     if (quantile < 0) or (quantile > 1):
         raise ValueError("quantile must have a value between 0 and 1.")
     if len(data) != len(weights):
         raise ValueError("data and weights must have the same length")
     df = (
-        pd.DataFrame({"data": data, "weights": weights})
-        .replace([np.inf, -np.inf], np.nan)
-        .dropna()
-        .query("weights > 0")
-        .sort_values(by="data")
+        pl.DataFrame({"data": data, "weights": weights})
+        .cast(pl.Float64)
+        # Comparisons with nulls are null, so this also drops records with null values.
+        .filter(pl.all().is_finite(), pl.col("weights") > 0)
+        .sort("data")
+        .with_columns(cumulative_weight=pl.col("weights").cum_sum())
     )
-    if df.empty:
-        return np.nan
+    if df.is_empty():
+        return float("nan")
 
-    cumulative_weight = df["weights"].to_numpy(dtype=float).cumsum()
-    idx = np.searchsorted(cumulative_weight, quantile * cumulative_weight[-1])
+    cumulative_weight = df["cumulative_weight"]
+    idx = cumulative_weight.search_sorted(quantile * cumulative_weight[-1])
     # Floating point error can put the threshold just beyond the last record.
-    return float(df["data"].iloc[min(idx, len(df) - 1)])
+    return df["data"][min(idx, len(df) - 1)]
