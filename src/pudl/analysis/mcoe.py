@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 import pandas as pd
+import polars as pl
 from dagster import (
     AssetCheckResult,
     AssetChecksDefinition,
@@ -283,7 +284,7 @@ def mcoe_asset_check_factory(spec: McoeCheckSpec) -> AssetChecksDefinition:
     """Turn a MCOE check spec into an AssetChecksDefinition."""
 
     @asset_check(asset=spec.asset, blocking=spec.blocking)
-    def excessively_null_rows(df: pd.DataFrame) -> AssetCheckResult:
+    def excessively_null_rows(df: pl.LazyFrame) -> AssetCheckResult:
         """Check that the MCOE dataframe has no excessively null rows."""
         try:
             _ = pv.no_null_rows(

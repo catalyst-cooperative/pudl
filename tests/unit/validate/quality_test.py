@@ -2,6 +2,7 @@
 
 import numpy as np
 import pandas as pd
+import polars as pl
 import pytest
 
 from pudl.validate import quality as pv
@@ -113,11 +114,12 @@ def test_weighted_quantile_filtering(data, weights, quantile, expected):
         ({"a": [None, None], "b": [None, None]}, "all", 1.0),
     ],
 )
-def test_no_null_rows_passes(rows, cols, max_null_fraction):
-    """no_null_rows returns the input DataFrame unchanged when no row is too null."""
-    df = pd.DataFrame(rows)
+@pytest.mark.parametrize("frame_type", [pd.DataFrame, pl.LazyFrame])
+def test_no_null_rows_passes(rows, cols, max_null_fraction, frame_type):
+    """no_null_rows returns its input when no row is too null."""
+    df = frame_type(rows)
     result = pv.no_null_rows(df, cols=cols, max_null_fraction=max_null_fraction)
-    pd.testing.assert_frame_equal(result, df)
+    assert result is df
 
 
 @pytest.mark.parametrize(
@@ -133,9 +135,12 @@ def test_no_null_rows_passes(rows, cols, max_null_fraction):
         ({"a": [None, 1], "b": [None, 2], "c": [3, 4]}, "all", 0.6, 1),
     ],
 )
-def test_no_null_rows_raises(rows, cols, max_null_fraction, expected_null_count):
+@pytest.mark.parametrize("frame_type", [pd.DataFrame, pl.LazyFrame])
+def test_no_null_rows_raises(
+    rows, cols, max_null_fraction, expected_null_count, frame_type
+):
     """no_null_rows raises ExcessiveNullRowsError when rows exceed the null threshold."""
-    df = pd.DataFrame(rows)
+    df = frame_type(rows)
     with pytest.raises(pv.ExcessiveNullRowsError) as exc_info:
         pv.no_null_rows(df, cols=cols, max_null_fraction=max_null_fraction)
     assert len(exc_info.value.null_rows) == expected_null_count

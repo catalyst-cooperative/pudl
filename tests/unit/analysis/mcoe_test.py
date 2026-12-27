@@ -5,22 +5,22 @@ The factory wraps :func:`~pudl.validate.quality.no_null_rows` inside a Dagster
 exception into an :class:`~dagster.AssetCheckResult`. These tests exercise that
 error-handling conversion directly by extracting the decorated function from the
 generated :class:`~dagster.AssetChecksDefinition` and calling it with a plain
-:class:`~pandas.DataFrame`.
+:class:`~polars.LazyFrame`.
 """
 
-import pandas as pd
+import polars as pl
 import pytest
 from dagster import OpDefinition
 
 from pudl.analysis.mcoe import McoeCheckSpec, mcoe_asset_check_factory
 
 
-def _call_check(spec: McoeCheckSpec, df: pd.DataFrame):
+def _call_check(spec: McoeCheckSpec, df: pl.LazyFrame):
     """Extract and directly call the underlying check function.
 
     ``mcoe_asset_check_factory`` returns an ``AssetChecksDefinition``. We reach
     through Dagster's wrapping layers to retrieve the original Python function so
-    we can call it with a plain DataFrame in a unit-test context, without needing
+    we can call it with a plain LazyFrame in a unit-test context, without needing
     a running Dagster instance.
     """
     check = mcoe_asset_check_factory(spec)
@@ -42,7 +42,7 @@ def _call_check(spec: McoeCheckSpec, df: pd.DataFrame):
 def test_mcoe_check_passes_with_clean_data(rows, max_null_fraction):
     """Check returns passed=True and count=0 when null fraction is within threshold."""
     spec = McoeCheckSpec(asset="test_asset", max_null_fraction=max_null_fraction)
-    result = _call_check(spec, pd.DataFrame(rows))
+    result = _call_check(spec, pl.LazyFrame(rows))
     assert result.passed is True
     assert result.metadata["excessively_null_row_count"].value == 0
 
@@ -61,6 +61,6 @@ def test_mcoe_check_passes_with_clean_data(rows, max_null_fraction):
 def test_mcoe_check_fails_with_null_rows(rows, max_null_fraction, expected_count):
     """Check returns passed=False with the correct null row count in metadata."""
     spec = McoeCheckSpec(asset="test_asset", max_null_fraction=max_null_fraction)
-    result = _call_check(spec, pd.DataFrame(rows))
+    result = _call_check(spec, pl.LazyFrame(rows))
     assert result.passed is False
     assert result.metadata["excessively_null_row_count"].value == expected_count
