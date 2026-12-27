@@ -1,4 +1,5 @@
-/* Charts of weighted distributions.
+/* Charts of weighted distributions, with bars that show the range allowed for each
+quantile.
 
 This is an anywidget. Its `chart_data` trait comes from Python, and has everything that's
 needed to draw the charts:
@@ -20,10 +21,12 @@ needed to draw the charts:
   - x, y: the distribution. In a histogram, x has the edges of the bins, so it has one
     more item than y, which has the share in each bin. In the cumulative view, y is the
     share of the weight at or below each x.
+  - rows: the constraints, sorted by quantile. Each has a quantile, its current value,
+    and the min and max allowed. Any of the last three can be null.
 
 After some helper functions, there's a class for each job:
 
-- Layout: where everything goes.
+- Layout: where everything goes, and what's at a given point.
 - Drawing: turns the data and the layout into SVG.
 - Chart: shows a category, and responds to the mouse, using all of the above.
 
@@ -34,9 +37,20 @@ That's fast enough, and means there's only one way to draw things.
 */
 
 const MARGIN = { left: 98, right: 48, top: 10, bottom: 58 };
+const ROW_HEIGHT = 60; // For each quantile, below the histogram
+const ROW_GAP = 14; // Between the histogram and the first quantile
 const AXIS_TITLE_HEIGHT = 26; // How much space the title of the x-axis needs
+const BAR_HEIGHT = 12;
+const ARROW_LENGTH = 16;
 const MIN_WIDTH = 330; // Show fewer charts in each row if they'd be narrower than this.
 const GAP = 24; // Between charts
+const FONT = "PT Sans, sans-serif";
+
+// How the two ends of a bar differ
+const SIDES = {
+  min: { edge: "left", outward: -1, anchor: "end" },
+  max: { edge: "right", outward: 1, anchor: "start" },
+};
 
 /* ---------------------------------- Numbers ---------------------------------- */
 
@@ -129,29 +143,82 @@ function svg(tag, attributes = {}, ...children) {
 
 const group = (...children) => svg("g", {}, ...children);
 
+const rect = (x, y, width, height, className, rx = 0) =>
+  svg("rect", { x, y, width, height, rx, class: className });
+
 const line = (x1, y1, x2, y2, className) =>
   svg("line", { x1, y1, x2, y2, class: className });
 
 const label = (x, y, anchor, className, ...content) =>
   svg("text", { x, y, "text-anchor": anchor, class: className }, ...content);
 
+const canvas = document.createElement("canvas").getContext("2d");
+function textWidth(text, size) {
+  canvas.font = `${size}px ${FONT}`;
+  return canvas.measureText(text).width;
+}
+
+/* --------------------------------- Constraints --------------------------------- */
+
+// Each constraint is a row: {quantile, value, min, max}. `value` is the quantile's actual
+// value. A limit is null if there isn't one, but there's always at
+// least one.
+
+const passes = ({ value, min, max }) =>
+  value !== null && (min === null || value >= min) && (max === null || value <= max);
+
 /* ----------------------------------- Layout ----------------------------------- */
 
-/** Where everything goes in a chart */
+/** Where everything goes in a chart, and what's at a given point. */
 class Layout {
   constructor(data, { width, isCumulative, isLog }) {
     const { low, high } = data;
     const top = 1.05 * Math.max(...data.y, 0) || 1;
+    this.data = data;
+    this.width = width;
     this.isCumulative = isCumulative;
     // Keep about the same proportions at any width, but don't fill the whole screen.
     const plotHeight = isCumulative
       ? clamp(0.62 * width, 300, 700)
       : clamp(0.5 * width, 240, 560);
     this.plotBottom = MARGIN.top + plotHeight;
+    // The cumulative view shows the constraints on top of the curve instead.
+    const hasRowsBelow = !isCumulative && data.rows.length > 0;
+    this.bottom =
+      this.plotBottom + (hasRowsBelow ? ROW_GAP + ROW_HEIGHT * data.rows.length : 0);
     this.x = makeScale(low, high, MARGIN.left, width - MARGIN.right, isLog);
     const [yLow, yHigh] = isCumulative ? [-0.03, 1.03] : [0, top];
     this.y = makeScale(yLow, yHigh, this.plotBottom, MARGIN.top);
     this.yTicks = isCumulative ? [0, 0.2, 0.4, 0.6, 0.8, 1] : linearTicks(0, top, 6);
+  }
+
+  /** The vertical position of a constraint */
+  rowY(row) {
+    if (this.isCumulative) return this.y.toPixel(row.quantile);
+    return this.plotBottom + ROW_GAP + ROW_HEIGHT * (this.data.rows.indexOf(row) + 0.6);
+  }
+
+  /** The position of a "min", "max" or "value". Missing limits are at the edges. */
+  partX(row, part) {
+    return row[part] === null ? this.x[SIDES[part].edge] : this.x.toPixel(row[part]);
+  }
+
+  /** Is this limit on the chart? It isn't if it's 0 on a log scale, for example. */
+  isLimitVisible(row, side) {
+    const position = this.partX(row, side);
+    return position >= this.x.left && position <= this.x.right;
+  }
+
+  /** Where the actual value of a quantile is, or null if it's not on the chart */
+  actualX(row) {
+    const position = row.value === null ? -Infinity : this.x.toPixel(row.value);
+    return position >= this.x.left && position <= this.x.right ? position : null;
+  }
+
+  /** Find the constraint at this height. */
+  findRow(py) {
+    const reach = this.isCumulative ? 10 : ROW_HEIGHT / 2;
+    return this.data.rows.find((row) => Math.abs(py - this.rowY(row)) < reach);
   }
 }
 
@@ -159,27 +226,42 @@ class Layout {
 
 /** Draws a chart's SVG. This only reads the chart's state, and never changes it. */
 class Drawing {
-  /** The options are `xTitle` and `yTitle`: titles for the axes, which are blank if
-  another chart shows them. */
+  /** The options are:
+  - highlighted: the row to show everything about, including what's usually hidden
+  - xTitle, yTitle: titles for the axes, which are blank if another chart shows them */
   constructor(data, layout, options) {
     Object.assign(this, { data, layout }, options);
+    this.lowLabels = []; // Where there are labels just above the x-axis: [left, right]
   }
 
   draw() {
-    return group(...this.drawAxes(), ...this.drawDistribution());
+    const { data, layout } = this;
+    // Do this before the axes, which leave space for the lowest labels.
+    const rows = data.rows.map((row) => this.drawRow(row));
+    return group(
+      group(...this.drawAxes()),
+      group(...data.rows.map((row) => this.drawBar(row))),
+      group(...this.drawDistribution()), // Above the bars, so they don't hide the curve
+      group(...rows),
+    );
   }
 
   drawAxes() {
-    const { x, y, yTicks, plotBottom, isCumulative } = this.layout;
+    const { x, y, yTicks, bottom, plotBottom, isCumulative } = this.layout;
     const middle = (MARGIN.top + plotBottom) / 2;
     const smallest = isCumulative ? 1 : (yTicks[1] ?? 1);
     const digits = clamp(-Math.floor(Math.log10(smallest * 100) + 1e-9), 0, 3);
     return [
       ...x.ticks.flatMap((tick) => {
         const position = x.toPixel(tick);
+        const text = formatNumber(tick);
+        const half = textWidth(text, 15) / 2 + 4;
+        const isFree = this.lowLabels.every(
+          ([left, right]) => position + half < left || position - half > right,
+        );
         return [
-          line(position, MARGIN.top, position, plotBottom, "gridline"),
-          label(position, plotBottom + 20, "middle", "tick", formatNumber(tick)),
+          line(position, MARGIN.top, position, bottom, "gridline"),
+          label(position, bottom + 20, "middle", "tick", isFree ? text : ""),
         ];
       }),
       ...yTicks.flatMap((tick) => [
@@ -192,13 +274,7 @@ class Drawing {
           `${(100 * tick).toFixed(digits)}%`,
         ),
       ]),
-      label(
-        (x.left + x.right) / 2,
-        plotBottom + 46,
-        "middle",
-        "axis-title",
-        this.xTitle,
-      ),
+      label((x.left + x.right) / 2, bottom + 46, "middle", "axis-title", this.xTitle),
       svg(
         "text",
         {
@@ -234,6 +310,156 @@ class Drawing {
     const viewBox = `${box.x} ${box.y} ${box.width} ${box.height}`;
     return [svg("svg", { ...box, viewBox, class: "distribution" }, ...shapes)];
   }
+
+  /** Draw the range that one constraint allows. */
+  drawBar(row) {
+    const { x } = this.layout;
+    const [start, end] = ["min", "max"].map((side) =>
+      clamp(this.layout.partX(row, side), x.left, x.right),
+    );
+    const top = this.layout.rowY(row) - BAR_HEIGHT / 2;
+    return rect(start, top, end - start, BAR_HEIGHT, "allowed");
+  }
+
+  /** Draw a quantile's name, the ends of its bar, and its actual value. */
+  drawRow(row) {
+    // The cumulative view's y-axis shows quantiles, so only cover its labels on demand.
+    const hasName = row === this.highlighted || !this.layout.isCumulative;
+    return group(
+      ...(hasName ? [this.drawName(row)] : []),
+      this.drawEnd(row, "min"),
+      this.drawEnd(row, "max"),
+      this.drawActual(row),
+    );
+  }
+
+  /** Draw the name of a quantile, and whether it passes. */
+  drawName(row) {
+    const y = this.layout.rowY(row);
+    const right = this.layout.x.left - 30;
+    const text = String(row.quantile);
+    const [status, mark] = passes(row) ? ["pass", "✓"] : ["fail", "✗"];
+    return group(
+      rect(right - 45, y - 14, 48, 28, "cover"),
+      label(right - textWidth(text, 15) - 6, y + 5, "end", `mark ${status}`, mark),
+      label(right, y + 5, "end", "tick", text),
+    );
+  }
+
+  /** Mark the actual value of a quantile, on its bar and in the histogram. */
+  drawActual(row) {
+    const { x, plotBottom, isCumulative } = this.layout;
+    const actual = this.layout.actualX(row);
+    if (actual === null) return group();
+    const y = this.layout.rowY(row);
+    const status = passes(row) ? "pass" : "fail";
+    const mark = svg("g", { class: `actual-handle ${status}` });
+    const { top } = MARGIN;
+    if (!isCumulative) {
+      mark.append(
+        line(actual, top, actual, plotBottom, "actual-line"),
+        svg("path", { d: `M${actual - 6} ${top - 8}h12l-6 9Z`, class: "actual-grip" }),
+      );
+    }
+    // Use a smaller dot if it would hide a limit.
+    const isCrowded = [row.min, row.max].some(
+      (limit) => limit !== null && Math.abs(x.toPixel(limit) - actual) < 11,
+    );
+    mark.append(
+      status === "pass"
+        ? svg("circle", { cx: actual, cy: y, r: isCrowded ? 5 : 7, class: "actual" })
+        : svg("path", {
+            d: `M${actual - 6} ${y - 6}l12 12m0 -12l-12 12`,
+            class: "actual cross",
+          }),
+      this.drawActualLabel(row, actual),
+    );
+    return mark;
+  }
+
+  /** Label the actual value of a quantile, close to its dot. */
+  drawActualLabel(row, actual) {
+    const { x, isCumulative } = this.layout;
+    const y = this.layout.rowY(row);
+    const text = formatNumber(row.value);
+    if (isCumulative) {
+      // The curve goes up and to the right, so there's space on either side of it.
+      return row.quantile >= 0.5
+        ? label(actual + 10, y + 26, "start", "value", text)
+        : label(actual - 10, y - 15, "end", "value", text);
+    }
+    const half = textWidth(text, 15) / 2;
+    const middle = clamp(actual, x.left + half, x.right - half);
+    return label(middle, y - 15, "middle", "value", text);
+  }
+
+  /** Draw one end of a bar: a grip if there's a limit, or an arrow if there isn't. */
+  drawEnd(row, side) {
+    const { layout } = this;
+    if (!layout.isLimitVisible(row, side)) return this.drawHiddenLimit(row, side);
+    const limit = row[side];
+    const position = layout.partX(row, side);
+    const y = layout.rowY(row);
+    const end = group(
+      limit === null
+        ? this.drawArrow(position, y, SIDES[side].outward)
+        : rect(position - 3.5, y - 12, 7, 24, "grip", 3),
+    );
+    // The curve is in the way of these in the cumulative view, so show them on demand.
+    if (row === this.highlighted || (limit !== null && !layout.isCumulative)) {
+      end.append(this.drawLimitLabel(row, side));
+    }
+    return end;
+  }
+
+  drawArrow(edge, y, outward) {
+    const base = edge + outward * 2;
+    const tip = base + outward * ARROW_LENGTH;
+    const half = BAR_HEIGHT / 2;
+    const top = `M${edge} ${y - half}H${base}V${y - 12}L${tip} ${y}`;
+    const bottom = `L${base} ${y + 12}V${y + half}H${edge}Z`;
+    return svg("path", { d: top + bottom, class: "arrow" });
+  }
+
+  /** Point toward a limit that's off the chart. */
+  drawHiddenLimit(row, side) {
+    const { x, isCumulative } = this.layout;
+    if (isCumulative) return group();
+    const text = formatNumber(row[side]);
+    const isLow = this.layout.partX(row, side) < x.left;
+    const y = this.layout.rowY(row) + 25;
+    return isLow
+      ? label(x.left - 20, y, "start", "limit", `← ${text}`)
+      : label(x.right + 20, y, "end", "limit", `${text} →`);
+  }
+
+  /** Label a limit, beside the end of its bar, or below that if something's there. */
+  drawLimitLabel(row, side) {
+    const { x, width } = this.layout;
+    const { outward, anchor } = SIDES[side];
+    const limit = row[side];
+    const position = this.layout.partX(row, side);
+    const y = this.layout.rowY(row);
+
+    const text = limit === null ? "no limit" : formatNumber(limit);
+    const length = textWidth(text, 14);
+    const inner = position + outward * 14;
+    const outer = inner + outward * length;
+    const actual = this.layout.actualX(row);
+    const isBlocked =
+      limit === null ||
+      outer < x.left - 14 || // The quantile's name is there.
+      outer > width ||
+      (actual !== null &&
+        actual > Math.min(inner, outer) - 12 &&
+        actual < Math.max(inner, outer) + 12);
+    if (!isBlocked) return label(inner, y + 5, anchor, "limit", text);
+    const middle = clamp(position, x.left + length / 2 - 20, x.right - length / 2 + 20);
+    if (limit !== null && row === this.data.rows.at(-1)) {
+      this.lowLabels.push([middle - length / 2, middle + length / 2]);
+    }
+    return label(middle, y + 25, "middle", "limit", text);
+  }
 }
 
 /* ------------------------------------ Chart ------------------------------------ */
@@ -241,6 +467,7 @@ class Drawing {
 /** One category's chart */
 class Chart {
   constructor() {
+    this.hovered = null; // The row that the mouse is closest to
     this.makeElements();
     this.listen();
   }
@@ -248,6 +475,7 @@ class Chart {
   makeElements() {
     this.name = html("span", "name");
     this.label = html("span", "label");
+    this.status = html("span", "status");
     this.note = html("span", "note");
     this.marks = svg("g");
     this.overlay = svg("g", { class: "overlay" }); // What's drawn under the mouse
@@ -257,7 +485,7 @@ class Chart {
     this.host = html(
       "div",
       "chart",
-      html("div", "title", this.name, this.label),
+      html("div", "title", this.name, this.label, this.status),
       html("div", "subtitle", this.note),
       this.svg,
       this.tooltip,
@@ -265,8 +493,8 @@ class Chart {
   }
 
   listen() {
-    this.svg.addEventListener("pointermove", (event) => this.showHover(event));
-    this.svg.addEventListener("pointerleave", () => this.hideHover());
+    this.svg.addEventListener("pointermove", (event) => this.onPointerMove(event));
+    this.svg.addEventListener("pointerleave", () => this.onPointerLeave());
     this.resizes = new ResizeObserver(() => {
       if (this.host.clientWidth !== this.layout?.width) this.draw();
     });
@@ -284,13 +512,14 @@ class Chart {
   update(data, settings) {
     this.data = data;
     this.settings = settings;
+    this.hovered = null;
     this.draw();
   }
 
   draw() {
     const width = this.host.clientWidth;
     if (!width || !this.data) return;
-    const { data, settings } = this;
+    const { data, settings, hovered } = this;
     const isCumulative = settings.view === "Cumulative";
     // All charts have the same axis titles, so only show them at the left and bottom.
     const { isLeft, isLast } = findPlace(this.host);
@@ -300,11 +529,12 @@ class Chart {
       isLog: settings.log,
     });
     const drawing = new Drawing(data, this.layout, {
+      highlighted: hovered,
       xTitle: isLast ? settings.x_title : "",
       yTitle: !isLeft ? "" : isCumulative ? "Share at or below" : "Share in each bin",
     });
     const height =
-      this.layout.plotBottom + MARGIN.bottom - (isLast ? 0 : AXIS_TITLE_HEIGHT);
+      this.layout.bottom + MARGIN.bottom - (isLast ? 0 : AXIS_TITLE_HEIGHT);
     this.svg.setAttribute("width", width);
     this.svg.setAttribute("height", height);
     this.marks.replaceChildren(drawing.draw());
@@ -312,7 +542,19 @@ class Chart {
   }
 
   drawHeader() {
-    const { title, label: name, description, records } = this.data;
+    const { rows, title, label: name, description, records } = this.data;
+    const nFailing = rows.filter((row) => !passes(row)).length;
+    let status = "";
+    let result = "no constraints";
+    if (nFailing) {
+      status = "fail";
+      result = `${nFailing} of ${rows.length} ${nFailing === 1 ? "fails" : "fail"}`;
+    } else if (rows.length) {
+      status = "pass";
+      result = `${rows.length} of ${rows.length} pass`;
+    }
+    this.status.className = `status ${status}`;
+    this.status.textContent = result;
     this.name.textContent = title;
     this.label.textContent = name ? `(${name})` : "";
     // The label may be cut short, so show all of it here.
@@ -326,26 +568,46 @@ class Chart {
 
   /* ---- Hover ---- */
 
-  /** Show a line and a description of whatever is under the mouse. */
-  showHover(event) {
+  getPoint(event) {
     const box = this.svg.getBoundingClientRect();
-    const [px, py] = [event.clientX - box.left, event.clientY - box.top];
+    return [event.clientX - box.left, event.clientY - box.top];
+  }
+
+  onPointerMove(event) {
+    const [px, py] = this.getPoint(event);
+    this.setHovered(this.layout.findRow(py) ?? null);
+    this.showHover(px, py);
+  }
+
+  onPointerLeave() {
+    this.hideHover();
+    this.setHovered(null);
+  }
+
+  setHovered(row) {
+    if (row === this.hovered) return;
+    this.hovered = row;
+    this.draw();
+  }
+
+  /** Show a line and a description of whatever is under the mouse. */
+  showHover(px, py) {
     const { data, layout } = this;
-    const { x, y, plotBottom, isCumulative } = layout;
-    const isInside =
-      px >= x.left && px <= x.right && py >= MARGIN.top && py <= plotBottom;
+    const { x, y, bottom, isCumulative } = layout;
+    const isInside = px >= x.left && px <= x.right && py >= MARGIN.top && py <= bottom;
     if (!isInside) return this.hideHover();
+    const row = layout.findRow(py);
     const value = x.toValue(clamp(px, x.left, x.right));
     const bin = data.x.findLastIndex((edge) => edge <= value); // -1 if there isn't one
-    const marks = [line(px, MARGIN.top, px, plotBottom, "crosshair")];
-    if (isCumulative && data.x.length) {
+    const marks = [line(px, MARGIN.top, px, bottom, "crosshair")];
+    if (!row && isCumulative && data.x.length) {
       const cy = y.toPixel(data.y[bin] ?? 0);
       marks.push(svg("circle", { cx: px, cy, r: 4, class: "crosshair-dot" }));
     }
     this.overlay.replaceChildren(...marks);
 
     let text = "";
-    if (data.x.length) {
+    if (!row && py < layout.plotBottom && data.x.length) {
       const share = formatShare(data.y[bin] ?? 0);
       if (isCumulative) {
         text = `${share} at or below ${formatNumber(value)}`;
@@ -355,7 +617,7 @@ class Chart {
       }
     }
     const { top } = this.host.getBoundingClientRect();
-    this.showTooltip(text, px, box.top - top + py);
+    this.showTooltip(text, px, this.svg.getBoundingClientRect().top - top + py);
   }
 
   hideHover() {

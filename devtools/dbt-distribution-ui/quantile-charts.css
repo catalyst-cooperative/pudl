@@ -29,8 +29,15 @@
 .quantile-charts .label:empty {
   display: none;
 }
+.quantile-charts .status,
 .quantile-charts .subtitle {
   color: var(--muted);
+}
+.quantile-charts .status.pass {
+  color: var(--pass);
+}
+.quantile-charts .status.fail {
+  color: var(--fail);
 }
 .quantile-charts svg {
   display: block;
@@ -52,6 +59,12 @@
 .quantile-charts .no-data {
   fill: var(--fail);
 }
+.quantile-charts .mark.pass {
+  fill: var(--pass);
+}
+.quantile-charts .mark.fail {
+  fill: var(--fail);
+}
 .quantile-charts .gridline {
   stroke: var(--grid);
 }
@@ -63,6 +76,55 @@
 .quantile-charts .area {
   fill: var(--data);
   opacity: 0.3;
+}
+
+/* The quantiles and their limits */
+.quantile-charts .allowed,
+.quantile-charts .arrow {
+  fill: var(--allowed);
+}
+.quantile-charts .grip {
+  fill: var(--text);
+  stroke: var(--background);
+  stroke-width: 2;
+  paint-order: stroke;
+}
+.quantile-charts .limit,
+.quantile-charts .value {
+  stroke: var(--background);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.quantile-charts .limit {
+  fill: var(--muted);
+  font-size: 14px;
+}
+.quantile-charts .actual-handle {
+  --status: var(--pass);
+}
+.quantile-charts .actual-handle.fail {
+  --status: var(--fail);
+}
+.quantile-charts .actual-line {
+  stroke: var(--status);
+  stroke-width: 2;
+  stroke-dasharray: 2 4;
+}
+.quantile-charts .actual,
+.quantile-charts .actual-grip {
+  fill: var(--status);
+  stroke: var(--background);
+  stroke-width: 2;
+  paint-order: stroke;
+}
+.quantile-charts .actual.cross {
+  fill: none;
+  stroke: var(--status);
+  stroke-width: 4;
+}
+.quantile-charts .cover {
+  fill: var(--background);
 }
 
 /* What's shown under the mouse */
