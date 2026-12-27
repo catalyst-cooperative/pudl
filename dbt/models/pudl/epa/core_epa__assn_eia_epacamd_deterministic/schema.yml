@@ -8,13 +8,13 @@ sources:
               arguments:
                 seed_name: epa_eia_crosswalk_2024
                 report_year: 2024
-                max_mismatches: 350
+                max_mismatches: 100
               description: |-
                 The deterministic crosswalk should reproduce the EPA-published crosswalk
-                for the 2024 vintage. The remaining differences are characterized: new
-                units/generator associations in the FACTS data, plants absent from the
-                epacampdfacility source, and a handful of CAMD-universe differences. The
-                threshold guards against regressions while allowing that known drift.
+                for the 2024 vintage, comparing only units present in the 2024
+                epacampdfacility snapshot. The remaining differences are new
+                units/generator associations in the FACTS data. The threshold guards
+                against regressions while allowing that known drift.
         columns:
           - name: report_year
           - name: plant_id_epa

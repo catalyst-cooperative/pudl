@@ -21,6 +21,9 @@ old_crosswalk as (
     from {{ ref(seed_name) }}
     where coalesce(match_type_gen, '') not like '%Manual%'
       and coalesce(match_type_boiler, '') not like '%Manual%'
+      and (plant_id_epa, emissions_unit_id_epa) in (
+          select plant_id_epa, emissions_unit_id_epa from new_crosswalk
+      )
 ),
 only_new as (
     select * from new_crosswalk

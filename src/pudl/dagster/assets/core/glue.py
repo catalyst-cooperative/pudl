@@ -197,31 +197,31 @@ def core_epa__assn_eia_epacamd_deterministic(
     _core_eia860__generators_raw: pd.DataFrame,
     _core_eia860__boiler_generator_assn_raw: pd.DataFrame,
 ) -> pd.DataFrame:
-    """Build the deterministic EPA-EIA crosswalk (static, single EIA vintage).
+    """Build the deterministic EPA-EIA crosswalk (annual).
 
-    Matches the CAMD unit universe against the latest EIA-860 vintage using
-    the upstream crosswalk's deterministic matching, and emits the same
-    7-column contract as ``core_epa__assn_eia_epacamd``.
+    Runs the upstream crosswalk's deterministic matching independently for
+    each EIA-860 vintage and concatenates the results into one row per
+    (plant, unit, generator, year).
     """
-    latest_year = _core_eia860__generators_raw["report_year"].max()
+    years = sorted(_core_eia860__generators_raw["report_year"].unique())
 
-    eia_gen = _core_eia860__generators_raw[
-        _core_eia860__generators_raw["report_year"] == latest_year
-    ]
-    eia_boiler = _core_eia860__boiler_generator_assn_raw[
-        _core_eia860__boiler_generator_assn_raw["report_year"] == latest_year
-    ]
-    camd = (
-        _core_epacampdfacility__units_crosswalk.sort_values("report_year")
-        .drop_duplicates(
-            ["plant_id_epa", "emissions_unit_id_epa", "generator_id_epa"],
-            keep="last",
-        )
-        .drop(columns=["report_year"])
-    )
+    frames = []
+    for year in years:
+        eia_gen = _core_eia860__generators_raw[
+            _core_eia860__generators_raw["report_year"] == year
+        ]
+        eia_boiler = _core_eia860__boiler_generator_assn_raw[
+            _core_eia860__boiler_generator_assn_raw["report_year"] == year
+        ]
+        camd = _core_epacampdfacility__units_crosswalk[
+            _core_epacampdfacility__units_crosswalk["report_year"] == year
+        ].drop(columns=["report_year"])
 
-    crosswalk = pudl.glue.epa_eia.build_crosswalk(camd, eia_gen, eia_boiler)
-    crosswalk["report_year"] = latest_year
+        crosswalk = pudl.glue.epa_eia.build_crosswalk(camd, eia_gen, eia_boiler)
+        crosswalk["report_year"] = year
+        frames.append(crosswalk)
+
+    crosswalk = pd.concat(frames, ignore_index=True)
 
     return (
         crosswalk[

@@ -45,8 +45,9 @@ what changes are made from the EPA's version.""",
             ),
             "additional_details_text": """A deterministic re-implementation of the
 upstream EPA-EIA crosswalk's matching, built from the ``epacampdfacility`` tables and
-raw EIA-860 identifiers rather than EPA's published crosswalk CSV. Emits the same
-7-column contract as ``core_epa__assn_eia_epacamd``.""",
+raw EIA-860 identifiers rather than EPA's published crosswalk CSV. The matching is run
+independently for each EIA-860 vintage, producing one row per
+(plant, unit, generator, year).""",
         },
         "schema": {
             "fields": [
