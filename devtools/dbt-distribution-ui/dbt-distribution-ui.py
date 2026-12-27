@@ -11,12 +11,14 @@ app = marimo.App(width="columns", app_title="dbt quantile constraints")
 
 @app.cell(column=0, hide_code=True)
 def imports():
+    import html
 
     import duckdb
     import marimo as mo
+    import numpy as np
     import polars as pl
 
-    return duckdb, mo, pl
+    return duckdb, html, mo, np, pl
 
 
 @app.cell(column=0, hide_code=True)
@@ -25,11 +27,20 @@ def import_pudl():
     # changes.
     from pudl import PUDL_DBT_PATH
     from pudl.metadata.codes import CODE_METADATA
+    from pudl.metadata.fields import FIELD_METADATA, FIELD_METADATA_BY_RESOURCE
     from pudl.metadata.resources import FOREIGN_KEYS
     from pudl.validate import quality as pv
     from pudl.workspace.setup import PudlPaths
 
-    return CODE_METADATA, FOREIGN_KEYS, PUDL_DBT_PATH, PudlPaths, pv
+    return (
+        CODE_METADATA,
+        FIELD_METADATA,
+        FIELD_METADATA_BY_RESOURCE,
+        FOREIGN_KEYS,
+        PUDL_DBT_PATH,
+        PudlPaths,
+        pv,
+    )
 
 
 @app.cell(column=0, hide_code=True)
@@ -150,9 +161,23 @@ def make_widgets():
         page = _traitlets.Unicode("").tag(sync=True)
         n_loads = 0
 
+    class QuantileCharts(_anywidget.AnyWidget):
+        """Charts of distributions and constraints. See quantile-charts.js for how it works."""
+
+        _esm = _mo.notebook_dir() / "quantile-charts.js"
+        _css = _mo.notebook_dir() / "quantile-charts.css"
+        chart_data = _traitlets.Dict().tag(sync=True)
+
+        def clear(self):
+            self.chart_data = {**self.chart_data, "charts": []}
+
     page_load = _mo.ui.anywidget(PageLoad())
+    # Another cell fills this, so that changing something updates the charts instead of replacing them.
+    chart_widget = _mo.ui.anywidget(QuantileCharts())
+    # The cell that shows the charts uses this, so that it doesn't run again after every change.
+    charts_view = _mo.Html(chart_widget.text)
     page_load
-    return (page_load,)
+    return chart_widget, charts_view, page_load
 
 
 @app.cell(column=0, hide_code=True)
@@ -269,9 +294,26 @@ def choose_column(
 
 
 @app.cell(column=1, hide_code=True)
-def choose_test(choices, column_picker, mo, remember, table, tests_by_table):
+def choose_test(
+    FIELD_METADATA,
+    FIELD_METADATA_BY_RESOURCE,
+    chart_widget,
+    choices,
+    column_picker,
+    mo,
+    remember,
+    table,
+    tests_by_table,
+):
     column = column_picker.value
+    if column is None:
+        chart_widget.widget.clear()
     mo.stop(column is None)
+    _field = FIELD_METADATA.get(column, {}) | FIELD_METADATA_BY_RESOURCE.get(
+        table, {}
+    ).get(column, {})
+    _unit = _field.get("unit")
+    x_title = f"{column} ({_unit})" if _unit else column
     _prefix = f"{table}__{column}__"
     _options = {
         (test.name or f"Unnamed test {i}").removeprefix(_prefix): test
@@ -298,7 +340,7 @@ def choose_test(choices, column_picker, mo, remember, table, tests_by_table):
         test_picker_view = mo.md(f"**Test:** {_chosen}")
     else:
         test_picker_view = test_picker
-    return column, test_picker, test_picker_view, tests_by_label
+    return column, test_picker, test_picker_view, tests_by_label, x_title
 
 
 @app.cell(column=1, hide_code=True)
@@ -415,6 +457,7 @@ def show_settings(
 def read_distribution(
     NO_COLUMN,
     category_picker,
+    chart_widget,
     column,
     duckdb,
     mo,
@@ -437,6 +480,8 @@ def read_distribution(
         )
     except duckdb.Error as err:
         _error = err
+    if _error is not None:
+        chart_widget.widget.clear()  # Otherwise it would keep showing the last data that worked.
     mo.stop(
         _error is not None,
         mo.callout(
@@ -452,7 +497,7 @@ def read_distribution(
         .sort("records", "category", descending=[True, False])
         .iter_rows()
     )
-    return category_column, category_records
+    return category_column, category_records, distribution, weight_column
 
 
 @app.cell(column=1, hide_code=True)
@@ -520,6 +565,356 @@ def choose_categories(
     mo.Html(
         f"<div class='test-settings'>{category_filter}</div>"
     ) if category_column else None
+    return (category_filter,)
+
+
+@app.cell(column=0, hide_code=True)
+def read_constraints(category_column, distribution, pv, saved_test):
+    # The test's constraints only make sense for the column of categories that it uses.
+    _same_column = (
+        saved_test is not None and saved_test.category_column == category_column
+    )
+    constraints = saved_test.constraints if _same_column else {}
+    results = pv.evaluate_quantile_constraints(distribution, constraints)
+    return constraints, results
+
+
+@app.cell(column=0, hide_code=True)
+def chart_controls(choices, get_page_version, mo, remember):
+    get_page_version()
+
+    view_picker = mo.ui.radio(
+        ["Histogram", "Cumulative"],
+        value=choices.get("view", "Histogram"),
+        inline=True,
+        on_change=remember("view"),
+    )
+    log_switch = mo.ui.switch(
+        value=choices.get("log_scale", False),
+        label="Log scale",
+        on_change=remember("log_scale"),
+    )
+    auto_bins_switch = mo.ui.switch(
+        value=choices.get("auto_bins", True),
+        label="Automatic bins",
+        on_change=remember("auto_bins"),
+    )
+    bins_slider = mo.ui.slider(
+        10,
+        200,
+        step=10,
+        value=choices.get("bins", 80),
+        label="Bins",
+        show_value=True,
+        on_change=remember("bins"),
+    )
+    charts_per_row_picker = mo.ui.radio(
+        {str(n): n for n in range(1, 6)},
+        value=str(choices.get("charts_per_row", 2)),
+        label="Charts per row:",
+        inline=True,
+        on_change=remember("charts_per_row"),
+    )
+    return (
+        auto_bins_switch,
+        bins_slider,
+        charts_per_row_picker,
+        log_switch,
+        view_picker,
+    )
+
+
+@app.cell(column=0, hide_code=True)
+def chart_legend(COLORS, html, mo):
+    def make_legend(view, x_title, weight_column):
+        """Explain the symbols that are used in all of the charts."""
+
+        def key(drawing, text):
+            return (
+                "<div style='display:flex;align-items:center;gap:12px'>"
+                "<svg width='48' height='22' style='flex:none' aria-hidden='true'>"
+                f"{drawing}</svg><span>{text}</span></div>"
+            )
+
+        def bar(start, end):
+            return (
+                f"<rect x='{start}' y='6' width='{end - start}' height='10' "
+                f"fill='{COLORS['allowed']}'/>"
+            )
+
+        def grip(x):
+            return f"<rect x='{x - 3}' y='1' width='6' height='20' rx='3' fill='{COLORS['text']}'/>"
+
+        weight = (
+            f"weighted by <code>{html.escape(weight_column)}</code>"
+            if weight_column
+            else "with all records counted equally"
+        )
+        is_cumulative = view == "Cumulative"
+        distribution = (
+            f"<path d='M0 20H14L22 11L32 4H48' fill='none' stroke='{COLORS['data']}' "
+            "stroke-width='2'/>"
+            if is_cumulative
+            else f"<path d='M1 21V14H12V6H24V2H34V12H47V21Z' fill='{COLORS['data']}' "
+            f"fill-opacity='0.3' stroke='{COLORS['data']}' stroke-width='1.5'/>"
+        )
+        keys = [
+            key(
+                bar(0, 48) + f"<circle cx='24' cy='11' r='6' fill='{COLORS['pass']}' "
+                f"stroke='{COLORS['background']}' stroke-width='1.5'/>",
+                "Quantile that passes",
+            ),
+            key(
+                bar(0, 28)
+                + f"<path d='M35 7L43 15M43 7L35 15' stroke='{COLORS['fail']}' stroke-width='3'/>",
+                "Quantile that fails",
+            ),
+            key(bar(0, 40) + grip(40), "Limit"),
+            key(
+                bar(0, 32)
+                + f"<path d='M32 0L47 11L32 22Z' fill='{COLORS['allowed']}'/>",
+                "No limit on this side",
+            ),
+        ]
+        if not is_cumulative:  # The dots are on the curve in the cumulative view.
+            keys.insert(
+                4,
+                key(
+                    f"<path d='M18 0H30L24 8Z' fill='{COLORS['pass']}'/>"
+                    f"<path d='M24 8V22' stroke='{COLORS['pass']}' stroke-width='2' "
+                    "stroke-dasharray='2 4'/>",
+                    "Quantile in the data",
+                ),
+            )
+        return mo.Html(
+            f"<div style='background:{COLORS['panel']};border-radius:8px;padding:12px 16px;"
+            "font-size:14px;line-height:1.5'>"
+            f"{key(distribution, f'Distribution of <code>{html.escape(x_title)}</code>, {weight}')}"
+            "<div style='display:grid;gap:6px 16px;margin-top:6px;"
+            "grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))'>"
+            f"{''.join(keys)}</div>"
+            f"<div style='margin-top:10px;color:{COLORS['muted']}'>"
+            "<b>Each chart has its own scales</b>, so compare their shapes, not "
+            "their heights. “Off chart” is the share of the data that's beyond the edges."
+            "</div></div>"
+        )
+
+    return (make_legend,)
+
+
+@app.cell(column=0, hide_code=True)
+def show_status(COLORS, html, mo, pl, results, step_heading):
+    _failures = [
+        f"{row['category'] or ''} {row['quantile']:g}".strip()
+        for row in results.filter(~pl.col("passes")).iter_rows(named=True)
+    ]
+    if _failures:
+        _verb = "fails" if len(_failures) == 1 else "fail"
+        _symbol, _color = "✗", COLORS["fail"]
+        _text = f"{len(_failures)} of {len(results)} constraints {_verb}"
+    elif len(results):
+        _symbol, _color = "✓", COLORS["pass"]
+        _text = (
+            "The constraint passes"
+            if len(results) == 1
+            else f"All {len(results)} constraints pass"
+        )
+    else:
+        _symbol, _color, _text = "", COLORS["muted"], "There are no constraints"
+    mo.vstack(
+        [
+            step_heading(2, "Check the constraints"),
+            mo.Html(
+                f"<div class='test-status' style='color:{_color}'><span>{_symbol}</span> {_text}</div>"
+                f"<div>{html.escape(', '.join(_failures))}</div>"
+            ),
+        ],
+        gap=0.75,
+    )
+
+
+@app.cell(column=0, hide_code=True)
+def show_chart_options(
+    auto_bins_switch,
+    bins_slider,
+    charts_per_row_picker,
+    log_switch,
+    make_legend,
+    mo,
+    view_picker,
+    weight_column,
+    x_title,
+):
+    _options = [view_picker, log_switch]
+    if view_picker.value == "Histogram":
+        _options += (
+            [auto_bins_switch]
+            if auto_bins_switch.value
+            else [auto_bins_switch, bins_slider]
+        )
+    mo.vstack(
+        [
+            mo.Html(
+                f"<div class='chart-options'>{''.join(f'{option}' for option in _options)}"
+                "<div data-tooltip='There may be fewer if the window is narrow'>"
+                f"{charts_per_row_picker}</div></div>"
+            ),
+            make_legend(view_picker.value, x_title, weight_column),
+        ],
+        gap=0.75,
+    )
+
+
+@app.cell(column=1, hide_code=True)
+def chart_style():
+    COLORS = {  # The darkest One Dark colors, with lighter text
+        "background": "#0e1013",
+        "panel": "#181b20",
+        "data": "#4fa6ed",
+        "allowed": "#6f7888",
+        "pass": "#8ebd6b",
+        "fail": "#e55561",
+        "text": "#c5cbd6",
+        "muted": "#8b929f",
+        "grid": "#23272e",
+        "bright": "#eceff4",
+    }
+    return (COLORS,)
+
+
+@app.cell(column=1, hide_code=True)
+def chart_helpers(pv):
+    def get_x_range(data, category_results, log_scale, padding=0.06):
+        """Show nearly all of the data, and all of the bounds, but not extreme outliers."""
+        values = [pv.distribution_quantile(data, q) for q in (0.005, 0.995)]
+        for name in ("quantile_value", "min_value", "max_value"):
+            values += category_results[name].drop_nulls().to_list()
+        values = [v for v in values if v is not None and (v > 0 or not log_scale)]
+        if not values:
+            return (0.1, 1) if log_scale else (0, 1)
+        low, high = min(values), max(values)
+        if log_scale:
+            margin = (high / low) ** padding if high > low else 1.5
+            return low / margin, high * margin
+        margin = padding * (high - low) or abs(high) * 0.1 or 1
+        return low - margin, high + margin
+
+    return (get_x_range,)
+
+
+@app.cell(column=1, hide_code=True)
+def prepare_chart(
+    category_column,
+    code_names,
+    distribution,
+    draft_key,
+    get_x_range,
+    np,
+    pl,
+    pv,
+    results,
+):
+    def prepare_chart(category, view, log_scale, n_bins):
+        """Get everything that's needed to draw one category's distribution and constraints.
+
+        Choose bins that suit the data if n_bins is None.
+        """
+        data = pv.select_category(distribution, category)
+        category_results = results.filter(
+            pl.col("category").eq_missing(pl.lit(category))
+        )
+        cumulative = view == "Cumulative"
+        # The cumulative view needs extra space for labels beside the curve.
+        low, high = get_x_range(
+            data, category_results, log_scale, 0.18 if cumulative else 0.06
+        )
+
+        x = y = np.array([])
+        if cumulative and not data.is_empty():
+            x = data["value"].to_numpy()
+            y = data["cumulative_weight"].to_numpy() / data["weight"].sum()
+            if len(x) > 1000:  # More points than this can't be distinguished.
+                keep = np.unique(np.searchsorted(y, np.linspace(0, 1, 1000)))
+                keep = keep[keep < len(x)]
+                x, y = x[keep], y[keep]
+        elif not data.is_empty():
+            # There's one more edge than there are bins.
+            if n_bins is None:
+                x = pv.histogram_bin_edges(data, low, high, log_scale)
+            else:
+                x = (np.geomspace if log_scale else np.linspace)(low, high, n_bins + 1)
+            y = pv.weighted_histogram(data, x)
+
+        beyond = data.filter(~pl.col("value").is_between(low, high))["weight"].sum()
+        rows = [
+            {
+                "quantile": result["quantile"],
+                "value": result["quantile_value"],
+                "min": result["min_value"],
+                "max": result["max_value"],
+            }
+            for result in category_results.iter_rows(named=True)
+        ]
+        return {
+            # If this stays the same, the page updates the chart instead of making a new one.
+            "key": repr((draft_key, category_column, category, view, log_scale)),
+            "category": category,
+            "title": category or "All records",
+            **code_names.get(category, {}),  # A label and description
+            "records": int(data["records"].sum()),
+            "off_chart": float(beyond / data["weight"].sum()) if beyond else 0,
+            "low": float(low),
+            "high": float(high),
+            "x": np.asarray(x, dtype=float).tolist(),
+            "y": np.asarray(y, dtype=float).tolist(),
+            "rows": sorted(rows, key=lambda row: row["quantile"]),
+        }
+
+    return (prepare_chart,)
+
+
+@app.cell(column=1, hide_code=True, expand_output=True)
+def show_charts(charts_view):
+    charts_view
+
+
+@app.cell(column=1, hide_code=True)
+def update_charts(
+    COLORS,
+    auto_bins_switch,
+    bins_slider,
+    category_column,
+    category_filter,
+    chart_widget,
+    charts_per_row_picker,
+    constraints,
+    get_page_version,
+    log_switch,
+    prepare_chart,
+    view_picker,
+    x_title,
+):
+    get_page_version()  # Send the data again if the page is reloaded.
+    _shown = list(category_filter.value) if category_column else [None]
+    # Always show categories that are being tested, so that failures can't be hidden.
+    _shown += [category for category in constraints if category not in _shown]
+    chart_widget.widget.chart_data = {
+        "version": get_page_version(),
+        "view": view_picker.value,
+        "log": log_switch.value,
+        "charts_per_row": charts_per_row_picker.value,
+        "x_title": x_title,
+        "colors": COLORS,
+        "charts": [
+            prepare_chart(
+                category,
+                view_picker.value,
+                log_switch.value,
+                None if auto_bins_switch.value else bins_slider.value,
+            )
+            for category in _shown
+        ],
+    }
 
 
 if __name__ == "__main__":
