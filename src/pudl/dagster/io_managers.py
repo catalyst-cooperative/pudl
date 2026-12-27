@@ -136,6 +136,7 @@ class PudlParquetIOManager(dg.ConfigurableIOManager):
                 path=parquet_path,
                 index=False,
                 schema=pa_schema,
+                row_group_size=100_000,
                 compression=pudl.PARQUET_COMPRESSION,
                 compression_level=pudl.PARQUET_COMPRESSION_LEVEL,
             )

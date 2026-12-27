@@ -58,9 +58,10 @@ Bug Fixes & Data Cleaning
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
-* Halved the peak memory used by the null-row asset check on
-  :ref:`out_eia__monthly_generators`, by letting ``no_null_rows`` check a Polars
-  LazyFrame with the streaming engine. See PR :pr:`5918`.
+* Reduced the memory needed to read our larger Parquet files with Polars, by writing
+  them from pandas with 100,000 rows per row group, as we already did from Polars. The
+  affected files get somewhat larger. Also switched the null-row asset checks on the
+  MCOE tables from pandas to Polars. See PR :pr:`5918`.
 
 Developer Experience
 ^^^^^^^^^^^^^^^^^^^^
