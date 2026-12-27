@@ -60,8 +60,9 @@ Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
 * Reduced the memory needed to read our larger Parquet files with Polars, by writing
   them from pandas with 100,000 rows per row group, as we already did from Polars. The
-  affected files get somewhat larger. Also switched the null-row asset checks on the
-  MCOE tables from pandas to Polars. See PR :pr:`5918`.
+  affected files get somewhat larger. Also switched the null-row asset checks on
+  :ref:`out_eia__monthly_generators` and :ref:`out_eia__yearly_generators` from pandas
+  to Polars. See PR :pr:`5918`.
 
 Developer Experience
 ^^^^^^^^^^^^^^^^^^^^
