@@ -6,7 +6,11 @@
 import marimo
 
 __generated_with = "0.26.1"
-app = marimo.App(width="columns", app_title="dbt quantile constraints")
+app = marimo.App(
+    width="columns",
+    app_title="dbt quantile constraints",
+    css_file="one-dark.css",
+)
 
 
 @app.cell(column=0, hide_code=True)
@@ -92,7 +96,7 @@ def intro(PUDL_DBT_PATH, PudlPaths, mo):
 @app.cell(column=0, hide_code=True)
 def step_headings(mo):
     def step_heading(number, text):
-        """Make a heading for one step of the work."""
+        """Make a heading for one step of the work. See one-dark.css for its style."""
         return mo.md(f'<h2 class="step"><span>{number}</span> {text}</h2>')
 
     return (step_heading,)
@@ -360,6 +364,7 @@ def show_pickers(
     mo.vstack(
         [
             step_heading(1, "Choose a test"),
+            # one-dark.css makes these look like a title.
             mo.Html(
                 f"""
                 <div class="breadcrumbs">
@@ -767,7 +772,7 @@ def show_chart_options(
 
 @app.cell(column=1, hide_code=True)
 def chart_style():
-    COLORS = {  # The darkest One Dark colors, with lighter text
+    COLORS = {  # The darkest One Dark colors, with lighter text. They match one-dark.css.
         "background": "#0e1013",
         "panel": "#181b20",
         "data": "#4fa6ed",

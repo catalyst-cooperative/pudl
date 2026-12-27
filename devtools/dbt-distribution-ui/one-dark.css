@@ -1,0 +1,217 @@
+/* The darkest One Dark colors on top of marimo's dark theme. The charts' colors are in the
+notebook, and should match these. */
+.dark, .dark body, [data-theme="dark"] {
+  --background: #0e1013;
+  --foreground: #c5cbd6;
+  --card: #181b20;
+  --card-foreground: #c5cbd6;
+  --popover: #181b20;
+  --popover-foreground: #c5cbd6;
+  --muted: #181b20;
+  --muted-foreground: #8b929f;
+  --border: #282c34;
+  --input: #3b424e;
+  --primary: #4fa6ed;
+  --primary-foreground: #0e1013;
+  --secondary: #1f2329;
+  --secondary-foreground: #c5cbd6;
+  --accent: #282c34;
+  --accent-foreground: #eceff4;
+  --ring: #4fa6ed;
+}
+
+/* Use the same font for headings as for everything else, instead of marimo's serif font. */
+:root {
+  --marimo-heading-font: "PT Sans", sans-serif;
+}
+
+/* Narrow controls on the left, and charts in the rest of the window on the right.
+
+Marimo has no setting for this, so these rules depend on the structure of its pages.
+If that changes, the columns go back to having equal widths. */
+:root {
+  --controls-width: 520px;
+}
+/* App view in the editor, from `marimo edit` */
+[data-config-width="columns"] div:has(> .w-fit > .grid .published) {
+  /* Marimo has an invisible area on both sides of each output, to detect when the mouse is near
+  it. It's 50px wide. With less space than that on the right, the page scrolls sideways. */
+  padding-inline: 32px 50px;
+}
+[data-config-width="columns"] .w-fit:has(> .grid .published) {
+  width: 100%;
+}
+.grid:has(.published):has(> div:nth-child(2)) {
+  grid-template-columns: var(--controls-width) minmax(560px, 1fr);
+}
+.grid:has(.published):has(> div:nth-child(2)) [data-testid="column-frame"] {
+  --content-width: 100%;
+}
+
+/* Read-only app view, from `marimo run` */
+[data-config-width="columns"] > div:has(.flex-row.gap-8.w-full) {
+  padding-inline: 32px;
+}
+[data-config-width="columns"] .w-fit:has(.flex-row.gap-8.w-full) {
+  width: 100%;
+}
+.flex-row.gap-8.w-full > .flex-1.flex-col:first-child:not(:last-child) {
+  flex: 0 0 var(--controls-width);
+  width: var(--controls-width);
+}
+.flex-row.gap-8.w-full > .flex-1.flex-col:last-child:not(:first-child) {
+  flex: 1 1 0;
+  min-width: 560px;
+}
+
+/* Edit view, where columns can still be resized by dragging their edges. */
+.grid > div:first-child [data-testid="column-frame"] {
+  --content-width-medium: var(--controls-width);
+}
+.grid > div:nth-child(2) [data-testid="column-frame"] {
+  --content-width-medium: max(520px, calc(100vw - var(--controls-width) - 460px));
+}
+
+/* The controls stay in view while the charts scroll, and scroll separately if they don't fit.
+
+The page has some empty space above the controls, so their last few lines would be below the
+window until the page is scrolled. The padding at the bottom makes room to scroll them up. */
+.grid:has(.published) > div:first-child:not(:last-child) [data-testid="column-frame"],
+.flex-row.gap-8.w-full > .flex-1.flex-col:first-child:not(:last-child) {
+  position: sticky;
+  top: 0;
+  max-height: 100vh;
+  padding-bottom: 80px;
+  overflow: hidden auto;
+  overflow-anchor: none;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+}
+.grid:has(.published) > div:first-child:not(:last-child) [data-testid="column-frame"] {
+  max-height: calc(100vh - 35px); /* Marimo's status bar */
+}
+.flex-row.gap-8.w-full > .flex-1.flex-col:first-child:not(:last-child) {
+  align-self: flex-start;
+}
+
+/* Names of tests can be longer than a line. */
+.markdown {
+  overflow-wrap: anywhere;
+}
+
+/* Line up the title with the top of the other column. */
+.markdown > h1:first-child {
+  margin-top: 0;
+}
+
+/* Marimo leaves space for cells that don't show anything, including some widgets. */
+.marimo-cell:empty {
+  display: none;
+}
+.grid > div:first-child:not(:last-child) .marimo-cell:has(marimo-anywidget),
+.flex-row.gap-8.w-full > .flex-1.flex-col:first-child:not(:last-child) > :has(marimo-anywidget) {
+  position: absolute;
+  background: transparent !important; /* So that they don't cover the title */
+  border: none !important;
+}
+
+/* The numbered steps are in different places, so make them easy to find. */
+h2.step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-weight: 700;
+}
+h2.step > span {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 50%;
+  background: #efbd5d; /* One Dark's yellow. Blue is used for too many other things. */
+  color: var(--background);
+  font-weight: 700;
+}
+/* The table and column are the title of the page, as well as controls. */
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+  margin-left: -10px; /* Line up the text with everything else, instead of its padding. */
+}
+.breadcrumbs > [data-tooltip] {
+  max-width: 100%;
+  border-radius: 6px;
+}
+.breadcrumbs > [data-tooltip]:hover {
+  background: var(--accent);
+}
+.breadcrumbs > .separator {
+  color: var(--muted-foreground);
+  font-size: 36px;
+  line-height: 1;
+}
+/* Marimo's controls are in shadow roots. It copies this file into them, but selectors there can't
+refer to anything outside. These are the only searchable dropdowns that don't have a label. */
+:not(.mo-label) > [data-testid="marimo-plugin-searchable-dropdown"] > button {
+  max-width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 4px 10px;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--accent-foreground);
+  font-size: 32px; /* About the same as the title in the other column */
+  font-weight: 700;
+  line-height: 1.2;
+}
+/* The longest names don't fit on one line in small windows. */
+:not(.mo-label) > [data-testid="marimo-plugin-searchable-dropdown"] > button > span {
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:not(.mo-label) > [data-testid="marimo-plugin-searchable-dropdown"] > button > svg {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  margin-left: 4px;
+  opacity: 1;
+  color: var(--primary);
+}
+
+.test-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 12px 16px;
+  max-width: 1100px;
+}
+
+/* Whether the constraints pass should be obvious at a glance. */
+.test-status {
+  display: flex;
+  gap: 10px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* How the charts are drawn */
+.chart-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 28px;
+}
+
+/* Marimo's radio buttons have smaller labels than its switches, and aren't lined up with them. */
+[data-testid="marimo-plugin-radio"] > div {
+  align-items: center;
+}
+[data-testid="marimo-plugin-radio"] label {
+  font-size: 16px;
+}
