@@ -25,6 +25,18 @@ notebook, and should match these. */
   --marimo-heading-font: "PT Sans", sans-serif;
 }
 
+/* Marimo uses a monospace font in all text boxes, but not all of them contain code. */
+.plain-text {
+  --marimo-monospace-font: "PT Sans", sans-serif;
+}
+
+/* Show all of the text in a description, instead of scrolling it. */
+:host(marimo-text-area) textarea {
+  field-sizing: content;
+  min-height: 4em;
+  color: var(--foreground);
+}
+
 /* The table disappears for a moment whenever a limit is dragged, because marimo makes it again.
 Firefox would scroll the page to make up for that, and lose the user's place. */
 #App {
