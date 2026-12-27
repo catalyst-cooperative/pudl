@@ -1,0 +1,89 @@
+/* The colors, like --data, come from COLORS in the notebook. */
+.quantile-charts {
+  display: grid;
+  row-gap: 28px;
+  color: var(--text);
+  font: 15px "PT Sans", sans-serif;
+}
+.quantile-charts .chart {
+  position: relative;
+  min-width: 0;
+}
+.quantile-charts .title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 19px;
+  white-space: nowrap;
+}
+.quantile-charts .name {
+  font-weight: bold;
+}
+.quantile-charts .label {
+  margin-left: -4px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 15px;
+  text-overflow: ellipsis;
+}
+.quantile-charts .label:empty {
+  display: none;
+}
+.quantile-charts .subtitle {
+  color: var(--muted);
+}
+.quantile-charts svg {
+  display: block;
+  overflow: visible;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.quantile-charts svg.distribution {
+  overflow: hidden;
+}
+.quantile-charts text {
+  fill: var(--text);
+}
+.quantile-charts .axis-title {
+  fill: var(--muted);
+  font-size: 14px;
+}
+.quantile-charts .no-data {
+  fill: var(--fail);
+}
+.quantile-charts .gridline {
+  stroke: var(--grid);
+}
+.quantile-charts .curve {
+  fill: none;
+  stroke: var(--data);
+  stroke-width: 1.5;
+}
+.quantile-charts .area {
+  fill: var(--data);
+  opacity: 0.3;
+}
+
+/* What's shown under the mouse */
+.quantile-charts .overlay,
+.quantile-charts .tooltip {
+  pointer-events: none;
+}
+.quantile-charts .crosshair {
+  stroke: var(--text);
+  opacity: 0.6;
+}
+.quantile-charts .crosshair-dot {
+  fill: var(--data);
+}
+.quantile-charts .tooltip {
+  position: absolute;
+  z-index: 1;
+  padding: 5px 9px;
+  border: 1px solid var(--grid);
+  border-radius: 4px;
+  background: var(--panel);
+  font-size: 14px;
+  white-space: nowrap;
+}
