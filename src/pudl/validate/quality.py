@@ -6,10 +6,21 @@ context. Add validation functions here when they are meant to be reused across m
 asset checks, or when they don't cleanly apply to an individual asset.
 """
 
+import re
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Annotated, Any
+
+import duckdb
+import jinja2
+import numpy as np
 import pandas as pd
 import polars as pl
+import yaml
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
 import pudl.logging_helpers
+from pudl.workspace.setup import PudlPaths
 
 logger = pudl.logging_helpers.get_logger(__name__)
 
@@ -111,3 +122,292 @@ def weighted_quantile(data: pl.Series, weights: pl.Series, quantile: float) -> f
     idx = cumulative_weight.search_sorted(quantile * cumulative_weight[-1])
     # Floating point error can put the threshold just beyond the last record.
     return df["data"][min(idx, len(df) - 1)]
+
+
+################################################################################
+# Exploring the expect_quantile_constraints dbt tests
+################################################################################
+QUANTILE_TEST = "expect_quantile_constraints"
+"""The name of the generic dbt test that checks weighted quantiles."""
+
+
+def _unwrap_description(description: str | None) -> str | None:
+    """Undo the line wrapping that's added when a description is saved.
+
+    Blank lines still separate paragraphs.
+    """
+    paragraphs = re.split(r"\n\s*\n", (description or "").strip())
+    return "\n\n".join(" ".join(p.split()) for p in paragraphs) or None
+
+
+Description = Annotated[str | None, AfterValidator(_unwrap_description)]
+
+
+class QuantileConstraint(BaseModel):
+    """The range of values that we expect one quantile of a distribution to have."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    quantile: float = Field(ge=0, le=1)
+    min_value: float | None = None
+    max_value: float | None = None
+    description: Description = None
+
+    @model_validator(mode="after")
+    def check_bounds(self):
+        """There has to be something to check, and it has to be possible to pass."""
+        if self.min_value is None and self.max_value is None:
+            raise ValueError(
+                f"Quantile {self.quantile} needs a min_value, a max_value, or both."
+            )
+        if (
+            self.min_value is not None
+            and self.max_value is not None
+            and self.min_value > self.max_value
+        ):
+            raise ValueError(
+                f"Quantile {self.quantile} has a min_value ({self.min_value}) that's "
+                f"greater than its max_value ({self.max_value})."
+            )
+        return self
+
+
+class QuantileTest(BaseModel):
+    """One ``expect_quantile_constraints`` test, as defined in ``schema.human.yml``.
+
+    ``constraints`` maps each category to its list of constraints. If there's no
+    ``category_column``, the only key is ``None``.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    table: str
+    """The table or dbt model whose column is being tested."""
+    column: str
+    name: str | None = None
+    description: Description = None
+    config: dict[str, Any] | None = None
+    weight_column: str | None = None
+    row_condition: str | None = None
+    category_column: str | None = None
+    constraints: dict[str | None, list[QuantileConstraint]]
+
+    @model_validator(mode="after")
+    def check_categories(self):
+        """Categories only make sense if we know which column they're in."""
+        if not self.constraints or not all(self.constraints.values()):
+            raise ValueError("A quantile test needs at least one constraint.")
+        if self.category_column is None and set(self.constraints) != {None}:
+            raise ValueError("Constraints have categories but no category_column.")
+        if self.category_column is not None and None in self.constraints:
+            raise ValueError(
+                f"Every constraint needs a category from {self.category_column}."
+            )
+        return self
+
+    @classmethod
+    def from_dbt(cls, table: str, column: str, definition: dict) -> QuantileTest:
+        """Interpret the contents of a test in a dbt schema file."""
+        arguments = dict(definition["arguments"])
+        constraints = arguments.pop("constraints")
+        if not isinstance(constraints, dict):
+            constraints = {None: constraints}
+        other = {k: v for k, v in definition.items() if k != "arguments"}
+        return cls.model_validate(
+            {
+                "table": table,
+                "column": column,
+                "constraints": constraints,
+                **other,
+                **arguments,
+            }
+        )
+
+
+def _iter_dbt_tables(schema: dict | None):
+    """Iterate over all the source tables and models in a dbt schema."""
+    for source in (schema or {}).get("sources") or []:
+        yield from source.get("tables") or []
+    yield from (schema or {}).get("models") or []
+
+
+def _get_quantile_tests(schema: dict | None) -> list[QuantileTest]:
+    return [
+        QuantileTest.from_dbt(table["name"], column["name"], data_test[QUANTILE_TEST])
+        for table in _iter_dbt_tables(schema)
+        for column in table.get("columns") or []
+        for data_test in column.get("data_tests") or []
+        if isinstance(data_test, dict) and QUANTILE_TEST in data_test
+    ]
+
+
+def load_quantile_tests(dbt_root: Path) -> dict[Path, list[QuantileTest]]:
+    """Read all of our quantile tests, organized by the file that defines them."""
+    tests = {}
+    for path in sorted((dbt_root / "schema_inputs").glob("**/schema.human.yml")):
+        text = path.read_text()
+        # Parsing YAML is slow, and most tables don't have any quantile tests.
+        if QUANTILE_TEST in text:
+            tests[path] = _get_quantile_tests(yaml.safe_load(text))
+    return tests
+
+
+def dbt_relation(table: str, dbt_root: Path, parquet_path: Path | None = None) -> str:
+    """Get SQL that DuckDB can select from to read a PUDL table or dbt model.
+
+    Some tests are on intermediate dbt models which only exist inside of dbt's own
+    database, so we compile their (simple) SQL to read directly from the Parquet files.
+
+    Args:
+        table: Name of a PUDL table, or a dbt model like ``validate_ferc1__*``.
+        dbt_root: The dbt project directory.
+        parquet_path: Directory containing the PUDL Parquet outputs. Uses
+            ``$PUDL_OUTPUT/parquet`` by default.
+    """
+    parquet_path = parquet_path or PudlPaths().parquet_path()
+    if (single_file := parquet_path / f"{table}.parquet").exists():
+        return f"read_parquet('{single_file}')"
+    if (parquet_path / table).is_dir():
+        return f"read_parquet('{parquet_path / table}/**/*.parquet')"
+    if model_paths := list((dbt_root / "models").glob(f"**/{table}.sql")):
+
+        def relation(*names: str) -> str:
+            return dbt_relation(names[-1], dbt_root, parquet_path)
+
+        # This makes SQL from a trusted file in this repository, not HTML.
+        template = jinja2.Template(model_paths[0].read_text())  # noqa: S701
+        return f"({template.render(source=relation, ref=relation)})"
+    raise FileNotFoundError(f"No Parquet file or dbt model found for {table}.")
+
+
+def weighted_distribution(
+    relation: str,
+    column: str,
+    weight_column: str | None = None,
+    category_column: str | None = None,
+    row_condition: str | None = None,
+) -> pl.DataFrame:
+    """Summarize the weighted distribution of the values in a column, by category.
+
+    Adding up the weights of all records with the same value preserves everything
+    needed to calculate weighted quantiles, but typically requires far fewer rows. This
+    means that the results can be reused to check many different constraints quickly.
+
+    Records are selected in the same way as in the ``weighted_quantile`` dbt macro.
+
+    Args:
+        relation: SQL to select from. See :func:`dbt_relation`.
+        column: Name of the numeric column to summarize.
+        weight_column: Name of the numeric column to use as weights. If None, all
+            records have equal weight.
+        category_column: Name of the column containing the categories. If None, all
+            records are in one category, which is null.
+        row_condition: SQL expression selecting the records to include.
+
+    Returns:
+        A dataframe with one row per category and distinct value, sorted by both, and
+        columns ``category``, ``value``, ``weight``, ``records``, and
+        ``cumulative_weight``.
+    """
+    weight = f'"{weight_column}"' if weight_column else "1"
+    category = f'"{category_column}"' if category_column else "NULL"
+    condition = f"AND ({row_condition})" if row_condition else ""
+    # The inputs come from our own schema files and the person running the query.
+    query = f"""
+        SELECT
+            CAST({category} AS VARCHAR) AS category,
+            CAST("{column}" AS DOUBLE) AS value,
+            CAST(SUM({weight}) AS DOUBLE) AS weight,
+            COUNT(*) AS records
+        FROM {relation}
+        WHERE ISFINITE(CAST("{column}" AS DOUBLE))
+            AND ISFINITE(CAST({weight} AS DOUBLE))
+            AND {weight} > 0
+            {condition}
+        GROUP BY ALL
+    """  # noqa: S608
+    with duckdb.connect() as con:
+        distribution = con.sql(query).pl()
+    if category_column:
+        distribution = distribution.filter(pl.col("category").is_not_null())
+    return distribution.sort("category", "value").with_columns(
+        cumulative_weight=pl.col("weight").cum_sum().over("category")
+    )
+
+
+def select_category(distribution: pl.DataFrame, category: str | None) -> pl.DataFrame:
+    """Select one category from the output of :func:`weighted_distribution`."""
+    return distribution.filter(pl.col("category").eq_missing(pl.lit(category)))
+
+
+def distribution_quantile(distribution: pl.DataFrame, quantile: float) -> float | None:
+    """Get a quantile of a single category from :func:`weighted_distribution`.
+
+    This uses the same definition as :func:`weighted_quantile`. Returns None if there
+    is no data.
+    """
+    values = distribution_quantiles(distribution, [quantile])
+    return values[0] if values else None
+
+
+def distribution_quantiles(
+    distribution: pl.DataFrame, quantiles: Sequence[float] | np.ndarray
+) -> list[float]:
+    """Get many quantiles at once, like :func:`distribution_quantile`.
+
+    Returns an empty list if there is no data.
+    """
+    if distribution.is_empty():
+        return []
+    cumulative_weight = distribution["cumulative_weight"].to_numpy()
+    idx = np.searchsorted(
+        cumulative_weight, np.asarray(quantiles) * cumulative_weight[-1]
+    )
+    return distribution["value"].gather(idx.clip(max=len(distribution) - 1)).to_list()
+
+
+def evaluate_quantile_constraints(
+    distribution: pl.DataFrame,
+    constraints: dict[str | None, list[QuantileConstraint]],
+) -> pl.DataFrame:
+    """Check whether a distribution satisfies a set of quantile constraints.
+
+    Like the dbt test, a constraint on a category with no data does not pass.
+
+    Args:
+        distribution: The output of :func:`weighted_distribution`.
+        constraints: The constraints on each category.
+
+    Returns:
+        A dataframe with one row per constraint, containing its ``category``,
+        ``quantile``, ``quantile_value``, ``min_value``, ``max_value``, and whether it
+        ``passes``.
+    """
+    results = []
+    for category, category_constraints in constraints.items():
+        category_distribution = select_category(distribution, category)
+        for constraint in category_constraints:
+            value = distribution_quantile(category_distribution, constraint.quantile)
+            results.append(
+                {
+                    "category": category,
+                    "quantile": constraint.quantile,
+                    "quantile_value": value,
+                    "min_value": constraint.min_value,
+                    "max_value": constraint.max_value,
+                    "passes": value is not None
+                    and (constraint.min_value is None or value >= constraint.min_value)
+                    and (constraint.max_value is None or value <= constraint.max_value),
+                }
+            )
+    return pl.DataFrame(
+        results,
+        schema={
+            "category": pl.String,
+            "quantile": pl.Float64,
+            "quantile_value": pl.Float64,
+            "min_value": pl.Float64,
+            "max_value": pl.Float64,
+            "passes": pl.Boolean,
+        },
+    )

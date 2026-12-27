@@ -1,10 +1,13 @@
 """Unit tests for pudl.validate.quality."""
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import polars as pl
 import pytest
 
+from pudl import PUDL_DBT_PATH
 from pudl.validate import quality as pv
 
 
@@ -151,3 +154,127 @@ def test_no_null_rows_raises(rows, cols, max_null_fraction, expected_null_count)
     with pytest.raises(pv.ExcessiveNullRowsError) as exc_info:
         pv.no_null_rows(df, cols=cols, max_null_fraction=max_null_fraction)
     assert len(exc_info.value.null_rows) == expected_null_count
+
+
+################################################################################
+# Exploring the expect_quantile_constraints dbt tests
+################################################################################
+@pytest.fixture
+def fuel_parquet(tmp_path) -> Path:
+    """A tiny table with ties, categories, and records that should be ignored."""
+    pd.DataFrame(
+        [
+            ("BIT", 20.0, 1.0, 2020),
+            ("BIT", 20.0, 2.0, 2021),
+            ("BIT", 24.0, 7.0, 2021),
+            ("SUB", 17.0, 5.0, 2020),
+            ("SUB", 18.0, 5.0, 2021),
+            (None, 99.0, 5.0, 2021),
+            ("BIT", np.nan, 5.0, 2021),
+            ("BIT", np.inf, 5.0, 2021),
+            ("BIT", 99.0, 0.0, 2021),
+            ("BIT", 99.0, -1.0, 2021),
+            ("BIT", 99.0, None, 2021),
+        ],
+        columns=["fuel", "heat", "units", "year"],
+    ).to_parquet(tmp_path / "fuel.parquet")
+    return tmp_path
+
+
+def test_weighted_distribution(fuel_parquet):
+    """Ties are pooled, and records without a usable value or weight are ignored."""
+    relation = pv.dbt_relation("fuel", dbt_root=Path(), parquet_path=fuel_parquet)
+    distribution = pv.weighted_distribution(relation, "heat", "units", "fuel")
+    assert distribution.rows() == [
+        ("BIT", 20.0, 3.0, 2, 3.0),
+        ("BIT", 24.0, 7.0, 1, 10.0),
+        ("SUB", 17.0, 5.0, 1, 5.0),
+        ("SUB", 18.0, 5.0, 1, 10.0),
+    ]
+    # The condition applies to the whole expression, even if it contains an OR.
+    distribution = pv.weighted_distribution(
+        relation, "heat", "units", "fuel", row_condition="year = 2020 OR year = 1999"
+    )
+    assert distribution.rows() == [
+        ("BIT", 20.0, 1.0, 1, 1.0),
+        ("SUB", 17.0, 5.0, 1, 5.0),
+    ]
+    # With no weights or categories, all records with a value count equally.
+    distribution = pv.weighted_distribution(relation, "heat")
+    assert distribution["category"].to_list() == [None] * 5
+    assert distribution["records"].sum() == distribution["weight"].sum() == 9
+
+
+def test_dbt_relation(tmp_path, fuel_parquet):
+    """Tests can refer to intermediate models, as well as to PUDL tables."""
+    model_dir = tmp_path / "dbt" / "models" / "pudl"
+    model_dir.mkdir(parents=True)
+    (model_dir / "validate_fuel.sql").write_text(
+        "SELECT heat * 2 AS double_heat FROM {{ source('pudl', 'fuel') }}"
+    )
+    relation = pv.dbt_relation("validate_fuel", tmp_path / "dbt", fuel_parquet)
+    assert pv.weighted_distribution(relation, "double_heat")["value"].min() == 34.0
+    with pytest.raises(FileNotFoundError, match="missing_table"):
+        pv.dbt_relation("missing_table", tmp_path / "dbt", fuel_parquet)
+
+
+@pytest.mark.parametrize("quantile", [0, 0.01, 0.25, 0.3, 0.5, 0.95, 1])
+def test_distribution_quantile_matches_weighted_quantile(fuel_parquet, quantile):
+    """The two ways to calculate a weighted quantile need to agree."""
+    rng = np.random.default_rng(seed=0)
+    df = pl.DataFrame({"x": rng.integers(0, 50, 500), "w": rng.random(500)})
+    df.write_parquet(fuel_parquet / "random.parquet")
+    relation = pv.dbt_relation("random", Path(), fuel_parquet)
+    distribution = pv.weighted_distribution(relation, "x", "w")
+    assert pv.distribution_quantile(distribution, quantile) == pv.weighted_quantile(
+        df["x"], df["w"], quantile
+    )
+
+
+def test_distribution_quantiles(fuel_parquet):
+    """Many quantiles at once are the same as one at a time, even if there's no data."""
+    relation = pv.dbt_relation("fuel", Path(), fuel_parquet)
+    distribution = pv.weighted_distribution(relation, "heat", "units")
+    quantiles = np.arange(1, 1000) / 1000
+    assert pv.distribution_quantiles(distribution, quantiles) == [
+        pv.distribution_quantile(distribution, quantile) for quantile in quantiles
+    ]
+    assert pv.distribution_quantiles(distribution.clear(), quantiles) == []
+    assert pv.distribution_quantile(distribution.clear(), 0.5) is None
+
+
+def test_evaluate_quantile_constraints(fuel_parquet):
+    """Bounds are inclusive, and a category with no data doesn't pass."""
+    relation = pv.dbt_relation("fuel", Path(), fuel_parquet)
+    distribution = pv.weighted_distribution(relation, "heat", "units", "fuel")
+    constraints: dict[str | None, list[pv.QuantileConstraint]] = {
+        "BIT": [
+            pv.QuantileConstraint(quantile=0.3, min_value=20, max_value=20),
+            pv.QuantileConstraint(quantile=0.31, max_value=23),
+        ],
+        "LIG": [pv.QuantileConstraint(quantile=0.5, min_value=0)],
+    }
+    results = pv.evaluate_quantile_constraints(distribution, constraints)
+    assert results["quantile_value"].to_list() == [20.0, 24.0, None]
+    assert results["passes"].to_list() == [True, False, False]
+
+
+@pytest.mark.parametrize(
+    "constraint,match",
+    [
+        ({"quantile": 0.5}, "needs a min_value"),
+        ({"quantile": 95, "max_value": 1}, "less than or equal to 1"),
+        ({"quantile": 0.5, "min_value": 2, "max_value": 1}, "greater than"),
+        ({"quantile": 0.5, "min": 2}, "Extra inputs"),
+    ],
+)
+def test_bad_quantile_constraints(constraint, match):
+    with pytest.raises(ValueError, match=match):
+        pv.QuantileConstraint(**constraint)
+
+
+def test_load_quantile_tests():
+    """All of our real tests can be read."""
+    tests = pv.load_quantile_tests(PUDL_DBT_PATH)
+    assert tests
+    assert all(tests.values())
