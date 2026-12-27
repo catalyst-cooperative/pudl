@@ -73,7 +73,7 @@ Developer Experience
 * Added a Marimo notebook for viewing the distributions that our dbt quantile tests
   check, and editing their constraints. To use it, run ``marimo edit`` on
   ``devtools/dbt-distribution-ui/dbt-distribution-ui.py`` in the ``dev`` pixi
-  environment. See PRs :pr:`5920` and :pr:`5921`.
+  environment. See PRs :pr:`5920`, :pr:`5921`, and :pr:`5922`.
 
 .. _release-v2026.12.0:
 
