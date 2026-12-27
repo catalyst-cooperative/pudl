@@ -24,7 +24,7 @@ class ExcessiveNullRowsError(ValueError):
         self.null_rows = null_rows
 
 
-def no_null_rows[DataFrameT: (pd.DataFrame, pl.LazyFrame)](
+def no_null_rows[DataFrameT: pd.DataFrame | pl.LazyFrame](
     df: DataFrameT,
     cols: list[str] | str = "all",
     df_name: str = "",

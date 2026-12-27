@@ -10,9 +10,14 @@ generated :class:`~dagster.AssetChecksDefinition` and calling it with a plain
 
 import polars as pl
 import pytest
-from dagster import OpDefinition
+from dagster import AssetKey, OpDefinition
 
-from pudl.analysis.mcoe import McoeCheckSpec, mcoe_asset_check_factory
+from pudl.analysis.mcoe import (
+    McoeCheckSpec,
+    mcoe_asset_check_factory,
+    mcoe_asset_check_specs,
+    mcoe_assets,
+)
 
 
 def _call_check(spec: McoeCheckSpec, df: pl.LazyFrame):
@@ -64,3 +69,12 @@ def test_mcoe_check_fails_with_null_rows(rows, max_null_fraction, expected_count
     result = _call_check(spec, pl.LazyFrame(rows))
     assert result.passed is False
     assert result.metadata["excessively_null_row_count"].value == expected_count
+
+
+@pytest.mark.parametrize("spec", mcoe_asset_check_specs, ids=lambda spec: spec.asset)
+def test_mcoe_check_frame_type_matches_io_manager(spec):
+    """Checks only ask for a LazyFrame if the asset's IO manager can provide one."""
+    key = AssetKey(spec.asset)
+    (asset,) = [asset for asset in mcoe_assets if key in asset.keys]
+    is_parquet = asset.get_io_manager_key_for_asset_key(key) == "parquet_io_manager"
+    assert (spec.frame_type is pl.LazyFrame) == is_parquet
