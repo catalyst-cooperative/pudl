@@ -196,19 +196,25 @@ def make_widgets():
         n_loads = 0
 
     class QuantileCharts(_anywidget.AnyWidget):
-        """Charts of distributions and constraints. See quantile-charts.js for how it works."""
+        """Charts with limits that can be dragged. See quantile-charts.js for how it works."""
 
         _esm = _mo.notebook_dir() / "quantile-charts.js"
         _css = _mo.notebook_dir() / "quantile-charts.css"
         chart_data = _traitlets.Dict().tag(sync=True)
+        edits = _traitlets.List().tag(sync=True)
+        n_applied = 0  # The number of the last edit that has been applied
 
         def clear(self):
-            self.chart_data = {**self.chart_data, "charts": []}
+            self.chart_data = {
+                **self.chart_data,
+                "applied": self.n_applied,
+                "charts": [],
+            }
 
     page_load = _mo.ui.anywidget(PageLoad())
-    # Another cell fills this, so that changing something updates the charts instead of replacing them.
+    # Another cell fills this, so that dragging a limit updates the charts instead of replacing them.
     chart_widget = _mo.ui.anywidget(QuantileCharts())
-    # The cell that shows the charts uses this, so that it doesn't run again after every change.
+    # The cell that shows the charts uses this, so that it doesn't run again after every edit.
     charts_view = _mo.Html(chart_widget.text)
     page_load
     return chart_widget, charts_view, page_load
@@ -683,8 +689,8 @@ def store_constraints(
     set_table_version,
     suggest_rows,
 ):
-    # Unsaved constraints are kept in `drafts`. The charts and the table both read them there.
-    # Each way of grouping a test has its own, so that changing the column doesn't leave any
+    # Unsaved constraints are kept in `drafts`. The charts and the table both read and change them
+    # there. Each way of grouping a test has its own, so that changing the column doesn't leave any
     # constraints behind on categories that don't exist.
     ROW_SCHEMA = {
         "category": pl.String,
@@ -694,6 +700,7 @@ def store_constraints(
         "description": pl.String,
     }
     _rows_name = f"rows_{category_column}"
+    _undo_name = f"undo_{category_column}"
 
     def get_rows():
         """Get the current constraints on each category."""
@@ -708,21 +715,28 @@ def store_constraints(
             ]
         return suggest_rows(category_filter.value if category_column else [None])
 
-    def set_rows(rows, update_table=True):
+    def get_undo_steps():
+        """Get the previous versions of the rows, and which category's chart changed them."""
+        return list(drafts.get(draft_key, {}).get(_undo_name, []))
+
+    def set_rows(rows, undo_steps=(), update_table=True):
         """Change the constraints, and update everything that depends on them."""
-        drafts.setdefault(draft_key, {})[_rows_name] = rows
+        drafts.setdefault(draft_key, {}).update(
+            {_rows_name: rows, _undo_name: list(undo_steps)}
+        )
         set_rows_version(lambda version: version + 1)
         if update_table:
             set_table_version(lambda version: version + 1)
 
-    return ROW_SCHEMA, get_rows, set_rows
+    return ROW_SCHEMA, get_rows, get_undo_steps, set_rows
 
 
 @app.cell(column=0, hide_code=True)
-def read_rows(get_rows, get_rows_version):
+def read_rows(get_rows, get_rows_version, get_undo_steps):
     get_rows_version()
     constraint_table = get_rows()
-    return (constraint_table,)
+    undo_steps = get_undo_steps()
+    return constraint_table, undo_steps
 
 
 @app.cell(column=0, hide_code=True)
@@ -734,6 +748,7 @@ def read_constraints(
     pv,
 ):
     constraints = {}
+    constraint_rows = {}  # The number of the row that each constraint comes from
     problems = []
     for _i, _row in enumerate(constraint_table, start=1):
         _row = dict(_row)
@@ -741,6 +756,7 @@ def read_constraints(
         _row = {k: v for k, v in _row.items() if v is not None and v != ""}
         if not _row and _category is None:
             continue  # A blank row that hasn't been filled in yet.
+        # Mistakes like these can only be made in the table.
         _name = " ".join(
             str(v) for v in (_category, _row.get("quantile")) if v is not None
         )
@@ -759,9 +775,10 @@ def read_constraints(
             ]
             continue
         constraints.setdefault(_category, []).append(_constraint)
+        constraint_rows.setdefault(_category, []).append(_i - 1)
 
     results = pv.evaluate_quantile_constraints(distribution, constraints)
-    return constraints, problems, results
+    return constraint_rows, constraints, problems, results
 
 
 @app.cell(column=0, hide_code=True)
@@ -1376,6 +1393,7 @@ def chart_helpers(pv):
 def prepare_chart(
     category_column,
     code_names,
+    constraint_rows,
     distribution,
     draft_key,
     get_x_range,
@@ -1383,6 +1401,7 @@ def prepare_chart(
     pl,
     pv,
     results,
+    undo_steps,
 ):
     def prepare_chart(category, view, log_scale, n_bins):
         """Get everything that's needed to draw one category's distribution and constraints.
@@ -1418,12 +1437,16 @@ def prepare_chart(
         beyond = data.filter(~pl.col("value").is_between(low, high))["weight"].sum()
         rows = [
             {
+                "id": row_number,
                 "quantile": result["quantile"],
                 "value": result["quantile_value"],
                 "min": result["min_value"],
                 "max": result["max_value"],
             }
-            for result in category_results.iter_rows(named=True)
+            for row_number, result in zip(
+                constraint_rows.get(category, []),
+                category_results.iter_rows(named=True),
+            )
         ]
         return {
             # If this stays the same, the page updates the chart instead of making a new one.
@@ -1437,7 +1460,13 @@ def prepare_chart(
             "high": float(high),
             "x": np.asarray(x, dtype=float).tolist(),
             "y": np.asarray(y, dtype=float).tolist(),
+            # So that the page can show quantiles 0.001 to 0.999 right away while one is dragged
+            "quantile_values": pv.distribution_quantiles(
+                data, np.arange(1, 1000) / 1000
+            ),
             "rows": sorted(rows, key=lambda row: row["quantile"]),
+            # Only the last chart that was changed shows a button to undo that.
+            "can_undo": bool(undo_steps) and undo_steps[-1]["category"] == category,
         }
 
     return (prepare_chart,)
@@ -1469,6 +1498,7 @@ def update_charts(
     # Always show categories that are being tested, so that failures can't be hidden.
     _shown += [category for category in constraints if category not in _shown]
     chart_widget.widget.chart_data = {
+        "applied": chart_widget.widget.n_applied,
         "version": get_page_version(),
         "view": view_picker.value,
         "log": log_switch.value,
@@ -1485,6 +1515,25 @@ def update_charts(
             for category in _shown
         ],
     }
+
+
+@app.cell(column=1, hide_code=True)
+def apply_chart_edits(chart_widget, get_rows, get_undo_steps, pv, set_rows):
+    _edits = [
+        edit
+        for edit in chart_widget.value["edits"]
+        if edit["n"] > chart_widget.widget.n_applied
+    ]
+    if _edits:
+        _rows, _undo_steps = get_rows(), get_undo_steps()
+        for _edit in _edits:
+            if _edit["action"] == "undo":
+                _rows = _undo_steps.pop()["rows"] if _undo_steps else _rows
+            else:
+                _undo_steps.append({"category": _edit["category"], "rows": _rows})
+                _rows = pv.edit_constraint_rows(_rows, _edit)
+        chart_widget.widget.n_applied = _edits[-1]["n"]
+        set_rows(_rows, _undo_steps[-100:])
 
 
 if __name__ == "__main__":
