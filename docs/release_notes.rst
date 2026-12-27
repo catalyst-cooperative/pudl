@@ -58,6 +58,9 @@ Bug Fixes & Data Cleaning
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
+* Halved the peak memory used by the null-row asset check on
+  :ref:`out_eia__monthly_generators`, by letting ``no_null_rows`` check a Polars
+  LazyFrame with the streaming engine. See PR :pr:`5918`.
 
 Developer Experience
 ^^^^^^^^^^^^^^^^^^^^
