@@ -832,6 +832,48 @@ def test_backfill_and_forward_fill_report_years_extends_native_years_outward():
     assert (after_change.generator_id == "NEW").all()
 
 
+def test_backfill_and_forward_fill_report_years_extends_per_key():
+    """Each key should backfill/forward-fill from its own native years, not a global one.
+
+    Mirrors two real patterns this per-key design exists to fix:
+
+    - plant_id_epa 60925's unit "CT1": EPA's crosswalk-matching code didn't
+      successfully match this newly built unit until a year or two after it started
+      reporting real CEMS data, so its own earliest native year is later than
+      another unit's.
+    - plant_id_epa 55248's units "CT4"-"CT7": EPA's crosswalk-matching code stopped
+      matching these units years before their real CEMS data stopped, so their own
+      latest native year is earlier than another unit's.
+
+    A single global-anchor year (whether earliest or latest) would leave one of these
+    two keys with a gap: backfilling only from the global earliest year would never
+    reach CT1's true earliest year, and forward-filling only from the global latest
+    year would never reach U1's true latest year (U1 has no row there at all). Each
+    key should instead span the full report_years range, independently, using only
+    its own value throughout -- including in years where the other key's different
+    value already exists -- with no gap and no cross-key contamination.
+    """
+    crosswalk_clean = pd.DataFrame(
+        [
+            _crosswalk_row_with_year(100, "U1", "G1", 2015),
+            _crosswalk_row_with_year(60925, "CT1", "1A", 2017),
+        ]
+    )
+    actual = glue_assets._backfill_and_forward_fill_report_years(crosswalk_clean)
+
+    report_years = glue_assets._crosswalk_report_years()
+    u1 = actual[(actual.plant_id_epa == 100) & (actual.emissions_unit_id_epa == "U1")]
+    ct1 = actual[
+        (actual.plant_id_epa == 60925) & (actual.emissions_unit_id_epa == "CT1")
+    ]
+
+    assert sorted(u1.report_year.unique()) == report_years
+    assert (u1.generator_id == "G1").all()
+
+    assert sorted(ct1.report_year.unique()) == report_years
+    assert (ct1.generator_id == "1A").all()
+
+
 def test_core_epa__assn_eia_epacamd_unique_resolves_known_conflict_without_crashing():
     """A known, narrowly-scoped conflict should resolve to its most recent segment.
 

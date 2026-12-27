@@ -131,11 +131,29 @@ def _backfill_and_forward_fill_report_years(
     completely unchanged -- any real difference within them (e.g. plant_id_epa 63628's
     EIA plant ID changing between the 2018 and 2019 runs, handled in
     _core_epa__assn_eia_epacamd_unique) stays exactly as produced -- and only adds
-    replicated rows for years outside the native range: the earliest native year's
-    rows, copied back to every year from the start of _crosswalk_report_years()
-    through the year before the earliest native year; and the latest native year's
-    rows, copied forward to every year from the year after the latest native year
-    through the end of _crosswalk_report_years().
+    replicated rows for years outside the native range.
+
+    Both backfilling and forward-filling are done per (plant_id_epa,
+    emissions_unit_id_epa) key rather than from a single global anchor year, because
+    EPA's crosswalk-matching code sometimes fails to match a unit for a year or two
+    right at the edge of its real CEMS-reporting life, in either direction, even
+    within the native range:
+
+    - A newly built unit may get no native match until a year or two after it starts
+      reporting real CEMS data (e.g. plant_id_epa 60925's unit "CT1" has real CEMS
+      data from 2020 but no native match until 2021).
+    - A long-running unit may stop getting a native match a year or more before its
+      real CEMS data stops (e.g. plant_id_epa 55248's units "CT4"-"CT7" have no
+      native match after 2018, even though real CEMS data continues through the
+      present).
+
+    For each key, its own earliest native report_year's rows are copied back to every
+    year from the start of _crosswalk_report_years() through the year before that
+    key's own earliest year, and its own latest native report_year's rows are copied
+    forward to every year from the year after that key's own latest year through the
+    end of _crosswalk_report_years(). A key whose earliest/latest native year matches
+    the global earliest/latest native year gets exactly the same result as a single
+    global anchor would have produced.
 
     Args:
         crosswalk_clean: the cleaned automated crosswalk, with its native report_year
@@ -146,27 +164,50 @@ def _backfill_and_forward_fill_report_years(
         with the native years unchanged.
     """
     report_years = _crosswalk_report_years()
-    native_years = crosswalk_clean["report_year"].unique()
-    earliest_native_year = native_years.min()
-    latest_native_year = native_years.max()
+    key_cols = ["plant_id_epa", "emissions_unit_id_epa"]
+    bound_cols = ["_key_earliest_year", "_key_latest_year"]
 
-    backfill_years = [year for year in report_years if year < earliest_native_year]
-    forward_fill_years = [year for year in report_years if year > latest_native_year]
-
-    earliest_year_rows = crosswalk_clean.loc[
-        crosswalk_clean["report_year"] == earliest_native_year
-    ]
-    latest_year_rows = crosswalk_clean.loc[
-        crosswalk_clean["report_year"] == latest_native_year
-    ]
-
-    backfilled = pd.concat(
-        [earliest_year_rows.assign(report_year=year) for year in backfill_years],
-        ignore_index=True,
+    with_key_bounds = crosswalk_clean.assign(
+        _key_earliest_year=crosswalk_clean.groupby(key_cols)["report_year"].transform(
+            "min"
+        ),
+        _key_latest_year=crosswalk_clean.groupby(key_cols)["report_year"].transform(
+            "max"
+        ),
     )
-    forward_filled = pd.concat(
-        [latest_year_rows.assign(report_year=year) for year in forward_fill_years],
-        ignore_index=True,
+
+    earliest_rows = with_key_bounds.loc[
+        with_key_bounds["report_year"] == with_key_bounds["_key_earliest_year"]
+    ]
+    backfilled_parts = []
+    for earliest_year_raw, group in earliest_rows.groupby("_key_earliest_year"):
+        earliest_year: int = earliest_year_raw  # type: ignore[bad-assignment]
+        backfilled_parts += [
+            group.drop(columns=bound_cols).assign(report_year=year)
+            for year in report_years
+            if year < earliest_year
+        ]
+    backfilled = (
+        pd.concat(backfilled_parts, ignore_index=True)
+        if backfilled_parts
+        else crosswalk_clean.iloc[0:0]
+    )
+
+    latest_rows = with_key_bounds.loc[
+        with_key_bounds["report_year"] == with_key_bounds["_key_latest_year"]
+    ]
+    forward_filled_parts = []
+    for latest_year_raw, group in latest_rows.groupby("_key_latest_year"):
+        latest_year: int = latest_year_raw  # type: ignore[bad-assignment]
+        forward_filled_parts += [
+            group.drop(columns=bound_cols).assign(report_year=year)
+            for year in report_years
+            if year > latest_year
+        ]
+    forward_filled = (
+        pd.concat(forward_filled_parts, ignore_index=True)
+        if forward_filled_parts
+        else crosswalk_clean.iloc[0:0]
     )
 
     return pd.concat([backfilled, crosswalk_clean, forward_filled], ignore_index=True)
