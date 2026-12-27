@@ -6,6 +6,8 @@ context. Add validation functions here when they are meant to be reused across m
 asset checks, or when they don't cleanly apply to an individual asset.
 """
 
+import copy
+import itertools
 import re
 from collections.abc import Sequence
 from pathlib import Path
@@ -20,6 +22,7 @@ import yaml
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
 import pudl.logging_helpers
+from pudl.dbt_schema import _prettier_yaml_dumps
 from pudl.workspace.setup import PudlPaths
 
 logger = pudl.logging_helpers.get_logger(__name__)
@@ -125,7 +128,7 @@ def weighted_quantile(data: pl.Series, weights: pl.Series, quantile: float) -> f
 
 
 ################################################################################
-# Exploring the expect_quantile_constraints dbt tests
+# Exploring and editing the expect_quantile_constraints dbt tests
 ################################################################################
 QUANTILE_TEST = "expect_quantile_constraints"
 """The name of the generic dbt test that checks weighted quantiles."""
@@ -222,6 +225,26 @@ class QuantileTest(BaseModel):
                 **arguments,
             }
         )
+
+    def to_dbt(self) -> dict[str, Any]:
+        """Convert to the contents of a test in a dbt schema file."""
+        constraints = {
+            category: [c.model_dump(exclude_none=True) for c in category_constraints]
+            for category, category_constraints in self.constraints.items()
+        }
+        arguments = {
+            "weight_column": self.weight_column,
+            "row_condition": self.row_condition,
+            "category_column": self.category_column,
+            "constraints": constraints if self.category_column else constraints[None],
+        }
+        definition = {
+            "name": self.name,
+            "description": self.description,
+            "config": self.config,
+            "arguments": {k: v for k, v in arguments.items() if v is not None},
+        }
+        return {k: v for k, v in definition.items() if v is not None}
 
 
 def _iter_dbt_tables(schema: dict | None):
@@ -411,6 +434,203 @@ def evaluate_quantile_constraints(
             "passes": pl.Boolean,
         },
     )
+
+
+def _node_lines(node: yaml.Node) -> tuple[int, int]:
+    """Find the first line of a YAML node, and the line after its last line.
+
+    PyYAML says that a block collection ends where the next token starts, which may be
+    after some blank lines or comments, so look at the last scalar inside of it.
+    """
+    last = node
+    while isinstance(last, yaml.CollectionNode) and last.value and not last.flow_style:
+        last = last.value[-1]
+        if isinstance(last, tuple):  # The key and value of a mapping
+            last = last[1]
+    end = last.end_mark
+    return node.start_mark.line, end.line + (1 if end.column > 0 else 0)
+
+
+def _get_yaml_value(node: yaml.Node, key: str) -> yaml.Node | None:
+    """Get the node for the value of one key in a YAML mapping."""
+    return next((value for name, value in node.value if name.value == key), None)
+
+
+def _get_yaml_named_item(node: yaml.Node | None, name: str) -> yaml.Node | None:
+    """Get the node for the item in a YAML list which has a given ``name``."""
+    for item in node.value if node is not None else []:
+        if (value := _get_yaml_value(item, "name")) is not None and value.value == name:
+            return item
+    return None
+
+
+def _find_yaml_table(root: yaml.Node, table: str) -> yaml.Node:
+    """Get the node for a source table or model in a dbt schema file."""
+    sources = _get_yaml_value(root, "sources")
+    table_lists = [
+        _get_yaml_value(source, "tables")
+        for source in (sources.value if sources else [])
+    ]
+    for tables in [*table_lists, _get_yaml_value(root, "models")]:
+        if (node := _get_yaml_named_item(tables, table)) is not None:
+            return node
+    raise KeyError(f"{table} is not in this schema file.")
+
+
+def _locate_quantile_test(
+    schema_yaml: str, test: QuantileTest, position: int | None
+) -> tuple[int, int, int, Any]:
+    """Figure out where in a schema file to write a quantile test.
+
+    Args:
+        schema_yaml: The current contents of the file.
+        test: The test to be written.
+        position: Which of the column's existing quantile tests to replace. If None, add
+            a new test.
+
+    Returns:
+        The range of lines to replace, how far to indent the new lines, and a function
+        that wraps the test in whichever of its parents don't exist yet.
+    """
+    root = yaml.compose(schema_yaml, yaml.SafeLoader)
+    if root is None:
+        raise KeyError(f"{test.table} is not in this schema file, which is empty.")
+    table = _find_yaml_table(root, test.table)
+    columns = _get_yaml_value(table, "columns")
+    column = _get_yaml_named_item(columns, test.column)
+    data_tests = _get_yaml_value(column, "data_tests") if column else None
+
+    if position is not None and data_tests is not None:
+        quantile_nodes = [
+            node
+            for node in data_tests.value
+            if isinstance(node, yaml.MappingNode)
+            and _get_yaml_value(node, QUANTILE_TEST) is not None
+        ]
+        start, end = _node_lines(quantile_nodes[position])
+        return start, end, data_tests.start_mark.column, lambda x: x
+
+    # Append to the innermost element that already exists.
+    if data_tests is not None:
+        parent, wrap = data_tests, lambda x: x
+    elif column is not None:
+        parent, wrap = column, lambda x: {"data_tests": x}
+    elif columns is not None:
+        parent, wrap = columns, lambda x: [{"name": test.column, "data_tests": x}]
+    else:
+        parent = table
+        wrap = lambda x: {"columns": [{"name": test.column, "data_tests": x}]}  # noqa: E731
+    end = _node_lines(parent)[1]
+    return end, end, parent.start_mark.column, wrap
+
+
+def update_quantile_test_yaml(
+    schema_yaml: str, test: QuantileTest, original: QuantileTest | None = None
+) -> str:
+    """Add or replace one quantile test in the text of a ``schema.human.yml`` file.
+
+    These files are edited by people and contain comments, so change only the lines that
+    define the test, rather than parsing and then rewriting the whole file.
+
+    Args:
+        schema_yaml: The current contents of the file.
+        test: The new definition of the test.
+        original: The existing test to replace. If None, add a new test.
+
+    Returns:
+        The new contents of the file.
+
+    Raises:
+        KeyError: If the table, or the original test, is not in the file.
+        ValueError: If another test in the file already has the same name.
+    """
+    if test == original:
+        return schema_yaml
+    old_schema = yaml.safe_load(schema_yaml)
+    expected = _get_quantile_tests(old_schema)
+    if original is not None and original not in expected:
+        raise KeyError(
+            f"{original.name} isn't in the file, or was changed since it was read."
+        )
+    others = [t for t in expected if t != original]
+    if test.name is not None and test.name in {t.name for t in others}:
+        raise ValueError(f"There's already a quantile test named {test.name}.")
+
+    position = None
+    if original is None:
+        expected.append(test)
+    else:
+        if (original.table, original.column) != (test.table, test.column):
+            raise ValueError("Can't move a test to a different table or column.")
+        position = [
+            t for t in expected if (t.table, t.column) == (test.table, test.column)
+        ].index(original)
+        expected[expected.index(original)] = test
+
+    start, end, indent, wrap = _locate_quantile_test(schema_yaml, test, position)
+    new_lines = [
+        " " * indent + line if line.strip() else line
+        for line in _prettier_yaml_dumps(
+            wrap([{QUANTILE_TEST: test.to_dbt()}])
+        ).splitlines(keepends=True)
+    ]
+    lines = schema_yaml.splitlines(keepends=True)
+    if not lines[-1].endswith("\n"):
+        lines[-1] += "\n"
+    new_yaml = "".join([*lines[:start], *new_lines, *lines[end:]])
+
+    # Make sure that we changed this test and nothing else.
+    new_schema = yaml.safe_load(new_yaml)
+    actual = _get_quantile_tests(new_schema)
+    if sorted(map(_describe_test, actual)) != sorted(
+        map(_describe_test, expected)
+    ) or _drop_quantile_tests(old_schema) != _drop_quantile_tests(new_schema):
+        raise AssertionError(f"Failed to update {test.name} without other changes.")
+    return new_yaml
+
+
+def _describe_test(test: QuantileTest) -> str:
+    """Get a string for comparing tests, which ignores how descriptions are wrapped."""
+    data = test.model_dump()
+    for item in [data, *itertools.chain(*data["constraints"].values())]:
+        item["description"] = " ".join((item["description"] or "").split())
+    return repr(data)
+
+
+def _drop_quantile_tests(schema: dict) -> dict:
+    """Remove quantile tests from a schema, and columns that have no other content."""
+    schema = copy.deepcopy(schema)
+    for table in _iter_dbt_tables(schema):
+        columns = table.pop("columns", None) or []
+        for column in columns:
+            column["data_tests"] = [
+                t
+                for t in column.get("data_tests") or []
+                if not (isinstance(t, dict) and QUANTILE_TEST in t)
+            ]
+        table["columns"] = [
+            c for c in columns if set(c) != {"name", "data_tests"} or c["data_tests"]
+        ]
+    return schema
+
+
+def read_human_schema(table: str, dbt_root: Path) -> tuple[Path, str]:
+    """Find and read the ``schema.human.yml`` file for a PUDL table or dbt model.
+
+    Returns:
+        The path to the file, and its contents. If it doesn't exist yet, the contents
+        are a minimal schema that a test can be added to.
+    """
+    models = dbt_root / "models"
+    if not (matches := [*models.glob(f"*/*/{table}"), *models.glob(f"**/{table}.sql")]):
+        raise FileNotFoundError(f"No dbt schema found for {table}.")
+    table_dir = matches[0] if matches[0].is_dir() else matches[0].parent
+    relative_dir = table_dir.relative_to(models)
+    path = dbt_root / "schema_inputs" / relative_dir / "schema.human.yml"
+    if path.exists() and (text := path.read_text()).strip():
+        return path, text
+    source = {"name": relative_dir.parts[0], "tables": [{"name": table_dir.name}]}
+    return path, _prettier_yaml_dumps({"sources": [source]})
 
 
 def _rounding_step(distribution: pl.DataFrame, max_step: float) -> float | None:
