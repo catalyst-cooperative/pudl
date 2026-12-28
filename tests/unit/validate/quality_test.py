@@ -439,10 +439,10 @@ sources:
               - not_null
               # Comments should survive.
               - expect_quantile_constraints:
-                  name: fuel__heat__quantiles
+                  name: fuel__heat__fuel__quantiles
                   arguments:
                     weight_column: units
-                    category_column: fuel
+                    group_by: fuel
                     constraints:
                       BIT:
                         - quantile: 0.5
@@ -451,7 +451,7 @@ sources:
 
               # This comment is about the next test.
               - expect_quantile_constraints:
-                  name: fuel__heat__all_quantiles
+                  name: fuel__heat__quantiles
                   description: |-
                     A long description that takes up more than one line in the file, because it has
                     a lot to say.

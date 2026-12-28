@@ -5,7 +5,7 @@
 
        [{"quantile": 0.05, "min_value": 17.5}, {"quantile": 0.95, "max_value": 29.0}]
 
-   If there's a category_column, there's one such list for each category to be checked:
+   If there's a group_by, there's one such list for each category to be checked:
 
        {"BIT": [{"quantile": 0.05, "min_value": 17.5}], "SUB": [...]}
 
@@ -14,26 +14,26 @@
    available does not pass, since otherwise the test would succeed without having checked
    anything. If there's no weight_column, all records are weighted equally.
 #}
-{% macro quantile_constraint_results(model, column_name, constraints, weight_column=None, row_condition=None, category_column=None) %}
-{% if category_column and constraints is not mapping %}
+{% macro quantile_constraint_results(model, column_name, constraints, weight_column=None, row_condition=None, group_by=None) %}
+{% if group_by and constraints is not mapping %}
     {{ exceptions.raise_compiler_error(
         "Quantile constraints for " ~ column_name ~ " must map each category to a list of "
-        ~ "constraints, because there's a category_column. Got: " ~ constraints
+        ~ "constraints, because there's a group_by. Got: " ~ constraints
     ) }}
 {% endif %}
 {% set queries = [] %}
-{% for category, category_constraints in (constraints if category_column else {none: constraints}).items() %}
+{% for category, category_constraints in (constraints if group_by else {none: constraints}).items() %}
     {% if category_constraints is mapping or category_constraints is string
         or category_constraints is not iterable or not category_constraints %}
         {{ exceptions.raise_compiler_error(
             "Quantile constraints for " ~ column_name ~ " must be a list, or one list per "
-            ~ "category if there's a category_column. Got: " ~ category_constraints
+            ~ "category if there's a group_by. Got: " ~ category_constraints
         ) }}
     {% endif %}
     {% set conditions = [] %}
-    {% if category_column %}
+    {% if group_by %}
         {% set category_sql = "'" ~ (category | string | replace("'", "''")) ~ "'" %}
-        {% do conditions.append(category_column ~ " = " ~ category_sql) %}
+        {% do conditions.append(group_by ~ " = " ~ category_sql) %}
     {% else %}
         {% set category_sql = "NULL" %}
     {% endif %}

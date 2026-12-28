@@ -326,7 +326,7 @@ macros:
         type: any
         description: >
           List of constraints, each with a quantile and a min_value, a max_value, or both.
-          If there's a category_column, a dictionary mapping each category to its own list
+          If there's a group_by, a dictionary mapping each category to its own list
           of constraints.
       - name: weight_column
         type: string
@@ -337,7 +337,7 @@ macros:
         type: string
         description: >
           Optional SQL condition used to filter the records. Applies to all categories.
-      - name: category_column
+      - name: group_by
         type: string
         description: >
           Optional column identifying the category each set of constraints applies to.
