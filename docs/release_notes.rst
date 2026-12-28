@@ -55,6 +55,9 @@ Bug Fixes & Data Cleaning
 * Reverted EIA-860 2025's apparent split of Elwood Energy (``plant_id_eia`` 55199)
   into a new plant, MPH Elwood (69979), since EPA CEMS, EIA-923, and EIA-860M
   still report all nine turbines under 55199. See :issue:`5877` and :pr:`5878`.
+* Corrected ten historical steam plant capacities in FERC Form 1 Schedule 402,
+  including eight apparent unit errors and two apparent transcription errors.
+  See issue :issue:`5913` and PR :pr:`5938`.
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
