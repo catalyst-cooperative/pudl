@@ -48,7 +48,7 @@ New Data Tests & Validations
   that had been loosened. See issues
   :issue:`4129,4181,4186,4187,4188,4189,4191,4194,4195,4196,4197` and PR :pr:`5912`.
 * Added quantile tests for 13 more columns from EIA, EPA MATS, FERC Form 1 and VCE RARE,
-  and tightened or expanded 14 existing tests, mostly of EIA-923 fuel properties. See
+  and tightened or expanded 13 existing tests, mostly of EIA-923 fuel properties. See
   issue :issue:`5923` and PR :pr:`5930`.
 
 Bug Fixes & Data Cleaning
