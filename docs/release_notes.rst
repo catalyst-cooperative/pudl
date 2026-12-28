@@ -17,8 +17,18 @@ New Data
 Expanded Data Coverage
 ^^^^^^^^^^^^^^^^^^^^^^
 
+NREL-ATB
+~~~~~~~~
+
+* Updated :doc:`NREL ATB <data_sources/nrelatb>` with V2 of 2025 data, and
+  rescue three columns that were added in 2025 but dropped on write-out.
+  See issue :issue:`5892` and PR :pr:`5898`.
+
 Documentation
 ^^^^^^^^^^^^^
+* Pointed the table links in the :doc:`FERC Form 1 data dictionary
+  <data_dictionaries/ferc1_db>` at the current PUDL Data Viewer table previews, and
+  removed the note saying they were not working. See PR :pr:`5870`.
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -43,6 +53,13 @@ Bug Fixes & Data Cleaning
   plant, and propagated it through :ref:`core_eia860__scd_generators` to the
   generator-level output tables. See :issue:`5778` and :pr:`5858`. Thanks to
   :user:`grgmiller` for this contribution!
+* Removed the duplicated ``operating_margins`` entry from the
+  ``subcomponents_sum_to_total`` tests for ``total_net_patronage_capital_or_margins`` in
+  ``core_rus12__yearly_statement_of_operations``. See issue :issue:`5865` and PR
+  :pr:`5868`.
+* Reverted EIA-860 2025's apparent split of Elwood Energy (``plant_id_eia`` 55199)
+  into a new plant, MPH Elwood (69979), since EPA CEMS, EIA-923, and EIA-860M
+  still report all nine turbines under 55199. See :issue:`5877` and :pr:`5878`.
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
