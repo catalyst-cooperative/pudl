@@ -116,7 +116,9 @@ macros:
       absolute rows and therefore drifts as a table gains partitions, this expresses
       tolerance as a share of the population. Combine with a per-year row_condition to
       set expectations that tighten as data quality improves over time; a row_condition
-      that selects no rows passes, so years absent from the data do not fail.
+      that selects no rows passes, so years absent from the data do not fail. The bounds
+      can also be SQL expressions, e.g. to compare a price to the ratio of a total cost
+      and a quantity in the same row, which is a good way to catch unit errors.
     arguments:
       - name: model
         type: relation
