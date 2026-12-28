@@ -37,6 +37,13 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                         "some solar capacity factor values are greater than 1 (but less that 1.1)."
                     ),
                 },
+                {
+                    "type": "custom",
+                    "description": (
+                        "Offshore wind capacity factors are null for 2016-2018. The original data for "
+                        "those years is zero for every county and hour, which we believe is an error."
+                    ),
+                },
             ],
             "additional_details_text": (
                 "The data in this table were produced by Vibrant Clean Energy, and are "

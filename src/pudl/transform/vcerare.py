@@ -30,6 +30,10 @@ logger = pudl.logging_helpers.get_logger(__name__)
 # per-county/subregion capacity factor column.
 HOURLY_ID_COLS = ["hour_of_year", "report_year"]
 
+# Years in which the raw offshore wind data is zero for every county and hour, because
+# of an error in the data we received. See issue #5926.
+ALL_ZERO_OFFSHORE_WIND_YEARS = [2016, 2017, 2018]
+
 
 def _prep_lat_long_fips_df(raw_vcerare__lat_lon_fips: pd.DataFrame) -> pd.DataFrame:
     """Prep the lat_long_fips table to merge into the capacity factor tables.
@@ -481,6 +485,43 @@ def _clip_unexpected_2016_pv_capacity(
     return lf
 
 
+def _null_all_zero_offshore_wind(
+    lf: pl.LazyFrame, lf_name: str, year: int
+) -> pl.LazyFrame:
+    """Replace erroneous all-zero years of offshore wind data with nulls.
+
+    The raw offshore wind capacity factors for 2016-2018 are zero for every county and
+    hour, while every other year has nonzero values in hundreds of counties. We null
+    them so they aren't mistaken for real zeros. Every other table/year combination
+    passes through unchanged.
+
+    Args:
+        lf: A stacked capacity factor table.
+        lf_name: Short table label; only ``"offshore_wind"`` is affected.
+        year: Report year; only ``ALL_ZERO_OFFSHORE_WIND_YEARS`` are affected.
+
+    Returns:
+        The table with ``capacity_factor_offshore_wind`` set to null for the affected
+        years; otherwise ``lf`` unchanged.
+
+    Raises:
+        AssertionError: If an affected year contains any nonzero values, which would
+            mean the raw data has been corrected and should no longer be nulled.
+    """
+    if (lf_name == "offshore_wind") and (year in ALL_ZERO_OFFSHORE_WIND_YEARS):
+        cf_col = "capacity_factor_offshore_wind"
+        nonzero_count = lf.filter(pl.col(cf_col) != 0).select(pl.len()).collect().item()
+        assert nonzero_count == 0, (
+            f"Found {nonzero_count} nonzero offshore wind capacity factors in {year}, "
+            "expected none. If the raw data has been corrected, remove this year from "
+            "ALL_ZERO_OFFSHORE_WIND_YEARS."
+        )
+        logger.info(f"Nulling all-zero offshore wind capacity factors in {year}.")
+        lf = lf.with_columns(pl.lit(None, dtype=pl.Float64).alias(cf_col))
+
+    return lf
+
+
 def _spot_fix_great_lakes_fips(sr: pd.Series) -> pd.Series:
     """Normalize the misspelled Lake Huron place name in the lat/lon/FIPS table.
 
@@ -577,7 +618,8 @@ def one_year_hourly_available_capacity_factor(
             .pipe(_add_time_cols, lf_name, year)
             .pipe(_drop_city_cols, lf_name)
             .pipe(_make_cap_fac_frac, lf_name)
-            .pipe(_clip_unexpected_2016_pv_capacity, lf_name, year),
+            .pipe(_clip_unexpected_2016_pv_capacity, lf_name, year)
+            .pipe(_null_all_zero_offshore_wind, lf_name, year),
             table_name=_table_name(lf_name),
             partitions={"year": year},
         )
