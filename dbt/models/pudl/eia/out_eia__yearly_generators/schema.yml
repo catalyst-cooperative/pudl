@@ -282,12 +282,12 @@ sources:
           - name: capacity_factor
             data_tests:
               - expect_quantile_constraints:
-                  name: out_eia__yearly_generators__capacity_factor__gas_quantiles
+                  name: out_eia__yearly_generators__capacity_factor__fuel_type_code_pudl__gas
                   description: Historical note, EIA natural gas reporting really only becomes usable in 2015.
                   arguments:
                     weight_column: capacity_mw
                     row_condition: report_date>=CAST('2015-01-01' AS DATE) and capacity_factor<>0.0
-                    category_column: fuel_type_code_pudl
+                    group_by: fuel_type_code_pudl
                     constraints:
                       gas:
                         - quantile: 0.15
@@ -298,11 +298,11 @@ sources:
                         - quantile: 0.95
                           max_value: 0.95
               - expect_quantile_constraints:
-                  name: out_eia__yearly_generators__capacity_factor__coal_quantiles
+                  name: out_eia__yearly_generators__capacity_factor__fuel_type_code_pudl__coal
                   arguments:
                     weight_column: capacity_mw
                     row_condition: capacity_factor<>0.0
-                    category_column: fuel_type_code_pudl
+                    group_by: fuel_type_code_pudl
                     constraints:
                       coal:
                         - quantile: 0.1
@@ -316,10 +316,10 @@ sources:
           - name: fuel_cost_per_mmbtu
             data_tests:
               - expect_quantile_constraints:
-                  name: out_eia__yearly_generators__fuel_cost_per_mmbtu__coal_quantiles
+                  name: out_eia__yearly_generators__fuel_cost_per_mmbtu__fuel_type_code_pudl__coal
                   arguments:
                     weight_column: total_mmbtu
-                    category_column: fuel_type_code_pudl
+                    group_by: fuel_type_code_pudl
                     constraints:
                       coal:
                         - quantile: 0.05
@@ -330,12 +330,12 @@ sources:
                         - quantile: 0.95
                           max_value: 4.5
               - expect_quantile_constraints:
-                  name: out_eia__yearly_generators__fuel_cost_per_mmbtu__gas_quantiles
+                  name: out_eia__yearly_generators__fuel_cost_per_mmbtu__fuel_type_code_pudl__gas
                   description: Historical note, EIA natural gas reporting really only becomes usable in 2015.
                   arguments:
                     weight_column: total_mmbtu
                     row_condition: report_date>=CAST('2015-01-01' AS DATE)
-                    category_column: fuel_type_code_pudl
+                    group_by: fuel_type_code_pudl
                     constraints:
                       gas:
                         - quantile: 0.05
@@ -348,10 +348,10 @@ sources:
           - name: fuel_cost_per_mwh
             data_tests:
               - expect_quantile_constraints:
-                  name: out_eia__yearly_generators__fuel_cost_per_mwh__coal_quantiles
+                  name: out_eia__yearly_generators__fuel_cost_per_mwh__fuel_type_code_pudl__coal
                   arguments:
                     weight_column: net_generation_mwh
-                    category_column: fuel_type_code_pudl
+                    group_by: fuel_type_code_pudl
                     constraints:
                       coal:
                         - quantile: 0.05
@@ -362,12 +362,12 @@ sources:
                         - quantile: 0.95
                           max_value: 50.0
               - expect_quantile_constraints:
-                  name: out_eia__yearly_generators__fuel_cost_per_mwh__gas_quantiles
+                  name: out_eia__yearly_generators__fuel_cost_per_mwh__fuel_type_code_pudl__gas
                   description: Historical note, EIA natural gas reporting really only becomes usable in 2015.
                   arguments:
                     weight_column: net_generation_mwh
                     row_condition: report_date>=CAST('2015-01-01' AS DATE)
-                    category_column: fuel_type_code_pudl
+                    group_by: fuel_type_code_pudl
                     constraints:
                       gas:
                         - quantile: 0.05
@@ -380,12 +380,12 @@ sources:
           - name: unit_heat_rate_mmbtu_per_mwh
             data_tests:
               - expect_quantile_constraints:
-                  name: out_eia__yearly_generators__unit_heat_rate_mmbtu_per_mwh__gas_quantiles
+                  name: out_eia__yearly_generators__unit_heat_rate_mmbtu_per_mwh__fuel_type_code_pudl__gas
                   description: Historical note, EIA natural gas reporting really only becomes usable in 2015.
                   arguments:
                     weight_column: net_generation_mwh
                     row_condition: report_date>=CAST('2015-01-01' AS DATE)
-                    category_column: fuel_type_code_pudl
+                    group_by: fuel_type_code_pudl
                     constraints:
                       gas:
                         - quantile: 0.05
@@ -396,10 +396,10 @@ sources:
                         - quantile: 0.95
                           max_value: 13.0
               - expect_quantile_constraints:
-                  name: out_eia__yearly_generators__unit_heat_rate_mmbtu_per_mwh__coal_quantiles
+                  name: out_eia__yearly_generators__unit_heat_rate_mmbtu_per_mwh__fuel_type_code_pudl__coal
                   arguments:
                     weight_column: net_generation_mwh
-                    category_column: fuel_type_code_pudl
+                    group_by: fuel_type_code_pudl
                     constraints:
                       coal:
                         - quantile: 0.05

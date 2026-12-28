@@ -41,15 +41,15 @@ sources:
           - name: capacity_mw
             data_tests:
               - expect_quantile_constraints:
-                  name: out_ferc1__yearly_steam_plants_sched402__capacity_mw__all_plants_quantiles
+                  name: out_ferc1__yearly_steam_plants_sched402__capacity_mw
                   arguments:
                     constraints:
                       - quantile: 0.95
                         max_value: 2000.0
               - expect_quantile_constraints:
-                  name: out_ferc1__yearly_steam_plants_sched402__capacity_mw__steam_quantiles
+                  name: out_ferc1__yearly_steam_plants_sched402__capacity_mw__plant_type
                   arguments:
-                    category_column: plant_type
+                    group_by: plant_type
                     constraints:
                       steam:
                         - quantile: 0.95
@@ -57,7 +57,7 @@ sources:
           - name: capex_per_mw
             data_tests:
               - expect_quantile_constraints:
-                  name: out_ferc1__yearly_steam_plants_sched402__capex_per_mw__quantiles
+                  name: out_ferc1__yearly_steam_plants_sched402__capex_per_mw__capacity_mw
                   description: |-
                     These are nominal costs which have been accumulating for decades, so expect the values
                     to rise slowly as new years of data are added.
@@ -72,7 +72,7 @@ sources:
           - name: opex_fuel_per_mwh
             data_tests:
               - expect_quantile_constraints:
-                  name: out_ferc1__yearly_steam_plants_sched402__opex_fuel_per_mwh__quantiles
+                  name: out_ferc1__yearly_steam_plants_sched402__opex_fuel_per_mwh__net_generation_mwh
                   arguments:
                     row_condition: opex_fuel_per_mwh>0
                     constraints:
@@ -85,7 +85,7 @@ sources:
           - name: opex_nonfuel_per_mwh
             data_tests:
               - expect_quantile_constraints:
-                  name: out_ferc1__yearly_steam_plants_sched402__opex_nonfuel_per_mwh__quantiles
+                  name: out_ferc1__yearly_steam_plants_sched402__opex_nonfuel_per_mwh__net_generation_mwh
                   arguments:
                     row_condition: opex_nonfuel_per_mwh>0
                     constraints:
@@ -100,7 +100,7 @@ sources:
           - name: plant_hours_connected_while_generating
             data_tests:
               - expect_quantile_constraints:
-                  name: out_ferc1__yearly_steam_plants_sched402__plant_hours_connected_while_generating__quantiles
+                  name: out_ferc1__yearly_steam_plants_sched402__plant_hours_connected_while_generating__capacity_mw
                   description: |-
                     There are at most 8784 hours in a year, but around 10% of records (by capacity) report
                     more, apparently because some respondents add up the hours for all of the units in a
@@ -120,11 +120,11 @@ sources:
           - name: capacity_factor
             data_tests:
               - expect_quantile_constraints:
-                  name: out_ferc1__yearly_steam_plants_sched402__capacity_factor__quantiles
+                  name: out_ferc1__yearly_steam_plants_sched402__capacity_factor__plant_type
                   arguments:
                     weight_column: capacity_mw
                     row_condition: capacity_factor>0.001
-                    category_column: plant_type
+                    group_by: plant_type
                     constraints:
                       steam:
                         - quantile: 0.07
@@ -167,7 +167,7 @@ models:
       - name: capacity_factor
         data_tests:
           - expect_quantile_constraints:
-              name: validate_ferc1__yearly_steam_plants_sched402__capacity_factor__quantiles
+              name: validate_ferc1__yearly_steam_plants_sched402__capacity_factor
               description: |-
                 Plants have been running less over time. The median for a single year fell from above
                 0.6 in 2002-2008 to around 0.3 in 2021-2024, so the median across all years is falling
@@ -186,7 +186,7 @@ models:
       - name: water_limited_ratio
         data_tests:
           - expect_quantile_constraints:
-              name: validate_ferc1__yearly_steam_plants_sched402__water_limited_ratio__quantiles
+              name: validate_ferc1__yearly_steam_plants_sched402__water_limited_ratio
               description: |-
                 Exclude reported zeros, which almost always mean "not applicable" rather than a plant
                 with no capacity. They only appear in 2021 and later, because zeros in the older DBF
@@ -204,7 +204,7 @@ models:
       - name: not_water_limited_ratio
         data_tests:
           - expect_quantile_constraints:
-              name: validate_ferc1__yearly_steam_plants_sched402__not_water_limited_ratio__quantiles
+              name: validate_ferc1__yearly_steam_plants_sched402__not_water_limited_ratio
               description: |-
                 Exclude reported zeros, which almost always mean "not applicable" rather than a plant
                 with no capacity. They only appear in 2021 and later, because zeros in the older DBF
@@ -222,7 +222,7 @@ models:
       - name: peak_demand_ratio
         data_tests:
           - expect_quantile_constraints:
-              name: validate_ferc1__yearly_steam_plants_sched402__peak_demand_ratio__quantiles
+              name: validate_ferc1__yearly_steam_plants_sched402__peak_demand_ratio
               description: |-
                 Exclude reported zeros, which only appear in 2021 and later, because zeros in the older
                 DBF data are converted to nulls when it is extracted. See issue 5909.
@@ -239,14 +239,14 @@ models:
       - name: capability_ratio
         data_tests:
           - expect_quantile_constraints:
-              name: validate_ferc1__yearly_steam_plants_sched402__capability_ratio__median_quantiles
+              name: validate_ferc1__yearly_steam_plants_sched402__capability_ratio__median
               arguments:
                 constraints:
                   - quantile: 0.5
                     min_value: 0.9
                     max_value: 0.98
           - expect_quantile_constraints:
-              name: validate_ferc1__yearly_steam_plants_sched402__capability_ratio__tail_quantiles
+              name: validate_ferc1__yearly_steam_plants_sched402__capability_ratio__tail
               description: XBRL data (post-2021) reports 0 capability for ~22% of plants, so we exclude.
               arguments:
                 row_condition: report_year < 2021 or plant_capability_mw > 0

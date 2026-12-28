@@ -88,14 +88,14 @@ sources:
           - name: fuel_mmbtu_per_unit
             data_tests:
               - expect_quantile_constraints:
-                  name: out_eia923__monthly_boiler_fuel__fuel_mmbtu_per_unit__energy_source_quantiles
+                  name: out_eia923__monthly_boiler_fuel__fuel_mmbtu_per_unit__energy_source_code
                   description: |-
                     NG, BFG: Test natural gas and blast furnace gas separately, rather than all of the fuels
                     in the gas category together. Blast furnace gas has about a tenth of the heat content of
                     natural gas, which is why there are many legitimate values around 0.1.
                   arguments:
                     weight_column: fuel_consumed_units
-                    category_column: energy_source_code
+                    group_by: energy_source_code
                     constraints:
                       BIT:
                         - quantile: 0.05
@@ -182,10 +182,10 @@ sources:
                         - quantile: 0.95
                           max_value: 0.12
               - expect_quantile_constraints:
-                  name: out_eia923__monthly_boiler_fuel__fuel_mmbtu_per_unit__coal_oil_quantiles
+                  name: out_eia923__monthly_boiler_fuel__fuel_mmbtu_per_unit__fuel_type_code_pudl
                   arguments:
                     weight_column: fuel_consumed_units
-                    category_column: fuel_type_code_pudl
+                    group_by: fuel_type_code_pudl
                     constraints:
                       coal:
                         - quantile: 0.5
@@ -200,10 +200,10 @@ sources:
           - name: sulfur_content_pct
             data_tests:
               - expect_quantile_constraints:
-                  name: out_eia923__monthly_boiler_fuel__sulfur_content_pct__quantiles
+                  name: out_eia923__monthly_boiler_fuel__sulfur_content_pct__fuel_type_code_pudl
                   arguments:
                     weight_column: fuel_consumed_units
-                    category_column: fuel_type_code_pudl
+                    group_by: fuel_type_code_pudl
                     constraints:
                       coal:
                         - quantile: 0.05
@@ -213,10 +213,10 @@ sources:
           - name: ash_content_pct
             data_tests:
               - expect_quantile_constraints:
-                  name: out_eia923__monthly_boiler_fuel__ash_content_pct__energy_source_quantiles
+                  name: out_eia923__monthly_boiler_fuel__ash_content_pct__energy_source_code
                   arguments:
                     weight_column: fuel_consumed_units
-                    category_column: energy_source_code
+                    group_by: energy_source_code
                     constraints:
                       BIT:
                         - quantile: 0.5
@@ -231,10 +231,10 @@ sources:
                           min_value: 7.0
                           max_value: 30.0
               - expect_quantile_constraints:
-                  name: out_eia923__monthly_boiler_fuel__ash_content_pct__coal_quantiles
+                  name: out_eia923__monthly_boiler_fuel__ash_content_pct__fuel_type_code_pudl
                   arguments:
                     weight_column: fuel_consumed_units
-                    category_column: fuel_type_code_pudl
+                    group_by: fuel_type_code_pudl
                     constraints:
                       coal:
                         - quantile: 0.5

@@ -540,10 +540,10 @@ sources:
           - name: efficiency_100pct_load
             data_tests:
               - expect_quantile_constraints:
-                  name: out_eia__yearly_boilers__efficiency_100pct_load__quantiles
+                  name: out_eia__yearly_boilers__efficiency_100pct_load__boiler_fuel_code_1
                   arguments:
                     weight_column: max_steam_flow_lbs_per_hour
-                    category_column: boiler_fuel_code_1
+                    group_by: boiler_fuel_code_1
                     constraints:
                       NG:
                         - quantile: 0.08

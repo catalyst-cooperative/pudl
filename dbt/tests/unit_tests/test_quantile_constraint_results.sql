@@ -61,7 +61,7 @@ actual AS (
         "column_name",
         {"a": passing, "b's": failing, "missing": [{"quantile": 0.5, "min_value": 2}]},
         "weight_col",
-        category_column="category_col"
+        group_by="category_col"
     ) }})
     UNION ALL
     SELECT 'filtered' AS test_case, *
@@ -71,7 +71,7 @@ actual AS (
         {"a": [{"quantile": 1.0, "min_value": 3, "max_value": 3}]},
         "weight_col",
         row_condition="column_name = 3 OR column_name = 100",
-        category_column="category_col"
+        group_by="category_col"
     ) }})
 ),
 

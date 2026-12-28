@@ -87,7 +87,7 @@ models:
       - name: gas_cost_per_mmbtu
         data_tests:
           - expect_quantile_constraints:
-              name: validate_ferc1__yearly_steam_plants_fuel_by_plant_sched402__gas_cost_per_mmbtu__quantiles
+              name: validate_ferc1__yearly_steam_plants_fuel_by_plant_sched402__gas_cost_per_mmbtu
               arguments:
                 constraints:
                   - quantile: 0.05
@@ -100,7 +100,7 @@ models:
       - name: oil_cost_per_mmbtu
         data_tests:
           - expect_quantile_constraints:
-              name: validate_ferc1__yearly_steam_plants_fuel_by_plant_sched402__oil_cost_per_mmbtu__quantiles
+              name: validate_ferc1__yearly_steam_plants_fuel_by_plant_sched402__oil_cost_per_mmbtu
               arguments:
                 constraints:
                   - quantile: 0.1
@@ -113,7 +113,7 @@ models:
       - name: coal_cost_per_mmbtu
         data_tests:
           - expect_quantile_constraints:
-              name: validate_ferc1__yearly_steam_plants_fuel_by_plant_sched402__coal_cost_per_mmbtu__quantiles
+              name: validate_ferc1__yearly_steam_plants_fuel_by_plant_sched402__coal_cost_per_mmbtu
               arguments:
                 constraints:
                   - quantile: 0.1

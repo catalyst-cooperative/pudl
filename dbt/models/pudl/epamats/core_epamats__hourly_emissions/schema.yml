@@ -115,14 +115,14 @@ sources:
           - name: hg_input_rate_lb_per_tbtu
             data_tests:
               - expect_quantile_constraints:
-                  name: core_epamats__hourly_emissions__hg_input_rate_lb_per_tbtu__quantiles
+                  name: core_epamats__hourly_emissions__hg_input_rate_lb_per_tbtu__primary_fuel_type
                   description: |-
                     No test for mixed Coal, Pipeline Natural Gas and no test for pure Pipeline Natural Gas
                     -- not significant sources of Hg and very few records.
                   arguments:
                     weight_column: heat_content_mmbtu
                     row_condition: hg_input_rate_lb_per_tbtu>0.0
-                    category_column: primary_fuel_type
+                    group_by: primary_fuel_type
                     constraints:
                       Coal:
                         - quantile: 0.5
