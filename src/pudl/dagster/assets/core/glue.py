@@ -16,10 +16,15 @@ import pudl.glue.ferc1_eia
 import pudl.glue.ferc714
 import pudl.helpers
 import pudl.logging_helpers
+from pudl import PUDL_PACKAGE_DATA_PATH
 from pudl.metadata.classes import DataSource, Package
 from pudl.metadata.dtypes import apply_pudl_dtypes
 
 logger = pudl.logging_helpers.get_logger(__name__)
+
+MANUAL_EPACAMD_EIA_CROSSWALK_CSV = (
+    PUDL_PACKAGE_DATA_PATH / "glue" / "epa_eia_crosswalk_manual.csv"
+)
 
 
 @dg.multi_asset(
@@ -282,6 +287,13 @@ def core_epa__assn_eia_epacamd(
     rows, and years after 2024 get the 2024 run's rows, while the native 2018-2024 rows
     themselves are left completely unchanged.
 
+    The automated crosswalk has known gaps and errors that can't be fixed by better
+    matching logic alone, so :func:`_apply_manual_overrides` then layers on a
+    manually reviewed override table (``epa_eia_crosswalk_manual.csv``, see
+    :func:`_read_manual_epacamd_eia_crosswalk`). This runs before the fast-ETL
+    restriction below so a manual override that targets a generator outside the
+    currently loaded EIA years is filtered out the same way an automated row would be.
+
     Args:
         context: dagster keyword that provides access to resources and config. For this
             asset, this determines whether the years from the Eia860DataConfig object
@@ -325,7 +337,6 @@ def core_epa__assn_eia_epacamd(
         )
         .pipe(apply_pudl_dtypes, field_namespace="eia")
         .dropna(subset=["plant_id_eia"])
-        .pipe(correct_epa_eia_plant_id_mapping)
         .pipe(_backfill_and_forward_fill_report_years)
     )
     pudl_data_config = context.resources.global_data_config.pudl
@@ -333,6 +344,17 @@ def core_epa__assn_eia_epacamd(
         pudl_data_config.eia.eia860.years
         == pudl_data_config.eia.eia860.data_source.working_partitions["years"]
     )
+
+    crosswalk_clean = _apply_manual_overrides(
+        crosswalk_clean,
+        _read_manual_epacamd_eia_crosswalk(),
+        core_eia__entity_generators,
+        # core_eia__entity_generators only has the currently loaded EIA years'
+        # generators during fast ETL, so it can't validate every addition's target
+        # against the full universe of real generators.
+        validate_additions=processing_all_eia_years,
+    )
+
     # Restrict crosswalk for tests if running fast etl
     if not processing_all_eia_years:
         logger.info(
@@ -353,7 +375,6 @@ def core_epa__assn_eia_epacamd(
             how="inner",
             validate="m:1",
         )
-    # TODO: Add manual crosswalk cleanup from @grgmiller
     return crosswalk_clean
 
 
@@ -376,7 +397,12 @@ def _core_epa__assn_eia_epacamd_unique(
     This asset will also address conflicting matches -- a mapping that genuinely
     changed at some point within the native years, like plant_id_epa 63628's EIA
     plant ID changing between the 2018 and 2019 runs of EPA's crosswalk-matching code
-    -- by taking the match from the most recent year.
+    -- by taking the match from the most recent year. A manual override
+    (:func:`_apply_manual_overrides`) with a bounded ``start_year``/``end_year`` can
+    now also legitimately make a unit's mapping differ across years, on purpose
+    rather than by surprise, so this asset's assertions below only apply to units
+    that no manual override row touches -- a genuinely new, unreviewed automated
+    mismatch should still fail loudly here, but a reviewed, deliberate one should not.
 
     Args:
         core_epa__assn_eia_epacamd: Cleaned crosswalk with duplicate matches.
@@ -404,28 +430,44 @@ def _core_epa__assn_eia_epacamd_unique(
     )
     logger.info(f"The following crosswalk matches are duplicated: \n{one_to_many}")
 
+    # Manually reviewed units are expected to differ across years on purpose (that's
+    # the whole point of a bounded start_year/end_year override), so they're exempt
+    # from the hardcoded assertions below.
+    manually_reviewed_units = _read_manual_epacamd_eia_crosswalk()[
+        ["plant_id_epa", "emissions_unit_id_epa"]
+    ].drop_duplicates()
+    unreviewed_mismatches = one_to_many.merge(
+        manually_reviewed_units.assign(_manually_reviewed=True),
+        on=["plant_id_epa", "emissions_unit_id_epa"],
+        how="left",
+    )
+    unreviewed_mismatches = unreviewed_mismatches.loc[
+        unreviewed_mismatches["_manually_reviewed"].isna()
+    ].drop(columns="_manually_reviewed")
+
     if (
-        not one_to_many.empty
+        not unreviewed_mismatches.empty
     ):  # When running the fast ETL, there are no rows of data here.
         # Assert some expectations about the duplicated matches. This is a known,
         # narrowly-scoped case (plant_id_epa 63628's EIA plant ID changed from 2953 to
         # 63628 between the 2018 and 2019 runs of EPA's crosswalk-matching code) -- a
         # genuinely new conflict should fail loudly here rather than be silently
-        # resolved, so it gets reviewed (and, if real, added to a manual override
-        # table in a future PR).
-        affected_units = one_to_many[
+        # resolved, so it gets reviewed (and, if real, added to the manual override
+        # table).
+        affected_units = unreviewed_mismatches[
             ["plant_id_epa", "emissions_unit_id_epa"]
         ].drop_duplicates()
         assert len(affected_units) <= 8, (
             f"{len(affected_units)} units found with changes in matches over time."
         )
-        assert set(one_to_many.plant_id_eia.unique()) == {2953, 63628}
+        assert set(unreviewed_mismatches.plant_id_eia.unique()) == {2953, 63628}
         # Check there are only two distinct years of data per unit, so we can
         # unambiguously identify which to drop below.
-        assert one_to_many.report_year.nunique() == 2
+        assert unreviewed_mismatches.report_year.nunique() == 2
 
-    # For each affected unit, drop every segment except the one with the most
-    # recent report_year.
+    # For each affected unit (both the hardcoded case above and any manually
+    # reviewed one), drop every segment except the one with the most recent
+    # report_year.
     is_most_recent_segment = (
         one_to_many.groupby(["plant_id_epa", "emissions_unit_id_epa"])[
             "report_year"
@@ -437,15 +479,142 @@ def _core_epa__assn_eia_epacamd_unique(
     ).drop(columns=["report_year"])
 
 
-def correct_epa_eia_plant_id_mapping(df: pd.DataFrame) -> pd.DataFrame:
-    """Manually correct one plant ID.
+MANUAL_CROSSWALK_EDGE_COLS = [
+    "plant_id_epa",
+    "emissions_unit_id_epa",
+    "plant_id_eia",
+    "generator_id",
+]
 
-    The EPA's power sector data crosswalk incorrectly maps plant_id_epa 55248 to
-    plant_id_eia 55248, when it should be mapped to id 2847.
+
+def _read_manual_epacamd_eia_crosswalk() -> pd.DataFrame:
+    """Load the manually reviewed EPA-EIA crosswalk override table.
+
+    ``epa_eia_crosswalk_manual.csv`` is a manually reviewed set of corrections to the
+    automated EPA-EIA crosswalk (:ref:`core_epa__assn_eia_epacamd`), migrated from
+    Open Grid Emissions' equivalent table. Each row adds or removes one specific
+    ``(plant_id_epa, emissions_unit_id_epa, plant_id_eia, generator_id)`` edge -- see
+    :func:`_apply_manual_overrides` -- for every ``report_year`` within its
+    ``start_year``/``end_year`` bounds (inclusive; a blank bound is open-ended, and
+    both blank means every year the automated crosswalk covers).
+
+    Returns:
+        The manual override table, with ``mapping_type`` either ``"addition"`` or
+        ``"deletion"``.
     """
-    df.loc[df["plant_id_eia"] == 55248, "plant_id_eia"] = 2847
+    manual = pd.read_csv(
+        MANUAL_EPACAMD_EIA_CROSSWALK_CSV,
+        usecols=[*MANUAL_CROSSWALK_EDGE_COLS, "start_year", "end_year", "mapping_type"],
+    ).pipe(apply_pudl_dtypes, field_namespace="eia")
+    manual["start_year"] = manual["start_year"].astype("Int64")
+    manual["end_year"] = manual["end_year"].astype("Int64")
 
-    return df
+    unexpected_types = set(manual["mapping_type"]) - {"addition", "deletion"}
+    assert not unexpected_types, (
+        f"epa_eia_crosswalk_manual.csv has unexpected mapping_type value(s): "
+        f"{unexpected_types}"
+    )
+    return manual
+
+
+def _apply_manual_overrides(
+    crosswalk: pd.DataFrame,
+    manual_overrides: pd.DataFrame,
+    core_eia__entity_generators: pd.DataFrame,
+    validate_additions: bool,
+) -> pd.DataFrame:
+    """Apply manually reviewed addition/deletion rows to the per-year crosswalk.
+
+    Each row in ``manual_overrides`` adds or removes exactly one
+    ``(plant_id_epa, emissions_unit_id_epa, plant_id_eia, generator_id)`` edge, for
+    every ``report_year`` within its ``[start_year, end_year]`` bounds. No row ever
+    stands in for "this is the only mapping for this EPA unit/EIA generator" --
+    overrides touch only the specific edge they name, never anything else that EPA
+    unit or EIA generator is mapped to -- so a unit that legitimately feeds more than
+    one EIA generator (e.g. a shared steam turbine), or a generator fed by more than
+    one EPA unit, is unaffected by an override aimed at a different edge. A
+    correction (the automated crosswalk has a wrong mapping) is expressed as one
+    deletion row for the wrong edge plus one addition row for the right one, not a
+    single row that implicitly replaces everything for that unit.
+
+    Args:
+        crosswalk: core_epa__assn_eia_epacamd so far, after
+            :func:`_backfill_and_forward_fill_report_years`: one row per
+            ``(plant_id_epa, emissions_unit_id_epa, plant_id_eia, generator_id,
+            report_year)``.
+        manual_overrides: :func:`_read_manual_epacamd_eia_crosswalk`'s output.
+        core_eia__entity_generators: EIA generators entity table, used to validate
+            that every addition's target generator actually exists.
+        validate_additions: whether to check every addition row's target generator
+            against ``core_eia__entity_generators``. Only meaningful when that table
+            covers every EIA year (see the ``processing_all_eia_years`` caller in
+            :func:`core_epa__assn_eia_epacamd`) -- during a fast-ETL run restricted
+            to a handful of years, a true addition can legitimately target a
+            generator outside that narrow window.
+
+    Returns:
+        ``crosswalk`` with manually deleted edges removed and manually added edges
+        appended, for every ``report_year`` each override row's bounds cover.
+    """
+    additions = manual_overrides.loc[manual_overrides["mapping_type"] == "addition"]
+    deletions = manual_overrides.loc[manual_overrides["mapping_type"] == "deletion"]
+
+    if validate_additions:
+        known_generators = core_eia__entity_generators[
+            ["plant_id_eia", "generator_id"]
+        ].drop_duplicates()
+        unknown_additions = additions.merge(
+            known_generators,
+            on=["plant_id_eia", "generator_id"],
+            how="left",
+            indicator=True,
+        ).query("_merge == 'left_only'")
+        assert unknown_additions.empty, (
+            "epa_eia_crosswalk_manual.csv has addition row(s) targeting an EIA "
+            f"generator that doesn't exist:\n{unknown_additions[MANUAL_CROSSWALK_EDGE_COLS]}"
+        )
+
+    report_years = sorted(crosswalk["report_year"].unique())
+
+    def _explode_to_years(overrides: pd.DataFrame) -> pd.DataFrame:
+        """One row per (override row, report_year) its bounds cover."""
+        # pyrefly's assign() stub doesn't model a list-of-lists value, but this is
+        # the standard pandas idiom for a column to explode() right after.
+        exploded = overrides.assign(
+            report_year=[report_years] * len(overrides)  # type: ignore[bad-argument-type]
+        ).explode("report_year")
+        exploded["report_year"] = exploded["report_year"].astype(
+            crosswalk["report_year"].dtype
+        )
+        in_bounds = (
+            exploded["start_year"].isna()
+            | (exploded["report_year"] >= exploded["start_year"])
+        ) & (
+            exploded["end_year"].isna()
+            | (exploded["report_year"] <= exploded["end_year"])
+        )
+        return (
+            exploded.loc[in_bounds, [*MANUAL_CROSSWALK_EDGE_COLS, "report_year"]]
+            .drop_duplicates()
+            .reset_index(drop=True)
+        )
+
+    deletion_edges = _explode_to_years(deletions)
+    addition_edges = _explode_to_years(additions)
+
+    crosswalk = crosswalk.merge(
+        deletion_edges.assign(_manual_deletion=True),
+        how="left",
+        on=[*MANUAL_CROSSWALK_EDGE_COLS, "report_year"],
+        validate="m:1",
+    )
+    crosswalk = crosswalk.loc[crosswalk["_manual_deletion"].isna()].drop(
+        columns="_manual_deletion"
+    )
+
+    return pd.concat([crosswalk, addition_edges], ignore_index=True).pipe(
+        apply_pudl_dtypes, field_namespace="eia"
+    )
 
 
 ##############################
