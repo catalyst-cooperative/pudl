@@ -3900,7 +3900,6 @@ class HydroelectricPlantsTableTransformer(Ferc1AbstractTableTransformer):
             "capex_roads",
             "asset_retirement_cost",
             "capex_total",
-            "capex_per_mw",
         ]
         dupe_mask = (
             (df.report_year == 2019)
