@@ -55,6 +55,10 @@ Bug Fixes & Data Cleaning
 * Reverted EIA-860 2025's apparent split of Elwood Energy (``plant_id_eia`` 55199)
   into a new plant, MPH Elwood (69979), since EPA CEMS, EIA-923, and EIA-860M
   still report all nine turbines under 55199. See :issue:`5877` and :pr:`5878`.
+* Set ``capacity_factor_offshore_wind`` to null for 2016-2018 in
+  :ref:`out_vcerare__hourly_available_capacity_factor`, because the original data is
+  zero for every county and hour in those years. See issue :issue:`5926` and PR
+  :pr:`5929`.
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
