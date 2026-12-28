@@ -712,6 +712,49 @@ TRANSFORM_PARAMS = {
                         "steam_electric_generating_plant_statistics_large_plants_402_2021_c000290_cliffside",
                         1530.5,
                     ),
+                    # See issue #5913. Compare FERC Form 1 Schedule 402 across
+                    # years and the historical EIA-860 generator inventories:
+                    # https://data.catalyst.coop/pudl/out_ferc1__yearly_steam_plants_sched402
+                    # https://www.eia.gov/electricity/data/eia860/
+                    # Eight capacities appear to be in kW. Divide by 1,000 to
+                    # preserve the reported digits. The comparisons below support
+                    # the scale, but don't establish the exact MW in every case.
+                    # Linden (GT): another 2000 record reports 403.1 MW.
+                    ("f1_steam_2000_12_149_2_2", 403.134),
+                    # Greenwood: 287.56 MW in 1995-1997 and 287.57 MW in 1998.
+                    ("f1_steam_1994_12_182_0_5", 287.566),
+                    # Pion Pine (also Pinon Pine): 89 MW each year in 1997-2001.
+                    ("f1_steam_1996_12_157_1_5", 89.0),
+                    # All five Wolverine records in 1999 suggest the same unit
+                    # error. Vestaburg's 2001 EIA winter capacity was 32.7 MW,
+                    # but FERC reports 30.75 MW in 2000-2002. The exact 1999
+                    # capacity is uncertain, so we infer it from the shared error.
+                    ("f1_steam_1999_12_227_0_5", 32.747),
+                    # Hersey: historical EIA generators total about 32 MW.
+                    ("f1_steam_1999_12_227_0_2", 32.065),
+                    # Burnips: EIA generators and the 2000 filing support 27.5 MW.
+                    ("f1_steam_1999_12_227_0_4", 27.5),
+                    # Tower Diesel: 25.94 MW in 2000-2002 after rounding.
+                    ("f1_steam_1999_12_227_0_3", 25.939),
+                    # Campbell #3: Wolverine's 1.89% share of 790 MW unrestricted
+                    # capability gives 14.931 MW. This supports the inferred 15 MW,
+                    # though Wolverine reported 15.2 MW in 2000-2002. See:
+                    # https://www.wolverinepowercooperative.com/affordability/
+                    ("f1_steam_1999_12_227_0_1", 15.0),
+                    # Two apparent transcription errors:
+                    # Barry: remove the extra 1 from 17711. Both 1994 and 1996
+                    # report 1771 MW. EIA generators total 1770.7 MW and USGS
+                    # lists 1770.8 MW for Barry (Bucks) in Alabama:
+                    # https://pubs.usgs.gov/mf/1392/report.pdf#page=3
+                    ("f1_steam_1995_12_2_0_3", 1771.0),
+                    # Bruce Mansfield: remove the leading 8 from 8340 to match
+                    # 1994, 1996 and 1997. Toledo Edison's shares of units 2 and 3
+                    # yield 913.7 * (0.173 + 0.1991) = 339.99 MW. Counting the
+                    # 544 MW share once gives 1233 + 544 + 158 + 466 + 340 =
+                    # 2741 MW across owners, close to EIA's 2741.1 MW. See
+                    # Exhibit C for the leasehold interests:
+                    # https://www.sec.gov/Archives/edgar/data/53456/000103129606000044/ex_10-7.htm
+                    ("f1_steam_1995_12_175_0_3", 340.0),
                 ],
             },
         ],
