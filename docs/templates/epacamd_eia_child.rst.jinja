@@ -56,6 +56,12 @@ not just the years we've so far re-run EPA's crosswalk-matching code against. Ye
 outside that native range are backfilled/forward-filled from the nearest native
 year's matches, rather than left out; the native years themselves, including any
 genuine differences within them, are left unchanged.
+
+On top of those automated matches, PUDL also applies its own small, actively
+reviewed table of manual corrections -- distinct from CAMD's own manual match
+listing described below, which Catalyst does not maintain. See the developer
+documentation on :doc:`../dev/pudl_id_mapping` for its format and the validation
+checks it's held to.
 {% endblock %}
 
 {% block respondents_title %}

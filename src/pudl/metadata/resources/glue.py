@@ -25,6 +25,11 @@ backfilled/forward-filled from the nearest native year's matches, while the nati
 years are left completely unchanged. See
 :doc:`../dev/pudl_id_mapping` for details.
 
+A small, reviewed table of manual corrections is also layered on top of the
+automated matches, to fix known gaps and errors that better matching logic alone
+can't resolve. See the "Manual override table" section of
+:doc:`../dev/pudl_id_mapping` for its format and validation.
+
 Our version of the crosswalk clarifies some of the column names and removes unmatched
 rows. The :func:`pudl.dagster.assets.core.glue.core_epa__assn_eia_epacamd` function doc strings explain
 what changes are made from the EPA's version.""",
@@ -47,7 +52,7 @@ what changes are made from the EPA's version.""",
     "core_epa__assn_eia_epacamd_subplant_ids": {
         "description": {
             "additional_summary_text": "EPA units and EIA units/generators, at the subplant level.",
-            "additional_primary_key_text": """The primary keys would have been: plant_id_eia, generator_id, subplant_id and emissions_unit_id_epa, but there are some null records in the generator_id column. ~2 percent of all EPA CAMD records are not successfully mapped to EIA generators.""",
+            "additional_primary_key_text": """The primary keys would have been: plant_id_eia, generator_id, subplant_id and emissions_unit_id_epa, but there are some null records in the generator_id column. ~1.5 percent of all EPA CAMD records are not successfully mapped to EIA generators.""",
             "additional_details_text": """This table is an augmented version of the core_epa__assn_eia_epacamd
 crosswalk table which initially comes from the EPA's Github repo camd-eia-crosswalk:
 https://github.com/USEPA/camd-eia-crosswalk.
@@ -83,7 +88,9 @@ per year -- rebuilding it per year was found to renumber subplants unrelated to 
 real year-to-year change, since subplant_id numbering depends on the full set of
 connections seen at a plant. See :doc:`../dev/pudl_id_mapping` for details, including
 a known limitation this creates for the small number of units whose mapping
-legitimately differs across years.
+legitimately differs across years, and the manual override table layered on top of
+core_epa__assn_eia_epacamd that this table inherits, which closes gaps where an EPA
+CEMS unit otherwise has no automated match at all.
 
 But by analyzing the relationships between combustors and generators,
 as provided in the core_epa__assn_eia_epacamd crosswalk, we can identify distinct power plants.
