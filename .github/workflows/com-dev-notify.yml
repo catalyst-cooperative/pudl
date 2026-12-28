@@ -18,6 +18,7 @@ env:
   username: ""
   url: ""
   org: catalyst-cooperative
+  # Keep in sync with ignored_users in label-community.yml
   ignored_users: '["e-belfer", "krivard", "codecov-commenter"]'
 jobs:
   com-dev-notify:

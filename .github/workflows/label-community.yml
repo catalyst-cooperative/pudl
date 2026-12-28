@@ -1,0 +1,45 @@
+---
+name: label-community
+
+on:
+  issues:
+    types: [opened]
+  # pull_request_target (not pull_request) so the token can label PRs from forks.
+  # This workflow never checks out or runs code from the PR.
+  pull_request_target:
+    types: [opened]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+env:
+  org: catalyst-cooperative
+  label: community
+  # Keep in sync with ignored_users in com-dev-notify.yml
+  ignored_users: '["e-belfer", "krivard", "codecov-commenter"]'
+  username: ${{ github.event.issue.user.login || github.event.pull_request.user.login }}
+  number: ${{ github.event.issue.number || github.event.pull_request.number }}
+
+jobs:
+  label-community:
+    name: Label community issues and PRs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check if organization member
+        id: is_organization_member
+        uses: JamesSingleton/is-organization-member@1.1.0
+        with:
+          organization: ${{ env.org }}
+          username: ${{ env.username }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Add community label
+        if: >-
+          ${{ steps.is_organization_member.outputs.result == 'false' && !contains(fromJSON(env.ignored_users), env.username) && !endsWith(env.username, '[bot]') }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api --method POST \
+            "repos/${GITHUB_REPOSITORY}/issues/${number}/labels" \
+            -f "labels[]=${label}"
