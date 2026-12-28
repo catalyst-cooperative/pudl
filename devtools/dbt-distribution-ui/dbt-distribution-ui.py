@@ -261,12 +261,12 @@ def read_schema(PUDL_DBT_PATH, duckdb, pv, table_picker):
         for name, dtype in column_types.items()
         if dtype.startswith(("DOUBLE", "FLOAT", "DECIMAL")) or "INT" in dtype
     ]
-    category_columns = [
+    group_by_columns = [
         name
         for name, dtype in column_types.items()
         if dtype.startswith(("VARCHAR", "ENUM", "BOOLEAN")) or "INT" in dtype
     ]
-    return category_columns, numeric_columns, relation, table
+    return group_by_columns, numeric_columns, relation, table
 
 
 @app.cell(column=1, hide_code=True)
@@ -382,9 +382,9 @@ def show_pickers(
 
 @app.cell(column=1, hide_code=True)
 def choose_settings(
-    category_columns,
     column,
     drafts,
+    group_by_columns,
     mo,
     numeric_columns,
     remember_draft,
@@ -415,7 +415,7 @@ def choose_settings(
         [name for name in numeric_columns if name != column],
         "Weight by",
     )
-    category_picker = _pick("category_column", category_columns, "Group by")
+    category_picker = _pick("group_by", group_by_columns, "Group by")
     row_condition_box = mo.ui.text(
         value=drafts.get(draft_key, {}).get(
             "row_condition", (saved_test.row_condition or "") if saved_test else ""
@@ -473,15 +473,13 @@ def read_distribution(
     weight_picker,
 ):
     weight_column = None if weight_picker.value == NO_COLUMN else weight_picker.value
-    category_column = (
-        None if category_picker.value == NO_COLUMN else category_picker.value
-    )
+    group_by = None if category_picker.value == NO_COLUMN else category_picker.value
     row_condition = row_condition_box.value.strip() or None
 
     _error = None
     try:
         distribution = pv.weighted_distribution(
-            relation, column, weight_column, category_column, row_condition
+            relation, column, weight_column, group_by, row_condition
         )
     except duckdb.Error as err:
         _error = err
@@ -502,11 +500,11 @@ def read_distribution(
         .sort("records", "category", descending=[True, False])
         .iter_rows()
     )
-    return category_column, category_records, distribution, weight_column
+    return category_records, distribution, group_by, weight_column
 
 
 @app.cell(column=1, hide_code=True)
-def name_codes(CODE_METADATA, FOREIGN_KEYS, category_column, table):
+def name_codes(CODE_METADATA, FOREIGN_KEYS, group_by, table):
     def get_code_names(table, column):
         """Get the label and description of each code, if a column refers to a table of codes."""
         for key in FOREIGN_KEYS.get(table, []):
@@ -524,17 +522,17 @@ def name_codes(CODE_METADATA, FOREIGN_KEYS, category_column, table):
                 }
         return {}
 
-    code_names = get_code_names(table, category_column)
+    code_names = get_code_names(table, group_by)
     return (code_names,)
 
 
 @app.cell(column=1, hide_code=True)
 def choose_categories(
-    category_column,
     category_records,
     code_names,
     draft_key,
     drafts,
+    group_by,
     mo,
     remember_draft,
     saved_test,
@@ -543,9 +541,7 @@ def choose_categories(
         name = f" · {code_names[category]['label']}" if category in code_names else ""
         return f"{category}{name} ({category_records.get(category, 0):,})"
 
-    _same_column = (
-        saved_test is not None and saved_test.category_column == category_column
-    )
+    _same_column = saved_test is not None and saved_test.group_by == group_by
     _configured = list(saved_test.constraints) if _same_column else []
     category_labels = {
         _label(category): category
@@ -554,7 +550,7 @@ def choose_categories(
             *(c for c in _configured if c not in category_records),
         ]
     }
-    _draft_name = f"shown_{category_column}"
+    _draft_name = f"shown_{group_by}"
     _default = drafts.get(draft_key, {}).get(
         _draft_name, _configured or list(category_records)[:4]
     )
@@ -564,21 +560,17 @@ def choose_categories(
             label for label, category in category_labels.items() if category in _default
         ],
         full_width=True,
-        label=f"Show these values of `{category_column}` (number of records)",
+        label=f"Show these values of `{group_by}` (number of records)",
         on_change=remember_draft(draft_key, _draft_name),
     )
-    mo.Html(
-        f"<div class='test-settings'>{category_filter}</div>"
-    ) if category_column else None
+    mo.Html(f"<div class='test-settings'>{category_filter}</div>") if group_by else None
     return (category_filter,)
 
 
 @app.cell(column=0, hide_code=True)
-def read_constraints(category_column, distribution, pv, saved_test):
+def read_constraints(distribution, group_by, pv, saved_test):
     # The test's constraints only make sense for the column of categories that it uses.
-    _same_column = (
-        saved_test is not None and saved_test.category_column == category_column
-    )
+    _same_column = saved_test is not None and saved_test.group_by == group_by
     constraints = saved_test.constraints if _same_column else {}
     results = pv.evaluate_quantile_constraints(distribution, constraints)
     return constraints, results
@@ -809,11 +801,11 @@ def chart_helpers(pv):
 
 @app.cell(column=1, hide_code=True)
 def prepare_chart(
-    category_column,
     code_names,
     distribution,
     draft_key,
     get_x_range,
+    group_by,
     np,
     pl,
     pv,
@@ -862,7 +854,7 @@ def prepare_chart(
         ]
         return {
             # If this stays the same, the page updates the chart instead of making a new one.
-            "key": repr((draft_key, category_column, category, view, log_scale)),
+            "key": repr((draft_key, group_by, category, view, log_scale)),
             "category": category,
             "title": category or "All records",
             **code_names.get(category, {}),  # A label and description
@@ -888,19 +880,19 @@ def update_charts(
     COLORS,
     auto_bins_switch,
     bins_slider,
-    category_column,
     category_filter,
     chart_widget,
     charts_per_row_picker,
     constraints,
     get_page_version,
+    group_by,
     log_switch,
     prepare_chart,
     view_picker,
     x_title,
 ):
     get_page_version()  # Send the data again if the page is reloaded.
-    _shown = list(category_filter.value) if category_column else [None]
+    _shown = list(category_filter.value) if group_by else [None]
     # Always show categories that are being tested, so that failures can't be hidden.
     _shown += [category for category in constraints if category not in _shown]
     chart_widget.widget.chart_data = {

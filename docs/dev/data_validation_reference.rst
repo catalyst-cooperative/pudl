@@ -612,10 +612,10 @@ In this example, we're running quantile checks for ``out_eia__yearly_generators`
     18:39:46
     18:39:46  Completed with 1 error, 0 partial successes, and 0 warnings:
     18:39:46
-    18:39:46  Failure in test out_eia__yearly_generators__capacity_factor__gas_quantiles (models/eia/out_eia__yearly_generators/schema.yml)
+    18:39:46  Failure in test out_eia__yearly_generators__capacity_factor__fuel_type_code_pudl__gas__quantiles (models/eia/out_eia__yearly_generators/schema.yml)
     18:39:46    Got 1 result, configured to fail if != 0
     18:39:46
-    18:39:46    compiled code at target/compiled/pudl_validation_tests/models/pudl/eia/out_eia__yearly_generators/schema.yml/out_eia__yearly_generators__capacity_factor__gas_quantiles.sql
+    18:39:46    compiled code at target/compiled/pudl_validation_tests/models/pudl/eia/out_eia__yearly_generators/schema.yml/out_eia__yearly_generators__capacity_factor__fuel_type_code_pudl__gas__quantiles.sql
     18:39:46
     18:39:46  Done. PASS=23 WARN=0 ERROR=1 SKIP=0 NO-OP=0 TOTAL=24
     Traceback (most recent call last):
@@ -640,13 +640,13 @@ In this example, we're running quantile checks for ``out_eia__yearly_generators`
             f"failure contexts:\n{test_result.format_failure_contexts()}"
         )
     AssertionError: failure contexts:
-    out_eia__yearly_generators__capacity_factor__gas_quantiles:
+    out_eia__yearly_generators__capacity_factor__fuel_type_code_pudl__gas__quantiles:
 
      table: source.pudl_validation_tests.pudl.out_eia__yearly_generators
      test: expect_quantile_constraints
      column: capacity_factor
      row_condition: report_date>=CAST('2015-01-01' AS DATE) and capacity_factor<>0.0
-     category column: fuel_type_code_pudl
+     group by: fuel_type_code_pudl
      weight column: capacity_mw
      description: Historical note, EIA natural gas reporting really only becomes usable in 2015.
           |     category |  quantile |     value |       min |       max
@@ -801,19 +801,19 @@ looks the way we expect. Each constraint has a ``quantile``, and a ``min_value``
                 - quantile: 0.95
                   max_value: 2000.0
 
-Often different kinds of records have different distributions. Use ``category_column``
-to give each category its own list of constraints, and ``weight_column`` to weight the
-records:
+Often different kinds of records have different distributions. Use ``group_by`` to
+name a column of categories and give each one its own list of constraints, and
+``weight_column`` to weight the records:
 
 .. code-block:: yaml
 
     - name: fuel_mmbtu_per_unit
       data_tests:
         - expect_quantile_constraints:
-            name: out_eia923__fuel_receipts_costs__fuel_mmbtu_per_unit__quantiles
+            name: out_eia923__fuel_receipts_costs__fuel_mmbtu_per_unit__energy_source_code__quantiles
             arguments:
               weight_column: fuel_received_units
-              category_column: energy_source_code
+              group_by: energy_source_code
               constraints:
                 BIT:
                   - quantile: 0.05
@@ -833,11 +833,16 @@ records:
   need different ones have to go in separate tests.
 * Both the whole test and individual constraints can have a ``description``. Only the
   one for the whole test is shown when the test fails.
-* Give every test a ``name``, following the pattern ``<table>__<column>__quantiles``.
-  Otherwise dbt generates one from all of the arguments, which can be hundreds of
-  characters long. If a column has several quantile tests, say what's different about
-  each one, e.g. ``<table>__<column>__gas_quantiles``. Names must be unique across all
-  tables. dbt doesn't check this, but our unit tests do.
+* Give every test a ``name``, following the pattern
+  ``<table>__<column>__<group_by>__quantiles``. If there's no ``group_by``, use the
+  ``weight_column`` instead, or leave that part out if there isn't one of those either.
+  Otherwise dbt generates a name from all of the arguments, which can be hundreds of
+  characters long.
+* Don't list categories in the name, since they can change. The exception is when a
+  column has several tests that would have the same name, usually because they need
+  different row conditions. Then say what's different about each one before
+  ``__quantiles``, e.g. ``<table>__<column>__<group_by>__gas__quantiles``.
+* Names must be unique across all tables. dbt doesn't check this, but our unit tests do.
 
 .. _adding_new_tables:
 

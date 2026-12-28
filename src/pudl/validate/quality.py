@@ -176,7 +176,7 @@ class QuantileTest(BaseModel):
     """One ``expect_quantile_constraints`` test, as defined in ``schema.human.yml``.
 
     ``constraints`` maps each category to its list of constraints. If there's no
-    ``category_column``, the only key is ``None``.
+    ``group_by``, the only key is ``None``.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -189,7 +189,7 @@ class QuantileTest(BaseModel):
     config: dict[str, Any] | None = None
     weight_column: str | None = None
     row_condition: str | None = None
-    category_column: str | None = None
+    group_by: str | None = None
     constraints: dict[str | None, list[QuantileConstraint]]
 
     @model_validator(mode="after")
@@ -197,12 +197,10 @@ class QuantileTest(BaseModel):
         """Categories only make sense if we know which column they're in."""
         if not self.constraints or not all(self.constraints.values()):
             raise ValueError("A quantile test needs at least one constraint.")
-        if self.category_column is None and set(self.constraints) != {None}:
-            raise ValueError("Constraints have categories but no category_column.")
-        if self.category_column is not None and None in self.constraints:
-            raise ValueError(
-                f"Every constraint needs a category from {self.category_column}."
-            )
+        if self.group_by is None and set(self.constraints) != {None}:
+            raise ValueError("Constraints have categories but no group_by.")
+        if self.group_by is not None and None in self.constraints:
+            raise ValueError(f"Every constraint needs a category from {self.group_by}.")
         return self
 
     @classmethod
@@ -284,7 +282,7 @@ def weighted_distribution(
     relation: str,
     column: str,
     weight_column: str | None = None,
-    category_column: str | None = None,
+    group_by: str | None = None,
     row_condition: str | None = None,
 ) -> pl.DataFrame:
     """Summarize the weighted distribution of the values in a column, by category.
@@ -300,7 +298,7 @@ def weighted_distribution(
         column: Name of the numeric column to summarize.
         weight_column: Name of the numeric column to use as weights. If None, all
             records have equal weight.
-        category_column: Name of the column containing the categories. If None, all
+        group_by: Name of the column containing the categories. If None, all
             records are in one category, which is null.
         row_condition: SQL expression selecting the records to include.
 
@@ -310,7 +308,7 @@ def weighted_distribution(
         ``cumulative_weight``.
     """
     weight = f'"{weight_column}"' if weight_column else "1"
-    category = f'"{category_column}"' if category_column else "NULL"
+    category = f'"{group_by}"' if group_by else "NULL"
     condition = f"AND ({row_condition})" if row_condition else ""
     # The inputs come from our own schema files and the person running the query.
     query = f"""
@@ -328,7 +326,7 @@ def weighted_distribution(
     """  # noqa: S608
     with duckdb.connect() as con:
         distribution = con.sql(query).pl()
-    if category_column:
+    if group_by:
         distribution = distribution.filter(pl.col("category").is_not_null())
     return distribution.sort("category", "value").with_columns(
         cumulative_weight=pl.col("weight").cum_sum().over("category")

@@ -88,13 +88,13 @@ sources:
           - name: fuel_mmbtu_per_unit
             data_tests:
               - expect_quantile_constraints:
-                  name: out_eia923__generation_fuel_combined__fuel_mmbtu_per_unit__coal_oil_quantiles
+                  name: out_eia923__generation_fuel_combined__fuel_mmbtu_per_unit__fuel_type_code_pudl__quantiles
                   description: |-
                     coal: The Generation Fuel table does not break different coal types out separately, so
                     we can only test the validity of the entire suite of coal records.
                   arguments:
                     weight_column: fuel_consumed_units
-                    category_column: fuel_type_code_pudl
+                    group_by: fuel_type_code_pudl
                     constraints:
                       coal:
                         - quantile: 0.5
@@ -106,10 +106,10 @@ sources:
                         - quantile: 0.95
                           max_value: 6.6
               - expect_quantile_constraints:
-                  name: out_eia923__generation_fuel_combined__fuel_mmbtu_per_unit__dfo_quantiles
+                  name: out_eia923__generation_fuel_combined__fuel_mmbtu_per_unit__fuel_type_code_agg__quantiles
                   arguments:
                     weight_column: fuel_consumed_units
-                    category_column: fuel_type_code_agg
+                    group_by: fuel_type_code_agg
                     constraints:
                       DFO:
                         - quantile: 0.05
