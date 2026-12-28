@@ -177,3 +177,29 @@ def test_add_time_cols(lf, year, last_datetime):
     assert result["hour_of_year"].max() == 8760
     assert result["hour_of_year"].dtype == pl.Int32
     assert result["datetime_utc"].max() == last_datetime
+
+
+@pytest.mark.parametrize(
+    ("lf_name", "year", "expected"),
+    [
+        ("offshore_wind", 2017, [None, None]),
+        ("offshore_wind", 2019, [0.0, 0.0]),
+        ("onshore_wind", 2017, [0.0, 0.0]),
+    ],
+)
+def test_null_all_zero_offshore_wind(lf_name, year, expected):
+    """Only the known all-zero years of offshore wind data are nulled."""
+    cf_col = f"capacity_factor_{lf_name}"
+    result = vcerare._null_all_zero_offshore_wind(
+        pl.LazyFrame({cf_col: [0.0, 0.0]}), lf_name, year
+    ).collect()
+
+    assert result[cf_col].to_list() == expected
+    assert result[cf_col].dtype == pl.Float64
+
+
+def test_null_all_zero_offshore_wind_raises_on_corrected_data():
+    """Nonzero values in a year we expect to be all zeros raise AssertionError."""
+    lf = pl.LazyFrame({"capacity_factor_offshore_wind": [0.0, 0.5]})
+    with pytest.raises(AssertionError, match="Found 1 nonzero"):
+        vcerare._null_all_zero_offshore_wind(lf, "offshore_wind", 2016)

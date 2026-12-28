@@ -64,6 +64,12 @@ sources:
                   arguments:
                     min_value: 0.0
                     max_value: 1.1
+              - dbt_expectations.expect_column_max_to_be_between:
+                  name: vcerare_solar_pv_nonzero_every_year
+                  description: Check that no year of data is entirely zeros.
+                  arguments:
+                    min_value: 0.5
+                    group_by: [report_year]
           - name: capacity_factor_onshore_wind
             data_tests:
               - not_null
@@ -71,10 +77,25 @@ sources:
                   arguments:
                     min_value: 0.0
                     max_value: 1.0
+              - dbt_expectations.expect_column_max_to_be_between:
+                  name: vcerare_onshore_wind_nonzero_every_year
+                  description: Check that no year of data is entirely zeros.
+                  arguments:
+                    min_value: 0.5
+                    group_by: [report_year]
           - name: capacity_factor_offshore_wind
             data_tests:
-              - not_null
+              - not_null:
+                  config:
+                    where: report_year NOT IN (2016, 2017, 2018)
               - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
                     max_value: 1.0
+              - dbt_expectations.expect_column_max_to_be_between:
+                  name: vcerare_offshore_wind_nonzero_every_year
+                  description: Check that no year of data is entirely zeros.
+                  arguments:
+                    min_value: 0.5
+                    group_by: [report_year]
+                    row_condition: report_year NOT IN (2016, 2017, 2018)

@@ -79,6 +79,11 @@ In conversation with the data providers, it was determined that these values sho
 have been reported as zero and accordingly they have been updated as part of the
 transformation process.
 
+The original offshore wind data for 2016, 2017 and 2018 is zero for every county and
+hour, unlike every other year. We believe this is an error, so we have set
+``capacity_factor_offshore_wind`` to null for those years. See `issue #5926
+<https://github.com/catalyst-cooperative/pudl/issues/5926>`__.
+
 8760-hour years
 ---------------
 This data is primarily used for modeling purposes and conforms to the 8760 hour/year
