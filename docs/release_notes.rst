@@ -55,6 +55,9 @@ Bug Fixes & Data Cleaning
 * Reverted EIA-860 2025's apparent split of Elwood Energy (``plant_id_eia`` 55199)
   into a new plant, MPH Elwood (69979), since EPA CEMS, EIA-923, and EIA-860M
   still report all nine turbines under 55199. See :issue:`5877` and :pr:`5878`.
+* Fixed a column mapping error that left ``capex_per_mw`` null for all 1994-2020
+  records in :ref:`core_ferc1__yearly_hydroelectric_plants_sched406` and the output
+  tables derived from it. See issue :issue:`5927` and PR :pr:`5928`.
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^

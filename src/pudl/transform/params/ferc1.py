@@ -762,7 +762,7 @@ TRANSFORM_PARAMS = {
                     "cost_equipment": "capex_equipment",
                     "cost_roads": "capex_roads",
                     "cost_plant_total": "capex_total",
-                    "cost_per_kw": "cost_per_kw",
+                    "cost_per_kw": "capex_per_kw",
                     "expns_operations": "opex_operations",
                     "expns_water_pwr": "opex_water_for_power",
                     "expns_hydraulic": "opex_hydraulic",
