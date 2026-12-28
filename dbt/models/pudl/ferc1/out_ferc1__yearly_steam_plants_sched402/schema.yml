@@ -74,6 +74,44 @@ sources:
           - name: asset_retirement_cost
           - name: avg_num_employees
           - name: capacity_factor
+            data_tests:
+              - expect_quantile_constraints:
+                  name: out_ferc1__yearly_steam_plants_sched402__capacity_factor__quantiles
+                  arguments:
+                    weight_column: capacity_mw
+                    row_condition: capacity_factor>0.001
+                    category_column: plant_type
+                    constraints:
+                      steam:
+                        - quantile: 0.07
+                          min_value: 0.03
+                        - quantile: 0.75
+                          min_value: 0.6
+                          max_value: 0.775
+                        - quantile: 0.95
+                          max_value: 0.9
+                      combustion_turbine:
+                        - quantile: 0.63
+                          min_value: 0.02
+                          max_value: 0.1
+                        - quantile: 0.85
+                          max_value: 0.45
+                      combined_cycle:
+                        - quantile: 0.05
+                          min_value: 0.01
+                        - quantile: 0.68
+                          min_value: 0.485
+                          max_value: 0.665
+                        - quantile: 0.95
+                          max_value: 0.84
+                      nuclear:
+                        - quantile: 0.087
+                          min_value: 0.5
+                        - quantile: 0.5
+                          min_value: 0.78
+                          max_value: 0.9
+                        - quantile: 0.95
+                          max_value: 0.975
           - name: capacity_mw
             data_tests:
               - expect_quantile_constraints:

@@ -7,3 +7,42 @@ sources:
           - check_row_counts_per_partition:
               arguments:
                 partition_expr: report_year
+        columns:
+          - name: revenue_per_kwh
+            data_tests:
+              - expect_quantile_constraints:
+                  name: out_ferc1__yearly_sales_by_rate_schedules_sched304__revenue_per_kwh__quantiles
+                  arguments:
+                    weight_column: sales_mwh
+                    category_column: rate_schedule_type
+                    constraints:
+                      commercial:
+                        - quantile: 0.05
+                          min_value: 0.01
+                        - quantile: 0.5
+                          min_value: 0.08
+                          max_value: 0.12
+                        - quantile: 0.95
+                          max_value: 0.21
+                      residential:
+                        - quantile: 0.05
+                          min_value: 0.02
+                        - quantile: 0.5
+                          min_value: 0.11
+                          max_value: 0.16
+                        - quantile: 0.95
+                          max_value: 0.28
+                      industrial:
+                        - quantile: 0.5
+                          min_value: 0.05
+                          max_value: 0.08
+                        - quantile: 0.95
+                          max_value: 0.15
+                      public_lighting:
+                        - quantile: 0.085
+                          min_value: 0.03
+                        - quantile: 0.5
+                          min_value: 0.14
+                          max_value: 0.22
+                        - quantile: 0.95
+                          max_value: 0.44

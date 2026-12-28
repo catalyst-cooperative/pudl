@@ -26,6 +26,28 @@ sources:
               - dbt_expectations.expect_column_min_to_be_between:
                   arguments:
                     min_value: 0.0
+              - expect_quantile_constraints:
+                  name: core_eia861__yearly_reliability__caidi_wo_major_event_days_minutes__quantiles
+                  arguments:
+                    weight_column: customers
+                    category_column: standard
+                    constraints:
+                      ieee_standard:
+                        - quantile: 0.05
+                          min_value: 55.0
+                        - quantile: 0.5
+                          min_value: 90.0
+                          max_value: 120.0
+                        - quantile: 0.943
+                          max_value: 187.5
+                      other_standard:
+                        - quantile: 0.05
+                          min_value: 40.0
+                        - quantile: 0.5
+                          min_value: 90.0
+                          max_value: 120.0
+                        - quantile: 0.95
+                          max_value: 190.0
           - name: customers
             data_tests:
               - dbt_expectations.expect_column_min_to_be_between:
@@ -51,6 +73,28 @@ sources:
               - dbt_expectations.expect_column_min_to_be_between:
                   arguments:
                     min_value: 0.0
+              - expect_quantile_constraints:
+                  name: core_eia861__yearly_reliability__saidi_wo_major_event_days_minutes__quantiles
+                  arguments:
+                    weight_column: customers
+                    category_column: standard
+                    constraints:
+                      ieee_standard:
+                        - quantile: 0.05
+                          min_value: 20.0
+                        - quantile: 0.5
+                          min_value: 80.0
+                          max_value: 130.0
+                        - quantile: 0.95
+                          max_value: 280.0
+                      other_standard:
+                        - quantile: 0.19
+                          min_value: 26.0
+                        - quantile: 0.5
+                          min_value: 60.0
+                          max_value: 110.0
+                        - quantile: 0.944
+                          max_value: 250.0
           - name: saifi_w_major_event_days_customers
             data_tests:
               - dbt_expectations.expect_column_min_to_be_between:
@@ -67,3 +111,25 @@ sources:
               - dbt_expectations.expect_column_min_to_be_between:
                   arguments:
                     min_value: 0.0
+              - expect_quantile_constraints:
+                  name: core_eia861__yearly_reliability__saifi_wo_major_event_days_customers__quantiles
+                  arguments:
+                    weight_column: customers
+                    category_column: standard
+                    constraints:
+                      ieee_standard:
+                        - quantile: 0.05
+                          min_value: 0.3
+                        - quantile: 0.5
+                          min_value: 0.8
+                          max_value: 1.1
+                        - quantile: 0.95
+                          max_value: 2.0
+                      other_standard:
+                        - quantile: 0.17
+                          min_value: 0.3
+                        - quantile: 0.5
+                          min_value: 0.7
+                          max_value: 1.1
+                        - quantile: 0.95
+                          max_value: 2.2
