@@ -282,7 +282,7 @@ sources:
           - name: capacity_factor
             data_tests:
               - expect_quantile_constraints:
-                  name: out_eia__yearly_generators__capacity_factor__fuel_type_code_pudl__gas
+                  name: out_eia__yearly_generators__capacity_factor__fuel_type_code_pudl__gas__quantiles
                   description: Historical note, EIA natural gas reporting really only becomes usable in 2015.
                   arguments:
                     weight_column: capacity_mw
@@ -298,7 +298,7 @@ sources:
                         - quantile: 0.95
                           max_value: 0.95
               - expect_quantile_constraints:
-                  name: out_eia__yearly_generators__capacity_factor__fuel_type_code_pudl__coal
+                  name: out_eia__yearly_generators__capacity_factor__fuel_type_code_pudl__coal__quantiles
                   arguments:
                     weight_column: capacity_mw
                     row_condition: capacity_factor<>0.0
@@ -316,7 +316,7 @@ sources:
           - name: fuel_cost_per_mmbtu
             data_tests:
               - expect_quantile_constraints:
-                  name: out_eia__yearly_generators__fuel_cost_per_mmbtu__fuel_type_code_pudl__coal
+                  name: out_eia__yearly_generators__fuel_cost_per_mmbtu__fuel_type_code_pudl__coal__quantiles
                   arguments:
                     weight_column: total_mmbtu
                     group_by: fuel_type_code_pudl
@@ -330,7 +330,7 @@ sources:
                         - quantile: 0.95
                           max_value: 4.5
               - expect_quantile_constraints:
-                  name: out_eia__yearly_generators__fuel_cost_per_mmbtu__fuel_type_code_pudl__gas
+                  name: out_eia__yearly_generators__fuel_cost_per_mmbtu__fuel_type_code_pudl__gas__quantiles
                   description: Historical note, EIA natural gas reporting really only becomes usable in 2015.
                   arguments:
                     weight_column: total_mmbtu
@@ -348,7 +348,7 @@ sources:
           - name: fuel_cost_per_mwh
             data_tests:
               - expect_quantile_constraints:
-                  name: out_eia__yearly_generators__fuel_cost_per_mwh__fuel_type_code_pudl__coal
+                  name: out_eia__yearly_generators__fuel_cost_per_mwh__fuel_type_code_pudl__coal__quantiles
                   arguments:
                     weight_column: net_generation_mwh
                     group_by: fuel_type_code_pudl
@@ -362,7 +362,7 @@ sources:
                         - quantile: 0.95
                           max_value: 50.0
               - expect_quantile_constraints:
-                  name: out_eia__yearly_generators__fuel_cost_per_mwh__fuel_type_code_pudl__gas
+                  name: out_eia__yearly_generators__fuel_cost_per_mwh__fuel_type_code_pudl__gas__quantiles
                   description: Historical note, EIA natural gas reporting really only becomes usable in 2015.
                   arguments:
                     weight_column: net_generation_mwh
@@ -380,7 +380,7 @@ sources:
           - name: unit_heat_rate_mmbtu_per_mwh
             data_tests:
               - expect_quantile_constraints:
-                  name: out_eia__yearly_generators__unit_heat_rate_mmbtu_per_mwh__fuel_type_code_pudl__gas
+                  name: out_eia__yearly_generators__unit_heat_rate_mmbtu_per_mwh__fuel_type_code_pudl__gas__quantiles
                   description: Historical note, EIA natural gas reporting really only becomes usable in 2015.
                   arguments:
                     weight_column: net_generation_mwh
@@ -396,7 +396,7 @@ sources:
                         - quantile: 0.95
                           max_value: 13.0
               - expect_quantile_constraints:
-                  name: out_eia__yearly_generators__unit_heat_rate_mmbtu_per_mwh__fuel_type_code_pudl__coal
+                  name: out_eia__yearly_generators__unit_heat_rate_mmbtu_per_mwh__fuel_type_code_pudl__coal__quantiles
                   arguments:
                     weight_column: net_generation_mwh
                     group_by: fuel_type_code_pudl

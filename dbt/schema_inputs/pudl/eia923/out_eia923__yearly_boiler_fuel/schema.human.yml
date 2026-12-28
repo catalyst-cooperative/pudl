@@ -11,7 +11,7 @@ sources:
           - name: fuel_mmbtu_per_unit
             data_tests:
               - expect_quantile_constraints:
-                  name: out_eia923__yearly_boiler_fuel__fuel_mmbtu_per_unit__energy_source_code
+                  name: out_eia923__yearly_boiler_fuel__fuel_mmbtu_per_unit__energy_source_code__quantiles
                   description: |-
                     NG, BFG: Test natural gas and blast furnace gas separately, rather than all of the fuels
                     in the gas category together. Blast furnace gas has about a tenth of the heat content of
@@ -87,7 +87,7 @@ sources:
                         - quantile: 0.95
                           max_value: 16.1
               - expect_quantile_constraints:
-                  name: out_eia923__yearly_boiler_fuel__fuel_mmbtu_per_unit__fuel_type_code_pudl
+                  name: out_eia923__yearly_boiler_fuel__fuel_mmbtu_per_unit__fuel_type_code_pudl__quantiles
                   arguments:
                     weight_column: fuel_consumed_units
                     group_by: fuel_type_code_pudl
@@ -104,7 +104,7 @@ sources:
           - name: sulfur_content_pct
             data_tests:
               - expect_quantile_constraints:
-                  name: out_eia923__yearly_boiler_fuel__sulfur_content_pct__fuel_type_code_pudl
+                  name: out_eia923__yearly_boiler_fuel__sulfur_content_pct__fuel_type_code_pudl__quantiles
                   arguments:
                     weight_column: fuel_consumed_units
                     group_by: fuel_type_code_pudl
@@ -120,7 +120,7 @@ sources:
           - name: ash_content_pct
             data_tests:
               - expect_quantile_constraints:
-                  name: out_eia923__yearly_boiler_fuel__ash_content_pct__energy_source_code
+                  name: out_eia923__yearly_boiler_fuel__ash_content_pct__energy_source_code__quantiles
                   arguments:
                     weight_column: fuel_consumed_units
                     group_by: energy_source_code
@@ -150,7 +150,7 @@ sources:
                         - quantile: 0.95
                           max_value: 30.0
               - expect_quantile_constraints:
-                  name: out_eia923__yearly_boiler_fuel__ash_content_pct__fuel_type_code_pudl
+                  name: out_eia923__yearly_boiler_fuel__ash_content_pct__fuel_type_code_pudl__quantiles
                   arguments:
                     weight_column: fuel_consumed_units
                     group_by: fuel_type_code_pudl

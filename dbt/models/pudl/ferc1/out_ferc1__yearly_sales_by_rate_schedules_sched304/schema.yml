@@ -39,7 +39,7 @@ sources:
           - name: revenue_per_kwh
             data_tests:
               - expect_quantile_constraints:
-                  name: out_ferc1__yearly_sales_by_rate_schedules_sched304__revenue_per_kwh__rate_schedule_type
+                  name: out_ferc1__yearly_sales_by_rate_schedules_sched304__revenue_per_kwh__rate_schedule_type__quantiles
                   arguments:
                     weight_column: sales_mwh
                     group_by: rate_schedule_type

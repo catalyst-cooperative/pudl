@@ -47,7 +47,7 @@ sources:
           - name: capacity_factor
             data_tests:
               - expect_quantile_constraints:
-                  name: out_ferc1__yearly_hydroelectric_plants_sched406__capacity_factor__plant_type
+                  name: out_ferc1__yearly_hydroelectric_plants_sched406__capacity_factor__plant_type__quantiles
                   arguments:
                     weight_column: capacity_mw
                     row_condition: capacity_factor>0.0
@@ -101,7 +101,7 @@ sources:
           - name: opex_per_mwh
             data_tests:
               - expect_quantile_constraints:
-                  name: out_ferc1__yearly_hydroelectric_plants_sched406__opex_per_mwh__plant_type
+                  name: out_ferc1__yearly_hydroelectric_plants_sched406__opex_per_mwh__plant_type__quantiles
                   description: |-
                     No lower tail limits on one-sided distributions. No tests on hydro category, which only
                     has a few dozen records.

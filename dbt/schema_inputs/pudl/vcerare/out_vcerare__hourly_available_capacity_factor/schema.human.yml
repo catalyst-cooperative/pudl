@@ -65,7 +65,7 @@ sources:
                     min_value: 0.0
                     max_value: 1.1
               - expect_quantile_constraints:
-                  name: out_vcerare__hourly_available_capacity_factor__capacity_factor_solar_pv
+                  name: out_vcerare__hourly_available_capacity_factor__capacity_factor_solar_pv__quantiles
                   arguments:
                     row_condition: capacity_factor_solar_pv>0.0
                     constraints:
@@ -84,7 +84,7 @@ sources:
                     min_value: 0.0
                     max_value: 1.0
               - expect_quantile_constraints:
-                  name: out_vcerare__hourly_available_capacity_factor__capacity_factor_onshore_wind
+                  name: out_vcerare__hourly_available_capacity_factor__capacity_factor_onshore_wind__quantiles
                   arguments:
                     row_condition: capacity_factor_onshore_wind>0.0
                     constraints:
@@ -103,7 +103,7 @@ sources:
                     min_value: 0.0
                     max_value: 1.0
               - expect_quantile_constraints:
-                  name: out_vcerare__hourly_available_capacity_factor__capacity_factor_offshore_wind
+                  name: out_vcerare__hourly_available_capacity_factor__capacity_factor_offshore_wind__quantiles
                   arguments:
                     row_condition: capacity_factor_offshore_wind>0.0
                     constraints:

@@ -42,7 +42,7 @@ sources:
                   arguments:
                     min_value: 0.0
               - expect_quantile_constraints:
-                  name: core_eia861__yearly_reliability__caidi_wo_major_event_days_minutes__standard
+                  name: core_eia861__yearly_reliability__caidi_wo_major_event_days_minutes__standard__quantiles
                   arguments:
                     weight_column: customers
                     group_by: standard
@@ -94,7 +94,7 @@ sources:
                   arguments:
                     min_value: 0.0
               - expect_quantile_constraints:
-                  name: core_eia861__yearly_reliability__saidi_wo_major_event_days_minutes__standard
+                  name: core_eia861__yearly_reliability__saidi_wo_major_event_days_minutes__standard__quantiles
                   arguments:
                     weight_column: customers
                     group_by: standard
@@ -132,7 +132,7 @@ sources:
                   arguments:
                     min_value: 0.0
               - expect_quantile_constraints:
-                  name: core_eia861__yearly_reliability__saifi_wo_major_event_days_customers__standard
+                  name: core_eia861__yearly_reliability__saifi_wo_major_event_days_customers__standard__quantiles
                   arguments:
                     weight_column: customers
                     group_by: standard
