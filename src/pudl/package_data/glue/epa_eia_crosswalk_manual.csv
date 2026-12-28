@@ -3,7 +3,30 @@ plant_id_epa,emissions_unit_id_epa,plant_id_eia,generator_id,start_year,end_year
 147,K-2,147,KY2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 160,5,160,GT5,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
 160,6,160,GT6,,,addition,Greg Miller (OGE),2026-08-12,CAMPD Facility database mapping
+228,10,228,7,2003,,addition,Greg Miller (OGE),2026-12-27,EIA-860 generator ID was renamed from the old descriptive ID to the modern numeric ID starting in the 2003 report year (plant-wide convention change -- EPA CEMS unit IDs did not change across this boundary).
+228,10,228,CC07,,2002,addition,Greg Miller (OGE),2026-12-27,EIA-860 generator ID was renamed from the old descriptive ID to the modern numeric ID starting in the 2003 report year (plant-wide convention change -- EPA CEMS unit IDs did not change across this boundary).
+228,9,228,6,2003,,addition,Greg Miller (OGE),2026-12-27,EIA-860 generator ID was renamed from the old descriptive ID to the modern numeric ID starting in the 2003 report year (plant-wide convention change -- EPA CEMS unit IDs did not change across this boundary).
+228,9,228,CC06,,2002,addition,Greg Miller (OGE),2026-12-27,EIA-860 generator ID was renamed from the old descriptive ID to the modern numeric ID starting in the 2003 report year (plant-wide convention change -- EPA CEMS unit IDs did not change across this boundary).
 247,7,247,4,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+259,1,259,1,2003,,addition,Greg Miller (OGE),2026-12-27,EIA-860 generator ID was renamed from the old descriptive ID to the modern numeric ID starting in the 2003 report year (plant-wide convention change -- EPA CEMS unit IDs did not change across this boundary).
+259,1,259,GEN1,,2002,addition,Greg Miller (OGE),2026-12-27,EIA-860 generator ID was renamed from the old descriptive ID to the modern numeric ID starting in the 2003 report year (plant-wide convention change -- EPA CEMS unit IDs did not change across this boundary).
+259,2,259,2,2003,,addition,Greg Miller (OGE),2026-12-27,EIA-860 generator ID was renamed from the old descriptive ID to the modern numeric ID starting in the 2003 report year (plant-wide convention change -- EPA CEMS unit IDs did not change across this boundary).
+259,2,259,GEN2,,2002,addition,Greg Miller (OGE),2026-12-27,EIA-860 generator ID was renamed from the old descriptive ID to the modern numeric ID starting in the 2003 report year (plant-wide convention change -- EPA CEMS unit IDs did not change across this boundary).
+259,3,259,3,2003,,addition,Greg Miller (OGE),2026-12-27,EIA-860 generator ID was renamed from the old descriptive ID to the modern numeric ID starting in the 2003 report year (plant-wide convention change -- EPA CEMS unit IDs did not change across this boundary).
+259,3,259,GEN3,,2002,addition,Greg Miller (OGE),2026-12-27,EIA-860 generator ID was renamed from the old descriptive ID to the modern numeric ID starting in the 2003 report year (plant-wide convention change -- EPA CEMS unit IDs did not change across this boundary).
+259,4,259,4,2003,,addition,Greg Miller (OGE),2026-12-27,EIA-860 generator ID was renamed from the old descriptive ID to the modern numeric ID starting in the 2003 report year (plant-wide convention change -- EPA CEMS unit IDs did not change across this boundary).
+259,4,259,GEN4,,2002,addition,Greg Miller (OGE),2026-12-27,EIA-860 generator ID was renamed from the old descriptive ID to the modern numeric ID starting in the 2003 report year (plant-wide convention change -- EPA CEMS unit IDs did not change across this boundary).
+271,5,271,5,2003,,addition,Greg Miller (OGE),2026-12-27,EIA-860 generator ID was renamed from the old descriptive ID to the modern numeric ID starting in the 2003 report year (plant-wide convention change -- EPA CEMS unit IDs did not change across this boundary).
+271,5,271,PP05,,2002,addition,Greg Miller (OGE),2026-12-27,EIA-860 generator ID was renamed from the old descriptive ID to the modern numeric ID starting in the 2003 report year (plant-wide convention change -- EPA CEMS unit IDs did not change across this boundary).
+271,6,271,6,2003,,addition,Greg Miller (OGE),2026-12-27,EIA-860 generator ID was renamed from the old descriptive ID to the modern numeric ID starting in the 2003 report year (plant-wide convention change -- EPA CEMS unit IDs did not change across this boundary).
+271,6,271,PP06,,2002,addition,Greg Miller (OGE),2026-12-27,EIA-860 generator ID was renamed from the old descriptive ID to the modern numeric ID starting in the 2003 report year (plant-wide convention change -- EPA CEMS unit IDs did not change across this boundary).
+271,7,271,7,2003,,addition,Greg Miller (OGE),2026-12-27,EIA-860 generator ID was renamed from the old descriptive ID to the modern numeric ID starting in the 2003 report year (plant-wide convention change -- EPA CEMS unit IDs did not change across this boundary).
+271,7,271,PP07,,2002,addition,Greg Miller (OGE),2026-12-27,EIA-860 generator ID was renamed from the old descriptive ID to the modern numeric ID starting in the 2003 report year (plant-wide convention change -- EPA CEMS unit IDs did not change across this boundary).
+273,3-1,273,3,2003,,addition,Greg Miller (OGE),2026-12-27,EIA-860 generator ID was renamed from the old descriptive ID to the modern numeric ID starting in the 2003 report year (plant-wide convention change -- EPA CEMS unit IDs did not change across this boundary).
+273,3-1,273,PT03,,2002,addition,Greg Miller (OGE),2026-12-27,EIA-860 generator ID was renamed from the old descriptive ID to the modern numeric ID starting in the 2003 report year (plant-wide convention change -- EPA CEMS unit IDs did not change across this boundary).
+310,1,310,ST1,2003,,addition,Greg Miller (OGE),2026-12-27,EIA-860 generator ID was renamed from the old descriptive ID to the modern numeric ID starting in the 2003 report year (plant-wide convention change -- EPA CEMS unit IDs did not change across this boundary).
+310,1,310,1,,2002,addition,Greg Miller (OGE),2026-12-27,EIA-860 generator ID was renamed from the old descriptive ID to the modern numeric ID starting in the 2003 report year (plant-wide convention change -- EPA CEMS unit IDs did not change across this boundary).
+310,2,310,2,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
 310,3,310,3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 310,4,310,4,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 315,CT1,62115,1A,,,addition,Greg Miller (OGE),2023-12-16,"Matched based on plant name, prime mover, and generation. Plant 315 is ""AES Alamitos LLC"" while plant 62115 is ""AES Alamitos Energy Center"""
@@ -20,6 +43,10 @@ plant_id_epa,emissions_unit_id_epa,plant_id_eia,generator_id,start_year,end_year
 548,1,548,1,,,addition,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
 548,10,548,10,,,addition,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
 548,2,548,2,,,addition,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
+591,11,591,CHCH,,2008,addition,Greg Miller (OGE),2026-12-27,CHCH (56 MW) was split into CH11 and CH14 (26 MW each) in EIA-860 starting the 2009 report year; confirmed via 2008 fuel consumption -- EIA-923 CHCH (4792 mmbtu) matches EPA CEMS units 11+14 combined (4793 mmbtu).
+591,11,591,CH11,,2008,deletion,Greg Miller (OGE),2026-12-27,"Automated crosswalk backfills the native year match (CH11) to years before 2009, but CH11 did not exist in EIA-860 until the 2009 report year -- see the CHCH addition for this unit."
+591,14,591,CHCH,,2008,addition,Greg Miller (OGE),2026-12-27,CHCH (56 MW) was split into CH11 and CH14 (26 MW each) in EIA-860 starting the 2009 report year; confirmed via 2008 fuel consumption -- EIA-923 CHCH (4792 mmbtu) matches EPA CEMS units 11+14 combined (4793 mmbtu).
+591,14,591,CH14,,2008,deletion,Greg Miller (OGE),2026-12-27,"Automated crosswalk backfills the native year match (CH14) to years before 2009, but CH14 did not exist in EIA-860 until the 2009 report year -- see the CHCH addition for this unit."
 596,10,596,MAD,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 603,15,603,15,,,addition,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
 603,16,603,16,,,addition,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
@@ -168,6 +195,13 @@ plant_id_epa,emissions_unit_id_epa,plant_id_eia,generator_id,start_year,end_year
 2539,2,2539,2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 2539,3,2539,3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 2539,4,2539,4,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+2549,63,2549,63,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
+2549,64,2549,64,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
+2549,65,2549,65,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
+2549,66,2549,66,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
+2549,67,2549,67,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
+2549,68,2549,S68,2003,,addition,Greg Miller (OGE),2026-12-27,EIA-860 generator ID was renamed from the old descriptive ID to the modern numeric ID starting in the 2003 report year (plant-wide convention change -- EPA CEMS unit IDs did not change across this boundary).
+2549,68,2549,68,,2002,addition,Greg Miller (OGE),2026-12-27,EIA-860 generator ID was renamed from the old descriptive ID to the modern numeric ID starting in the 2003 report year (plant-wide convention change -- EPA CEMS unit IDs did not change across this boundary).
 2594,3,2594,3,,,addition,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
 2629,3,2629,3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 2629,4,2629,4,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
@@ -196,6 +230,8 @@ plant_id_epa,emissions_unit_id_epa,plant_id_eia,generator_id,start_year,end_year
 3006,8,3006,GEN2,2025,,addition,Greg Miller (OGE),2026-12-19,"EPA has reported this unit under Anadarko (3006) since it came online in 2001, while EIA reported it under WFEC GenCo (55655) from 2001 to 2024. EIA-860 and EIA-923 moved it into Anadarko (3006) in 2025"
 3148,1,3148,1,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 3148,2,3148,2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+3176,4,56397,4,2005,,addition,Greg Miller (OGE),2026-12-27,"EIA split off generator 4 into its own plant_id_eia (56397, ""Hunlock Unit 4"") starting the 2005 report year; before that it was generator 4 at plant_id_eia 3176 (""Hunlock Power Station""), same 44.0 MW capacity."
+3176,4,3176,4,,2004,addition,Greg Miller (OGE),2026-12-27,"EIA split off generator 4 into its own plant_id_eia (56397, ""Hunlock Unit 4"") starting the 2005 report year; before that it was generator 4 at plant_id_eia 3176 (""Hunlock Power Station""), same 44.0 MW capacity."
 3176,6,3176,6,,,addition,Greg Miller (OGE),2022-09-23,CAMD_UNIT_ID matches EIA_GENERATOR_ID
 3264,4C,3264,4,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 3264,5C,3264,5,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
@@ -312,6 +348,13 @@ plant_id_epa,emissions_unit_id_epa,plant_id_eia,generator_id,start_year,end_year
 10025,2C,10025,15TG,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 10025,2D,10025,16TG,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 10030,1,10030,COG1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10071,BLR01A,10071,GEN1,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
+10071,BLR01B,10071,GEN1,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
+10071,BLR01C,10071,GEN1,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
+10071,BLR02A,10071,GEN2,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
+10071,BLR02B,10071,GEN2,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
+10071,BLR02C,10071,GEN2,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
+10111,EUBHB9,10111,GEN1,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
 10114,B101,10114,T-2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 10114,B101,10114,T-3,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 10114,B101,10114,T-4,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
@@ -330,6 +373,8 @@ plant_id_epa,emissions_unit_id_epa,plant_id_eia,generator_id,start_year,end_year
 10298,CG803,10298,GEN3,2015,,deletion,Greg Miller (OGE),2026-12-27,Automated crosswalk never advances past GEN3 even after the generator was renamed in EIA-860; removes the stale duplicate for the years the addition's GT equivalent covers.
 10298,CG804,10298,GT4,2019,,addition,Greg Miller (OGE),2024-11-23,Repower of existing generator_id GEN_4
 10298,CG804,10298,GEN4,2019,,deletion,Greg Miller (OGE),2026-12-27,Automated crosswalk never advances past GEN4 even after the generator was renamed in EIA-860; removes the stale duplicate for the years the addition's GT equivalent covers.
+10381,BLR01A,10381,GEN1,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
+10381,BLR01B,10381,GEN1,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
 10474,501,54995,17TG,,,addition,Ben RdO (OGE),2024-12-18,Matched based on boiler_id and EIA-860 BGA table
 10474,502,54995,17TG,,,addition,Ben RdO (OGE),2024-12-18,Matched based on boiler_id and EIA-860 BGA table
 10474,503,54995,17TG,,,addition,Ben RdO (OGE),2024-12-18,Matched based on boiler_id and EIA-860 BGA table
@@ -346,6 +391,8 @@ plant_id_epa,emissions_unit_id_epa,plant_id_eia,generator_id,start_year,end_year
 10672,CBA,10672,GEN1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 10672,CBB,10672,GEN1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 10672,CBC,10672,GEN1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+10675,UNITA,10675,GEN1,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
+10675,UNITB,10675,GEN1,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
 10676,32,10676,GEN2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 10676,32,10676,GEN3,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 10676,33,10676,GEN2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
@@ -386,6 +433,7 @@ plant_id_epa,emissions_unit_id_epa,plant_id_eia,generator_id,start_year,end_year
 50130,35,50130,GEN2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 50189,1,50189,TG7,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 50189,1,50189,TG8,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+50202,1,50202,GEN1,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
 50245,GTX017,50245,ABB,,,addition,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
 50245,GTX017,50245,GE,,,addition,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
 50245,GTX017,50245,GT,,,addition,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
@@ -447,6 +495,7 @@ plant_id_epa,emissions_unit_id_epa,plant_id_eia,generator_id,start_year,end_year
 52130,1SPS15,52130,17TG,,,addition,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
 52130,1SPS16,52130,17TG,,,addition,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
 52130,1SPS17,52130,17TG,,,addition,Greg Miller (OGE),2022-09-23,CAMD_GENERATOR_ID matches EIA_GENERATOR_ID
+54035,1,54035,GEN1,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
 54088,N01PB,54088,GEN1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 54138,1GTDB,54138,GTG,,,addition,Ben RdO (OGE),2024-12-18,CAMPD Facility database mapping
 54144,31,54144,GEN1,,,addition,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
@@ -459,17 +508,26 @@ plant_id_epa,emissions_unit_id_epa,plant_id_eia,generator_id,start_year,end_year
 54425,2,54425,GT2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 54532,6,54532,2WH,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 54532,9,54532,2WH,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+54571,1,54571,GEN1,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
+54571,1,54571,GEN3,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
+54571,2,54571,GEN2,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
+54571,2,54571,GEN3,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
 54586,1,54586,V643,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 54657,1,54657,NO1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 54658,1,54658,CT,,,addition,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
 54658,1,54658,ST,,,addition,Greg Miller (OGE),2024-12-07,EPA crosswalk generator matches generator_id
 54658,6,55833,CTP,,2008,addition,Greg Miller (OGE),2024-12-08,"Matches CAMPD mapping of generator at plant of same name, changes plant ID in 2009"
+54755,2,54755,GEN2,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
 55082,AA-001,55082,1,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 55082,AA-002,55082,2,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 55082,AA-003,55082,3,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 55082,AA-004,55082,4,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 55082,AA-005,55082,5,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
 55082,AA-006,55082,6,,,addition,Greg Miller (OGE),2024-12-08,CAMPD Facility database mapping
+55098,1,55098,GEN1,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
+55098,1,55098,GEN3,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
+55098,2,55098,GEN2,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
+55098,2,55098,GEN3,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
 55174,1,55174,GEN1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 55219,S01,55219,1,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 55219,S02,55219,2,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
@@ -534,6 +592,8 @@ plant_id_epa,emissions_unit_id_epa,plant_id_eia,generator_id,start_year,end_year
 55373,CT6,55373,CT6,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 55373,CT7,55373,CT7,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
 55373,CT8,55373,CT8,,,addition,Greg Miller (OGE),2026-11-21,CAMPD Facility database mapping
+55422,CT1,55422,DES1,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
+55422,CT2,55422,DES2,,,addition,Greg Miller (OGE),2026-12-27,CAMPD Facility database mapping
 55481,1,55481,GT1,,2012,addition,Greg Miller (OGE),2024-12-13,Changes plant ID in 2013
 55481,1,55481,ST1,,2012,addition,Greg Miller (OGE),2024-12-13,Changes plant ID in 2013
 55481,1,58557,GT1,,2012,deletion,Greg Miller (OGE),2024-12-13,Changes plant ID in 2013

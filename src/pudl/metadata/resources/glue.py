@@ -52,7 +52,7 @@ what changes are made from the EPA's version.""",
     "core_epa__assn_eia_epacamd_subplant_ids": {
         "description": {
             "additional_summary_text": "EPA units and EIA units/generators, at the subplant level.",
-            "additional_primary_key_text": """The primary keys would have been: plant_id_eia, generator_id, subplant_id and emissions_unit_id_epa, but there are some null records in the generator_id column. ~1.5 percent of all EPA CAMD records are not successfully mapped to EIA generators.""",
+            "additional_primary_key_text": """The primary keys would have been: plant_id_eia, generator_id, subplant_id and emissions_unit_id_epa, but there are some null records in the generator_id column. Every EPA CAMD unit is successfully mapped to an EIA generator; the ~1.5 percent of records with a null generator_id are EIA generators added for coverage (see :func:`pudl.dagster.assets.core.glue.core_epa__assn_eia_epacamd_subplant_ids`) that have no corresponding EPA CAMD unit at all, i.e. they don't report to CEMS.""",
             "additional_details_text": """This table is an augmented version of the core_epa__assn_eia_epacamd
 crosswalk table which initially comes from the EPA's Github repo camd-eia-crosswalk:
 https://github.com/USEPA/camd-eia-crosswalk.

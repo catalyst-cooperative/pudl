@@ -41,7 +41,7 @@ EPA-EIA Crosswalk
   unchanged by this work. See issue :issue:`5777`.
 * Layered a small, reviewed manual override table, seeded from `Open Grid Emissions
   <https://github.com/singularity-energy/open-grid-emissions>`__'s corrections, on
-  top of the automated crosswalk, closing a 105-unit coverage gap and fixing known
+  top of the automated crosswalk, closing a 149-unit coverage gap and fixing known
   mismatches. See issue :issue:`5776`.
 
 Documentation
