@@ -514,7 +514,342 @@ def _read_manual_epacamd_eia_crosswalk() -> pd.DataFrame:
         f"epa_eia_crosswalk_manual.csv has unexpected mapping_type value(s): "
         f"{unexpected_types}"
     )
+    _validate_manual_overrides_schema(manual)
     return manual
+
+
+def _validate_manual_overrides_schema(manual: pd.DataFrame) -> None:
+    """Check epa_eia_crosswalk_manual.csv for internal consistency.
+
+    Five checks, all purely within the manual override table itself -- no automated
+    crosswalk data needed:
+
+    * no exact duplicate rows;
+    * ``start_year <= end_year`` whenever both are set;
+    * no two rows declare the same edge with the same ``mapping_type`` over
+      overlapping years -- an ambiguous duplicate, which should be merged into one
+      row or have one of the two removed;
+    * no row adds an edge that another row deletes over overlapping years -- a
+      self-contradiction (the edge can't be both present and absent in the same
+      year);
+    * when an EPA unit's addition rows target more than one EIA generator over
+      time, the distinct year-ranges those targets cover must tile the timeline
+      cleanly, with no gap or overlap between consecutive ranges -- see
+      :func:`_assert_no_ambiguous_target_transitions`.
+
+    Args:
+        manual: :func:`_read_manual_epacamd_eia_crosswalk`'s output so far.
+    """
+    dupes = manual.duplicated(
+        subset=[*MANUAL_CROSSWALK_EDGE_COLS, "start_year", "end_year", "mapping_type"],
+        keep=False,
+    )
+    assert not dupes.any(), (
+        f"epa_eia_crosswalk_manual.csv has exact duplicate row(s):\n{manual.loc[dupes]}"
+    )
+
+    reversed_bounds = (
+        manual["start_year"].notna()
+        & manual["end_year"].notna()
+        & (manual["start_year"] > manual["end_year"])
+    )
+    assert not reversed_bounds.any(), (
+        "epa_eia_crosswalk_manual.csv has row(s) with start_year after end_year:\n"
+        f"{manual.loc[reversed_bounds]}"
+    )
+
+    # Self-join every row against every other row sharing the same edge, so we can
+    # check each pair of declarations for that edge for a year overlap.
+    indexed = manual.reset_index(names="_row")
+    pairs = indexed.merge(indexed, on=MANUAL_CROSSWALK_EDGE_COLS, suffixes=("_1", "_2"))
+    pairs = pairs.loc[pairs["_row_1"] < pairs["_row_2"]]
+    overlaps = (
+        pairs["start_year_1"].isna()
+        | pairs["end_year_2"].isna()
+        | (pairs["start_year_1"] <= pairs["end_year_2"])
+    ) & (
+        pairs["start_year_2"].isna()
+        | pairs["end_year_1"].isna()
+        | (pairs["start_year_2"] <= pairs["end_year_1"])
+    )
+    pairs = pairs.loc[overlaps]
+    report_cols = ["_row_1", "_row_2", *MANUAL_CROSSWALK_EDGE_COLS]
+
+    same_type = pairs.loc[pairs["mapping_type_1"] == pairs["mapping_type_2"]]
+    assert same_type.empty, (
+        "epa_eia_crosswalk_manual.csv has ambiguous duplicate row(s): the same edge "
+        f"declared with the same mapping_type over overlapping years:\n"
+        f"{same_type[report_cols]}"
+    )
+
+    contradictions = pairs.loc[pairs["mapping_type_1"] != pairs["mapping_type_2"]]
+    assert contradictions.empty, (
+        "epa_eia_crosswalk_manual.csv has self-contradictory row(s): the same edge "
+        f"both added and deleted over overlapping years:\n{contradictions[report_cols]}"
+    )
+
+    _assert_no_ambiguous_target_transitions(manual)
+
+
+def _target_periods(unit_additions: pd.DataFrame) -> list[tuple]:
+    """Group one EPA unit's addition rows into distinct (bounds, targets) periods.
+
+    Addition rows that declare the same (``start_year``, ``end_year``) bounds are
+    grouped into a single period together, regardless of how many different targets
+    they declare -- that's the legitimate "one EPA unit feeds several EIA
+    generators" pattern (e.g. a shared steam turbine), not a timeline transition.
+    Returns periods sorted by ``start_year`` (an unset ``start_year`` sorts first),
+    as ``(start_year, end_year, {target, ...})`` tuples.
+    """
+    periods: dict[tuple, set] = {}
+    for row in unit_additions.itertuples():
+        periods.setdefault((row.start_year, row.end_year), set()).add(
+            (row.plant_id_eia, row.generator_id)
+        )
+    return sorted(
+        ((*bounds, targets) for bounds, targets in periods.items()),
+        key=lambda p: -(2**31) if pd.isna(p[0]) else p[0],
+    )
+
+
+def _assert_no_ambiguous_target_transitions(manual: pd.DataFrame) -> None:
+    """Flag EPA units whose addition-row targets don't tile time cleanly.
+
+    When an EPA unit's manual addition rows cover more than one distinct
+    (``start_year``, ``end_year``) period -- i.e. the unit's target changed at
+    some point, as opposed to several targets sharing one period (see
+    :func:`_target_periods`) -- consecutive periods must be contiguous: the next
+    period's ``start_year`` must be exactly the previous period's ``end_year`` plus
+    one, with neither bound left blank at that boundary. Anything else is
+    ambiguous: an open-ended bound on either side of the boundary, a gap where
+    neither period's target applies (silently falling back to whatever the
+    automated crosswalk happens to produce there), or an overlap where both
+    periods' targets would apply simultaneously, as in the motivating example of
+    one addition row bounded ``(None, 2017)`` and another ``(2011, None)`` for the
+    same unit -- both open-ended, so they'd overlap for 2011-2017 without this
+    check catching it.
+    """
+    additions = manual.loc[manual["mapping_type"] == "addition"]
+    problems = []
+    for key, grp in additions.groupby(
+        ["plant_id_epa", "emissions_unit_id_epa"], dropna=False
+    ):
+        periods = _target_periods(grp)
+        if len(periods) < 2:
+            continue
+        for (_, end_1, _), (start_2, _, _) in zip(periods, periods[1:], strict=False):
+            if pd.isna(end_1) or pd.isna(start_2) or start_2 != end_1 + 1:
+                problems.append((key, periods))
+                break
+    assert not problems, (
+        "epa_eia_crosswalk_manual.csv has EPA unit(s) whose addition-row targets "
+        "don't tile the timeline cleanly -- a gap, overlap, or open-ended bound at "
+        f"a transition between targets:\n{problems}"
+    )
+
+
+def _applicable_years(report_years: list, start_year, end_year) -> list:
+    """Which of ``report_years`` fall within an override row's inclusive bounds."""
+    return [
+        y
+        for y in report_years
+        if (pd.isna(start_year) or y >= start_year)
+        and (pd.isna(end_year) or y <= end_year)
+    ]
+
+
+def _year_bounds_overlap(s1, e1, s2, e2) -> bool:
+    """Whether two inclusive, possibly-open-ended year ranges share any year."""
+    lower_ok = pd.isna(s1) or pd.isna(e2) or s1 <= e2
+    upper_ok = pd.isna(s2) or pd.isna(e1) or s2 <= e1
+    return lower_ok and upper_ok
+
+
+def _assert_no_stale_overrides(
+    manual_overrides: pd.DataFrame, relevant_edges: set, report_years: list
+) -> None:
+    """Flag addition rows that are fully redundant and deletion rows that are no-ops.
+
+    An addition row is fully redundant when the automated crosswalk already has its
+    edge for every one of its applicable years -- it isn't correcting anything, so
+    it should be removed rather than kept "just in case". A deletion row is a no-op
+    when the automated crosswalk never has its edge for any applicable year -- it
+    isn't deleting anything either.
+    """
+    additions = manual_overrides.loc[manual_overrides["mapping_type"] == "addition"]
+    deletions = manual_overrides.loc[manual_overrides["mapping_type"] == "deletion"]
+
+    stale_additions = []
+    for row in additions.itertuples():
+        years = _applicable_years(report_years, row.start_year, row.end_year)
+        edge = (
+            row.plant_id_epa,
+            row.emissions_unit_id_epa,
+            row.plant_id_eia,
+            row.generator_id,
+        )
+        if years and all((*edge, y) in relevant_edges for y in years):
+            stale_additions.append(edge)
+    assert not stale_additions, (
+        "epa_eia_crosswalk_manual.csv has addition row(s) that are fully redundant "
+        f"with the automated crosswalk for every applicable year:\n{stale_additions}"
+    )
+
+    noop_deletions = []
+    for row in deletions.itertuples():
+        years = _applicable_years(report_years, row.start_year, row.end_year)
+        edge = (
+            row.plant_id_epa,
+            row.emissions_unit_id_epa,
+            row.plant_id_eia,
+            row.generator_id,
+        )
+        if years and not any((*edge, y) in relevant_edges for y in years):
+            noop_deletions.append(edge)
+    assert not noop_deletions, (
+        "epa_eia_crosswalk_manual.csv has deletion row(s) that never match anything "
+        f"in the automated crosswalk (no-op):\n{noop_deletions}"
+    )
+
+
+def _unresolved_edges_for_addition(
+    row,
+    other_rows: pd.DataFrame,
+    existing_edges: set,
+    row_includes_latest: bool,
+    latest_year_edges: set,
+) -> list:
+    """Of ``existing_edges``, which aren't accounted for by another manual row or by consensus.
+
+    An edge in ``existing_edges`` (an edge the automated crosswalk produces for this
+    unit, other than ``row``'s own target) is accounted for, and left out of the
+    returned list, when any of the following holds:
+
+    * another row in ``other_rows`` (a sibling addition or a deletion) declares that
+      same edge over years overlapping ``row``'s bounds -- an addition means the unit
+      legitimately maps to more than one EIA generator (e.g. a shared steam
+      turbine), a deletion means the edge is already being removed;
+    * ``row_includes_latest`` is true and that edge is also one the automated
+      crosswalk produces in its latest year (``latest_year_edges``) -- read as a
+      deliberate decision to let the old and new mapping coexist going forward,
+      rather than an unreviewed leftover.
+
+    Everything else is returned as unresolved: an automated mapping for this unit
+    that ``row``'s correction doesn't address and nothing else explains.
+    """
+    key = (row.plant_id_epa, row.emissions_unit_id_epa)
+    unresolved = []
+    for edge in existing_edges:
+        same_edge_rows = other_rows.loc[
+            (other_rows["plant_id_eia"] == edge[0])
+            & (other_rows["generator_id"] == edge[1])
+        ]
+        protected = any(
+            _year_bounds_overlap(
+                row.start_year, row.end_year, other.start_year, other.end_year
+            )
+            for other in same_edge_rows.itertuples()
+        )
+        if protected or (row_includes_latest and (*key, *edge) in latest_year_edges):
+            continue
+        unresolved.append(
+            (key, (row.plant_id_eia, row.generator_id), "vs_unresolved_edge", edge)
+        )
+    return unresolved
+
+
+def _assert_no_unresolved_conflicts(
+    manual_overrides: pd.DataFrame,
+    relevant_edges: set,
+    report_years: list,
+    latest_year: int,
+) -> None:
+    """Flag addition rows that leave another automated edge for the unit unaccounted for.
+
+    Every other edge the automated crosswalk produces for an overridden unit, over
+    an addition row's applicable years, must be accounted for: deleted by a
+    deletion row, declared by a sibling addition row (a unit that legitimately maps
+    to more than one EIA generator, e.g. a shared steam turbine), or matching the
+    crosswalk's latest-year mapping when the addition row's own bounds extend to
+    the latest year (a deliberate decision to let both the old and new mapping
+    coexist going forward). Anything else is a real, unreviewed conflict.
+    """
+    additions = manual_overrides.loc[manual_overrides["mapping_type"] == "addition"]
+    latest_year_edges = {e[:4] for e in relevant_edges if e[4] == latest_year}
+
+    unresolved = []
+    for row in additions.itertuples():
+        key = (row.plant_id_epa, row.emissions_unit_id_epa)
+        years = _applicable_years(report_years, row.start_year, row.end_year)
+        if not years:
+            continue
+        existing_edges = {
+            e[2:4]
+            for e in relevant_edges
+            if e[0] == key[0] and e[1] == key[1] and e[4] in years
+        }
+        existing_edges.discard((row.plant_id_eia, row.generator_id))
+        if not existing_edges:
+            continue
+
+        other_rows = manual_overrides.loc[
+            (manual_overrides.index != row.Index)
+            & (manual_overrides["plant_id_epa"] == key[0])
+            & (manual_overrides["emissions_unit_id_epa"] == key[1])
+        ]
+        unresolved += _unresolved_edges_for_addition(
+            row, other_rows, existing_edges, latest_year in years, latest_year_edges
+        )
+
+    assert not unresolved, (
+        "epa_eia_crosswalk_manual.csv has addition row(s) that leave an unresolved "
+        "conflict: the automated crosswalk shows another edge for the same unit "
+        "that isn't deleted, declared by a sibling addition, or latest-year-"
+        f"protected:\n{unresolved}"
+    )
+
+
+def _validate_manual_overrides_against_crosswalk(
+    crosswalk: pd.DataFrame, manual_overrides: pd.DataFrame
+) -> None:
+    """Check the manual override table against the automated crosswalk it corrects.
+
+    These checks compare declared override rows against what the automated
+    crosswalk (before any override is applied) actually produces, so a future
+    change to the automated matching logic that makes an override stale or newly
+    conflicting is caught immediately rather than silently compounding:
+
+    * every addition row's edge is missing from the automated crosswalk for at
+      least one of its applicable years, and every deletion row's edge is present
+      for at least one -- see :func:`_assert_no_stale_overrides`;
+    * every other edge the automated crosswalk produces for an overridden unit,
+      over an addition row's applicable years, is accounted for by a deletion, a
+      sibling addition, or latest-year agreement -- see
+      :func:`_assert_no_unresolved_conflicts`.
+
+    Args:
+        crosswalk: the automated crosswalk before any override is applied, after
+            :func:`_backfill_and_forward_fill_report_years` -- always covers every
+            ``report_year`` the automated crosswalk supports, regardless of which
+            EIA years are currently loaded (see the caller in
+            :func:`core_epa__assn_eia_epacamd`).
+        manual_overrides: :func:`_read_manual_epacamd_eia_crosswalk`'s output.
+    """
+    keys = manual_overrides[["plant_id_epa", "emissions_unit_id_epa"]].drop_duplicates()
+    relevant = crosswalk.merge(
+        keys, on=["plant_id_epa", "emissions_unit_id_epa"], validate="m:1"
+    )
+    relevant_edges = set(
+        relevant[[*MANUAL_CROSSWALK_EDGE_COLS, "report_year"]].itertuples(
+            index=False, name=None
+        )
+    )
+    report_years = sorted(crosswalk["report_year"].unique())
+
+    _assert_no_stale_overrides(manual_overrides, relevant_edges, report_years)
+    _assert_no_unresolved_conflicts(
+        manual_overrides, relevant_edges, report_years, max(report_years)
+    )
 
 
 def _apply_manual_overrides(
@@ -556,6 +891,8 @@ def _apply_manual_overrides(
         ``crosswalk`` with manually deleted edges removed and manually added edges
         appended, for every ``report_year`` each override row's bounds cover.
     """
+    _validate_manual_overrides_against_crosswalk(crosswalk, manual_overrides)
+
     additions = manual_overrides.loc[manual_overrides["mapping_type"] == "addition"]
     deletions = manual_overrides.loc[manual_overrides["mapping_type"] == "deletion"]
 
