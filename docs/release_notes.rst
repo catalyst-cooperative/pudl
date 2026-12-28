@@ -39,11 +39,10 @@ Bug Fixes & Data Cleaning
   unintentionally combined previously (4C Acquisition and Kelso Community Solar II). See
   issue :issue:`5823` and PR :pr:`5825`.
 * Filled in ``unit_id_pudl`` for boilerless generators that share an EIA-860 unit
-  code, such as the combustion turbines of a combined cycle plant, and added
-  ``unit_id_pudl`` to :ref:`core_eia860__scd_generators`. Existing ``unit_id_pudl``
-  values are unchanged, and generators with neither a boiler nor a unit code shared
-  with another generator still have no ``unit_id_pudl``. See :issue:`5778` and
-  :pr:`5858`. Thanks to :user:`grgmiller` for this contribution!
+  code with another generator, such as the combustion turbines of a combined cycle
+  plant, and propagated it through :ref:`core_eia860__scd_generators` to the
+  generator-level output tables. See :issue:`5778` and :pr:`5858`. Thanks to
+  :user:`grgmiller` for this contribution!
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
