@@ -23,14 +23,14 @@ sources:
           - name: fuel_mmbtu_per_unit
             data_tests:
               - expect_quantile_constraints:
-                  name: out_eia923__fuel_receipts_costs__fuel_mmbtu_per_unit__quantiles
+                  name: out_eia923__fuel_receipts_costs__fuel_mmbtu_per_unit__energy_source_code
                   description: |-
                     OG: Based on values given in the EIA 923 instructions, but with the lower bound set by
                     the expected lower bound of heat content on blast furnace gas (since there were "other"
                     gasses with bounds lower than the expected 0.32 in the data)
                   arguments:
                     weight_column: fuel_received_units
-                    category_column: energy_source_code
+                    group_by: energy_source_code
                     constraints:
                       BIT:
                         - quantile: 0.05
@@ -117,10 +117,10 @@ sources:
           - name: sulfur_content_pct
             data_tests:
               - expect_quantile_constraints:
-                  name: out_eia923__fuel_receipts_costs__sulfur_content_pct__quantiles
+                  name: out_eia923__fuel_receipts_costs__sulfur_content_pct__fuel_type_code_pudl
                   arguments:
                     weight_column: fuel_received_units
-                    category_column: fuel_type_code_pudl
+                    group_by: fuel_type_code_pudl
                     constraints:
                       coal:
                         - quantile: 0.05
@@ -130,10 +130,10 @@ sources:
           - name: ash_content_pct
             data_tests:
               - expect_quantile_constraints:
-                  name: out_eia923__fuel_receipts_costs__ash_content_pct__energy_source_quantiles
+                  name: out_eia923__fuel_receipts_costs__ash_content_pct__energy_source_code
                   arguments:
                     weight_column: fuel_received_units
-                    category_column: energy_source_code
+                    group_by: energy_source_code
                     constraints:
                       BIT:
                         - quantile: 0.5
@@ -148,10 +148,10 @@ sources:
                           min_value: 7.0
                           max_value: 30.0
               - expect_quantile_constraints:
-                  name: out_eia923__fuel_receipts_costs__ash_content_pct__coal_quantiles
+                  name: out_eia923__fuel_receipts_costs__ash_content_pct__fuel_type_code_pudl
                   arguments:
                     weight_column: fuel_received_units
-                    category_column: fuel_type_code_pudl
+                    group_by: fuel_type_code_pudl
                     constraints:
                       coal:
                         - quantile: 0.5
@@ -160,13 +160,13 @@ sources:
           - name: mercury_content_ppm
             data_tests:
               - expect_quantile_constraints:
-                  name: out_eia923__fuel_receipts_costs__mercury_content_ppm__quantiles
+                  name: out_eia923__fuel_receipts_costs__mercury_content_ppm__fuel_type_code_pudl
                   description: |-
                     Based on USGS FS095-01. Historically, upper tail may fail because of a population of
                     extremely high mercury content coal (9.0ppm) which is likely a reporting error.
                   arguments:
                     weight_column: fuel_received_units
-                    category_column: fuel_type_code_pudl
+                    group_by: fuel_type_code_pudl
                     constraints:
                       coal:
                         - quantile: 0.5
@@ -177,10 +177,10 @@ sources:
           - name: moisture_content_pct
             data_tests:
               - expect_quantile_constraints:
-                  name: out_eia923__fuel_receipts_costs__moisture_content_pct__energy_source_quantiles
+                  name: out_eia923__fuel_receipts_costs__moisture_content_pct__energy_source_code
                   arguments:
                     weight_column: fuel_received_units
-                    category_column: energy_source_code
+                    group_by: energy_source_code
                     constraints:
                       BIT:
                         - quantile: 0.5
@@ -195,10 +195,10 @@ sources:
                           min_value: 25.0
                           max_value: 45.0
               - expect_quantile_constraints:
-                  name: out_eia923__fuel_receipts_costs__moisture_content_pct__coal_quantiles
+                  name: out_eia923__fuel_receipts_costs__moisture_content_pct__fuel_type_code_pudl
                   arguments:
                     weight_column: fuel_received_units
-                    category_column: fuel_type_code_pudl
+                    group_by: fuel_type_code_pudl
                     constraints:
                       coal:
                         - quantile: 0.5

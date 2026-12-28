@@ -2,7 +2,7 @@
                                            constraints,
                                            weight_column=None,
                                            row_condition=None,
-                                           category_column=None
+                                           group_by=None
                                            ) %}
 
 -- Expectations are based on the full history of the data. The fast ETL only includes a
@@ -13,7 +13,7 @@
 
 -- The logic is in a macro so that we can unit test it, and use it to debug failures.
 SELECT category, quantile, quantile_value, min_value, max_value
-FROM ({{ quantile_constraint_results(model, column_name, constraints, weight_column, row_condition, category_column) }}) AS results
+FROM ({{ quantile_constraint_results(model, column_name, constraints, weight_column, row_condition, group_by) }}) AS results
 WHERE NOT passes
 
 {% endtest %}
