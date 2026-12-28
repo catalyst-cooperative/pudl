@@ -3885,14 +3885,8 @@ class HydroelectricPlantsTableTransformer(Ferc1AbstractTableTransformer):
         return df
 
     def targeted_drop_duplicates(self, df):
-        """Targeted removal of known duplicate record.
-
-        There are two records in 2019 with a ``utility_id_ferc1`` of 200 and a
-        ``plant_name_ferc1`` of "marmet". The records are nearly duplicates of
-        eachother, except one have nulls in the capex columns. Surgically remove the
-        record with the nulls.
-        """
-        null_columns = [
+        """Keep the Marmet filing with reported capital costs in 2019."""
+        cost_columns = [
             "capex_land",
             "capex_structures",
             "capex_facilities",
@@ -3900,26 +3894,23 @@ class HydroelectricPlantsTableTransformer(Ferc1AbstractTableTransformer):
             "capex_roads",
             "asset_retirement_cost",
             "capex_total",
-            "capex_per_mw",
         ]
         dupe_mask = (
             (df.report_year == 2019)
             & (df.utility_id_ferc1 == 200)
             & (df.plant_name_ferc1 == "marmet")
         )
-        null_masks = df[null_columns].isnull().all(axis="columns")
-
-        possible_dupes = df.loc[dupe_mask]
-        if (len(possible_dupes) != 2) & (2019 in df.report_year.unique()):
-            raise AssertionError(
-                f"{self.table_id}: Expected 2 records for found: {possible_dupes}"
-            )
-        dropping = df.loc[(dupe_mask & null_masks)]
-        logger.debug(
-            f"Dropping {len(dropping)} duplicate record with null data in {null_columns}"
+        if 2019 not in df.report_year.unique():
+            return df
+        # The duplicate reports seven zeros and has no capex_per_mw.
+        drop = (
+            dupe_mask
+            & df[cost_columns].eq(0).fillna(False).all(axis="columns")
+            & df.capex_per_mw.isna()
         )
-        df = df.loc[~(dupe_mask & null_masks)]
-        return df
+        if dupe_mask.sum() != 2 or drop.sum() != 1:
+            raise AssertionError(f"Unexpected Marmet duplicates: {df.loc[dupe_mask]}")
+        return df.loc[~drop.fillna(False)]
 
 
 class PumpedStoragePlantsTableTransformer(Ferc1AbstractTableTransformer):
@@ -5517,6 +5508,22 @@ class BalanceSheetAssetsTableTransformer(Ferc1AbstractTableTransformer):
     table_id: TableIdFerc1 = TableIdFerc1.BALANCE_SHEET_ASSETS
     has_unique_record_ids: bool = False
 
+    def process_dbf(self, raw_dbf: pd.DataFrame) -> pd.DataFrame:
+        """Resolve one conflicting total before the standard DBF duplicate checks."""
+        # Liabilities (f1_bal_sheet_cr, row 68) confirm both balances.
+        total = (
+            (raw_dbf.report_year == 1999)
+            & (raw_dbf.respondent_id == 165)
+            & (raw_dbf.report_prd == 12)
+            & (raw_dbf.row_number == 69)
+            & (raw_dbf.begin_yr_balance == 87_451_377)
+        )
+        balances = raw_dbf.loc[total, "end_yr_balance"]
+        if len(balances) == 2 and set(balances) == {0, 91_412_359}:
+            drop = total & (raw_dbf.end_yr_balance == 0)
+            raw_dbf = raw_dbf.loc[~drop.fillna(False)]
+        return super().process_dbf(raw_dbf)
+
     @cache_df(key="main")
     def transform_main(self: Self, df: pd.DataFrame) -> pd.DataFrame:
         """Duplicate data that appears in multiple distinct calculations.
@@ -6557,20 +6564,16 @@ class CashFlowsTableTransformer(Ferc1AbstractTableTransformer):
 
     @cache_df("main")
     def targeted_drop_duplicates(self, df):
-        """Drop one duplicate record from 2020, utility_id_ferc1 2037.
-
-        Note: This step could be avoided if we employed a :meth:`drop_invalid_rows`
-        transform step with ``required_valid_cols = ["amount"]``
-        """
+        """Keep the $70 million dividend outflow for utility 237 in 2020."""
         dupe_mask = (
             (df.utility_id_ferc1 == 237)
             & (df.report_year == 2020)
             & (df.amount_type == "dividends_on_common_stock")
-            & (df.amount.isnull())
         )
-        if (len_dupes := dupe_mask.value_counts().loc[True]) != 1:
-            raise ValueError(f"Expected to find 1 duplicate record. Found {len_dupes}")
-        return df[~dupe_mask]
+        amounts = df.loc[dupe_mask, "amount"]
+        if len(amounts) != 2 or set(amounts) != {0, -70_000_000}:
+            raise ValueError(f"Unexpected dividend amounts: {amounts}")
+        return df.loc[~(dupe_mask & (df.amount == 0)).fillna(False)]
 
     @cache_df("main")
     def validate_start_end_balance(self, df):
