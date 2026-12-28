@@ -333,40 +333,138 @@ def test_assign_unit_ids_from_bga_graph_unit_codes_dont_cross_plants():
     bga_out = _bga_rows(
         [
             {
-                "plant_id_eia": 1,
-                "generator_id": "1",
+                "plant_id_eia": plant_id_eia,
+                "generator_id": generator_id,
                 "boiler_id": pd.NA,
                 "unit_id_eia": "UNIT1",
-            },
-            {
-                "plant_id_eia": 2,
-                "generator_id": "1",
-                "boiler_id": pd.NA,
-                "unit_id_eia": "UNIT1",
-            },
+            }
+            for plant_id_eia in [1, 2]
+            for generator_id in ["1", "2"]
         ]
     )
     out = _assign_unit_ids_from_bga_graph(bga_out)
-    assert out["plant_id_eia"].tolist() == [1, 2]
-    # Each plant's counter restarts at 1, so both being "1" reflects two separate
-    # singleton units, not one merged unit spanning both plants.
+    assert len(out) == 4
+    # Each plant's counter restarts at 1, so every row being "1" reflects one unit
+    # per plant, not one merged unit spanning both plants.
     assert (out["unit_id_pudl"] == 1).all()
 
 
-def test_assign_unit_ids_from_bga_graph_gives_every_generator_a_unit():
-    """A generator with neither a boiler nor a unit code still gets a unit_id_pudl
-    of its own, rather than being dropped or left null.
+def test_assign_unit_ids_from_bga_graph_leaves_unlinked_generators_null():
+    """A generator with no boiler, and no unit code shared with another generator,
+    gets a null unit_id_pudl rather than a unit of its own.
 
-    This is the other half of comprehensive coverage: every generator that reaches
-    this function ends up with a usable unit_id_pudl, even an isolated one.
+    Without a link we have no evidence of which unit the generator belongs to, and
+    giving it a unit of one would imply it is known to be disconnected from the
+    plant's other generators. This covers both a generator with no unit code at all
+    and one whose unit code no other generator at the plant reports.
     """
     bga_out = _bga_rows(
         [
             {"plant_id_eia": 1, "generator_id": "1", "boiler_id": pd.NA},
+            {
+                "plant_id_eia": 1,
+                "generator_id": "2",
+                "boiler_id": pd.NA,
+                "unit_id_eia": "UNIT2",
+            },
         ]
     )
     out = _assign_unit_ids_from_bga_graph(bga_out)
-    assert out["unit_id_pudl"].notna().all()
+    assert len(out) == 2
+    assert out["unit_id_pudl"].isna().all()
+
+
+def test_assign_unit_ids_from_bga_graph_numbers_boiler_units_first():
+    """Units containing a boiler are numbered first, ordered by their smallest
+    boiler-linked generator, and boilerless-only units come after them.
+
+    This keeps pre-existing unit_id_pudl values (which only ever came from boiler
+    links) stable now that boilerless generators can form units too. The scenario:
+
+    * Boiler unit "M1" (boiler "B2").
+    * Boiler unit "ST1" (boiler "B1"), which boilerless generator "A0" joins via
+      the shared unit code "U1". "A0" sorts before "M1", so keying on the smallest
+      generator overall would wrongly move this unit ahead of "M1".
+    * Boilerless-only unit "AA1"/"AA2" (unit code "CC"), which sorts before both
+      boiler units but must still be numbered after them.
+
+    The rows are listed in reverse of the expected numbering, so numbering by
+    input row order would fail too.
+    """
+    bga_out = _bga_rows(
+        [
+            {
+                "plant_id_eia": 1,
+                "generator_id": "AA2",
+                "boiler_id": pd.NA,
+                "unit_id_eia": "CC",
+            },
+            {
+                "plant_id_eia": 1,
+                "generator_id": "AA1",
+                "boiler_id": pd.NA,
+                "unit_id_eia": "CC",
+            },
+            {
+                "plant_id_eia": 1,
+                "generator_id": "A0",
+                "boiler_id": pd.NA,
+                "unit_id_eia": "U1",
+            },
+            {
+                "plant_id_eia": 1,
+                "generator_id": "ST1",
+                "boiler_id": "B1",
+                "unit_id_eia": "U1",
+            },
+            {"plant_id_eia": 1, "generator_id": "M1", "boiler_id": "B2"},
+        ]
+    )
+    out = _assign_unit_ids_from_bga_graph(bga_out)
+    unit_ids = out.set_index("generator_id")["unit_id_pudl"].to_dict()
+    assert unit_ids == {"M1": 1, "ST1": 2, "A0": 2, "AA1": 3, "AA2": 3}
+
+
+def test_assign_unit_ids_from_bga_graph_ignores_input_row_order():
+    """Shuffling the input rows must not change any generator's unit_id_pudl.
+
+    unit_id_pudl values are persisted outside the ETL (e.g. the record_id_eia values
+    in the EIA-FERC1 record linkage training data embed them), so numbering that
+    depended on row order would silently break those references between runs.
+    """
+    bga_out = _bga_rows(
+        [
+            {
+                "plant_id_eia": 1,
+                "generator_id": f"G{i}",
+                "boiler_id": f"B{i // 2}",
+                "unit_id_eia": f"U{i // 4}",
+            }
+            for i in range(12)
+        ]
+        + [
+            {
+                "plant_id_eia": 1,
+                "generator_id": f"CT{i}",
+                "boiler_id": pd.NA,
+                "unit_id_eia": f"CC{i // 2}",
+            }
+            for i in range(6)
+        ]
+    )
+    expected = (
+        _assign_unit_ids_from_bga_graph(bga_out)
+        .sort_values(["generator_id", "boiler_id"])
+        .reset_index(drop=True)
+    )
+    for seed in range(5):
+        shuffled = bga_out.sample(frac=1, random_state=seed)
+        out = (
+            _assign_unit_ids_from_bga_graph(shuffled)
+            .sort_values(["generator_id", "boiler_id"])
+            .reset_index(drop=True)
+        )
+        pd.testing.assert_frame_equal(out, expected)
 
 
 def test_assign_unit_ids_from_bga_graph_logs_multiple_eia_unit_codes(caplog):

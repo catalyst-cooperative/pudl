@@ -990,12 +990,12 @@ def harvest_entity_tables(  # noqa: C901
         "core_eia860__assn_boiler_generator": AssetOut(
             io_manager_key="parquet_io_manager"
         ),
-        # Private: every generator's unit_id_pudl, including boilerless ones that
-        # core_eia860__assn_boiler_generator's own primary key (which includes
-        # boiler_id) can't represent. Consumed by harvested_entity to populate
-        # unit_id_pudl on core_eia860__scd_generators. Not independently published,
-        # so it skips parquet_io_manager and the schema/Resource registration that
-        # requires.
+        # Private: the unit_id_pudl of every generator linked into a unit, including
+        # boilerless ones that core_eia860__assn_boiler_generator's own primary key
+        # (which includes boiler_id) can't represent. Consumed by harvested_entity to
+        # populate unit_id_pudl on core_eia860__scd_generators. Not independently
+        # published, so it skips parquet_io_manager and the schema/Resource
+        # registration that requires.
         "_core_eia860__generator_unit_ids": AssetOut(),
     },
     config_schema={
@@ -1038,8 +1038,8 @@ def _boiler_generator_assn(context, **clean_dfs) -> tuple[pd.DataFrame, pd.DataF
 
     Returns:
         A tuple of two dataframes: the boiler generator associations (matching
-        ``core_eia860__assn_boiler_generator``'s schema), and every generator's
-        ``unit_id_pudl`` including boilerless generators (for
+        ``core_eia860__assn_boiler_generator``'s schema), and the ``unit_id_pudl``
+        of every generator linked into a unit, including boilerless generators (for
         ``_core_eia860__generator_unit_ids``, consumed by :func:`harvested_entity`).
     """
     debug = context.op_config["debug"]
@@ -1272,11 +1272,13 @@ def _boiler_generator_assn(context, **clean_dfs) -> tuple[pd.DataFrame, pd.DataF
             )
         )
 
-    # Every generator's unit_id_pudl, including boilerless ones that don't survive
-    # the filter above (or never had a boiler_id to key a row on in the first
-    # place) -- see _core_eia860__generator_unit_ids in the outs= above.
+    # The unit_id_pudl of every generator that was linked into a unit, including
+    # boilerless ones that don't survive the filter above (or never had a boiler_id
+    # to key a row on in the first place) -- see _core_eia860__generator_unit_ids
+    # in the outs= above. Unlinked generators have no unit_id_pudl and are dropped.
     generator_unit_ids = (
         bga_w_units[["plant_id_eia", "generator_id", "unit_id_pudl"]]
+        .dropna(subset=["unit_id_pudl"])
         .drop_duplicates()
         .astype({"unit_id_pudl": pd.Int64Dtype()})
     )
@@ -1285,23 +1287,33 @@ def _boiler_generator_assn(context, **clean_dfs) -> tuple[pd.DataFrame, pd.DataF
 
 
 def _assign_unit_ids_from_bga_graph(bga_out: pd.DataFrame) -> pd.DataFrame:
-    """Assign a ``unit_id_pudl`` to each generator via graph connectivity.
+    """Assign a ``unit_id_pudl`` to each linked generator via graph connectivity.
 
     For each plant, builds one graph -- combining all years of data at once --
     connecting generators to each other via two kinds of link:
 
     * A boiler they've ever been associated with in common (an indirect link, via
       a shared boiler node).
-    * A raw EIA-reported ``unit_id_eia`` ("Unit Code") they share, connecting the
-      generators directly to each other. This is what lets generators with no
-      boiler at all -- e.g. the boilerless combustion turbines of a combined
-      cycle plant -- end up in the same unit as their siblings. See
+    * A raw EIA-reported ``unit_id_eia`` ("Unit Code") that they share with at least
+      one other generator at the same plant, connecting the generators directly to
+      each other. This is what lets generators with no boiler at all -- e.g. the
+      boilerless combustion turbines of a combined cycle plant -- end up in the same
+      unit as their siblings. See
       `#5778 <https://github.com/catalyst-cooperative/pudl/issues/5778>`__.
 
-    Every generator becomes a graph node even if it has neither kind of link, so
-    it still gets a ``unit_id_pudl`` of its own (a unit of one). Also logs (but
-    does not raise on) a ``unit_id_pudl`` spanning more than one EIA-reported
-    ``unit_id_eia`` code.
+    Only generators with at least one of these links become graph nodes. A
+    generator with neither -- no boiler, and no unit code shared with another
+    generator -- is left with a null ``unit_id_pudl``, since we have no evidence of
+    which unit it belongs to.
+
+    Units are numbered deterministically within each plant, regardless of the
+    order of the input rows. Units containing a boiler come first, ordered by the
+    smallest boiler-linked generator they contain, which reproduces the numbering
+    of the original boiler-only graph. Units made up only of boilerless generators
+    are numbered after them, so adding them never renumbers a pre-existing unit.
+
+    Also logs (but does not raise on) a ``unit_id_pudl`` spanning more than one
+    EIA-reported ``unit_id_eia`` code.
 
     Args:
         bga_out: must contain ``plant_id_eia``, ``generator_id``, ``boiler_id``,
@@ -1310,12 +1322,15 @@ def _assign_unit_ids_from_bga_graph(bga_out: pd.DataFrame) -> pd.DataFrame:
 
     Returns:
         One row per (``plant_id_eia``, ``generator_id``, ``boiler_id``) pair found
-        in ``bga_out``, with its assigned ``unit_id_pudl`` -- suitable for a
-        left-merge back onto ``bga_out``.
+        in ``bga_out``, with its assigned ``unit_id_pudl`` (null for unlinked
+        generators) -- suitable for a left-merge back onto ``bga_out``.
     """
-    nodes = bga_out[
-        ["plant_id_eia", "generator_id", "boiler_id", "unit_id_eia"]
-    ].drop_duplicates()
+    # Sort up front so that nothing below depends on the order of the input rows.
+    nodes = (
+        bga_out[["plant_id_eia", "generator_id", "boiler_id", "unit_id_eia"]]
+        .drop_duplicates()
+        .sort_values(["plant_id_eia", "generator_id", "boiler_id", "unit_id_eia"])
+    )
     nodes["generators"] = (
         "p"
         + nodes.plant_id_eia.astype(int).astype(str)
@@ -1339,8 +1354,6 @@ def _assign_unit_ids_from_bga_graph(bga_out: pd.DataFrame) -> pd.DataFrame:
     # We want to start our unit_id counter anew for each plant:
     for pid, plant_nodes in nodes.groupby("plant_id_eia"):
         graph = nx.MultiGraph()
-        # Every generator is a node, even one with no boiler or unit code at all.
-        graph.add_nodes_from(plant_nodes["generators"].unique())
 
         plant_boiler_rows = boiler_rows[boiler_rows.plant_id_eia == pid]
         for gen_node, boiler_node in zip(
@@ -1348,10 +1361,10 @@ def _assign_unit_ids_from_bga_graph(bga_out: pd.DataFrame) -> pd.DataFrame:
         ):
             graph.add_edge(gen_node, boiler_node)
 
-        # Connect generators that share a raw EIA "Unit Code" but have no boiler
-        # in common. Chaining each group to its first member is enough to merge
-        # them into one connected component; a full pairwise connection isn't
-        # needed.
+        # Connect generators that share a raw EIA "Unit Code". Chaining each group
+        # to its first member is enough to merge them into one connected component;
+        # a full pairwise connection isn't needed. A unit code reported for only one
+        # generator links it to nothing, so it adds no edge (and no node).
         plant_code_rows = code_rows[code_rows.plant_id_eia == pid]
         for _, code_group in plant_code_rows.groupby("unit_id_eia"):
             gen_nodes = sorted(code_group["generators"].unique())
@@ -1365,10 +1378,22 @@ def _assign_unit_ids_from_bga_graph(bga_out: pd.DataFrame) -> pd.DataFrame:
         # the StringDtype machinery here; .apply(set) keeps real python sets.
         gen_to_codes = plant_code_rows.groupby("generator_id")["unit_id_eia"].apply(set)
 
-        # Each connected component is a generation unit:
-        for unit_id, component in enumerate(nx.connected_components(graph), start=1):
+        # Each connected component is a generation unit. Order them so that units
+        # with a boiler come first, each keyed by its smallest boiler-linked
+        # generator (matching the old boiler-only graph's numbering), followed by
+        # boilerless-only units keyed by their smallest generator.
+        boiler_nodes = set(plant_boiler_rows["boilers"])
+        boiler_linked_gen_nodes = set(plant_boiler_rows["generators"])
+        keyed_components = []
+        for component in nx.connected_components(graph):
+            boiler_linked = component & boiler_linked_gen_nodes
+            key_gens = boiler_linked or (component - boiler_nodes)
+            keyed_components.append(((not boiler_linked, min(key_gens)), component))
+        keyed_components.sort(key=lambda keyed: keyed[0])
+
+        for unit_id, (_, component) in enumerate(keyed_components, start=1):
             codes_in_unit = set()
-            for node in component:
+            for node in sorted(component):
                 generator_id = gen_node_to_id.get(node)
                 if generator_id is None:
                     continue  # a boiler node, not a generator
@@ -1399,6 +1424,7 @@ def _assign_unit_ids_from_bga_graph(bga_out: pd.DataFrame) -> pd.DataFrame:
         unit_ids_by_generator,
         how="left",
         on=["plant_id_eia", "generator_id"],
+        validate="m:1",
     )
 
 
