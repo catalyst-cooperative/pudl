@@ -38,12 +38,14 @@ They deserve a closer look if a blank form from before 2002 turns up.
 - **Placement of DBF tables.**
   All 82 Form 1 tables that `f1_sched_lit_tbl` gives a page are on that page.
   `f1_mtrl_spply` is on 227 only and `f1_plant` on 214 only, although older PUDL documentation also listed them on 228 and 204.
+- **Accounts are cumulative**, so each schedule lists every account that we have found on it in any year.
+  FERC's row labels in the DBF data added a few that our HTML forms don't cite: `183.1`, `561` (Form 1), `489.1`, `489.2`, `489.4`, `495` (Form 2 Schedule 313), and `101`, `151`, `156`, `171`, `187` (Form 6 Schedules 216 and 217).
+  The title of Form 1 Schedule 300 on the Version 2022-01-01 form added `400`.
 - **Accounts the CFR defines but lists in no chart** take their place in the chart from a related account, and have `placement_inferred` set.
 - **Form 1 pages 106 and 429, and Form 60 page 308,** each have a current schedule and a dropped one, because FERC reused the numbers.
 
 **Open:**
 
-- Form 2 page 336 cites Account `402.2`, which the CFR numbers `404.2`.
 - Form 60 page 301 cites Account `409.4`, where the CFR has `409.3`.
 - **The electric and service company blank forms predate Order No. 898**, which applies from report year 2025.
   The charts of accounts have its new accounts, such as `338.1` to `338.34` for solar and wind and `387.1` to `387.12` for energy storage, and the XBRL tables follow the new forms.
