@@ -182,8 +182,8 @@ class SchedulesMetadata(FercModel):
     blank_forms: list[str] = Field(
         min_length=1,
         description=(
-            "File names of the blank forms: the annual one, then the quarterly one if "
-            "there is one. The date is when that edition stopped being valid."
+            "File names of the blank forms: the latest annual one, the latest quarterly "
+            "one if there is one, then any older editions, which only add accounts."
         ),
     )
     raw_data_dois: dict[Literal["dbf", "xbrl"], Doi] = Field(
@@ -235,11 +235,16 @@ class Schedule(FercModel):
         )
     )
     ferc_accounts: list[AccountNumber] = Field(
-        description="Accounts the schedule cites from the form's own chart of accounts."
+        description=(
+            "Accounts from the form's own chart that the schedule cites. The list is "
+            "cumulative: it includes accounts that only an older edition of the form "
+            "cites, because data from those years uses them."
+        )
     )
     other_form_accounts: dict[FormWithAccounts, list[AccountNumber]] = Field(
         description=(
-            "Accounts the schedule cites from other forms' charts of accounts. Each key "
+            "Accounts the schedule cites from other forms' charts of accounts, also "
+            "cumulative. Each key "
             "is the number of the form whose chart defines the accounts, and its value "
             "is the list of account numbers in that chart. For example, {'2': ['191']} "
             "on a Form 1 schedule is Account 191 of Form 2's chart."

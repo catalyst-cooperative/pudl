@@ -134,6 +134,12 @@
     "extra_dbf_tables": [
       "f6_acc_depr_carrier",
       "f6_depr_carrier_prop"
+    ],
+    "extra_accounts": [
+      "101",
+      "151",
+      "171",
+      "187"
     ]
   },
   "217": {
@@ -142,6 +148,12 @@
     "extra_dbf_tables": [
       "f6_acc_depr_system",
       "f6_depr_sys_prop"
+    ],
+    "extra_accounts": [
+      "101",
+      "151",
+      "156",
+      "171"
     ]
   },
   "218": {

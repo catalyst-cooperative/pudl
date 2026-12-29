@@ -22,11 +22,14 @@ from pudl.definitions import defs
 from pudl.metadata.classes import PUDL_PACKAGE
 from pudl.metadata.ferc import FORMAT_VERSION
 from pudl.metadata.ferc.schedules import (
+    blank_forms,
     dbf_schedule_key,
     dbf_tables_by_schedule,
     extract_accounts,
     extract_cell_accounts,
     hand_placed,
+    older_blank_forms,
+    older_texts,
     parse_ferc714_form,
     parse_toc_form,
     pudl_tables_by_schedule,
@@ -99,8 +102,11 @@ def test_schedules_metadata(form: str) -> None:
     metadata = load_file(form)["metadata"]
     assert metadata["form"] == form
     assert metadata["format_version"] == FORMAT_VERSION
-    # The annual form, and the quarterly one for the forms that have one.
-    assert len(metadata["blank_forms"]) == (2 if form in ("1", "2", "6") else 1)
+    # Fails if a new edition is added and the schedules aren't recompiled.
+    paths = blank_forms(pudl.PUDL_ROOT_PATH, form)
+    if form != "714":  # It cites no accounts, so its older editions aren't read.
+        paths += older_blank_forms(pudl.PUDL_ROOT_PATH, form)
+    assert metadata["blank_forms"] == [path.name for path in paths]
     formats = {"xbrl"} if form == "714" else {"dbf", "xbrl"}
     assert set(metadata["raw_data_dois"]) == formats
     for doi in metadata["raw_data_dois"].values():
@@ -340,6 +346,24 @@ def test_read_pages_combines_annual_and_quarterly_forms(tmp_path: Path) -> None:
     assert extract_accounts(pages["110"]["text"]) == {"101", "114"}
     assert pages["204"]["text"] == "Account 106"
     assert pages["208"]["title"] == "Title 208"
+
+
+def test_older_editions_only_add_accounts(tmp_path: Path) -> None:
+    """Accounts are cumulative, but a page that only an older edition has is dropped."""
+    forms = tmp_path / "docs/data_sources/ferc6"
+    forms.mkdir(parents=True)
+    toc_form(forms / "ferc6_blank_2025-07-31.html", {"110": "(348)", "215": "(351)"})
+    toc_form(forms / "ferc6_blank_2026-04-01.html", {"110": "(387.1)"})
+    toc_form(forms / "ferc6q_blank_2026-04-01.html", {"110": "(387.1)"})
+    latest, older = blank_forms(tmp_path, "6"), older_blank_forms(tmp_path, "6")
+    assert [path.name for path in latest] == [
+        "ferc6_blank_2026-04-01.html",
+        "ferc6q_blank_2026-04-01.html",
+    ]
+    assert [path.name for path in older] == ["ferc6_blank_2025-07-31.html"]
+    pages, old_pages = read_pages(latest), [read_pages(older)]
+    assert older_texts(old_pages, "110", pages) == ["(348)"]
+    assert older_texts(old_pages, "215", pages) == []
 
 
 def test_parse_toc_form_ignores_html_comments(tmp_path: Path) -> None:

@@ -1856,7 +1856,12 @@
       "dbf_tables": [
         "f2_313_disc_neg_rate_serv"
       ],
-      "ferc_accounts": [],
+      "ferc_accounts": [
+        "489.1",
+        "489.2",
+        "489.4",
+        "495"
+      ],
       "other_form_accounts": {}
     },
     {

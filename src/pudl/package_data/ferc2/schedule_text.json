@@ -203,7 +203,13 @@
     "description": "Other gas revenues (Account 495): each transaction of $250,000 or more (for example commissions on sale or distribution of gas of others, compensation for minor or incidental services, and profit or loss on sale of materials and supplies not ordinarily purchased for resale) with its amount, plus a single grouped amount and item count for transactions below $250,000."
   },
   "313": {
-    "description": "Discounted rate services and negotiated rate services by account: revenues and volumes of services provided under discounted rates, and revenues and volumes of services provided under negotiated rates."
+    "description": "Discounted rate services and negotiated rate services by account: revenues and volumes of services provided under discounted rates, and revenues and volumes of services provided under negotiated rates.",
+    "extra_accounts": [
+      "489.1",
+      "489.2",
+      "489.4",
+      "495"
+    ]
   },
   "317": {
     "description": "Gas operation and maintenance expenses for the current and previous year by prescribed expense account (Accounts 700-935): production expenses (manufactured gas, natural gas production and gathering, products extraction, exploration and development, and other gas supply expenses), underground storage, other storage, transmission, distribution, customer accounts, customer service and informational, sales, and administrative and general, each split into operation and maintenance, with totals."

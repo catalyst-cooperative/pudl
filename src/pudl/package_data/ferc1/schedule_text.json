@@ -75,6 +75,9 @@
       "out_ferc1__yearly_detailed_balance_sheet_assets",
       "out_ferc1__yearly_detailed_balance_sheet_liabilities",
       "out_ferc1__yearly_rate_base"
+    ],
+    "extra_accounts": [
+      "183.1"
     ]
   },
   "114": {
@@ -380,6 +383,9 @@
     },
     "derived_pudl_tables": [
       "out_ferc1__yearly_detailed_income_statements"
+    ],
+    "extra_accounts": [
+      "400"
     ]
   },
   "302": {
@@ -408,6 +414,9 @@
     "derived_pudl_tables": [
       "out_ferc1__yearly_detailed_income_statements",
       "out_ferc1__yearly_rate_base"
+    ],
+    "extra_accounts": [
+      "561"
     ]
   },
   "323_retired": {
@@ -420,7 +429,10 @@
   },
   "324": {
     "title": "Electric Production, Other Power Supply, Transmission and Distribution Expenses",
-    "description": "Year to date electric operation and maintenance expenses for power production (Accounts 500-554), other power supply (555-557), transmission (560-574), regional market (575-576) and distribution (580-598). Production and distribution expenses are totals for groups of accounts, while other power supply, transmission and regional market expenses are reported by account. Reported each quarter on FERC Form 3-Q rather than in the annual Form 1. In the raw data it appears only in the DBF-derived database (2004-2020); there is no XBRL table for it."
+    "description": "Year to date electric operation and maintenance expenses for power production (Accounts 500-554), other power supply (555-557), transmission (560-574), regional market (575-576) and distribution (580-598). Production and distribution expenses are totals for groups of accounts, while other power supply, transmission and regional market expenses are reported by account. Reported each quarter on FERC Form 3-Q rather than in the annual Form 1. In the raw data it appears only in the DBF-derived database (2004-2020); there is no XBRL table for it.",
+    "extra_accounts": [
+      "561"
+    ]
   },
   "325": {
     "title": "Electric Customer Accounts, Service, Sales, Administrative and General Expenses",

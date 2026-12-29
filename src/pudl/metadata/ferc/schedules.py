@@ -14,8 +14,10 @@ been reused.
 
 Inputs:
 
-* Blank form HTML: ``docs/data_sources/fercN/fercN_blank_<date>.html`` (latest date),
-  and the quarterly forms: 3-Q for Forms 1 and 2, and 6-Q for Form 6.
+* Blank form HTML: ``docs/data_sources/fercN/fercN_blank_<date>.html``, and the
+  quarterly forms: 3-Q for Forms 1 and 2, and 6-Q for Form 6. The latest edition of each
+  says what schedules there are. Older editions only add the accounts they cite, so
+  that a schedule's list covers every year of data and not just the current form.
 * Descriptors of the raw Parquet tables, for their names:
   ``$PUDL_OUTPUT/fercN_{xbrl,dbf}/datapackage.json``.
 * ``$PUDL_OUTPUT/fercN_{xbrl,dbf}_datapackage.json``, for the DOI of the raw data, which
@@ -98,11 +100,21 @@ def latest_blank_form(pudl_repo: Path, form: str, stem: str | None = None) -> Pa
 
     ``stem`` is the start of the file name, if it is not ``<form>_blank``.
     """
+    return blank_form_editions(pudl_repo, form, stem)[0]
+
+
+def blank_form_editions(
+    pudl_repo: Path, form: str, stem: str | None = None
+) -> list[Path]:
+    """Return every HTML edition of a blank form, latest first.
+
+    Takes the same arguments as :func:`latest_blank_form`.
+    """
     stem = stem or f"{form}_blank"
     files = sorted((pudl_repo / "docs/data_sources" / form).glob(f"{stem}_*.html"))
     if not files:
         raise FileNotFoundError(f"No HTML blank form for {stem}")
-    return files[-1]
+    return files[::-1]
 
 
 def normalize_page(page: str) -> str:
@@ -588,6 +600,15 @@ def blank_forms(pudl_repo: Path, form_num: str) -> list[Path]:
     return paths
 
 
+def older_blank_forms(pudl_repo: Path, form_num: str) -> list[Path]:
+    """Return the HTML editions that the ones in :func:`blank_forms` replaced."""
+    form = f"ferc{form_num}"
+    paths = blank_form_editions(pudl_repo, form)[1:]
+    if form_num in QUARTERLY_FORMS:
+        paths += blank_form_editions(pudl_repo, form, QUARTERLY_FORMS[form_num])[1:]
+    return paths
+
+
 def read_pages(forms: list[Path]) -> dict[str, dict]:
     """Return page -> title and text from the annual form, then the quarterly one.
 
@@ -609,6 +630,15 @@ def read_pages(forms: list[Path]) -> dict[str, dict]:
             elif t["text"] not in pages[page]["text"]:
                 pages[page]["text"] += " | " + t["text"]
     return pages
+
+
+def older_texts(
+    older: list[dict[str, dict]], page: str, current: dict[str, dict]
+) -> list[str]:
+    """Return a schedule's text in each older edition, if it is still on the form."""
+    if page not in current:
+        return []
+    return [pages[page]["text"] for pages in older if page in pages]
 
 
 def schedule_record(
@@ -642,6 +672,7 @@ def build_ferc1_2_6(
     form = f"ferc{form_num}"
     text = load_text(form_num)
     pages = read_pages(blank_forms(pudl_repo, form_num))
+    older = [read_pages([path]) for path in older_blank_forms(pudl_repo, form_num)]
     folded = FOLDED_PAGES.get(form_num, {})
     known = (set(text) | set(pages)) - set(folded)
     xbrl = raw_tables(output, form, "xbrl")
@@ -662,7 +693,8 @@ def build_ferc1_2_6(
         info = pages.get(key, {"title": "", "text": ""})
         tokens = set()
         if key not in FRONT_PAGES:
-            tokens = extract_accounts(info["text"], min_digits)
+            for page_text in [info["text"], *older_texts(older, key, pages)]:
+                tokens |= extract_accounts(page_text, min_digits)
         own, other, missing = schedule_accounts(form_num, key, tokens, entry, charts)
         for account in missing:
             unconfirmed[account].append(key)
@@ -678,26 +710,35 @@ def build_ferc1_2_6(
     return out, unconfirmed
 
 
-def build_ferc60(  # noqa: C901
-    pudl_repo: Path, output: Path, charts: dict[str, Chart]
-) -> tuple[list[dict], Unconfirmed]:
-    """Build Form 60, whose schedules have roman numerals as well as page numbers."""
-    text = load_text("60")
-    sched_text: dict[str, dict] = {}
-    roman_to_page: dict[str, str] = {}
-    for t in parse_toc_form(latest_blank_form(pudl_repo, "ferc60")):
+def read_ferc60_pages(path: Path) -> tuple[dict[str, dict], dict[str, str]]:
+    """Return a Form 60 edition's schedules by page, and its pages by number (II = 2)."""
+    pages: dict[str, dict] = {}
+    number_to_page: dict[str, str] = {}
+    for t in parse_toc_form(path):
         m = re.match(r"Schedule ([IVXL]+) - ", t["title"])
         if m and "." in t["line"]:  # sub-schedule: text belongs to the parent page
-            sched_text[t["page"]]["text"] += " | " + t["text"]
+            pages[t["page"]]["text"] += " | " + t["text"]
             continue
         if not m:
             continue
-        roman_to_page[str(roman_to_int(m.group(1)))] = t["page"]
-        sched_text[t["page"]] = {
+        number_to_page[str(roman_to_int(m.group(1)))] = t["page"]
+        pages[t["page"]] = {
             "schedule": m.group(1),
             "title": t["title"].split(" - ", 1)[1],
             "text": t["text"],
         }
+    return pages, number_to_page
+
+
+def build_ferc60(
+    pudl_repo: Path, output: Path, charts: dict[str, Chart]
+) -> tuple[list[dict], Unconfirmed]:
+    """Build Form 60, whose schedules have roman numerals as well as page numbers."""
+    text = load_text("60")
+    sched_text, number_to_page = read_ferc60_pages(
+        latest_blank_form(pudl_repo, "ferc60")
+    )
+    older = [read_ferc60_pages(path)[0] for path in older_blank_forms(pudl_repo, "60")]
     xbrl_by: dict[str, list[str]] = defaultdict(list)
     for name in raw_tables(output, "ferc60", "xbrl"):
         m = re.search(r"_(\d{3})_(?:duration|instant)$", name)
@@ -707,7 +748,7 @@ def build_ferc60(  # noqa: C901
         if n == "0":
             key = "2" if name.startswith("list_of_schedules") else "1"
         else:
-            key = roman_to_page[n]
+            key = number_to_page[n]
         xbrl_by[key].append(name)
     dbf = raw_tables(output, "ferc60", "dbf")
     dbf_by = dbf_tables_by_schedule(dbf, text, set(text))
@@ -720,9 +761,10 @@ def build_ferc60(  # noqa: C901
         entry = text.get(key, {})
         tokens: set[str] = set()
         if key not in FRONT_PAGES:
-            tokens = extract_accounts(info["text"]) | extract_cell_accounts(
-                info["text"], key
-            )
+            for page_text in [info["text"], *older_texts(older, key, sched_text)]:
+                tokens |= extract_accounts(page_text) | extract_cell_accounts(
+                    page_text, key
+                )
         own, other, missing = schedule_accounts("60", key, tokens, entry, charts)
         for account in missing:
             unconfirmed[account].append(key)
@@ -831,7 +873,11 @@ def compile_schedules(
         metadata = {
             "form": f,
             "format_version": FORMAT_VERSION,
-            "blank_forms": [path.name for path in blank_forms(pudl_repo, f)],
+            "blank_forms": [
+                path.name
+                for path in blank_forms(pudl_repo, f)
+                + (older_blank_forms(pudl_repo, f) if f != "714" else [])
+            ],
             "raw_data_dois": raw_data_dois(output, f"ferc{f}"),
         }
         compiled = SchedulesFile.model_validate(
