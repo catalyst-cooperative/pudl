@@ -856,7 +856,7 @@
     {
       "schedule": "216",
       "page": "216",
-      "title": "Construction Work in Progress - Electric",
+      "title": "Construction Work in Progress-Electric",
       "description": "Construction work in progress for electric plant (Account 107): description of each project in process of construction and its balance at end of year. Research, development and demonstration projects are listed last, and minor projects (under 5 percent of the Account 107 balance or $1,000,000, whichever is less) may be grouped.",
       "final_report_year": null,
       "pudl_tables": [],
@@ -1436,7 +1436,7 @@
     {
       "schedule": "272",
       "page": "272",
-      "title": "Accumulated Deferred Income Taxes - Accelerated Amortization Property",
+      "title": "Accumulated Deferred Income Taxes-Accelerated Amortization Property",
       "description": "Accumulated deferred income taxes for accelerated amortization property (Account 281), reported by electric, gas, and other utility function: balance at beginning of year, amounts debited to Account 410.1 and credited to Account 411.1 (utility operating income) and to Accounts 410.2 and 411.2 (other income and deductions), adjustments with the accounts credited and debited, and balance at end of year.",
       "final_report_year": null,
       "pudl_tables": [],
@@ -1468,7 +1468,7 @@
     {
       "schedule": "274",
       "page": "274",
-      "title": "Accumulated Deferred Income Taxes - Other Property",
+      "title": "Accumulated Deferred Income Taxes-Other Property",
       "description": "Accumulated deferred income taxes for property not subject to accelerated amortization (Account 282), reported by electric, gas, and other function: balance at beginning of year, amounts debited to Account 410.1 and credited to Account 411.1 (utility operating income) and to Accounts 410.2 and 411.2 (other income and deductions), adjustments, and balance at end of year.",
       "final_report_year": null,
       "pudl_tables": [],
@@ -1496,7 +1496,7 @@
     {
       "schedule": "276",
       "page": "276",
-      "title": "Accumulated Deferred Income Taxes - Other",
+      "title": "Accumulated Deferred Income Taxes-Other",
       "description": "Accumulated deferred income taxes for items other than property (Account 283), reported by electric, gas, and other function: balance at beginning of year, amounts debited to Account 410.1 and credited to Account 411.1 (utility operating income) and to Accounts 410.2 and 411.2 (other income and deductions), adjustments, and balance at end of year. An explanation of significant items is provided in the space below the schedule.",
       "final_report_year": null,
       "pudl_tables": [],
@@ -2247,7 +2247,7 @@
     {
       "schedule": "335",
       "page": "335",
-      "title": "Miscellaneous General Expenses - Electric",
+      "title": "Miscellaneous General Expenses-Electric",
       "description": "Miscellaneous general expenses (Account 930.2) for the electric function, itemized: industry association dues, nuclear power research expenses, other experimental and general research expenses, publication and distribution of information to stockholders and expenses of servicing outstanding securities, and other miscellaneous general expenses. Other expenses of $5,000 or more show their purpose, recipient, and amount; smaller items are grouped. Total ties to Account 930.2.",
       "final_report_year": null,
       "pudl_tables": [],
@@ -2267,7 +2267,7 @@
     {
       "schedule": "336",
       "page": "336",
-      "title": "Depreciation and Amortization of Electric Plant (Accounts 403, 404, 405)",
+      "title": "Depreciation and Amortization of Electric Plant (Account 403, 404, 405)",
       "description": "Depreciation and amortization of electric plant (Accounts 403, 403.1, 404 and 405). Section A gives the year's depreciation expense (403), depreciation expense for asset retirement costs (403.1), amortization of limited-term electric plant (404), amortization of other electric plant (405) and their total by functional classification of plant. Section B reports the rates and basis used for amortization charges under Accounts 404 and 405. Section C reports depreciable plant base, estimated service life, net salvage, applied depreciation rate, mortality curve type, and average remaining life by plant account, given in full every fifth year and with only changes in intervening years.",
       "final_report_year": null,
       "pudl_tables": [
@@ -2422,7 +2422,7 @@
     {
       "schedule": "397",
       "page": "397",
-      "title": "Amounts Included in ISO/RTO Settlement Statements",
+      "title": "Amounts included in ISO/RTO Settlement Statements",
       "description": "Amounts included in ISO/RTO settlement statements that were recorded in Account 555 (Purchased Power, including 555.1) and Account 447 (Sales for Resale). Transactions are netted hourly for each ISO/RTO energy market, so net megawatt-hours decide whether the respondent was a net seller or net purchaser in each hour. Lines cover energy, net purchases, net sales, transmission rights, ancillary services, and other items, with balances at the end of each of the first three quarters and at year end.",
       "final_report_year": null,
       "pudl_tables": [],

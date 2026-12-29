@@ -341,14 +341,6 @@
     "title": "Depreciation, Depletion and Amortization of Gas Plant Except Amortization of Acquisition Adjustments",
     "extra_dbf_tables": [
       "f2_339_depr_gas_plant"
-    ],
-    "extra_accounts": [
-      "403",
-      "403.1",
-      "404.1",
-      "404.2",
-      "404.3",
-      "405"
     ]
   }
 }
