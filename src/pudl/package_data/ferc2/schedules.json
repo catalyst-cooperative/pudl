@@ -3,6 +3,8 @@
     "form": "2",
     "format_version": 1,
     "blank_forms": [
+      "ferc2_blank_2026-04-01.html",
+      "ferc3q_gas_blank_2026-04-01.html",
       "ferc2_blank_2025-07-31.html",
       "ferc3q_gas_blank_2025-07-31.html"
     ],
@@ -1002,7 +1004,7 @@
     {
       "schedule": "252",
       "page": "252",
-      "title": "Capital Stock Subscribed, Capital Stock Liability for Conversion, Premium on Capital Stock, and Installments Recieved on Capital Stock",
+      "title": "Capital Stock Subscribed, Capital Stock Liability for Conversion, Premium on Capital Stock, and Installments Received on Capital Stock",
       "description": "Capital stock subscribed (Accounts 202 common, 205 preferred), capital stock liability for conversion (203 common, 206 preferred), premium on capital stock (207), and installments received on capital stock (212): for each account the amounts and number of shares applying to each class and series of stock, with the subscription price and balance due for subscribed stock and a footnote describing any conversion liability.",
       "final_report_year": null,
       "pudl_tables": [],

@@ -3,6 +3,8 @@
     "form": "6",
     "format_version": 1,
     "blank_forms": [
+      "ferc6_blank_2026-04-01.html",
+      "ferc6q_blank_2026-04-01.html",
       "ferc6_blank_2025-07-31.html",
       "ferc6q_blank_2025-07-31.html"
     ],
