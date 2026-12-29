@@ -14,3 +14,9 @@ sources:
                   arguments:
                     min_value: 0.0
                     max_value: 1.0
+          - name: round_trip_efficiency
+            data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 1.0

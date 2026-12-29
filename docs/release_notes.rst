@@ -17,6 +17,13 @@ New Data
 Expanded Data Coverage
 ^^^^^^^^^^^^^^^^^^^^^^
 
+NREL-ATB
+~~~~~~~~
+
+* Updated :doc:`NREL ATB <data_sources/nrelatb>` with V2 of 2025 data, and
+  rescue three columns that were added in 2025 but dropped on write-out.
+  See issue :issue:`5892` and PR :pr:`5898`.
+
 Documentation
 ^^^^^^^^^^^^^
 * Pointed the table links in the :doc:`FERC Form 1 data dictionary
