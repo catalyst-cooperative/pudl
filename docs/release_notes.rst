@@ -55,6 +55,11 @@ Bug Fixes & Data Cleaning
 * Reverted EIA-860 2025's apparent split of Elwood Energy (``plant_id_eia`` 55199)
   into a new plant, MPH Elwood (69979), since EPA CEMS, EIA-923, and EIA-860M
   still report all nine turbines under 55199. See :issue:`5877` and :pr:`5878`.
+* Converted ``revenue_per_kwh`` from cents to dollars for 1994-1997 in
+  :ref:`core_ferc1__yearly_sales_by_rate_schedules_sched304` and
+  :ref:`out_ferc1__yearly_sales_by_rate_schedules_sched304`, where it was 100 times too
+  large, and added a data validation test comparing it to the total revenue and
+  quantity of electricity sold. See issue :issue:`5908` and PR :pr:`5911`.
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^

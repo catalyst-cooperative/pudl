@@ -6670,6 +6670,27 @@ class SalesByRateSchedulesTableTransformer(Ferc1AbstractTableTransformer):
         ] = "total"
         return df
 
+    def convert_revenue_per_kwh_to_dollars(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Convert ``revenue_per_kwh`` from cents to dollars for 1994-1997.
+
+        Comparing ``revenue_per_kwh`` to ``dollar_value / sales_mwh`` shows that it was
+        reported in cents through 1997, and in dollars from 1998 onward. The exception
+        is Citizens Communications Company (``utility_id_ferc1 == 10``) which was
+        already reporting dollars in 1997.
+        """
+        in_cents = df.report_year.between(1994, 1997) & ~(
+            (df.utility_id_ferc1 == 10) & (df.report_year == 1997)
+        )
+        df.loc[in_cents, "revenue_per_kwh"] /= 100
+        return df
+
+    @cache_df(key="dbf")
+    def process_dbf(self, raw_dbf: pd.DataFrame) -> pd.DataFrame:
+        """Standardize the units of ``revenue_per_kwh`` after the usual processing."""
+        return (
+            super().process_dbf(raw_dbf).pipe(self.convert_revenue_per_kwh_to_dollars)
+        )
+
     @cache_df(key="xbrl")
     def process_xbrl(
         self,
