@@ -18,8 +18,7 @@ env:
   username: ""
   url: ""
   org: catalyst-cooperative
-  # Keep in sync with ignored_users in label-community.yml
-  ignored_users: '["e-belfer", "krivard", "codecov-commenter"]'
+  ignored_users: ${{ vars.COMDEV_IGNORED_USERS }} # includes ["e-belfer", "krivard", "codecov-commenter"]. Must be an org admin to see/change these github organization variables.
 jobs:
   com-dev-notify:
     name: Notify Catalyst of community activity

@@ -16,8 +16,7 @@ permissions:
 env:
   org: catalyst-cooperative
   label: community
-  # Keep in sync with ignored_users in com-dev-notify.yml
-  ignored_users: '["e-belfer", "krivard", "codecov-commenter"]'
+  ignored_users: ${{ vars.COMDEV_IGNORED_USERS }} # includes ["e-belfer", "krivard", "codecov-commenter"]. Must be an org admin to see/change these github organization variables.
   username: ${{ github.event.issue.user.login || github.event.pull_request.user.login }}
   number: ${{ github.event.issue.number || github.event.pull_request.number }}
 
@@ -26,20 +25,18 @@ jobs:
     name: Label community issues and PRs
     runs-on: ubuntu-latest
     steps:
-      - name: Check if organization member
-        id: is_organization_member
-        uses: JamesSingleton/is-organization-member@1.1.0
-        with:
-          organization: ${{ env.org }}
-          username: ${{ env.username }}
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Add community label
+      - name: Add community label to outside contributions
         if: >-
-          ${{ steps.is_organization_member.outputs.result == 'false' && !contains(fromJSON(env.ignored_users), env.username) && !endsWith(env.username, '[bot]') }}
+          ${{ !contains(fromJSON(env.ignored_users), env.username) && !endsWith(env.username, '[bot]') }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # Lists only *public* org memberships, the same as the action did.
+          orgs=$(gh api --paginate "users/${username}/orgs" --jq '.[].login')
+          if grep -qx "${org}" <<<"${orgs}"; then
+            echo "${username} is a member of ${org}, not labeling."
+            exit 0
+          fi
           gh api --method POST \
             "repos/${GITHUB_REPOSITORY}/issues/${number}/labels" \
             -f "labels[]=${label}"
