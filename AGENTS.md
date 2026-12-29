@@ -250,7 +250,8 @@ Skills are defined in `skills-lock.json`. If not already installed, run
 `pixi run install-skills`.
 
 - **`compile-ferc-metadata`** -- Maintainer workflow for the compiled FERC charts of
-  accounts and schedule indexes in `src/pudl/package_data/ferc{N}/`. Use when updating
+  accounts and schedule indexes in `src/pudl/package_data/ferc{N}/`, including the
+  annual update, table of sources and update log. Use when updating
   schedule descriptions, reacting to a new blank form, eCFR change or new tables,
   resolving unconfirmed account references, or adding a FERC form. Authored in this
   repository, in `skills/`, where the `skill-validator` pre-commit hook and workflow

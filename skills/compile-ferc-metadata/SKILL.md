@@ -11,8 +11,8 @@ description: >
 license: MIT
 compatibility: >
   Run from a PUDL checkout with the pixi environment installed. Needs network access to
-  www.ecfr.gov, and $PUDL_OUTPUT pointing at a complete ETL run's FERC outputs
-  (datapackages, DBF SQLite, XBRL DuckDB, Parquet).
+  www.ecfr.gov, and $PUDL_OUTPUT pointing at a complete ETL run's raw FERC
+  outputs (the ferc{N}_xbrl and ferc{N}_dbf directories of Parquet files).
 metadata:
   author: Catalyst Cooperative
   email: hello@catalyst.coop
@@ -23,13 +23,32 @@ metadata:
 PUDL publishes two machine-readable indexes for each FERC form it covers:
 
 - `accounts.json` (Forms 1, 2, 6, 60): the form's chart of accounts, from 18 C.F.R.
-- `schedules.json` (Forms 1, 2, 6, 60, 714): one record per schedule ("page") of the form, relating it to the XBRL tables, DBF tables, PUDL tables and FERC accounts that hold or describe its data.
+- `schedules.json` (Forms 1, 2, 6, 60, 714): one record per schedule of the form, including schedules FERC has dropped, relating it to the XBRL tables, DBF tables, PUDL tables and FERC accounts that hold or describe its data.
 
 They live in `src/pudl/package_data/ferc{N}/`, appear on the data dictionary pages in the docs, and are published beside the raw FERC datapackages as `ferc{N}_accounts.json` and `ferc{N}_schedules.json`.
 Agents and people use them to answer "where is the data for Schedule 204?" and "which schedules cite Account 182.3?", so a wrong entry is worse than a missing one.
 
 Read the "FERC charts of accounts and schedule indexes" section of `docs/dev/metadata.rst` first.
-This prompt covers the work that needs judgement, and how to check it.
+This skill covers the work that needs judgement, and how to check it.
+
+## The annual update
+
+Update the metadata about once a year, when the new year of FERC data is integrated, and whenever FERC changes a form.
+The sources are scattered, irregularly updated and only partly official, so this is a documented routine and not an automatic pipeline.
+What makes it traceable is that every input and output is in git and every judgement call is in the log.
+
+These are the steps in order.
+The numbered stages they refer to are the sections further down, which say how to do each part of the work.
+
+1. **Read the history.**
+   [The update log](references/update-log.md) records what was done before and what was left open, and [the table of sources](references/sources.md) says where each source comes from and how to check it.
+2. **Check each source** in that table for a newer version, and update its "last checked" date even if nothing is new.
+   Add a new blank form beside the old one; never replace or delete an edition.
+3. **Recompile** the accounts ([Stage 1](#stage-1-charts-of-accounts)) and then the schedules, placing any new tables ([Stage 3](#stage-3-tables)) and resolving any new account references ([Stage 4](#stage-4-account-references)).
+   Read the `git diff`, and if nothing changed, skip to step 6.
+4. **Get the worklist** with `pixi run ferc_schedule_worklist`, and edit only the text of the schedules on it ([Stage 2](#stage-2-schedule-text)).
+5. **Check** the result ([Stage 5](#stage-5-check)), including `pixi run ferc_schedule_worklist --check`.
+6. **Write a log entry**: what you checked, what changed and why, each judgement call, and what is still open.
 
 ## Division of labor
 
@@ -41,28 +60,50 @@ Two compilers do the mechanical work, deterministically and from sources:
 **Never edit `accounts.json`, `schedules.json` or `unconfirmed_accounts.json` by hand.**
 Change the compiler or its inputs and recompile, so the next person can reproduce the file.
 
-The inputs that are yours to write are in `package_data/ferc{N}/schedule_text.json`, a dict keyed by schedule:
+You write one input file per form, `package_data/ferc{N}/schedule_text.json`.
+It has one entry for each schedule, and the entry's key says which schedule it is:
 
-| Key                   | Meaning                                                                                                                                      |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`               | Only where the blank form's List of Schedules gives no usable title: a few schedules in Forms 1, 2 and 6, and every Form 714 schedule.        |
-| `description`         | What the schedule collects; see the guidance below. Every schedule needs one.                                                                  |
-| `extra_dbf_tables`    | DBF tables you can confirm belong to the schedule but whose names do not embed its page number.                                               |
-| `extra_accounts`      | Accounts the schedule uses but its form text does not cite.                                                                                    |
-| `exclude_accounts`    | `{"account": "reason"}`: a reference the compiler would add but that is wrong. The reason is required.                                         |
-| `other_form_accounts` | `{"1": ["183"]}`: assigns a number that exists in more than one chart to the chart the schedule means.                                         |
-| `pudl_tables`         | Form 714 only: the PUDL tables built from the schedule. Other forms derive them from `out_ferc*__*_schedNNN` Parquet file names.              |
+- Forms 1, 2, 6 and 60: the page the schedule starts on, such as `"204"`.
+- Form 714: the part and schedule number as they appear in the XBRL table names, such as `"02_1"` for Part II - Schedule 1.
+- A schedule FERC has dropped: its page and `_retired`, such as `"429_retired"`, because a current schedule may have the same page.
+
+Each entry can have these fields:
+
+| Field                 | Meaning                                                                                                                                                                                                                                                                             |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`               | Only where the blank form's List of Schedules gives no usable title: a few schedules in Forms 1, 2 and 6, and every Form 714 schedule.                                                                                                                                              |
+| `description`         | What the schedule collects; see the guidance below. Every schedule needs one.                                                                                                                                                                                                       |
+| `extra_dbf_tables`    | DBF tables you can confirm belong to the schedule but whose names do not embed its page number.                                                                                                                                                                                     |
+| `extra_xbrl_tables`   | XBRL tables whose names give the wrong page number, such as `system_map_522_duration` for Schedule 522.1.                                                                                                                                                                           |
+| `extra_accounts`      | Accounts the schedule uses but its form text does not cite.                                                                                                                                                                                                                         |
+| `exclude_accounts`    | References the compiler would add but that are wrong. Each key is an account and its value is the reason, which is required: `{"457": "reason"}`.                                                                                                                                   |
+| `other_form_accounts` | Accounts that belong to another form's chart, where the number alone is ambiguous. Each key is the number of the form whose chart the schedule means, and its value is a list of accounts in that chart: `{"1": ["183"]}` on a Form 2 schedule means Account 183 of Form 1's chart. |
+| `extra_pudl_tables`   | PUDL tables that hold only this schedule's data but have no `_schedNNN` in their names, such as all of Form 714's.                                                                                                                                                                  |
+| `derived_pudl_tables` | PUDL tables that combine this schedule with others, such as `out_ferc1__yearly_rate_base`. List the table on every schedule it uses.                                                                                                                                                |
+| `final_report_year`   | Dropped schedules only: the final year FERC required it.                                                                                                                                                                                                                            |
+| `roman_numeral`       | Dropped Form 60 schedules only: the schedule's roman numeral, if it had one. Current schedules' numerals come from the blank form.                                                                                                                                                  |
+
+The compiler rejects any other field, so a misspelled one is caught.
 
 ## What you need
 
 Set `PUDL_OUTPUT` to a directory holding a complete ETL run's FERC outputs:
 
-- `ferc{N}_xbrl_datapackage.json`, and `ferc{N}_xbrl.duckdb` to look inside the tables;
-- `ferc{N}_dbf.sqlite` for Forms 1, 2, 6 and 60;
-- `parquet/`, whose file names identify the PUDL tables.
+- `ferc{N}_xbrl/` for every form, with the data from 2021 on;
+- `ferc{N}_dbf/` for Forms 1, 2, 6 and 60, with the data up to 2020.
+
+Each directory has one Parquet file per table, and a `datapackage.json` that lists the tables and their columns.
+To look inside a table, query its file, for example with DuckDB: `SELECT * FROM 'ferc6_dbf/f6_s0_sched_info.parquet'`.
+A table that is in `datapackage.json` but has no file is empty.
+
+PUDL writes these descriptors when it extracts the raw data, but not when it reuses a nightly build.
+If one is missing, take it from `ferc{N}_xbrl.zip` or `ferc{N}_dbf.zip` in the published nightly outputs.
+The compiler also reads the DOI of the raw data from `ferc{N}_xbrl_datapackage.json` and `ferc{N}_dbf_datapackage.json` in `PUDL_OUTPUT` itself.
+
+The names of the PUDL tables come from PUDL's own metadata, so they need no outputs.
 
 The blank forms are in the repo: `docs/data_sources/ferc{N}/ferc{N}_blank_<date>.{html,pdf}`.
-The date in a file name is when that edition stopped being valid.
+The date in a file name puts the editions in order.
 Use the latest, which the compiler also does, and consult older editions only to answer a specific question about an older filing.
 Prefer the HTML.
 
@@ -97,14 +138,40 @@ The four parts have different shapes, so each has its own parser in `accounts.py
 - Part 352 (Form 6): accounts are `<HD5>` headings plus one property table.
 - Part 367 (Form 60): one eCFR section per account.
 
-A form that is not in the list needs a new parser, new tests in `tests/unit/metadata/ferc_accounts_test.py`, and an entry in the form tables in `docs/dev/metadata.rst`.
+A form that is not in the list needs a new parser, new tests in `tests/unit/metadata/ferc_accounts_test.py`, and an entry in the form lists in `docs/dev/metadata.rst`.
 Form 714 has no chart of accounts; its regulation is 18 CFR § 141.51.
 
 ## Stage 2: schedule text
 
-Run `pixi run compile_ferc_schedules <forms>`.
-It logs `ferc{N}: <n> schedules, <m> without description`.
-Write a `description` in `schedule_text.json` for each schedule that lacks one, then rerun until `m` is 0.
+**Edit only what the worklist names, and leave every other title and description exactly as it is.**
+Rewording text that is still true hides the real changes from reviewers.
+
+After recompiling, run `pixi run ferc_schedule_worklist`.
+It compares the branch with where it left `main`, and lists each schedule that:
+
+- had no description;
+- has different text in the new blank form, or is no longer in it;
+- gained or lost raw tables or accounts, or cites an account whose title changed.
+
+For each schedule on the list:
+
+1. Find out what changed.
+   `pixi run ferc_schedule_worklist --diff 1:204` prints the difference in the blank form's text for Form 1 Schedule 204.
+2. Decide whether the description is still true and complete.
+   If it is, do not touch it: being on the list is a reason to look and not a reason to edit.
+3. If it isn't, change the words that are wrong or missing and keep the rest.
+   Write a new description only for a schedule that has none.
+
+Then run `pixi run ferc_schedule_worklist --check`, which fails if any other title or description was edited.
+Restore the text of any schedule it names.
+If you are correcting a mistake in text whose sources did not change, pass `--allow 1:204` and give the reason in the log.
+
+The comparison only works between HTML forms.
+If a new edition is only a PDF, compare it with the previous PDF or HTML edition by hand, and use `--allow` for the schedules it affects.
+Start from the FERC order that changed the form, because it says which schedules changed and why.
+[Finding a FERC order](references/sources.md#finding-a-ferc-order) says how to get one.
+
+The schedule compiler also logs `ferc{N}: <n> schedules, <m> without description`; `m` must be 0.
 
 A good description is more informative than the title and is true to the form's instructions.
 It says what is collected, who reports it, at what grain and frequency, and anything needed to read the data correctly.
@@ -123,16 +190,42 @@ If the instructions say nothing about a detail, leave it out.
 The compiler places tables by name, so most placements need no input:
 
 - **XBRL tables** are placed by the schedule number at the end of the table name, before `_duration` or `_instant`.
-  `xbrl_schedule_key` in `schedules.py` handles the exceptions, such as Form 2's `_122_1`, `_255_1`, `_108_1`, `_m1` to `_m3` and `system_map_522`.
-- **DBF tables** are placed when the name embeds the page (Form 2: `f2_204_gas_plant_in_srv`), or from Form 6's `FERC6_DBF` map and a roman numeral in a Form 60 name.
+  `xbrl_schedule_key` in `schedules.py` handles regular exceptions, such as Form 2's `_108_1` and `_m1` to `_m3`.
+  A name that misleads, such as `system_map_522` for Schedule 522.1, goes in `extra_xbrl_tables`.
+- **DBF tables** are placed when the name embeds the page (Form 2: `f2_204_gas_plant_in_srv`).
+  Every other DBF table, including all of Form 6's and Form 60's, is placed by hand in `extra_dbf_tables`.
   The `_s0_` tables, such as `f6_s0_sched_info` (columns `schedule_title` and `pg_num`), hold the database's own structure and are the best guide to a schedule's DBF tables.
-- **PUDL tables** are placed from the Parquet file names, such as `out_ferc1__yearly_plant_in_service_sched204`.
+- **PUDL tables** are placed by the `_schedNNN` in their names, `core_` and `out_` alike, such as `out_ferc1__yearly_plant_in_service_sched204`.
+  Other tables go in `extra_pudl_tables` or `derived_pudl_tables`.
+  `test_every_pudl_table_is_on_its_schedules` traces every table through the asset graph and fails with the correct pages if either list is out of date.
 
 For a DBF table the compiler does not place, find evidence before assigning it: a table whose name or columns match the schedule, rows that match the form's line items, or a documented mapping.
 If you can confirm it, add it to `extra_dbf_tables` for that schedule.
-If you cannot, leave it out.
-Leaving a table unassigned is an acceptable result.
-The ones currently unassigned are Form 60's `f60_920_dept_salary`, `f60_xvii_expns_dept_srv` and `f60_stmt_comp_cap_billed`, and Form 1 tables with no XBRL counterpart and no schedule in the current blank form (`f1_208_elc_dep`, `f1_324_elc_expns`, `f1_325_elc_cust`, `f1_338_dep_depl`, `f1_399_mth_peak` and a few others).
+If you cannot, ask a maintainer and do not guess.
+For Form 1, `f1_sched_lit_tbl` is the best evidence: it is FERC's own map from each DBF table to its page, for 1994-2001.
+
+The compiler stops with `Form 1 tables on no schedule: ...` when it meets an XBRL or DBF table that is not placed.
+Place the table, or if it is a DBF table that holds no schedule's data, as with the filing software's own tables and the footnotes, add it to `UNSCHEDULED_DBF_TABLES` in `schedules.py`.
+New XBRL tables appear when FERC updates its taxonomy.
+The pipeline test fails on one for Forms 1 and 714, and only warns for the other forms.
+
+**Quarterly forms.**
+The quarterly blank forms are inputs just as the annual ones are, so update both when FERC issues new editions:
+
+- Form 1: `docs/data_sources/ferc1/ferc3q_electric_blank_<date>.html`
+- Form 2: `docs/data_sources/ferc2/ferc3q_gas_blank_<date>.html`
+- Form 6: `docs/data_sources/ferc6/ferc6q_blank_<date>.html`
+
+The compiler adds any page the annual form lacks, and reads accounts from both forms on the pages they share.
+The quarterly-only schedules are 208, 324, 325, 338 and 399 for electric utilities, and 210, 309 to 312 and 339 for gas; Form 6-Q has none.
+Say in the description that the schedule is quarterly.
+
+**Dropped schedules.**
+When a new blank form no longer has a schedule, keep its data findable: rename its key in `schedule_text.json` to end in `_retired`, and give it a `title`, a `final_report_year`, its `extra_dbf_tables` and its `extra_accounts`, since there is no longer a form to read them from.
+Take the year from [FERC's order](references/sources.md#finding-a-ferc-order) and check it against the data.
+Form 1's eleven dropped schedules come from Order No. 626 (67 FR 36093), which ended them after report year 2001; a few respondents filed them for 2002 too.
+Form 60's four were on its 2006 and 2007 editions.
+FERC reuses the numbers: Form 1 pages 106 and 429, and Form 60 page 308 and Schedules XVII and XVIII, each have a current schedule and a dropped one.
 
 ## Stage 4: account references
 
@@ -145,7 +238,6 @@ Compile the charts first, because the schedule compiler classifies every account
 - A range (`Accounts 101-106`) resolves to the accounts the chart has inside it.
   It never invents accounts the chart lacks.
 - Numbers in a form's tables are sometimes page references, not accounts; the compiler skips them, and you should look for any it misses.
-- Accounts are never carried over from a previous compiled file.
 
 Handle the exceptions in `schedule_text.json`:
 
@@ -164,40 +256,85 @@ A person decides whether to correct it, and then updates the reviewed list in `t
 ## Stage 5: check
 
 1. `pixi run compile_ferc_accounts <forms>` and then `pixi run compile_ferc_schedules <forms>`, once more from clean, to confirm the result reproduces.
-   For Forms 1, 2 and 6 the schedule compiler starts from the existing compiled file; use `--from-scratch` to prove that `schedule_text.json` and the sources alone produce it.
-2. `pixi run pytest tests/unit/metadata/ferc_accounts_test.py tests/unit/metadata/ferc_schedules_test.py`.
-3. `pixi run pytest --live-pudl-output tests/integration/metadata`, which checks every table name against the datapackages and Parquet files in `$PUDL_OUTPUT`.
-4. Read the `git diff` of the JSON.
+   The compilers never read their own previous output, so `schedule_text.json` and the sources alone must produce it.
+2. `pixi run ferc_schedule_worklist --check`, to confirm that only descriptions with a reason to change were edited.
+3. `pixi run pytest --no-cov tests/unit/metadata -k ferc`.
+4. `pixi run pytest --no-cov --live-pudl-output --dg-config src/pudl/package_data/settings/dg_full.yml tests/pipeline/metadata`, which checks the raw XBRL and DBF table names against the datapackages in `$PUDL_OUTPUT`.
+   Without `--dg-config` it skips Forms 2, 6 and 60.
+   The unit tests check the PUDL table names against PUDL's own metadata.
+5. Read the `git diff` of the JSON.
    Look for schedules that lost tables or accounts, and for descriptions that changed without a reason.
 
-Finish with a short report of every judgement call: descriptions you wrote, tables you assigned from evidence, overrides and exclusions with their reasons, unconfirmed references and what you found, and DBF tables you left unassigned.
+Finish with an entry in [the update log](references/update-log.md) that records every judgement call: descriptions you edited and the change behind each one, tables you assigned from evidence, overrides and exclusions with their reasons, and unconfirmed references and what you found.
+Summarize it in the pull request.
 
 ## Record format
 
-Each element of `schedules.json` has these fields, in this order:
+Both files are objects with a `metadata` object and a list of records, `schedules` or `accounts`.
+`metadata` says what the records were compiled from:
 
 ```json
 {
+  "metadata": {
+    "form": "1",
+    "format_version": 1,
+    "blank_forms": [
+      "ferc1_blank_2025-07-31.html",
+      "ferc3q_electric_blank_2025-07-31.html"
+    ],
+    "raw_data_dois": {
+      "dbf": "10.5281/zenodo.22172378",
+      "xbrl": "10.5281/zenodo.22172378"
+    }
+  },
+  "schedules": []
+}
+```
+
+The metadata of `accounts.json` names the CFR part and the date of the eCFR text instead.
+Neither has a compile time, so that recompiling from the same sources changes nothing.
+`accounts.json` is only rewritten if an account has changed, so its `ecfr_date` can be older than the last check, which is in [the table of sources](references/sources.md).
+
+**`src/pudl/metadata/ferc/models.py` defines every field**, in Pydantic models that the compilers validate against.
+Read the field's `description` there when you need its exact meaning.
+PUDL generates `ferc_accounts.schema.json` and `ferc_schedules.schema.json` from the models and publishes them with the data, so a description you improve there reaches users.
+When a change to the structure would break code that reads the files, increase the version in the models and `FORMAT_VERSION` in `src/pudl/metadata/ferc/__init__.py`, and update the `pudl` skill in the `agent-skills` repository to match.
+
+This is an element of `schedules`:
+
+```json
+{
+  "schedule": "204",
+  "page": "204",
   "title": "Electric Plant in Service",
   "description": "Original cost of electric plant in service ...",
-  "pudl_tables": ["out_ferc1__yearly_plant_in_service_sched204"],
+  "final_report_year": null,
+  "pudl_tables": [
+    "core_ferc1__yearly_plant_in_service_sched204",
+    "out_ferc1__yearly_plant_in_service_sched204"
+  ],
+  "derived_pudl_tables": [
+    "out_ferc1__yearly_detailed_balance_sheet_assets",
+    "out_ferc1__yearly_rate_base"
+  ],
   "xbrl_tables": [
     "electric_plant_in_service_204_duration",
     "electric_plant_in_service_204_instant"
   ],
-  "dbf_tables": ["f1_plant", "f1_plant_in_srvce"],
-  "schedule": "204",
+  "dbf_tables": ["f1_plant_in_srvce"],
   "ferc_accounts": ["101", "102", "103", "104", "105", "106"],
   "other_form_accounts": {}
 }
 ```
 
-- `schedule` is the form's page number as a string (`"204"`, `"400a"`).
-  Form 714 keys are `<part>_<schedule>` (`"03_2"`), matching its XBRL table names, and Form 714 has no DBF tables or accounts.
-- The table lists are sorted, and an empty `pudl_tables` means the schedule is not integrated into PUDL.
-- `other_form_accounts` maps a form number to accounts, for example `{"2": ["164.1", "191"]}` on a Form 1 schedule that has gas lines.
+Three things are easy to get wrong:
 
-Each element of `accounts.json` is one account.
+- `schedule` is the form's own name for the schedule and `page` is where it starts.
+  They are the same for Forms 1, 2 and 6, but Form 60 has roman numerals (`"II"` on page `"103"`) and Form 714 has parts (`"Part II - Schedule 1"` on page `"2"`).
+- A page can have a current schedule and one that was dropped, so select on both `page` and `final_report_year`, which is `null` for the current one.
+- The keys of `other_form_accounts` are form numbers, and the values are accounts in that form's chart: `{"2": ["164.1", "191"]}` on a Form 1 schedule that has gas lines.
+
+Each element of `accounts` is one account.
 This is a Form 1 sub-account:
 
 ```json
@@ -208,6 +345,7 @@ This is a Form 1 sub-account:
   "section": "Assets and Other Debits",
   "group": "Deferred Debits",
   "operation_type": null,
+  "placement_inferred": false,
   "major_only": false,
   "nonmajor_only": false,
   "reserved": false,
@@ -217,23 +355,8 @@ This is a Form 1 sub-account:
 }
 ```
 
-- `account` is a string, unique within a form's file.
-  Sub-accounts use a dot (`182.3`), or a hyphen in Form 6 (`19-5`).
-- `description` is the title from the CFR, or `null` for an `implied` parent: one the CFR lists only through its sub-accounts, such as Form 1's `120`.
-  An implied parent has no description and takes its first sub-account's `chart`, `section` and `group`.
-- `chart` names the chart the CFR lists the account in.
-  It is one of `balance_sheet`, `om_expenses`, `income`, `retained_earnings`, `operating_revenue` and `electric_plant` (Form 1), `gas_plant` (Form 2), `carrier_property`, `operating_expenses` and `retained_income` (Form 6), or `service_company_property` (Form 60).
-- `section` and `group` are the headings above the account in the chart, or `null`.
-  Form 60 has no `section`.
-- `operation_type` is `Operation` or `Maintenance` for O&M expense accounts, and otherwise `null`.
-- `reserved` is true when the CFR lists the number as `[Reserved]`.
-- `parent` is the parent account of a sub-account, otherwise `null`.
-- `cfr_cite` is `18 CFR Part N`, or the section (`18 CFR 367.9302`) for Form 60, whose accounts each have one.
-
-The set of fields differs by form.
-Forms 1 and 2 have `major_only` and `nonmajor_only`, for accounts the CFR restricts to Major or Nonmajor filers.
-Form 6 has neither of those nor `uses_form`.
-Form 60 has `uses_form` in place of them, which is `null` except on the two range records the CFR defines by reference to another chart:
+Forms 1 and 2 have `major_only` and `nonmajor_only`, and Form 6 has neither.
+Form 60 has `uses_form` in their place, which is `null` except on the two range records the CFR defines by reference to another chart:
 
 ```json
 {
@@ -243,6 +366,7 @@ Form 60 has `uses_form` in place of them, which is `null` except on the two rang
   "section": null,
   "group": null,
   "operation_type": null,
+  "placement_inferred": false,
   "reserved": false,
   "parent": null,
   "implied": false,
