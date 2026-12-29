@@ -179,7 +179,9 @@ sources:
               - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
-                    max_value: 100.0
+                    max_value: 10.0
+                  config:
+                    error_if: ">13"
               - expect_quantile_constraints:
                   arguments:
                     row_condition: fuel_type_code_pudl='coal'
@@ -194,7 +196,9 @@ sources:
               - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
-                    max_value: 100.0
+                    max_value: 25.0
+                  config:
+                    error_if: ">500"
               - expect_quantile_constraints:
                   arguments:
                     row_condition: energy_source_code='BIT'
