@@ -22,9 +22,7 @@ Enhancements
   present, so the empty lists caused the descriptors to fail validation against the
   Data Package v2 profile. The descriptor asset checks now validate against a vendored
   copy of the official Data Package v2 profile, which ``frictionless`` itself does not
-  enforce, so this kind of error is caught before publication.
-* The generated ``llms.txt`` indexes in the documentation no longer contain raw HTML
-  entities (e.g. ``&#42;`` or ``&amp;``) in page descriptions.
+  enforce, so this kind of error is caught before publication. See PR :pr:`5862`.
 
 New Data
 ^^^^^^^^
@@ -46,6 +44,10 @@ Documentation
   removed the note saying they were not working. See PR :pr:`5870`.
 * Added description of EPA plants in :ref:`core_eia__entity_plants` table
   description. See :issue:`5791` and :pr:`5943`.
+* The generated ``llms.txt`` indexes in the documentation no longer contain raw HTML
+  entities (e.g. ``&#42;`` or ``&amp;``) in page descriptions. The Markdown mirror of
+  the docs is published only as ``<page>.html.md``, and its download links now work on
+  nested pages. See PR :pr:`5862`.
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
