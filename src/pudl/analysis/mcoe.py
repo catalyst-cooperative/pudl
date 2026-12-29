@@ -14,6 +14,7 @@ from dagster import (
 )
 
 import pudl.helpers
+from pudl.dagster.op_tags import HOT_PATH_OP_TAGS
 from pudl.metadata.dtypes import apply_pudl_dtypes
 from pudl.validate import quality as pv
 
@@ -235,9 +236,11 @@ def mcoe_asset_factory(
     ]
 
 
+# Both the yearly and monthly MCOE chains feed runtime-determining assets
+# (out_eia__monthly_generators and out_pudl__yearly_assn_eia_ferc1_plant_parts).
 _MCOE_FREQS: list[tuple[pudl.helpers.AggregationFreq, dict]] = [
-    ("YS", {}),
-    ("MS", {"dagster/priority": 10}),
+    ("YS", HOT_PATH_OP_TAGS),
+    ("MS", HOT_PATH_OP_TAGS),
 ]
 
 mcoe_assets = [
