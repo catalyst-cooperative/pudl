@@ -14,7 +14,8 @@ Parts 101 and 201 hold their charts in ``<EXTRACT>`` blocks of ``<FP-n>`` lines 
 ``<HD1>``/``<HD2>`` headings.
 Part 352 lists accounts as ``<HD5>`` headings plus one property table.
 Part 367 has one ``<DIV8 TYPE="SECTION">`` per account.
-The compact records are written to ``package_data/fercN/accounts.json``.
+The compact records are written to ``package_data/fercN/accounts.json``, with the eCFR
+date they come from.
 """
 
 import html
@@ -25,12 +26,14 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pudl
+from pudl.metadata.ferc import FORMAT_VERSION
 from pudl.metadata.ferc.ecfr import (
     FORM_TO_PART,
     PART_TO_FORM,
     fetch_part_xml,
     latest_ecfr_date,
 )
+from pudl.metadata.ferc.models import AccountsFile, write_compiled
 
 logger = pudl.logging_helpers.get_logger(__name__)
 
@@ -60,9 +63,9 @@ TOP_LEVEL_SECTIONS = {
     "liabilities and other credit": "Liabilities and Other Credits",
 }
 
-# Part 352 chart assignment by account number: (low, high, chart, section).
+# Part 352 chart assignment by whole account number: (low, high, chart, section).
 FORM6_RANGES = [
-    (10, 19.9, "balance_sheet", "Assets"),
+    (10, 19, "balance_sheet", "Assets"),
     (20, 49, "balance_sheet", "Assets"),
     (50, 77, "balance_sheet", "Liabilities and Stockholders' Equity"),
     (100, 199, "carrier_property", "Carrier Property Accounts"),
@@ -99,9 +102,23 @@ def head_text(el: ET.Element) -> str:
     return text_of(head)
 
 
-def account_sort_key(account: str) -> tuple[float, str]:
-    """Sort key for account numbers such as ``19-5`` and ``930.2``."""
-    return (float(account.replace("-", ".")), account)
+ACCOUNT_REF_RE = re.compile(r"(\d+)(?:[.-](\d+))?(?:-(\d+)(?:\.(\d+))?)?")
+
+
+def account_sort_key(ref: str) -> tuple[int, int, int, int]:
+    """Parse an account reference into a key that orders and compares accounts.
+
+    This is the only parser of account numbers. The key is ``(account, sub-account,
+    range end, range end's sub-account)``, with -1 for the parts a reference lacks.
+
+    The suffix is a sub-account number, not a decimal: ``338.27`` follows ``338.6``.
+    Form 6 writes sub-accounts with a dot or a hyphen, so ``19-5`` equals ``19.5``.
+    """
+    m = ACCOUNT_REF_RE.fullmatch(ref)
+    if not m:
+        raise ValueError(f"Unrecognised account reference {ref!r}")
+    whole, sub, hi_whole, hi_sub = (int(g) if g else -1 for g in m.groups())
+    return (whole, sub, hi_whole, hi_sub)
 
 
 def expand_reserved_range(text: str) -> list[str]:
@@ -112,6 +129,12 @@ def expand_reserved_range(text: str) -> list[str]:
     lo, hi = m.groups()
     if "." not in lo and "." not in hi:
         return [str(n) for n in range(int(lo), int(hi) + 1)]
+    if "." not in lo or "." not in hi:
+        raise ValueError(
+            f"Reserved range {text!r} runs between a whole account and a sub-account, so "
+            "the accounts it covers are ambiguous. Check the CFR, then teach "
+            "expand_reserved_range how to expand it."
+        )
     (lo_int, lo_dec), (hi_int, hi_dec) = lo.split("."), hi.split(".")
     if lo_int != hi_int:
         return [lo, hi]
@@ -146,8 +169,13 @@ def record(
     cite: str,
     flags: tuple[bool, bool, bool],
     with_major: bool,
+    placement_inferred: bool = False,
 ) -> dict:
-    """Assemble one output record with a stable key order."""
+    """Assemble one output record with a stable key order.
+
+    ``placement_inferred`` means the CFR does not list the account in a chart, so its
+    chart, section, group and operation type are copied from a related account.
+    """
     major, nonmajor, reserved = flags
     out: dict = {
         "account": account,
@@ -156,6 +184,7 @@ def record(
         "section": section,
         "group": group,
         "operation_type": operation_type,
+        "placement_inferred": placement_inferred,
     }
     if with_major:
         out["major_only"] = major
@@ -265,6 +294,7 @@ def definition_only_accounts(
             record(
                 account, desc, near["chart"], near["section"], near["group"],
                 near["operation_type"], cite, (major, nonmajor, reserved), with_major,
+                placement_inferred=True,
             )
         )  # fmt: skip
     return extra
@@ -355,12 +385,13 @@ def parse_extract_form(xml: str, part: str, with_major: bool) -> list[dict]:  # 
             raise ValueError(f"No parent account for sub-account {rec['account']}")
         for key in ("chart", "section", "group", "operation_type"):
             rec[key] = parent[key]
+        rec["placement_inferred"] = True
     return out
 
 
 def form6_chart(account: str) -> tuple[str, str]:
     """Return (chart, section) for a Part 352 account number."""
-    number = float(account.replace("-", "."))
+    number = account_sort_key(account)[0]
     for low, high, chart, section in FORM6_RANGES:
         if low <= number <= high:
             return chart, section
@@ -421,6 +452,7 @@ def parse_form6(xml: str) -> list[dict]:  # noqa: C901
     for acct in sorted(found, key=account_sort_key):
         chart, section = form6_chart(acct)
         placed_section, group = placement.get(acct, (None, None))
+        inferred = False
         if acct not in placement and chart in ("balance_sheet", "income"):
             # Accounts defined only by <HD5> inherit the nearest lower placed account.
             lower = [
@@ -429,11 +461,13 @@ def parse_form6(xml: str) -> list[dict]:  # noqa: C901
             same = [a for a in lower if form6_chart(a)[0] == chart]
             if same:
                 placed_section, group = placement[max(same, key=account_sort_key)]
+                inferred = True
         section = placed_section or section
         out.append(
             record(
                 acct, found[acct], chart, section, group, None, cite,
                 (False, False, found[acct].lower().startswith("[reserved")), False,
+                placement_inferred=inferred,
             )
         )  # fmt: skip
     return out
@@ -494,7 +528,9 @@ def parse_form60(xml: str) -> list[dict]:  # noqa: C901
                 ranges.append((int(lo), int(hi), rec))
     for lo, hi, rec in ranges:
         covered = any(
-            lo <= float(r["account"]) < hi + 1 for r in out if "-" not in r["account"]
+            lo <= account_sort_key(r["account"])[0] <= hi
+            for r in out
+            if "-" not in r["account"]
         )
         if not covered:
             if not rec["uses_form"]:
@@ -513,8 +549,8 @@ def add_hierarchy(records: list[dict], form: str) -> list[dict]:
     A sub-account with a dotted suffix (``117.1``) belongs to its parent (``117``).
     Form 6 also writes sub-accounts with a hyphen (``19-5``).
     When the CFR lists sub-accounts but never lists the parent, an ``implied`` parent
-    record (no description) is added just before its first sub-account so that a
-    reference to the parent resolves.
+    record (no description) is added just before its first sub-account, whose placement
+    it takes, so that a reference to the parent resolves.
     """
     sub_re = HYPHEN_SUB_ACCOUNT_RE if form == "6" else SUB_ACCOUNT_RE
     listed = {r["account"] for r in records}
@@ -526,6 +562,7 @@ def add_hierarchy(records: list[dict], form: str) -> list[dict]:
         if parent and parent not in listed and parent not in added:
             added.add(parent)
             stub = {**rec, "account": parent, "description": None, "reserved": False}
+            stub["placement_inferred"] = True
             if "major_only" in rec:
                 stub |= {"major_only": False, "nonmajor_only": False}
             out.append(finish(stub, form, None, True))
@@ -536,6 +573,7 @@ def add_hierarchy(records: list[dict], form: str) -> list[dict]:
 def finish(rec: dict, form: str, parent: str | None, implied: bool) -> dict:
     """Return ``rec`` with the hierarchy fields in the documented key order."""
     keys = ["account", "description", "chart", "section", "group", "operation_type"]
+    keys += ["placement_inferred"]
     if "major_only" in rec:
         keys += ["major_only", "nonmajor_only"]
     out = {k: rec[k] for k in keys} | {"reserved": rec["reserved"]}
@@ -546,9 +584,15 @@ def finish(rec: dict, form: str, parent: str | None, implied: bool) -> dict:
     return out
 
 
-def write_json(path: Path, data: list[dict]) -> None:
-    """Write JSON with ``indent=2`` and ASCII escapes."""
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+def same_accounts(old: dict, new: dict) -> bool:
+    """Whether two compiled files differ in nothing but the eCFR date they came from."""
+
+    def undated(compiled: dict) -> dict:
+        metadata = compiled["metadata"].items()
+        kept = {k: v for k, v in metadata if k not in ("ecfr_date", "ecfr_url")}
+        return {**compiled, "metadata": kept}
+
+    return undated(old) == undated(new)
 
 
 def compile_accounts(
@@ -558,6 +602,9 @@ def compile_accounts(
     cache_dir: Path | None = None,
 ) -> None:
     """Compile ``accounts.json`` for each form from the eCFR text of its chart.
+
+    A file is only rewritten if its accounts have changed, so ``ecfr_date`` is the date
+    of the text they were first compiled from and not of the latest check.
 
     Args:
         forms: FERC form numbers to compile (``"1"``, ``"2"``, ``"6"``, ``"60"``).
@@ -585,5 +632,20 @@ def compile_accounts(
         for rec in data:
             rec["description"] = html.unescape(rec["description"])
         data = add_hierarchy(data, form)
-        write_json(out_dir / f"ferc{form}" / "accounts.json", data)
-        logger.info(f"ferc{form}: {len(data)} accounts from Part {part} as of {date}")
+        metadata = {
+            "form": form,
+            "format_version": FORMAT_VERSION,
+            "source": f"18 CFR Part {part}",
+            "ecfr_date": date,
+            "ecfr_url": f"https://www.ecfr.gov/on/{date}/title-18/part-{part}",
+        }
+        path = out_dir / f"ferc{form}" / "accounts.json"
+        compiled = {"metadata": metadata, "accounts": data}
+        summary = f"ferc{form}: {len(data)} accounts from Part {part} as of {date}"
+        if path.exists() and same_accounts(
+            json.loads(path.read_text(encoding="utf-8")), compiled
+        ):
+            logger.info(f"{summary}, unchanged")
+            continue
+        write_compiled(path, AccountsFile.model_validate(compiled))
+        logger.info(f"{summary}, written to {path}")

@@ -6,8 +6,14 @@
   "01_1": {
     "title": "Identification and Certification",
     "description": "Part I of Form 714: respondent identification (utility code, legal name, company and legal entity identifiers, mailing address), the respondent type (balancing authority area, planning area, or both, with the area names, and whether unit dispatch is not based on economic dispatch of thermal units), the report year or period, the contact person (name, title, e-mail, telephone), the certifying official and date, and whether the filing is original or revised, with an explanation for revisions. This is the source of respondent and planning area identity for the other Form 714 data in PUDL.",
-    "pudl_tables": [
+    "extra_pudl_tables": [
       "core_ferc714__respondent_id"
+    ],
+    "derived_pudl_tables": [
+      "out_ferc714__georeferenced_respondents",
+      "out_ferc714__hourly_estimated_state_demand",
+      "out_ferc714__respondents_with_fips",
+      "out_ferc714__summarized_demand"
     ]
   },
   "02_1": {
@@ -41,10 +47,15 @@
   "03_2": {
     "title": "Planning Area Hourly Demand and Forecast Summer and Winter Peak Demand and Annual Net Energy for Load",
     "description": "Part III, Schedule 2: the planning area's actual hourly demand in megawatts for every hour of the year (365 or 366 rows by 24 hourly columns, with the time zone and the days daylight saving time was observed, and zeros with footnotes for unavailable hours), and a ten-year forecast of summer and winter peak demand (MW) and annual net energy for load (MWh). The hourly data populate the PUDL planning area hourly demand tables and the forecast populates the yearly forecast table.",
-    "pudl_tables": [
+    "extra_pudl_tables": [
       "core_ferc714__hourly_planning_area_demand",
       "out_ferc714__hourly_planning_area_demand",
       "core_ferc714__yearly_planning_area_demand_forecast"
+    ],
+    "derived_pudl_tables": [
+      "out_ferc714__georeferenced_respondents",
+      "out_ferc714__hourly_estimated_state_demand",
+      "out_ferc714__summarized_demand"
     ]
   }
 }

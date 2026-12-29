@@ -1,16 +1,26 @@
 """Compile ``schedules.json`` for FERC Forms 1, 2, 6, 60, and 714.
 
-For each schedule ("page") of a FERC form, relate the schedule to the XBRL-derived
-tables, DBF-derived tables, PUDL tables, and FERC accounts that can be traced to a
-source (the blank form, the datapackage descriptors, or a table name).
+For each schedule of a FERC form, relate the schedule to the XBRL-derived tables,
+DBF-derived tables, PUDL tables, and FERC accounts that can be traced to a source (the
+blank form, the datapackage descriptors, or a table name).
 Tables and accounts that cannot be traced to a source are omitted.
+
+FERC's regulations prescribe the forms but don't define their schedules, so the blank
+forms are the authority on what each one is called.
+``schedule`` is the form's own name for it and ``page`` is the page it starts on.
+Forms 1, 2 and 6 have no names other than page numbers, so there the two are the same.
+A schedule FERC has dropped has a ``final_report_year``; its page number may since have
+been reused.
 
 Inputs:
 
-* Blank form HTML: ``docs/data_sources/fercN/fercN_blank_<date>.html`` (latest date).
-* XBRL datapackage: ``$PUDL_OUTPUT/fercN_xbrl_datapackage.json``.
-* DBF SQLite: ``$PUDL_OUTPUT/fercN_dbf.sqlite`` (Forms 1, 2, 6, 60).
-* PUDL parquet outputs: ``$PUDL_OUTPUT/parquet/*.parquet`` (file names only).
+* Blank form HTML: ``docs/data_sources/fercN/fercN_blank_<date>.html`` (latest date),
+  and the quarterly forms: 3-Q for Forms 1 and 2, and 6-Q for Form 6.
+* Descriptors of the raw Parquet tables, for their names:
+  ``$PUDL_OUTPUT/fercN_{xbrl,dbf}/datapackage.json``.
+* ``$PUDL_OUTPUT/fercN_{xbrl,dbf}_datapackage.json``, for the DOI of the raw data, which
+  PUDL records nowhere else.
+* PUDL's own table metadata, for the names of the PUDL tables.
 * Hand-written titles and descriptions: ``package_data/fercN/schedule_text.json``.
 * ``package_data/fercN/accounts.json`` for Forms 1, 2, 6, and 60, the charts of
   accounts (compile them first with ``compile_ferc_accounts``).
@@ -21,61 +31,39 @@ Inputs:
   belongs to its parent (117).
   References no chart confirms are left out and listed in
   ``package_data/fercN/unconfirmed_accounts.json``.
-  Accounts are never carried over from a previous compiled file.
-* The previously compiled ``package_data/fercN/schedules.json``, which is the base for
-  Forms 1, 2 and 6.
-  Existing content is preserved unless a source-confirmed replacement exists:
-  table lists are re-derived and unioned with existing DBF/PUDL entries, and a
-  description is replaced only if the text file provides one.
-  In the text file, ``extra_accounts`` adds references the form text does not cite,
-  ``exclude_accounts`` (account -> reason) removes one, and ``other_form_accounts``
-  (form -> accounts) assigns references to another form's chart.
+
+The previously compiled files are never an input: the output depends only on the sources
+above, so stale content cannot survive a recompile.
+In ``schedule_text.json``, ``extra_dbf_tables`` and ``extra_xbrl_tables`` place tables
+whose names do not say which schedule they belong to, ``extra_accounts`` adds references
+the form text does not cite, ``extra_pudl_tables`` adds PUDL tables whose names have no
+schedule number, ``derived_pudl_tables`` lists PUDL tables that combine the schedule with
+others, ``exclude_accounts`` (account -> reason) removes one, and
+``other_form_accounts`` (form -> accounts) assigns references to another form's chart.
 """
 
 import json
 import re
-import sqlite3
 from collections import defaultdict
 from pathlib import Path
 
 from bs4 import BeautifulSoup, NavigableString, Tag
 
 import pudl
+from pudl.metadata.classes import PUDL_PACKAGE
+from pudl.metadata.ferc import FORMAT_VERSION
+from pudl.metadata.ferc.accounts import account_sort_key
+from pudl.metadata.ferc.models import (
+    RETIRED,
+    SchedulesFile,
+    ScheduleTextFile,
+    write_compiled,
+)
 from pudl.workspace.setup import PudlPaths
 
 logger = pudl.logging_helpers.get_logger(__name__)
 
 ROMAN = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100}
-
-# Form 60 DBF tables whose schedule is confirmed by a roman numeral in the table name
-# matching the "Schedule <roman>" title in the form's List of Schedules.
-# Tables without confirmable placement (f60_920_dept_salary, f60_xvii_expns_dept_srv,
-# f60_stmt_comp_cap_billed) are intentionally omitted.
-FERC60_DBF = {
-    "f60_001_ident_attsttn": "1",
-    "f60_002_list_of_sched": "2",
-    "f60_i_comp_bal": "101",
-    "f60_ii_compprop": "103",
-    "f60_iii_accum_prv_prop": "104",
-    "f60_iv_investments": "105",
-    "f60_v_acct_rev_assoc": "106",
-    "f60_vi_undist_fuelexp": "107",
-    "f60_vii_undist_store_exp": "108",
-    "f60_viii_misc_assets": "109",
-    "f60_ix_misc_dffrd_debit": "110",
-    "f60_x_dev_demo_exp": "111",
-    "f60_xi_prop_cap": "201",
-    "f60_xii_longterm_debt": "202",
-    "f60_xiii_curr_acc_liab": "203",
-    "f60_xiv_note_fin_stmnt": "204",
-    "f60_xv_comp_inc_stmnt": "301",
-    "f60_xvi_chrg_serv": "303",
-    "f60_457_bill_assoc_comp": "307",
-    "f60_458_bill_nonassoc": "308",
-    "f60_930_2_misc_gen_expns": "309",
-    "f60_org_chart": "401",
-    "f60_methods_alloc": "402",
-}
 
 # Identification and List of Schedules pages: their text lists every other schedule, so
 # account references there do not belong to the page itself.
@@ -105,13 +93,15 @@ def roman_to_int(s: str) -> int:
 # --- Blank form parsing ------------------------------------------------------
 
 
-def latest_blank_form(pudl_repo: Path, form: str) -> Path:
-    """Return the most recent HTML blank form for ``form`` (e.g. "ferc1")."""
-    files = sorted(
-        (pudl_repo / "docs/data_sources" / form).glob(f"{form}_blank_*.html")
-    )
+def latest_blank_form(pudl_repo: Path, form: str, stem: str | None = None) -> Path:
+    """Return the most recent HTML blank form for ``form`` (e.g. "ferc1").
+
+    ``stem`` is the start of the file name, if it is not ``<form>_blank``.
+    """
+    stem = stem or f"{form}_blank"
+    files = sorted((pudl_repo / "docs/data_sources" / form).glob(f"{stem}_*.html"))
     if not files:
-        raise FileNotFoundError(f"No HTML blank form for {form}")
+        raise FileNotFoundError(f"No HTML blank form for {stem}")
     return files[-1]
 
 
@@ -171,7 +161,8 @@ def parse_toc_form(path: Path) -> list[dict]:  # noqa: C901
 def parse_ferc714_form(path: Path) -> dict[str, dict]:
     """Slice the Form 714 blank form by its "Part N - Schedule M." headings.
 
-    Returns {"02_1": {"title": ..., "text": ...}, ...} keyed like the XBRL table suffix.
+    Returns {"02_1": {"schedule": "Part II - Schedule 1", "page": "2", "title": ...,
+    "text": ...}, ...} keyed like the XBRL table suffix.
     """
     soup = BeautifulSoup(
         path.read_text(encoding="utf-8", errors="replace"), "html.parser"
@@ -188,25 +179,17 @@ def parse_ferc714_form(path: Path) -> dict[str, dict]:
         if key in out:  # e.g. the second "Schedule 6" heading
             out[key]["text"] += " | " + m.group(3) + " | " + body
         else:
-            out[key] = {"title": m.group(3).strip(), "text": body}
+            page = re.search(r"\bPage[ |]+(\d+[a-z]?)\b", body)
+            out[key] = {
+                "schedule": f"Part {m.group(1)} - Schedule {m.group(2)}",
+                "page": page.group(1) if page else None,
+                "title": m.group(3).strip(),
+                "text": body,
+            }
     return out
 
 
 # --- Account extraction ------------------------------------------------------
-
-
-def acct_key(account: str) -> tuple[int, int]:
-    """Order key for an account: ``(integer part, sub-account number or -1)``."""
-    whole, _, sub = account.partition(".")
-    return (int(whole), int(sub) if sub else -1)
-
-
-def acct_pos(account: str) -> tuple[int, int]:
-    """Position of a chart account: ``19-5`` and ``19.5`` both sit inside ``19``."""
-    m = re.fullmatch(r"(\d+)(?:[.-](\d+))?", account)
-    if not m:
-        raise ValueError(f"Not a single account number: {account!r}")
-    return (int(m.group(1)), int(m.group(2)) if m.group(2) else -1)
 
 
 def range_token(lo: str, hi: str) -> str:
@@ -215,7 +198,7 @@ def range_token(lo: str, hi: str) -> str:
     Ranges are kept as written; ``resolve_refs`` expands them against a chart so that
     numbers the chart does not have (a gap in 480-495) are never invented.
     """
-    return f"{lo}-{hi}" if acct_key(lo) < acct_key(hi) else lo
+    return f"{lo}-{hi}" if account_sort_key(lo) < account_sort_key(hi) else lo
 
 
 def extract_accounts(text: str, min_digits: int = 3) -> set[str]:
@@ -286,18 +269,9 @@ def extract_cell_accounts(text: str, page: str) -> set[str]:
     return {
         a
         for a in out
-        if float(a.split("-")[0]) >= floor
+        if account_sort_key(a)[0] >= floor
         and a not in FERC60_CELL_EXCLUDE.get(page, set())
     }
-
-
-def account_sort_key(a: str) -> tuple[int, int, int, int]:
-    """Sort key for account strings, single accounts, hyphen sub-accounts and ranges."""
-    m = re.fullmatch(r"(\d+)(?:[.-](\d+))?(?:-(\d+)(?:\.(\d+))?)?", a)
-    if not m:
-        raise ValueError(f"Unrecognised account reference {a!r}")
-    whole, sub, hi_whole, hi_sub = (int(g) if g else -1 for g in m.groups())
-    return (whole, sub, hi_whole, hi_sub)
 
 
 # --- Resolving references against the charts of accounts ---------------------
@@ -327,24 +301,22 @@ class Chart:
     def members(self, token: str) -> list[str]:
         """Return the chart's accounts inside range ``token`` (sub-accounts included)."""
         lo, hi = token.split("-")
-        lo_key = acct_key(lo)
-        hi_key = acct_key(hi) if "." in hi else (int(hi), 10**9)
-        return [a for a in self.concrete if lo_key <= acct_pos(a) <= hi_key]
-
-
-# Account references no chart confirms, by form -> account -> schedules.
-UNCONFIRMED: dict[str, dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
+        lo_key = account_sort_key(lo)
+        # An end with no sub-account includes all of its sub-accounts.
+        hi_key = account_sort_key(hi) if "." in hi else (int(hi) + 1,)
+        return [a for a in self.concrete if lo_key <= account_sort_key(a) <= hi_key]
 
 
 def schedule_accounts(
     form: str, schedule: str, tokens: set[str], new_text: dict, charts: dict[str, Chart]
-) -> tuple[list[str], dict[str, list[str]]]:
+) -> tuple[list[str], dict[str, list[str]], list[str]]:
     """Combine the references found in a schedule with its hand-written overrides.
 
     ``extra_accounts`` adds references the form text does not cite, ``exclude_accounts``
     (account -> reason) removes them, and ``other_form_accounts`` (form -> accounts)
     assigns references to another form's chart when the text alone cannot tell.
-    References that resolve in no chart are left out and recorded in ``UNCONFIRMED``.
+    Returns ``(own, other_form, unconfirmed)``, where ``unconfirmed`` holds the
+    references that resolve in no chart.
     """
     excluded = set(new_text.get("exclude_accounts", {}))
     forced = {g: set(v) for g, v in new_text.get("other_form_accounts", {}).items()}
@@ -360,8 +332,6 @@ def schedule_accounts(
                 f"Form {form} schedule {schedule}: {sorted(missing)} not in Form {g}"
             )
         merged.setdefault(g, set()).update(accounts)
-    for account in unconfirmed:
-        UNCONFIRMED[form][account].append(schedule)
     return (
         [a for a in own if a not in excluded],
         {
@@ -369,6 +339,7 @@ def schedule_accounts(
             for g, v in sorted(merged.items())
             if v - excluded
         },
+        unconfirmed,
     )
 
 
@@ -381,7 +352,7 @@ def load_charts(accounts_dir: Path) -> dict[str, Chart]:
             raise FileNotFoundError(
                 f"{path} is missing; run compile_ferc_accounts 1 2 6 60 first"
             )
-        charts[form] = Chart(json.loads(path.read_text(encoding="utf-8")))
+        charts[form] = Chart(json.loads(path.read_text(encoding="utf-8"))["accounts"])
     return charts
 
 
@@ -435,36 +406,20 @@ def resolve_refs(
 # --- Tables ------------------------------------------------------------------
 
 
-def xbrl_resources(output: Path, form: str) -> list[str]:
-    """Return XBRL table (resource) names from the datapackage."""
-    dp = json.loads(
-        (output / f"{form}_xbrl_datapackage.json").read_text(encoding="utf-8")
-    )
-    return [r["name"] for r in dp["resources"]]
+def raw_tables(output: Path, form: str, data_format: str) -> set[str]:
+    """Return the names of a form's raw tables from their Parquet datapackage.
 
-
-def dbf_tables(output: Path, form: str) -> set[str]:
-    """Return table names in the DBF-derived SQLite database."""
-    con = sqlite3.connect(f"file:{output / (form + '_dbf.sqlite')}?mode=ro", uri=True)
-    try:
-        rows = con.execute(
-            "select name from sqlite_master where type='table'"
-        ).fetchall()
-    finally:
-        con.close()
-    return {r[0] for r in rows}
-
-
-# XBRL tables whose trailing number is not the schedule key. Each entry is
-# (table-name prefix, table-name suffix before _duration/_instant, schedule key).
-# These are the Form 2 cases where the table name ends in ``_N_1`` or the table
-# covers a schedule the form numbers differently.
-XBRL_KEY_OVERRIDES = [
-    ("notes_to_financial_statements", "_122_1", "122.1"),
-    ("securities_issued_or_assumed", "_255_1", "255.1"),
-    ("important_changes_during_the_quarter_year", "_108_1", "108"),
-    ("system_map", "_522", "522.1"),
-]
+    The descriptor also lists tables that are empty, which have no Parquet file.
+    """
+    path = output / f"{form}_{data_format}" / "datapackage.json"
+    if not path.exists():
+        raise FileNotFoundError(
+            f"{path} does not exist. PUDL writes it when it extracts the raw FERC data, "
+            "but not when it reuses a nightly build. It is also in "
+            f"{form}_{data_format}.zip in the published nightly outputs."
+        )
+    descriptor = json.loads(path.read_text(encoding="utf-8"))
+    return {resource["name"] for resource in descriptor["resources"]}
 
 
 def xbrl_schedule_key(name: str, known: set[str]) -> str | None:
@@ -475,13 +430,10 @@ def xbrl_schedule_key(name: str, known: set[str]) -> str | None:
     letter (``401a``, ``600a``, ``230b``).
     Keys with a letter suffix are used only if the schedule already exists as such,
     or no plain-number schedule exists.
-    ``XBRL_KEY_OVERRIDES`` handles names such as ``..._122_1_duration``.
+    Tables whose names mislead are placed by ``extra_xbrl_tables`` in the text file.
     """
     base = re.sub(r"_(?:duration|instant)$", "", name)
     base = re.sub(r"_m[123]$", "", base)
-    for prefix, suffix, key in XBRL_KEY_OVERRIDES:
-        if base.startswith(prefix) and base.endswith(suffix):
-            return key
     m = re.search(r"_(\d+)([a-z]?)$", base)
     if not m:
         return None
@@ -497,14 +449,21 @@ def xbrl_schedule_key(name: str, known: set[str]) -> str | None:
     return num + letter
 
 
-def pudl_tables_by_schedule(output: Path, form: str) -> dict[str, list[str]]:
-    """Map schedule number -> PUDL ``out_`` tables whose names end in ``_schedNNN``."""
-    res: dict[str, list[str]] = defaultdict(list)
-    for p in sorted((output / "parquet").glob(f"out_{form}__*_sched*.parquet")):
-        m = re.search(r"_sched(\d+[a-z]?)$", p.stem)
-        if m:
-            res[m.group(1)].append(p.stem)
-    return res
+def pudl_tables_by_schedule(
+    form: str, text: dict[str, dict], known: set[str]
+) -> dict[str, set[str]]:
+    """Map schedule -> PUDL tables that hold its data, by ``_schedNNN`` name or by hand."""
+    names = {r.name for r in PUDL_PACKAGE.resources}
+    by_schedule: dict[str, set[str]] = defaultdict(set)
+    for name in names:
+        if m := re.match(rf"(?:core|out)_{form}__.*_sched(\d+[a-z]?)$", name):
+            # ``..._sched401`` tables belong to page 401a when 401 itself is not a page.
+            num = m.group(1)
+            key = num if num in known or num + "a" not in known else num + "a"
+            by_schedule[key].add(name)
+    for key, tables in hand_placed(text, "extra_pudl_tables", names).items():
+        by_schedule[key] |= tables
+    return by_schedule
 
 
 def sort_schedules(keys: list[str]) -> list[str]:
@@ -517,79 +476,64 @@ def sort_schedules(keys: list[str]) -> list[str]:
     return sorted(keys, key=k)
 
 
-# Form 6 DBF table -> schedule(s). Established by cross-referencing ``f6_s0_sched_info``
-# against table names; ``_s0_`` tables are internal metadata and are excluded.
-FERC6_DBF = {
-    "f6_ident_attsttn": ["1"],
-    "f6_list_of_sched": ["2"],
-    "f6_list_of_sched_add": ["2"],
-    "f6_general_info": ["101"],
-    "f6_cntrl_over_resp": ["102"],
-    "f6_ctrl_by_resp": ["103"],
-    "f6_principal_officers": ["104"],
-    "f6_directors": ["105"],
-    "f6_important_changes": ["108"],
-    "f6_comp_bal_sheet": ["110"],
-    "f6_income_stmnt": ["114"],
-    "f6_cmpinc_hedge": ["116"],
-    "f6_cmpinc_hedge_a": ["116"],
-    "f6_approp_ret_inc": ["118"],
-    "f6_unapprop_ret_inc": ["119"],
-    "f6_stmnt_cash_flow": ["120"],
-    "f6_note_fin_stmnt": ["122"],
-    "f6_recv_affiliated": ["200"],
-    "f6_invest_affil": ["202", "204"],  # appears in both schedules
-    "f6_invest_affiliated": ["202"],
-    "f6_invest_affil_a": ["204"],
-    "f6_carrier_property": ["212"],
-    "f6_undiv_joint_int_prop": ["214"],
-    "f6_acc_depr_carrier": ["216"],
-    "f6_depr_carrier_prop": ["216"],
-    "f6_acc_depr_system": ["217"],
-    "f6_depr_sys_prop": ["217"],
-    "f6_amort_base": ["218"],
-    "f6_noncarrier_prop": ["220"],
-    "f6_other_defer_chrgs": ["221"],
-    "f6_payables_affil": ["225"],
-    "f6_long_term_debt": ["226"],
-    "f6_analysis_inc_tax": ["230"],
-    "f6_capital_stock": ["250"],
-    "f6_cap_stk_chgs": ["252"],
-    "f6_paid_in_cap": ["254"],
-    "f6_300_op_revenues": ["300"],
-    "f6_op_rev_accts": ["301"],
-    "f6_op_rev_accts_a": ["301"],
-    "f6_op_exp_accts": ["302"],
-    "f6_pipeline_tax": ["305"],
-    "f6_pipeline_tax_a": ["305"],
-    "f6_inc_noncarrier": ["335"],
-    "f6_int_div_inc": ["336"],
-    "f6_misc_ret_inc": ["337"],
-    "f6_pay_oth_emp": ["351"],
-    "f6_stats_oper": ["600"],
-    "f6_stats_oper_a": ["600"],
-    "f6_miles_pipeline": ["602"],
-    "f6_miles_pipe_a": ["602"],
-    "f6_miles_pipe_b": ["602"],
-    "f6_miles_pipe_c": ["602"],
-    "f6_miles_pipe_d": ["602"],
-    "f6_annual_cost_serv": ["700"],
-}
+def dbf_schedule_key(table: str, known: set[str]) -> str | None:
+    """Return the page a Form 1 or 2 DBF table name embeds, if it is a known schedule.
 
-
-def dbf_schedule_keys(table: str, known: set[str]) -> list[str]:
-    """Schedule keys a DBF table can be placed on from source data alone.
-
-    Form 6 tables come from the ``FERC6_DBF`` mapping (built from ``f6_s0_sched_info``
-    and table names).
-    Forms 1 and 2 DBF tables whose name embeds the page (``f2_204_gas_plant``) are placed
-    on that page when it exists.
-    Other tables are only placed through the existing compiled file.
+    ``f2_204_gas_plant`` belongs to page 204. Most DBF names carry no page number, so
+    those tables are placed by ``extra_dbf_tables`` in the text file.
     """
-    if table in FERC6_DBF:
-        return FERC6_DBF[table]
     m = re.match(r"^f[12]a?_(\d+[a-z]?)_", table)
-    return [m.group(1)] if m and m.group(1) in known else []
+    return m.group(1) if m and m.group(1) in known else None
+
+
+def hand_placed(text: dict[str, dict], field: str, available: set[str]) -> dict:
+    """Return schedule -> tables placed by hand in ``field`` of the text file.
+
+    Raises:
+        ValueError: if a placed table is not in the raw database, so a misspelled or
+            renamed table cannot be published.
+    """
+    placed = {key: set(entry[field]) for key, entry in text.items() if field in entry}
+    if missing := set().union(*placed.values()) - available:
+        raise ValueError(f"{field} names tables that do not exist: {sorted(missing)}")
+    return placed
+
+
+# DBF tables that hold no schedule's data: the filing software's own structure, and
+# footnotes, which can be on any schedule. ``_s0_`` tables are also its own structure.
+UNSCHEDULED_DBF_TABLES = {
+    "ferc1": {
+        "f1_audit_log", "f1_codes_val", "f1_col_lit_tbl", "f1_email", "f1_footnote_tbl",
+        "f1_load_file_names", "f1_privilege", "f1_respondent_id", "f1_row_lit_tbl",
+        "f1_sched_lit_tbl", "f1_security", "f1_sys_error_log", "f1_unique_num_val",
+    },
+    "ferc2": {"f2_admin", "f2_email", "f2_footnote_xref", "f2_footnotes"},
+    "ferc6": {"f6_email", "f6_footnote_xref", "f6_footnotes"},
+    "ferc60": {"f60_admin", "f60_footnotes"},
+}  # fmt: skip
+
+
+def dbf_tables_by_schedule(
+    dbf: set[str], text: dict[str, dict], known: set[str]
+) -> dict[str, set[str]]:
+    """Map schedule -> DBF tables, by the page in their names or by hand."""
+    by_schedule: dict[str, set[str]] = defaultdict(set)
+    for table in dbf:
+        if key := dbf_schedule_key(table, known):
+            by_schedule[key].add(table)
+    for key, tables in hand_placed(text, "extra_dbf_tables", dbf).items():
+        by_schedule[key] |= tables
+    return by_schedule
+
+
+def unplaced_tables(names: set[str], schedules: list[dict]) -> list[str]:
+    """Return the raw tables in ``names`` that are on none of ``schedules``.
+
+    DBF tables that are known to hold no schedule's data are left out.
+    """
+    placed = {t for s in schedules for t in s["xbrl_tables"] + s["dbf_tables"]}
+    placed = placed.union(*UNSCHEDULED_DBF_TABLES.values())
+    return sorted(t for t in names - placed if "_s0_" not in t)
 
 
 # --- Per-form builders -------------------------------------------------------
@@ -598,110 +542,135 @@ def dbf_schedule_keys(table: str, known: set[str]) -> list[str]:
 def load_text(form_num: str) -> dict[str, dict]:
     """Load hand-written titles/descriptions, keyed by schedule."""
     p = pudl.PUDL_PACKAGE_DATA_PATH / f"ferc{form_num}" / "schedule_text.json"
-    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    if not p.exists():
+        return {}
+    text = p.read_text(encoding="utf-8")
+    return ScheduleTextFile.model_validate_json(text).model_dump(exclude_unset=True)
 
 
 # Pages reported as part of another schedule in the compiled index (Form 6 page 600a
 # continues schedule 600).
 FOLDED_PAGES = {"6": {"600a": "600"}}
 
+# Quarterly forms: annual form -> start of the file name, in the annual form's
+# directory. Their schedules that the annual form lacks are added to its index.
+QUARTERLY_FORMS = {
+    "1": "ferc3q_electric_blank",
+    "2": "ferc3q_gas_blank",
+    "6": "ferc6q_blank",
+}
 
-def build_existing_form(  # noqa: C901
-    form_num: str,
-    pudl_repo: Path,
-    output: Path,
-    charts: dict[str, Chart],
-    from_scratch: bool = False,
-) -> list[dict]:
-    """Rebuild Form 1, 2, or 6, on top of the existing compiled file unless ``from_scratch``."""
+# Account references no chart confirms: account -> schedules that cite it.
+Unconfirmed = dict[str, list[str]]
+
+
+def blank_forms(pudl_repo: Path, form_num: str) -> list[Path]:
+    """Return the current annual blank form and, if there is one, the quarterly form."""
     form = f"ferc{form_num}"
-    path = pudl.PUDL_PACKAGE_DATA_PATH / form / "schedules.json"
-    existing = []
-    if path.exists() and not from_scratch:
-        existing = json.loads(path.read_text(encoding="utf-8"))
-    by_key = {e["schedule"]: e for e in existing}
+    paths = [latest_blank_form(pudl_repo, form)]
+    if form_num in QUARTERLY_FORMS:
+        paths.append(latest_blank_form(pudl_repo, form, QUARTERLY_FORMS[form_num]))
+    return paths
+
+
+def read_pages(forms: list[Path]) -> dict[str, dict]:
+    """Return page -> title and text from the annual form, then the quarterly one.
+
+    Pages can repeat within a form (e.g. two schedules on page 254), and the one with
+    text is kept. A page in both forms keeps the annual title and has the text of both
+    if they differ, so that accounts only the quarterly form cites are found.
+    """
+    pages: dict[str, dict] = {}
+    for path in forms:
+        found: dict[str, dict] = {}
+        for t in parse_toc_form(path):
+            if t["page"] and len(t["text"]) >= len(
+                found.get(t["page"], {}).get("text", "")
+            ):
+                found[t["page"]] = t
+        for page, t in found.items():
+            if page not in pages:
+                pages[page] = t
+            elif t["text"] not in pages[page]["text"]:
+                pages[page]["text"] += " | " + t["text"]
+    return pages
+
+
+def schedule_record(
+    entry: dict,
+    schedule: str | None,
+    page: str | None,
+    title: str,
+    tables: dict[str, list[str]],
+    accounts: tuple[list[str], dict[str, list[str]]] = ([], {}),
+) -> dict:
+    """Assemble one output record. ``entry`` is the schedule's hand-written text."""
+    return {
+        "schedule": entry.get("roman_numeral", schedule),
+        "page": page,
+        "title": entry.get("title") or title,
+        "description": entry.get("description", ""),
+        "final_report_year": entry.get("final_report_year"),
+        "pudl_tables": tables["pudl"],
+        "derived_pudl_tables": sorted(entry.get("derived_pudl_tables", [])),
+        "xbrl_tables": tables["xbrl"],
+        "dbf_tables": tables["dbf"],
+        "ferc_accounts": accounts[0],
+        "other_form_accounts": accounts[1],
+    }
+
+
+def build_ferc1_2_6(
+    form_num: str, pudl_repo: Path, output: Path, charts: dict[str, Chart]
+) -> tuple[list[dict], Unconfirmed]:
+    """Build Form 1, 2, or 6, whose raw table names mostly carry the schedule number."""
+    form = f"ferc{form_num}"
     text = load_text(form_num)
-    toc: dict[str, dict] = {}
-    for t in parse_toc_form(latest_blank_form(pudl_repo, form)):
-        # Pages can repeat (e.g. two schedules on page 254); keep the one with text.
-        if t["page"] and len(t["text"]) >= len(toc.get(t["page"], {}).get("text", "")):
-            toc[t["page"]] = t
-    xbrl = xbrl_resources(output, form)
-    dbf = dbf_tables(output, form)
+    pages = read_pages(blank_forms(pudl_repo, form_num))
     folded = FOLDED_PAGES.get(form_num, {})
-    known = set(by_key) | set(text) | (set(toc) if from_scratch else set())
-    known -= set(folded)
-    # Existing assignments that still match the datapackage are kept as-is; only tables
-    # the existing file does not mention are placed using the trailing schedule number.
+    known = (set(text) | set(pages)) - set(folded)
+    xbrl = raw_tables(output, form, "xbrl")
     xbrl_by: dict[str, list[str]] = defaultdict(list)
-    assigned: set[str] = set()
-    for key, entry in by_key.items():
-        for name in entry["xbrl_tables"]:
-            if name in xbrl:
-                xbrl_by[key].append(name)
-                assigned.add(name)
-    for name in xbrl:
-        key = None if name in assigned else xbrl_schedule_key(name, known)
-        key = folded.get(key, key) if key else key
-        if key:
-            xbrl_by[key].append(name)
-    dbf_by: dict[str, set[str]] = defaultdict(set)
-    for table in dbf:
-        for key in dbf_schedule_keys(table, known):
-            dbf_by[key].add(table)
-    pudl_by: dict[str, list[str]] = defaultdict(list)
-    if form_num == "1":
-        for num, tables in pudl_tables_by_schedule(output, form).items():
-            # ``..._sched401`` tables belong to page 401a when 401 itself is not a page.
-            key = num if num in known or num + "a" not in known else num + "a"
-            pudl_by[key].extend(tables)
+    by_hand = hand_placed(text, "extra_xbrl_tables", xbrl)
+    for key, tables in by_hand.items():
+        xbrl_by[key].extend(tables)
+    for name in xbrl - set().union(*by_hand.values()):
+        if key := xbrl_schedule_key(name, known):
+            xbrl_by[folded.get(key, key)].append(name)
+    dbf_by = dbf_tables_by_schedule(raw_tables(output, form, "dbf"), text, known)
+    pudl_by = pudl_tables_by_schedule(form, text, known)
     min_digits = 2 if form_num == "6" else 3
-    keys = sort_schedules(list(known | set(xbrl_by)))
     out = []
-    for key in keys:
-        old = by_key.get(key, {})
-        new_text = text.get(key, {})
-        form_text = toc.get(key, {}).get("text", "")
+    unconfirmed: Unconfirmed = defaultdict(list)
+    for key in sort_schedules(list(known | set(xbrl_by))):
+        entry = text.get(key, {})
+        info = pages.get(key, {"title": "", "text": ""})
         tokens = set()
         if key not in FRONT_PAGES:
-            tokens = extract_accounts(form_text, min_digits)
-        own, other = schedule_accounts(form_num, key, tokens, new_text, charts)
-        old_dbf = [t for t in old.get("dbf_tables", []) if t in dbf]
+            tokens = extract_accounts(info["text"], min_digits)
+        own, other, missing = schedule_accounts(form_num, key, tokens, entry, charts)
+        for account in missing:
+            unconfirmed[account].append(key)
+        page = key.removesuffix(RETIRED)
+        tables = {
+            "pudl": sorted(pudl_by[key]),
+            "xbrl": sorted(xbrl_by[key]),
+            "dbf": sorted(dbf_by[key]),
+        }
         out.append(
-            {
-                "title": new_text.get("title")
-                or old.get("title")
-                or toc.get(key, {}).get("title", ""),
-                "description": new_text.get("description")
-                or old.get("description", ""),
-                "pudl_tables": sorted(
-                    set(old.get("pudl_tables", [])) | set(pudl_by.get(key, []))
-                ),
-                "xbrl_tables": sorted(set(xbrl_by.get(key, []))),
-                "dbf_tables": sorted(
-                    set(old_dbf)
-                    | dbf_by.get(key, set())
-                    | set(new_text.get("extra_dbf_tables", []))
-                ),
-                "schedule": key,
-                "ferc_accounts": own,
-                "other_form_accounts": other,
-            }
+            schedule_record(entry, page, page, info["title"], tables, (own, other))
         )
-    return out
+    return out, unconfirmed
 
 
 def build_ferc60(  # noqa: C901
     pudl_repo: Path, output: Path, charts: dict[str, Chart]
-) -> list[dict]:
-    """Build Form 60 from the blank form, XBRL datapackage, and DBF table names."""
+) -> tuple[list[dict], Unconfirmed]:
+    """Build Form 60, whose schedules have roman numerals as well as page numbers."""
     text = load_text("60")
-    toc = parse_toc_form(latest_blank_form(pudl_repo, "ferc60"))
-    xbrl = xbrl_resources(output, "ferc60")
-    dbf = dbf_tables(output, "ferc60")
     sched_text: dict[str, dict] = {}
     roman_to_page: dict[str, str] = {}
-    for t in toc:
+    for t in parse_toc_form(latest_blank_form(pudl_repo, "ferc60")):
         m = re.match(r"Schedule ([IVXL]+) - ", t["title"])
         if m and "." in t["line"]:  # sub-schedule: text belongs to the parent page
             sched_text[t["page"]]["text"] += " | " + t["text"]
@@ -710,11 +679,12 @@ def build_ferc60(  # noqa: C901
             continue
         roman_to_page[str(roman_to_int(m.group(1)))] = t["page"]
         sched_text[t["page"]] = {
+            "schedule": m.group(1),
             "title": t["title"].split(" - ", 1)[1],
             "text": t["text"],
         }
     xbrl_by: dict[str, list[str]] = defaultdict(list)
-    for name in xbrl:
+    for name in raw_tables(output, "ferc60", "xbrl"):
         m = re.search(r"_(\d{3})_(?:duration|instant)$", name)
         if not m:
             continue
@@ -724,67 +694,82 @@ def build_ferc60(  # noqa: C901
         else:
             key = roman_to_page[n]
         xbrl_by[key].append(name)
-    dbf_by: dict[str, list[str]] = defaultdict(list)
-    for table, key in FERC60_DBF.items():
-        if table in dbf:
-            dbf_by[key].append(table)
+    dbf = raw_tables(output, "ferc60", "dbf")
+    dbf_by = dbf_tables_by_schedule(dbf, text, set(text))
     out = []
-    for key in sort_schedules(list(set(sched_text) | set(FERC60_FRONT))):
-        info = sched_text.get(key, {"title": FERC60_FRONT.get(key, ""), "text": ""})
-        new_text = text.get(key, {})
+    unconfirmed: Unconfirmed = defaultdict(list)
+    for key in sort_schedules(list(set(sched_text) | set(FERC60_FRONT) | set(text))):
+        info = sched_text.get(
+            key, {"schedule": None, "title": FERC60_FRONT.get(key, ""), "text": ""}
+        )
+        entry = text.get(key, {})
         tokens: set[str] = set()
         if key not in FRONT_PAGES:
             tokens = extract_accounts(info["text"]) | extract_cell_accounts(
                 info["text"], key
             )
-        own, other = schedule_accounts("60", key, tokens, new_text, charts)
+        own, other, missing = schedule_accounts("60", key, tokens, entry, charts)
+        for account in missing:
+            unconfirmed[account].append(key)
+        tables = {
+            "pudl": [],
+            "xbrl": sorted(xbrl_by[key]),
+            "dbf": sorted(dbf_by[key]),
+        }
         out.append(
-            {
-                "title": new_text.get("title") or info["title"],
-                "description": new_text.get("description", ""),
-                "pudl_tables": [],
-                "xbrl_tables": sorted(xbrl_by.get(key, [])),
-                "dbf_tables": sorted(dbf_by.get(key, [])),
-                "schedule": key,
-                "ferc_accounts": own,
-                "other_form_accounts": other,
-            }
+            schedule_record(
+                entry,
+                info["schedule"],
+                key.removesuffix(RETIRED),
+                info["title"],
+                tables,
+                (own, other),
+            )
         )
-    return out
+    return out, unconfirmed
 
 
 def build_ferc714(pudl_repo: Path, output: Path) -> list[dict]:
-    """Build Form 714 (XBRL only) keyed by ``<part>_<schedule>`` like the XBRL tables."""
+    """Build Form 714 (XBRL only), keyed by ``<part>_<schedule>`` like its tables."""
     text = load_text("714")
     form_text = parse_ferc714_form(latest_blank_form(pudl_repo, "ferc714"))
-    pudl_map = {k: v.get("pudl_tables", []) for k, v in text.items()}
     xbrl_by: dict[str, list[str]] = defaultdict(list)
-    for name in xbrl_resources(output, "ferc714"):
+    for name in raw_tables(output, "ferc714", "xbrl"):
         m = re.search(r"_(\d{2}_\d+)_(?:duration|instant)$", name)
         if m:
             xbrl_by[m.group(1)].append(name)
-    parquet = {p.stem for p in (output / "parquet").glob("*ferc714*.parquet")}
+    pudl_by = pudl_tables_by_schedule("ferc714", text, set(text))
+    # The XBRL list of schedules (01_0) is not in the blank form.
+    absent = {"schedule": None, "page": None, "title": ""}
     out = []
     for key in sorted(set(xbrl_by) | set(form_text)):
-        new_text = text.get(key, {})
-        title = new_text.get("title") or form_text.get(key, {}).get("title", "")
-        tables = sorted(t for t in pudl_map.get(key, []) if t in parquet)
+        info = form_text.get(key, absent)
+        tables = {
+            "pudl": sorted(pudl_by[key]),
+            "xbrl": sorted(xbrl_by[key]),
+            "dbf": [],
+        }
         out.append(
-            {
-                "title": title,
-                "description": new_text.get("description", ""),
-                "pudl_tables": tables,
-                "xbrl_tables": sorted(xbrl_by.get(key, [])),
-                "dbf_tables": [],
-                "schedule": key,
-                "ferc_accounts": [],
-                "other_form_accounts": {},
-            }
+            schedule_record(
+                text.get(key, {}), info["schedule"], info["page"], info["title"], tables
+            )
         )
     return out
 
 
-def write_json(path: Path, data: list[dict] | dict) -> None:
+def raw_data_dois(output: Path, form: str) -> dict[str, str]:
+    """Return the Zenodo DOI each raw database in ``output`` was extracted from."""
+    dois = {}
+    for data_format in ("dbf", "xbrl"):
+        if form == "ferc714" and data_format == "dbf":
+            continue  # Form 714 has no DBF data
+        path = output / f"{form}_{data_format}_datapackage.json"
+        descriptor = json.loads(path.read_text(encoding="utf-8"))
+        dois[data_format] = descriptor["provenance_metadata"]["zenodo_doi"]
+    return dois
+
+
+def write_json(path: Path, data: dict) -> None:
     """Write JSON with ``indent=2`` and ASCII escapes."""
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
@@ -793,7 +778,6 @@ def compile_schedules(
     forms: list[str],
     out_dir: Path | None = None,
     accounts_dir: Path | None = None,
-    from_scratch: bool = False,
 ) -> None:
     """Compile ``schedules.json`` and ``unconfirmed_accounts.json`` for each form.
 
@@ -804,8 +788,10 @@ def compile_schedules(
             Defaults to ``package_data``.
         accounts_dir: Directory containing the compiled ``fercN/accounts.json`` files.
             Defaults to ``package_data``.
-        from_scratch: For Forms 1, 2, and 6, ignore the existing compiled file and
-            derive everything from sources.
+
+    Raises:
+        ValueError: if a raw table is on no schedule, so that a new or renamed table
+            cannot be missed.
     """
     out_dir = out_dir or pudl.PUDL_PACKAGE_DATA_PATH
     accounts_dir = accounts_dir or pudl.PUDL_PACKAGE_DATA_PATH
@@ -813,17 +799,33 @@ def compile_schedules(
     charts = load_charts(accounts_dir)
     for f in forms:
         if f in ("1", "2", "6"):
-            data = build_existing_form(f, pudl_repo, output, charts, from_scratch)
+            data, unconfirmed = build_ferc1_2_6(f, pudl_repo, output, charts)
         elif f == "60":
-            data = build_ferc60(pudl_repo, output, charts)
-        else:
-            data = build_ferc714(pudl_repo, output)
-        write_json(out_dir / f"ferc{f}" / "schedules.json", data)
+            data, unconfirmed = build_ferc60(pudl_repo, output, charts)
+        else:  # Form 714 has no chart of accounts, so it cites none.
+            data, unconfirmed = build_ferc714(pudl_repo, output), {}
+        names = raw_tables(output, f"ferc{f}", "xbrl")
+        if f != "714":
+            names |= raw_tables(output, f"ferc{f}", "dbf")
+        if unplaced := unplaced_tables(names, data):
+            raise ValueError(
+                f"Form {f} tables on no schedule: {', '.join(unplaced)}. Add each to a "
+                "schedule's extra_xbrl_tables or extra_dbf_tables, or a DBF table that "
+                "holds no schedule's data to UNSCHEDULED_DBF_TABLES."
+            )
+        metadata = {
+            "form": f,
+            "format_version": FORMAT_VERSION,
+            "blank_forms": [path.name for path in blank_forms(pudl_repo, f)],
+            "raw_data_dois": raw_data_dois(output, f"ferc{f}"),
+        }
+        compiled = SchedulesFile.model_validate(
+            {"metadata": metadata, "schedules": data}
+        )
+        write_compiled(out_dir / f"ferc{f}" / "schedules.json", compiled)
         empty = sum(not d["description"] for d in data)
         logger.info(f"ferc{f}: {len(data)} schedules, {empty} without description")
-        unconfirmed = {
-            a: sorted(set(v)) for a, v in sorted(UNCONFIRMED.get(f, {}).items())
-        }
+        unconfirmed = {a: sorted(v) for a, v in sorted(unconfirmed.items())}
         for account, schedules in unconfirmed.items():
             logger.warning(
                 f"ferc{f}: unconfirmed account {account} (schedules "

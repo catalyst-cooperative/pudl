@@ -35,9 +35,6 @@ def latest_ecfr_date() -> str:
     return next(t["up_to_date_as_of"] for t in titles if t["number"] == 18)
 
 
-def fetch_part_xml(date: str, part: str, section: str | None = None) -> str:
-    """Download eCFR XML for a whole part or a single section of title 18."""
-    url = f"{ECFR_API}/full/{date}/title-18.xml?part={part}"
-    if section:
-        url += f"&section={section}"
-    return _get(url)
+def fetch_part_xml(date: str, part: str) -> str:
+    """Download eCFR XML for a whole part of title 18."""
+    return _get(f"{ECFR_API}/full/{date}/title-18.xml?part={part}")

@@ -3,32 +3,47 @@
 These check the structure every file promises, that each schedule carries a real
 description, and that the compiler's account and table-name parsing behave as
 documented.
-The table names are checked against built outputs in
-``tests/integration/metadata/ferc_schedules_live_output_test.py``.
+The PUDL tables are checked against PUDL's own metadata and asset graph, so adding,
+renaming or rewiring a table fails here until the index is updated. The raw table names
+are checked in ``tests/pipeline/metadata/ferc_schedules_test.py``, which needs built
+outputs.
 """
 
 import json
 import re
+from pathlib import Path
 from typing import Any
 
 import pytest
+from dagster import AssetKey
 
 import pudl
+from pudl.definitions import defs
+from pudl.metadata.classes import PUDL_PACKAGE
+from pudl.metadata.ferc import FORMAT_VERSION
 from pudl.metadata.ferc.schedules import (
-    dbf_schedule_keys,
+    dbf_schedule_key,
+    dbf_tables_by_schedule,
     extract_accounts,
     extract_cell_accounts,
+    hand_placed,
+    parse_ferc714_form,
+    pudl_tables_by_schedule,
+    raw_tables,
+    read_pages,
+    unplaced_tables,
     xbrl_schedule_key,
 )
 
 FORMS = ["1", "2", "6", "60", "714"]
+TABLE_FIELDS = ("pudl_tables", "derived_pudl_tables", "xbrl_tables", "dbf_tables")
 KEYS = {
+    "schedule",
+    "page",
     "title",
     "description",
-    "pudl_tables",
-    "xbrl_tables",
-    "dbf_tables",
-    "schedule",
+    "final_report_year",
+    *TABLE_FIELDS,
     "ferc_accounts",
     "other_form_accounts",
 }
@@ -37,8 +52,18 @@ ACCOUNT_RE = re.compile(r"^\d{2,3}(\.\d+)?$")
 
 def load(form: str) -> list[dict[str, Any]]:
     """Load a form's compiled schedules."""
+    return load_file(form)["schedules"]
+
+
+def load_file(form: str) -> dict[str, Any]:
+    """Load a form's compiled file, including its metadata."""
     path = pudl.PUDL_PACKAGE_DATA_PATH / f"ferc{form}" / "schedules.json"
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def by_page(form: str) -> dict[str, dict[str, Any]]:
+    """Map page to schedule for the schedules on the current form."""
+    return {e["page"]: e for e in load(form) if e["final_report_year"] is None}
 
 
 @pytest.mark.parametrize("form", FORMS)
@@ -48,21 +73,52 @@ def test_schedule_entries_have_expected_structure(form: str) -> None:
     assert entries
     for e in entries:
         assert set(e) == KEYS, e.get("schedule")
-        assert isinstance(e["schedule"], str)
-        assert e["schedule"]
+        assert e["schedule"] is None or e["schedule"].strip()
         assert e["title"].strip(), f"ferc{form} {e['schedule']}: empty title"
-        for field in ("pudl_tables", "xbrl_tables", "dbf_tables", "ferc_accounts"):
-            assert isinstance(e[field], list)
-            assert e[field] == sorted(set(e[field])) or field == "ferc_accounts"
+        assert e["final_report_year"] is None or isinstance(e["final_report_year"], int)
+        for field in TABLE_FIELDS:
+            assert e[field] == sorted(set(e[field]))
         for a in e["ferc_accounts"]:
             assert ACCOUNT_RE.match(a), f"ferc{form} {e['schedule']}: bad account {a!r}"
 
 
 @pytest.mark.parametrize("form", FORMS)
-def test_schedule_keys_are_unique(form: str) -> None:
-    """Schedule keys identify entries, so they cannot repeat."""
-    keys = [e["schedule"] for e in load(form)]
+def test_schedules_are_unique(form: str) -> None:
+    """A page has one current schedule, and may also have had one FERC dropped."""
+    keys = [(e["page"], e["final_report_year"]) for e in load(form)]
     assert len(keys) == len(set(keys))
+    names = [e["schedule"] for e in load(form) if e["final_report_year"] is None]
+    names = [name for name in names if name is not None]
+    assert len(names) == len(set(names))
+
+
+@pytest.mark.parametrize("form", FORMS)
+def test_schedules_metadata(form: str) -> None:
+    """The file names the blank forms and raw data it was compiled from."""
+    metadata = load_file(form)["metadata"]
+    assert metadata["form"] == form
+    assert metadata["format_version"] == FORMAT_VERSION
+    # The annual form, and the quarterly one for the forms that have one.
+    assert len(metadata["blank_forms"]) == (2 if form in ("1", "2", "6") else 1)
+    formats = {"xbrl"} if form == "714" else {"dbf", "xbrl"}
+    assert set(metadata["raw_data_dois"]) == formats
+    for doi in metadata["raw_data_dois"].values():
+        assert re.fullmatch(r"10\.5281/zenodo\.\d+", doi)
+
+
+@pytest.mark.parametrize("form", ["1", "2", "6"])
+def test_schedule_is_the_page_where_the_form_has_no_other_name(form: str) -> None:
+    """Forms 1, 2 and 6 identify their schedules only by page."""
+    assert all(e["schedule"] == e["page"] for e in load(form))
+
+
+def test_retired_schedules_can_share_a_page_with_current_ones() -> None:
+    """FERC dropped Form 1 schedules after 2001 and later reused pages 106 and 429."""
+    retired = {e["page"]: e for e in load("1") if e["final_report_year"]}
+    assert {e["final_report_year"] for e in retired.values()} == {2001}
+    assert set(retired) & set(by_page("1")) == {"106", "429"}
+    assert retired["429"]["dbf_tables"] == ["f1_electric"]
+    assert by_page("1")["429"]["title"].startswith("Transactions with Associated")
 
 
 @pytest.mark.parametrize("form", FORMS)
@@ -75,18 +131,87 @@ def test_descriptions_are_informative(form: str) -> None:
         assert len(desc) >= 40, f"ferc{form} {e['schedule']}: description too short"
 
 
+@pytest.mark.parametrize("form", FORMS)
+def test_pudl_tables_are_defined(form: str) -> None:
+    """Every PUDL table the index names is one PUDL publishes."""
+    listed = {t for e in load(form) for t in e["pudl_tables"]}
+    listed |= {t for e in load(form) for t in e["derived_pudl_tables"]}
+    assert listed <= {resource.name for resource in PUDL_PACKAGE.resources}
+
+
+# Assets that every detailed Form 1 table reads, whatever schedules its data is from:
+# descriptions of the accounts and of how they add up.
+SHARED_FERC1_ASSETS = re.compile(
+    r"_core_ferc1_xbrl__(metadata|calculation_components)"
+    r"|_out_ferc1__detailed_tags"
+    r"|_core_ferc1__table_dimensions"
+)
+
+
+def schedules_upstream(table: str, direct: dict[str, set[str]]) -> set[str]:
+    """Return the pages whose tables ``table`` is built from.
+
+    Follows the asset graph up from ``table``, stopping at each table in ``direct``,
+    which maps the tables that hold one schedule's data to its page.
+    """
+    graph = defs.resolve_asset_graph()
+    pages: set[str] = set()
+    seen: set[AssetKey] = set()
+    todo = [AssetKey(table)]
+    while todo:
+        for key in graph.get(todo.pop()).parent_keys - seen:
+            seen.add(key)
+            name = key.path[-1]
+            if name in direct:
+                pages |= direct[name]
+            elif not SHARED_FERC1_ASSETS.match(name):
+                todo.append(key)
+    return pages
+
+
+@pytest.mark.parametrize("form", ["1", "714"])
+def test_every_pudl_table_is_on_its_schedules(form: str) -> None:
+    """Every PUDL table from the form is on the schedules its data comes from.
+
+    ``derived_pudl_tables`` is written by hand in ``schedule_text.json``. If this fails,
+    a table was added, removed, or is now built from other schedules: correct the lists
+    there (or ``extra_pudl_tables``, for a table that holds one schedule's data) and
+    recompile. ID mapping tables (``core_pudl__assn_*``) belong to no schedule.
+    """
+    direct: dict[str, set[str]] = {}
+    derived: dict[str, set[str]] = {}
+    for page, entry in by_page(form).items():
+        for table in entry["pudl_tables"]:
+            direct.setdefault(table, set()).add(page)
+        for table in entry["derived_pudl_tables"]:
+            derived.setdefault(table, set()).add(page)
+    names = {
+        resource.name
+        for resource in PUDL_PACKAGE.resources
+        if re.search(rf"ferc{form}(_|$)", resource.name)
+        and not resource.name.startswith("core_pudl__assn_")
+    }
+    expected = {name: schedules_upstream(name, direct) for name in names - set(direct)}
+    assert derived == expected
+
+
 def test_form714_has_no_dbf_tables_and_links_pudl_tables() -> None:
     """Form 714 is XBRL-only in this index; PUDL tables derive from its schedules."""
     entries = {e["schedule"]: e for e in load("714")}
     assert all(not e["dbf_tables"] for e in entries.values())
-    assert "core_ferc714__respondent_id" in entries["01_1"]["pudl_tables"]
-    assert "core_ferc714__hourly_planning_area_demand" in entries["03_2"]["pudl_tables"]
+    identification = entries["Part I - Schedule 1"]
+    demand = entries["Part III - Schedule 2"]
+    assert (identification["page"], demand["page"]) == ("1", "9a")
+    assert "core_ferc714__respondent_id" in identification["pudl_tables"]
+    assert "core_ferc714__hourly_planning_area_demand" in demand["pudl_tables"]
 
 
 def test_form60_schedules_map_to_pages() -> None:
-    """Form 60 keys are page numbers; the comparative balance sheet is page 101."""
-    entries = {e["schedule"]: e for e in load("60")}
+    """Form 60 has numerals and pages; Schedule I, the balance sheet, is page 101."""
+    entries = by_page("60")
     assert {"1", "2", "101", "301", "303", "307", "308"} <= set(entries)
+    assert entries["101"]["schedule"] == "I"
+    assert entries["1"]["schedule"] is None
     assert entries["101"]["xbrl_tables"] == ["comparative_balance_sheet_001_instant"]
     assert entries["101"]["dbf_tables"] == ["f60_i_comp_bal"]
     assert {"457", "457.1"} <= set(entries["307"]["ferc_accounts"])
@@ -129,14 +254,8 @@ def test_extract_cell_accounts_skips_page_references() -> None:
         ("control_over_respondent_102_duration", "102"),
         ("identification_001_duration", "1"),
         ("extraordinary_property_losses_account_182_1_230b_instant", "230b"),
-        ("notes_to_financial_statements_122_1_duration", "122.1"),
         ("important_changes_during_the_quarter_year_108_1_duration", "108"),
-        (
-            "securities_issued_or_assumed_and_securities_refunded_or_retired_during_the_year_255_1_duration",
-            "255.1",
-        ),
         ("shipper_supplied_gas_for_the_current_quarter_521_m2_duration", "521"),
-        ("system_map_522_duration", "522.1"),
         ("investments_in_subsidiary_companies_account_123_1_224_instant", "224"),
     ],
 )
@@ -145,9 +264,118 @@ def test_xbrl_schedule_key(table: str, expected: str) -> None:
     assert xbrl_schedule_key(table, set()) == expected
 
 
-def test_dbf_schedule_keys() -> None:
-    """Form 6 DBF tables use the ported mapping; Form 2 tables use the embedded page."""
-    assert dbf_schedule_keys("f6_invest_affil", set()) == ["202", "204"]
-    assert dbf_schedule_keys("f2_204_gas_plant", {"204"}) == ["204"]
-    assert dbf_schedule_keys("f2_204_gas_plant", set()) == []
-    assert dbf_schedule_keys("f2_s0_sched_info", {"204"}) == []
+def test_dbf_schedule_key() -> None:
+    """A Form 1 or 2 table belongs to the page in its name, if there is such a page."""
+    assert dbf_schedule_key("f2_204_gas_plant", {"204"}) == "204"
+    assert dbf_schedule_key("f2_204_gas_plant", set()) is None
+    assert dbf_schedule_key("f2_s0_sched_info", {"204"}) is None
+
+
+def test_dbf_tables_by_schedule() -> None:
+    """Tables are placed by name or by hand, and one table can be on two schedules."""
+    text = {
+        "202": {"extra_dbf_tables": ["f6_invest_affil"]},
+        "204": {"extra_dbf_tables": ["f6_invest_affil"]},
+    }
+    dbf = {"f6_invest_affil", "f1_208_elc_dep", "f6_email"}
+    assert dbf_tables_by_schedule(dbf, text, {"202", "204", "208"}) == {
+        "202": {"f6_invest_affil"},
+        "204": {"f6_invest_affil"},
+        "208": {"f1_208_elc_dep"},
+    }
+
+
+def test_unplaced_tables() -> None:
+    """Tables on no schedule are found, except those known to belong to none."""
+    schedules = [{"xbrl_tables": ["plant_204_instant"], "dbf_tables": ["f1_plant"]}]
+    names = {"plant_204_instant", "f1_plant", "f1_email", "f1_s0_checks"}
+    assert unplaced_tables(names, schedules) == []
+    names |= {"new_205_instant", "f1_new_table"}
+    assert unplaced_tables(names, schedules) == ["f1_new_table", "new_205_instant"]
+
+
+def test_pudl_tables_by_schedule() -> None:
+    """Tables are placed by the number in their names, or by hand."""
+    text = {"326": {"extra_pudl_tables": ["core_ferc1__codes_power_purchase_types"]}}
+    tables = pudl_tables_by_schedule("ferc1", text, {"204", "326", "401a"})
+    assert {
+        "core_ferc1__yearly_plant_in_service_sched204",
+        "out_ferc1__yearly_plant_in_service_sched204",
+    } == tables["204"]
+    assert "core_ferc1__codes_power_purchase_types" in tables["326"]
+    # Page 401 is divided into 401a and 401b, and the tables are from 401a.
+    assert "core_ferc1__yearly_energy_sources_sched401" in tables["401a"]
+
+
+def toc_form(path: Path, pages: dict[str, str]) -> Path:
+    """Write a minimal blank form with a List of Schedules."""
+    rows = "".join(
+        f'<tr class="schedule-row"><td class="description_items">'
+        f'<div class="sub-value">Title {page}</div></td>'
+        f'<td><a href="#p{page}">{page}</a></td></tr>'
+        for page in pages
+    )
+    body = "".join(f'<div id="p{page}">{text}</div>' for page, text in pages.items())
+    path.write_text(f"<html><body><table>{rows}</table>{body}</body></html>")
+    return path
+
+
+def test_read_pages_combines_annual_and_quarterly_forms(tmp_path: Path) -> None:
+    """Quarterly pages are added, and shared pages keep the text of both forms."""
+    annual = toc_form(tmp_path / "a.html", {"110": "Account 101", "204": "Account 106"})
+    quarterly = toc_form(
+        tmp_path / "q.html",
+        {"110": "Account 114", "204": "Account 106", "208": "Account 108"},
+    )
+    pages = read_pages([annual, quarterly])
+    assert extract_accounts(pages["110"]["text"]) == {"101", "114"}
+    assert pages["204"]["text"] == "Account 106"
+    assert pages["208"]["title"] == "Title 208"
+
+
+def test_parse_ferc714_form_reads_names_and_pages(tmp_path: Path) -> None:
+    """A schedule split over pages 7a and 7b starts on 7a."""
+    path = tmp_path / "ferc714.html"
+    path.write_text(
+        "<p>Part II - Schedule 6. System Lambda</p><p>Page</p><p>7a</p>"
+        "<p>Part II - Schedule 6. Economic Dispatch</p><p>Page</p><p>7b</p>"
+    )
+    parsed = parse_ferc714_form(path)["02_6"]
+    assert parsed["schedule"] == "Part II - Schedule 6"
+    assert (parsed["page"], parsed["title"]) == ("7a", "System Lambda")
+
+
+def test_raw_tables_come_from_the_parquet_descriptor(tmp_path: Path) -> None:
+    """Empty tables have no Parquet file, but are still in the descriptor."""
+    with pytest.raises(FileNotFoundError, match="ferc6_dbf.zip"):
+        raw_tables(tmp_path, "ferc6", "dbf")
+    (tmp_path / "ferc6_dbf").mkdir()
+    descriptor = {"resources": [{"name": "f6_email"}, {"name": "f6_empty"}]}
+    (tmp_path / "ferc6_dbf" / "datapackage.json").write_text(json.dumps(descriptor))
+    assert raw_tables(tmp_path, "ferc6", "dbf") == {"f6_email", "f6_empty"}
+
+
+def test_hand_placed_rejects_unknown_tables() -> None:
+    """A table placed by hand must exist, so typos and renames are caught."""
+    text = {"204": {"extra_dbf_tables": ["f1_plant_in_srvce"]}}
+    with pytest.raises(ValueError, match="f1_plant_in_srvce"):
+        hand_placed(text, "extra_dbf_tables", {"f1_plant"})
+
+
+@pytest.mark.parametrize(
+    ("form", "schedule", "table"),
+    [
+        ("1", "227", "f1_mtrl_spply"),
+        ("1", "214", "f1_plant"),
+        ("1", "324", "f1_324_elc_expns"),
+        ("2", "309", "f2_309_gas_rev_and_deks"),
+        ("2", "122.1", "notes_to_financial_statements_122_1_duration"),
+        ("2", "522.1", "system_map_522_duration"),
+    ],
+)
+def test_table_is_only_on_its_schedule(form: str, schedule: str, table: str) -> None:
+    """Tables that were misplaced, are quarterly, or are misleadingly named."""
+    found = [
+        e["page"] for e in load(form) if table in e["dbf_tables"] + e["xbrl_tables"]
+    ]
+    assert found == [schedule]

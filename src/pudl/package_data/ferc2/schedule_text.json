@@ -57,6 +57,9 @@
     "description": "Notes to financial statements: disclosures on the balance sheet, income statement, retained earnings statement and cash flow statement, at the same level of detail required for general purpose financial statements, including significant contingent assets and liabilities, IRS actions on income taxes, dividends in arrears on cumulative preferred stock, accounting policy changes, and other required disclosures.",
     "extra_dbf_tables": [
       "f2_122_note_fin_stmnt"
+    ],
+    "extra_xbrl_tables": [
+      "notes_to_financial_statements_122_1_duration"
     ]
   },
   "200": {
@@ -146,6 +149,9 @@
     "description": "Supplemental statement describing security financing and refinancing transactions during the year: securities issued or assumed and securities refunded or retired, identified by Commission authorization numbers and dates, with the full accounting for the principal, par or stated value of each class and series and for premiums, discounts, expenses, and gains or losses, including unamortized amounts on securities retired or refunded. Free-text.",
     "extra_dbf_tables": [
       "f2_255_securities"
+    ],
+    "extra_xbrl_tables": [
+      "securities_issued_or_assumed_and_securities_refunded_or_retired_during_the_year_255_1_duration"
     ]
   },
   "256": {
@@ -281,6 +287,9 @@
     "extra_dbf_tables": [
       "f2_522_sys_map_files",
       "f2_522_system_maps"
+    ],
+    "extra_xbrl_tables": [
+      "system_map_522_duration"
     ]
   },
   "210": {

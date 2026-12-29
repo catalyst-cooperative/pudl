@@ -23,37 +23,19 @@ import click
         "Defaults to package_data."
     ),
 )
-@click.option(
-    "--from-scratch",
-    is_flag=True,
-    help=(
-        "Forms 1, 2, and 6: ignore the existing compiled file and derive everything "
-        "from sources."
-    ),
-)
-def main(
-    forms: tuple[str, ...],
-    out_dir: Path | None,
-    accounts_dir: Path | None,
-    from_scratch: bool,
-):
+def main(forms: tuple[str, ...], out_dir: Path | None, accounts_dir: Path | None):
     """Compile ``fercN/schedules.json`` for the given FERC FORMS.
 
     Relates each schedule of a form to the XBRL, DBF, and PUDL tables and the FERC
     accounts that can be traced to a source.
     Compile the charts of accounts first (``compile_ferc_accounts 1 2 6 60``).
-    Reads the XBRL datapackages, DBF SQLite databases, and Parquet files in
-    $PUDL_OUTPUT, and the blank forms in docs/data_sources/.
+    Reads the datapackages of the raw FERC data in $PUDL_OUTPUT, and the blank forms in
+    docs/data_sources/. Stops if a raw table is on no schedule.
     """
     # Deferred to keep --help fast; see pudl/scripts/__init__.py for rationale.
     from pudl.metadata.ferc.schedules import compile_schedules  # noqa: PLC0415
 
-    compile_schedules(
-        list(forms),
-        out_dir=out_dir,
-        accounts_dir=accounts_dir,
-        from_scratch=from_scratch,
-    )
+    compile_schedules(list(forms), out_dir=out_dir, accounts_dir=accounts_dir)
 
 
 if __name__ == "__main__":

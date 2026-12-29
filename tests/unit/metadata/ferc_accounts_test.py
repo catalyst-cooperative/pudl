@@ -3,7 +3,8 @@
 The charts (``package_data/fercN/accounts.json``) and schedule indexes
 (``package_data/fercN/schedules.json``) are compiled from 18 C.F.R. and the blank
 forms by ``compile_ferc_accounts`` and ``compile_ferc_schedules``.
-These tests check the committed files offline.
+These tests check the committed files offline, and run the parsers on the short excerpts
+of each part in ``tests/data/ferc_ecfr``.
 """
 
 import json
@@ -13,14 +14,21 @@ from typing import Any
 import pytest
 
 import pudl
+from pudl.metadata.ferc import FORMAT_VERSION
 from pudl.metadata.ferc.accounts import (
     account_sort_key,
+    add_hierarchy,
+    compile_accounts,
     expand_reserved_range,
     parse_account_line,
+    parse_extract_form,
+    parse_form6,
+    parse_form60,
     smart_title,
 )
 
 PACKAGE_DATA = pudl.PUDL_PACKAGE_DATA_PATH
+ECFR_EXCERPTS = Path(__file__).parents[2] / "data" / "ferc_ecfr"
 ACCOUNT_FORMS = ["1", "2", "6", "60"]
 SCHEDULE_FORMS = [*ACCOUNT_FORMS, "714"]
 
@@ -31,6 +39,7 @@ COMMON_FIELDS = {
     "section",
     "group",
     "operation_type",
+    "placement_inferred",
     "reserved",
     "parent",
     "implied",
@@ -88,9 +97,10 @@ PENDING: dict[str, dict[str, list[str]]] = {
 
 
 def load(form: str, name: str) -> Any:
-    """Load one of a form's compiled JSON files."""
+    """Load one of a form's JSON files, without the metadata of the compiled ones."""
     path: Path = PACKAGE_DATA / f"ferc{form}" / f"{name}.json"
-    return json.loads(path.read_text(encoding="utf-8"))
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return data[name] if name in ("accounts", "schedules") else data
 
 
 @pytest.mark.parametrize("form", ACCOUNT_FORMS)
@@ -102,9 +112,26 @@ def test_account_records_have_expected_fields(form: str) -> None:
         assert set(r) == COMMON_FIELDS | EXTRA_FIELDS[form], r["account"]
         assert isinstance(r["reserved"], bool)
         assert isinstance(r["implied"], bool)
+        assert isinstance(r["placement_inferred"], bool)
         for flag in ("major_only", "nonmajor_only"):
             if flag in r:
                 assert isinstance(r[flag], bool)
+
+
+@pytest.mark.parametrize("form", ACCOUNT_FORMS)
+def test_accounts_metadata(form: str) -> None:
+    """The file says which edition of which CFR part it was compiled from."""
+    path = PACKAGE_DATA / f"ferc{form}" / "accounts.json"
+    metadata = json.loads(path.read_text(encoding="utf-8"))["metadata"]
+    part = {"1": "101", "2": "201", "6": "352", "60": "367"}[form]
+    date = metadata["ecfr_date"]
+    assert metadata == {
+        "form": form,
+        "format_version": FORMAT_VERSION,
+        "source": f"18 CFR Part {part}",
+        "ecfr_date": date,
+        "ecfr_url": f"https://www.ecfr.gov/on/{date}/title-18/part-{part}",
+    }
 
 
 @pytest.mark.parametrize("form", ACCOUNT_FORMS)
@@ -144,6 +171,7 @@ def test_implied_parents_have_no_description(form: str) -> None:
     records = load(form, "accounts")
     for rec in (r for r in records if r["implied"]):
         assert rec["description"] is None
+        assert rec["placement_inferred"]
         assert any(r["parent"] == rec["account"] for r in records)
 
 
@@ -210,7 +238,7 @@ def test_ranges_are_not_enumerated() -> None:
 
 def test_form60_ranges_resolve_to_the_chart_they_use() -> None:
     """Schedule 303's 500-598 and 800-894 members are filed under Forms 1 and 2."""
-    sched = next(s for s in load("60", "schedules") if s["schedule"] == "303")
+    sched = next(s for s in load("60", "schedules") if s["page"] == "303")
     other = sched["other_form_accounts"]
     assert "560" in other["1"] or "500" in other["1"]
     assert any(a.startswith("85") for a in other["2"])
@@ -220,7 +248,9 @@ def test_form60_ranges_resolve_to_the_chart_they_use() -> None:
 def test_excluded_accounts_have_reasons_and_stay_out(form: str) -> None:
     """``exclude_accounts`` in the schedule text files carry a reason and are honored."""
     text = load(form, "schedule_text")
-    schedules = {s["schedule"]: s for s in load(form, "schedules")}
+    schedules = {
+        s["page"]: s for s in load(form, "schedules") if s["final_report_year"] is None
+    }
     for schedule, entry in text.items():
         for account, reason in entry.get("exclude_accounts", {}).items():
             assert isinstance(reason, str)
@@ -256,6 +286,8 @@ def test_expand_reserved_range() -> None:
     assert expand_reserved_range("112-113 [Reserved]") == ["112", "113"]
     assert expand_reserved_range("111.1-111.2 [Reserved]") == ["111.1", "111.2"]
     assert expand_reserved_range("101 Electric plant") == []
+    with pytest.raises(ValueError, match="between a whole account and a sub-account"):
+        expand_reserved_range("111-111.2 [Reserved]")
 
 
 def test_account_sort_key_orders_numerically() -> None:
@@ -268,6 +300,126 @@ def test_account_sort_key_orders_numerically() -> None:
         "182.3",
         "930.2",
     ]
+    assert sorted(["338.27", "338.6", "338"], key=account_sort_key) == [
+        "338",
+        "338.6",
+        "338.27",
+    ]
+
+
+def test_account_sort_key_parses_every_reference_style() -> None:
+    """Sub-accounts match however they are written, and ranges sort after their start."""
+    assert account_sort_key("19-5") == account_sort_key("19.5")
+    assert sorted(["403.1", "403-403.1", "403"], key=account_sort_key) == [
+        "403",
+        "403-403.1",
+        "403.1",
+    ]
+    with pytest.raises(ValueError, match="Unrecognised"):
+        account_sort_key("Schedule 204")
+
+
+def excerpt(part: str) -> str:
+    """Load the excerpt of one CFR part."""
+    return (ECFR_EXCERPTS / f"part{part}.xml").read_text(encoding="utf-8")
+
+
+def placements(records: list[dict]) -> dict[str, tuple]:
+    """Map each account to where the parser put it."""
+    fields = ("chart", "section", "group", "operation_type")
+    return {r["account"]: tuple(r[f] for f in fields) for r in records}
+
+
+def test_parse_part_101() -> None:
+    """Part 101: headings, flags, a reserved range, and an account in no chart list."""
+    records = parse_extract_form(excerpt("101"), "101", with_major=True)
+    by_account = {r["account"]: r for r in records}
+    placed = placements(records)
+    assets = ("balance_sheet", "Assets and Other Debits", "Utility Plant", None)
+    power = ("om_expenses", "1. Power Production Expenses", "Steam Power Generation")
+    assert placed["101"] == assets
+    assert placed["500"] == (*power, "Operation")
+    assert placed["510"] == (*power, "Maintenance")
+    # This chart's title is in a malformed <P>.
+    assert placed["433"] == ("retained_earnings", None, None, None)
+    # Defined by a heading only, so placed beside 403.
+    assert placed["403.1"] == placed["403"]
+    assert [a for a, r in by_account.items() if r["placement_inferred"]] == ["403.1"]
+    assert by_account["101"]["description"] == "Electric plant in service"
+    assert by_account["101"]["major_only"]
+    assert by_account["103.1"]["nonmajor_only"]
+    assert {a for a, r in by_account.items() if r["reserved"]} == {"112", "113"}
+
+
+def test_parse_part_201() -> None:
+    """Part 201: lettered and numbered groups nest, and 321 is placed beside 320."""
+    placed = placements(parse_extract_form(excerpt("201"), "201", with_major=True))
+    production = ("gas_plant", "2. Production Plant")
+    assert placed["301"] == ("gas_plant", "1. Intangible Plant", None, None)
+    assert placed["320"] == (*production, "Manufactured Gas Production Plant", None)
+    assert placed["321"] == placed["320"]
+    assert placed["325.1"] == (
+        *production,
+        "Natural Gas Production Plant / Natural Gas Production and Gathering Plant",
+        None,
+    )
+
+
+def test_parse_part_352() -> None:
+    """Part 352: the property table, shared headings, and hyphenated sub-accounts."""
+    records = parse_form6(excerpt("352"))
+    descriptions = {r["account"]: r["description"] for r in records}
+    placed = placements(records)
+    assert {descriptions[a] for a in ("101", "151", "171")} == {"Land"}
+    assert {descriptions[a] for a in ("102", "152")} == {"Right of Way"}
+    assert placed["101"][0] == "carrier_property"
+    assert "10-5" in placed  # written 10.5 in the balance sheet form
+    assert placed["19-5"] == ("balance_sheet", "Assets", "Current Assets", None)
+    assert placed["20"][2] == "Investments and Special Funds"
+    # Defined by a heading only, so placed beside 14.
+    assert placed["14-5"] == placed["14"]
+    assert [r["account"] for r in records if r["placement_inferred"]] == ["14-5"]
+
+
+def test_parse_part_367() -> None:
+    """Part 367: one section per account, and a range that uses another form's chart."""
+    records = {r["account"]: r for r in parse_form60(excerpt("367"))}
+    assert records["123"]["chart"] == "balance_sheet"
+    assert records["123"]["group"] == "Other Property and Investments"
+    assert records["457.1"]["chart"] == "operating_revenue"
+    assert records["457.1"]["cfr_cite"] == "18 CFR 367.4571"
+    assert records["500-598"]["uses_form"] == "1"
+
+
+def test_add_hierarchy_implies_a_missing_parent() -> None:
+    """The CFR lists 120.1 and 120.2 but no 120, so a stub is added before them."""
+    records = parse_extract_form(excerpt("101"), "101", with_major=True)
+    records = add_hierarchy(records, "1")
+    accounts = [r["account"] for r in records]
+    assert accounts.index("120") == accounts.index("120.1") - 1
+    assert [r["account"] for r in records if r["implied"]] == ["120"]
+    assert next(r for r in records if r["account"] == "101.1")["parent"] == "101"
+
+
+def test_compile_accounts_rewrites_only_changed_accounts(tmp_path: Path) -> None:
+    """A later eCFR date with the same accounts leaves the file alone."""
+    (tmp_path / "ferc6").mkdir()
+    path = tmp_path / "ferc6" / "accounts.json"
+
+    def compile_text(date: str, xml: str) -> dict:
+        """Compile Form 6 from ``xml`` as if it were the eCFR text on ``date``."""
+        (tmp_path / f"title18_part352_{date}.xml").write_text(xml, encoding="utf-8")
+        compile_accounts(["6"], date=date, out_dir=tmp_path, cache_dir=tmp_path)
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    first = compile_text("2026-01-01", excerpt("352"))
+    assert first["metadata"]["ecfr_date"] == "2026-01-01"
+    assert compile_text("2027-01-01", excerpt("352")) == first
+    changed = excerpt("352").replace("Special deposits", "Restricted deposits")
+    assert changed != excerpt("352")
+    updated = compile_text("2028-01-01", changed)
+    assert updated["metadata"]["ecfr_date"] == "2028-01-01"
+    assert updated["accounts"] != first["accounts"]
 
 
 def test_smart_title_only_changes_all_lower_or_upper_case() -> None:

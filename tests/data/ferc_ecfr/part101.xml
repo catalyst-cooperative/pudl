@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Verbatim excerpts of 18 CFR Part 101 from the eCFR API, 2026-12-22. -->
+<DIV5 N="101" TYPE="PART">
+<EXTRACT>
+<HD5>Balance Sheet Chart of Accounts
+</HD5>
+<HD1>ASSETS AND OTHER DEBITS
+</HD1>
+<HD1>1. Utility Plant
+</HD1>
+<FP-2>101 Electric plant in service (Major only).
+</FP-2>
+<FP-2>101.1 Property under capital leases.
+</FP-2>
+<FP-2>102 Electric plant purchased or sold.
+</FP-2>
+<FP-2>103 Experimental electric plant unclassified (Major only).
+</FP-2>
+<FP-2>103.1 Electric plant in process of reclassification (Nonmajor only).
+</FP-2>
+<FP-2>112-113 [Reserved]
+</FP-2>
+<FP-2>120.1 Nuclear fuel in process of refinement, conversion, enrichment and fabrication (Major only).
+</FP-2>
+<FP-2>120.2 Nuclear fuel materials and assemblies&#x2014;Stock account (Major only).
+</FP-2>
+</EXTRACT>
+<EXTRACT>
+<HD5>Income Chart of Accounts
+</HD5>
+<HD1>1. Utility Operating Income
+</HD1>
+<FP-2>400 Operating revenues.
+</FP-2>
+<FP-2>401 Operation expense.
+</FP-2>
+<FP-2>402 Maintenance expense.
+</FP-2>
+<FP-2>403 Depreciation expense.
+</FP-2>
+<FP-2>404 Amortization of limited-term electric plant.
+</FP-2>
+</EXTRACT>
+<EXTRACT>
+<HD5>Operation and Maintenance Expense Chart of Accounts
+</HD5>
+<HD1>1. Power Production Expenses
+</HD1>
+<HD1>a. steam power generation
+</HD1>
+<HD2>Operation
+</HD2>
+<FP-2>500 Operation supervision and engineering.
+</FP-2>
+<FP-2>501 Fuel.
+</FP-2>
+<FP-2>502 Steam expenses (Major only).
+</FP-2>
+<HD2>Maintenance
+</HD2>
+<FP-2>510 Maintenance supervision and engineering (Major only).
+</FP-2>
+</EXTRACT>
+<P>
+<HED1>Retained Earnings Chart of Accounts
+<FP-2>433 Balance transferred from income.
+</FP-2>
+<FP-2>436 Appropriations of retained earnings.
+</FP-2>
+<FP-2>437 Dividends declared&#x2014;preferred stock.
+</FP-2>
+<FP-2>438 Dividends declared&#x2014;common stock.
+</FP-2>
+<FP-2>439 Adjustments to retained earnings.
+</FP-2></HED1>
+</P>
+<HD5>403.1 Depreciation expense for asset retirement costs.
+</HD5>
+</DIV5>

@@ -34,6 +34,7 @@ def main(
 
     The charts of accounts are Part 101 (Form 1), Part 201 (Form 2), Part 352 (Form 6),
     and Part 367 (Form 60) of 18 C.F.R. Form 714 has no chart of accounts.
+    A file is only rewritten if its accounts have changed.
     Requires network access to www.ecfr.gov.
     """
     # Deferred to keep --help fast; see pudl/scripts/__init__.py for rationale.

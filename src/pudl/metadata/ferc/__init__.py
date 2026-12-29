@@ -13,7 +13,17 @@ from pathlib import Path
 import pudl
 
 FERC_FORMS = ("1", "2", "6", "60", "714")
-"""FERC forms with a compiled schedule index. Form 714 has no chart of accounts."""
+"""FERC forms with a compiled schedule index."""
+
+ACCOUNT_FORMS = ("1", "2", "6", "60")
+"""FERC forms with a compiled chart of accounts. Form 714 has none."""
+
+
+FORMAT_VERSION = 1
+"""Version of the compiled files' structure. Increase it when a change breaks readers.
+
+:mod:`pudl.metadata.ferc.models` defines the structure and repeats this number.
+"""
 
 
 def published_metadata_files() -> dict[str, Path]:
@@ -22,10 +32,11 @@ def published_metadata_files() -> dict[str, Path]:
     The names (``ferc1_accounts.json``, ``ferc1_schedules.json``, ...) are the ones used
     alongside the other build outputs, such as ``ferc1_xbrl_datapackage.json``.
     """
-    files = {}
-    for form in FERC_FORMS:
-        for kind in ("accounts", "schedules"):
-            path = pudl.PUDL_PACKAGE_DATA_PATH / f"ferc{form}" / f"{kind}.json"
-            if path.exists():
-                files[f"ferc{form}_{kind}.json"] = path
-    return files
+    kinds = [("accounts", form) for form in ACCOUNT_FORMS]
+    kinds += [("schedules", form) for form in FERC_FORMS]
+    return {
+        f"ferc{form}_{kind}.json": (
+            pudl.PUDL_PACKAGE_DATA_PATH / f"ferc{form}" / f"{kind}.json"
+        )
+        for kind, form in kinds
+    }
