@@ -13,8 +13,10 @@ from click.testing import CliRunner
 import pudl
 from pudl.helpers import run_git
 from pudl.metadata.ferc.worklist import (
+    account_changes,
     build_worklist,
     checkout_base,
+    describe_wording,
     edited_schedules,
     form_lines,
     text_key,
@@ -100,7 +102,7 @@ def test_changes_to_the_blank_form(repo: Path) -> None:
     pages = {"110": "Balance sheet", "204": "Plant and storage", "240": "New page"}
     write_form(repo, pages, "2028-07-31", "REV. 12-27")
     assert worklist(repo) == {
-        "204": ["blank form text changed"],
+        "204": ["blank form text changed: 'in service' to 'and storage'"],
         "232": ["no longer in the blank form"],
         "240": ["had no description"],
     }
@@ -147,14 +149,42 @@ def test_check_command(repo: Path, mocker) -> None:
     write_form(repo, {**PAGES, "204": "Changed"}, "2028-07-31", "REV. 12-27")
     assert runner.invoke(main, ["--check"]).exit_code == 0
     assert "1:204 [edited] blank form text changed" in runner.invoke(main, []).output
-    assert "+changed" in runner.invoke(main, ["--diff", "1:204"]).output
+    for which in ("1:204", "1", "all"):
+        output = runner.invoke(main, ["--diff", which]).output
+        assert "=== 1:204" in output
+        assert "+changed" in output
+    assert "1:110" not in output
 
 
 def test_form_lines_ignores_what_changes_in_every_edition() -> None:
-    """Footers, dates, element names, case and punctuation are not compared."""
+    """Headers, footers, bare numbers, element names and case are not compared."""
     old = "Cost of Plant | PlantInServiceAbstract | FERC FORM No. | (ED. 12-96) | Page | 204"
-    new = "Cost of plant. | 2020-01-01 | FERC FORM No. | (REV. 12-27) | Page | 205"
+    new = (
+        "Name of Respondent: | Date of Report: | 12.1 | Cost of plant. | 2020-01-01 | "
+        "FERC FORM No. | (REV. 12-27) | Page | 205"
+    )
     assert form_lines(old) == form_lines(new) == ["cost of plant"]
+
+
+def test_describe_wording() -> None:
+    """A few changed words are quoted, and longer changes are counted."""
+    assert describe_wording(["regulatroy costs"] * 2, ["regulatory costs"] * 2) == (
+        "blank form text changed: 'regulatroy' to 'regulatory'"
+    )
+    solar = [f"solar account number {n}" for n in "abcde"]
+    assert describe_wording(["total"], ["total", *solar]) == (
+        "blank form text changed: 5 lines added, 0 removed"
+    )
+
+
+def test_account_changes_shortens_long_lists() -> None:
+    """Accounts are grouped by form and in order, and a long list is cut."""
+    after = {("1", f"338.{n}") for n in range(1, 12)} | {("2", "870")}
+    assert account_changes(set(), after) == [
+        "Form 1 accounts added: 11, from 338.1 to 338.11",
+        "Form 2 accounts added: 870",
+    ]
+    assert "338.9, 338.10" in account_changes(set(), after, in_full=True)[0]
 
 
 @pytest.mark.parametrize(

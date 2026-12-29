@@ -10,7 +10,10 @@ import click
     "--base",
     default="main",
     show_default=True,
-    help="Compare with the commit where the current branch left this one.",
+    help=(
+        "Compare with the commit where the current branch left this one. If the branch "
+        "is stacked on another that is not merged yet, give that branch."
+    ),
 )
 @click.option(
     "--check",
@@ -25,8 +28,12 @@ import click
 )
 @click.option(
     "--diff",
-    metavar="FORM:KEY",
-    help="Print how one schedule's text in the blank form has changed, and exit.",
+    metavar="FORM[:KEY]",
+    help=(
+        "Print the changes to a schedule in full, with a diff of its text in the blank "
+        "form, and exit. 1:204 is one schedule, 1 is every schedule of Form 1 on the "
+        "list, and 'all' is the whole list."
+    ),
 )
 def main(base: str, check: bool, allow: tuple[str, ...], diff: str | None):
     """List the schedules whose title and description in schedule_text.json need review.
@@ -42,8 +49,8 @@ def main(base: str, check: bool, allow: tuple[str, ...], diff: str | None):
     from pudl.metadata.ferc.worklist import (  # noqa: PLC0415
         build_worklist,
         checkout_base,
+        describe_diffs,
         edited_schedules,
-        form_diff,
     )
 
     def split(name: str) -> tuple[str, str]:
@@ -55,10 +62,10 @@ def main(base: str, check: bool, allow: tuple[str, ...], diff: str | None):
     allowed = {split(name) for name in allow}
     repo = PUDL_ROOT_PATH
     with checkout_base(base, repo) as old:
+        worklist = build_worklist(old, repo, in_full=bool(diff))
         if diff:
-            click.echo(form_diff(old, repo, *split(diff)))
+            click.echo(describe_diffs(old, repo, diff, worklist))
             return
-        worklist = build_worklist(old, repo)
         edited = edited_schedules(old, repo)
 
     if check:

@@ -466,7 +466,8 @@ last checked, and a log of every update.
 The titles and descriptions in ``schedule_text.json`` are written by people and LLMs, so
 they are only edited when something they describe has changed. After recompiling,
 ``pixi run ferc_schedule_worklist`` lists the schedules whose blank form text, raw
-tables or accounts are different from ``main``. When the edits are done,
+tables or accounts are different from ``main``. On a branch that is stacked on another,
+compare with that one instead, using ``--base``. When the edits are done,
 ``pixi run ferc_schedule_worklist --check`` fails if any other description was edited.
 To print the CFR text of one account, run ``pixi run ferc_account_text 1 182.3``.
 

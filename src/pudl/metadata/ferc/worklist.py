@@ -26,6 +26,7 @@ from pathlib import Path
 
 from pudl.helpers import run_git
 from pudl.metadata.ferc import ACCOUNT_FORMS, FERC_FORMS
+from pudl.metadata.ferc.accounts import account_sort_key
 from pudl.metadata.ferc.models import RETIRED
 from pudl.metadata.ferc.schedules import (
     FOLDED_PAGES,
@@ -39,6 +40,19 @@ PACKAGE_DATA = Path("src/pudl/package_data")
 BLANK_FORMS = Path("docs/data_sources")
 WRITTEN_FIELDS = ("title", "description")
 """Fields of ``schedule_text.json`` that are prose, and so must not change at random."""
+HEADER_CELLS = {
+    "name of respondent",
+    "this report is",
+    "an original",
+    "a resubmission",
+    "date of report",
+    "year period of report",
+    "end of",
+    "resubmission date mo da yr",
+}
+"""Cells of the header on every page, as :func:`form_lines` returns them."""
+MAX_LISTED = 8
+"""The longest list of accounts, or change of wording in words, to print in full."""
 
 Worklist = dict[tuple[str, str], list[str]]
 """Map of (form, key in ``schedule_text.json``) to the reasons to review its text."""
@@ -97,8 +111,9 @@ def form_text(repo: Path, form: str) -> dict[str, str]:
 def form_lines(text: str) -> list[str]:
     """Split a page's text into lines to compare, without what changes in every edition.
 
-    Drops page footers (``FERC FORM No. | (REV. 12-05) | Page | 204``), cells that hold
-    only a date or an XBRL element name, punctuation and case.
+    Drops the page header and footer (``FERC FORM No. | (REV. 12-05) | Page | 204``),
+    cells that hold only a number, a date or an XBRL element name, punctuation and case.
+    Accounts in cells of their own are compared separately, after they are compiled.
     """
     footer = r"FERC FORM[^|]*\|\s*\([^|)]*\)(?:\s*\|\s*Page\s*\|\s*[\w.]+)?"
     text = re.sub(footer, " ", text, flags=re.IGNORECASE)
@@ -107,7 +122,8 @@ def form_lines(text: str) -> list[str]:
         element = r"[A-Z][a-z]+(?:[A-Z][a-z0-9]*){2,}"
         if re.fullmatch(rf"\s*(?:{element}|\d{{4}}-\d\d-\d\d)\s*", cell):
             continue
-        if line := " ".join(re.findall(r"[a-z0-9.]+", cell.lower())).strip(" ."):
+        line = " ".join(re.findall(r"[a-z0-9.]+", cell.lower())).strip(" .")
+        if line and line not in HEADER_CELLS and not re.fullmatch(r"[\d. ]+", line):
             lines.append(line)
     return lines
 
@@ -145,6 +161,37 @@ def account_titles(repo: Path) -> dict[tuple[str, str], str | None]:
     }
 
 
+def describe_wording(before: list[str], after: list[str]) -> str:
+    """Say how a page's text has changed, quoting the words if there are only a few.
+
+    Most changes to a form are spelling corrections. Quoting them lets a reviewer
+    dismiss them from the worklist, and leaves the decision to the reviewer: a program
+    can't tell a typo from a change of "interstate" to "intrastate".
+    """
+    old, new = " ".join(before).split(), " ".join(after).split()
+    quoted: dict[str, None] = {}  # in order, without repeats
+    count = 0
+    matcher = difflib.SequenceMatcher(None, old, new, autojunk=False)
+    for tag, i, j, k, m in matcher.get_opcodes():
+        if tag == "equal":
+            continue
+        count += max(j - i, m - k)
+        if count > MAX_LISTED:
+            break
+        was, now = " ".join(old[i:j]), " ".join(new[k:m])
+        if was and now:
+            quoted[f"'{was}' to '{now}'"] = None
+        else:
+            quoted[f"added '{now}'" if now else f"removed '{was}'"] = None
+    else:
+        return f"blank form text changed: {', '.join(quoted) or 'only line breaks'}"
+    diff = [line[0] for line in difflib.ndiff(before, after)]
+    return (
+        f"blank form text changed: {diff.count('+')} lines added, "
+        f"{diff.count('-')} removed"
+    )
+
+
 def _changes(label: str, old: set[str], new: set[str]) -> list[str]:
     """Describe what was added to and removed from a set."""
     return [
@@ -154,23 +201,41 @@ def _changes(label: str, old: set[str], new: set[str]) -> list[str]:
     ]
 
 
+def account_changes(
+    before: set[tuple[str, str]], after: set[tuple[str, str]], in_full: bool = False
+) -> list[str]:
+    """Describe the accounts a schedule gained and lost, by the form that defines them.
+
+    A long list is cut to its first and last accounts, unless ``in_full`` is set.
+    """
+    changes = []
+    for verb, pairs in (("added", after - before), ("removed", before - after)):
+        for form in sorted({form for form, _ in pairs}, key=int):
+            accounts = sorted(
+                (account for other, account in pairs if other == form),
+                key=account_sort_key,
+            )
+            names = ", ".join(accounts)
+            if len(accounts) > MAX_LISTED and not in_full:
+                names = f"{len(accounts)}, from {accounts[0]} to {accounts[-1]}"
+            changes.append(f"Form {form} accounts {verb}: {names}")
+    return changes
+
+
 def source_changes(
     form: str,
     old: dict,
     new: dict,
     old_titles: dict[tuple[str, str], str | None],
     new_titles: dict[tuple[str, str], str | None],
+    in_full: bool = False,
 ) -> list[str]:
     """Describe how a compiled schedule's raw tables and accounts have changed."""
     reasons = []
     for field in ("xbrl_tables", "dbf_tables"):
         reasons += _changes(field, set(old[field]), set(new[field]))
     before, after = cited_accounts(form, old), cited_accounts(form, new)
-    reasons += _changes(
-        "accounts",
-        {f"{account} (Form {other})" for other, account in before},
-        {f"{account} (Form {other})" for other, account in after},
-    )
+    reasons += account_changes(before, after, in_full)
     reasons += [
         f"account {account} (Form {other}) renamed: {old_titles.get((other, account))!r}"
         f" to {new_titles.get((other, account))!r}"
@@ -181,9 +246,15 @@ def source_changes(
 
 
 def build_worklist(
-    old: Path, new: Path, forms: tuple[str, ...] = FERC_FORMS
+    old: Path,
+    new: Path,
+    forms: tuple[str, ...] = FERC_FORMS,
+    in_full: bool = False,
 ) -> Worklist:
-    """List the schedules whose text needs review, comparing two repository trees."""
+    """List the schedules whose text needs review, comparing two repository trees.
+
+    ``in_full`` gives every account a schedule gained or lost, however many there are.
+    """
     worklist: Worklist = {}
     old_titles, new_titles = account_titles(old), account_titles(new)
     for form in forms:
@@ -199,10 +270,15 @@ def build_worklist(
                 worklist[form, key] = ["had no description"]
                 continue
             reasons = []
+            before, after = (
+                form_lines(text.get(key, "")) for text in (old_form, new_form)
+            )
             if key in old_form and key not in new_form:
                 reasons.append("no longer in the blank form")
-            elif form_lines(old_form.get(key, "")) != form_lines(new_form.get(key, "")):
-                reasons.append("blank form text changed")
+            elif key in new_form and key not in old_form:
+                reasons.append("new in the blank form's list of schedules")
+            elif before != after:
+                reasons.append(describe_wording(before, after))
             if key in old_schedules and key in new_schedules:
                 reasons += source_changes(
                     form,
@@ -210,20 +286,50 @@ def build_worklist(
                     new_schedules[key],
                     old_titles,
                     new_titles,
+                    in_full,
                 )
             if reasons:
                 worklist[form, key] = reasons
     return worklist
 
 
-def form_diff(old: Path, new: Path, form: str, key: str) -> str:
-    """Return a unified diff of a schedule's text in the two trees' blank forms."""
-    before, after = (
-        form_lines(form_text(tree, form).get(key, "")) for tree in (old, new)
-    )
-    return "\n".join(
-        difflib.unified_diff(before, after, "old form", "new form", lineterm="", n=1)
-    )
+def form_diffs(old: Path, new: Path, form: str, keys: list[str]) -> dict[str, str]:
+    """Return a unified diff of each schedule's text in the two trees' blank forms."""
+    before, after = form_text(old, form), form_text(new, form)
+    return {
+        key: "\n".join(
+            difflib.unified_diff(
+                form_lines(before.get(key, "")),
+                form_lines(after.get(key, "")),
+                "old form",
+                "new form",
+                lineterm="",
+                n=1,
+            )
+        )
+        for key in keys
+    }
+
+
+def describe_diffs(old: Path, new: Path, which: str, worklist: Worklist) -> str:
+    """Give the reasons and the diff for each schedule that ``which`` selects.
+
+    ``which`` is a schedule (``1:204``), a form (``1``) or ``all``. The last two select
+    only schedules on the worklist.
+    """
+    form, _, key = which.partition(":")
+    selected = [(form, key)]
+    if not key:
+        selected = [name for name in worklist if form in ("all", name[0])]
+    lines = []
+    for form in dict.fromkeys(form for form, _ in selected):
+        keys = [key for other, key in selected if other == form]
+        for key, diff in form_diffs(old, new, form, keys).items():
+            lines.append(f"=== {form}:{key}")
+            reasons = worklist.get((form, key), ["not on the worklist"])
+            lines += [f"* {reason}" for reason in reasons]
+            lines.append(diff)
+    return "\n".join(lines)
 
 
 def edited_schedules(
