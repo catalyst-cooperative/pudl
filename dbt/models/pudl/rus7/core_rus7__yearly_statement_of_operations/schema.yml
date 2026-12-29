@@ -379,7 +379,7 @@ sources:
                     min_value: 0.0
                   config:
                     error_if: ">6750"
-                  row_condition: opex_type != 'interest_charged_to_construction_credit' and opex_group != 'patronage_capital_or_margins'
+                  row_condition: opex_type != 'interest_charged_to_construction' and opex_group != 'patronage_capital_or_margins'
           - name: opex_ytd
             data_tests:
               - dbt_expectations.expect_column_min_to_be_between:
@@ -387,7 +387,7 @@ sources:
                     min_value: 0.0
                   config:
                     error_if: ">1600"
-                  row_condition: opex_type != 'interest_charged_to_construction_credit' and opex_group != 'patronage_capital_or_margins'
+                  row_condition: opex_type != 'interest_charged_to_construction' and opex_group != 'patronage_capital_or_margins'
           - name: opex_ytd_budget
             data_tests:
               - dbt_expectations.expect_column_min_to_be_between:
@@ -395,5 +395,5 @@ sources:
                     min_value: 0.0
                   config:
                     error_if: ">810"
-                  row_condition: opex_type != 'interest_charged_to_construction_credit' and opex_group != 'patronage_capital_or_margins'
+                  row_condition: opex_type != 'interest_charged_to_construction' and opex_group != 'patronage_capital_or_margins'
           - name: is_total
