@@ -609,6 +609,25 @@ def older_blank_forms(pudl_repo: Path, form_num: str) -> list[Path]:
     return paths
 
 
+# Pages with nothing to read in any edition: Form 1's footnotes.
+PAGES_WITHOUT_TEXT = {"1": {"450"}}
+
+
+def warn_missing_text(form_num: str, pages: dict[str, dict]) -> None:
+    """Warn of each page in the List of Schedules that has no text in the blank form.
+
+    FERC sometimes lists a schedule and leaves out its page. Then nothing in the form
+    says what the schedule collects, or which accounts it uses.
+    """
+    known = FRONT_PAGES | PAGES_WITHOUT_TEXT.get(form_num, set())
+    for page, info in pages.items():
+        if not info["text"] and page not in known:
+            logger.warning(
+                f"ferc{form_num}: schedule {page} ({info['title']}) is in the List of "
+                "Schedules, but the blank form has no text for it."
+            )
+
+
 def read_pages(forms: list[Path]) -> dict[str, dict]:
     """Return page -> title and text from the annual form, then the quarterly one.
 
@@ -672,6 +691,7 @@ def build_ferc1_2_6(
     form = f"ferc{form_num}"
     text = load_text(form_num)
     pages = read_pages(blank_forms(pudl_repo, form_num))
+    warn_missing_text(form_num, pages)
     older = [read_pages([path]) for path in older_blank_forms(pudl_repo, form_num)]
     folded = FOLDED_PAGES.get(form_num, {})
     known = (set(text) | set(pages)) - set(folded)
@@ -738,6 +758,7 @@ def build_ferc60(
     sched_text, number_to_page = read_ferc60_pages(
         latest_blank_form(pudl_repo, "ferc60")
     )
+    warn_missing_text("60", sched_text)
     older = [read_ferc60_pages(path)[0] for path in older_blank_forms(pudl_repo, "60")]
     xbrl_by: dict[str, list[str]] = defaultdict(list)
     for name in raw_tables(output, "ferc60", "xbrl"):

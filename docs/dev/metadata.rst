@@ -455,7 +455,8 @@ added to the index, and accounts are read from both forms.
 The latest edition of each form says what schedules there are. A schedule's accounts are
 cumulative, because older data uses accounts that FERC has since dropped: the compiler
 adds the ones that older HTML editions cite, and ``extra_accounts`` has the few that
-only FERC's row labels in the DBF data show.
+only FERC's row labels in the DBF data show. The compiler warns if a schedule is on the
+form's list but its page has no text.
 
 The offline checks are in ``tests/unit/metadata/ferc_accounts_test.py`` and
 ``tests/unit/metadata/ferc_schedules_test.py``. They also trace every Form 1 and 714

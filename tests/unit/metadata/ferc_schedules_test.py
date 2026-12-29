@@ -36,6 +36,7 @@ from pudl.metadata.ferc.schedules import (
     raw_tables,
     read_pages,
     unplaced_tables,
+    warn_missing_text,
     xbrl_schedule_key,
 )
 
@@ -364,6 +365,20 @@ def test_older_editions_only_add_accounts(tmp_path: Path) -> None:
     pages, old_pages = read_pages(latest), [read_pages(older)]
     assert older_texts(old_pages, "110", pages) == ["(348)"]
     assert older_texts(old_pages, "215", pages) == []
+
+
+def test_warn_missing_text(mocker) -> None:
+    """A listed schedule with no page is reported, but the footnotes page is not."""
+    warning = mocker.patch("pudl.metadata.ferc.schedules.logger.warning")
+    pages = {
+        "2": {"title": "List of Schedules", "text": ""},
+        "204": {"title": "Plant", "text": "Report plant."},
+        "404": {"title": "Renewable Plants", "text": ""},
+        "450": {"title": "Footnote Data", "text": ""},
+    }
+    warn_missing_text("1", pages)
+    warning.assert_called_once()
+    assert "404 (Renewable Plants)" in warning.call_args.args[0]
 
 
 def test_parse_toc_form_ignores_html_comments(tmp_path: Path) -> None:
