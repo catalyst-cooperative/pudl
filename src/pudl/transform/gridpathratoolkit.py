@@ -20,14 +20,16 @@ def _transform_capacity_factors(
     - Reshape the table from wide to tidy format.
     - Name columns appropriately.
     """
-    # Convert timestamp to UTC before stacking!
-    # TODO: Ensure that we're using the same hour starting vs. ending convention
-    # here as we use in the FERC-714 and EPA CEMS data. Should this be reflected in
-    # the column names here and elsewhere, whatever the convention is?
+    # The source HE column counts local hour endings 1 through 24.
+    # Subtract one after converting to UTC, before stacking the wide profiles.
+    assert capacity_factors["hour"].isin(range(1, 25)).all(), (
+        "Expected GridPath hour endings in the range 1 through 24."
+    )
     datetime_cols = ["year", "month", "day", "hour"]
     capacity_factors["datetime_utc"] = (
         pd.DatetimeIndex(pd.to_datetime(capacity_factors.loc[:, datetime_cols]))
         - utc_offset
+        - pd.Timedelta(hours=1)
     )
     capacity_factors = (
         capacity_factors.drop(columns=datetime_cols)

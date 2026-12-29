@@ -143,6 +143,12 @@ Complete, Continuous Time Series
 Most of the data in PUDL are time series' ranging from hourly to annual in
 resolution.
 
+* **Label hourly intervals by their UTC start.** The row at 23:00 describes
+  the hour up to, but excluding, 00:00 the following day. Preserve source
+  labels in raw data. Convert hour endings to UTC and subtract one hour
+  once, before joining or aggregating. Never shift data already labelled by
+  the start. Use the source format to distinguish conventions at transitions,
+  since a local reporting year can extend into the next UTC year.
 * **Assume and provide contiguous time series.** Otherwise there are just too
   many possible combinations of cases to deal with. E.g. don't expect things to
   work if you pull in data from 2009-2010, and then also from 2016-2018, but

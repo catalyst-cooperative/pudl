@@ -8,6 +8,17 @@ PUDL Release Notes
 v2027.XX.X (2027-XX-XX)
 ---------------------------------------------------------------------------------------
 
+Breaking Changes
+^^^^^^^^^^^^^^^^
+
+* Label hourly intervals by their UTC start (:issue:`5906`). EIA-930 core
+  tables, GridPath RA capacity factors and FERC-714 XBRL demand (2021 onward)
+  move **one hour earlier**. The pre-2021 FERC-714 CSV, EPA CEMS, EPA MATS
+  and VCE RARE labels stay unchanged. Rebuild dependent tables including
+  imputed and aggregated demand and state estimates. Update time filters
+  and joins against raw hour endings. Avoid mixing releases without accounting
+  for source format and do not subtract an hour again after migrating.
+
 Enhancements
 ^^^^^^^^^^^^
 

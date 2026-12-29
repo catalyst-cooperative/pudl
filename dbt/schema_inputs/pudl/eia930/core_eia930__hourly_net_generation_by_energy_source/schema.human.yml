@@ -3,6 +3,7 @@ sources:
     tables:
       - name: core_eia930__hourly_net_generation_by_energy_source
         data_tests:
+          - expect_ercot_generation_aligned
           - expect_columns_not_all_null
           - check_row_counts_per_partition:
               arguments:

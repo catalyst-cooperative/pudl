@@ -1674,7 +1674,10 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
     },
     "datetime_utc": {
         "type": "datetime",
-        "description": "Date and time converted to Coordinated Universal Time (UTC).",
+        "description": (
+            "Date and time in Coordinated Universal Time (UTC). In hourly time "
+            "series this marks the start of the reported interval."
+        ),
     },
     "datum": {
         "type": "string",
@@ -4118,7 +4121,7 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
     "hour_of_year": {
         "type": "integer",
         "description": (
-            "Integer between 1 and 8670 representing the hour in a given year."
+            "Integer between 1 and 8760 representing the hour in a given year."
         ),
     },
     "unit_heat_rate_mmbtu_per_mwh": {
@@ -5642,7 +5645,7 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
     },
     "operating_datetime_utc": {
         "type": "datetime",
-        "description": "Date and time measurement began (UTC).",
+        "description": "Start of the reported operating hour in UTC.",
     },
     "operating_state": {
         "type": "string",
@@ -11978,21 +11981,21 @@ FIELD_METADATA_BY_RESOURCE: dict[str, dict[str, Any]] = {
     "core_eia930__hourly_net_generation_by_energy_source": {
         "datetime_utc": {
             "description": (
-                "Timestamp at the end of the hour for which the data is reported."
+                "Start of the reported hour in UTC, one hour before the raw EIA label."
             )
         },
     },
     "core_eia930__hourly_operations": {
         "datetime_utc": {
             "description": (
-                "Timestamp at the end of the hour for which the data is reported."
+                "Start of the reported hour in UTC, one hour before the raw EIA label."
             )
         },
     },
     "core_eia930__hourly_subregion_demand": {
         "datetime_utc": {
             "description": (
-                "Timestamp at the end of the hour for which the data is reported."
+                "Start of the reported hour in UTC, one hour before the raw EIA label."
             )
         },
         "demand_reported_mwh": {
@@ -12004,7 +12007,7 @@ FIELD_METADATA_BY_RESOURCE: dict[str, dict[str, Any]] = {
     "core_eia930__hourly_interchange": {
         "datetime_utc": {
             "description": (
-                "Timestamp at the end of the hour for which the data is reported."
+                "Start of the reported hour in UTC, one hour before the raw EIA label."
             )
         },
     },

@@ -207,6 +207,9 @@ quantities are actually different.
   categorized into a small set of acceptable values.
 * ``_date`` indicates the field contains a :class:`Date` object.
 * ``_datetime`` indicates the field contains a full :class:`Datetime` object.
+* Hourly core and output time series use ``datetime_utc`` or
+  ``operating_datetime_utc`` for the UTC **start** of each hour. Keep a forecast's
+  issue time and a file's publication time separate from the hour it describes.
 * ``_year`` indicates the field contains an :class:`integer` 4-digit year.
 * ``capacity`` refers to nameplate capacity (e.g. ``capacity_mw``)-- other
   specific types of capacity are annotated.
