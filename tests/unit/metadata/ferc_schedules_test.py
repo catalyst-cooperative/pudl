@@ -28,6 +28,7 @@ from pudl.metadata.ferc.schedules import (
     extract_cell_accounts,
     hand_placed,
     parse_ferc714_form,
+    parse_toc_form,
     pudl_tables_by_schedule,
     raw_tables,
     read_pages,
@@ -339,6 +340,21 @@ def test_read_pages_combines_annual_and_quarterly_forms(tmp_path: Path) -> None:
     assert extract_accounts(pages["110"]["text"]) == {"101", "114"}
     assert pages["204"]["text"] == "Account 106"
     assert pages["208"]["title"] == "Title 208"
+
+
+def test_parse_toc_form_ignores_html_comments(tmp_path: Path) -> None:
+    """Form 2 page 336 cites Account 404.2, and 402.2 only in a leftover comment."""
+    body = "<!-- (Account 402.2) --><p>(Account 404.2)</p>"
+    form = toc_form(tmp_path / "ferc2.html", {"336": body})
+    assert parse_toc_form(form)[0]["text"] == "(Account 404.2)"
+
+
+def test_parse_toc_form_labels_page_references(tmp_path: Path) -> None:
+    """Form 60's balance sheet refers to page 103, which is not Account 103."""
+    body = '<table><tr><td>101</td><td class="page-number">103</td></tr></table>'
+    text = parse_toc_form(toc_form(tmp_path / "ferc60.html", {"101": body}))[0]["text"]
+    assert text == "101 | Page 103"
+    assert extract_cell_accounts(text, "101") == {"101"}
 
 
 def test_parse_ferc714_form_reads_names_and_pages(tmp_path: Path) -> None:

@@ -47,7 +47,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from bs4 import BeautifulSoup, NavigableString, Tag
+from bs4 import BeautifulSoup, Comment, NavigableString, Tag
 
 import pudl
 from pudl.metadata.classes import PUDL_PACKAGE
@@ -148,9 +148,15 @@ def parse_toc_form(path: Path) -> list[dict]:  # noqa: C901
         if isinstance(node, Tag) and id(node) in marks:
             cur = marks[id(node)]
         elif isinstance(node, NavigableString) and cur is not None:
+            # The forms have old wording and unused template code in HTML comments.
+            if isinstance(node, Comment):
+                continue
             if node.parent is not None and node.parent.name in ("script", "style"):
                 continue
             txt = clean(str(node))
+            # Label references to other pages, so they are not read as accounts.
+            if txt[:1].isdigit() and node.find_parent("td", class_="page-number"):
+                txt = f"Page {txt}"
             if txt:
                 buf[cur].append(txt)
     for t in toc:

@@ -87,9 +87,6 @@ CITES = {"1": {"2"}, "2": {"1"}, "6": set(), "60": {"1", "2"}, "714": set()}
 # so they are not fixed automatically.
 # The test fails if a new one appears or a listed one disappears.
 PENDING: dict[str, dict[str, list[str]]] = {
-    # Page 336 labels amortization of underground storage land "Account 402.2";
-    # the CFR number for that account is 404.2.
-    "2": {"402.2": ["336"]},
     # Form 60's income statement line is numbered 409.4; the CFR numbers income taxes
     # on extraordinary items 409.3.
     "60": {"409.4": ["301"]},
