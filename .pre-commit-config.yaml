@@ -19,6 +19,8 @@ repos:
     hooks:
       - id: check-added-large-files # Don't accidentally commit giant files.
         args: ["--maxkb=800"]
+        # Reference documents that the docs link to, such as FERC's blank forms.
+        exclude: '^docs/data_sources/.*\.(pdf|html)$'
       - id: check-merge-conflict # Watch for lingering merge markers.
       - id: check-yaml # Validate all YAML files.
       - id: check-case-conflict # Avoid case sensitivity in file names.
