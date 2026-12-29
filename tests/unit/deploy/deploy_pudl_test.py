@@ -1,6 +1,7 @@
 """Test distribution logic for ETL outputs."""
 
 import hashlib
+import json
 import threading
 import zipfile
 from pathlib import Path
@@ -134,6 +135,9 @@ def test_prepare_outputs_for_distribution(tmp_path):
         assert (output_dir / f"ferc{form}_schedules.json").exists()
     assert (output_dir / "ferc714_schedules.json").exists()
     assert not (output_dir / "ferc714_accounts.json").exists()
+    for kind in ["accounts", "schedules"]:
+        schema = json.loads((output_dir / f"ferc_{kind}.schema.json").read_text())
+        assert kind in schema["properties"]
 
     # A marker file named after (and containing) the build ID gives distributed
     # outputs provenance, now that the build log's filename is no longer

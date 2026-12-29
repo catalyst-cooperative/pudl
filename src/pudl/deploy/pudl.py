@@ -4,6 +4,7 @@ This module handles distribution of completed ETL builds to public cloud storage
 (GCS and S3), git branch updates, Zenodo releases, and Cloud Run deployments.
 """
 
+import json
 import os
 import re
 import shutil
@@ -32,6 +33,7 @@ from pudl.deploy.zenodo_metadata import get_latest_release_tag
 from pudl.helpers import run_git
 from pudl.logging_helpers import configure_root_logger, get_logger
 from pudl.metadata.ferc import published_metadata_files
+from pudl.metadata.ferc.models import json_schemas
 
 logger = get_logger(__name__)
 
@@ -250,6 +252,7 @@ def prepare_outputs_for_distribution(local_path: Path, build_path: UPath) -> Non
     Takes raw ETL output structure and produces distribution-ready outputs:
     - Moves parquet files from parquet/ subdirectory to root
     - Copies the compiled FERC accounts and schedules JSON files to root
+    - Writes the JSON Schemas that describe those files to root
     - Compresses SQLite databases with maximum compression
     - Creates parquet archive (no compression, already compressed)
     - Removes test databases and temporary directories
@@ -334,6 +337,8 @@ def prepare_outputs_for_distribution(local_path: Path, build_path: UPath) -> Non
     # raw FERC datapackage descriptors they describe.
     for name, source in published_metadata_files().items():
         shutil.copyfile(source, local_path / name)
+    for name, schema in json_schemas().items():
+        (local_path / name).write_text(json.dumps(schema, indent=2) + "\n")
 
     # Compress SQLite databases in parallel. zlib (used by ZIP_DEFLATED) releases
     # the GIL during actual compression, and each file is fully independent, so a
