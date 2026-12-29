@@ -56,9 +56,14 @@ def to_text(fragment: str) -> str:
     return "\n".join(line for line in lines if line)
 
 
-def section_text(xml: str, start: int) -> str:
-    """Return the text from the heading at offset ``start`` to the next heading."""
-    end = re.compile(r"<HD5>|<EXTRACT|<DIV\d").search(xml, start + 5)
+def section_text(xml: str, start: int, through_lists: bool = False) -> str:
+    """Return the text from the heading at offset ``start`` to the next heading.
+
+    An ``<EXTRACT>`` block may start the next chart, so it ends the text too, unless
+    ``through_lists`` is set to keep the lists of sub-accounts such blocks also hold.
+    """
+    stop = r"<HD5>|<DIV\d" if through_lists else r"<HD5>|<EXTRACT|<DIV\d"
+    end = re.compile(stop).search(xml, start + 5)
     return to_text(xml[start : end.start() if end else len(xml)])
 
 
@@ -73,16 +78,27 @@ def account_text(xml: str, account: str) -> str:
         LookupError: If the part has no heading for the account or its sub-accounts.
     """
     # Headings look like "<HD5>182.3 Other regulatory assets.</HD5>" or, in Part 352,
-    # "<HD5>102, 152 Right of way.</HD5>" where several accounts share one text.
-    number = r"(?:\d+(?:[-.]\d+)?,\s*)*"
-    heading = re.compile(r"<HD5>\s*" + number + re.escape(account) + r"(?:,\s*\d+)*\s")
-    match = heading.search(xml)
+    # "<HD5>117, 167, 186.1 Asset retirement costs.</HD5>" where accounts share one text.
+    number = r"\d+(?:[-.]\d+)?"
+
+    def find_heading(acct: str) -> re.Match[str] | None:
+        return re.search(
+            rf"<HD5>\s*(?:{number},\s*)*{re.escape(acct)}(?:,\s*{number})*\s", xml
+        )
+
+    match = find_heading(account)
     if match is not None:
         return section_text(xml, match.start())
     children = re.compile(r"<HD5>\s*" + re.escape(account) + r"[.-]\d+\s")
     starts = [m.start() for m in children.finditer(xml)]
     if not starts:
-        raise LookupError(f"No heading for account {account} found in the part.")
+        # "351.1 Well structures" is only a line in the text of account 351.
+        parent = re.split(r"[.-]", account)[0]
+        match = find_heading(parent) if parent != account else None
+        text = section_text(xml, match.start(), through_lists=True) if match else ""
+        if re.search(rf"^{re.escape(account)}\s", text, re.MULTILINE):
+            return f"Account {account} is described under account {parent}:\n\n{text}"
+        raise LookupError(f"The part has no text for account {account}.")
     texts = [section_text(xml, start) for start in starts]
     return (
         f"Account {account} has no heading of its own; its sub-accounts:\n\n"
@@ -99,7 +115,7 @@ def form60_sections(account: str, records: list[dict]) -> list[str]:
 
     Args:
         account: Form 60 account number, such as ``930.2``.
-        records: The records of ``package_data/ferc60/accounts.json``.
+        records: The ``accounts`` in ``package_data/ferc60/accounts.json``.
 
     Raises:
         LookupError: If the account is not in the chart.
@@ -131,7 +147,7 @@ def fetch_account_text(form: str, account: str, date: str | None = None) -> str:
     if form != "60":
         return account_text(fetch_part_xml(date, part), account)
     path = pudl.PUDL_PACKAGE_DATA_PATH / "ferc60" / "accounts.json"
-    records = json.loads(path.read_text(encoding="utf-8"))
+    records = json.loads(path.read_text(encoding="utf-8"))["accounts"]
     return "\n".join(
         to_text(fetch_part_xml(date, part, section))
         for section in form60_sections(account, records)

@@ -6,6 +6,7 @@ output, and the command with the eCFR download stubbed out.
 
 import pytest
 from click.testing import CliRunner
+from pytest_mock import MockerFixture
 
 from pudl.metadata.ferc import ecfr
 from pudl.scripts.ferc_account_text import main
@@ -32,6 +33,22 @@ PARENT_XML = """<DIV5>
 </HD5>
 <P>Balancing gas.</P>
 <HD5>118 Other.
+</HD5>
+</DIV5>"""
+
+# Shared headings can list dotted accounts, and some sub-accounts are only list items.
+LISTED_XML = """<DIV5>
+<HD5>117, 167, 186.1 Asset retirement costs.
+</HD5>
+<P>Retirement costs.</P>
+<HD5>351 Structures and improvements.
+</HD5>
+<P>This account shall be subdivided as follows:</P>
+<EXTRACT>
+<FP-1>351.1 Well structures.
+</FP-1>
+</EXTRACT>
+<HD5>352 Wells.
 </HD5>
 </DIV5>"""
 
@@ -80,6 +97,23 @@ def test_parent_without_heading_prints_its_sub_accounts() -> None:
     assert "Other." not in text
 
 
+def test_account_text_finds_shared_heading_with_a_dotted_account() -> None:
+    for account in ("117", "167", "186.1"):
+        assert "Retirement costs." in ecfr.account_text(LISTED_XML, account)
+
+
+def test_sub_account_without_heading_prints_its_parent() -> None:
+    text = ecfr.account_text(LISTED_XML, "351.1")
+    assert text.startswith("Account 351.1 is described under account 351:")
+    assert "351.1 Well structures." in text
+    assert "352 Wells" not in text
+
+
+def test_sub_account_its_parent_does_not_mention_is_unknown() -> None:
+    with pytest.raises(LookupError):
+        ecfr.account_text(LISTED_XML, "351.9")
+
+
 def test_account_text_raises_for_unknown_account() -> None:
     with pytest.raises(LookupError, match="999"):
         ecfr.account_text(PART_XML, "999")
@@ -102,42 +136,42 @@ def test_form60_unknown_account_raises() -> None:
         ecfr.form60_sections("999", FORM60)
 
 
-def test_command_prints_account_text(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_command_prints_account_text(mocker: MockerFixture) -> None:
     calls = []
 
     def fake_fetch(date: str, part: str, section: str | None = None) -> str:
         calls.append((date, part, section))
         return PART_XML
 
-    monkeypatch.setattr(ecfr, "fetch_part_xml", fake_fetch)
+    mocker.patch.object(ecfr, "fetch_part_xml", fake_fetch)
     result = CliRunner().invoke(main, ["6", "10-5", "--date", "2026-01-02"])
     assert result.exit_code == 0, result.output
     assert "Deposits of cash." in result.output
     assert calls == [("2026-01-02", "352", None)]
 
 
-def test_command_fetches_the_form60_section(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_command_fetches_the_form60_section(mocker: MockerFixture) -> None:
     calls = []
 
     def fake_fetch(date: str, part: str, section: str | None = None) -> str:
         calls.append((part, section))
         return "<P>Miscellaneous general expenses.</P>"
 
-    monkeypatch.setattr(ecfr, "fetch_part_xml", fake_fetch)
+    mocker.patch.object(ecfr, "fetch_part_xml", fake_fetch)
     result = CliRunner().invoke(main, ["60", "930.2", "--date", "2026-01-02"])
     assert result.exit_code == 0, result.output
     assert "Miscellaneous general expenses." in result.output
     assert calls == [("367", "367.9302")]
 
 
-def test_command_reports_an_unknown_account(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(ecfr, "fetch_part_xml", lambda *args, **kwargs: PART_XML)
+def test_command_reports_an_unknown_account(mocker: MockerFixture) -> None:
+    mocker.patch.object(ecfr, "fetch_part_xml", lambda *args, **kwargs: PART_XML)
     result = CliRunner().invoke(main, ["6", "999", "--date", "2026-01-02"])
     assert result.exit_code != 0
     assert "999" in result.output
 
 
-def test_get_decodes_the_body_as_utf8(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_get_decodes_the_body_as_utf8(mocker: MockerFixture) -> None:
     class FakeResponse:
         content = "§ 367.9302".encode()
         text = "Â§ 367.9302"  # what response.text yields without a declared charset
@@ -145,7 +179,7 @@ def test_get_decodes_the_body_as_utf8(monkeypatch: pytest.MonkeyPatch) -> None:
         def raise_for_status(self) -> None:
             pass
 
-    monkeypatch.setattr(ecfr.requests, "get", lambda *args, **kwargs: FakeResponse())
+    mocker.patch.object(ecfr.requests, "get", lambda *args, **kwargs: FakeResponse())
     assert (
         ecfr._get("https://www.ecfr.gov/api/versioner/v1/titles.json") == "§ 367.9302"
     )

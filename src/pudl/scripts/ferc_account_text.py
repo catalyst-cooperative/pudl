@@ -17,7 +17,8 @@ def main(form: str, account: str, date: str | None):
 
     The charts are Part 101 (Form 1), Part 201 (Form 2), Part 352 (Form 6), and
     Part 367 (Form 60) of 18 C.F.R. A parent that the CFR defines only through its
-    sub-accounts (117 for 117.1 to 117.4) prints its sub-accounts' text.
+    sub-accounts (117 for 117.1 to 117.4) prints its sub-accounts' text, and a
+    sub-account defined only in its parent's text (Form 2's 351.1) prints the parent's.
     Requires network access to www.ecfr.gov. Parts 101, 201 and 352 are each 165 to
     650 KB, so this prints only the text under the account's heading.
     """
