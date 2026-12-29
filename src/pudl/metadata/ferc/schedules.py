@@ -201,6 +201,31 @@ def range_token(lo: str, hi: str) -> str:
     return f"{lo}-{hi}" if account_sort_key(lo) < account_sort_key(hi) else lo
 
 
+def read_account_list(text: str, number: str) -> set[str]:
+    """Read the accounts and ranges in a list such as ``"101 thru 106, and 114"``.
+
+    Args:
+        text: A list of account numbers.
+        number: Regular expression for one account number.
+    """
+    toks = re.findall(rf"(?i){number}|through|thru|to|-", text)
+    out: set[str] = set()
+    i = 0
+    while i < len(toks):
+        if toks[i][0].isdigit():
+            if (
+                i + 2 < len(toks)
+                and not toks[i + 1][0].isdigit()
+                and toks[i + 2][0].isdigit()
+            ):
+                out.add(range_token(toks[i], toks[i + 2]))
+                i += 3
+                continue
+            out.add(toks[i])
+        i += 1
+    return out
+
+
 def extract_accounts(text: str, min_digits: int = 3) -> set[str]:
     """Extract FERC account references from schedule text.
 
@@ -208,39 +233,23 @@ def extract_accounts(text: str, min_digits: int = 3) -> set[str]:
     in between.
 
     Handles "Account 182.3", "Accounts 101-106", "Account Nos. 540 and 541",
-    "accounts 500, 510, and 520", and parenthetical line labels such as "(801.5)".
+    "accounts 500, 510, and 520", and parenthetical line labels such as "(801.5)" and
+    "(120.1 thru 120.4, and 120.6)".
     """
     out: set[str] = set()
     t = text.replace("–", "-").replace("—", "-")
+    separators = r"(?:[\s,&-]|\band\b|\bor\b|\bthrough\b|\bthru\b|\bto\b)+"
     num = rf"\d{{{min_digits},3}}(?:\.\d+)?"
     pat = (
         r"(?i)\b(?:accounts?|accts?\.?|acc\.)(?:\s+nos?\.?)?\s*"
-        rf"((?:\(?{num}\)?(?:(?:[\s,&-]|\band\b|\bor\b|\bthrough\b|\bthru\b|\bto\b)+)?)+)"
+        rf"((?:\(?{num}\)?(?:{separators})?)+)"
     )
     for m in re.finditer(pat, t):
-        toks = re.findall(rf"{num}|through|thru|to|-", m.group(1))
-        i = 0
-        while i < len(toks):
-            if toks[i][0].isdigit():
-                if (
-                    i + 2 < len(toks)
-                    and toks[i + 1] in ("-", "through", "thru", "to")
-                    and toks[i + 2][0].isdigit()
-                ):
-                    out.add(range_token(toks[i], toks[i + 2]))
-                    i += 3
-                    continue
-                out.add(toks[i])
-            i += 1
+        out |= read_account_list(m.group(1), num)
     # Parenthetical line labels: "(801.5)", "(101-106, 114)", "(120.1-120.6)".
     item = r"\d{3}(?:\.\d+)?"
-    for m in re.finditer(rf"\(({item}(?:\s*(?:-|,|and|&)\s*{item})*)\)", t):
-        for part in re.split(r",|\band\b|&", m.group(1)):
-            nums = re.findall(item, part)
-            if len(nums) == 2 and "-" in part:
-                out.add(range_token(nums[0], nums[1]))
-            else:
-                out.update(nums)
+    for m in re.finditer(rf"(?i)\(({item}(?:{separators}{item})*)\)", t):
+        out |= read_account_list(m.group(1), item)
     return out
 
 
