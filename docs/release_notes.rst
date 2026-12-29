@@ -44,6 +44,9 @@ New Data Tests & Validations
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
+* Fixed incorrect and missing utility states in :ref:`core_eia860__scd_utilities`
+  and :ref:`out_eia__yearly_utilities` from 2009 onward. Previously, the plant state
+  on each EIA-860 ownership record counted as the operator's state. See :issue:`5917`.
 * Fixed an off-by-one error in ``auto_match_utilities`` that incorrectly combined a new
   ``utility_id_pudl`` with the largest existing one. Split two utility IDs that had been
   unintentionally combined previously (4C Acquisition and Kelso Community Solar II). See
