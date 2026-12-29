@@ -4,6 +4,11 @@ sources:
       - name: core_ferc714__hourly_planning_area_demand
         data_tests:
           - expect_columns_not_all_null
+          - ferc714_clock_drift:
+              arguments:
+                reference_model: source('pudl', 'core_eia930__hourly_operations')
+              config:
+                severity: warn
           - check_row_counts_per_partition:
               arguments:
                 partition_expr: EXTRACT(YEAR FROM report_date)

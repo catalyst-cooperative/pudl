@@ -808,9 +808,11 @@ class HourlyPlanningAreaDemand:
             .pipe(cls.construct_utc_datetime)
             .pipe(cls.ensure_non_duplicated_datetimes)
             .pipe(cls.spot_fix_values)
-            # Convert report_date to first day of year
+            # Preserve the filing year even when the last hour ends next January.
             .assign(
-                report_date=lambda x: x.report_date.dt.to_period("Y").dt.to_timestamp()
+                report_date=lambda x: x.report_year.map(
+                    {y: pd.Timestamp(int(y), 1, 1) for y in x.report_year.unique()}
+                )
             )
             .pipe(_fillna_respondent_id_ferc714_source, "xbrl")
             .pipe(_fillna_respondent_id_ferc714_source, "csv")
@@ -943,33 +945,22 @@ class HourlyPlanningAreaDemand:
 
     @staticmethod
     def convert_dates_to_zero_offset_hours_xbrl(xbrl: pd.DataFrame) -> pd.DataFrame:
-        """Convert all hours to: Hour (24-hour clock) as a zero-padded decimal number.
+        """Normalize XBRL instants to local timestamps before UTC conversion.
 
-        The FERC 714 form includes columns for the hours of each day. Those columns are
-        labeled with 1-24 to indicate the hours of the day. The XBRL filings themselves
-        have time-like string associated with each of the facts. They include both a the
-        year-month-day portion (formatted as %Y-%m-%d) as well as an hour-minute-second
-        component (semi-formatted as T%H:%M:%S). Attempting to simply convert this
-        timestamp information to a datetime using the format ``"%Y-%m-%dT%H:%M:%S"``
-        fails because about a third of the records include hour 24 - which is not an
-        accepted hour in standard datetime formats.
-
-        The respondents that report hour 24 do not report hour 00. We have done some spot
-        checking of values reported to FERC and have determined that hour 24 seems to
-        correspond with hour 00 (of the next day). We have not gotten complete
-        confirmation from FERC staff that this is always the case, but it seems like a
-        decent assumption.
-
-        So, this step converts all of the hour 24 records to be hour 00 of the next day,
-        and converts the ``report_date`` strings to datetimes.
+        An instant without a time component denotes the end of the stated day.
+        Explicit T00 denotes its beginning. FERC also contains non-standard T24
+        strings, which encode next-day midnight. See issue #5905 and XBRL 2.1
+        section 4.7.2. This rule does not apply to duration start dates.
         """
-        # Parse hour 24 as hour 00 of the same day, then move those records forward a day.
-        is_hour_24 = xbrl["report_date"].str.contains("T24:")
+        raw = xbrl["report_date"]
+        end_of_day = raw.str.fullmatch(
+            r"[0-9]{4}-[0-9]{2}-[0-9]{2}(?:T24:00(?::00(?:[.]0+)?)?)?", na=False
+        )
         report_date = pd.to_datetime(
-            xbrl["report_date"].str.replace("T24:", "T00:"), format="ISO8601"
+            raw.where(~end_of_day, raw.str.slice(0, 10)), format="ISO8601"
         )
         xbrl["report_date"] = report_date.mask(
-            is_hour_24, report_date + pd.Timedelta(days=1)
+            end_of_day, report_date + pd.Timedelta(days=1)
         )
         return xbrl
 
@@ -983,20 +974,28 @@ class HourlyPlanningAreaDemand:
         datetime. This function finds these records and adds one second to them and
         then ensures all of the records has 0's for seconds.
         """
-        last_second_mask = xbrl.report_date.dt.second == 59
+        stamp = xbrl.report_date.dt
+        last_second_mask = (
+            (stamp.hour == 23) & (stamp.minute == 59) & (stamp.second == 59)
+        )
 
         xbrl.loc[last_second_mask, "report_date"] = xbrl.loc[
             last_second_mask, "report_date"
         ] + pd.Timedelta("1s")
-        assert xbrl[xbrl.report_date.dt.second != 0].empty
+        if (xbrl.report_date != xbrl.report_date.dt.floor("h")).any():
+            raise AssertionError("Expected whole-hour FERC 714 XBRL instants.")
         return xbrl
 
     @staticmethod
     def spot_fix_records_xbrl(xbrl: pd.DataFrame):
         """Spot fix some specific XBRL records."""
-        xbrl_years_mask = (
-            xbrl.report_date.dt.year >= min(Ferc714DataConfig().xbrl_years)
-        ) & (xbrl.report_date.dt.year <= max(Ferc714DataConfig().xbrl_years))
+        years = Ferc714DataConfig().xbrl_years
+        # The final hour of December 31 ends at midnight in the following year.
+        # Keep this boundary, but continue to reject later observations.
+        upper = pd.Timestamp(max(years) + 1, 1, 1)
+        xbrl_years_mask = xbrl.report_date.between(
+            pd.Timestamp(min(years), 1, 1), upper
+        )
         if (len_xbrl_years := len(xbrl[~xbrl_years_mask])) >= 100:
             raise AssertionError(
                 "We expected less than 100 XBRL records that have timestamps "
