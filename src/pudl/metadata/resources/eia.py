@@ -764,11 +764,7 @@ Additionally, every table with a ``plant_id_eia`` column, including the CEMS and
 hourly emissions tables, declares a foreign key to this table. Every plant those
 tables report must have a record here, which guarantees that joining them to
 this table on ``plant_id_eia`` never drops emissions data. We check this
-constraint during data validation.
-
-EPA-CEMS
-goes back to 1995, so several of these plants may have been retired or excluded from the data
-by our oldest EIA filings.""",
+constraint during data validation.""",
             "usage_warnings": ["harvested"],
         },
         "schema": {
