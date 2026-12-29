@@ -928,6 +928,13 @@ class HourlyPlanningAreaDemand:
         instant = instant_xbrl.drop(columns=drop_cols, errors="ignore").pipe(
             assign_report_day, "date"
         )
+        # A T00 instant filed with the preceding year ends December 31.
+        # Join its daily time zone on that day, keeping the instant unchanged.
+        next_year = instant.report_day.dt.year == instant.report_year.astype(int) + 1
+        last_midnight = next_year & instant["date"].str.fullmatch(
+            r"[0-9]{4}-01-01T00:00(?::00(?:[.]0+)?)?", na=False
+        )
+        instant.loc[last_midnight, "report_day"] -= pd.Timedelta(days=1)
         duration = duration_xbrl.drop(columns=drop_cols, errors="ignore").pipe(
             assign_report_day, "start_date"
         )

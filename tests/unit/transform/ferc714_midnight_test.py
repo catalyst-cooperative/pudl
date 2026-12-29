@@ -67,3 +67,27 @@ def test_partial_hour() -> None:
         frame.pipe(cls.convert_dates_to_zero_offset_hours_xbrl).pipe(
             cls.convert_dates_to_zero_seconds_xbrl
         )
+
+
+def test_last_midnight_keeps_duration_zone() -> None:
+    """An explicit next-January T00 still ends the December 31 filing day."""
+    year = max(Ferc714DataConfig().xbrl_years)
+    common = {"entity_id": ["A"], "report_year": year, "sched_table_name": "demand"}
+    instant = pd.DataFrame(
+        common | {"date": f"{year + 1}-01-01T00:00:00", "demand_mwh": 123.0}
+    )
+    last = pd.Timestamp(year, 12, 31)
+    duration = pd.DataFrame(
+        common | {"start_date": last, "end_date": last, "time_zone": "CST"}
+    )
+    cls = HourlyPlanningAreaDemand
+    merged = cls.merge_instant_and_duration_tables_xbrl(
+        instant, duration, table_name="core_ferc714__hourly_planning_area_demand"
+    )
+    assert merged.time_zone.tolist() == ["CST"]
+    parsed = cls.convert_dates_to_zero_offset_hours_xbrl(
+        merged.rename(columns={"date": "report_date"})
+    )
+    assert parsed.report_date.tolist() == [pd.Timestamp(year + 1, 1, 1)]
+    assert parsed.report_year.tolist() == [year]
+    assert parsed.demand_mwh.tolist() == [123.0]
