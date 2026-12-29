@@ -246,6 +246,10 @@ class FercFieldParser(FieldParser):
             field: The DBF field being parsed.
             data: Binary data (bytes) read from the DBF file.
         """
+        # Strip whitespace, asterisks, and null characters before checking for data.
+        # Some FERC numeric fields use leading zeros as padding. Strip them, but
+        # keep one zero if the field contains only zeros. Otherwise dbfread would
+        # treat a reported zero as an empty field and return None (SQL NULL).
         data = data.strip().strip(b"*\x00")
         if data:
             data = data.lstrip(b"0") or b"0"

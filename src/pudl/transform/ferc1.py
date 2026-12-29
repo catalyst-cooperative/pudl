@@ -3902,12 +3902,7 @@ class HydroelectricPlantsTableTransformer(Ferc1AbstractTableTransformer):
         )
         if 2019 not in df.report_year.unique():
             return df
-        # The duplicate reports seven zeros and has no capex_per_mw.
-        drop = (
-            dupe_mask
-            & df[cost_columns].eq(0).fillna(False).all(axis="columns")
-            & df.capex_per_mw.isna()
-        )
+        drop = dupe_mask & df[cost_columns].eq(0).fillna(False).all(axis="columns")
         if dupe_mask.sum() != 2 or drop.sum() != 1:
             raise AssertionError(f"Unexpected Marmet duplicates: {df.loc[dupe_mask]}")
         return df.loc[~drop.fillna(False)]
@@ -5509,8 +5504,16 @@ class BalanceSheetAssetsTableTransformer(Ferc1AbstractTableTransformer):
     has_unique_record_ids: bool = False
 
     def process_dbf(self, raw_dbf: pd.DataFrame) -> pd.DataFrame:
-        """Resolve one conflicting total before the standard DBF duplicate checks."""
-        # Liabilities (f1_bal_sheet_cr, row 68) confirm both balances.
+        """Resolve a duplicate total assets row before the DBF duplicate checks.
+
+        In 1999, respondent 165 reported total assets twice on row 69 for period
+        12. Both records begin at $87,451,377, but one ends at $0 and the other
+        at $91,412,359. Row 68 of the liabilities schedule (``f1_bal_sheet_cr``)
+        corroborates the beginning balance and the $91,412,359 ending balance.
+
+        Drop the zero only for this exact pair. A reported zero can be valid,
+        so leave all other conflicts to the standard DBF duplicate checks.
+        """
         total = (
             (raw_dbf.report_year == 1999)
             & (raw_dbf.respondent_id == 165)
@@ -6564,7 +6567,13 @@ class CashFlowsTableTransformer(Ferc1AbstractTableTransformer):
 
     @cache_df("main")
     def targeted_drop_duplicates(self, df):
-        """Keep the $70 million dividend outflow for utility 237 in 2020."""
+        """Keep the 2020 common stock dividend outflow for utility 237.
+
+        The DBF parser used to read the reported $0 as NULL, so dropping the
+        row with a missing amount left the -$70 million record. Preserving
+        reported zeros exposes two amounts for the same dividend. Drop the
+        zero only for this known pair to retain the same outflow as before.
+        """
         dupe_mask = (
             (df.utility_id_ferc1 == 237)
             & (df.report_year == 2020)

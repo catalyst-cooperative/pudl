@@ -1455,7 +1455,8 @@ def test_cash_flow_dividend_duplicate():
     pd.testing.assert_frame_equal(result, df.iloc[1:])
 
 
-def test_marmet_duplicate():
+@pytest.mark.parametrize("capex_per_mw", [pd.NA, 0])
+def test_marmet_duplicate(capex_per_mw):
     """Keep the Marmet record with itemized capital costs."""
     df = pd.DataFrame(
         {
@@ -1469,7 +1470,7 @@ def test_marmet_duplicate():
             "capex_roads": [48_853, 0],
             "asset_retirement_cost": [93_690, 0],
             "capex_total": [9_958_305, 0],
-            "capex_per_mw": pd.NA,
+            "capex_per_mw": capex_per_mw,
         }
     )
     result = HydroelectricPlantsTableTransformer().targeted_drop_duplicates(df)
