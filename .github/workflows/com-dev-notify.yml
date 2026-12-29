@@ -14,66 +14,42 @@ on:
   pull_request_target:
     types: [opened]
 
+permissions:
+  contents: read
+
 env:
-  username: ""
-  url: ""
   org: catalyst-cooperative
   ignored_users: ${{ vars.COMDEV_IGNORED_USERS }} # includes ["e-belfer", "krivard", "codecov-commenter"]. Must be an org admin to see/change these github organization variables.
+  # comment is checked first: issue_comment and discussion_comment payloads also
+  # carry the parent issue/discussion, whose author is not the commenter.
+  username: ${{ github.event.comment.user.login || github.event.pull_request.user.login || github.event.issue.user.login || github.event.discussion.user.login }}
+  url: ${{ github.event.comment.html_url || github.event.pull_request.html_url || github.event.issue.html_url || github.event.discussion.html_url }}
+
 jobs:
   com-dev-notify:
     name: Notify Catalyst of community activity
     runs-on: ubuntu-latest
     steps:
-      - name: Get username if an issue was opened
-        if: ${{ github.event_name == 'issues' }}
-        run: |
-          echo "username=${{ github.event.issue.user.login }}" >> "${GITHUB_ENV}"
-          echo "url=${{ github.event.issue.html_url }}" >> "${GITHUB_ENV}"
-
-      - name: Get username if a discussion was created
-        if: ${{ github.event_name == 'discussion' }}
-        run: |
-          echo "username=${{ github.event.discussion.user.login }}" >> "${GITHUB_ENV}"
-          echo "url=${{ github.event.discussion.html_url }}" >> "${GITHUB_ENV}"
-
-      - name: Get username if a discussion comment was created
-        if: ${{ github.event_name == 'discussion_comment' }}
-        run: |
-          echo "username=${{ github.event.comment.user.login }}" >> "${GITHUB_ENV}"
-          echo "url=${{ github.event.comment.html_url }}" >> "${GITHUB_ENV}"
-
-      - name: Get username if a comment was created
-        if: ${{ github.event_name == 'issue_comment' }}
-        run: |
-          echo "username=${{ github.event.comment.user.login }}" >> "${GITHUB_ENV}"
-          echo "url=${{ github.event.comment.html_url }}" >> "${GITHUB_ENV}"
-
-      - name: Get username if a pull request was opened
-        if: ${{ github.event_name == 'pull_request_target' }}
-        run: |
-          echo "username=${{ github.event.pull_request.user.login }}" >> "${GITHUB_ENV}"
-          echo "url=${{ github.event.pull_request.html_url }}" >> "${GITHUB_ENV}"
-
-      - name: Check if organization member
-        id: is_organization_member
-        uses: JamesSingleton/is-organization-member@1.1.0
-        with:
-          organization: ${{ env.org }}
-          username: ${{ env.username }}
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Send message to ComDev Zulip channel
+      - name: Send message to ComDev Zulip channel for outside activity
         if: >-
-          ${{ steps.is_organization_member.outputs.result == 'false' && !contains(fromJSON(env.ignored_users), env.username) && !endsWith(env.username, '[bot]') }}
-        uses: zulip/github-actions-zulip/send-message@v2
-        with:
-          api-key: ${{ secrets.ZULIP_API_KEY }}
-          email: "build-status-bot@catalyst-cooperative.zulipchat.com"
-          organization-url: "https://catalyst-cooperative.zulipchat.com"
-          type: "stream"
-          to: "com-dev"
-          topic: "Community GitHub Activity"
-          content: >
-            [@${{ env.username }}](https://github.com/${{ env.username }})
-            [is active here](${{ env.url }})
-            in [${{ github.repository }}](https://github.com/${{ github.repository }}).
+          ${{ !contains(fromJSON(env.ignored_users), env.username) && !endsWith(env.username, '[bot]') }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ZULIP_API_KEY: ${{ secrets.ZULIP_API_KEY }}
+          ZULIP_EMAIL: build-status-bot@catalyst-cooperative.zulipchat.com
+          ZULIP_URL: https://catalyst-cooperative.zulipchat.com
+        run: |
+          # Lists only *public* org memberships, the same as the action did.
+          orgs=$(gh api --paginate "users/${username}/orgs" --jq '.[].login')
+          if grep -qx "${org}" <<<"${orgs}"; then
+            echo "${username} is a member of ${org}, not notifying."
+            exit 0
+          fi
+          content="[@${username}](https://github.com/${username}) [is active here](${url}) in [${GITHUB_REPOSITORY}](https://github.com/${GITHUB_REPOSITORY})."
+          curl --silent --show-error --fail-with-body \
+            --user "${ZULIP_EMAIL}:${ZULIP_API_KEY}" \
+            --data-urlencode "type=stream" \
+            --data-urlencode "to=com-dev" \
+            --data-urlencode "topic=Community GitHub Activity" \
+            --data-urlencode "content=${content}" \
+            "${ZULIP_URL}/api/v1/messages"
