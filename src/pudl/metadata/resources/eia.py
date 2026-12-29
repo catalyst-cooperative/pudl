@@ -750,7 +750,25 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
     "core_eia__entity_plants": {
         "description": {
             "additional_summary_text": "plants, compiled from across all EIA-860 and EIA-923 data.",
-            "additional_details_text": canonical_harvested_details("plants", True),
+            "additional_details_text": f"""{canonical_harvested_details("plants", True)}
+
+This table also includes ~78 plants that appear in EPA CEMS but are never reported
+in the EIA-860 or EIA-923 data that PUDL processes, mostly because they retired
+before EIA coverage begins. We use this table to convert CEMS timestamps to UTC,
+and to do so we need to ensure that all CEMS plants have a timezone. The names,
+states, and coordinates for these extra plants were compiled manually (mostly from
+EPA CAMD) for this purpose and their other attribute columns are left null. These
+plants have no records in :ref:`core_eia860__scd_plants`.
+
+Additionally, every table with a ``plant_id_eia`` column, including the CEMS and MATS
+hourly emissions tables, declares a foreign key to this table. Every plant those
+tables report must have a record here, which guarantees that joining them to
+this table on ``plant_id_eia`` never drops emissions data. We check this
+constraint during data validation.
+
+EPA-CEMS
+goes back to 1995, so several of these plants may have been retired or excluded from the data
+by our oldest EIA filings.""",
             "usage_warnings": ["harvested"],
         },
         "schema": {
