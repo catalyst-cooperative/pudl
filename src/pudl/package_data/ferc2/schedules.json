@@ -2256,7 +2256,7 @@
       "schedule": "514",
       "page": "514",
       "title": "Transmission Lines",
-      "description": "Transmission lines by state: for each transmission system operated at year end, the designation of the line or group of lines, state, type of operation and ownership, and total miles of pipe to one decimal place. Lines held under less than full ownership are marked with an asterisk and footnoted with the owner and percent ownership, and lines not operated during the past year are reported with the disposition of their book cost.",
+      "description": "Transmission lines by state: for each transmission system operated at year end, the designation of the line or group of lines, state, type of operation and ownership, and total miles of pipe to one decimal place. Lines held under less than full ownership are flagged as true or false (with an asterisk on older forms) and footnoted with the owner and percent ownership, and lines not operated during the past year are reported with the disposition of their book cost.",
       "final_report_year": null,
       "pudl_tables": [],
       "derived_pudl_tables": [],

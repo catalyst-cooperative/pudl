@@ -8,7 +8,6 @@
   },
   "2": {
     "description": "The form's List of Schedules for natural gas companies (Pages 2-4), indexing every Form 2 schedule by title and reference page number, with a date-revised and remarks column in which the filer enters none, not applicable, or NA for schedules with no information. It carries no financial data of its own.",
-    "title": "List of Schedules (Natural Gas Company)",
     "extra_dbf_tables": [
       "f2_002_list_schedules",
       "f2_002_list_schedules_a",
@@ -274,7 +273,7 @@
     "description": "Gas storage project statistics at year end: top or working gas, cushion gas (including native gas), total gas in the reservoir, the storage capacity certificated by FERC, and other storage characteristics such as the number of injection and withdrawal wells and compressor capacity, in Dth or another stated unit (with the conversion factor from Mcf footnoted)."
   },
   "514": {
-    "description": "Transmission lines by state: for each transmission system operated at year end, the designation of the line or group of lines, state, type of operation and ownership, and total miles of pipe to one decimal place. Lines held under less than full ownership are marked with an asterisk and footnoted with the owner and percent ownership, and lines not operated during the past year are reported with the disposition of their book cost."
+    "description": "Transmission lines by state: for each transmission system operated at year end, the designation of the line or group of lines, state, type of operation and ownership, and total miles of pipe to one decimal place. Lines held under less than full ownership are flagged as true or false (with an asterisk on older forms) and footnoted with the owner and percent ownership, and lines not operated during the past year are reported with the disposition of their book cost."
   },
   "518": {
     "description": "Transmission system peak deliveries: total gas deliveries (excluding deliveries to storage) in Dth during the heating season peak periods, by single-day peak, three-day peak, and other peak periods, split into no-notice transportation, other firm transportation, interruptible, and other volumes delivered to interstate pipelines and to others, with the dates of each peak."
