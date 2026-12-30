@@ -1,84 +1,86 @@
-{# Evaluate every constraint in an expect_quantile_constraints test.
+{# Compare weighted quantiles of a column to the limits in an expect_quantile_constraints
+   test. See "Quantile constraints" in docs/dev/data_validation_reference.rst for how the
+   constraints are written, and an example of how this works.
 
-   Each constraint has a quantile and a min_value, a max_value, or both. It can also have
-   a description, which is only there for people to read:
+   Returns one row per constraint, with the observed value of its quantile, its limits,
+   and whether it passes.
 
-       [{"quantile": 0.05, "min_value": 17.5}, {"quantile": 0.95, "max_value": 29.0}]
+   A weighted quantile is the smallest value for which at least that fraction of the
+   total weight is at or below it. This has to stay consistent with the Python version in
+   pudl.validate.quality.weighted_quantile().
 
-   If there's a group_by, there's one such list for each category to be checked:
-
-       {"BIT": [{"quantile": 0.05, "min_value": 17.5}], "SUB": [...]}
-
-   Returns one row per constraint, with the observed value of the quantile, its bounds,
-   and whether it `passes`. A quantile that can't be calculated because no records are
-   available does not pass, since otherwise the test would succeed without having checked
-   anything. If there's no weight_column, all records are weighted equally.
+   This doesn't check that the constraints make sense. Our Python unit tests do that.
 #}
 {% macro quantile_constraint_results(model, column_name, constraints, weight_column=None, row_condition=None, group_by=None) %}
-{% if group_by and constraints is not mapping %}
-    {{ exceptions.raise_compiler_error(
-        "Quantile constraints for " ~ column_name ~ " must map each category to a list of "
-        ~ "constraints, because there's a group_by. Got: " ~ constraints
-    ) }}
-{% endif %}
-{% set queries = [] %}
-{% for category, category_constraints in (constraints if group_by else {none: constraints}).items() %}
-    {% if category_constraints is mapping or category_constraints is string
-        or category_constraints is not iterable or not category_constraints %}
-        {{ exceptions.raise_compiler_error(
-            "Quantile constraints for " ~ column_name ~ " must be a list, or one list per "
-            ~ "category if there's a group_by. Got: " ~ category_constraints
-        ) }}
-    {% endif %}
-    {% set conditions = [] %}
-    {% if group_by %}
-        {% set category_sql = "'" ~ (category | string | replace("'", "''")) ~ "'" %}
-        {% do conditions.append(group_by ~ " = " ~ category_sql) %}
-    {% else %}
-        {% set category_sql = "NULL" %}
-    {% endif %}
-    {% if row_condition %}{% do conditions.append("(" ~ row_condition ~ ")") %}{% endif %}
-
-    {% for constraint in category_constraints %}
-        {% if constraint is not mapping
-            or constraint.keys() | reject("in", ["quantile", "min_value", "max_value", "description"]) | list
-            or not [constraint.min_value, constraint.max_value] | select("number") | list
-            or [constraint.min_value, constraint.max_value] | select("string") | list %}
-            {{ exceptions.raise_compiler_error(
-                "Quantile constraints need a quantile, and a min_value, a max_value, or both. "
-                ~ "Got: " ~ constraint ~ " for " ~ column_name
-            ) }}
-        {% endif %}
-        {% if constraint.quantile is not number or not 0 <= constraint.quantile <= 1 %}
-            {{ exceptions.raise_compiler_error(
-                "Quantiles must be between 0 and 1. Got: " ~ constraint ~ " for " ~ column_name
-            ) }}
-        {% endif %}
-        {% set query %}
-    SELECT
-        CAST({{ category_sql }} AS VARCHAR) AS category,
-        CAST({{ constraint.quantile }} AS DOUBLE) AS quantile,
-        CAST((
-            {{ weighted_quantile(model, column_name, weight_column or "1", constraint.quantile, conditions | join(" AND ")) }}
-        ) AS DOUBLE) AS quantile_value,
-        CAST({{ constraint.min_value if constraint.min_value is number else "NULL" }} AS DOUBLE) AS min_value,
-        CAST({{ constraint.max_value if constraint.max_value is number else "NULL" }} AS DOUBLE) AS max_value
-        {% endset %}
-        {% do queries.append(query) %}
+{% set weight = weight_column or 1 %}
+{% set constraint_rows = [] %}
+{% for category, limits in (constraints if group_by else {none: constraints}).items() %}
+    {% set category_sql = dbt.string_literal(dbt.escape_single_quotes(category | string)) if group_by else "NULL" %}
+    {% for limit in limits %}
+        {% set min_sql = limit.min_value if limit.min_value is number else "NULL" %}
+        {% set max_sql = limit.max_value if limit.max_value is number else "NULL" %}
+        {% do constraint_rows.append("(" ~ [category_sql, limit.quantile, min_sql, max_sql] | join(", ") ~ ")") %}
     {% endfor %}
 {% endfor %}
+WITH constraints AS (
+    -- One row per constraint, copied from the definition of the test.
+    SELECT * FROM (VALUES
+        {{ constraint_rows | join(",\n        ") }}
+    ) AS t(category, quantile, min_value, max_value)
+),
+
+records AS (
+    -- The records that we can use: finite values with positive weights.
+    SELECT
+        {{ "CAST(" ~ group_by ~ " AS VARCHAR)" if group_by else "NULL" }} AS category,
+        {{ column_name }} AS value,
+        {{ weight }} AS weight
+    FROM {{ model }}
+    WHERE ISFINITE(CAST({{ column_name }} AS DOUBLE))
+        AND ISFINITE(CAST({{ weight }} AS DOUBLE))
+        AND {{ weight }} > 0
+        AND ({{ row_condition or "TRUE" }})
+),
+
+cumulative_weights AS (
+    -- For each record, add up the weight of all records in its category that have the
+    -- same value or a smaller one.
+    SELECT
+        category,
+        value,
+        SUM(weight) OVER (PARTITION BY category ORDER BY value) AS cumulative_weight,
+        SUM(weight) OVER (PARTITION BY category) AS total_weight
+    FROM records
+),
+
+observed AS (
+    -- Find the smallest value whose cumulative weight is a big enough fraction of the
+    -- total. For quantile 1, rounding errors can mean that there isn't one, so use the
+    -- largest value. If a category has no records, this is NULL.
+    SELECT
+        c.category,
+        c.quantile,
+        COALESCE(
+            MIN(w.value) FILTER (WHERE w.cumulative_weight >= c.quantile * w.total_weight),
+            MAX(w.value)
+        ) AS quantile_value,
+        c.min_value,
+        c.max_value
+    FROM constraints AS c
+    -- Without a group_by, both categories are NULL, and those have to match.
+    LEFT JOIN cumulative_weights AS w ON c.category IS NOT DISTINCT FROM w.category
+    GROUP BY c.category, c.quantile, c.min_value, c.max_value
+)
+
 SELECT
-    category,
+    CAST(category AS VARCHAR) AS category,
     quantile,
     quantile_value,
     min_value,
     max_value,
-    COALESCE(
-        quantile_value >= COALESCE(min_value, quantile_value)
-        AND quantile_value <= COALESCE(max_value, quantile_value),
-        FALSE
-    ) AS passes
-FROM (
-    {{ queries | join("\n    UNION ALL\n") }}
-) AS quantile_values
+    -- If there's no data to check, this fails. A limit that's missing always passes.
+    quantile_value IS NOT NULL
+    AND quantile_value >= COALESCE(min_value, quantile_value)
+    AND quantile_value <= COALESCE(max_value, quantile_value) AS passes
+FROM observed
 {% endmacro %}

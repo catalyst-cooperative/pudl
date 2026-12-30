@@ -43,6 +43,7 @@
 {% set expression %}
 SELECT category, quantile, quantile_value, min_value, max_value, passes
 FROM ({{ quantile_constraint_results(model, column_name, kwargs.constraints, weight_column, row_condition, group_by) }})
+ORDER BY category, quantile
 {% endset %}
 
 {# Print out some convenience info to:

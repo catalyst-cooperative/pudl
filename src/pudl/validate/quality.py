@@ -6,8 +6,14 @@ context. Add validation functions here when they are meant to be reused across m
 asset checks, or when they don't cleanly apply to an individual asset.
 """
 
+import re
+from pathlib import Path
+from typing import Annotated, Any
+
 import numpy as np
 import pandas as pd
+import yaml
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
 import pudl.logging_helpers
 
@@ -79,8 +85,8 @@ def weighted_quantile(data: pd.Series, weights: pd.Series, quantile: float) -> f
     always a value which appears in the data. Records with null or infinite data or
     weights are ignored, as are records whose weights aren't positive.
 
-    This needs to stay consistent with the ``weighted_quantile`` dbt macro in
-    ``dbt/macros/weighted_quantile.sql``, which is what our data validation tests use.
+    This needs to stay consistent with the ``quantile_constraint_results`` dbt macro,
+    which is what our data validation tests use.
 
     Args:
         data: A series containing numeric data.
@@ -110,3 +116,128 @@ def weighted_quantile(data: pd.Series, weights: pd.Series, quantile: float) -> f
     idx = np.searchsorted(cumulative_weight, quantile * cumulative_weight[-1])
     # Floating point error can put the threshold just beyond the last record.
     return float(df["data"].iloc[min(idx, len(df) - 1)])
+
+
+################################################################################
+# The expect_quantile_constraints dbt tests
+################################################################################
+QUANTILE_TEST = "expect_quantile_constraints"
+"""The name of the generic dbt test that checks weighted quantiles."""
+
+
+def _unwrap_description(description: str | None) -> str | None:
+    """Undo the line wrapping that's added when a description is saved.
+
+    Blank lines still separate paragraphs.
+    """
+    paragraphs = re.split(r"\n\s*\n", (description or "").strip())
+    return "\n\n".join(" ".join(p.split()) for p in paragraphs) or None
+
+
+Description = Annotated[str | None, AfterValidator(_unwrap_description)]
+
+
+class QuantileConstraint(BaseModel):
+    """The range of values that we expect one quantile of a distribution to have."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    quantile: float = Field(ge=0, le=1)
+    min_value: float | None = None
+    max_value: float | None = None
+
+    @model_validator(mode="after")
+    def check_bounds(self):
+        """There has to be something to check, and it has to be possible to pass."""
+        if self.min_value is None and self.max_value is None:
+            raise ValueError(
+                f"Quantile {self.quantile} needs a min_value, a max_value, or both."
+            )
+        if (
+            self.min_value is not None
+            and self.max_value is not None
+            and self.min_value > self.max_value
+        ):
+            raise ValueError(
+                f"Quantile {self.quantile} has a min_value ({self.min_value}) that's "
+                f"greater than its max_value ({self.max_value})."
+            )
+        return self
+
+
+class QuantileTest(BaseModel):
+    """One ``expect_quantile_constraints`` test, as defined in ``schema.human.yml``.
+
+    ``constraints`` maps each category to its list of constraints. If there's no
+    ``group_by``, the only key is ``None``.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    table: str
+    """The table or dbt model whose column is being tested."""
+    column: str
+    name: str | None = None
+    description: Description = None
+    config: dict[str, Any] | None = None
+    weight_column: str | None = None
+    row_condition: str | None = None
+    group_by: str | None = None
+    constraints: dict[str | None, list[QuantileConstraint]]
+
+    @model_validator(mode="after")
+    def check_categories(self):
+        """Categories only make sense if we know which column they're in."""
+        if not self.constraints or not all(self.constraints.values()):
+            raise ValueError("A quantile test needs at least one constraint.")
+        if self.group_by is None and set(self.constraints) != {None}:
+            raise ValueError("Constraints have categories but no group_by.")
+        if self.group_by is not None and None in self.constraints:
+            raise ValueError(f"Every constraint needs a category from {self.group_by}.")
+        return self
+
+    @classmethod
+    def from_dbt(cls, table: str, column: str, definition: dict) -> QuantileTest:
+        """Interpret the contents of a test in a dbt schema file."""
+        arguments = dict(definition["arguments"])
+        constraints = arguments.pop("constraints")
+        if not isinstance(constraints, dict):
+            constraints = {None: constraints}
+        other = {k: v for k, v in definition.items() if k != "arguments"}
+        return cls.model_validate(
+            {
+                "table": table,
+                "column": column,
+                "constraints": constraints,
+                **other,
+                **arguments,
+            }
+        )
+
+
+def _iter_dbt_tables(schema: dict | None):
+    """Iterate over all the source tables and models in a dbt schema."""
+    for source in (schema or {}).get("sources") or []:
+        yield from source.get("tables") or []
+    yield from (schema or {}).get("models") or []
+
+
+def _get_quantile_tests(schema: dict | None) -> list[QuantileTest]:
+    return [
+        QuantileTest.from_dbt(table["name"], column["name"], data_test[QUANTILE_TEST])
+        for table in _iter_dbt_tables(schema)
+        for column in table.get("columns") or []
+        for data_test in column.get("data_tests") or []
+        if isinstance(data_test, dict) and QUANTILE_TEST in data_test
+    ]
+
+
+def load_quantile_tests(dbt_root: Path) -> dict[Path, list[QuantileTest]]:
+    """Read all of our quantile tests, organized by the file that defines them."""
+    tests = {}
+    for path in sorted((dbt_root / "schema_inputs").glob("**/schema.human.yml")):
+        text = path.read_text()
+        # Parsing YAML is slow, and most tables don't have any quantile tests.
+        if QUANTILE_TEST in text:
+            tests[path] = _get_quantile_tests(yaml.safe_load(text))
+    return tests

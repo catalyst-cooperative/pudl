@@ -1,4 +1,4 @@
-{{ config(tags = ['unit','weighted_quantile']) }}
+{{ config(tags = ['unit','quantile_constraints']) }}
 
 {% set passing = [
     {'quantile': 0.0, 'min_value': 0},
