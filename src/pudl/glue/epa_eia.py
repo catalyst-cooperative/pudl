@@ -220,9 +220,27 @@ def assemble(
     camd: pd.DataFrame, gen_matches: pd.DataFrame, boiler_matches: pd.DataFrame
 ) -> pd.DataFrame:
     """Step 3: join generator and boiler matches; append unmatched CAMD rows."""
-    boiled = boiler_matches[
-        CAMD_KEY + ["plant_id_eia", "generator_id", "boiler_id", "match_type_boiler"]
-    ].drop_duplicates()
+    boiler_cols = CAMD_KEY + [
+        "plant_id_eia",
+        "generator_id",
+        "boiler_id",
+        "match_type_boiler",
+    ]
+    boiled = (
+        boiler_matches[boiler_cols].drop_duplicates()
+        if not boiler_matches.columns.empty
+        else pd.DataFrame(columns=boiler_cols)
+    )
+
+    if gen_matches.columns.empty:
+        # No generator matches: every CAMD row is unmatched.
+        crosswalk = camd.copy()
+        crosswalk["plant_id_eia"] = pd.NA
+        crosswalk["generator_id"] = pd.NA
+        crosswalk["boiler_id"] = pd.NA
+        crosswalk["match_type_gen"] = "CAMD Unmatched"
+        crosswalk["match_type_boiler"] = "CAMD Unmatched"
+        return crosswalk
 
     crosswalk = gen_matches.merge(
         boiled,
