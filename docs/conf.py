@@ -356,10 +356,9 @@ def _source_resource_groups(
     for res in sorted(resources, key=lambda r: r.name):
         if name not in {SOURCE_PAGES.get(src.name, src.name) for src in res.sources}:
             continue
-        # Longest prefix first, since "_core_" and "core_" differ only by the underscore.
-        for prefix in sorted(TABLE_STAGES, key=len, reverse=True):
+        for prefix, stage in TABLE_STAGES.items():
             if res.name.startswith(prefix):
-                groups[TABLE_STAGES[prefix]].append(res)
+                groups[stage].append(res)
                 break
         else:
             raise ValueError(f"Table {res.name} is not core_, out_ or _core_.")
