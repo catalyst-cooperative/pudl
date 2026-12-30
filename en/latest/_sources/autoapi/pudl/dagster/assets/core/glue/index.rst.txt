@@ -154,7 +154,7 @@ Module Contents
    plant_id_eia 55248, when it should be mapped to id 2847.
 
 
-.. py:function:: core_epa__assn_eia_epacamd_subplant_ids(_core_epa__assn_eia_epacamd_unique: pandas.DataFrame, core_eia860__scd_generators: pandas.DataFrame, _core_epacems__emissions_unit_ids: pandas.DataFrame, core_eia860__assn_boiler_generator: pandas.DataFrame) -> pandas.DataFrame
+.. py:function:: core_epa__assn_eia_epacamd_subplant_ids(_core_epa__assn_eia_epacamd_unique: pandas.DataFrame, core_eia860__scd_generators: pandas.DataFrame, _core_epacems__emissions_unit_ids: pandas.DataFrame) -> pandas.DataFrame
 
    Groups units and generators into unique subplant groups.
 
@@ -192,9 +192,18 @@ Module Contents
    Merge all EPA CAMD IDs into the crosswalk.
 
 
-.. py:function:: augment_crosswalk_with_bga_eia860(crosswalk_clean: pandas.DataFrame, core_eia860__assn_boiler_generator: pandas.DataFrame) -> pandas.DataFrame
+.. py:function:: augment_crosswalk_with_bga_eia860(crosswalk_clean: pandas.DataFrame, core_eia860__scd_generators: pandas.DataFrame) -> pandas.DataFrame
 
    Merge all EIA Unit IDs into the crosswalk.
+
+   Reads ``unit_id_pudl`` from ``core_eia860__scd_generators`` rather than
+   ``core_eia860__assn_boiler_generator``: the latter's primary key includes
+   ``boiler_id``, so it can never carry a row -- and thus a unit_id_pudl -- for a
+   boilerless generator (e.g. the combustion turbines of a combined cycle plant).
+   ``core_eia860__scd_generators`` has no such restriction and covers every
+   generator, so subplant grouping benefits from the full unit_id_pudl
+   connectivity, boilerless generators included. See
+   `#5778 <https://github.com/catalyst-cooperative/pudl/issues/5778>`__.
 
 
 .. py:function:: _prep_for_networkx(crosswalk: pandas.DataFrame) -> pandas.DataFrame

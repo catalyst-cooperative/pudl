@@ -15,7 +15,7 @@ includes:
 
 The boiler generator association inference (bga) takes the associations
 provided by the EIA 860, and expands on it using several methods which can be
-found in `pudl.transform.eia._boiler_generator_assn()`.
+found in [`pudl.transform.eia._boiler_generator_assn()`](#pudl.transform.eia._boiler_generator_assn).
 
 ## Attributes
 
@@ -34,23 +34,24 @@ found in `pudl.transform.eia._boiler_generator_assn()`.
 
 ## Functions
 
-| [`find_timezone`](#pudl.transform.eia.find_timezone)(\*, lng, lat[, state, strict]) → str | None                            | Find the timezone associated with the a specified input location.                |
-|---------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
-| [`occurrence_consistency`](#pudl.transform.eia.occurrence_consistency)(entity_idx, compiled_df, col, ...) → pandas.DataFrame         | Find the occurrence of entities & the consistency of records.                    |
-| [`_lat_long`](#pudl.transform.eia._lat_long)(dirty_df, clean_df, entity_id_df, ...[, ...]) → pandas.DataFrame           | Harvests more complete lat/long in special cases.                                |
-| [`_last_operating_date`](#pudl.transform.eia._last_operating_date)(dirty_df, clean_df, entity_id_df, ...) → pandas.DataFrame       | When there's no consistent generator operating date, take the last reported one. |
-| [`_add_timezone`](#pudl.transform.eia._add_timezone)(plants_entity) → pandas.DataFrame                                      | Add plant IANA timezone based on lat/lon or state if lat/lon is unavailable.     |
-| [`_add_additional_epacems_plants`](#pudl.transform.eia._add_additional_epacems_plants)(plants_entity) → pandas.DataFrame                     | Adds the info for plants that have IDs in the CEMS data but not EIA data.        |
-| [`_compile_all_entity_records`](#pudl.transform.eia._compile_all_entity_records)(entity, clean_dfs) → pandas.DataFrame                    | Compile all of the entity records from each table they appear in.                |
-| [`_manage_strictness`](#pudl.transform.eia._manage_strictness)(col, special_case_strictness) → float                             | Manage the strictness level for each column.                                     |
-| [`harvest_entity_tables`](#pudl.transform.eia.harvest_entity_tables)(entity, clean_dfs[, ...]) → tuple                              | Compile consistent records for various entities.                                 |
-| [`core_eia860__assn_boiler_generator`](#pudl.transform.eia.core_eia860__assn_boiler_generator)(context, \*\*clean_dfs) → pandas.DataFrame        | Creates a set of more complete boiler generator associations.                    |
-| [`_restrict_years`](#pudl.transform.eia._restrict_years)(df[, eia_data_config]) → pandas.DataFrame                            | Restricts eia years for boiler generator association.                            |
-| [`map_balancing_authority_names_to_codes`](#pudl.transform.eia.map_balancing_authority_names_to_codes)(df) → pandas.DataFrame                        | Build a map of the BA names to their most frequently associated BA codes.        |
-| [`fillna_balancing_authority_codes_via_names`](#pudl.transform.eia.fillna_balancing_authority_codes_via_names)(df) → pandas.DataFrame                    | Fill null balancing authority (BA) codes via a map of the BA names to codes.     |
-| [`fix_balancing_authority_codes_with_state`](#pudl.transform.eia.fix_balancing_authority_codes_with_state)(plants, ...) → pandas.DataFrame             | Fix selective balancing_authority_code_eia's based on states.                    |
-| [`harvested_entity_asset_factory`](#pudl.transform.eia.harvested_entity_asset_factory)(entity[, io_manager_key]) → dagster.AssetsDefinition  | Create an asset definition for the harvested entity tables.                      |
-| [`finished_eia_asset_factory`](#pudl.transform.eia.finished_eia_asset_factory)(table_name, \_core_table_name) → dagster.AssetsDefinition | An asset factory for finished EIA tables.                                        |
+| [`find_timezone`](#pudl.transform.eia.find_timezone)(\*, lng, lat[, state, strict]) → str | None                                  | Find the timezone associated with the a specified input location.                |
+|---------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
+| [`occurrence_consistency`](#pudl.transform.eia.occurrence_consistency)(entity_idx, compiled_df, col, ...) → pandas.DataFrame               | Find the occurrence of entities & the consistency of records.                    |
+| [`_lat_long`](#pudl.transform.eia._lat_long)(dirty_df, clean_df, entity_id_df, ...[, ...]) → pandas.DataFrame                 | Harvests more complete lat/long in special cases.                                |
+| [`_last_operating_date`](#pudl.transform.eia._last_operating_date)(dirty_df, clean_df, entity_id_df, ...) → pandas.DataFrame             | When there's no consistent generator operating date, take the last reported one. |
+| [`_add_timezone`](#pudl.transform.eia._add_timezone)(plants_entity) → pandas.DataFrame                                            | Add plant IANA timezone based on lat/lon or state if lat/lon is unavailable.     |
+| [`_add_additional_epacems_plants`](#pudl.transform.eia._add_additional_epacems_plants)(plants_entity) → pandas.DataFrame                           | Adds the info for plants that have IDs in the CEMS data but not EIA data.        |
+| [`_compile_all_entity_records`](#pudl.transform.eia._compile_all_entity_records)(entity, clean_dfs) → pandas.DataFrame                          | Compile all of the entity records from each table they appear in.                |
+| [`_manage_strictness`](#pudl.transform.eia._manage_strictness)(col, special_case_strictness) → float                                   | Manage the strictness level for each column.                                     |
+| [`harvest_entity_tables`](#pudl.transform.eia.harvest_entity_tables)(entity, clean_dfs[, ...]) → tuple                                    | Compile consistent records for various entities.                                 |
+| [`_boiler_generator_assn`](#pudl.transform.eia._boiler_generator_assn)(context, \*\*clean_dfs) → tuple[pandas.DataFrame, pandas.DataFrame] | Creates a set of more complete boiler generator associations.                    |
+| [`_assign_unit_ids_from_bga_graph`](#pudl.transform.eia._assign_unit_ids_from_bga_graph)(bga_out) → pandas.DataFrame                                | Assign a `unit_id_pudl` to each linked generator via graph connectivity.         |
+| [`_restrict_years`](#pudl.transform.eia._restrict_years)(df[, eia_data_config]) → pandas.DataFrame                                  | Restricts eia years for boiler generator association.                            |
+| [`map_balancing_authority_names_to_codes`](#pudl.transform.eia.map_balancing_authority_names_to_codes)(df) → pandas.DataFrame                              | Build a map of the BA names to their most frequently associated BA codes.        |
+| [`fillna_balancing_authority_codes_via_names`](#pudl.transform.eia.fillna_balancing_authority_codes_via_names)(df) → pandas.DataFrame                          | Fill null balancing authority (BA) codes via a map of the BA names to codes.     |
+| [`fix_balancing_authority_codes_with_state`](#pudl.transform.eia.fix_balancing_authority_codes_with_state)(plants, ...) → pandas.DataFrame                   | Fix selective balancing_authority_code_eia's based on states.                    |
+| [`harvested_entity_asset_factory`](#pudl.transform.eia.harvested_entity_asset_factory)(entity[, io_manager_key]) → dagster.AssetsDefinition        | Create an asset definition for the harvested entity tables.                      |
+| [`finished_eia_asset_factory`](#pudl.transform.eia.finished_eia_asset_factory)(table_name, \_core_table_name) → dagster.AssetsDefinition       | An asset factory for finished EIA tables.                                        |
 
 ## Module Contents
 
@@ -302,16 +303,19 @@ Determine what to do with null records
 Determine how to treat mostly static records
 ```
 
-### pudl.transform.eia.core_eia860_\_assn_boiler_generator(context, \*\*clean_dfs) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
+### pudl.transform.eia.\_boiler_generator_assn(context, \*\*clean_dfs) → [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)]
 
 Creates a set of more complete boiler generator associations.
 
 Creates a unique `unit_id_pudl` for each collection of boilers and generators
 within a plant that have ever been associated with each other, based on the boiler
-generator associations reported in EIA860. Unfortunately, this information is not
-complete for years before 2014, as the gas turbine portion of combined cycle power
-plants in those earlier years were not reporting their fuel consumption, or
-existence as part of the plants.
+generator associations reported in EIA860, or on a shared EIA-reported
+`unit_id_eia` (“Unit Code”) even where no boiler association exists at all –
+e.g. the boilerless combustion turbines of a combined cycle plant. See
+[`_assign_unit_ids_from_bga_graph()`](#pudl.transform.eia._assign_unit_ids_from_bga_graph) for the graph logic. Unfortunately, this
+information is not complete for years before 2014, as the gas turbine portion of
+combined cycle power plants in those earlier years were not reporting their fuel
+consumption, or existence as part of the plants.
 
 For years 2014 and on, EIA860 contains a `unit_id_eia` value, allowing the
 combined cycle plant components to be associated with each other. For many plants not
@@ -327,13 +331,51 @@ generation units, at least for 2014 and later.
   **clean_dfs** – a dictionary of clean EIA dataframes that have passed through the
   early transform steps.
 * **Returns:**
-  A dataframe containing the boiler generator associations.
-* **Raises:**
-  * [**AssertionError**](https://docs.python.org/3/builtins/exceptions.html#AssertionError) – If the boiler - generator association graphs are not bi-partite,
-    meaning generators only connect to boilers, and boilers only connect to
-    generators.
-  * [**AssertionError**](https://docs.python.org/3/builtins/exceptions.html#AssertionError) – If all boilers do not end up with the same unit_id each year.
-  * [**AssertionError**](https://docs.python.org/3/builtins/exceptions.html#AssertionError) – If all generators do not end up with the same unit_id each year.
+  the boiler generator associations (matching
+  `core_eia860__assn_boiler_generator`’s schema), and the `unit_id_pudl`
+  of every generator linked into a unit, including boilerless generators (for
+  `_core_eia860__generator_unit_ids`, consumed by `harvested_entity()`).
+* **Return type:**
+  A tuple of two dataframes
+
+### pudl.transform.eia.\_assign_unit_ids_from_bga_graph(bga_out: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
+
+Assign a `unit_id_pudl` to each linked generator via graph connectivity.
+
+For each plant, builds one graph – combining all years of data at once –
+connecting generators to each other via two kinds of link:
+
+* A boiler they’ve ever been associated with in common (an indirect link, via
+  a shared boiler node).
+* A raw EIA-reported `unit_id_eia` (“Unit Code”) that they share with at least
+  one other generator at the same plant, connecting the generators directly to
+  each other. This is what lets generators with no boiler at all – e.g. the
+  boilerless combustion turbines of a combined cycle plant – end up in the same
+  unit as their siblings. See
+  [#5778](https://github.com/catalyst-cooperative/pudl/issues/5778).
+
+Only generators with at least one of these links become graph nodes. A
+generator with neither – no boiler, and no unit code shared with another
+generator – is left with a null `unit_id_pudl`, since we have no evidence of
+which unit it belongs to.
+
+Units are numbered deterministically within each plant, regardless of the
+order of the input rows. Units containing a boiler come first, ordered by the
+smallest boiler-linked generator they contain, which reproduces the numbering
+of the original boiler-only graph. Units made up only of boilerless generators
+are numbered after them, so adding them never renumbers a pre-existing unit.
+
+Also logs (but does not raise on) a `unit_id_pudl` spanning more than one
+EIA-reported `unit_id_eia` code.
+
+* **Parameters:**
+  **bga_out** – must contain `plant_id_eia`, `generator_id`, `boiler_id`,
+  and `unit_id_eia` columns, one row per generator (`boiler_id` and
+  `unit_id_eia` may be null).
+* **Returns:**
+  One row per (`plant_id_eia`, `generator_id`, `boiler_id`) pair found
+  in `bga_out`, with its assigned `unit_id_pudl` (null for unlinked
+  generators) – suitable for a left-merge back onto `bga_out`.
 
 ### pudl.transform.eia.\_restrict_years(df: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), eia_data_config: [pudl.settings.EiaDataConfig](../../settings/index.html.md#pudl.settings.EiaDataConfig) | [None](https://docs.python.org/3/builtins/constants.html#None) = None) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
 

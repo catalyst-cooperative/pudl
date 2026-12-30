@@ -138,7 +138,7 @@ Manually correct one plant ID.
 The EPA’s power sector data crosswalk incorrectly maps plant_id_epa 55248 to
 plant_id_eia 55248, when it should be mapped to id 2847.
 
-### pudl.dagster.assets.core.glue.core_epa_\_assn_eia_epacamd_subplant_ids(\_core_epa_\_assn_eia_epacamd_unique: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), core_eia860_\_scd_generators: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), \_core_epacems_\_emissions_unit_ids: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), core_eia860_\_assn_boiler_generator: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
+### pudl.dagster.assets.core.glue.core_epa_\_assn_eia_epacamd_subplant_ids(\_core_epa_\_assn_eia_epacamd_unique: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), core_eia860_\_scd_generators: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), \_core_epacems_\_emissions_unit_ids: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
 
 Groups units and generators into unique subplant groups.
 
@@ -175,9 +175,18 @@ Merge any plants that are missing from the EPA crosswalk but appear in EIA-860.
 
 Merge all EPA CAMD IDs into the crosswalk.
 
-### pudl.dagster.assets.core.glue.augment_crosswalk_with_bga_eia860(crosswalk_clean: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), core_eia860_\_assn_boiler_generator: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
+### pudl.dagster.assets.core.glue.augment_crosswalk_with_bga_eia860(crosswalk_clean: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), core_eia860_\_scd_generators: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
 
 Merge all EIA Unit IDs into the crosswalk.
+
+Reads `unit_id_pudl` from `core_eia860__scd_generators` rather than
+`core_eia860__assn_boiler_generator`: the latter’s primary key includes
+`boiler_id`, so it can never carry a row – and thus a unit_id_pudl – for a
+boilerless generator (e.g. the combustion turbines of a combined cycle plant).
+`core_eia860__scd_generators` has no such restriction and covers every
+generator, so subplant grouping benefits from the full unit_id_pudl
+connectivity, boilerless generators included. See
+[#5778](https://github.com/catalyst-cooperative/pudl/issues/5778).
 
 ### pudl.dagster.assets.core.glue.\_prep_for_networkx(crosswalk: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
 

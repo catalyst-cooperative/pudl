@@ -39,6 +39,11 @@
   `utility_id_pudl` with the largest existing one. Split two utility IDs that had been
   unintentionally combined previously (4C Acquisition and Kelso Community Solar II). See
   issue [#5823](https://github.com/catalyst-cooperative/pudl/issues/5823) and PR [#5825](https://github.com/catalyst-cooperative/pudl/pull/5825).
+* Filled in `unit_id_pudl` for boilerless generators that share an EIA-860 unit
+  code with another generator, such as the combustion turbines of a combined cycle
+  plant, and propagated it through [core_eia860_\_scd_generators](data_dictionaries/pudl_db.html.md#core-eia860-scd-generators) to the
+  generator-level output tables. See [#5778](https://github.com/catalyst-cooperative/pudl/issues/5778) and [#5858](https://github.com/catalyst-cooperative/pudl/pull/5858). Thanks to
+  [@grgmiller](https://github.com/sponsors/grgmiller) for this contribution!
 * Removed the duplicated `operating_margins` entry from the
   `subcomponents_sum_to_total` tests for `total_net_patronage_capital_or_margins` in
   `core_rus12__yearly_statement_of_operations`. See issue [#5865](https://github.com/catalyst-cooperative/pudl/issues/5865) and PR

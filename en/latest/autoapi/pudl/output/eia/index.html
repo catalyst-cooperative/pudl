@@ -19,7 +19,7 @@
 <link rel="alternate" type="text/markdown" title="Markdown version of this page" href="index.html.md" />
 <link rel="alternate" type="text/markdown" href="index.html.md">
 <link rel="describedby" href="llms.txt">
-    <title>pudl.output.eia &#8212; PUDL 2026.12.1.dev19 documentation</title>
+    <title>pudl.output.eia &#8212; PUDL 2026.12.1.dev20 documentation</title>
   
   
   
@@ -52,7 +52,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../../_static/documentation_options.js?v=344582c7"></script>
+    <script src="../../../../_static/documentation_options.js?v=e0a9cc3c"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -144,8 +144,8 @@
       
     
     
-    <img src="../../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev19 documentation - Home"/>
-    <img src="../../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev19 documentation - Home"/>
+    <img src="../../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev20 documentation - Home"/>
+    <img src="../../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev20 documentation - Home"/>
   
   
 </a></div>
@@ -845,25 +845,28 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#pudl.output.eia.fill_generator_technology_description" title="pudl.output.eia.fill_generator_technology_description"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fill_generator_technology_description</span></code></a>(gens_df) → pandas.DataFrame</p></td>
 <td><p>Fill in missing <code class="docutils literal notranslate"><span class="pre">technology_description</span></code> based by unique mapping &amp; backfilling.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pudl.output.eia.assign_unit_ids" title="pudl.output.eia.assign_unit_ids"><code class="xref py py-obj docutils literal notranslate"><span class="pre">assign_unit_ids</span></code></a>(gens_df) → pandas.DataFrame</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pudl.output.eia.merge_bga_source" title="pudl.output.eia.merge_bga_source"><code class="xref py py-obj docutils literal notranslate"><span class="pre">merge_bga_source</span></code></a>(gens, core_eia860__assn_boiler_generator) → pandas.DataFrame</p></td>
+<td><p>Merge <code class="docutils literal notranslate"><span class="pre">bga_source</span></code> onto generators, checking <code class="docutils literal notranslate"><span class="pre">unit_id_pudl</span></code> agrees.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pudl.output.eia.assign_unit_ids" title="pudl.output.eia.assign_unit_ids"><code class="xref py py-obj docutils literal notranslate"><span class="pre">assign_unit_ids</span></code></a>(gens_df) → pandas.DataFrame</p></td>
 <td><p>Group generators into operational units using various heuristics.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pudl.output.eia.fill_unit_ids" title="pudl.output.eia.fill_unit_ids"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fill_unit_ids</span></code></a>(gens_df) → pandas.DataFrame</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pudl.output.eia.fill_unit_ids" title="pudl.output.eia.fill_unit_ids"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fill_unit_ids</span></code></a>(gens_df) → pandas.DataFrame</p></td>
 <td><p>Back and forward fill Unit IDs for each plant / gen combination.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pudl.output.eia.max_unit_id_by_plant" title="pudl.output.eia.max_unit_id_by_plant"><code class="xref py py-obj docutils literal notranslate"><span class="pre">max_unit_id_by_plant</span></code></a>(gens_df) → pandas.DataFrame</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pudl.output.eia.max_unit_id_by_plant" title="pudl.output.eia.max_unit_id_by_plant"><code class="xref py py-obj docutils literal notranslate"><span class="pre">max_unit_id_by_plant</span></code></a>(gens_df) → pandas.DataFrame</p></td>
 <td><p>Identify the largest unit ID associated with each plant so we don't overlap.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pudl.output.eia._append_masked_units" title="pudl.output.eia._append_masked_units"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_append_masked_units</span></code></a>(gens_df, row_mask, unit_ids, on) → pandas.DataFrame</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pudl.output.eia._append_masked_units" title="pudl.output.eia._append_masked_units"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_append_masked_units</span></code></a>(gens_df, row_mask, unit_ids, on) → pandas.DataFrame</p></td>
 <td><p>Replace rows with new PUDL Unit IDs in the original dataframe.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pudl.output.eia.assign_single_gen_unit_ids" title="pudl.output.eia.assign_single_gen_unit_ids"><code class="xref py py-obj docutils literal notranslate"><span class="pre">assign_single_gen_unit_ids</span></code></a>(gens_df, prime_mover_codes) → pandas.DataFrame</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pudl.output.eia.assign_single_gen_unit_ids" title="pudl.output.eia.assign_single_gen_unit_ids"><code class="xref py py-obj docutils literal notranslate"><span class="pre">assign_single_gen_unit_ids</span></code></a>(gens_df, prime_mover_codes) → pandas.DataFrame</p></td>
 <td><p>Assign a unique PUDL Unit ID to each generator of a given prime mover type.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pudl.output.eia.assign_cc_unit_ids" title="pudl.output.eia.assign_cc_unit_ids"><code class="xref py py-obj docutils literal notranslate"><span class="pre">assign_cc_unit_ids</span></code></a>(gens_df) → pandas.DataFrame</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pudl.output.eia.assign_cc_unit_ids" title="pudl.output.eia.assign_cc_unit_ids"><code class="xref py py-obj docutils literal notranslate"><span class="pre">assign_cc_unit_ids</span></code></a>(gens_df) → pandas.DataFrame</p></td>
 <td><p>Assign PUDL Unit IDs for combined cycle generation units.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pudl.output.eia.assign_prime_fuel_unit_ids" title="pudl.output.eia.assign_prime_fuel_unit_ids"><code class="xref py py-obj docutils literal notranslate"><span class="pre">assign_prime_fuel_unit_ids</span></code></a>(gens_df, prime_mover_code, ...) → pandas.DataFrame</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pudl.output.eia.assign_prime_fuel_unit_ids" title="pudl.output.eia.assign_prime_fuel_unit_ids"><code class="xref py py-obj docutils literal notranslate"><span class="pre">assign_prime_fuel_unit_ids</span></code></a>(gens_df, prime_mover_code, ...) → pandas.DataFrame</p></td>
 <td><p>Assign a PUDL Unit ID to all generators with a given prime mover and fuel.</p></td>
 </tr>
 </tbody>
@@ -1052,6 +1055,36 @@ unique mappings that are observed between <code class="docutils literal notransl
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>A copy of the input dataframe, with <code class="docutils literal notranslate"><span class="pre">technology_description</span></code> filled in.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pudl.output.eia.merge_bga_source">
+<span class="sig-prename descclassname"><span class="pre">pudl.output.eia.</span></span><span class="sig-name descname"><span class="pre">merge_bga_source</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">gens</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">pandas.DataFrame</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">core_eia860__assn_boiler_generator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">pandas.DataFrame</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">pandas.DataFrame</span></a></span></span><a class="reference internal" href="../../../../_modules/pudl/output/eia.html#merge_bga_source"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pudl.output.eia.merge_bga_source" title="Link to this definition">#</a></dt>
+<dd><p>Merge <code class="docutils literal notranslate"><span class="pre">bga_source</span></code> onto generators, checking <code class="docutils literal notranslate"><span class="pre">unit_id_pudl</span></code> agrees.</p>
+<p><code class="docutils literal notranslate"><span class="pre">gens</span></code> already carries <code class="docutils literal notranslate"><span class="pre">unit_id_pudl</span></code> from
+<a class="reference internal" href="../../../../data_dictionaries/pudl_db.html#core-eia860-scd-generators"><span class="std std-ref">core_eia860__scd_generators</span></a>, which covers boilerless generators that
+<a class="reference internal" href="../../../../data_dictionaries/pudl_db.html#core-eia860-assn-boiler-generator"><span class="std std-ref">core_eia860__assn_boiler_generator</span></a> can’t represent (see
+<a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5778">#5778</a>). Both
+tables’ <code class="docutils literal notranslate"><span class="pre">unit_id_pudl</span></code> come from the same graph computation in
+<a class="reference internal" href="../../transform/eia/index.html#pudl.transform.eia._assign_unit_ids_from_bga_graph" title="pudl.transform.eia._assign_unit_ids_from_bga_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">pudl.transform.eia._assign_unit_ids_from_bga_graph()</span></code></a>, so wherever the BGA
+table has a value for a generator-year, the two must be identical. We check that
+instead of silently keeping one copy, so the tables can’t drift apart unnoticed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>gens</strong> – generator-year records with <code class="docutils literal notranslate"><span class="pre">report_date</span></code>, <code class="docutils literal notranslate"><span class="pre">plant_id_eia</span></code>,
+<code class="docutils literal notranslate"><span class="pre">generator_id</span></code> and <code class="docutils literal notranslate"><span class="pre">unit_id_pudl</span></code> columns.</p></li>
+<li><p><strong>core_eia860__assn_boiler_generator</strong> – the boiler generator association table.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">gens</span></code> with a <code class="docutils literal notranslate"><span class="pre">bga_source</span></code> column added.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#AssertionError" title="(in Python v3.15)"><strong>AssertionError</strong></a> – if any generator-year’s <code class="docutils literal notranslate"><span class="pre">unit_id_pudl</span></code> in the BGA table
+differs from (or is missing in) <code class="docutils literal notranslate"><span class="pre">gens</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1345,6 +1378,7 @@ fuel_type_code_pudl (e.g. “coal”, “gas”, “oil”, “nuclear”)</p></
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pudl.output.eia.add_consistent_ba_code_column"><code class="docutils literal notranslate"><span class="pre">add_consistent_ba_code_column()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pudl.output.eia.fill_in_missing_ba_codes"><code class="docutils literal notranslate"><span class="pre">fill_in_missing_ba_codes()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pudl.output.eia.fill_generator_technology_description"><code class="docutils literal notranslate"><span class="pre">fill_generator_technology_description()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pudl.output.eia.merge_bga_source"><code class="docutils literal notranslate"><span class="pre">merge_bga_source()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pudl.output.eia.assign_unit_ids"><code class="docutils literal notranslate"><span class="pre">assign_unit_ids()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pudl.output.eia.fill_unit_ids"><code class="docutils literal notranslate"><span class="pre">fill_unit_ids()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pudl.output.eia.max_unit_id_by_plant"><code class="docutils literal notranslate"><span class="pre">max_unit_id_by_plant()</span></code></a></li>

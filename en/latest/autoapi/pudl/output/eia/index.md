@@ -18,6 +18,7 @@ A collection of denormalized EIA assets.
 | [`add_consistent_ba_code_column`](#pudl.output.eia.add_consistent_ba_code_column)(plants) → pandas.DataFrame                         | Make a column containing each plant's most consistently reported BA code.       |
 | [`fill_in_missing_ba_codes`](#pudl.output.eia.fill_in_missing_ba_codes)(plants) → pandas.DataFrame                              | Fill in missing `balancing_authority_code_eia` values.                          |
 | [`fill_generator_technology_description`](#pudl.output.eia.fill_generator_technology_description)(gens_df) → pandas.DataFrame                | Fill in missing `technology_description` based by unique mapping & backfilling. |
+| [`merge_bga_source`](#pudl.output.eia.merge_bga_source)(gens, core_eia860_\_assn_boiler_generator) → pandas.DataFrame   | Merge `bga_source` onto generators, checking `unit_id_pudl` agrees.             |
 | [`assign_unit_ids`](#pudl.output.eia.assign_unit_ids)(gens_df) → pandas.DataFrame                                      | Group generators into operational units using various heuristics.               |
 | [`fill_unit_ids`](#pudl.output.eia.fill_unit_ids)(gens_df) → pandas.DataFrame                                        | Back and forward fill Unit IDs for each plant / gen combination.                |
 | [`max_unit_id_by_plant`](#pudl.output.eia.max_unit_id_by_plant)(gens_df) → pandas.DataFrame                                 | Identify the largest unit ID associated with each plant so we don't overlap.    |
@@ -170,6 +171,29 @@ As a result, more than 95% of all generator records end up having a
   `energy_source_code_1`, and `technology_description`.
 * **Returns:**
   A copy of the input dataframe, with `technology_description` filled in.
+
+### pudl.output.eia.merge_bga_source(gens: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), core_eia860_\_assn_boiler_generator: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
+
+Merge `bga_source` onto generators, checking `unit_id_pudl` agrees.
+
+`gens` already carries `unit_id_pudl` from
+[core_eia860_\_scd_generators](../../../../data_dictionaries/pudl_db.md#core-eia860-scd-generators), which covers boilerless generators that
+[core_eia860_\_assn_boiler_generator](../../../../data_dictionaries/pudl_db.md#core-eia860-assn-boiler-generator) can’t represent (see
+[#5778](https://github.com/catalyst-cooperative/pudl/issues/5778)). Both
+tables’ `unit_id_pudl` come from the same graph computation in
+[`pudl.transform.eia._assign_unit_ids_from_bga_graph()`](../../transform/eia/index.md#pudl.transform.eia._assign_unit_ids_from_bga_graph), so wherever the BGA
+table has a value for a generator-year, the two must be identical. We check that
+instead of silently keeping one copy, so the tables can’t drift apart unnoticed.
+
+* **Parameters:**
+  * **gens** – generator-year records with `report_date`, `plant_id_eia`,
+    `generator_id` and `unit_id_pudl` columns.
+  * **core_eia860_\_assn_boiler_generator** – the boiler generator association table.
+* **Returns:**
+  `gens` with a `bga_source` column added.
+* **Raises:**
+  [**AssertionError**](https://docs.python.org/3/builtins/exceptions.html#AssertionError) – if any generator-year’s `unit_id_pudl` in the BGA table
+  differs from (or is missing in) `gens`.
 
 ### pudl.output.eia.assign_unit_ids(gens_df: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
 

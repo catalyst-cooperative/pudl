@@ -59,7 +59,8 @@ Functions
    pudl.transform.eia._compile_all_entity_records
    pudl.transform.eia._manage_strictness
    pudl.transform.eia.harvest_entity_tables
-   pudl.transform.eia.core_eia860__assn_boiler_generator
+   pudl.transform.eia._boiler_generator_assn
+   pudl.transform.eia._assign_unit_ids_from_bga_graph
    pudl.transform.eia._restrict_years
    pudl.transform.eia.map_balancing_authority_names_to_codes
    pudl.transform.eia.fillna_balancing_authority_codes_via_names
@@ -319,16 +320,19 @@ Module Contents
       * Determine how to treat mostly static records
 
 
-.. py:function:: core_eia860__assn_boiler_generator(context, **clean_dfs) -> pandas.DataFrame
+.. py:function:: _boiler_generator_assn(context, **clean_dfs) -> tuple[pandas.DataFrame, pandas.DataFrame]
 
    Creates a set of more complete boiler generator associations.
 
    Creates a unique ``unit_id_pudl`` for each collection of boilers and generators
    within a plant that have ever been associated with each other, based on the boiler
-   generator associations reported in EIA860. Unfortunately, this information is not
-   complete for years before 2014, as the gas turbine portion of combined cycle power
-   plants in those earlier years were not reporting their fuel consumption, or
-   existence as part of the plants.
+   generator associations reported in EIA860, or on a shared EIA-reported
+   ``unit_id_eia`` ("Unit Code") even where no boiler association exists at all --
+   e.g. the boilerless combustion turbines of a combined cycle plant. See
+   :func:`_assign_unit_ids_from_bga_graph` for the graph logic. Unfortunately, this
+   information is not complete for years before 2014, as the gas turbine portion of
+   combined cycle power plants in those earlier years were not reporting their fuel
+   consumption, or existence as part of the plants.
 
    For years 2014 and on, EIA860 contains a ``unit_id_eia`` value, allowing the
    combined cycle plant components to be associated with each other. For many plants not
@@ -343,13 +347,50 @@ Module Contents
    :param clean_dfs: a dictionary of clean EIA dataframes that have passed through the
                      early transform steps.
 
-   :returns: A dataframe containing the boiler generator associations.
+   :returns: the boiler generator associations (matching
+             ``core_eia860__assn_boiler_generator``'s schema), and the ``unit_id_pudl``
+             of every generator linked into a unit, including boilerless generators (for
+             ``_core_eia860__generator_unit_ids``, consumed by :func:`harvested_entity`).
+   :rtype: A tuple of two dataframes
 
-   :raises AssertionError: If the boiler - generator association graphs are not bi-partite,
-       meaning generators only connect to boilers, and boilers only connect to
-       generators.
-   :raises AssertionError: If all boilers do not end up with the same unit_id each year.
-   :raises AssertionError: If all generators do not end up with the same unit_id each year.
+
+.. py:function:: _assign_unit_ids_from_bga_graph(bga_out: pandas.DataFrame) -> pandas.DataFrame
+
+   Assign a ``unit_id_pudl`` to each linked generator via graph connectivity.
+
+   For each plant, builds one graph -- combining all years of data at once --
+   connecting generators to each other via two kinds of link:
+
+   * A boiler they've ever been associated with in common (an indirect link, via
+     a shared boiler node).
+   * A raw EIA-reported ``unit_id_eia`` ("Unit Code") that they share with at least
+     one other generator at the same plant, connecting the generators directly to
+     each other. This is what lets generators with no boiler at all -- e.g. the
+     boilerless combustion turbines of a combined cycle plant -- end up in the same
+     unit as their siblings. See
+     `#5778 <https://github.com/catalyst-cooperative/pudl/issues/5778>`__.
+
+   Only generators with at least one of these links become graph nodes. A
+   generator with neither -- no boiler, and no unit code shared with another
+   generator -- is left with a null ``unit_id_pudl``, since we have no evidence of
+   which unit it belongs to.
+
+   Units are numbered deterministically within each plant, regardless of the
+   order of the input rows. Units containing a boiler come first, ordered by the
+   smallest boiler-linked generator they contain, which reproduces the numbering
+   of the original boiler-only graph. Units made up only of boilerless generators
+   are numbered after them, so adding them never renumbers a pre-existing unit.
+
+   Also logs (but does not raise on) a ``unit_id_pudl`` spanning more than one
+   EIA-reported ``unit_id_eia`` code.
+
+   :param bga_out: must contain ``plant_id_eia``, ``generator_id``, ``boiler_id``,
+                   and ``unit_id_eia`` columns, one row per generator (``boiler_id`` and
+                   ``unit_id_eia`` may be null).
+
+   :returns: One row per (``plant_id_eia``, ``generator_id``, ``boiler_id``) pair found
+             in ``bga_out``, with its assigned ``unit_id_pudl`` (null for unlinked
+             generators) -- suitable for a left-merge back onto ``bga_out``.
 
 
 .. py:function:: _restrict_years(df: pandas.DataFrame, eia_data_config: pudl.settings.EiaDataConfig | None = None) -> pandas.DataFrame

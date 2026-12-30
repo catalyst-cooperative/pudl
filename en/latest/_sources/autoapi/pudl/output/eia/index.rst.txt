@@ -30,6 +30,7 @@ Functions
    pudl.output.eia.add_consistent_ba_code_column
    pudl.output.eia.fill_in_missing_ba_codes
    pudl.output.eia.fill_generator_technology_description
+   pudl.output.eia.merge_bga_source
    pudl.output.eia.assign_unit_ids
    pudl.output.eia.fill_unit_ids
    pudl.output.eia.max_unit_id_by_plant
@@ -184,6 +185,29 @@ Module Contents
                    ``energy_source_code_1``, and ``technology_description``.
 
    :returns: A copy of the input dataframe, with ``technology_description`` filled in.
+
+
+.. py:function:: merge_bga_source(gens: pandas.DataFrame, core_eia860__assn_boiler_generator: pandas.DataFrame) -> pandas.DataFrame
+
+   Merge ``bga_source`` onto generators, checking ``unit_id_pudl`` agrees.
+
+   ``gens`` already carries ``unit_id_pudl`` from
+   :ref:`core_eia860__scd_generators`, which covers boilerless generators that
+   :ref:`core_eia860__assn_boiler_generator` can't represent (see
+   `#5778 <https://github.com/catalyst-cooperative/pudl/issues/5778>`__). Both
+   tables' ``unit_id_pudl`` come from the same graph computation in
+   :func:`pudl.transform.eia._assign_unit_ids_from_bga_graph`, so wherever the BGA
+   table has a value for a generator-year, the two must be identical. We check that
+   instead of silently keeping one copy, so the tables can't drift apart unnoticed.
+
+   :param gens: generator-year records with ``report_date``, ``plant_id_eia``,
+                ``generator_id`` and ``unit_id_pudl`` columns.
+   :param core_eia860__assn_boiler_generator: the boiler generator association table.
+
+   :returns: ``gens`` with a ``bga_source`` column added.
+
+   :raises AssertionError: if any generator-year's ``unit_id_pudl`` in the BGA table
+       differs from (or is missing in) ``gens``.
 
 
 .. py:function:: assign_unit_ids(gens_df: pandas.DataFrame) -> pandas.DataFrame

@@ -15,7 +15,7 @@
         gtag('config', 'G-EXWBBTVMWK');
     </script>
     
-    <title>pudl.transform.eia &#8212; PUDL 2026.12.1.dev19 documentation</title>
+    <title>pudl.transform.eia &#8212; PUDL 2026.12.1.dev20 documentation</title>
   
   
   
@@ -48,7 +48,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=344582c7"></script>
+    <script src="../../../_static/documentation_options.js?v=e0a9cc3c"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -496,8 +496,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev19 documentation - Home"/>
-    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev19 documentation - Home"/>
+    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev20 documentation - Home"/>
+    <img src="../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev20 documentation - Home"/>
   
   
 </a></div>
@@ -891,7 +891,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">namedtuple</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Protocol</span><span class="p">,</span> <span class="n">cast</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Protocol</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">networkx</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nx</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -1893,7 +1893,7 @@ window.runMermaid = runMermaid;</script>
 
 
 
-<span class="nd">@asset</span><span class="p">(</span>
+<span class="nd">@multi_asset</span><span class="p">(</span>
     <span class="n">ins</span><span class="o">=</span><span class="p">{</span>
         <span class="n">table_name</span><span class="p">:</span> <span class="n">AssetIn</span><span class="p">()</span>
         <span class="k">for</span> <span class="n">table_name</span> <span class="ow">in</span> <span class="p">[</span>
@@ -1902,6 +1902,18 @@ window.runMermaid = runMermaid;</script>
             <span class="s2">"_core_eia860__generators"</span><span class="p">,</span>
             <span class="s2">"_core_eia923__boiler_fuel"</span><span class="p">,</span>
         <span class="p">]</span>
+    <span class="p">},</span>
+    <span class="n">outs</span><span class="o">=</span><span class="p">{</span>
+        <span class="s2">"core_eia860__assn_boiler_generator"</span><span class="p">:</span> <span class="n">AssetOut</span><span class="p">(</span>
+            <span class="n">io_manager_key</span><span class="o">=</span><span class="s2">"parquet_io_manager"</span>
+        <span class="p">),</span>
+        <span class="c1"># Private: the unit_id_pudl of every generator linked into a unit, including</span>
+        <span class="c1"># boilerless ones that core_eia860__assn_boiler_generator's own primary key</span>
+        <span class="c1"># (which includes boiler_id) can't represent. Consumed by harvested_entity to</span>
+        <span class="c1"># populate unit_id_pudl on core_eia860__scd_generators. Not independently</span>
+        <span class="c1"># published, so it skips parquet_io_manager and the schema/Resource</span>
+        <span class="c1"># registration that requires.</span>
+        <span class="s2">"_core_eia860__generator_unit_ids"</span><span class="p">:</span> <span class="n">AssetOut</span><span class="p">(),</span>
     <span class="p">},</span>
     <span class="n">config_schema</span><span class="o">=</span><span class="p">{</span>
         <span class="s2">"debug"</span><span class="p">:</span> <span class="n">Field</span><span class="p">(</span>
@@ -1913,19 +1925,21 @@ window.runMermaid = runMermaid;</script>
         <span class="p">),</span>
     <span class="p">},</span>
     <span class="n">required_resource_keys</span><span class="o">=</span><span class="p">{</span><span class="s2">"global_data_config"</span><span class="p">},</span>
-    <span class="n">io_manager_key</span><span class="o">=</span><span class="s2">"parquet_io_manager"</span><span class="p">,</span>
 <span class="p">)</span>
-<div class="viewcode-block" id="core_eia860__assn_boiler_generator">
-<a class="viewcode-back" href="../../../autoapi/pudl/transform/eia/index.html#pudl.transform.eia.core_eia860__assn_boiler_generator">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">core_eia860__assn_boiler_generator</span><span class="p">(</span><span class="n">context</span><span class="p">,</span> <span class="o">**</span><span class="n">clean_dfs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<div class="viewcode-block" id="_boiler_generator_assn">
+<a class="viewcode-back" href="../../../autoapi/pudl/transform/eia/index.html#pudl.transform.eia._boiler_generator_assn">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_boiler_generator_assn</span><span class="p">(</span><span class="n">context</span><span class="p">,</span> <span class="o">**</span><span class="n">clean_dfs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Creates a set of more complete boiler generator associations.</span>
 
 <span class="sd">    Creates a unique ``unit_id_pudl`` for each collection of boilers and generators</span>
 <span class="sd">    within a plant that have ever been associated with each other, based on the boiler</span>
-<span class="sd">    generator associations reported in EIA860. Unfortunately, this information is not</span>
-<span class="sd">    complete for years before 2014, as the gas turbine portion of combined cycle power</span>
-<span class="sd">    plants in those earlier years were not reporting their fuel consumption, or</span>
-<span class="sd">    existence as part of the plants.</span>
+<span class="sd">    generator associations reported in EIA860, or on a shared EIA-reported</span>
+<span class="sd">    ``unit_id_eia`` ("Unit Code") even where no boiler association exists at all --</span>
+<span class="sd">    e.g. the boilerless combustion turbines of a combined cycle plant. See</span>
+<span class="sd">    :func:`_assign_unit_ids_from_bga_graph` for the graph logic. Unfortunately, this</span>
+<span class="sd">    information is not complete for years before 2014, as the gas turbine portion of</span>
+<span class="sd">    combined cycle power plants in those earlier years were not reporting their fuel</span>
+<span class="sd">    consumption, or existence as part of the plants.</span>
 
 <span class="sd">    For years 2014 and on, EIA860 contains a ``unit_id_eia`` value, allowing the</span>
 <span class="sd">    combined cycle plant components to be associated with each other. For many plants not</span>
@@ -1942,14 +1956,10 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            early transform steps.</span>
 
 <span class="sd">    Returns:</span>
-<span class="sd">        A dataframe containing the boiler generator associations.</span>
-
-<span class="sd">    Raises:</span>
-<span class="sd">        AssertionError: If the boiler - generator association graphs are not bi-partite,</span>
-<span class="sd">            meaning generators only connect to boilers, and boilers only connect to</span>
-<span class="sd">            generators.</span>
-<span class="sd">        AssertionError: If all boilers do not end up with the same unit_id each year.</span>
-<span class="sd">        AssertionError: If all generators do not end up with the same unit_id each year.</span>
+<span class="sd">        A tuple of two dataframes: the boiler generator associations (matching</span>
+<span class="sd">        ``core_eia860__assn_boiler_generator``'s schema), and the ``unit_id_pudl``</span>
+<span class="sd">        of every generator linked into a unit, including boilerless generators (for</span>
+<span class="sd">        ``_core_eia860__generator_unit_ids``, consumed by :func:`harvested_entity`).</span>
 <span class="sd">    """</span>
     <span class="n">debug</span> <span class="o">=</span> <span class="n">context</span><span class="o">.</span><span class="n">op_config</span><span class="p">[</span><span class="s2">"debug"</span><span class="p">]</span>
     <span class="n">eia_data_config</span><span class="p">:</span> <span class="n">EiaDataConfig</span> <span class="o">=</span> <span class="n">context</span><span class="o">.</span><span class="n">resources</span><span class="o">.</span><span class="n">global_data_config</span><span class="o">.</span><span class="n">pudl</span><span class="o">.</span><span class="n">eia</span>
@@ -2140,122 +2150,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">bga_out</span> <span class="o">=</span> <span class="n">bga_compiled_3</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"net_generation_mwh"</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
     <span class="n">bga_out</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bga_out</span><span class="o">.</span><span class="n">unit_id_eia</span><span class="o">.</span><span class="n">isnull</span><span class="p">(),</span> <span class="s2">"unit_id_eia"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">NA</span>
 
-    <span class="n">bga_for_nx</span> <span class="o">=</span> <span class="n">bga_out</span><span class="p">[</span>
-        <span class="p">[</span>
-            <span class="s2">"plant_id_eia"</span><span class="p">,</span>
-            <span class="s2">"report_date"</span><span class="p">,</span>
-            <span class="s2">"generator_id"</span><span class="p">,</span>
-            <span class="s2">"boiler_id"</span><span class="p">,</span>
-            <span class="s2">"unit_id_eia"</span><span class="p">,</span>
-        <span class="p">]</span>
-    <span class="p">]</span>
-    <span class="c1"># If there's no boiler... there's no boiler-generator association</span>
-    <span class="n">bga_for_nx</span> <span class="o">=</span> <span class="n">bga_for_nx</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"boiler_id"</span><span class="p">])</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">()</span>
-
-    <span class="c1"># Need boiler &amp; generator specific ID strings, or they look like</span>
-    <span class="c1"># the same node to NX</span>
-    <span class="n">bga_for_nx</span><span class="p">[</span><span class="s2">"generators"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="s2">"p"</span>
-        <span class="o">+</span> <span class="n">bga_for_nx</span><span class="o">.</span><span class="n">plant_id_eia</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
-        <span class="o">+</span> <span class="s2">"_g"</span>
-        <span class="o">+</span> <span class="n">bga_for_nx</span><span class="o">.</span><span class="n">generator_id</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">StringDtype</span><span class="p">())</span>
-    <span class="p">)</span>
-    <span class="n">bga_for_nx</span><span class="p">[</span><span class="s2">"boilers"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="s2">"p"</span>
-        <span class="o">+</span> <span class="n">bga_for_nx</span><span class="o">.</span><span class="n">plant_id_eia</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
-        <span class="o">+</span> <span class="s2">"_b"</span>
-        <span class="o">+</span> <span class="n">bga_for_nx</span><span class="o">.</span><span class="n">boiler_id</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">StringDtype</span><span class="p">())</span>
-    <span class="p">)</span>
-
-    <span class="c1"># dataframe to accumulate the unit_ids in</span>
-    <span class="n">bga_w_units</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">()</span>
-    <span class="c1"># We want to start our unit_id counter anew for each plant:</span>
-    <span class="k">for</span> <span class="n">pid</span> <span class="ow">in</span> <span class="n">bga_for_nx</span><span class="o">.</span><span class="n">plant_id_eia</span><span class="o">.</span><span class="n">unique</span><span class="p">():</span>
-        <span class="n">bga_byplant</span> <span class="o">=</span> <span class="n">bga_for_nx</span><span class="p">[</span><span class="n">bga_for_nx</span><span class="o">.</span><span class="n">plant_id_eia</span> <span class="o">==</span> <span class="n">pid</span><span class="p">]</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span>
-            <span class="p">[</span><span class="s2">"generators"</span><span class="p">,</span> <span class="s2">"boilers"</span><span class="p">]</span>
-        <span class="p">)</span>
-
-        <span class="c1"># Create a graph from the dataframe of boilers and generators. It's a</span>
-        <span class="c1"># multi-graph, meaning the same nodes can be connected by more than one</span>
-        <span class="c1"># edge -- this allows us to preserve multiple years worth of boiler</span>
-        <span class="c1"># generator association information for later inspection if need be:</span>
-        <span class="n">bga_graph</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">from_pandas_edgelist</span><span class="p">(</span>
-            <span class="n">bga_byplant</span><span class="p">,</span>
-            <span class="n">source</span><span class="o">=</span><span class="s2">"generators"</span><span class="p">,</span>
-            <span class="n">target</span><span class="o">=</span><span class="s2">"boilers"</span><span class="p">,</span>
-            <span class="n">edge_attr</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-            <span class="n">create_using</span><span class="o">=</span><span class="n">nx</span><span class="o">.</span><span class="n">MultiGraph</span><span class="p">(),</span>
-        <span class="p">)</span>
-
-        <span class="c1"># Each connected sub-graph is a generation unit:</span>
-        <span class="n">gen_units</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="n">bga_graph</span><span class="o">.</span><span class="n">subgraph</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">nx</span><span class="o">.</span><span class="n">connected_components</span><span class="p">(</span><span class="n">bga_graph</span><span class="p">)</span>
-        <span class="p">]</span>
-
-        <span class="c1"># Assign a unit_id to each subgraph, and extract edges into a dataframe</span>
-        <span class="k">for</span> <span class="n">unit_id</span><span class="p">,</span> <span class="n">unit</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">gen_units</span><span class="p">)),</span> <span class="n">gen_units</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-            <span class="c1"># All the boiler-generator association graphs should be bi-partite,</span>
-            <span class="c1"># meaning generators only connect to boilers, and boilers only</span>
-            <span class="c1"># connect to generators.</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="n">nx</span><span class="o">.</span><span class="n">algorithms</span><span class="o">.</span><span class="n">bipartite</span><span class="o">.</span><span class="n">is_bipartite</span><span class="p">(</span><span class="n">unit</span><span class="p">):</span>
-                <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">"Non-bipartite generation unit graph found."</span>
-                    <span class="sa">f</span><span class="s2">"plant_id_eia=</span><span class="si">{</span><span class="n">pid</span><span class="si">}</span><span class="s2">, unit_id_pudl=</span><span class="si">{</span><span class="n">unit_id</span><span class="si">}</span><span class="s2">."</span>
-                <span class="p">)</span>
-            <span class="n">nx</span><span class="o">.</span><span class="n">set_edge_attributes</span><span class="p">(</span><span class="n">unit</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"unit_id_pudl"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="n">unit_id</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
-            <span class="n">new_unit_df</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">to_pandas_edgelist</span><span class="p">(</span><span class="n">unit</span><span class="p">)</span>
-            <span class="n">bga_w_units</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">bga_w_units</span><span class="p">,</span> <span class="n">new_unit_df</span><span class="p">])</span>
-
-    <span class="n">bga_w_units</span> <span class="o">=</span> <span class="n">bga_w_units</span><span class="o">.</span><span class="n">drop</span><span class="p">([</span><span class="s2">"source"</span><span class="p">,</span> <span class="s2">"target"</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-
-    <span class="c1"># Check whether the PUDL unit_id values we've inferred conflict with</span>
-    <span class="c1"># the unit_id_eia values that were reported to EIA. Are there any PUDL</span>
-    <span class="c1"># unit_id values that have more than 1 EIA unit_id_eia within them?</span>
-    <span class="n">bga_unit_id_eia_counts</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="n">bga_w_units</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"plant_id_eia"</span><span class="p">,</span> <span class="s2">"unit_id_pudl"</span><span class="p">])[</span><span class="s2">"unit_id_eia"</span><span class="p">]</span>
-        <span class="o">.</span><span class="n">nunique</span><span class="p">()</span>
-        <span class="o">.</span><span class="n">to_frame</span><span class="p">()</span>
-        <span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
-    <span class="p">)</span>
-    <span class="n">bga_unit_id_eia_counts</span> <span class="o">=</span> <span class="n">bga_unit_id_eia_counts</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span>
-        <span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"unit_id_eia"</span><span class="p">:</span> <span class="s2">"unit_id_eia_count"</span><span class="p">}</span>
-    <span class="p">)</span>
-    <span class="n">bga_unit_id_eia_counts</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span>
-        <span class="n">bga_w_units</span><span class="p">,</span> <span class="n">bga_unit_id_eia_counts</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="p">[</span><span class="s2">"plant_id_eia"</span><span class="p">,</span> <span class="s2">"unit_id_pudl"</span><span class="p">]</span>
-    <span class="p">)</span>
-    <span class="n">too_many_codes</span> <span class="o">=</span> <span class="n">bga_unit_id_eia_counts</span><span class="p">[</span>
-        <span class="n">bga_unit_id_eia_counts</span><span class="o">.</span><span class="n">unit_id_eia_count</span> <span class="o">&gt;</span> <span class="mi">1</span>
-    <span class="p">]</span>
-    <span class="n">too_many_codes</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="n">too_many_codes</span><span class="p">[</span><span class="n">too_many_codes</span><span class="o">.</span><span class="n">unit_id_eia</span><span class="o">.</span><span class="n">notna</span><span class="p">()]</span>
-        <span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"plant_id_eia"</span><span class="p">,</span> <span class="s2">"unit_id_pudl"</span><span class="p">])[</span><span class="s2">"unit_id_eia"</span><span class="p">]</span>
-        <span class="o">.</span><span class="n">unique</span><span class="p">()</span>
-    <span class="p">)</span>
-    <span class="k">for</span> <span class="n">group_key</span><span class="p">,</span> <span class="n">unit_id_eia</span> <span class="ow">in</span> <span class="n">too_many_codes</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-        <span class="c1"># The groupby keys are (plant_id_eia, unit_id_pudl) tuples.</span>
-        <span class="n">plant_id_eia</span><span class="p">,</span> <span class="n">unit_id_pudl</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">"tuple[Any, Any]"</span><span class="p">,</span> <span class="n">group_key</span><span class="p">)</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"Multiple EIA unit codes:"</span>
-            <span class="sa">f</span><span class="s2">"plant_id_eia=</span><span class="si">{</span><span class="n">plant_id_eia</span><span class="si">}</span><span class="s2">, "</span>
-            <span class="sa">f</span><span class="s2">"unit_id_pudl=</span><span class="si">{</span><span class="n">unit_id_pudl</span><span class="si">}</span><span class="s2">, "</span>
-            <span class="sa">f</span><span class="s2">"unit_id_eia=</span><span class="si">{</span><span class="n">unit_id_eia</span><span class="si">}</span><span class="s2">"</span>
-        <span class="p">)</span>
-    <span class="n">bga_w_units</span> <span class="o">=</span> <span class="n">bga_w_units</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"unit_id_eia"</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-
-    <span class="c1"># These assertions test that all boilers and generators ended up in the</span>
-    <span class="c1"># same unit_id across all the years of reporting:</span>
-    <span class="n">pgu_gb</span> <span class="o">=</span> <span class="n">bga_w_units</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"plant_id_eia"</span><span class="p">,</span> <span class="s2">"generator_id"</span><span class="p">])[</span><span class="s2">"unit_id_pudl"</span><span class="p">]</span>
-    <span class="k">if</span> <span class="n">pgu_gb</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Inconsistent inter-annual plant-generator-units!"</span><span class="p">)</span>
-    <span class="n">pbu_gb</span> <span class="o">=</span> <span class="n">bga_w_units</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"plant_id_eia"</span><span class="p">,</span> <span class="s2">"boiler_id"</span><span class="p">])[</span><span class="s2">"unit_id_pudl"</span><span class="p">]</span>
-    <span class="k">if</span> <span class="n">pbu_gb</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Inconsistent inter-annual plant-boiler-units!"</span><span class="p">)</span>
-
-    <span class="n">bga_w_units</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="n">bga_w_units</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"report_date"</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-        <span class="o">.</span><span class="n">loc</span><span class="p">[:,</span> <span class="p">[</span><span class="s2">"plant_id_eia"</span><span class="p">,</span> <span class="s2">"unit_id_pudl"</span><span class="p">,</span> <span class="s2">"generator_id"</span><span class="p">,</span> <span class="s2">"boiler_id"</span><span class="p">]]</span>
-        <span class="o">.</span><span class="n">drop_duplicates</span><span class="p">()</span>
-    <span class="p">)</span>
+    <span class="n">bga_w_units</span> <span class="o">=</span> <span class="n">_assign_unit_ids_from_bga_graph</span><span class="p">(</span><span class="n">bga_out</span><span class="p">)</span>
 
     <span class="n">bga_out</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">pd</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span>
@@ -2296,7 +2191,163 @@ window.runMermaid = runMermaid;</script>
             <span class="p">)</span>
         <span class="p">)</span>
 
-    <span class="k">return</span> <span class="n">bga_out</span></div>
+    <span class="c1"># The unit_id_pudl of every generator that was linked into a unit, including</span>
+    <span class="c1"># boilerless ones that don't survive the filter above (or never had a boiler_id</span>
+    <span class="c1"># to key a row on in the first place) -- see _core_eia860__generator_unit_ids</span>
+    <span class="c1"># in the outs= above. Unlinked generators have no unit_id_pudl and are dropped.</span>
+    <span class="n">generator_unit_ids</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">bga_w_units</span><span class="p">[[</span><span class="s2">"plant_id_eia"</span><span class="p">,</span> <span class="s2">"generator_id"</span><span class="p">,</span> <span class="s2">"unit_id_pudl"</span><span class="p">]]</span>
+        <span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"unit_id_pudl"</span><span class="p">])</span>
+        <span class="o">.</span><span class="n">drop_duplicates</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">astype</span><span class="p">({</span><span class="s2">"unit_id_pudl"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Int64Dtype</span><span class="p">()})</span>
+    <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">bga_out</span><span class="p">,</span> <span class="n">generator_unit_ids</span></div>
+
+
+
+<div class="viewcode-block" id="_assign_unit_ids_from_bga_graph">
+<a class="viewcode-back" href="../../../autoapi/pudl/transform/eia/index.html#pudl.transform.eia._assign_unit_ids_from_bga_graph">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_assign_unit_ids_from_bga_graph</span><span class="p">(</span><span class="n">bga_out</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Assign a ``unit_id_pudl`` to each linked generator via graph connectivity.</span>
+
+<span class="sd">    For each plant, builds one graph -- combining all years of data at once --</span>
+<span class="sd">    connecting generators to each other via two kinds of link:</span>
+
+<span class="sd">    * A boiler they've ever been associated with in common (an indirect link, via</span>
+<span class="sd">      a shared boiler node).</span>
+<span class="sd">    * A raw EIA-reported ``unit_id_eia`` ("Unit Code") that they share with at least</span>
+<span class="sd">      one other generator at the same plant, connecting the generators directly to</span>
+<span class="sd">      each other. This is what lets generators with no boiler at all -- e.g. the</span>
+<span class="sd">      boilerless combustion turbines of a combined cycle plant -- end up in the same</span>
+<span class="sd">      unit as their siblings. See</span>
+<span class="sd">      `#5778 &lt;https://github.com/catalyst-cooperative/pudl/issues/5778&gt;`__.</span>
+
+<span class="sd">    Only generators with at least one of these links become graph nodes. A</span>
+<span class="sd">    generator with neither -- no boiler, and no unit code shared with another</span>
+<span class="sd">    generator -- is left with a null ``unit_id_pudl``, since we have no evidence of</span>
+<span class="sd">    which unit it belongs to.</span>
+
+<span class="sd">    Units are numbered deterministically within each plant, regardless of the</span>
+<span class="sd">    order of the input rows. Units containing a boiler come first, ordered by the</span>
+<span class="sd">    smallest boiler-linked generator they contain, which reproduces the numbering</span>
+<span class="sd">    of the original boiler-only graph. Units made up only of boilerless generators</span>
+<span class="sd">    are numbered after them, so adding them never renumbers a pre-existing unit.</span>
+
+<span class="sd">    Also logs (but does not raise on) a ``unit_id_pudl`` spanning more than one</span>
+<span class="sd">    EIA-reported ``unit_id_eia`` code.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        bga_out: must contain ``plant_id_eia``, ``generator_id``, ``boiler_id``,</span>
+<span class="sd">            and ``unit_id_eia`` columns, one row per generator (``boiler_id`` and</span>
+<span class="sd">            ``unit_id_eia`` may be null).</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        One row per (``plant_id_eia``, ``generator_id``, ``boiler_id``) pair found</span>
+<span class="sd">        in ``bga_out``, with its assigned ``unit_id_pudl`` (null for unlinked</span>
+<span class="sd">        generators) -- suitable for a left-merge back onto ``bga_out``.</span>
+<span class="sd">    """</span>
+    <span class="c1"># Sort up front so that nothing below depends on the order of the input rows.</span>
+    <span class="n">nodes</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">bga_out</span><span class="p">[[</span><span class="s2">"plant_id_eia"</span><span class="p">,</span> <span class="s2">"generator_id"</span><span class="p">,</span> <span class="s2">"boiler_id"</span><span class="p">,</span> <span class="s2">"unit_id_eia"</span><span class="p">]]</span>
+        <span class="o">.</span><span class="n">drop_duplicates</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"plant_id_eia"</span><span class="p">,</span> <span class="s2">"generator_id"</span><span class="p">,</span> <span class="s2">"boiler_id"</span><span class="p">,</span> <span class="s2">"unit_id_eia"</span><span class="p">])</span>
+    <span class="p">)</span>
+    <span class="n">nodes</span><span class="p">[</span><span class="s2">"generators"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s2">"p"</span>
+        <span class="o">+</span> <span class="n">nodes</span><span class="o">.</span><span class="n">plant_id_eia</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
+        <span class="o">+</span> <span class="s2">"_g"</span>
+        <span class="o">+</span> <span class="n">nodes</span><span class="o">.</span><span class="n">generator_id</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">StringDtype</span><span class="p">())</span>
+    <span class="p">)</span>
+
+    <span class="c1"># Boiler-generator links: only defined where a boiler_id was reported.</span>
+    <span class="n">boiler_rows</span> <span class="o">=</span> <span class="n">nodes</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"boiler_id"</span><span class="p">])</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">boiler_rows</span><span class="p">[</span><span class="s2">"boilers"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s2">"p"</span>
+        <span class="o">+</span> <span class="n">boiler_rows</span><span class="o">.</span><span class="n">plant_id_eia</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
+        <span class="o">+</span> <span class="s2">"_b"</span>
+        <span class="o">+</span> <span class="n">boiler_rows</span><span class="o">.</span><span class="n">boiler_id</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">StringDtype</span><span class="p">())</span>
+    <span class="p">)</span>
+
+    <span class="c1"># Unit-code links: only defined where a unit_id_eia was reported.</span>
+    <span class="n">code_rows</span> <span class="o">=</span> <span class="n">nodes</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"unit_id_eia"</span><span class="p">])</span>
+
+    <span class="n">unit_id_rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="c1"># We want to start our unit_id counter anew for each plant:</span>
+    <span class="k">for</span> <span class="n">pid</span><span class="p">,</span> <span class="n">plant_nodes</span> <span class="ow">in</span> <span class="n">nodes</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"plant_id_eia"</span><span class="p">):</span>
+        <span class="n">graph</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">MultiGraph</span><span class="p">()</span>
+
+        <span class="n">plant_boiler_rows</span> <span class="o">=</span> <span class="n">boiler_rows</span><span class="p">[</span><span class="n">boiler_rows</span><span class="o">.</span><span class="n">plant_id_eia</span> <span class="o">==</span> <span class="n">pid</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">gen_node</span><span class="p">,</span> <span class="n">boiler_node</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span>
+            <span class="n">plant_boiler_rows</span><span class="p">[</span><span class="s2">"generators"</span><span class="p">],</span> <span class="n">plant_boiler_rows</span><span class="p">[</span><span class="s2">"boilers"</span><span class="p">],</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span>
+        <span class="p">):</span>
+            <span class="n">graph</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">gen_node</span><span class="p">,</span> <span class="n">boiler_node</span><span class="p">)</span>
+
+        <span class="c1"># Connect generators that share a raw EIA "Unit Code". Chaining each group</span>
+        <span class="c1"># to its first member is enough to merge them into one connected component;</span>
+        <span class="c1"># a full pairwise connection isn't needed. A unit code reported for only one</span>
+        <span class="c1"># generator links it to nothing, so it adds no edge (and no node).</span>
+        <span class="n">plant_code_rows</span> <span class="o">=</span> <span class="n">code_rows</span><span class="p">[</span><span class="n">code_rows</span><span class="o">.</span><span class="n">plant_id_eia</span> <span class="o">==</span> <span class="n">pid</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">code_group</span> <span class="ow">in</span> <span class="n">plant_code_rows</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"unit_id_eia"</span><span class="p">):</span>
+            <span class="n">gen_nodes</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">code_group</span><span class="p">[</span><span class="s2">"generators"</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span>
+            <span class="k">for</span> <span class="n">left</span><span class="p">,</span> <span class="n">right</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">gen_nodes</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">gen_nodes</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+                <span class="n">graph</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span>
+
+        <span class="n">gen_node_to_id</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
+            <span class="nb">zip</span><span class="p">(</span><span class="n">plant_nodes</span><span class="p">[</span><span class="s2">"generators"</span><span class="p">],</span> <span class="n">plant_nodes</span><span class="p">[</span><span class="s2">"generator_id"</span><span class="p">],</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="c1"># NOTE: .agg(set) gets silently coerced back into pyarrow-backed lists by</span>
+        <span class="c1"># the StringDtype machinery here; .apply(set) keeps real python sets.</span>
+        <span class="n">gen_to_codes</span> <span class="o">=</span> <span class="n">plant_code_rows</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"generator_id"</span><span class="p">)[</span><span class="s2">"unit_id_eia"</span><span class="p">]</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="nb">set</span><span class="p">)</span>
+
+        <span class="c1"># Each connected component is a generation unit. Order them so that units</span>
+        <span class="c1"># with a boiler come first, each keyed by its smallest boiler-linked</span>
+        <span class="c1"># generator (matching the old boiler-only graph's numbering), followed by</span>
+        <span class="c1"># boilerless-only units keyed by their smallest generator.</span>
+        <span class="n">boiler_nodes</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">plant_boiler_rows</span><span class="p">[</span><span class="s2">"boilers"</span><span class="p">])</span>
+        <span class="n">boiler_linked_gen_nodes</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">plant_boiler_rows</span><span class="p">[</span><span class="s2">"generators"</span><span class="p">])</span>
+        <span class="n">keyed_components</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">component</span> <span class="ow">in</span> <span class="n">nx</span><span class="o">.</span><span class="n">connected_components</span><span class="p">(</span><span class="n">graph</span><span class="p">):</span>
+            <span class="n">boiler_linked</span> <span class="o">=</span> <span class="n">component</span> <span class="o">&amp;</span> <span class="n">boiler_linked_gen_nodes</span>
+            <span class="n">key_gens</span> <span class="o">=</span> <span class="n">boiler_linked</span> <span class="ow">or</span> <span class="p">(</span><span class="n">component</span> <span class="o">-</span> <span class="n">boiler_nodes</span><span class="p">)</span>
+            <span class="n">keyed_components</span><span class="o">.</span><span class="n">append</span><span class="p">(((</span><span class="ow">not</span> <span class="n">boiler_linked</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">key_gens</span><span class="p">)),</span> <span class="n">component</span><span class="p">))</span>
+        <span class="n">keyed_components</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">keyed</span><span class="p">:</span> <span class="n">keyed</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+
+        <span class="k">for</span> <span class="n">unit_id</span><span class="p">,</span> <span class="p">(</span><span class="n">_</span><span class="p">,</span> <span class="n">component</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">keyed_components</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+            <span class="n">codes_in_unit</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+            <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">component</span><span class="p">):</span>
+                <span class="n">generator_id</span> <span class="o">=</span> <span class="n">gen_node_to_id</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">generator_id</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="k">continue</span>  <span class="c1"># a boiler node, not a generator</span>
+                <span class="n">unit_id_rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                    <span class="p">{</span>
+                        <span class="s2">"plant_id_eia"</span><span class="p">:</span> <span class="n">pid</span><span class="p">,</span>
+                        <span class="s2">"generator_id"</span><span class="p">:</span> <span class="n">generator_id</span><span class="p">,</span>
+                        <span class="s2">"unit_id_pudl"</span><span class="p">:</span> <span class="n">unit_id</span><span class="p">,</span>
+                    <span class="p">}</span>
+                <span class="p">)</span>
+                <span class="n">codes_in_unit</span> <span class="o">|=</span> <span class="n">gen_to_codes</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">generator_id</span><span class="p">,</span> <span class="nb">set</span><span class="p">())</span>
+            <span class="c1"># Check whether the PUDL unit we've inferred conflicts with the</span>
+            <span class="c1"># unit_id_eia values that were reported to EIA for its generators.</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">codes_in_unit</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"Multiple EIA unit codes:"</span>
+                    <span class="sa">f</span><span class="s2">"plant_id_eia=</span><span class="si">{</span><span class="n">pid</span><span class="si">}</span><span class="s2">, "</span>
+                    <span class="sa">f</span><span class="s2">"unit_id_pudl=</span><span class="si">{</span><span class="n">unit_id</span><span class="si">}</span><span class="s2">, "</span>
+                    <span class="sa">f</span><span class="s2">"unit_id_eia=</span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">codes_in_unit</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+                <span class="p">)</span>
+
+    <span class="n">unit_ids_by_generator</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">unit_id_rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"plant_id_eia"</span><span class="p">,</span> <span class="s2">"generator_id"</span><span class="p">,</span> <span class="s2">"unit_id_pudl"</span><span class="p">]</span>
+    <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span>
+        <span class="n">bga_out</span><span class="p">[[</span><span class="s2">"plant_id_eia"</span><span class="p">,</span> <span class="s2">"generator_id"</span><span class="p">,</span> <span class="s2">"boiler_id"</span><span class="p">]]</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(),</span>
+        <span class="n">unit_ids_by_generator</span><span class="p">,</span>
+        <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span>
+        <span class="n">on</span><span class="o">=</span><span class="p">[</span><span class="s2">"plant_id_eia"</span><span class="p">,</span> <span class="s2">"generator_id"</span><span class="p">],</span>
+        <span class="n">validate</span><span class="o">=</span><span class="s2">"m:1"</span><span class="p">,</span>
+    <span class="p">)</span></div>
 
 
 
@@ -2501,7 +2552,10 @@ window.runMermaid = runMermaid;</script>
 
     <span class="nd">@multi_asset</span><span class="p">(</span>
         <span class="n">ins</span><span class="o">=</span><span class="p">{</span><span class="n">table_name</span><span class="p">:</span> <span class="n">AssetIn</span><span class="p">()</span> <span class="k">for</span> <span class="n">table_name</span> <span class="ow">in</span> <span class="n">HARVESTABLE_ASSETS</span><span class="p">}</span>
-        <span class="o">|</span> <span class="p">{</span><span class="s2">"_core_censuspep__yearly_geocodes"</span><span class="p">:</span> <span class="n">AssetIn</span><span class="p">()},</span>
+        <span class="o">|</span> <span class="p">{</span>
+            <span class="s2">"_core_censuspep__yearly_geocodes"</span><span class="p">:</span> <span class="n">AssetIn</span><span class="p">(),</span>
+            <span class="s2">"_core_eia860__generator_unit_ids"</span><span class="p">:</span> <span class="n">AssetIn</span><span class="p">(),</span>
+        <span class="p">},</span>
         <span class="n">outs</span><span class="o">=</span><span class="p">{</span>
             <span class="sa">f</span><span class="s2">"core_eia__entity_</span><span class="si">{</span><span class="n">entity</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="n">AssetOut</span><span class="p">(</span>
                 <span class="c1"># the pm-esc entity has no static entity columns, so</span>
@@ -2526,6 +2580,7 @@ window.runMermaid = runMermaid;</script>
 <span class="w">        </span><span class="sd">"""Harvesting IDs &amp; consistent static attributes for EIA entity."""</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Harvesting IDs &amp; consistent static attributes for EIA </span><span class="si">{</span><span class="n">entity</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">_core_censuspep__yearly_geocodes</span> <span class="o">=</span> <span class="n">clean_dfs</span><span class="p">[</span><span class="s2">"_core_censuspep__yearly_geocodes"</span><span class="p">]</span>
+        <span class="n">_core_eia860__generator_unit_ids</span> <span class="o">=</span> <span class="n">clean_dfs</span><span class="p">[</span><span class="s2">"_core_eia860__generator_unit_ids"</span><span class="p">]</span>
         <span class="n">clean_dfs</span> <span class="o">=</span> <span class="p">{</span>
             <span class="n">df_name</span><span class="p">:</span> <span class="n">PUDL_PACKAGE</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">clean_dfs</span><span class="p">[</span><span class="n">df_name</span><span class="p">])</span><span class="o">.</span><span class="n">pipe</span><span class="p">(</span>
                 <span class="n">convert_cols_dtypes</span><span class="p">,</span> <span class="s2">"eia"</span>
@@ -2593,6 +2648,19 @@ window.runMermaid = runMermaid;</script>
             <span class="n">annual_df</span> <span class="o">=</span> <span class="n">fillna_balancing_authority_codes_via_names</span><span class="p">(</span><span class="n">annual_df</span><span class="p">)</span><span class="o">.</span><span class="n">pipe</span><span class="p">(</span>
                 <span class="n">fix_balancing_authority_codes_with_state</span><span class="p">,</span>
                 <span class="n">plants_entity</span><span class="o">=</span><span class="n">entity_df</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">entity</span> <span class="o">==</span> <span class="n">EiaEntity</span><span class="o">.</span><span class="n">GENERATORS</span><span class="p">:</span>
+            <span class="c1"># Attach each generator's unit_id_pudl -- including boilerless</span>
+            <span class="c1"># generators, which core_eia860__assn_boiler_generator's own primary</span>
+            <span class="c1"># key (which includes boiler_id) can't represent. See</span>
+            <span class="c1"># _core_eia860__generator_unit_ids and _assign_unit_ids_from_bga_graph.</span>
+            <span class="n">annual_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span>
+                <span class="n">annual_df</span><span class="p">,</span>
+                <span class="n">_core_eia860__generator_unit_ids</span><span class="p">,</span>
+                <span class="n">on</span><span class="o">=</span><span class="p">[</span><span class="s2">"plant_id_eia"</span><span class="p">,</span> <span class="s2">"generator_id"</span><span class="p">],</span>
+                <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span>
+                <span class="n">validate</span><span class="o">=</span><span class="s2">"m:1"</span><span class="p">,</span>
             <span class="p">)</span>
 
         <span class="c1"># Take all of the column inputs and make them into one big forensics changelog</span>
