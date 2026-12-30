@@ -12,6 +12,11 @@ sources:
                 pk_column_names:
                   - respondent_id_ferc714
           - expect_columns_not_all_null
+          - ferc714_clock_drift:
+              arguments:
+                reference_model: source('pudl', 'core_eia930__hourly_operations')
+              config:
+                severity: warn
           - check_row_counts_per_partition:
               arguments:
                 partition_expr: EXTRACT(YEAR FROM report_date)

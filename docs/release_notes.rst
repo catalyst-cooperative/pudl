@@ -44,6 +44,9 @@ New Data Tests & Validations
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
+* Interpret date-only FERC-714 hourly XBRL instants at the end of the
+  indicated day. Preserve year-end midnight and use the filing year for
+  the reporting partition. See :issue:`5905`.
 * Fixed an off-by-one error in ``auto_match_utilities`` that incorrectly combined a new
   ``utility_id_pudl`` with the largest existing one. Split two utility IDs that had been
   unintentionally combined previously (4C Acquisition and Kelso Community Solar II). See
