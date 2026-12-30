@@ -125,64 +125,73 @@ sources:
                         - quantile: 0.05
                           min_value: 18.0
                         - quantile: 0.5
-                          min_value: 20.5
-                          max_value: 26.5
+                          min_value: 22.0
+                          max_value: 26.0
                         - quantile: 0.95
-                          max_value: 29.0
+                          max_value: 28.05
                       SUB:
                         - quantile: 0.05
-                          min_value: 15.0
+                          min_value: 16.0
                         - quantile: 0.5
                           min_value: 16.5
                           max_value: 18.0
                         - quantile: 0.95
-                          max_value: 20.0
+                          max_value: 19.14
                       LIG:
-                        - quantile: 0.05
-                          min_value: 10.0
+                        - quantile: 0.003
+                          min_value: 9.8
                         - quantile: 0.5
                           min_value: 12.0
                           max_value: 14.0
                         - quantile: 0.95
-                          max_value: 15.0
+                          max_value: 14.64
                       DFO:
                         - quantile: 0.05
-                          min_value: 5.5
+                          min_value: 5.6
                         - quantile: 0.5
                           min_value: 5.75
                           max_value: 5.85
                         - quantile: 0.95
-                          max_value: 6.06
+                          max_value: 6.0
                       JF:
                         - quantile: 0.05
                           min_value: 5.0
                         - quantile: 0.95
-                          max_value: 6.0
+                          max_value: 5.675
                       KER:
                         - quantile: 0.05
                           min_value: 5.4
                         - quantile: 0.95
-                          max_value: 6.1
+                          max_value: 6.025
                       PC:
                         - quantile: 0.05
-                          min_value: 24.0
+                          min_value: 26.26
+                        - quantile: 0.5
+                          min_value: 27.7
+                          max_value: 29.0
                         - quantile: 0.95
                           max_value: 30.0
                       RFO:
                         - quantile: 0.05
-                          min_value: 5.7
+                          min_value: 5.75
+                        - quantile: 0.5
+                          min_value: 6.1
+                          max_value: 6.415
                         - quantile: 0.95
-                          max_value: 6.9
+                          max_value: 6.705
                       PG:
                         - quantile: 0.05
                           min_value: 2.5
                         - quantile: 0.95
-                          max_value: 2.75
+                          max_value: 2.53
                       SGP:
                         - quantile: 0.05
-                          min_value: 0.2
+                          min_value: 0.265
+                        - quantile: 0.5
+                          min_value: 0.2755
+                          max_value: 0.2845
                         - quantile: 0.95
-                          max_value: 1.1
+                          max_value: 0.295
                       WO:
                         - quantile: 0.05
                           min_value: 3.0
@@ -190,20 +199,108 @@ sources:
                           max_value: 5.9
                       BFG:
                         - quantile: 0.05
-                          min_value: 0.07
+                          min_value: 0.074
+                        - quantile: 0.5
+                          min_value: 0.089
+                          max_value: 0.1
                         - quantile: 0.95
-                          max_value: 0.12
+                          max_value: 0.1116
                       NG:
                         - quantile: 0.05
-                          min_value: 0.8
+                          min_value: 0.95
+                        - quantile: 0.5
+                          min_value: 1.01
+                          max_value: 1.05
                         - quantile: 0.95
-                          max_value: 1.2
+                          max_value: 1.1
                       OG:
                         - quantile: 0.05
                           min_value: 0.07
+                        - quantile: 0.5
+                          min_value: 0.6
+                          max_value: 1.0
+                        - quantile: 0.95
+                          max_value: 1.52
+          - name: fuel_cost_per_mmbtu
+            data_tests:
+              - expect_quantile_constraints:
+                  name: out_eia923__fuel_receipts_costs__fuel_cost_per_mmbtu__energy_source_code__quantiles
+                  arguments:
+                    weight_column: fuel_received_mmbtu
+                    group_by: energy_source_code
+                    constraints:
+                      NG:
+                        - quantile: 0.05
+                          min_value: 1.1
+                        - quantile: 0.5
+                          min_value: 2.9
+                          max_value: 4.4
+                        - quantile: 0.95
+                          max_value: 9.2
+                      BIT:
+                        - quantile: 0.05
+                          min_value: 1.3
+                        - quantile: 0.5
+                          min_value: 2.1
+                          max_value: 2.7
+                        - quantile: 0.95
+                          max_value: 5.0
+                      SUB:
+                        - quantile: 0.05
+                          min_value: 0.9
+                        - quantile: 0.5
+                          min_value: 1.6
+                          max_value: 2.1
+                        - quantile: 0.95
+                          max_value: 2.9
+                      DFO:
+                        - quantile: 0.05
+                          min_value: 8.0
+                        - quantile: 0.5
+                          min_value: 15.0
+                          max_value: 20.0
+                        - quantile: 0.95
+                          max_value: 29.0
+                      WC:
+                        - quantile: 0.05
+                          min_value: 1.6
+                        - quantile: 0.5
+                          min_value: 2.2
+                          max_value: 2.5
+                        - quantile: 0.95
+                          max_value: 3.5
+                      LIG:
+                        - quantile: 0.05
+                          min_value: 0.8
+                        - quantile: 0.5
+                          min_value: 1.6
+                          max_value: 2.1
                         - quantile: 0.95
                           max_value: 3.3
-          - name: fuel_cost_per_mmbtu
+                      RFO:
+                        - quantile: 0.05
+                          min_value: 5.0
+                        - quantile: 0.5
+                          min_value: 10.0
+                          max_value: 14.0
+                        - quantile: 0.95
+                          max_value: 23.0
+                      PC:
+                        - quantile: 0.05
+                          min_value: 0.5
+                        - quantile: 0.5
+                          min_value: 1.7
+                          max_value: 2.5
+                        - quantile: 0.95
+                          max_value: 4.8
+                      OG:
+                        - quantile: 0.05
+                          min_value: 1.7
+                        - quantile: 0.5
+                          min_value: 3.5
+                          max_value: 5.2
+                        - quantile: 0.95
+                          max_value: 11.0
           - name: bulk_agg_fuel_cost_per_mmbtu
           - name: fuel_received_mmbtu
           - name: total_fuel_cost
@@ -219,8 +316,110 @@ sources:
                       coal:
                         - quantile: 0.05
                           min_value: 0.15
+                        - quantile: 0.5
+                          min_value: 0.27
+                          max_value: 0.8
                         - quantile: 0.95
                           max_value: 4.0
+              - expect_quantile_constraints:
+                  name: out_eia923__fuel_receipts_costs__sulfur_content_pct__energy_source_code__quantiles
+                  arguments:
+                    weight_column: fuel_received_units
+                    row_condition: sulfur_content_pct>0.0
+                    group_by: energy_source_code
+                    constraints:
+                      SUB:
+                        description: |-
+                          Quantile 0.05 barely moves if the mix of coal changes, because the low end is so steep.
+                          It's here to catch values that are far too small, like from mixed units.
+                        quantiles:
+                          - quantile: 0.05
+                            min_value: 0.15
+                          - quantile: 0.5
+                            min_value: 0.23
+                            max_value: 0.33
+                          - quantile: 0.9
+                            max_value: 0.56
+                      BIT:
+                        description: |-
+                          Quantiles 0.3 and 0.42 check that 30-42% of BIT is in the low-sulfur peak, below 1.5%.
+                          The other peak is mostly high-sulfur coal from the Midwest and Pennsylvania.
+                        quantiles:
+                          - quantile: 0.05
+                            min_value: 0.4
+                          - quantile: 0.3
+                            max_value: 1.5
+                          - quantile: 0.42
+                            min_value: 1.5
+                          - quantile: 0.95
+                            max_value: 4.6
+                      DFO:
+                        description: |-
+                          Values cluster at standard fuel grades, especially 0.2% and 0.5%. Over 99% of this fuel
+                          is from 2008-2011, because almost all values since 2012 are 0, which the row condition
+                          leaves out. About 27% is at exactly 0.5%. Most of that is from 2011, when over 90% of
+                          the fuel had that value, so it may not be real.
+                        quantiles:
+                          - quantile: 0.05
+                            min_value: 0.005
+                          - quantile: 0.5
+                            min_value: 0.14
+                            max_value: 0.3
+                          - quantile: 0.95
+                            max_value: 0.6
+                      WC:
+                        description: |-
+                          Quantiles 0.35 and 0.52 check that 35-52% of WC is in the low-sulfur peak, below 1.2%.
+                          The two peaks are different plants: St Nicholas and a few others are in the low one, and
+                          Seward, Grant Town and others are in the high one. Losing either St Nicholas or Seward
+                          would make this fail.
+                        quantiles:
+                          - quantile: 0.05
+                            min_value: 0.25
+                          - quantile: 0.35
+                            max_value: 1.2
+                          - quantile: 0.52
+                            min_value: 1.2
+                          - quantile: 0.95
+                            max_value: 4.0
+                      RFO:
+                        description: |-
+                          Values cluster at limits for grades of fuel oil, like 0.3%, 0.5%, 0.7% and 1%. The oil
+                          has become cleaner: less than half was at or below 0.75% in 2008-2010, but over 90% has
+                          been since 2014. Expect the median to slowly go down.
+                        quantiles:
+                          - quantile: 0.05
+                            min_value: 0.1
+                          - quantile: 0.5
+                            min_value: 0.35
+                            max_value: 0.7
+                          - quantile: 0.95
+                            max_value: 2.4
+                      LIG:
+                        description: |-
+                          About 5% of LIG is in a separate group at 2-2.8%, nearly all from the San Miguel plant.
+                          This uses quantile 0.9 because 0.95 is right at the edge of the gap below that group, so
+                          a small change could make it jump.
+                        quantiles:
+                          - quantile: 0.05
+                            min_value: 0.35
+                          - quantile: 0.5
+                            min_value: 0.7
+                            max_value: 1.05
+                          - quantile: 0.9
+                            max_value: 1.5
+                      PC:
+                        description: |-
+                          There's a small group of lower values around 3.5-4.5%. It has shrunk from about 40% of
+                          PC in 2009 to almost none since 2023, so expect quantile 0.05 to slowly go up.
+                        quantiles:
+                          - quantile: 0.05
+                            min_value: 2.8
+                          - quantile: 0.5
+                            min_value: 5.0
+                            max_value: 6.1
+                          - quantile: 0.95
+                            max_value: 7.6
           - name: ash_content_pct
             data_tests:
               - expect_quantile_constraints:
@@ -230,17 +429,29 @@ sources:
                     group_by: energy_source_code
                     constraints:
                       BIT:
-                        - quantile: 0.5
+                        - quantile: 0.05
+                          min_value: 5.0
+                        - quantile: 0.3
                           min_value: 6.0
-                          max_value: 15.0
+                          max_value: 10.6
+                        - quantile: 0.95
+                          max_value: 23.0
                       SUB:
-                        - quantile: 0.5
-                          min_value: 4.5
-                          max_value: 7.0
+                        - quantile: 0.05
+                          min_value: 3.6
+                        - quantile: 0.25
+                          min_value: 4.2
+                          max_value: 5.6
+                        - quantile: 0.95
+                          max_value: 11.1
                       LIG:
+                        - quantile: 0.05
+                          min_value: 6.0
                         - quantile: 0.5
-                          min_value: 7.0
-                          max_value: 30.0
+                          min_value: 12.0
+                          max_value: 16.0
+                        - quantile: 0.95
+                          max_value: 24.0
               - expect_quantile_constraints:
                   name: out_eia923__fuel_receipts_costs__ash_content_pct__fuel_type_code_pudl__quantiles
                   arguments:
@@ -248,9 +459,13 @@ sources:
                     group_by: fuel_type_code_pudl
                     constraints:
                       coal:
+                        - quantile: 0.05
+                          min_value: 2.0
                         - quantile: 0.5
                           min_value: 4.0
-                          max_value: 20.0
+                          max_value: 10.0
+                        - quantile: 0.95
+                          max_value: 21.0
           - name: mercury_content_ppm
             data_tests:
               - expect_quantile_constraints:
@@ -260,14 +475,17 @@ sources:
                     extremely high mercury content coal (9.0ppm) which is likely a reporting error.
                   arguments:
                     weight_column: fuel_received_units
+                    row_condition: mercury_content_ppm > 0
                     group_by: fuel_type_code_pudl
                     constraints:
                       coal:
+                        - quantile: 0.05
+                          min_value: 0.02
                         - quantile: 0.5
-                          min_value: 0.0
+                          min_value: 0.0605
                           max_value: 0.1
                         - quantile: 0.95
-                          max_value: 0.125
+                          max_value: 0.26
           - name: primary_transportation_mode_code
           - name: secondary_transportation_mode_code
           - name: natural_gas_transport_code
@@ -278,30 +496,48 @@ sources:
                   name: out_eia923__fuel_receipts_costs__moisture_content_pct__energy_source_code__quantiles
                   arguments:
                     weight_column: fuel_received_units
+                    row_condition: moisture_content_pct > 0
                     group_by: energy_source_code
                     constraints:
                       BIT:
+                        - quantile: 0.01
+                          min_value: 4.0
                         - quantile: 0.5
-                          min_value: 5.0
-                          max_value: 16.5
+                          min_value: 6.4
+                          max_value: 12.0
+                        - quantile: 0.95
+                          max_value: 16.0
                       SUB:
+                        - quantile: 0.05
+                          min_value: 18.0
                         - quantile: 0.5
-                          min_value: 15.0
+                          min_value: 24.0
                           max_value: 32.5
+                        - quantile: 0.95
+                          max_value: 33.0
                       LIG:
+                        - quantile: 0.05
+                          min_value: 27.0
                         - quantile: 0.5
-                          min_value: 25.0
+                          min_value: 30.1
+                          max_value: 37.3
+                        - quantile: 0.95
                           max_value: 45.0
               - expect_quantile_constraints:
                   name: out_eia923__fuel_receipts_costs__moisture_content_pct__fuel_type_code_pudl__quantiles
                   arguments:
                     weight_column: fuel_received_units
+                    row_condition: moisture_content_pct > 0
                     group_by: fuel_type_code_pudl
                     constraints:
                       coal:
+                        - quantile: 0.05
+                          min_value: 4.0
                         - quantile: 0.5
-                          min_value: 5.0
-                          max_value: 40.0
+                          min_value: 12.45
+                          max_value: 29.4
+                        - quantile: 0.95
+                          max_value: 38.0
           - name: chlorine_content_ppm
           - name: data_maturity
           - name: mine_id_msha
