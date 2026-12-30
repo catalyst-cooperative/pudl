@@ -307,7 +307,6 @@ def core_epa__assn_eia_epacamd_subplant_ids(
     _core_epa__assn_eia_epacamd_unique: pd.DataFrame,
     core_eia860__scd_generators: pd.DataFrame,
     _core_epacems__emissions_unit_ids: pd.DataFrame,
-    core_eia860__assn_boiler_generator: pd.DataFrame,
 ) -> pd.DataFrame:
     """Groups units and generators into unique subplant groups.
 
@@ -342,7 +341,7 @@ def core_epa__assn_eia_epacamd_subplant_ids(
             _core_epa__assn_eia_epacamd_unique, core_eia860__scd_generators
         )
         .pipe(augment_crosswalk_with_epacamd_ids, _core_epacems__emissions_unit_ids)
-        .pipe(augment_crosswalk_with_bga_eia860, core_eia860__assn_boiler_generator)
+        .pipe(augment_crosswalk_with_bga_eia860, core_eia860__scd_generators)
     )
     # use graph analysis to identify subplants. unit_id_pudl connectivity is folded
     # directly into the graph (see _prep_for_networkx), so the resulting subplant_id
@@ -422,11 +421,21 @@ def augment_crosswalk_with_epacamd_ids(
 
 
 def augment_crosswalk_with_bga_eia860(
-    crosswalk_clean: pd.DataFrame, core_eia860__assn_boiler_generator: pd.DataFrame
+    crosswalk_clean: pd.DataFrame, core_eia860__scd_generators: pd.DataFrame
 ) -> pd.DataFrame:
-    """Merge all EIA Unit IDs into the crosswalk."""
+    """Merge all EIA Unit IDs into the crosswalk.
+
+    Reads ``unit_id_pudl`` from ``core_eia860__scd_generators`` rather than
+    ``core_eia860__assn_boiler_generator``: the latter's primary key includes
+    ``boiler_id``, so it can never carry a row -- and thus a unit_id_pudl -- for a
+    boilerless generator (e.g. the combustion turbines of a combined cycle plant).
+    ``core_eia860__scd_generators`` has no such restriction and covers every
+    generator, so subplant grouping benefits from the full unit_id_pudl
+    connectivity, boilerless generators included. See
+    `#5778 <https://github.com/catalyst-cooperative/pudl/issues/5778>`__.
+    """
     return crosswalk_clean.merge(
-        core_eia860__assn_boiler_generator[
+        core_eia860__scd_generators[
             ["plant_id_eia", "generator_id", "unit_id_pudl"]
         ].drop_duplicates(),
         how="outer",
