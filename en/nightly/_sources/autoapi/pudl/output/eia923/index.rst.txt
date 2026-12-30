@@ -52,9 +52,15 @@ Module Contents
    Denormalize a table that is reported on a per-plant basis.
 
 
-.. py:function:: denorm_by_gen(df: pandas.DataFrame, pu: pandas.DataFrame, bga: pandas.DataFrame, scd_gens: pandas.DataFrame, first_cols: list[str] | None = None) -> pandas.DataFrame
+.. py:function:: denorm_by_gen(df: pandas.DataFrame, pu: pandas.DataFrame, scd_gens: pandas.DataFrame, first_cols: list[str] | None = None) -> pandas.DataFrame
 
    Denormalize a table that is reported on a per-generator basis.
+
+   ``unit_id_pudl`` comes from ``scd_gens`` (:ref:`core_eia860__scd_generators`)
+   rather than :ref:`core_eia860__assn_boiler_generator`, because only the former
+   carries it for generators with no boiler, such as the combustion turbines of a
+   combined cycle plant. See
+   `#5778 <https://github.com/catalyst-cooperative/pudl/issues/5778>`__.
 
 
 .. py:function:: denorm_by_boil(df: pandas.DataFrame, pu: pandas.DataFrame, bga: pandas.DataFrame, scd_boil: pandas.DataFrame, first_cols: list[str] | None = None) -> pandas.DataFrame
@@ -92,7 +98,7 @@ Module Contents
    :rtype: pd.DataFrame
 
 
-.. py:function:: out_eia923__generation(core_eia923__monthly_generation: pandas.DataFrame, _out_eia__plants_utilities: pandas.DataFrame, core_eia860__assn_boiler_generator: pandas.DataFrame, core_eia860__scd_generators: pandas.DataFrame) -> pandas.DataFrame
+.. py:function:: out_eia923__generation(core_eia923__monthly_generation: pandas.DataFrame, _out_eia__plants_utilities: pandas.DataFrame, core_eia860__scd_generators: pandas.DataFrame) -> pandas.DataFrame
 
    Denormalize the :ref:`core_eia923__monthly_generation` table.
 

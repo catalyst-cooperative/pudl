@@ -13,7 +13,7 @@ Denormalized, aggregated, and filled versions of the basic EIA-923 tables.
 
 | [`denorm_by_plant`](#pudl.output.eia923.denorm_by_plant)(df, pu[, first_cols]) → pandas.DataFrame                           | Denormalize a table that is reported on a per-plant basis.                                                                                    |
 |-------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
-| [`denorm_by_gen`](#pudl.output.eia923.denorm_by_gen)(df, pu, bga, scd_gens[, first_cols]) → pandas.DataFrame              | Denormalize a table that is reported on a per-generator basis.                                                                                |
+| [`denorm_by_gen`](#pudl.output.eia923.denorm_by_gen)(df, pu, scd_gens[, first_cols]) → pandas.DataFrame                   | Denormalize a table that is reported on a per-generator basis.                                                                                |
 | [`denorm_by_boil`](#pudl.output.eia923.denorm_by_boil)(df, pu, bga, scd_boil[, first_cols]) → pandas.DataFrame             | Denormalize a table that is reported on a per-boiler basis.                                                                                   |
 | [`denorm_by_prime_mover_energy_source`](#pudl.output.eia923.denorm_by_prime_mover_energy_source)(df, scd_pm_esc) → pandas.DataFrame             | Denormalize a table that is reported on a per-plant_id_eia/prime_mover_code/energy_source_code basis.                                         |
 | [`_fill_fuel_costs_by_state`](#pudl.output.eia923._fill_fuel_costs_by_state)(frc_df, fuel_costs) → pandas.DataFrame                   | Fill in missing fuel costs with state-level averages.                                                                                         |
@@ -35,9 +35,15 @@ Denormalized, aggregated, and filled versions of the basic EIA-923 tables.
 
 Denormalize a table that is reported on a per-plant basis.
 
-### pudl.output.eia923.denorm_by_gen(df: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), pu: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), bga: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), scd_gens: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), first_cols: [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)] | [None](https://docs.python.org/3/builtins/constants.html#None) = None) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
+### pudl.output.eia923.denorm_by_gen(df: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), pu: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), scd_gens: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), first_cols: [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)] | [None](https://docs.python.org/3/builtins/constants.html#None) = None) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
 
 Denormalize a table that is reported on a per-generator basis.
+
+`unit_id_pudl` comes from `scd_gens` ([core_eia860_\_scd_generators](../../../../data_dictionaries/pudl_db.html.md#core-eia860-scd-generators))
+rather than [core_eia860_\_assn_boiler_generator](../../../../data_dictionaries/pudl_db.html.md#core-eia860-assn-boiler-generator), because only the former
+carries it for generators with no boiler, such as the combustion turbines of a
+combined cycle plant. See
+[#5778](https://github.com/catalyst-cooperative/pudl/issues/5778).
 
 ### pudl.output.eia923.denorm_by_boil(df: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), pu: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), bga: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), scd_boil: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), first_cols: [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)] | [None](https://docs.python.org/3/builtins/constants.html#None) = None) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
 
@@ -70,7 +76,7 @@ This avoids accidental aggregation errors due to sub-annually reported data.
 * **Return type:**
   pd.DataFrame
 
-### pudl.output.eia923.out_eia923_\_generation(core_eia923_\_monthly_generation: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), \_out_eia_\_plants_utilities: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), core_eia860_\_assn_boiler_generator: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), core_eia860_\_scd_generators: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
+### pudl.output.eia923.out_eia923_\_generation(core_eia923_\_monthly_generation: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), \_out_eia_\_plants_utilities: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame), core_eia860_\_scd_generators: [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)) → [pandas.DataFrame](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame)
 
 Denormalize the [core_eia923_\_monthly_generation](../../../../data_dictionaries/pudl_db.html.md#core-eia923-monthly-generation) table.
 

@@ -27743,6 +27743,10 @@ Columns
     - integer
     - count
     - Number of wind turbines, or hydrokinetic buoys.
+  * - unit_id_pudl
+    - integer
+    - 
+    - Dynamically assigned PUDL unit id. WARNING: This ID is not guaranteed to be static long term as the input data and algorithm may evolve over time.
   * - uprate_derate_completed_date
     - date
     - 
