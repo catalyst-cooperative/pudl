@@ -105,7 +105,7 @@ function run_pudl_diff() {
         --content-type='text/plain; charset=utf-8' \
         "$summary_path" "$gcs_path/"
 
-    # Fix the encoding of the
+    # Force diff summary to Unicode so browser doesn't assume it's ASCII
     gcloud storage objects update \
       "${PUDL_GCS_OUTPUT}/pudl-diff/pudl_diff_summary.txt" \
       --content-type="text/plain; charset=utf-8" || return $?
