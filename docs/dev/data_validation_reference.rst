@@ -801,6 +801,34 @@ looks the way we expect. Each constraint has a ``quantile``, and a ``min_value``
                 - quantile: 0.95
                   max_value: 2000.0
 
+A quantile is the smallest value for which at least that fraction of the total weight
+is at or below it. For example, if these are all of the records:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Value
+     - Weight
+     - Cumulative weight
+   * - 10
+     - 2
+     - 2
+   * - 20
+     - 3
+     - 5
+   * - 30
+     - 5
+     - 10
+   * - 40
+     - 10
+     - 20
+
+The total weight is 20, so quantile 0.5 is the first value with a cumulative weight of
+at least 0.5 × 20 = 10, which is 30. The test fails if that's less than the
+``min_value`` or greater than the ``max_value``. Without a ``weight_column``, every
+record has a weight of 1. The SQL that calculates this is in
+``dbt/macros/quantile_constraint_results.sql``.
+
 Often different kinds of records have different distributions. Use ``group_by`` to
 name a column of categories and give each one its own list of constraints, and
 ``weight_column`` to weight the records:
@@ -831,8 +859,7 @@ name a column of categories and give each one its own list of constraints, and
   selecting the category.
 * The ``row_condition`` and ``severity`` apply to the whole test, so categories which
   need different ones have to go in separate tests.
-* Both the whole test and individual constraints can have a ``description``. Only the
-  one for the whole test is shown when the test fails.
+* The whole test can have a ``description``, which is shown when it fails.
 * Give every test a ``name``, following the pattern
   ``<table>__<column>__<group_by>__quantiles``. If there's no ``group_by``, use the
   ``weight_column`` instead, or leave that part out if there isn't one of those either.
@@ -843,6 +870,39 @@ name a column of categories and give each one its own list of constraints, and
   different row conditions. Then say what's different about each one before
   ``__quantiles``, e.g. ``<table>__<column>__<group_by>__gas__quantiles``.
 * Names must be unique across all tables. dbt doesn't check this, but our unit tests do.
+  They also check that the constraints make sense, and that nothing is misspelled.
+
+A category can also have a ``description`` that explains its distribution or its limits,
+and a ``provenance`` that says where they came from. Then its constraints go in
+``quantiles``. Categories with and without metadata can be mixed:
+
+.. code-block:: yaml
+
+    constraints:
+      BFG:
+        description: >
+          Blast furnace gas has about a tenth of the heat content of natural gas.
+        provenance:
+          source: llm
+          model: claude-opus-5-6
+          skill_version: "2026-12-28T10:47:32-06:00"
+          edited: true
+        quantiles:
+          - quantile: 0.05
+            min_value: 0.07
+          - quantile: 0.95
+            max_value: 0.12
+      NG:
+        - quantile: 0.01
+          min_value: 0.95
+
+* ``source`` is ``manual``, ``programmatic`` or ``llm``. If there's no ``provenance``,
+  we don't know where the constraints came from.
+* ``model`` is the ID of the LLM, and ``skill_version`` is when the agent skill that it
+  used was last committed. Leave that out if it didn't use one.
+* ``edited`` means that someone changed the constraints after they were generated.
+* If the provenance is the same for the whole test, put it in the test's ``config``,
+  under ``meta``, instead of repeating it for each category.
 
 .. _adding_new_tables:
 

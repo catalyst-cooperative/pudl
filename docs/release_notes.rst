@@ -74,6 +74,9 @@ Developer Experience
   check. To use it, run ``marimo edit`` on
   ``devtools/dbt-distribution-ui/dbt-distribution-ui.py`` in the ``dev`` pixi
   environment. See PR :pr:`5920`.
+  each with its own constraints and metadata. The tests have short names, failures are
+  easier to read, and unit tests check that the constraints are valid. See
+  :ref:`quantile_constraints` and PR :pr:`5912`.
 
 .. _release-v2026.12.0:
 
