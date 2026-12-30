@@ -13,28 +13,35 @@ def test_harmonize_eia_epa_orispl():
     # on available plant/gen and plant/boiler keys, not all of the plant ids are
     # included. I had to find an example (2713-->58697) that would exist in the
     # version of the crosswalk created by the fast etl (i.e. the last few years).
+    #
+    # plant_id_epa 63628's EIA plant ID also changes between report years (#5777):
+    # 2018's data should match against 2018's native mapping (2953), and 2019's data
+    # should match against the mapping that applies from 2019 onward (63628).
     cems_test_df = pl.DataFrame(
         {
-            "plant_id_epa": [2713, 3, 10, 1111],
-            "emissions_unit_id_epa": ["01A", "1", "2", "no-match"],
+            "plant_id_epa": [2713, 3, 10, 1111, 63628, 63628],
+            "emissions_unit_id_epa": ["01A", "1", "2", "no-match", "5A-1", "5A-1"],
+            "year": [2020, 2020, 2020, 2020, 2018, 2019],
         }
     )
     crosswalk_test_df = pl.DataFrame(
         {
-            "plant_id_epa": [2713, 3, 10],
-            "plant_id_eia": [58697, 3, 10],
-            "emissions_unit_id_epa": ["01A", "1", "2"],
+            "plant_id_epa": [2713, 3, 10, 63628, 63628],
+            "plant_id_eia": [58697, 3, 10, 2953, 63628],
+            "emissions_unit_id_epa": ["01A", "1", "2", "5A-1", "5A-1"],
+            "report_year": [2020, 2020, 2020, 2018, 2019],
         }
     )
     # The harmonize_eia_epa_orispl function should create a new column for the
     # official plant_id_eia values and the combined id values for instances
     # where there is no match for the the plant_id_epa/emissions_unit_id_epa
-    # combination.
+    # combination, matched against each row's own report_year.
     expected_df = pl.DataFrame(
         {
-            "plant_id_epa": [2713, 3, 10, 1111],
-            "emissions_unit_id_epa": ["01A", "1", "2", "no-match"],
-            "plant_id_eia": [58697, 3, 10, 1111],
+            "plant_id_epa": [2713, 3, 10, 1111, 63628, 63628],
+            "emissions_unit_id_epa": ["01A", "1", "2", "no-match", "5A-1", "5A-1"],
+            "year": [2020, 2020, 2020, 2020, 2018, 2019],
+            "plant_id_eia": [58697, 3, 10, 1111, 2953, 63628],
         }
     )
     actual_df = (
@@ -43,15 +50,13 @@ def test_harmonize_eia_epa_orispl():
     assert expected_df.equals(actual_df)
 
 
-def test_crosswalk_for_report_year_resolves_known_conflict_without_crashing():
-    """A per-year slice should see one unambiguous value, even for a plant whose
-    mapping genuinely changed between report years.
+def test_validate_crosswalk_uniqueness_allows_cross_year_difference():
+    """A mapping is allowed to genuinely differ between report years.
 
     This mirrors plant_id_epa 63628's EIA plant ID changing from 2953 (2018) to
-    63628 (2019+, #5777): each year's own report_year slice should return that
-    year's single correct value, not raise or silently collapse to one answer
-    shared across both years, since _crosswalk_for_report_year is how CEMS/MATS now
-    join against the annual core_epa__assn_eia_epacamd table.
+    63628 (2019+, #5777) -- that's a per-year difference, not a conflict, so
+    validation (grouped by report_year when present, see
+    :func:`epacems._validate_crosswalk_uniqueness`) should not raise.
     """
     crosswalk = pl.DataFrame(
         {
@@ -61,21 +66,15 @@ def test_crosswalk_for_report_year_resolves_known_conflict_without_crashing():
             "report_year": [2018, 2019],
         }
     )
-    assert epacems._crosswalk_for_report_year(crosswalk, 2018).to_dicts() == [
-        {"plant_id_epa": 63628, "plant_id_eia": 2953, "emissions_unit_id_epa": "5A-1"}
-    ]
-    assert epacems._crosswalk_for_report_year(crosswalk, 2019).to_dicts() == [
-        {"plant_id_epa": 63628, "plant_id_eia": 63628, "emissions_unit_id_epa": "5A-1"}
-    ]
+    epacems._validate_crosswalk_uniqueness(crosswalk)
 
 
-def test_crosswalk_for_report_year_raises_on_within_year_conflict():
+def test_validate_crosswalk_uniqueness_raises_on_within_year_conflict():
     """A real conflict within a single report_year should still fail loudly.
 
-    _crosswalk_for_report_year only resolves conflicts that are resolved by
-    selecting a single report_year -- if two different plant_id_eia values are
-    mapped to the same EPA unit within the *same* year, that's a genuine data
-    problem, not a year-to-year difference, and should keep raising.
+    If two different plant_id_eia values are mapped to the same EPA unit within
+    the *same* year, that's a genuine data problem, not a year-to-year
+    difference, and should keep raising.
     """
     crosswalk = pl.DataFrame(
         {
@@ -86,4 +85,4 @@ def test_crosswalk_for_report_year_raises_on_within_year_conflict():
         }
     )
     with pytest.raises(AssertionError, match="more than one plant_id_eia"):
-        epacems._crosswalk_for_report_year(crosswalk, 2018)
+        epacems._validate_crosswalk_uniqueness(crosswalk)

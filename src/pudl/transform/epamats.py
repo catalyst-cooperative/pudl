@@ -13,8 +13,8 @@ import polars as pl
 import pudl.logging_helpers
 from pudl.metadata.dtypes import apply_pudl_dtypes_polars
 from pudl.transform.epacems import (
-    _crosswalk_for_report_year,
     _load_plant_utc_offset,
+    _validate_crosswalk_uniqueness,
     convert_to_utc,
     harmonize_eia_epa_orispl,
 )
@@ -132,8 +132,10 @@ def transform_epamats(
     """Transform EPA MATS hourly data and ready it for export to Parquet.
 
     Args:
-        raw_lf: LazyFrame pointing to raw EPA MATS data.
-        core_epa__assn_eia_epacamd: EPA-EIA crosswalk DataFrame.
+        raw_lf: LazyFrame pointing to raw EPA MATS data, with a ``year`` column.
+        core_epa__assn_eia_epacamd: The full, annually-varying EPA-EIA crosswalk
+            DataFrame, with its ``report_year`` column (#5777) -- see
+            :func:`pudl.transform.epacems.harmonize_eia_epa_orispl`.
         plant_utc_offset: Plant UTC offset DataFrame.
 
     Returns:
@@ -174,19 +176,14 @@ def core_epamats__hourly_emissions(
     """Transform raw EPA MATS hourly emissions data and write to Parquet."""
     raw_df = pl.DataFrame(raw_epamats__hourly_emissions)
     crosswalk = pl.DataFrame(core_epa__assn_eia_epacamd)
+    _validate_crosswalk_uniqueness(crosswalk)
     plant_utc_offset = _load_plant_utc_offset(pl.DataFrame(core_eia__entity_plants))
 
-    # Transform one report_year at a time, joining each year's raw MATS data against
-    # that year's own crosswalk slice (#5777), rather than a single mapping collapsed
-    # across years.
-    year_lazyframes = [
-        transform_epamats(
-            raw_df.filter(pl.col("year") == report_year).lazy(),
-            core_epa__assn_eia_epacamd=_crosswalk_for_report_year(
-                crosswalk, report_year
-            ),
-            plant_utc_offset=plant_utc_offset,
-        )
-        for report_year in raw_df.get_column("year").unique().sort().to_list()
-    ]
-    return pl.concat(year_lazyframes)
+    # Join the full annual crosswalk directly (#5777), rather than splitting the raw
+    # data up by report_year and re-slicing/re-validating the crosswalk for each one
+    # -- harmonize_eia_epa_orispl matches each row against its own report_year.
+    return transform_epamats(
+        raw_df.lazy(),
+        core_epa__assn_eia_epacamd=crosswalk,
+        plant_utc_offset=plant_utc_offset,
+    )
