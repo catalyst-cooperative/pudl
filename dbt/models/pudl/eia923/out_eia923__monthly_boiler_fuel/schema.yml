@@ -142,6 +142,9 @@ sources:
                       WDS:
                         - quantile: 0.05
                           min_value: 7.0
+                        - quantile: 0.5
+                          min_value: 8.0
+                          max_value: 12.0
                         - quantile: 0.95
                           max_value: 18.0
                       OBG:
@@ -152,8 +155,11 @@ sources:
                       BLQ:
                         - quantile: 0.05
                           min_value: 10.0
+                        - quantile: 0.5
+                          min_value: 11.2
+                          max_value: 12.15
                         - quantile: 0.95
-                          max_value: 14.0
+                          max_value: 13.0
                       LFG:
                         - quantile: 0.05
                           min_value: 0.3
@@ -170,6 +176,9 @@ sources:
                       BFG:
                         - quantile: 0.05
                           min_value: 0.07
+                        - quantile: 0.5
+                          min_value: 0.0875
+                          max_value: 0.104
                         - quantile: 0.95
                           max_value: 0.12
               - expect_quantile_constraints:

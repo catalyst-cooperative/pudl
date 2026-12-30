@@ -99,15 +99,15 @@ sources:
                   name: out_eia__monthly_generators__capacity_factor__fuel_type_code_pudl__coal__quantiles
                   arguments:
                     weight_column: capacity_mw
-                    row_condition: capacity_factor<>0.0
+                    row_condition: capacity_factor>0.001
                     group_by: fuel_type_code_pudl
                     constraints:
                       coal:
                         - quantile: 0.1
-                          min_value: 0.04
+                          min_value: 0.1
                         - quantile: 0.6
-                          min_value: 0.5
-                          max_value: 0.9
+                          min_value: 0.55
+                          max_value: 0.85
                         - quantile: 0.95
                           max_value: 0.95
               - expect_quantile_constraints:
@@ -115,7 +115,7 @@ sources:
                   description: Historical note, EIA natural gas reporting really only becomes usable in 2015.
                   arguments:
                     weight_column: capacity_mw
-                    row_condition: report_date>=CAST('2015-01-01' AS DATE) and capacity_factor<>0.0
+                    row_condition: report_date>=CAST('2015-01-01' AS DATE) and capacity_factor>0.00
                     group_by: fuel_type_code_pudl
                     constraints:
                       gas:

@@ -45,6 +45,38 @@ sources:
           - name: asset_retirement_cost
           - name: avg_num_employees
           - name: capacity_factor
+            data_tests:
+              - expect_quantile_constraints:
+                  name: out_ferc1__yearly_hydroelectric_plants_sched406__capacity_factor__plant_type__quantiles
+                  arguments:
+                    weight_column: capacity_mw
+                    row_condition: capacity_factor>0.0
+                    group_by: plant_type
+                    constraints:
+                      storage:
+                        - quantile: 0.12
+                          min_value: 0.045
+                        - quantile: 0.5
+                          min_value: 0.29
+                          max_value: 0.43
+                        - quantile: 0.95
+                          max_value: 0.76
+                      run_of_river:
+                        - quantile: 0.12
+                          min_value: 0.05
+                        - quantile: 0.5
+                          min_value: 0.31
+                          max_value: 0.48
+                        - quantile: 0.95
+                          max_value: 0.9
+                      run_of_river_with_storage:
+                        - quantile: 0.05
+                          min_value: 0.07
+                        - quantile: 0.5
+                          min_value: 0.36
+                          max_value: 0.49
+                        - quantile: 0.95
+                          max_value: 0.77
           - name: capacity_mw
           - name: capex_equipment
           - name: capex_facilities
@@ -67,6 +99,35 @@ sources:
           - name: opex_misc_plant
           - name: opex_operations
           - name: opex_per_mwh
+            data_tests:
+              - expect_quantile_constraints:
+                  name: out_ferc1__yearly_hydroelectric_plants_sched406__opex_per_mwh__plant_type__quantiles
+                  description: |-
+                    No lower tail limits on one-sided distributions. No tests on hydro category, which only
+                    has a few dozen records.
+                  arguments:
+                    weight_column: net_generation_mwh
+                    row_condition: opex_per_mwh>0.0
+                    group_by: plant_type
+                    constraints:
+                      storage:
+                        - quantile: 0.3
+                          min_value: 1.0
+                          max_value: 4.5
+                        - quantile: 0.95
+                          max_value: 18.0
+                      run_of_river:
+                        - quantile: 0.27
+                          min_value: 2.0
+                          max_value: 7.0
+                        - quantile: 0.95
+                          max_value: 21.0
+                      run_of_river_with_storage:
+                        - quantile: 0.5
+                          min_value: 3.0
+                          max_value: 8.0
+                        - quantile: 0.95
+                          max_value: 25.0
           - name: opex_plant
           - name: opex_rents
           - name: opex_structures
