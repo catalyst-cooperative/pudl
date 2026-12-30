@@ -17,6 +17,13 @@ New Data
 Expanded Data Coverage
 ^^^^^^^^^^^^^^^^^^^^^^
 
+NREL-ATB
+~~~~~~~~
+
+* Updated :doc:`NREL ATB <data_sources/nrelatb>` with V2 of 2025 data, and
+  rescue three columns that were added in 2025 but dropped on write-out.
+  See issue :issue:`5892` and PR :pr:`5898`.
+
 Documentation
 ^^^^^^^^^^^^^
 * Pointed the table links in the :doc:`FERC Form 1 data dictionary
@@ -37,10 +44,25 @@ New Data Tests & Validations
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
+* Fixed incorrect and missing utility states in :ref:`core_eia860__scd_utilities`
+  and :ref:`out_eia__yearly_utilities` from 2009 onward. Previously, the plant state
+  on each EIA-860 ownership record counted as the operator's state. See :issue:`5917`.
 * Fixed an off-by-one error in ``auto_match_utilities`` that incorrectly combined a new
   ``utility_id_pudl`` with the largest existing one. Split two utility IDs that had been
   unintentionally combined previously (4C Acquisition and Kelso Community Solar II). See
   issue :issue:`5823` and PR :pr:`5825`.
+* Filled in ``unit_id_pudl`` for boilerless generators that share an EIA-860 unit
+  code with another generator, such as the combustion turbines of a combined cycle
+  plant, and propagated it through :ref:`core_eia860__scd_generators` to the
+  generator-level output tables. See :issue:`5778` and :pr:`5858`. Thanks to
+  :user:`grgmiller` for this contribution!
+* Removed the duplicated ``operating_margins`` entry from the
+  ``subcomponents_sum_to_total`` tests for ``total_net_patronage_capital_or_margins`` in
+  ``core_rus12__yearly_statement_of_operations``. See issue :issue:`5865` and PR
+  :pr:`5868`.
+* Reverted EIA-860 2025's apparent split of Elwood Energy (``plant_id_eia`` 55199)
+  into a new plant, MPH Elwood (69979), since EPA CEMS, EIA-923, and EIA-860M
+  still report all nine turbines under 55199. See :issue:`5877` and :pr:`5878`.
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
