@@ -13,6 +13,12 @@ sources:
                 multiplier: 12
                 date_column: report_date
                 model_has_data_maturity: false
+        columns:
+          - name: net_generation_mwh
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
 models:
   - name: validate_eia923__generation_fuel_allocation
     description: |-

@@ -223,6 +223,9 @@ sources:
                       - quantile: 0.95
                         max_value: 12.5
                     weight_column: net_generation_mwh
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: county_id_fips
             data_tests:
               - dbt_utils.not_null_proportion:
@@ -230,3 +233,13 @@ sources:
                     at_least: 0.99
                   description: |-
                     County fips code should almost entirely be populated.
+          - name: capacity_mw
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
+          - name: net_generation_mwh
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0

@@ -50,3 +50,13 @@ sources:
                   arguments:
                     min_value: DATE '1950-01-01'
                     max_value: current_date
+          - name: fgd_electricity_consumption_mwh
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
+          - name: fgd_sorbent_consumption_tons
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0

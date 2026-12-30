@@ -50,3 +50,6 @@ sources:
                     numerator_row_condition: fuel_type_code_pudl='solar'
                     min_fraction: 0.0
                     max_fraction: 0.1
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0

@@ -19,3 +19,9 @@ sources:
                 compare_table_name: out_eia__yearly_plant_parts
                 compare_cols:
                   - record_id_eia
+        columns:
+          - name: generators_number
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0

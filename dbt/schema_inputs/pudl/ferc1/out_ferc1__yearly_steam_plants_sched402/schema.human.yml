@@ -51,6 +51,9 @@ sources:
                     constraints:
                       - quantile: 0.95
                         max_value: 2500.0
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: capex_per_mw
             data_tests:
               - expect_quantile_constraints:
@@ -109,9 +112,22 @@ sources:
                       - quantile: 1.0
                         max_value: 8760.0
                     weight_column: capacity_mw
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: record_id
             data_tests:
               - dbt_expectations.expect_column_values_to_be_unique
+          - name: net_generation_mwh
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
+          - name: peak_demand_mw
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
 models:
   - name: validate_ferc1__yearly_steam_plants_sched402
     description: |-

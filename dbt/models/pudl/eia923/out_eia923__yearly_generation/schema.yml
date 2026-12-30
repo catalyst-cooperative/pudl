@@ -67,5 +67,9 @@ sources:
           - name: generator_id
           - name: unit_id_pudl
           - name: net_generation_mwh
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: data_maturity
           - name: reporting_frequency_code_generator

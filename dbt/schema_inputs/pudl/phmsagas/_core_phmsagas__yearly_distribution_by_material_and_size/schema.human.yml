@@ -18,3 +18,14 @@ sources:
                 description: |-
                   There are NULL operating_state values across several years of data in this table, so
                   these columns cannot be used as a natural primary key.
+        columns:
+          - name: mains_miles
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
+          - name: services
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0

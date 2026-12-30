@@ -270,6 +270,10 @@ sources:
           - name: generator_retirement_date
           - name: operational_status
           - name: capacity_mw
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: fuel_type_code_pudl
           - name: planned_generator_retirement_date
           - name: capacity_factor
@@ -385,6 +389,9 @@ sources:
                       - quantile: 0.95
                         max_value: 12.5
                     weight_column: net_generation_mwh
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: net_generation_mwh
             data_tests:
               - expect_column_fraction_with_condition:
@@ -417,6 +424,9 @@ sources:
                     numerator_row_condition: fuel_type_code_pudl='solar'
                     min_fraction: 0.0
                     max_fraction: 0.1
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: total_fuel_cost
           - name: total_mmbtu
           - name: associated_combined_heat_power

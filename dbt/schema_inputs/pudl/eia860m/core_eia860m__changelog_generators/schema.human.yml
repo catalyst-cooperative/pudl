@@ -39,3 +39,8 @@ sources:
                     handful of records are outside the range of US plant locations
                     (mostly positive values with the wrong sign, plus a few zeros and
                     out-of-range values). Nulls pass this test.
+          - name: capacity_mw
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0

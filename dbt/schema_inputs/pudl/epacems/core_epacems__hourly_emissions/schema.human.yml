@@ -26,6 +26,27 @@ sources:
                 declared here rather than on the crosswalk itself. Mirrors
                 test_every_epa_emissions_unit_appears_with_a_subplant_id in
                 tests/unit/transform/glue_test.py.
+        columns:
+          - name: operating_time_hours
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
+          - name: gross_load_mw
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
+          - name: heat_content_mmbtu
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
+          - name: steam_load_lbs
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
 models:
   - name: validate_epacems__hourly_emissions_unmatched_units
     description: |-

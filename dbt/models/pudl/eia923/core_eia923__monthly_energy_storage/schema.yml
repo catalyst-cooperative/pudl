@@ -46,4 +46,12 @@ sources:
           - name: fuel_consumed_for_electricity_units
           - name: fuel_consumed_units
           - name: gross_generation_mwh
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: net_generation_mwh
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0

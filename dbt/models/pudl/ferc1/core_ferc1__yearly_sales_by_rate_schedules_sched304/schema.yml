@@ -22,6 +22,10 @@ sources:
           - name: billing_status
           - name: rate_schedule_description
           - name: sales_mwh
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: dollar_value
           - name: avg_customers_per_month
           - name: kwh_per_customer

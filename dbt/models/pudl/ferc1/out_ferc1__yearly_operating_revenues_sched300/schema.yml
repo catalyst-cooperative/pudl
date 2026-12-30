@@ -33,6 +33,10 @@ sources:
           - name: revenue_type
           - name: dollar_value
           - name: sales_mwh
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: avg_customers_per_month
           - name: ferc_account
           - name: utility_type

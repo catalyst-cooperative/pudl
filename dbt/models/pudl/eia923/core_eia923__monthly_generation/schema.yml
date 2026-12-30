@@ -29,4 +29,8 @@ sources:
           - name: generator_id
           - name: report_date
           - name: net_generation_mwh
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: data_maturity

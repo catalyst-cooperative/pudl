@@ -67,6 +67,10 @@ sources:
           - name: avg_num_employees
           - name: capacity_factor
           - name: capacity_mw
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: capex_annual_addition
           - name: capex_annual_addition_rolling
           - name: capex_annual_per_kw
@@ -84,6 +88,10 @@ sources:
           - name: construction_year
           - name: installation_year
           - name: net_generation_mwh
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: not_water_limited_capacity_mw
           - name: opex_allowances
           - name: opex_boiler
@@ -106,8 +114,16 @@ sources:
           - name: opex_total_nonfuel
           - name: opex_transfer
           - name: peak_demand_mw
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: plant_capability_mw
           - name: plant_hours_connected_while_generating
+            data_tests:
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: plant_type
           - name: record_id
             data_tests:

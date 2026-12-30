@@ -33,6 +33,9 @@ sources:
                   arguments:
                     lower_bound: 0.0
                     upper_bound: 0.02
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
           - name: net_generation_adjusted_mwh
           - name: net_generation_imputed_eia_mwh
           - name: interchange_reported_mwh
@@ -73,3 +76,6 @@ sources:
                   arguments:
                     lower_bound: 0.1
                     upper_bound: 0.2
+              - dbt_expectations.expect_column_min_to_be_between:
+                  arguments:
+                    min_value: 0.0
