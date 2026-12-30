@@ -64,6 +64,18 @@ sources:
                   arguments:
                     min_value: 0.0
                     max_value: 1.1
+              - expect_quantile_constraints:
+                  name: out_vcerare__hourly_available_capacity_factor__capacity_factor_solar_pv__quantiles
+                  arguments:
+                    row_condition: capacity_factor_solar_pv>0.0
+                    constraints:
+                      - quantile: 0.15
+                        min_value: 0.05
+                      - quantile: 0.5
+                        min_value: 0.25
+                        max_value: 0.41
+                      - quantile: 0.95
+                        max_value: 0.8
           - name: capacity_factor_onshore_wind
             data_tests:
               - not_null
@@ -71,6 +83,18 @@ sources:
                   arguments:
                     min_value: 0.0
                     max_value: 1.0
+              - expect_quantile_constraints:
+                  name: out_vcerare__hourly_available_capacity_factor__capacity_factor_onshore_wind__quantiles
+                  arguments:
+                    row_condition: capacity_factor_onshore_wind>0.0
+                    constraints:
+                      - quantile: 0.2
+                        min_value: 0.02
+                      - quantile: 0.5
+                        min_value: 0.13
+                        max_value: 0.33
+                      - quantile: 0.95
+                        max_value: 0.98
           - name: capacity_factor_offshore_wind
             data_tests:
               - not_null
@@ -78,3 +102,15 @@ sources:
                   arguments:
                     min_value: 0.0
                     max_value: 1.0
+              - expect_quantile_constraints:
+                  name: out_vcerare__hourly_available_capacity_factor__capacity_factor_offshore_wind__quantiles
+                  arguments:
+                    row_condition: capacity_factor_offshore_wind>0.0
+                    constraints:
+                      - quantile: 0.2
+                        min_value: 0.03
+                      - quantile: 0.5
+                        min_value: 0.208
+                        max_value: 0.31
+                      - quantile: 0.9
+                        max_value: 0.995
