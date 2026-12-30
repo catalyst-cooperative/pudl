@@ -66,6 +66,13 @@ sources:
           - name: asset_retirement_cost
           - name: avg_num_employees
           - name: capacity_factor
+            data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 1.0
+                  config:
+                    error_if: ">1627"
           - name: capacity_mw
           - name: capex_annual_addition
           - name: capex_annual_addition_rolling
