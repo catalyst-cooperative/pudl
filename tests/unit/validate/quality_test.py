@@ -5,6 +5,9 @@ import pandas as pd
 import pytest
 
 from pudl.validate import quality as pv
+from pudl.validate.dbt import PUDL_DBT_PATH
+
+CONSTRAINT = {"quantile": 0.5, "min_value": 1}
 
 
 @pytest.mark.parametrize(
@@ -147,3 +150,101 @@ def test_no_null_rows_raises(rows, cols, max_null_fraction, expected_null_count)
     with pytest.raises(pv.ExcessiveNullRowsError) as exc_info:
         pv.no_null_rows(df, cols=cols, max_null_fraction=max_null_fraction)
     assert len(exc_info.value.null_rows) == expected_null_count
+
+
+@pytest.mark.parametrize(
+    "constraint,match",
+    [
+        ({"quantile": 0.5}, "needs a min_value"),
+        ({"quantile": 95, "max_value": 1}, "less than or equal to 1"),
+        ({"quantile": 0.5, "min_value": 2, "max_value": 1}, "greater than"),
+        ({"quantile": 0.5, "min": 2}, "Extra inputs"),
+    ],
+)
+def test_bad_quantile_constraints(constraint, match):
+    with pytest.raises(ValueError, match=match):
+        pv.QuantileConstraint(**constraint)
+
+
+@pytest.mark.parametrize(
+    "arguments,match",
+    [
+        ({"constraints": []}, "at least one constraint"),
+        ({"group_by": "fuel", "constraints": {"BIT": []}}, "at least one constraint"),
+        ({"constraints": {"BIT": [CONSTRAINT]}}, "no group_by"),
+        ({"group_by": "fuel", "constraints": [CONSTRAINT]}, "needs a category"),
+        ({"weight": "mmbtu", "constraints": [CONSTRAINT]}, "Extra inputs"),
+        (
+            {"group_by": "fuel", "constraints": {"BIT": {"description": "Coal"}}},
+            "at least one constraint",
+        ),
+        (
+            {
+                "group_by": "fuel",
+                "constraints": {"BIT": {"note": "Coal", "quantiles": [CONSTRAINT]}},
+            },
+            "Extra inputs",
+        ),
+    ],
+)
+def test_bad_quantile_tests(arguments, match):
+    with pytest.raises(ValueError, match=match):
+        pv.QuantileTest.from_dbt("table", "column", {"arguments": arguments})
+
+
+def test_quantile_test_metadata():
+    """Categories can have metadata, whether or not others do."""
+    provenance = {"source": "llm", "model": "some-model", "edited": True}
+    test = pv.QuantileTest.from_dbt(
+        "table",
+        "column",
+        {
+            "config": {"meta": {"provenance": {"source": "manual"}}},
+            "arguments": {
+                "group_by": "fuel",
+                "constraints": {
+                    "BIT": {
+                        "description": "Bituminous\ncoal",
+                        "provenance": provenance,
+                        "quantiles": [CONSTRAINT],
+                    },
+                    "SUB": [CONSTRAINT],
+                },
+            },
+        },
+    )
+    constraint = pv.QuantileConstraint(**CONSTRAINT)
+    assert test.constraints == {"BIT": [constraint], "SUB": [constraint]}
+    assert test.category_metadata == {
+        "BIT": pv.CategoryMetadata.model_validate(
+            {"description": "Bituminous coal", "provenance": provenance}
+        )
+    }
+
+
+@pytest.mark.parametrize(
+    "provenance,match",
+    [
+        ({"source": "guess"}, "Input should be"),
+        ({"source": "llm"}, "need the ID"),
+        ({"source": "programmatic", "model": "some-model"}, "Only an llm"),
+        ({"source": "manual", "edited": True}, "Only generated"),
+    ],
+)
+def test_bad_provenance(provenance, match):
+    """Provenance is checked for categories, and for whole tests."""
+    with pytest.raises(ValueError, match=match):
+        pv.CategoryMetadata(provenance=provenance)
+    definition = {
+        "config": {"meta": {"provenance": provenance}},
+        "arguments": {"constraints": [CONSTRAINT]},
+    }
+    with pytest.raises(ValueError, match=match):
+        pv.QuantileTest.from_dbt("table", "column", definition)
+
+
+def test_load_quantile_tests():
+    """All of our real quantile tests are valid. The dbt macro doesn't check this."""
+    tests = pv.load_quantile_tests(PUDL_DBT_PATH)
+    assert tests
+    assert all(tests.values())
