@@ -26,21 +26,17 @@ from google.cloud import storage
 from pydantic import BaseModel, ConfigDict, model_validator
 from upath import UPath
 
-from pudl import PUDL_ROOT_PATH
+from pudl import PUDL_BUILDS_BUCKET, PUDL_PUBLIC_BUCKET, PUDL_ROOT_PATH
 from pudl.deploy.github import dispatch_github_workflow
 from pudl.deploy.zenodo_metadata import get_latest_release_tag
 from pudl.helpers import run_git
 from pudl.logging_helpers import configure_root_logger, get_logger
+from pudl.releases import DeploymentType, get_deployment_type_from_tag
 
 logger = get_logger(__name__)
 
-
-class DeploymentType(Enum):
-    """Deployments can be 'nightly', 'branch', or 'stable'."""
-
-    NIGHTLY = "nightly"
-    STABLE = "stable"
-    BRANCH = "branch"
+PARQUET_DATAPACKAGE_NAME = "pudl_parquet_datapackage.json"
+"""Name of the PUDL Parquet datapackage descriptor in distributed outputs."""
 
 
 class DeploymentPlan(BaseModel):
@@ -136,14 +132,20 @@ class DeploymentPlan(BaseModel):
         return suffixes
 
     @property
+    def versioned_path_suffix(self) -> str | None:
+        """The version-tagged path suffix, which only stable releases have."""
+        if self.deploy_type != DeploymentType.STABLE:
+            return None
+        if self.environment == "staging":
+            return f"staging/{self.git_tag}"
+        return self.git_tag
+
+    @property
     def zenodo_source_suffix(self) -> str:
         """The single path suffix Zenodo should pull outputs from."""
-        suffix = (
-            self.git_tag if self.deploy_type == DeploymentType.STABLE else "nightly"
-        )
-        if self.environment == "staging":
-            suffix = f"staging/{suffix}"
-        return suffix
+        if self.versioned_path_suffix is not None:
+            return self.versioned_path_suffix
+        return "staging/nightly" if self.environment == "staging" else "nightly"
 
     @property
     def gcs_temporary_hold(self) -> bool:
@@ -315,7 +317,7 @@ def prepare_outputs_for_distribution(local_path: Path, build_path: UPath) -> Non
 
     # Move parquet datapackage to base directory
     datapackage = pudl_parquet_dir / "datapackage.json"
-    shutil.move(str(datapackage), str(local_path / "pudl_parquet_datapackage.json"))
+    shutil.move(str(datapackage), str(local_path / PARQUET_DATAPACKAGE_NAME))
 
     # Remove parquet directory
     shutil.rmtree(pudl_parquet_dir)
@@ -385,8 +387,8 @@ def _assert_permanent_paths_are_empty(
         if suffix not in immutable_suffixes:
             continue
         for fs, path in (
-            (gcs_fs, f"gs://pudl.catalyst.coop/{suffix}/"),
-            (s3_fs, f"s3://pudl.catalyst.coop/{suffix}/"),
+            (gcs_fs, f"gs://{PUDL_PUBLIC_BUCKET}/{suffix}/"),
+            (s3_fs, f"s3://{PUDL_PUBLIC_BUCKET}/{suffix}/"),
         ):
             if fs is None:
                 continue
@@ -458,7 +460,7 @@ def upload_outputs(
         clear_first = suffix not in immutable_suffixes
         for fs, scheme in destinations:
             upload_targets.append(
-                (fs, f"{scheme}://pudl.catalyst.coop/{suffix}/", clear_first)
+                (fs, f"{scheme}://{PUDL_PUBLIC_BUCKET}/{suffix}/", clear_first)
             )
 
     with ThreadPoolExecutor(max_workers=len(upload_targets)) as executor:
@@ -565,7 +567,7 @@ def trigger_zenodo_release(
         token=token,
         inputs={
             "env": env,
-            "source_dir": f"s3://pudl.catalyst.coop/{source_suffix}",
+            "source_dir": f"s3://{PUDL_PUBLIC_BUCKET}/{source_suffix}",
             "ignore_regex": ignore_regex,
             "publish": publish_flag,
             "pudl_version": pudl_version,
@@ -645,7 +647,7 @@ def check_build_success(build_path: UPath) -> UPath:
 
 def get_build_from_tag(tag: str) -> UPath:
     """Find any builds associated with a git tag and return a GCS path to most recent build."""
-    build_bucket = UPath("gs://builds.catalyst.coop")
+    build_bucket = UPath(f"gs://{PUDL_BUILDS_BUCKET}")
     try:
         git_ref = run_git(["rev-parse", "--short=9", f"{tag}^{{}}"]).strip()
     except subprocess.CalledProcessError as e:
@@ -680,21 +682,6 @@ def get_build_from_tag(tag: str) -> UPath:
         f"Most recent build associated with tag {tag}: {most_recent_build_path.as_uri()}"
     )
     return check_build_success(most_recent_build_path)
-
-
-def get_deployment_type_from_tag(git_tag: str) -> DeploymentType:
-    """Check if tag looks like a 'nightly', 'branch', or 'stable' tag."""
-    if re.match(r"v\d{4}\.\d{1,2}\.\d{1,2}", git_tag):
-        deploy_type = DeploymentType.STABLE
-    elif re.match(r"nightly-\d{4}-\d{2}-\d{2}", git_tag):
-        deploy_type = DeploymentType.NIGHTLY
-    elif re.match(r"branch-\d{4}-\d{2}-\d{2}-\d{4}-.*-.*", git_tag):
-        deploy_type = DeploymentType.BRANCH
-    else:
-        raise RuntimeError(
-            f"Git tag does not look like a stable or nightly tag. Input tag: {git_tag}"
-        )
-    return deploy_type
 
 
 @dataclass(frozen=True)
@@ -769,6 +756,7 @@ class DeployStage(Enum):
     RESOLVE_BUILD = "Resolve build"
     DOWNLOAD_BUILD_OUTPUTS = "Download build outputs"
     PREPARE_OUTPUTS = "Prepare outputs"
+    PUDL_DIFF_REPORTS = "PUDL Diff reports"
     UPLOAD_OUTPUTS = "Upload outputs"
     REDEPLOY_EEL_HOLE = "Redeploy Eel Hole"
     UPDATE_GIT_BRANCH = "Update Git Branch"
@@ -869,11 +857,11 @@ def build_deploy_logfile_links(
             link) when unset, e.g. when testing outside of an actual Batch job.
     """
     nl = "\n"
-    gcs_relative_path = f"builds.catalyst.coop/{build_id}/{deploy_logfile_name}"
+    gcs_relative_path = f"{PUDL_BUILDS_BUCKET}/{build_id}/{deploy_logfile_name}"
     download_url = f"https://storage.cloud.google.com/{gcs_relative_path}"
     browser_url = (
         "https://console.cloud.google.com/storage/browser/"
-        f"builds.catalyst.coop/{build_id}"
+        f"{PUDL_BUILDS_BUCKET}/{build_id}"
     )
 
     message = f"## Review PUDL Deploy Logs{nl}{nl}"

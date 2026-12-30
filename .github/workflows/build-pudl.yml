@@ -48,6 +48,21 @@ jobs:
         with:
           fetch-depth: 0
 
+      # The "v20*" trigger also matches tags that aren't valid releases, so fail early.
+      # This pattern must match STABLE_TAG_REGEX in src/pudl/releases.py, and is
+      # repeated in release.yml and build-pudl.yml. If one changes, change them all.
+      - name: Verify the tag is a valid release tag
+        if: ${{ github.event_name == 'push' }}
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]{4}\.[0-9]{1,2}\.[0-9]{1,2}$ ]]; then
+              echo "::error::$TAG is not a valid release tag (vYYYY.M.P)."
+              # Picked up by the Zulip notification step, which always runs.
+              echo "notification_content=:x: Not building $TAG: invalid release tag." >> "$GITHUB_ENV"
+              exit 1
+          fi
+
       - name: Skip the build if no changes since the last successful nightly build.
         if: ${{ (github.event_name == 'schedule') }}
         run: |

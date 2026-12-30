@@ -11,6 +11,11 @@ v2027.XX.X (2027-XX-XX)
 Enhancements
 ^^^^^^^^^^^^
 
+* Builds and deployments now publish `PUDL Diff
+  <https://github.com/catalyst-cooperative/pudl-diff>`__ reports of how PUDL's data has
+  changed since earlier nightly builds and releases. See :doc:`dev/pudl_diff`, issue
+  :issue:`5813` and PR :pr:`5691`.
+
 New Data
 ^^^^^^^^
 

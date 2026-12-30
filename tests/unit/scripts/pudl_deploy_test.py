@@ -7,10 +7,10 @@ from click.testing import CliRunner
 
 from pudl.deploy.pudl import (
     DeploymentPlan,
-    DeploymentType,
     ResolvedBuild,
     new_deploy_stage_results,
 )
+from pudl.releases import DeploymentType
 from pudl.scripts import pudl_deploy
 from pudl.scripts.pudl_deploy import _deploy_outputs
 
@@ -135,6 +135,22 @@ def test_main_exits_nonzero_when_a_best_effort_stage_fails(
     result = CliRunner().invoke(pudl_deploy.main, ["nightly-2026-07-04"])
 
     assert result.exit_code == 1
+
+
+def test_main_uploads_nothing_if_the_pudl_diff_reports_fail(
+    mocker, mock_deploy_dependencies
+):
+    """A stable release without its PUDL Diff report must not be published."""
+    mocker.patch(
+        "pudl.scripts.pudl_deploy.prepare_diff_reports",
+        side_effect=RuntimeError("no report"),
+    )
+    upload = mocker.patch("pudl.scripts.pudl_deploy.upload_outputs")
+
+    result = CliRunner().invoke(pudl_deploy.main, ["nightly-2026-07-04"])
+
+    assert result.exit_code != 0
+    upload.assert_not_called()
 
 
 def test_main_sends_zulip_notification_when_build_resolution_fails(mocker):
