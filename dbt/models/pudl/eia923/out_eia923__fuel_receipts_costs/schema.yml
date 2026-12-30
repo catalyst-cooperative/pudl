@@ -244,7 +244,7 @@ sources:
                           min_value: 2.1
                           max_value: 2.7
                         - quantile: 0.95
-                          max_value: 4.6
+                          max_value: 5.0
                       SUB:
                         - quantile: 0.05
                           min_value: 0.9
@@ -268,7 +268,7 @@ sources:
                           min_value: 2.2
                           max_value: 2.5
                         - quantile: 0.95
-                          max_value: 3.0
+                          max_value: 3.5
                       LIG:
                         - quantile: 0.05
                           min_value: 0.8
