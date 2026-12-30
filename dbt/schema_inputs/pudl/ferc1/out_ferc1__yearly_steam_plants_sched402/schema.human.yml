@@ -125,10 +125,11 @@ sources:
                     About a third of combustion turbines (by capacity) have values below 0.001, mostly
                     because their capacity is in kW. Around 260 records of all types have generation that
                     is 1,000x too small. See issues 5913 and 5950. These are included so that the test
-                    would notice if there were more of them.
+                    would notice if there were more of them. Small negative values are probably plants
+                    that used more power than they generated.
                   arguments:
                     weight_column: capacity_mw
-                    row_condition: capacity_factor > 0
+                    row_condition: capacity_factor <> 0
                     group_by: plant_type
                     constraints:
                       steam:
@@ -155,7 +156,7 @@ sources:
                           max_value: 0.84
                       nuclear:
                         - quantile: 0.087
-                          min_value: 0.5
+                          min_value: 0.45
                         - quantile: 0.5
                           min_value: 0.78
                           max_value: 0.9
