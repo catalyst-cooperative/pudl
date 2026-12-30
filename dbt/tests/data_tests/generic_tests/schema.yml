@@ -327,7 +327,8 @@ macros:
         description: >
           List of constraints, each with a quantile and a min_value, a max_value, or both.
           If there's a group_by, a dictionary mapping each category to its own list
-          of constraints.
+          of constraints, or to a dictionary that contains them as quantiles, and can
+          have a description and provenance.
       - name: weight_column
         type: string
         description: >

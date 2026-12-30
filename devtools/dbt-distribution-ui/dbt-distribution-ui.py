@@ -685,7 +685,6 @@ def store_constraints(
         "quantile": pl.Float64,
         "min_value": pl.Float64,
         "max_value": pl.Float64,
-        "description": pl.String,
     }
     _rows_name = f"rows_{group_by}"
 
@@ -1154,6 +1153,11 @@ def make_edited_test(
     schema_path, schema_text = pv.read_human_schema(table, PUDL_DBT_PATH)
     new_schema_text = schema_text
     save_problems = list(problems)
+    _metadata = (
+        saved_test.category_metadata
+        if saved_test and saved_test.group_by == group_by
+        else {}
+    )
     if not save_problems:
         try:
             edited_test = pv.QuantileTest(
@@ -1166,6 +1170,9 @@ def make_edited_test(
                 row_condition=row_condition,
                 group_by=group_by,
                 constraints=constraints,
+                category_metadata={
+                    k: v for k, v in _metadata.items() if k in constraints
+                },
             )
             new_schema_text = pv.update_quantile_test_yaml(
                 schema_text, edited_test, saved_test
