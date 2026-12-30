@@ -15,6 +15,8 @@
 {% set weight = weight_column or 1 %}
 {% set constraint_rows = [] %}
 {% for category, limits in (constraints if group_by else {none: constraints}).items() %}
+    {# A category can have metadata, which is only there for people to read. #}
+    {% set limits = limits.quantiles if limits is mapping else limits %}
     {% set category_sql = dbt.string_literal(dbt.escape_single_quotes(category | string)) if group_by else "NULL" %}
     {% for limit in limits %}
         {% set min_sql = limit.min_value if limit.min_value is number else "NULL" %}

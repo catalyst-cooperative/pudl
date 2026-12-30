@@ -8,7 +8,7 @@ asset checks, or when they don't cleanly apply to an individual asset.
 
 import re
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 import numpy as np
 import pandas as pd
@@ -165,11 +165,46 @@ class QuantileConstraint(BaseModel):
         return self
 
 
+class Provenance(BaseModel):
+    """Where some quantile constraints came from, if we know."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    source: Literal["manual", "programmatic", "llm"]
+    model: str | None = None
+    """ID of the LLM that wrote the constraints."""
+    skill_version: str | None = None
+    """When the skill that the LLM used was last committed. None if it didn't use it."""
+    edited: bool = False
+    """Whether someone has changed the constraints since they were generated."""
+
+    @model_validator(mode="after")
+    def check_source(self):
+        """Only an LLM has a model and a skill, and we always want to know the model."""
+        if self.source == "llm" and not self.model:
+            raise ValueError("Constraints from an llm need the ID of the model.")
+        if self.source != "llm" and (self.model or self.skill_version):
+            raise ValueError("Only an llm can have a model or skill_version.")
+        if self.source == "manual" and self.edited:
+            raise ValueError("Only generated constraints can be marked as edited.")
+        return self
+
+
+class CategoryMetadata(BaseModel):
+    """Information about the constraints on one category, for people to read."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    description: Description = None
+    provenance: Provenance | None = None
+
+
 class QuantileTest(BaseModel):
     """One ``expect_quantile_constraints`` test, as defined in ``schema.human.yml``.
 
     ``constraints`` maps each category to its list of constraints. If there's no
-    ``group_by``, the only key is ``None``.
+    ``group_by``, the only key is ``None``. In the file, a category can also have
+    metadata, which we keep separately in ``category_metadata``.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -184,6 +219,7 @@ class QuantileTest(BaseModel):
     row_condition: str | None = None
     group_by: str | None = None
     constraints: dict[str | None, list[QuantileConstraint]]
+    category_metadata: dict[str, CategoryMetadata] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def check_categories(self):
@@ -194,6 +230,15 @@ class QuantileTest(BaseModel):
             raise ValueError("Constraints have categories but no group_by.")
         if self.group_by is not None and None in self.constraints:
             raise ValueError(f"Every constraint needs a category from {self.group_by}.")
+        if unknown := set(self.category_metadata) - set(self.constraints):
+            raise ValueError(f"Categories have metadata but no constraints: {unknown}")
+        return self
+
+    @model_validator(mode="after")
+    def check_provenance(self):
+        """The provenance of a whole test is in its dbt config."""
+        if provenance := ((self.config or {}).get("meta") or {}).get("provenance"):
+            Provenance.model_validate(provenance)
         return self
 
     @classmethod
@@ -203,12 +248,19 @@ class QuantileTest(BaseModel):
         constraints = arguments.pop("constraints")
         if not isinstance(constraints, dict):
             constraints = {None: constraints}
+        category_metadata = {}
+        for category, contents in constraints.items():
+            if isinstance(contents, dict):
+                metadata = dict(contents)
+                constraints = {**constraints, category: metadata.pop("quantiles", [])}
+                category_metadata[category] = metadata
         other = {k: v for k, v in definition.items() if k != "arguments"}
         return cls.model_validate(
             {
                 "table": table,
                 "column": column,
                 "constraints": constraints,
+                "category_metadata": category_metadata,
                 **other,
                 **arguments,
             }

@@ -174,11 +174,73 @@ def test_bad_quantile_constraints(constraint, match):
         ({"constraints": {"BIT": [CONSTRAINT]}}, "no group_by"),
         ({"group_by": "fuel", "constraints": [CONSTRAINT]}, "needs a category"),
         ({"weight": "mmbtu", "constraints": [CONSTRAINT]}, "Extra inputs"),
+        (
+            {"group_by": "fuel", "constraints": {"BIT": {"description": "Coal"}}},
+            "at least one constraint",
+        ),
+        (
+            {
+                "group_by": "fuel",
+                "constraints": {"BIT": {"note": "Coal", "quantiles": [CONSTRAINT]}},
+            },
+            "Extra inputs",
+        ),
     ],
 )
 def test_bad_quantile_tests(arguments, match):
     with pytest.raises(ValueError, match=match):
         pv.QuantileTest.from_dbt("table", "column", {"arguments": arguments})
+
+
+def test_quantile_test_metadata():
+    """Categories can have metadata, whether or not others do."""
+    provenance = {"source": "llm", "model": "some-model", "edited": True}
+    test = pv.QuantileTest.from_dbt(
+        "table",
+        "column",
+        {
+            "config": {"meta": {"provenance": {"source": "manual"}}},
+            "arguments": {
+                "group_by": "fuel",
+                "constraints": {
+                    "BIT": {
+                        "description": "Bituminous\ncoal",
+                        "provenance": provenance,
+                        "quantiles": [CONSTRAINT],
+                    },
+                    "SUB": [CONSTRAINT],
+                },
+            },
+        },
+    )
+    constraint = pv.QuantileConstraint(**CONSTRAINT)
+    assert test.constraints == {"BIT": [constraint], "SUB": [constraint]}
+    assert test.category_metadata == {
+        "BIT": pv.CategoryMetadata.model_validate(
+            {"description": "Bituminous coal", "provenance": provenance}
+        )
+    }
+
+
+@pytest.mark.parametrize(
+    "provenance,match",
+    [
+        ({"source": "guess"}, "Input should be"),
+        ({"source": "llm"}, "need the ID"),
+        ({"source": "programmatic", "model": "some-model"}, "Only an llm"),
+        ({"source": "manual", "edited": True}, "Only generated"),
+    ],
+)
+def test_bad_provenance(provenance, match):
+    """Provenance is checked for categories, and for whole tests."""
+    with pytest.raises(ValueError, match=match):
+        pv.CategoryMetadata(provenance=provenance)
+    definition = {
+        "config": {"meta": {"provenance": provenance}},
+        "arguments": {"constraints": [CONSTRAINT]},
+    }
+    with pytest.raises(ValueError, match=match):
+        pv.QuantileTest.from_dbt("table", "column", definition)
 
 
 def test_load_quantile_tests():

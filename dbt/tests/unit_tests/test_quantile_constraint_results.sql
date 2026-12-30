@@ -59,7 +59,11 @@ actual AS (
     FROM ({{ quantile_constraint_results(
         "test_data",
         "column_name",
-        {"a": passing, "b's": failing, "missing": [{"quantile": 0.5, "min_value": 2}]},
+        {
+            "a": {"description": "Ignored", "quantiles": passing},
+            "b's": failing,
+            "missing": [{"quantile": 0.5, "min_value": 2}],
+        },
         "weight_col",
         group_by="category_col"
     ) }})
