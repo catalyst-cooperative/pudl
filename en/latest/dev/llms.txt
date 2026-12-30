@@ -1,6 +1,6 @@
 # PUDL
 
-> PUDL 2026.12.1.dev24 documentation
+> PUDL 2026.12.1.dev25 documentation
 
 2016-2026, Catalyst Cooperative, CC-BY-4.0
 
@@ -16,6 +16,7 @@
 - [Data validation reference](data_validation_reference.html.md): In dbt, every data validation test is a SQL query meant to select rows that fail the
 - [Metadata editing guide](metadata.html.md): In PUDL, a dataset is called a source. For each source we archive, we record
 - [Building the Documentation](build_docs.html.md): We use Sphinx to build our documentation, and
+- [PUDL Diff](pudl_diff.html.md): pudl_diff compares two sets of PUDL Parquet outputs, table by table, and reports
 - [Working with the Datastore](datastore.html.md): The input data that PUDL processes comes from a variety of US government
 - [Converting raw FERC data to SQLite](clone_ferc1.html.md): FERC publishes its data (e.g. FERC Form 1 – Annual Report of Major Electric Utilities) in particular...
 - [Existing Data Updates](existing_data_updates.html.md): Many of the raw data inputs for PUDL are published on an annual or monthly basis. These

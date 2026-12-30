@@ -64,6 +64,11 @@
 
 ### Developer Experience
 
+* Added the [pudl-diff](https://www.github.com/catalyst-cooperative/pudl-diff)
+  CLI tool as a part of the nightly builds to support rapid and detailed
+  comparison of per-table changes as a result of code development. See issue
+  [#5691](https://github.com/catalyst-cooperative/pudl/issues/5691) and PR [#5860](https://github.com/catalyst-cooperative/pudl/pull/5860).
+
 <a id="release-v2026-12-0"></a>
 
 ## v2026.12.0 (2026-12-08)
