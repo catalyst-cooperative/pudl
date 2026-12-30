@@ -52,9 +52,9 @@ sources:
               - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0
-                    max_value: 6
+                    max_value: 10
                   config:
-                    error_if: ">1700"
+                    error_if: ">5"
           - name: ash_content_pct
             data_tests:
               - dbt_expectations.expect_column_values_to_be_between:
