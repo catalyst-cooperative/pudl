@@ -35,6 +35,9 @@
 
 ### Bug Fixes & Data Cleaning
 
+* Fixed incorrect and missing utility states in [core_eia860_\_scd_utilities](data_dictionaries/pudl_db.md#core-eia860-scd-utilities)
+  and [out_eia_\_yearly_utilities](data_dictionaries/pudl_db.md#out-eia-yearly-utilities) from 2009 onward. Previously, the plant state
+  on each EIA-860 ownership record counted as the operator’s state. See [#5917](https://github.com/catalyst-cooperative/pudl/issues/5917).
 * Fixed an off-by-one error in `auto_match_utilities` that incorrectly combined a new
   `utility_id_pudl` with the largest existing one. Split two utility IDs that had been
   unintentionally combined previously (4C Acquisition and Kelso Community Solar II). See
