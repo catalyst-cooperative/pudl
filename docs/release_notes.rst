@@ -44,7 +44,7 @@ New Data Tests & Validations
 * Replaced ``expect_column_min_to_be_between`` with
   ``expect_column_values_to_be_between`` in the 92 tests that set an ``error_if`` row
   limit. The minimum test returns at most one row, so those limits could never be
-  exceeded. See PR :pr:`PRNUM`.
+  exceeded. See PR :pr:`5949`.
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
