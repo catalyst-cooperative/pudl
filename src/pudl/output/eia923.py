@@ -50,31 +50,28 @@ def denorm_by_plant(
 def denorm_by_gen(
     df: pd.DataFrame,
     pu: pd.DataFrame,
-    bga: pd.DataFrame,
     scd_gens: pd.DataFrame,
     first_cols: list[str] | None = None,
 ) -> pd.DataFrame:
-    """Denormalize a table that is reported on a per-generator basis."""
+    """Denormalize a table that is reported on a per-generator basis.
+
+    ``unit_id_pudl`` comes from ``scd_gens`` (:ref:`core_eia860__scd_generators`)
+    rather than :ref:`core_eia860__assn_boiler_generator`, because only the former
+    carries it for generators with no boiler, such as the combustion turbines of a
+    combined cycle plant. See
+    `#5778 <https://github.com/catalyst-cooperative/pudl/issues/5778>`__.
+    """
     if first_cols is None:
         first_cols = FIRST_COLS + ["generator_id", "unit_id_pudl"]
     idx_gens = ["report_date", "plant_id_eia", "generator_id"]
-    # merge together the annual generator attributes, so we can do one
-    # date_merge
-    bga_rfc_gens = (
-        bga.loc[:, idx_gens + ["unit_id_pudl"]]
-        .drop_duplicates()
-        .merge(
-            scd_gens.loc[:, idx_gens + ["reporting_frequency_code_generator"]],
-            on=idx_gens,
-            how="outer",
-            validate="1:1",
-        )
-    )
+    gen_attrs = scd_gens.loc[
+        :, idx_gens + ["unit_id_pudl", "reporting_frequency_code_generator"]
+    ]
     df = denorm_by_plant(df, pu)
     df = (
         pudl.helpers.date_merge(
             left=df,
-            right=bga_rfc_gens,
+            right=gen_attrs,
             on=["plant_id_eia", "generator_id"],
             date_on=["year"],
             how="left",
@@ -189,14 +186,12 @@ def drop_ytd_for_annual_tables(df: pd.DataFrame, freq: str) -> pd.DataFrame:
 def out_eia923__generation(
     core_eia923__monthly_generation: pd.DataFrame,
     _out_eia__plants_utilities: pd.DataFrame,
-    core_eia860__assn_boiler_generator: pd.DataFrame,
     core_eia860__scd_generators: pd.DataFrame,
 ) -> pd.DataFrame:
     """Denormalize the :ref:`core_eia923__monthly_generation` table."""
     return denorm_by_gen(
         core_eia923__monthly_generation,
         pu=_out_eia__plants_utilities,
-        bga=core_eia860__assn_boiler_generator,
         scd_gens=core_eia860__scd_generators,
     )
 
@@ -474,7 +469,6 @@ def time_aggregated_eia923_asset_factory(
     def generation_agg_eia923(
         out_eia923__generation: pd.DataFrame,
         _out_eia__plants_utilities: pd.DataFrame,
-        core_eia860__assn_boiler_generator: pd.DataFrame,
         core_eia860__scd_generators: pd.DataFrame,
     ) -> pd.DataFrame:
         """Aggregate :ref:`out_eia923__generation` monthly or annually."""
@@ -493,7 +487,6 @@ def time_aggregated_eia923_asset_factory(
             .pipe(
                 denorm_by_gen,
                 pu=_out_eia__plants_utilities,
-                bga=core_eia860__assn_boiler_generator,
                 scd_gens=core_eia860__scd_generators,
             )
         )

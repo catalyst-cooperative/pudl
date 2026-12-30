@@ -16,6 +16,7 @@ from pudl.settings import (
 from pudl.transform.eia import (
     SPECIAL_CASE_HARVESTERS,
     _compile_all_entity_records,
+    _assign_unit_ids_from_bga_graph,
     _restrict_years,
     find_timezone,
     occurrence_consistency,
@@ -54,6 +55,36 @@ def test_utility_state_excludes_plant_state(n_owners: int) -> None:
     states = _winners(votes, keys, "state")
     assert states[1, date] == "AL"
     assert states.get((18642, date)) == "TN"
+
+
+def _bga_rows(rows: list[dict]) -> pd.DataFrame:
+    """Build a minimal ``bga_out``-shaped input for :func:`_assign_unit_ids_from_bga_graph`.
+
+    Fills in ``report_date`` and ``unit_id_eia`` with defaults when a test case
+    doesn't care about them, since the real caller always supplies all five columns.
+    Casts id columns to ``pd.StringDtype()``, matching what the real caller passes
+    in: the pyarrow-backed string dtype behaves differently from plain object-dtype
+    strings for some pandas operations (see the ``.agg(set)``/``.apply(set)`` note
+    in ``_assign_unit_ids_from_bga_graph``), so tests built on plain Python strings
+    can pass while the real pipeline fails.
+    """
+    df = pd.DataFrame(
+        [
+            {
+                "report_date": pd.Timestamp("2020-01-01"),
+                "unit_id_eia": pd.NA,
+                **row,
+            }
+            for row in rows
+        ]
+    )
+    return df.astype(
+        {
+            "generator_id": pd.StringDtype(),
+            "boiler_id": pd.StringDtype(),
+            "unit_id_eia": pd.StringDtype(),
+        }
+    )
 
 
 def _tied_rows(codes: tuple[str, ...]) -> list[dict]:
@@ -223,3 +254,278 @@ def test_special_case_lat_long_harvesters_round_to_one_decimal(col):
         dirty_df, clean_df, entity_id_df, ["plant_id_eia"], col, ["plant_id_eia"]
     )
     assert out[col].tolist() == [40.1]
+
+
+def test_assign_unit_ids_from_bga_graph_merges_generators_sharing_a_boiler():
+    """Two generators wired to the same boiler get the same unit_id_pudl.
+
+    This is the BGA graph's core job: a boiler is a real physical link, so any
+    generators that share one belong in the same unit regardless of what unit code,
+    if any, EIA reported for them.
+    """
+    bga_out = _bga_rows(
+        [
+            {"plant_id_eia": 1, "generator_id": "1", "boiler_id": "1A"},
+            {"plant_id_eia": 1, "generator_id": "2", "boiler_id": "1A"},
+        ]
+    )
+    out = _assign_unit_ids_from_bga_graph(bga_out)
+    unit_ids = out.set_index("generator_id")["unit_id_pudl"]
+    assert unit_ids["1"] == unit_ids["2"]
+
+
+def test_assign_unit_ids_from_bga_graph_separates_generators_with_distinct_boilers():
+    """Generators wired to different, unconnected boilers get different unit_id_pudl."""
+    bga_out = _bga_rows(
+        [
+            {"plant_id_eia": 1, "generator_id": "1", "boiler_id": "1A"},
+            {"plant_id_eia": 1, "generator_id": "2", "boiler_id": "2A"},
+        ]
+    )
+    out = _assign_unit_ids_from_bga_graph(bga_out)
+    unit_ids = out.set_index("generator_id")["unit_id_pudl"]
+    assert unit_ids["1"] != unit_ids["2"]
+
+
+def test_assign_unit_ids_from_bga_graph_resets_unit_id_counter_per_plant():
+    """unit_id_pudl values start over at 1 within each plant, not globally."""
+    bga_out = _bga_rows(
+        [
+            {"plant_id_eia": 1, "generator_id": "1", "boiler_id": "1A"},
+            {"plant_id_eia": 1, "generator_id": "2", "boiler_id": "2A"},
+            {"plant_id_eia": 2, "generator_id": "1", "boiler_id": "1A"},
+        ]
+    )
+    out = _assign_unit_ids_from_bga_graph(bga_out)
+    plant_2_unit = out[(out.plant_id_eia == 2) & (out.generator_id == "1")]
+    assert plant_2_unit["unit_id_pudl"].iloc[0] == 1
+
+
+def test_assign_unit_ids_from_bga_graph_merges_boilerless_generators_sharing_a_unit_code():
+    """Two generators with no boiler at all, but a shared EIA "Unit Code"
+    (unit_id_eia), get the same unit_id_pudl.
+
+    This is the fix for
+    `catalyst-cooperative/pudl#5778 <https://github.com/catalyst-cooperative/pudl/issues/5778>`__:
+    boilerless generators (e.g. the combustion turbines of a combined-cycle plant,
+    which have no boiler of their own) previously never became graph nodes at all,
+    so they could never be connected to their sibling generators even when EIA's
+    "Unit Code" said they belonged together.
+    """
+    bga_out = _bga_rows(
+        [
+            {
+                "plant_id_eia": 1,
+                "generator_id": "1",
+                "boiler_id": pd.NA,
+                "unit_id_eia": "UNIT1",
+            },
+            {
+                "plant_id_eia": 1,
+                "generator_id": "2",
+                "boiler_id": pd.NA,
+                "unit_id_eia": "UNIT1",
+            },
+        ]
+    )
+    out = _assign_unit_ids_from_bga_graph(bga_out)
+    unit_ids = out.set_index("generator_id")["unit_id_pudl"]
+    assert unit_ids["1"] == unit_ids["2"]
+
+
+def test_assign_unit_ids_from_bga_graph_bridges_boiler_and_unit_code_links():
+    """A unit-code link can bridge two generators that each have their own,
+    otherwise-unconnected boiler.
+
+    Generator "1" (boiler "1A") and generator "2" (boiler "2A") share no boiler, so
+    without the unit-code link they'd be in separate units; sharing unit_id_eia
+    "UNIT1" merges them into one.
+    """
+    bga_out = _bga_rows(
+        [
+            {
+                "plant_id_eia": 1,
+                "generator_id": "1",
+                "boiler_id": "1A",
+                "unit_id_eia": "UNIT1",
+            },
+            {
+                "plant_id_eia": 1,
+                "generator_id": "2",
+                "boiler_id": "2A",
+                "unit_id_eia": "UNIT1",
+            },
+        ]
+    )
+    out = _assign_unit_ids_from_bga_graph(bga_out)
+    unit_ids = out.set_index("generator_id")["unit_id_pudl"]
+    assert unit_ids["1"] == unit_ids["2"]
+
+
+def test_assign_unit_ids_from_bga_graph_unit_codes_dont_cross_plants():
+    """The same raw unit_id_eia string reported at two different plants must not
+    merge generators across plants -- unit codes are only meaningful within a
+    single plant.
+    """
+    bga_out = _bga_rows(
+        [
+            {
+                "plant_id_eia": plant_id_eia,
+                "generator_id": generator_id,
+                "boiler_id": pd.NA,
+                "unit_id_eia": "UNIT1",
+            }
+            for plant_id_eia in [1, 2]
+            for generator_id in ["1", "2"]
+        ]
+    )
+    out = _assign_unit_ids_from_bga_graph(bga_out)
+    assert len(out) == 4
+    # Each plant's counter restarts at 1, so every row being "1" reflects one unit
+    # per plant, not one merged unit spanning both plants.
+    assert (out["unit_id_pudl"] == 1).all()
+
+
+def test_assign_unit_ids_from_bga_graph_leaves_unlinked_generators_null():
+    """A generator with no boiler, and no unit code shared with another generator,
+    gets a null unit_id_pudl rather than a unit of its own.
+
+    Without a link we have no evidence of which unit the generator belongs to, and
+    giving it a unit of one would imply it is known to be disconnected from the
+    plant's other generators. This covers both a generator with no unit code at all
+    and one whose unit code no other generator at the plant reports.
+    """
+    bga_out = _bga_rows(
+        [
+            {"plant_id_eia": 1, "generator_id": "1", "boiler_id": pd.NA},
+            {
+                "plant_id_eia": 1,
+                "generator_id": "2",
+                "boiler_id": pd.NA,
+                "unit_id_eia": "UNIT2",
+            },
+        ]
+    )
+    out = _assign_unit_ids_from_bga_graph(bga_out)
+    assert len(out) == 2
+    assert out["unit_id_pudl"].isna().all()
+
+
+def test_assign_unit_ids_from_bga_graph_numbers_boiler_units_first():
+    """Units containing a boiler are numbered first, ordered by their smallest
+    boiler-linked generator, and boilerless-only units come after them.
+
+    This keeps pre-existing unit_id_pudl values (which only ever came from boiler
+    links) stable now that boilerless generators can form units too. The scenario:
+
+    * Boiler unit "M1" (boiler "B2").
+    * Boiler unit "ST1" (boiler "B1"), which boilerless generator "A0" joins via
+      the shared unit code "U1". "A0" sorts before "M1", so keying on the smallest
+      generator overall would wrongly move this unit ahead of "M1".
+    * Boilerless-only unit "AA1"/"AA2" (unit code "CC"), which sorts before both
+      boiler units but must still be numbered after them.
+
+    The rows are listed in reverse of the expected numbering, so numbering by
+    input row order would fail too.
+    """
+    bga_out = _bga_rows(
+        [
+            {
+                "plant_id_eia": 1,
+                "generator_id": "AA2",
+                "boiler_id": pd.NA,
+                "unit_id_eia": "CC",
+            },
+            {
+                "plant_id_eia": 1,
+                "generator_id": "AA1",
+                "boiler_id": pd.NA,
+                "unit_id_eia": "CC",
+            },
+            {
+                "plant_id_eia": 1,
+                "generator_id": "A0",
+                "boiler_id": pd.NA,
+                "unit_id_eia": "U1",
+            },
+            {
+                "plant_id_eia": 1,
+                "generator_id": "ST1",
+                "boiler_id": "B1",
+                "unit_id_eia": "U1",
+            },
+            {"plant_id_eia": 1, "generator_id": "M1", "boiler_id": "B2"},
+        ]
+    )
+    out = _assign_unit_ids_from_bga_graph(bga_out)
+    unit_ids = out.set_index("generator_id")["unit_id_pudl"].to_dict()
+    assert unit_ids == {"M1": 1, "ST1": 2, "A0": 2, "AA1": 3, "AA2": 3}
+
+
+def test_assign_unit_ids_from_bga_graph_ignores_input_row_order():
+    """Shuffling the input rows must not change any generator's unit_id_pudl.
+
+    unit_id_pudl values are persisted outside the ETL (e.g. the record_id_eia values
+    in the EIA-FERC1 record linkage training data embed them), so numbering that
+    depended on row order would silently break those references between runs.
+    """
+    bga_out = _bga_rows(
+        [
+            {
+                "plant_id_eia": 1,
+                "generator_id": f"G{i}",
+                "boiler_id": f"B{i // 2}",
+                "unit_id_eia": f"U{i // 4}",
+            }
+            for i in range(12)
+        ]
+        + [
+            {
+                "plant_id_eia": 1,
+                "generator_id": f"CT{i}",
+                "boiler_id": pd.NA,
+                "unit_id_eia": f"CC{i // 2}",
+            }
+            for i in range(6)
+        ]
+    )
+    expected = (
+        _assign_unit_ids_from_bga_graph(bga_out)
+        .sort_values(["generator_id", "boiler_id"])
+        .reset_index(drop=True)
+    )
+    for seed in range(5):
+        shuffled = bga_out.sample(frac=1, random_state=seed)
+        out = (
+            _assign_unit_ids_from_bga_graph(shuffled)
+            .sort_values(["generator_id", "boiler_id"])
+            .reset_index(drop=True)
+        )
+        pd.testing.assert_frame_equal(out, expected)
+
+
+def test_assign_unit_ids_from_bga_graph_logs_multiple_eia_unit_codes(caplog):
+    """A unit_id_pudl spanning more than one raw unit_id_eia value logs a warning.
+
+    This happens when two generators share a boiler (so the graph merges them into
+    one unit_id_pudl) but EIA reported different unit codes for them -- a data-quality
+    inconsistency worth flagging, not an error worth raising on.
+    """
+    bga_out = _bga_rows(
+        [
+            {
+                "plant_id_eia": 1,
+                "generator_id": "1",
+                "boiler_id": "1A",
+                "unit_id_eia": "UNIT1",
+            },
+            {
+                "plant_id_eia": 1,
+                "generator_id": "2",
+                "boiler_id": "1A",
+                "unit_id_eia": "UNIT2",
+            },
+        ]
+    )
+    _assign_unit_ids_from_bga_graph(bga_out)
+    assert "Multiple EIA unit codes" in caplog.text
