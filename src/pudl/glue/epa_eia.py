@@ -133,6 +133,13 @@ def match_generators(camd: pd.DataFrame, eia_gen: pd.DataFrame) -> pd.DataFrame:
             )
             eia_rem["mod_eia_generator_id"] = eia_rem["generator_id"].map(modifier)
 
+        camd_rem["mod_camd_generator_id"] = camd_rem["mod_camd_generator_id"].astype(
+            "string"
+        )
+        eia_rem["mod_eia_generator_id"] = eia_rem["mod_eia_generator_id"].astype(
+            "string"
+        )
+
         merged = camd_rem.merge(
             eia_rem,
             left_on=["plant_id_epa", "mod_camd_generator_id"],
@@ -175,6 +182,15 @@ def match_boilers(camd: pd.DataFrame, eia_boiler: pd.DataFrame) -> pd.DataFrame:
             )
             eia_rem["mod_eia_boiler_id"] = eia_rem["boiler_id"].map(modifier)
             eia_rem["mod_eia_generator_id"] = eia_rem["generator_id"].map(modifier)
+
+        camd_rem["mod_camd_unit_id"] = camd_rem["mod_camd_unit_id"].astype("string")
+        camd_rem["mod_camd_generator_id"] = camd_rem["mod_camd_generator_id"].astype(
+            "string"
+        )
+        eia_rem["mod_eia_boiler_id"] = eia_rem["mod_eia_boiler_id"].astype("string")
+        eia_rem["mod_eia_generator_id"] = eia_rem["mod_eia_generator_id"].astype(
+            "string"
+        )
 
         merged = camd_rem.merge(
             eia_rem,
