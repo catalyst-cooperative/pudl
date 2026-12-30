@@ -29,6 +29,8 @@ Documentation
 * Pointed the table links in the :doc:`FERC Form 1 data dictionary
   <data_dictionaries/ferc1_db>` at the current PUDL Data Viewer table previews, and
   removed the note saying they were not working. See PR :pr:`5870`.
+* Added description of EPA plants in :ref:`core_eia__entity_plants` table
+  description. See :issue:`5791` and :pr:`5943`.
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -43,6 +45,7 @@ New Data Tests & Validations
   :issue:`5717` and PR :pr:`5725`.
 * Validated that ratios and fractions are between 0 and 1 across all PUDL tables.
   See PR :pr:`5899`.
+* Added 0-100 bounds tests for percentage columns in PUDL tables. See PR :pr:`5902`.
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^

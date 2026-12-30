@@ -283,6 +283,12 @@ sources:
                     weight_column: fuel_received_units
           - name: sulfur_content_pct
             data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 10.0
+                  config:
+                    error_if: ">13"
               - expect_quantile_constraints:
                   arguments:
                     row_condition: fuel_type_code_pudl='coal'
@@ -294,6 +300,12 @@ sources:
                     weight_column: fuel_received_units
           - name: ash_content_pct
             data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 25.0
+                  config:
+                    error_if: ">12000"
               - expect_quantile_constraints:
                   arguments:
                     row_condition: energy_source_code='BIT'
@@ -343,6 +355,12 @@ sources:
                     weight_column: fuel_received_units
           - name: moisture_content_pct
             data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 100.0
+                  config:
+                    error_if: ">12"
               - expect_quantile_constraints:
                   arguments:
                     row_condition: energy_source_code='BIT'
