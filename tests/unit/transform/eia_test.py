@@ -15,8 +15,8 @@ from pudl.settings import (
 )
 from pudl.transform.eia import (
     SPECIAL_CASE_HARVESTERS,
-    _compile_all_entity_records,
     _assign_unit_ids_from_bga_graph,
+    _compile_all_entity_records,
     _restrict_years,
     find_timezone,
     occurrence_consistency,
