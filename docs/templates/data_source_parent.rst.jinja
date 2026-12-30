@@ -67,6 +67,19 @@ data.
 {% endfor %}
 {%- endif %}
 
+{#
+Optional sections. A child template fills in a section by overriding its block. Any
+section that it doesn't fill in is left out of the page, heading and all.
+
+Jinja can't test whether a block has been overridden, so each section below:
+
+1. Renders its block, which is empty here, into a variable with
+   {% set x %}{% block x %}{% endblock %}{% endset %}.
+2. Prints its heading and the variable only if the variable isn't blank.
+
+To add an optional section, copy the pattern. Don't put default text in the block,
+since then the section would appear on every page.
+#}
 {% set background %}{% block background %}{% endblock %}{% endset -%}
 {% if background.strip() %}
 Background
