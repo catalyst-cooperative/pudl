@@ -22840,6 +22840,14 @@ Primary key:
 > this process.
 > All tables downstream of this one inherit the canonical values established here.
 
+> This table also includes ~78 plants that appear in EPA CEMS but are never reported
+> in the EIA-860 or EIA-923 data that PUDL processes, mostly because they retired
+> before EIA coverage begins or because they don’t report to EIA. We use this table
+> as the canonical source for all EIA plant IDs - including those which are reported in
+> EPA CEMS tables. The names, states, and coordinates for these extra plants were compiled
+> manually (mostly from EPA CAMD) for this purpose and their other attribute columns are
+> left null. These plants have no records in [core_eia860_\_scd_plants](#core-eia860-scd-plants).
+
 ### Access methods
 
 * [Browse and query this table online](https://data.catalyst.coop/preview/pudl/core_eia__entity_plants)

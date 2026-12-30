@@ -15,7 +15,7 @@
         gtag('config', 'G-EXWBBTVMWK');
     </script>
     
-    <title>pudl.metadata.resources.eia &#8212; PUDL 2026.12.1.dev22 documentation</title>
+    <title>pudl.metadata.resources.eia &#8212; PUDL 2026.12.1.dev23 documentation</title>
   
   
   
@@ -48,7 +48,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../../_static/documentation_options.js?v=695822b1"></script>
+    <script src="../../../../_static/documentation_options.js?v=c01856d7"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -496,8 +496,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev22 documentation - Home"/>
-    <img src="../../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev22 documentation - Home"/>
+    <img src="../../../../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev23 documentation - Home"/>
+    <img src="../../../../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev23 documentation - Home"/>
   
   
 </a></div>
@@ -1630,7 +1630,15 @@ window.runMermaid = runMermaid;</script>
     <span class="s2">"core_eia__entity_plants"</span><span class="p">:</span> <span class="p">{</span>
         <span class="s2">"description"</span><span class="p">:</span> <span class="p">{</span>
             <span class="s2">"additional_summary_text"</span><span class="p">:</span> <span class="s2">"plants, compiled from across all EIA-860 and EIA-923 data."</span><span class="p">,</span>
-            <span class="s2">"additional_details_text"</span><span class="p">:</span> <span class="n">canonical_harvested_details</span><span class="p">(</span><span class="s2">"plants"</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span>
+            <span class="s2">"additional_details_text"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"""</span><span class="si">{</span><span class="n">canonical_harvested_details</span><span class="p">(</span><span class="s2">"plants"</span><span class="p">,</span><span class="w"> </span><span class="kc">True</span><span class="p">)</span><span class="si">}</span>
+
+<span class="s2">This table also includes ~78 plants that appear in EPA CEMS but are never reported</span>
+<span class="s2">in the EIA-860 or EIA-923 data that PUDL processes, mostly because they retired</span>
+<span class="s2">before EIA coverage begins or because they don't report to EIA. We use this table</span>
+<span class="s2">as the canonical source for all EIA plant IDs - including those which are reported in</span>
+<span class="s2">EPA CEMS tables. The names, states, and coordinates for these extra plants were compiled</span>
+<span class="s2">manually (mostly from EPA CAMD) for this purpose and their other attribute columns are</span>
+<span class="s2">left null. These plants have no records in :ref:`core_eia860__scd_plants`."""</span><span class="p">,</span>
             <span class="s2">"usage_warnings"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"harvested"</span><span class="p">],</span>
         <span class="p">},</span>
         <span class="s2">"schema"</span><span class="p">:</span> <span class="p">{</span>

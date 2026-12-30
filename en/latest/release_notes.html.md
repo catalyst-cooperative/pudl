@@ -20,6 +20,8 @@
 
 * Pointed the table links in the [FERC Form 1 data dictionary](data_dictionaries/ferc1_db.html.md) at the current PUDL Data Viewer table previews, and
   removed the note saying they were not working. See PR [#5870](https://github.com/catalyst-cooperative/pudl/pull/5870).
+* Added description of EPA plants in [core_eia_\_entity_plants](data_dictionaries/pudl_db.html.md#core-eia-entity-plants) table
+  description. See [#5791](https://github.com/catalyst-cooperative/pudl/issues/5791) and [#5943](https://github.com/catalyst-cooperative/pudl/pull/5943).
 
 ### New Data Tests & Validations
 

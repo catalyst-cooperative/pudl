@@ -19,7 +19,7 @@
 <link rel="alternate" type="text/markdown" title="Markdown version of this page" href="pudl_db.html.md" />
 <link rel="alternate" type="text/markdown" href="pudl_db.html.md">
 <link rel="describedby" href="llms.txt">
-    <title>PUDL Data Dictionary &#8212; PUDL 2026.12.1.dev22 documentation</title>
+    <title>PUDL Data Dictionary &#8212; PUDL 2026.12.1.dev23 documentation</title>
   
   
   
@@ -52,7 +52,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=695822b1"></script>
+    <script src="../_static/documentation_options.js?v=c01856d7"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
@@ -144,8 +144,8 @@
       
     
     
-    <img src="../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev22 documentation - Home"/>
-    <img src="../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev22 documentation - Home"/>
+    <img src="../_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev23 documentation - Home"/>
+    <img src="../_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev23 documentation - Home"/>
   
   
 </a></div>
@@ -43206,6 +43206,13 @@ inconsistently across the original EIA tables, then it will show up as a
 null value. See <a class="reference internal" href="../methodology/entity_resolution.html"><span class="doc">Entity Resolution</span></a> for a conceptual overview of
 this process.
 All tables downstream of this one inherit the canonical values established here.</p>
+<p>This table also includes ~78 plants that appear in EPA CEMS but are never reported
+in the EIA-860 or EIA-923 data that PUDL processes, mostly because they retired
+before EIA coverage begins or because they don’t report to EIA. We use this table
+as the canonical source for all EIA plant IDs - including those which are reported in
+EPA CEMS tables. The names, states, and coordinates for these extra plants were compiled
+manually (mostly from EPA CAMD) for this purpose and their other attribute columns are
+left null. These plants have no records in <a class="reference internal" href="#core-eia860-scd-plants"><span class="std std-ref">core_eia860__scd_plants</span></a>.</p>
 </div></blockquote>
 </section>
 <section id="id1012">
