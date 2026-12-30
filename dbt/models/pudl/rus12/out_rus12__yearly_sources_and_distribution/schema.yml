@@ -130,7 +130,7 @@ sources:
           - name: source_of_energy
           - name: net_energy_received_mwh
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
                   row_condition: source_of_energy != 'net_interchange'
@@ -138,9 +138,9 @@ sources:
                     error_if: ">22"
           - name: cost
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
                   row_condition: net_energy_received_mwh >= 0
                   config:
-                    error_if: ">8"
+                    error_if: ">9"

@@ -41,6 +41,10 @@ New Data Tests & Validations
   and other credits (61). Lines 34d and 46 subtract some of their inputs, so they
   use ``negative_subcomponents_list``. All six pass with no exceptions. See issue
   :issue:`5717` and PR :pr:`5725`.
+* Replaced ``expect_column_min_to_be_between`` with
+  ``expect_column_values_to_be_between`` in the 92 tests that set an ``error_if`` row
+  limit. The minimum test returns at most one row, so those limits could never be
+  exceeded. See PR :pr:`PRNUM`.
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^

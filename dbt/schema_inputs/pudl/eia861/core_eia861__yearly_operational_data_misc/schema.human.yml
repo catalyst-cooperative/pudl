@@ -19,40 +19,40 @@ sources:
                     min_value: 0.0
           - name: consumed_by_respondent_without_charge_mwh
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
                     error_if: ">5"
           - name: exchange_energy_delivered_mwh
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
                     error_if: ">6"
           - name: exchange_energy_received_mwh
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
                     error_if: ">7"
           - name: furnished_without_charge_mwh
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
                     error_if: ">2"
           - name: net_generation_mwh
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
-                    error_if: ">331"
+                    error_if: ">338"
           - name: net_wheeled_power_mwh
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
-                    error_if: ">63"
+                    error_if: ">65"
           - name: retail_sales_mwh
             data_tests:
               - dbt_expectations.expect_column_min_to_be_between:
@@ -60,7 +60,7 @@ sources:
                     min_value: 0.0
           - name: sales_for_resale_mwh
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
                     error_if: ">4"
@@ -76,7 +76,7 @@ sources:
                     min_value: 0
           - name: total_energy_losses_mwh
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0
                     error_if: ">18"
@@ -97,7 +97,7 @@ sources:
                     min_value: 0
           - name: wholesale_power_purchases_mwh
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0
                     error_if: ">1"
