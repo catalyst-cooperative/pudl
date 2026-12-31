@@ -225,6 +225,7 @@ FieldNamespace = Literal[
     "eia",
     "eiaaeo",
     "eiaapi",
+    "epacampdfacility",
     "epacems",
     "epamats",
     "ferc",
@@ -257,6 +258,7 @@ EtlGroup = Literal[
     "eia930",
     "eiaaeo",
     "entity_eia",
+    "epacampdfacility",
     "epacems",
     "epamats",
     "entity_ferc",
@@ -3105,7 +3107,6 @@ FERCEQR_PACKAGE = Package.from_resource_ids(
 
 PUDL_SOURCES_WITHOUT_TABLES: tuple[str, ...] = (
     "eia757a",
-    "epacampdfacility",
     "ferc2",
     "ferc6",
     "ferc60",

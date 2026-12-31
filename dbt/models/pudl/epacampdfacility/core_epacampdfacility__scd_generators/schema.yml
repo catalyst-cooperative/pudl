@@ -1,0 +1,13 @@
+version: 2
+sources:
+  - name: pudl
+    tables:
+      - name: core_epacampdfacility__scd_generators
+        data_tests:
+          - expect_columns_not_all_null
+          - check_row_counts_per_partition
+        columns:
+          - name: plant_id_epa
+          - name: generator_id_epa
+          - name: report_year
+          - name: nameplate_capacity_mw

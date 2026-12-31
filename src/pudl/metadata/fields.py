@@ -102,10 +102,59 @@ REPORTING_FREQUENCY_CODE_DESCRIPTION: str = (
 
 
 FIELD_METADATA: dict[str, dict[str, Any]] = {
+    "commercial_operation_date": {
+        "type": "date",
+        "description": "Date the unit began commercial operation.",
+    },
     "delivered_gas_heat_content_mmbtu_per_mcf": {
         "description": "The average annual heat content of gas delivered directly to consumers.",
         "unit": "MMBtu / Mcf",
         "type": "number",
+    },
+    "epa_region_name": {
+        "type": "string",
+        "description": "EPA region name.",
+        "constraints": {
+            "enum": [
+                "new_england",
+                "new_york",
+                "mid_atlantic",
+                "southeast",
+                "great_lakes",
+                "south_central",
+                "midwest",
+                "mountains_and_plains",
+                "pacific_southwest",
+                "pacific_northwest",
+            ]
+        },
+    },
+    "max_hourly_hi_rate_mmbtu_hr": {
+        "type": "number",
+        "unit": "MMBtu/h",
+        "description": "Maximum hourly heat input rate.",
+    },
+    "nameplate_capacity_mw": {
+        "type": "number",
+        "unit": "MW",
+        "description": "Nameplate capacity of the generator.",
+    },
+    "nox_phase": {
+        "type": "string",
+        "description": "NOx phase under the Acid Rain Program.",
+        "constraints": {
+            "enum": [
+                "early_election",
+                "phase_2_group_1",
+                "phase_1_group_1",
+                "phase_2_group_2",
+            ]
+        },
+    },
+    "operating_status": {
+        "type": "string",
+        "description": "Operating status of the unit.",
+        "constraints": {"enum": ["operating", "retired", "long_term_cold_storage"]},
     },
     "operational_consumption_facility_space_heat_mcf": {
         "description": (
@@ -169,6 +218,19 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
         "unit": "Mcf",
         "type": "number",
     },
+    "owner_operator": {
+        "type": "string",
+        "description": (
+            "Owner and operator of the emissions unit, as reported by EPA CAMD. "
+            "Free-form string combining owner and operator names, pipe-separated "
+            "(``|``), each annotated with its role in parentheses (e.g. "
+            "``(Owner)``, ``(Operator)``, ``(Owner/Operator)``). A unit may list "
+            "multiple owners, and names may carry an ``(Ended <date>)`` annotation "
+            "marking the end of an ownership period. The string is not normalized: "
+            "the same entity may appear with different spellings or annotations "
+            "across years, and the value may differ between units of the same plant."
+        ),
+    },
     "producer_lease_use_mcf": {
         "description": (
             "The total volume of gas used in the company's well, field and lease operations. This field should only be reported by producers. Reference conditions for measurement are 14.73 psia and 60° Fahrenheit."
@@ -210,6 +272,27 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
         ),
         "unit": "Mcf",
         "type": "number",
+    },
+    "program_code": {
+        "type": "string",
+        "description": "EPA emissions trading program code(s) the unit reports under.",
+    },
+    "so2_phase": {
+        "type": "string",
+        "description": "SO2 phase under the Acid Rain Program.",
+        "constraints": {
+            "enum": [
+                "phase_2",
+                "table_1",
+                "substitution",
+                "opt_in",
+                "compensating",
+            ]
+        },
+    },
+    "source_category": {
+        "type": "string",
+        "description": "Source category of the facility (e.g. Electric Utility).",
     },
     "total_disposition_mcf": {
         "description": (
@@ -8740,7 +8823,40 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
     },
     "unit_type": {
         "type": "string",
-        "description": "Type of emissions unit (e.g. boiler, combustion turbine).",
+        "description": (
+            "Type of emissions unit (e.g. boiler, combustion turbine). "
+            "Start and end date annotations (e.g. ``(Started May 04, 2010)``) "
+            "are stripped. When a unit changes type mid-year, the raw value "
+            "reports both types (e.g. ``old (Ended ...), new (Started ...)``); "
+            "the old type is kept for the transition year and the new type "
+            "appears in subsequent years."
+        ),
+        "constraints": {
+            "enum": [
+                "combustion_turbine",
+                "dry_bottom_wall_fired_boiler",
+                "combined_cycle",
+                "tangentially_fired",
+                "cyclone_boiler",
+                "other_boiler",
+                "stoker",
+                "circulating_fluidized_bed_boiler",
+                "cell_burner_boiler",
+                "dry_bottom_vertically_fired_boiler",
+                "wet_bottom_wall_fired_boiler",
+                "dry_bottom_turbo_fired_boiler",
+                "arch_fired_boiler",
+                "wet_bottom_vertically_fired_boiler",
+                "wet_bottom_turbo_fired_boiler",
+                "integrated_gasification_combined_cycle",
+                "bubbling_fluidized_bed_boiler",
+                "process_heater",
+                "internal_combustion_engine",
+                "cement_kiln",
+                "other_turbine",
+                "pressurized_fluidized_bed_boiler",
+            ]
+        },
     },
     "uprate_derate_completed_date": {
         "type": "date",

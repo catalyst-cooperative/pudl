@@ -1,0 +1,20 @@
+version: 2
+sources:
+  - name: pudl
+    tables:
+      - name: core_epacampdfacility__entity_plants
+        data_tests:
+          - expect_columns_not_all_null
+          - check_row_counts_per_partition
+        columns:
+          - name: plant_id_epa
+          - name: plant_name_epa
+          - name: state
+          - name: state_id_fips
+          - name: county
+          - name: county_id_fips
+          - name: latitude
+          - name: longitude
+          - name: source_category
+          - name: epa_region_name
+          - name: nerc_region

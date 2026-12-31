@@ -228,6 +228,7 @@ class ZenodoDoiSettings(BaseSettings):
     eiaaeo: ZenodoDoi
     eiaapi: ZenodoDoi
     epacamd_eia: ZenodoDoi
+    epacampdfacility: ZenodoDoi
     epacems: ZenodoDoi
     epamats: ZenodoDoi
     ferc1: ZenodoDoi
