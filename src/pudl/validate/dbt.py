@@ -4,6 +4,7 @@ import io
 import json
 import logging
 import os
+import re
 from collections import Counter
 from contextlib import chdir, contextmanager, redirect_stdout
 from pathlib import Path
@@ -100,6 +101,15 @@ def __get_failed_nodes(results: RunExecutionResult) -> list[GenericTestNode]:
     return failed_nodes
 
 
+def _strip_dbt_timestamps(dbt_output: str) -> str:
+    """Remove the timestamp that dbt puts at the start of each log message.
+
+    Only the first line of a multi-line message (e.g. one that includes a test's
+    description) has a timestamp, so the other lines need to be left alone.
+    """
+    return re.sub(r"^\d{2}:\d{2}:\d{2} ", "", dbt_output, flags=re.MULTILINE)
+
+
 def __get_quantile_contexts(
     nodes: list[GenericTestNode], dbt: dbtRunner, dbt_dir: Path
 ) -> list[NodeContext]:
@@ -143,9 +153,10 @@ def __get_quantile_contexts(
             dbt.invoke(cmd)
 
         context_lines = buffer.getvalue().split("\n")
-        no_header = context_lines[3:]
-        no_timestamp = [line.split(" ", 1)[-1] for line in no_header]
-        contexts.append(NodeContext(name=node.name, context="\n".join(no_timestamp)))
+        no_header = "\n".join(context_lines[3:])
+        contexts.append(
+            NodeContext(name=node.name, context=_strip_dbt_timestamps(no_header))
+        )
     return contexts
 
 
@@ -206,7 +217,8 @@ def build_with_context(
 
     weighted_quantile_failures, compiled_sql_failures = [], []
     for node in failed_nodes:
-        if "expect_quantile_constraints_" in node.name:
+        # Don't rely on the name of the node, since tests can be given custom names.
+        if node.test_metadata.name == "expect_quantile_constraints":
             weighted_quantile_failures.append(node)
         else:
             compiled_sql_failures.append(node)

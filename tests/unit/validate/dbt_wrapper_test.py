@@ -1,7 +1,7 @@
 import dagster as dg
 import pytest
 
-from pudl.validate.dbt import dagster_to_dbt_selection
+from pudl.validate.dbt import _strip_dbt_timestamps, dagster_to_dbt_selection
 
 
 @pytest.fixture(scope="session")
@@ -75,3 +75,19 @@ def test_dagster_to_dbt_selection(
     )
     expected = dbt_selection
     assert sorted(observed.split(" ")) == sorted(expected.split(" "))
+
+
+def test_strip_dbt_timestamps():
+    """Lines which don't start with a timestamp should be left alone."""
+    dbt_output = (
+        "04:18:39  column: capacity_factor\n"
+        "04:18:39  description: Changed at 12:30:00 to permit passing in\n"
+        "etl-fast. Keep an eye on this.\n"
+        "04:18:39   quantile |     value"
+    )
+    assert _strip_dbt_timestamps(dbt_output) == (
+        " column: capacity_factor\n"
+        " description: Changed at 12:30:00 to permit passing in\n"
+        "etl-fast. Keep an eye on this.\n"
+        "  quantile |     value"
+    )
