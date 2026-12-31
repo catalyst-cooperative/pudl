@@ -87,7 +87,7 @@ sources:
                     and 1.
           - name: gross_load_mw
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
                   description: |-
@@ -95,7 +95,7 @@ sources:
                     the transform, so all remaining values should be non-negative.
           - name: heat_content_mmbtu
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
                   config:

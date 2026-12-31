@@ -83,7 +83,7 @@ sources:
           - name: patronage_type
           - name: patronage_report_year
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
                   config:
@@ -91,7 +91,7 @@ sources:
                   description: FL0026 and OH0071 each report one negative value. Investigate.
           - name: patronage_cumulative
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: is_total

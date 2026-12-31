@@ -33,7 +33,7 @@ sources:
           - name: borrower_id_rus
           - name: employees_fte_num
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
               - expect_column_change_within_ratio:
@@ -46,7 +46,7 @@ sources:
                     error_if: ">50"
           - name: employee_hours_worked_regular_time
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
               - expect_column_change_within_ratio:
@@ -59,12 +59,12 @@ sources:
                     error_if: ">50"
           - name: employee_hours_worked_over_time
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: payroll_expensed
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
               - expect_column_change_within_ratio:
@@ -77,7 +77,7 @@ sources:
                     error_if: ">100"
           - name: payroll_capitalized
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
               - expect_column_change_within_ratio:
@@ -90,6 +90,6 @@ sources:
                     error_if: ">300"
           - name: payroll_other
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
