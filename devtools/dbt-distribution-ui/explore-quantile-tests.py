@@ -156,12 +156,14 @@ def ui_memory(mo):
     return (
         choices,
         get_location,
+        get_order,
         get_presets,
         get_seed,
         get_version,
         go_to,
         open_link,
         remember,
+        set_order,
         set_presets,
         set_seed,
         set_version,
@@ -445,7 +447,7 @@ def read_distribution(
         mo.callout("There's no data here, so its constraints fail.", kind="danger"),
     )
     years = sorted(by_year["part"].drop_nulls().unique()) if year else []
-    return by_year, constraints, results, years
+    return by_year, column_types, constraints, read, results, years
 
 
 @app.cell(column=0, hide_code=True)
@@ -516,6 +518,7 @@ def show_contents(log_switch, mo, reload_button):
         "history": "How it changed over time",
         "years": "Leave out or repeat years",
         "random": "Try some of the years",
+        "contributors": "Who it comes from",
     }
 
     def section_heading(name, text):
@@ -694,6 +697,7 @@ def chart_helpers(
         edges,
         fine_edges,
         log_scale,
+        make_table,
         outcome,
         share_beyond,
         shares,
@@ -1169,6 +1173,426 @@ def show_random_years(
                 f"Each small dot is a quantile in one of the {N_TRIES} tries, and it's red if it "
                 "fails. If the dots are spread out, the years are very different from each other, "
                 "and narrow limits won't last. With fewer years in each try, they spread out more."
+            ),
+        ]
+    )
+
+
+@app.cell(column=1, hide_code=True)
+def choose_contributors(
+    choices,
+    column_types,
+    group_by,
+    mo,
+    remember,
+    table,
+    tc,
+):
+    _entities = tc.list_entities(column_types, tc.find_metadata(table), group_by)
+    _name = ("entity", table)
+    entity_picker = (
+        mo.ui.dropdown(
+            _entities,
+            value=choices.get(_name, _entities[0])
+            if choices.get(_name, _entities[0]) in _entities
+            else _entities[0],
+            allow_select_none=False,
+            searchable=True,
+            on_change=remember(_name),
+        )
+        if _entities
+        else None
+    )
+    n_largest_slider = mo.ui.slider(
+        5,
+        30,
+        value=choices.get("n largest", 10),
+        show_value=True,
+        label="How many to list",
+        on_change=remember("n largest"),
+    )
+    keep_picker = mo.ui.radio(
+        ["Leave them out", "Only include them"],
+        value=choices.get("keep", "Leave them out"),
+        inline=True,
+        on_change=remember("keep"),
+    )
+    return entity_picker, keep_picker, n_largest_slider
+
+
+@app.cell(column=1, hide_code=True)
+def read_contributors(entity_picker, mo, outcome, read, section_heading):
+    _heading = section_heading(
+        "contributors",
+        "If a few contributors have most of the weight, then the constraints are mostly testing "
+        "those, and could fail when one of them changes or stops reporting.",
+    )
+    mo.stop(
+        entity_picker is None,
+        mo.vstack(
+            [
+                _heading,
+                outcome(
+                    None, "This table has no column that says who reported the data."
+                ),
+            ]
+        ),
+    )
+    by_entity = read(entity_picker.value)
+    mo.vstack(
+        [
+            _heading,
+            mo.Html(
+                "<div class='breadcrumbs group-data'><span>Group the data by</span>"
+                "<span data-tooltip='Choose any column that says who or where the data comes "
+                f"from'>{entity_picker}</span></div>"
+            ),
+        ]
+    )
+    return (by_entity,)
+
+
+@app.cell(column=1, hide_code=True)
+def list_contributors(
+    by_entity,
+    constraints,
+    ds,
+    n_largest_slider,
+    pl,
+    qc,
+    results,
+):
+    _failures = (
+        qc.leave_one_out(by_entity, constraints, n_largest_slider.value)
+        .filter(~pl.col("passes"))
+        .group_by("left_out")
+        .agg(fails=pl.col("quantile").sort().cast(pl.String).str.join(", "))
+    )
+    unsorted_largest = (
+        ds.quantiles_by_part(by_entity, sorted({*results["quantile"], 0.5}))
+        .sort("share", "part", descending=[True, False])
+        .head(n_largest_slider.value)
+        .join(_failures, left_on="part", right_on="left_out", how="left")
+        .with_columns(pl.col("part").fill_null("Unknown"))
+    )
+    n_entities = by_entity["part"].n_unique()
+    return n_entities, unsorted_largest
+
+
+@app.cell(column=1, hide_code=True)
+def choose_contributors_to_change(
+    category,
+    choices,
+    entity_picker,
+    get_order,
+    mo,
+    test_key,
+    unsorted_largest,
+):
+    # Make new boxes whenever the order changes. If the old ones moved to other rows, marimo
+    # would connect them to each other, and checking one would check another one too.
+    _order, _descending = get_order()
+    largest = unsorted_largest.sort(
+        _order, "part", descending=[_descending, False], nulls_last=True
+    )
+    _parts = largest["part"].to_list()
+    _name = ("contributors", test_key, category, entity_picker.value)
+    _saved = choices.get(_name, [])
+    contributor_boxes = mo.ui.array(
+        [mo.ui.checkbox(value=part in _saved) for part in _parts],
+        on_change=lambda values: choices.update(
+            {_name: [part for part, chosen in zip(_parts, values) if chosen]}
+        ),
+    )
+    return contributor_boxes, largest
+
+
+@app.cell(column=1, hide_code=True)
+def choose_order(get_order, mo, set_order, units):
+    _order, _descending = get_order()
+
+    def _make_heading(name, text):
+        """Make a heading that sorts the table when it's clicked."""
+        arrow = (" ↓" if _descending else " ↑") if name == _order else ""
+        return mo.ui.button(
+            label=f"{text}{arrow}",
+            tooltip="Sort by this",
+            # Start with the largest numbers, but the first names.
+            on_change=lambda _: set_order(
+                (name, not _descending if name == _order else name != "part")
+            ),
+        )
+
+    order_buttons = mo.ui.dictionary(
+        {
+            name: _make_heading(name, text)
+            for name, text in {
+                "part": "Contributor",
+                "share": f"% of {units}",
+                "records": "Records",
+                "q0.5": "Median",
+            }.items()
+        }
+    )
+    return (order_buttons,)
+
+
+@app.cell(column=1, hide_code=True)
+def show_contributors(
+    COLORS,
+    axis,
+    by_entity,
+    contributor_boxes,
+    ds,
+    format_number,
+    format_share,
+    html,
+    largest,
+    mo,
+    n_entities,
+    n_largest_slider,
+    order_buttons,
+    outcome,
+    pl,
+    rr,
+    small_edges,
+    units,
+    x_title,
+):
+    _curves = ds.smooth_parts(
+        by_entity.with_columns(pl.col("part").fill_null("Unknown")).filter(
+            pl.col("part").is_in(largest["part"].to_list())
+        ),
+        small_edges,
+        sigma=1.5,
+    )
+    _tallest = rr.find_tallest(_curves)
+    _ticks = axis.ticks(4)
+
+    def _make_row(row, box):
+        name = row["part"]
+        quantiles = "".join(
+            f"\nQuantile {name[1:]}: {format_number(row[name])}"
+            for name in row
+            if name.startswith("q")
+        )
+        ridge = rr.draw_ridge(
+            _curves.filter(pl.col("part") == name),
+            axis,
+            _tallest,
+            COLORS["part"],
+            tooltip=f"{name}{quantiles}",
+            ticks=_ticks,
+        )
+        return (
+            f"<tr><td>{box}</td>"
+            f"<th data-tooltip='{html.escape(name, quote=True)}'>{html.escape(name)}</th>"
+            f"<td>{format_share(row['share'])}</td><td>{row['records']:,}</td>"
+            f"<td>{format_number(row['q0.5'])}</td>"
+            f"<td>{row['fails'] or '–'}</td><td>{ridge}</td></tr>"
+        )
+
+    _rows = "".join(
+        _make_row(row, box)
+        for row, box in zip(largest.iter_rows(named=True), contributor_boxes)
+    )
+    _headings = "".join(f"<th>{button}</th>" for button in order_buttons.values())
+    mo.vstack(
+        [
+            mo.hstack(
+                [
+                    outcome(
+                        None,
+                        f"The largest {len(largest)} of {n_entities:,} have "
+                        f"{format_share(largest['share'].sum())} of the {units}.",
+                    ),
+                    n_largest_slider,
+                ],
+                justify="space-between",
+                wrap=True,
+            ),
+            mo.Html(
+                "<div class='fits-contributors'><table class='ridge-table contributors'><thead><tr><th></th>"
+                f"{_headings}<th data-tooltip='Quantiles that would fail if this contributor "
+                "were missing'>Fails without it</th><th>Shape</th></tr></thead>"
+                f"<tbody>{_rows}</tbody><tfoot><tr>{'<td></td>' * 6}"
+                f"<td>{rr.draw_axis(axis, _ticks, x_title)}</td></tr></tfoot></table></div>"
+            ),
+        ]
+    )
+
+
+@app.cell(column=1, hide_code=True)
+def show_without_contributors(
+    by_entity,
+    compare,
+    contributor_boxes,
+    keep_picker,
+    largest,
+    mo,
+    qc,
+):
+    _chosen = [
+        None if name == "Unknown" else name
+        for name, is_chosen in zip(largest["part"], contributor_boxes.value)
+        if is_chosen
+    ]
+    _others = [
+        part for part in by_entity["part"].unique().to_list() if part not in _chosen
+    ]
+    _is_removed = keep_picker.value == "Leave them out"
+    _count = f"{len(_chosen)} contributor{'' if len(_chosen) == 1 else 's'}"
+    mo.vstack(
+        [
+            mo.Html(
+                "<h3 class='subsection'>What if some of these were missing?</h3>"
+                "<p>Check their boxes in the table above.</p>"
+            ),
+            *(
+                [
+                    keep_picker,
+                    compare(
+                        qc.reweight_parts(
+                            by_entity,
+                            dict.fromkeys(_chosen if _is_removed else _others, 0),
+                        ),
+                        f"{'Without' if _is_removed else 'Only'} {_count}",
+                    ),
+                ]
+                if _chosen
+                else []
+            ),
+        ]
+    )
+
+
+@app.cell(column=1, hide_code=True)
+def choose_range(
+    by_year,
+    category,
+    choices,
+    dist,
+    edges,
+    log_scale,
+    mo,
+    np,
+    remember,
+    test_key,
+):
+    _name = ("range", test_key, category, log_scale)
+    # Don't round these. The slider always puts its steps at equal distances, so if their values
+    # weren't evenly spaced, its handles wouldn't line up with the histogram.
+    _steps = (np.geomspace if log_scale else np.linspace)(
+        edges[0], edges[-1], 101
+    ).tolist()
+    # Start with the low tail, because that's often where problems are.
+    _tail = dist.distribution_quantile(by_year, 0.05)
+    _ends = choices.get(_name, [_steps[0], max(_tail, _steps[1])])
+    range_slider = mo.ui.range_slider(
+        steps=_steps,
+        # The histogram might have changed since we remembered these.
+        value=[min(_steps, key=lambda step: abs(step - end)) for end in _ends],
+        full_width=True,
+        on_change=remember(_name),
+    )
+    return (range_slider,)
+
+
+@app.cell(column=1, hide_code=True)
+def show_range(
+    by_entity,
+    by_year,
+    category,
+    dc,
+    ds,
+    edges,
+    entity_picker,
+    format_share,
+    log_scale,
+    make_table,
+    mo,
+    n_largest_slider,
+    outcome,
+    pl,
+    range_slider,
+    rr,
+    shares,
+    show_figure,
+    units,
+    years,
+):
+    # The ends of the slider also include any outliers that aren't on the charts.
+    _low, _high = range_slider.value
+    _ends = _low == range_slider.steps[0], _high == range_slider.steps[-1]
+    _picker = rr.draw_range(edges, shares, _low, _high, log_scale, f"{range_slider}")
+    # Round these like the numbers below the slider, and like the data. Otherwise, a peak at exactly
+    # 1.03 could be left out when the slider says that it ends at 1.03.
+    _low = float("-inf") if _ends[0] else float(f"{_low:.4g}")
+    _high = float("inf") if _ends[1] else float(f"{_high:.4g}")
+    _parts = ds.describe_range(
+        by_entity, category, _low, _high, n_largest_slider.value
+    ).with_columns(pl.col("part").fill_null("Unknown"))
+    _table = make_table(
+        [
+            (
+                part,
+                f"{records:,}",
+                format_share(of_range),
+                format_share(of_part),
+            )
+            for part, records, of_range, of_part in _parts.rows()
+        ],
+        [
+            entity_picker.value,
+            "Records",
+            "Share of what's highlighted",
+            f"Share of its {units} that's highlighted",
+        ],
+    )
+    _example = outcome(None, "There's nothing in this part of the distribution.")
+    if len(_parts):
+        _name, _, _of_range, _of_part = _parts.row(0)
+        _example = outcome(
+            None,
+            f"For example, {_name} has {format_share(_of_range)} of what's highlighted, "
+            f"and that's {format_share(_of_part)} of all its {units}"
+            + (
+                ", so it's nearly always in this part of the distribution."
+                if _of_part > 0.9
+                else "."
+            ),
+        )
+    # Include years that have nothing in this range.
+    _by_year = (
+        by_year.select("part")
+        .drop_nulls()
+        .unique()
+        .join(
+            ds.describe_range(by_year, category, _low, _high, n_parts=None),
+            on="part",
+            how="left",
+        )
+        .with_columns(pl.col("share_of_part").fill_null(0))
+        .sort("part")
+    )
+    _yearly = (
+        "<div><h3>How much of each year is highlighted?</h3>"
+        f"{show_figure(dc.draw_yearly_shares(_by_year['part'], _by_year['share_of_part'], f'Share of the year', f'of its {units} is highlighted'))}"
+        "</div>"
+        if years
+        else ""
+    )
+    mo.vstack(
+        [
+            mo.Html(
+                "<h3 class='subsection'>Who is behind one part of the distribution?</h3>"
+                "<p>Drag the ends of the slider to highlight a tail or a peak. If they're all the way at "
+                "the edge, outliers that aren't shown are included too.</p>"
+                f"{_picker}"
+            ),
+            mo.Html(
+                "<div class='side-by-side'><div><h3>Who has the highlighted part?</h3>"
+                f"{_table}{_example}</div>{_yearly}</div>"
             ),
         ]
     )
