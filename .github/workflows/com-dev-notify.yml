@@ -30,26 +30,32 @@ jobs:
     name: Notify Catalyst of community activity
     runs-on: ubuntu-latest
     steps:
-      - name: Send message to ComDev Zulip channel for outside activity
-        if: >-
-          ${{ !contains(fromJSON(env.ignored_users), env.username) && !endsWith(env.username, '[bot]') }}
+      - name: Check if organization member
+        id: is_organization_member
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ZULIP_API_KEY: ${{ secrets.ZULIP_API_KEY }}
-          ZULIP_EMAIL: build-status-bot@catalyst-cooperative.zulipchat.com
-          ZULIP_URL: https://catalyst-cooperative.zulipchat.com
         run: |
-          # Lists only *public* org memberships, the same as the action did.
+          # Lists only *public* org memberships, the same as the old third-party action.
           orgs=$(gh api --paginate "users/${username}/orgs" --jq '.[].login')
           if grep -qx "${org}" <<<"${orgs}"; then
             echo "${username} is a member of ${org}, not notifying."
-            exit 0
+            echo "result=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "result=false" >> "${GITHUB_OUTPUT}"
           fi
-          content="[@${username}](https://github.com/${username}) [is active here](${url}) in [${GITHUB_REPOSITORY}](https://github.com/${GITHUB_REPOSITORY})."
-          curl --silent --show-error --fail-with-body \
-            --user "${ZULIP_EMAIL}:${ZULIP_API_KEY}" \
-            --data-urlencode "type=stream" \
-            --data-urlencode "to=com-dev" \
-            --data-urlencode "topic=Community GitHub Activity" \
-            --data-urlencode "content=${content}" \
-            "${ZULIP_URL}/api/v1/messages"
+
+      - name: Send message to ComDev Zulip channel for outside activity
+        if: >-
+          ${{ steps.is_organization_member.outputs.result == 'false' && !contains(fromJSON(env.ignored_users), env.username) && !endsWith(env.username, '[bot]') }}
+        uses: zulip/github-actions-zulip/send-message@v2
+        with:
+          api-key: ${{ secrets.ZULIP_API_KEY }}
+          email: "build-status-bot@catalyst-cooperative.zulipchat.com"
+          organization-url: "https://catalyst-cooperative.zulipchat.com"
+          type: "stream"
+          to: "com-dev"
+          topic: "Community GitHub Activity"
+          content: >
+            [@${{ env.username }}](https://github.com/${{ env.username }})
+            [is active here](${{ env.url }})
+            in [${{ github.repository }}](https://github.com/${{ github.repository }}).
