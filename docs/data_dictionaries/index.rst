@@ -24,6 +24,24 @@ raw file names, page numbers, and data reporting frequency.
 
    ferc1_db
 
+FERC Schedules and Accounts
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Each FERC form is organized into schedules, and Forms 1, 2, 6 and 60 report against a
+chart of accounts defined in 18 C.F.R. The pages below list every schedule and account
+of each form, and the raw XBRL, DBF and PUDL tables that hold the data for each
+schedule. They are generated from the compiled metadata described in
+:ref:`access-ferc-metadata`.
+
+.. toctree::
+   :maxdepth: 1
+   :titlesonly:
+
+   ferc1_schedules_accounts
+   ferc2_schedules_accounts
+   ferc6_schedules_accounts
+   ferc60_schedules_accounts
+   ferc714_schedules_accounts
+
 Code Descriptions
 ^^^^^^^^^^^^^^^^^
 This section contains mappings of codes in the raw tables to their

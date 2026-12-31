@@ -10,6 +10,13 @@ v2027.XX.X (2027-XX-XX)
 
 Enhancements
 ^^^^^^^^^^^^
+* Added compiled metadata for the raw FERC forms: each form's chart of accounts
+  (Forms 1, 2, 6 and 60) and an index relating each schedule (also Form 714) to its raw
+  XBRL and DBF tables, PUDL tables and accounts, including the schedules that FERC has
+  since dropped. Published as ``ferc{N}_accounts.json`` and ``ferc{N}_schedules.json``
+  with the build outputs, along with a JSON Schema that describes every field of each,
+  ``ferc_accounts.schema.json`` and ``ferc_schedules.schema.json``. See
+  :ref:`ferc-account-schedule-metadata` and PR :pr:`5869`.
 
 New Data
 ^^^^^^^^
@@ -31,6 +38,21 @@ Documentation
   removed the note saying they were not working. See PR :pr:`5870`.
 * Added description of EPA plants in :ref:`core_eia__entity_plants` table
   description. See :issue:`5791` and :pr:`5943`.
+* Reorganized the direct download links on the :doc:`Data Access <data_access>` page
+  into collapsible tables with each file's format, years and size, including the new
+  FERC metadata files. Recommended Parquet and DuckDB over the deprecated SQLite files.
+  See PR :pr:`5872`.
+* Added a :ref:`raw-ferc-data` page describing the raw FERC Forms 1, 2, 6, 60 and 714
+  data, how it differs between the DBF and XBRL eras, and the problems common to all
+  the forms. See PR :pr:`5873`.
+* Added data source pages for :doc:`FERC Form 2 <data_sources/ferc2>`,
+  :doc:`Form 6 <data_sources/ferc6>` and :doc:`Form 60 <data_sources/ferc60>`,
+  replacing the Other Data page, with archived DBF-era blank forms for Forms 6 and 60
+  and links to each form's XBRL taxonomy. See PR :pr:`5874`.
+* Added a schedules and accounts data dictionary page for each FERC form, such as
+  :doc:`Form 1 <data_dictionaries/ferc1_schedules_accounts>`, generated from the
+  compiled FERC metadata. Each schedule and account has its own link target. See PR
+  :pr:`5875`.
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -385,10 +407,10 @@ FERC EQR
 FERC Forms 2 and 6
 ~~~~~~~~~~~~~~~~~~
 
-* Re-archived the raw :ref:`FERC Form 2 <data-ferc2>` and :ref:`FERC Form 6
-  <data-ferc6>` XBRL data. Coverage still ends with 2025. This data is converted to
-  SQLite, but not deeply integrated into PUDL. See issue :issue:`5742` and PR
-  :pr:`5743`.
+* Re-archived the raw :doc:`FERC Form 2 <data_sources/ferc2>` and
+  :doc:`FERC Form 6 <data_sources/ferc6>` XBRL data. Coverage still ends with 2025. This
+  data is converted to SQLite, but not deeply integrated into PUDL. See issue
+  :issue:`5742` and PR :pr:`5743`.
 
 PHMSA
 ~~~~~

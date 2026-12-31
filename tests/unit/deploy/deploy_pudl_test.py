@@ -1,6 +1,7 @@
 """Test distribution logic for ETL outputs."""
 
 import hashlib
+import json
 import threading
 import zipfile
 from pathlib import Path
@@ -127,6 +128,16 @@ def test_prepare_outputs_for_distribution(tmp_path):
 
     assert not (output_dir / "pudl_dbt_tests.duckdb").exists()
     assert not (output_dir / "parquet").exists()
+
+    # Compiled FERC metadata is published alongside the raw FERC datapackages.
+    for form in ["1", "2", "6", "60"]:
+        assert (output_dir / f"ferc{form}_accounts.json").exists()
+        assert (output_dir / f"ferc{form}_schedules.json").exists()
+    assert (output_dir / "ferc714_schedules.json").exists()
+    assert not (output_dir / "ferc714_accounts.json").exists()
+    for kind in ["accounts", "schedules"]:
+        schema = json.loads((output_dir / f"ferc_{kind}.schema.json").read_text())
+        assert kind in schema["properties"]
 
     # A marker file named after (and containing) the build ID gives distributed
     # outputs provenance, now that the build log's filename is no longer

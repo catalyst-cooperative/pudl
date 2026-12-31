@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Verbatim excerpts of 18 CFR Part 352 from the eCFR API, 2026-12-22. -->
+<DIV5 N="352" TYPE="PART">
+<TABLE>
+<TR>
+<TD class="right border-right-single">101</TD>
+<TD class="right border-right-single">151</TD>
+<TD class="right border-right-single">171</TD>
+<TD class="left">Land.</TD>
+</TR>
+<TR>
+<TD class="right border-right-single">102</TD>
+<TD class="right border-right-single">152</TD>
+<TD class="right border-right-single"/>
+<TD class="left">Right of Way.</TD>
+</TR>
+</TABLE>
+<HD5>14-5 Accumulated provision for uncollectible accounts.
+</HD5>
+<HD5>101, 151, 171 Land.
+</HD5>
+<P>
+<HD5>797 Form of Balance Sheet Statement
+<HD1>Assets
+</HD1>
+<HD1>current assets
+</HD1></HD5></P>
+<EXTRACT>
+<FP-2>10 Cash.
+</FP-2>
+<FP-2>10.5 Special deposits.
+</FP-2>
+<FP-2>14 Accounts Receivable.
+</FP-2>
+<FP-2>19-5 Deferred Income Tax Charges.
+</FP-2>
+<FP2-2> Total current assets.
+</FP2-2>
+<HD1>Investments and Special Funds
+</HD1>
+<FP-2>20 Investments in Affiliated Companies.
+</FP-2>
+</EXTRACT>
+</DIV5>
