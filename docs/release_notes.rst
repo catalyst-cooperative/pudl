@@ -115,6 +115,10 @@ Developer Experience
 * Added :mod:`pudl.viz`, which has the colors, fonts, charts and dark theme for our
   marimo notebooks. Plotly is now a normal dependency. See issue :issue:`5967` and PR
   :pr:`5972`.
+* Added a read-only Marimo notebook for reviewing one quantile test in depth, including
+  its history, largest contributors, and which mistakes it would catch. To use it, run
+  ``marimo run devtools/dbt-distribution-ui/explore-quantile-tests.py`` in the ``dev``
+  pixi environment. See issue :issue:`5967` and PR :pr:`5968`.
 
 .. _release-v2026.12.0:
 
