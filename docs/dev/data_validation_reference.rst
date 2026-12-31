@@ -924,6 +924,9 @@ and a ``provenance`` that says where they came from. Then its constraints go in
 * If the provenance is the same for the whole test, put it in the test's ``config``,
   under ``meta``, instead of repeating it for each category.
 
+The ``generate-quantile-constraints`` agent skill in ``skills/`` has more advice on
+choosing columns to test, setting limits, and writing descriptions.
+
 .. _adding_new_tables:
 
 --------------------------------------------------------------------------------

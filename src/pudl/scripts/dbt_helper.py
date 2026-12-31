@@ -27,6 +27,7 @@ from pudl.validate.dbt import (
     build_with_context,
     dagster_to_dbt_selection,
 )
+from pudl.validate.quantile_generation import SKILL_NAME, get_skill_version
 from pudl.validate.quantile_review import format_review, review_quantile_test
 from pudl.validate.quantile_suggestions import DEFAULT_MARGIN, MONEY_MARGIN
 from pudl.validate.quantile_tests import QuantileTest, load_quantile_tests
@@ -623,6 +624,8 @@ def review_quantiles(
         margin=margin,
     )
     click.echo(format_review(sections))
+    if version := get_skill_version(PUDL_DBT_PATH.parent):
+        click.echo(f"\nVersion of the {SKILL_NAME} skill: {version}")
 
 
 @click.group(

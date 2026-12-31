@@ -15,6 +15,11 @@
       "source": "catalyst-cooperative/agent-skills",
       "sourceType": "github"
     },
+    "generate-quantile-constraints": {
+      "computedHash": "0cf4e9d74cf6f80d60a041134805745b026823c5d78adbd4311995d23d715128",
+      "source": ".",
+      "sourceType": "local"
+    },
     "pudl": {
       "computedHash": "",
       "ref": "v2026.10.0",
