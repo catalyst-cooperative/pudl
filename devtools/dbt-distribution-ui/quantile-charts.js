@@ -1529,4 +1529,328 @@ class Chart {
         ? "pointer"
         : "ew-resize";
   }
+
+  /* ---- Keyboard ---- */
+
+  onKeyDown(event) {
+    const target = this.focused;
+    if (!target || this.gesture || !this.useKey(event, target)) return;
+    event.preventDefault();
+    event.stopPropagation(); // Marimo has its own shortcuts.
+  }
+
+  /** Enter presses a button, or lets you type a number. Arrow keys move a limit or a
+  quantile, ten times as far with Shift. Delete removes a limit. Return whether the key
+  does anything. */
+  useKey({ key, shiftKey, ctrlKey, metaKey, altKey }, target) {
+    const { row, part } = target;
+    const isLimit = part in SIDES;
+    const direction = ARROW_KEYS[key];
+    if (key === "z" && (ctrlKey || metaKey) && this.data.can_undo) {
+      this.sendEdit({ action: "undo" });
+    } else if (ctrlKey || metaKey || altKey) {
+      return false;
+    } else if (key === "Enter" || key === " ") {
+      this.press(target);
+    } else if (/^[\d.-]$/.test(key) && part !== "add" && part !== "remove") {
+      this.startTyping(target, key);
+    } else if (direction && isLimit) {
+      this.changeWithKeys(target, () =>
+        this.stepLimit(row, part, direction * (shiftKey ? 10 : 1)),
+      );
+    } else if (direction && part === "value") {
+      this.changeWithKeys(target, () =>
+        this.stepQuantile(row, direction, shiftKey ? 0.1 : 0.01),
+      );
+    } else if ((key === "Delete" || key === "Backspace") && isLimit) {
+      this.changeWithKeys(target, () => {
+        if (row[SIDES[part].other] !== null) row[part] = null;
+      });
+    } else {
+      return false;
+    }
+    return true;
+  }
+
+  /** Do what a button does. */
+  press({ row, part }) {
+    if (part === "add") this.add(row);
+    else if (part === "remove") this.removeRow(row);
+    else this.startTyping({ row, part });
+  }
+
+  /** Change a row, but wait until the user stops pressing keys to tell Python. */
+  changeWithKeys({ row, part }, change) {
+    this.finishAnimation();
+    this.pendingKeys ??= { row, before: { ...row } };
+    clearTimeout(this.pendingKeys.timer);
+    this.pendingKeys.timer = setTimeout(() => this.commitKeys(), 500);
+    change();
+    this.active = { row, part };
+    this.draw(this.active);
+  }
+
+  /** Save whatever the user is typing, or changing with the keyboard. */
+  finishEditing() {
+    const element = getFocusedElement(this.host);
+    if (element?.matches("input, textarea")) element.blur();
+    this.commitKeys();
+  }
+
+  commitKeys() {
+    if (!this.pendingKeys) return;
+    const { row, before, timer } = this.pendingKeys;
+    clearTimeout(timer);
+    this.pendingKeys = null;
+    this.commit(row, before);
+  }
+
+  stepLimit(row, side, nSteps) {
+    const { x } = this.layout;
+    const value = row[side] ?? x.toValue(x[SIDES[side].edge]);
+    this.setLimit(row, side, value + nSteps * x.stepAt(value));
+  }
+
+  /** Move to the next quantile, skipping any that already have a constraint. */
+  stepQuantile(row, direction, step) {
+    let { quantile } = row;
+    do {
+      const next = roundTo(quantile + direction * step, 0.001);
+      // Take smaller steps close to 0 and 1.
+      quantile =
+        next > 0 && next < 1 ? next : roundTo(quantile + direction * 0.001, 0.001);
+      if (quantile <= 0 || quantile >= 1) return;
+    } while (this.data.isTaken(quantile, row));
+    this.data.setQuantile(row, quantile);
+  }
+
+  /* ---- Typing ---- */
+
+  /** Put a text box on top of a number. */
+  startTyping({ row, part: target }, firstCharacter) {
+    this.commitKeys();
+    // A limit can be typed by selecting its end or its label, and a quantile by its
+    // line or name.
+    const part = target === "value" ? "quantile" : target.replace("_text", "");
+    this.typing = { row, part };
+    this.active = null;
+    this.draw(); // Show the label, so that we know where to put the text box.
+    this.hideHover();
+    const key = getPartKey(row, part === "quantile" ? part : `${part}_text`);
+    const button = this.marks.querySelector(`[data-key="${key}"] .button`);
+    const box = button.getBoundingClientRect();
+    const host = this.host.getBoundingClientRect();
+    const { input } = this;
+    input.value = firstCharacter ?? row[part] ?? "";
+    input.placeholder = part === "quantile" ? "" : "no limit";
+    const description = `quantile ${row.quantile}, ${COLUMN_NAMES[part]}`;
+    input.setAttribute("aria-label", `${this.data.title}, ${description}`);
+    input.hidden = false;
+    // Line up with the label, which grows to the right if it's a maximum.
+    const left =
+      (part === "max" ? box.left : box.right - input.offsetWidth) - host.left;
+    const middle = (box.top + box.bottom) / 2 - host.top;
+    input.style.textAlign = part === "max" ? "left" : "right";
+    input.style.left = `${clamp(left, 0, this.layout.width - input.offsetWidth)}px`;
+    input.style.top = `${middle - input.offsetHeight / 2}px`;
+    input.focus({ preventScroll: true });
+    if (firstCharacter === undefined) input.select();
+  }
+
+  onInputKeyDown(event) {
+    event.stopPropagation(); // Marimo has its own shortcuts.
+    if (event.key !== "Enter" && event.key !== "Escape") return;
+    event.preventDefault();
+    const { row, part } = this.typing;
+    if (event.key === "Escape") this.input.value = row.isNew ? "" : (row[part] ?? "");
+    if (event.key === "Escape" && row.isNew) return this.finishTyping(true); // Cancel it.
+    // Go back to where the keyboard was, unless the number has a problem that needs to
+    // be fixed.
+    if (this.finishTyping(false)) this.focus({ row, part });
+  }
+
+  /** Use the number that was typed. If it has a problem, explain it, or give up if
+  `isLeaving`. Return whether the user is done typing. */
+  finishTyping(isLeaving) {
+    if (!this.typing) return true;
+    const { row, part } = this.typing;
+    const value = parseNumber(this.input.value, part === "quantile");
+    const problem = this.data.findProblem(row, part, value);
+    if (problem && !isLeaving) {
+      this.showTooltip(problem, this.input.offsetLeft, this.input.offsetTop);
+      return false;
+    }
+    this.typing = null;
+    this.tooltip.hidden = true;
+    this.input.hidden = true;
+    this.input.blur(); // Firefox leaves the focus on hidden elements.
+    if (row.isNew) this.finishAdding(row, problem ? null : value);
+    else this.change(row, problem ? {} : { [part]: value });
+    return true;
+  }
+
+  /** Add the quantile that was typed, or forget about it if there isn't one. */
+  finishAdding(row, quantile) {
+    if (quantile === null) {
+      this.data.remove(row);
+      this.draw();
+      this.sendEdit(null); // Show any data that was waiting for this.
+      return;
+    }
+    row.isNew = false;
+    this.data.setQuantile(row, quantile);
+    this.draw();
+    this.sendEdit({ action: "add", row: null, quantile, changes: {} });
+  }
+
+  /* ---- Hover ---- */
+
+  /** Show a line and a description of whatever is under the mouse. */
+  showHover(px, py, target) {
+    const { data, layout } = this;
+    const { x, y, bottom, isCumulative } = layout;
+    const isInside = px >= x.left && px <= x.right && py >= MARGIN.top && py <= bottom;
+    if (!isInside && (!target || target.part === "add")) return this.hideHover();
+    const row = layout.findRow(py);
+    const value = x.toValue(clamp(px, x.left, x.right));
+    const bin = data.x.findLastIndex((edge) => edge <= value); // -1 if there isn't one
+    const marks = [];
+    // The line of the limit that's being pointed at already shows its position.
+    if (!target) marks.push(line(px, MARGIN.top, px, bottom, "crosshair"));
+    if (!target && !row && isCumulative && data.x.length) {
+      const cy = y.toPixel(data.y[bin] ?? 0);
+      marks.push(svg("circle", { cx: px, cy, r: 4, class: "crosshair-dot" }));
+    }
+    this.overlay.replaceChildren(...marks);
+
+    let text = "";
+    if (target?.part === "value") {
+      text = "Drag to choose a different quantile";
+    } else if (!row && py < layout.plotBottom && data.x.length) {
+      const share = formatShare(data.y[bin] ?? 0);
+      if (isCumulative) {
+        text = `${share} at or below ${formatNumber(value)}`;
+      } else if (bin >= 0 && bin < data.y.length) {
+        const [start, end] = data.x.slice(bin, bin + 2).map(formatNumber);
+        text = `${share} from ${start} to ${end}`;
+      }
+    }
+    const { top } = this.host.getBoundingClientRect();
+    this.showTooltip(text, px, this.svg.getBoundingClientRect().top - top + py);
+  }
+
+  hideHover() {
+    this.overlay.replaceChildren();
+    this.tooltip.hidden = true;
+  }
+
+  /** Show text above a point in the chart. */
+  showTooltip(text, x, y) {
+    this.tooltip.textContent = text;
+    this.tooltip.hidden = !text;
+    const { offsetWidth, offsetHeight } = this.tooltip;
+    const isTooWide = x + 16 + offsetWidth > this.host.clientWidth;
+    const left = isTooWide ? x - 16 - offsetWidth : x + 16;
+    this.tooltip.style.left = `${Math.max(0, left)}px`;
+    this.tooltip.style.top = `${y - offsetHeight - 14}px`;
+  }
 }
+
+/** Find out whether a chart is the first in its row, and whether it's the last in its
+column. */
+function findPlace(host) {
+  const charts = [...host.parentElement.children];
+  const position = charts.indexOf(host);
+  const secondRow = charts.findIndex(
+    (chart, i) => i && chart.offsetLeft === charts[0].offsetLeft,
+  );
+  const nColumns = secondRow === -1 ? charts.length : secondRow;
+  return {
+    isLeft: position % nColumns === 0,
+    isLast: position + nColumns >= charts.length,
+  };
+}
+
+/* ----------------------------------- Widget ----------------------------------- */
+
+function render({ model, el }) {
+  // marimo should add our CSS, but if the page is ready before the data is, it adds an empty
+  // stylesheet instead, and never fills it. So we add it too.
+  const style = html("style", "", model.get("_css") ?? "");
+  const grid = html("div", "quantile-charts");
+  el.append(style, grid);
+  let charts = new Map();
+  let lastEdit = 0;
+  let edits = []; // The ones that Python hasn't applied yet
+  let isWaiting = false; // There's new data that can't be shown until the user is done.
+
+  function update() {
+    const data = model.get("chart_data");
+    if (!data.charts) return;
+    // Python hasn't seen our latest edit yet, but it will soon, and then it'll send new
+    // data.
+    if (data.applied < lastEdit) return;
+    lastEdit = data.applied;
+    edits = edits.filter((edit) => edit.n > data.applied);
+    isWaiting = [...charts.values()].some((chart) => chart.isBusy);
+    if (isWaiting) return;
+
+    styleGrid(grid, data);
+    const before = charts;
+    charts = new Map(
+      data.charts.map(({ key, category }) => [
+        key,
+        before.get(key) ?? new Chart((edit) => sendEdit(category, edit)),
+      ]),
+    );
+    before.forEach((chart, key) => charts.has(key) || chart.remove());
+    const hosts = [...charts.values()].map((chart) => chart.host);
+    if (hosts.some((host, i) => host !== grid.children[i]))
+      grid.replaceChildren(...hosts);
+    for (const item of data.charts) charts.get(item.key).update(item, data);
+  }
+
+  function sendEdit(category, edit) {
+    if (edit) {
+      lastEdit += 1;
+      edits = [...edits, { n: lastEdit, category, ...edit }];
+      model.set("edits", edits);
+      model.save_changes();
+    } else if (isWaiting) {
+      update();
+    }
+  }
+
+  model.on("change:chart_data", update);
+  update();
+  return () => charts.forEach((chart) => chart.remove());
+}
+
+function styleGrid(grid, { colors, charts_per_row: n }) {
+  for (const [name, color] of Object.entries(colors))
+    grid.style.setProperty(`--${name}`, color);
+  // Fill the whole width. If there aren't enough charts to fill a row, make them wider.
+  // Take away an extra pixel, in case the width is rounded up.
+  const width = `calc((100% - ${(n - 1) * GAP + 1}px) / ${n})`;
+  const minWidth = `max(${width}, min(${MIN_WIDTH}px, 100%))`;
+  grid.style.columnGap = `${GAP}px`;
+  grid.style.gridTemplateColumns = `repeat(auto-fit, minmax(${minWidth}, 1fr))`;
+}
+
+// The tests use these, but marimo only uses `render`.
+export {
+  ChartData,
+  Layout,
+  describeEdit,
+  describeRange,
+  formatNumber,
+  formatShare,
+  linearTicks,
+  logTicks,
+  makeScale,
+  niceStep,
+  parseNumber,
+  passes,
+  roundTo,
+};
+export default { render };
