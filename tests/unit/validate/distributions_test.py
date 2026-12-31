@@ -273,6 +273,25 @@ def test_log_histogram_bins_with_zeros():
     assert (np.diff(edges) > 0).all()
 
 
+def test_check_quantile_test(tmp_path, fuel_parquet):
+    """Get the same results as from checking the distribution directly."""
+    test = qt.QuantileTest(
+        table="fuel",
+        column="heat",
+        weight_column="units",
+        group_by="fuel",
+        constraints={"BIT": [{"quantile": 0.5, "min_value": 20.0, "max_value": 26.0}]},
+    )
+    results = dist.check_quantile_test(test, tmp_path, fuel_parquet)
+    distribution = dist.weighted_distribution(
+        dist.dbt_relation("fuel", tmp_path, fuel_parquet), "heat", "units", "fuel"
+    )
+    assert results.equals(
+        dist.evaluate_quantile_constraints(distribution, test.constraints)
+    )
+    assert len(results) == 1
+
+
 @pytest.mark.parametrize("log_scale", [True, False])
 def test_get_x_range(log_scale):
     """Show the limits, but not a few extreme values."""

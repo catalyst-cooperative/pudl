@@ -1,5 +1,8 @@
 """Unit tests for pudl.validate.quantile_tests."""
 
+import os
+import subprocess  # noqa: S404
+
 import pytest
 import yaml
 
@@ -346,6 +349,46 @@ def test_load_quantile_tests():
         for test in path_tests:
             definition = test.to_dbt()
             assert qt.QuantileTest.from_dbt(test.table, test.column, definition) == test
+
+
+def test_find_uncommitted_quantile_tests(tmp_path, mocker):
+    """Find new and changed tests, whether or not they're staged."""
+    # When git runs our tests in a hook, it sets variables that point to this repository.
+    # They have to be removed, or else this would make commits here.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env["GIT_CONFIG_GLOBAL"] = os.devnull
+    mocker.patch.dict(os.environ, env, clear=True)
+
+    def git(*args):
+        identity = ["-c", "user.name=test", "-c", "user.email=test@example.com"]
+        command = ["git", *identity, *args]
+        subprocess.run(command, cwd=tmp_path, check=True)  # noqa: S603
+
+    def uncommitted():
+        return [t.name for t in qt.find_uncommitted_quantile_tests(tmp_path / "dbt")]
+
+    old = tmp_path / "dbt/schema_inputs/pudl/eia/fuel/schema.human.yml"
+    new = tmp_path / "dbt/schema_inputs/pudl/eia/new/schema.human.yml"
+    other = tmp_path / "dbt/schema_inputs/pudl/eia/other/schema.human.yml"
+    for path in (old, new, other):
+        path.parent.mkdir(parents=True)
+    old.write_text(SCHEMA_YAML)
+    other.write_text(SCHEMA_YAML)
+    git("init", "--quiet")
+    git("add", ".")
+    git("commit", "--quiet", "--no-verify", "--message", "Add tests")
+    assert uncommitted() == []
+
+    old.write_text(SCHEMA_YAML.replace("max_value: 26.0", "max_value: 27.0"))
+    other.unlink()
+    assert uncommitted() == ["fuel__heat__fuel__quantiles"]
+    new.write_text(SCHEMA_YAML)
+    both = ["fuel__heat__fuel__quantiles", "fuel__heat__quantiles"]
+    assert uncommitted() == [both[0], *both]
+    git("add", ".")
+    assert uncommitted() == [both[0], *both]
+    git("commit", "--quiet", "--no-verify", "--message", "Change tests")
+    assert uncommitted() == []
 
 
 def test_read_human_schema(tmp_path):

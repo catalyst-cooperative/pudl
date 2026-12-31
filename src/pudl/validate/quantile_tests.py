@@ -6,6 +6,7 @@ tested.
 
 import copy
 import re
+import subprocess  # noqa: S404
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Annotated, Any, Literal
@@ -235,6 +236,38 @@ def name_quantile_tests(tests: Iterable[QuantileTest]) -> dict[str, QuantileTest
     return {
         test.name or f"Unnamed test {i}": test for i, test in enumerate(tests, start=1)
     }
+
+
+def find_uncommitted_quantile_tests(dbt_root: Path) -> list[QuantileTest]:
+    """Find the saved quantile tests that differ from the last git commit.
+
+    This includes new tests, and tests that have been staged. It doesn't include tests
+    that have been deleted.
+    """
+
+    def git(*args: str, check: bool = True) -> str:
+        return subprocess.run(  # noqa: S603
+            ["git", *args],  # noqa: S607
+            cwd=dbt_root,
+            check=check,
+            capture_output=True,
+            text=True,
+        ).stdout
+
+    # All paths are relative to dbt_root.
+    files = git("diff", "HEAD", "--relative", "--name-only", "--diff-filter=d", "-z")
+    files += git("ls-files", "--others", "--exclude-standard", "-z")
+    uncommitted = []
+    for file in sorted(set(files.split("\0"))):
+        if not re.fullmatch(r"schema_inputs/(.+/)?schema\.human\.yml", file):
+            continue
+        # A new file has no committed version, which is an error that means it's empty.
+        old = _get_quantile_tests(
+            yaml.safe_load(git("show", f"HEAD:./{file}", check=False))
+        )
+        new = _get_quantile_tests(yaml.safe_load((dbt_root / file).read_text()))
+        uncommitted += [test for test in new if test not in old]
+    return uncommitted
 
 
 def edit_constraint_rows(rows: list[dict], edit: dict) -> list[dict]:
