@@ -1,0 +1,126 @@
+.. _ferc{{ form }}-schedules-accounts:
+
+===============================================================================
+{{ title }}
+===============================================================================
+
+This page lists the schedules{% if charts %} and chart of accounts{% endif %} of FERC
+Form {{ form }}, and where the data for each is found in the raw data. It is generated
+from the compiled ``ferc{{ form }}_schedules.json``
+{%- if charts %} and ``ferc{{ form }}_accounts.json``{% endif %} files when the
+documentation is built. See :ref:`access-ferc-metadata` to download them, and
+:doc:`/data_sources/ferc{{ form }}` for more about the form.
+
+Every schedule{% if charts %} and account{% endif %} has its own link target, so it
+can be linked to directly. The anchors are ``#ferc{{ form }}-schedule-<page>``
+{%- if charts %} and ``#ferc{{ form }}-account-<account>``{% endif %}, with any dots or
+underscores in the number written as hyphens.
+
+.. _ferc{{ form }}-schedules:
+
+Schedules
+---------
+
+{% if form == "714" %}
+The form names its schedules by part and number.
+{% elif form == "60" %}
+The form names most of its schedules with Roman numerals, which are described on
+:doc:`/data_sources/ferc60`.
+{% else %}
+Schedules are identified by the page number of the blank form on which they begin, as
+in the form's own list of schedules.
+{% endif %}
+The form has {{ schedule_count - dropped_count }} schedules.
+{% if dropped_count %}
+Also listed are {{ dropped_count }} schedules that FERC has dropped, since the older raw
+data has them. FERC has reused some of their names and pages. The link target of a
+dropped schedule ends with the final year FERC required it, as in
+``#ferc{{ form }}-schedule-<page>-<year>``.
+{% endif %}
+
+{% for s in schedules %}
+.. _{{ s.label }}:
+
+{{ s.heading }}
+
+{{ s.description }}
+
+{% if s.page %}
+:Page: {{ s.page }}
+{% endif %}
+{% if s.pudl_tables %}
+:PUDL tables:
+   {{ s.pudl_tables | indent(3) }}
+{% endif %}
+{% if s.derived_pudl_tables %}
+:PUDL tables combining other schedules:
+   {{ s.derived_pudl_tables | indent(3) }}
+{% endif %}
+
+{% if s.xbrl_tables or s.dbf_tables or s.accounts or s.other_form_accounts %}
+.. dropdown:: Raw tables and accounts
+   :animate: fade-in
+
+   {% if s.xbrl_tables %}
+   :Raw XBRL tables:
+      {{ s.xbrl_tables | indent(6) }}
+
+   {% endif %}
+   {% if s.dbf_tables %}
+   :Raw DBF tables:
+      {{ s.dbf_tables | indent(6) }}
+
+   {% endif %}
+   {% if s.accounts %}
+   :Accounts:
+      {{ s.accounts | indent(6) }}
+
+   {% endif %}
+   {% for label, refs in s.other_form_accounts.items() %}
+   :{{ label }}:
+      {{ refs | indent(6) }}
+
+   {% endfor %}
+{% endif %}
+{% endfor %}
+{% if charts %}
+.. _ferc{{ form }}-accounts:
+
+Chart of accounts
+-----------------
+
+The chart has {{ account_count }} accounts, in the order of the regulation.
+Accounts the regulation implies but doesn't list on their own are included so that
+every sub-account has a parent.
+
+{% for chart in charts %}
+{{ chart.heading }}
+
+{% if chart.cite %}
+Defined in {{ chart.cite }}.
+
+{% endif %}
+.. dropdown:: Show the {{ chart.count }} accounts
+   :animate: fade-in
+
+   .. list-table::
+      :header-rows: 1
+      :widths: 10 35 20 20 15
+
+      * - Account
+        - Description
+        - Section
+        - Group
+        - Details
+      {% for row in chart.rows %}
+      * - .. _{{ row.label }}:
+
+          {{ row.account }}
+        - {{ row.description }}
+        - {{ row.section }}
+        - {{ row.group }}
+        - {{ row.details }}
+      {% endfor %}
+
+{% endfor %}
+{% endif %}

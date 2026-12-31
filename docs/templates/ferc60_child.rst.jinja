@@ -62,9 +62,10 @@ the current form and
 {{ ferc_schedules | rejectattr("final_report_year", "none") | list | length }} that FERC has
 dropped, and the chart of accounts has
 {{ ferc_accounts | rejectattr("implied") | list | length }} accounts.
-Both are published as JSON, which you can use to work out which raw tables hold a given
-piece of information.
-See :ref:`access-ferc-metadata`.
+Browse them in the :doc:`Form 60 schedules and accounts
+</data_dictionaries/ferc60_schedules_accounts>` data dictionary to work out which raw
+tables hold a given piece of information, or download them as JSON
+(see :ref:`access-ferc-metadata`).
 
 The form identifies most schedules by a Roman numeral, Schedule I through Schedule XXI,
 and most DBF table names use those numerals: ``f60_i_comp_bal`` holds Schedule I, which

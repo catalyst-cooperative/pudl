@@ -850,6 +850,8 @@ forms:
 * `ferc_schedules.schema.json
   <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc_schedules.schema.json>`__
 
+They are also rendered as browsable pages in the
+:doc:`data dictionaries </data_dictionaries/index>`.
 See :ref:`ferc-account-schedule-metadata` for how they are compiled.
 
 .. _access-ferceqr:
