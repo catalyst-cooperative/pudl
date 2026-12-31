@@ -1,0 +1,55 @@
+"""Unit tests for pudl.validate.quantile_review."""
+
+import polars as pl
+import pytest
+from click.testing import CliRunner
+
+from pudl.scripts import dbt_helper
+
+
+@pytest.fixture
+def review_inputs(tmp_path, mocker):
+    """A small table, and a place for dbt_helper to find it."""
+    pl.DataFrame(
+        {
+            "report_year": [2020, 2020, 2021, 2021] * 5,
+            "plant_id_eia": [1, 2, 1, 2] * 5,
+            "fuel": ["gas", "coal", "gas", None] * 5,
+            "heat": [1.0, 20.0, 1.1, 0.0] * 5,
+        }
+    ).write_parquet(tmp_path / "fuel.parquet")
+    paths = mocker.patch("pudl.validate.distributions.PudlPaths").return_value
+    paths.parquet_path.return_value = tmp_path
+    return tmp_path
+
+
+def test_review_quantiles_command(review_inputs):
+    """The report describes the data, and then the constraints if there are any."""
+    command = ["review-quantiles", "fuel", "heat", "--group-by", "fuel"]
+    result = CliRunner().invoke(dbt_helper.main, command, catch_exceptions=False)
+    assert "| gas " in result.output
+    assert "Constraints now" not in result.output
+
+    command += ["--constraints", "-", "--explain", "gas", "0", "2"]
+    command += ["--row-condition", "heat < 20"]
+    result = CliRunner().invoke(
+        dbt_helper.main,
+        command,
+        input="gas: [{quantile: 0.5, min_value: 0.9, max_value: 1.05}]",
+        catch_exceptions=False,
+    )
+    for expected in (
+        "What's in gas from 0 to 2, by plant_id_eia",
+        "isn't true: heat < 20",
+        "| gas      | 0.5      | 1.0            | 0.9       | 1.05      | true   |",
+        "| gas      | 0.5      | 1.1            | 0.9       | 1.05      | false  | 2020",
+    ):
+        assert expected in result.output
+
+
+def test_review_unknown_test(review_inputs):
+    """A test has to be on the column that's being reviewed."""
+    command = ["review-quantiles", "fuel", "heat", "--test", "wrong"]
+    result = CliRunner().invoke(dbt_helper.main, command)
+    assert result.exit_code == 2
+    assert "fuel.heat has no test named wrong." in result.output

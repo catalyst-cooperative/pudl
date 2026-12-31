@@ -1,15 +1,18 @@
 """A basic CLI to autogenerate dbt data test configurations."""
 
+import itertools
 import json
 import re
 import sys
 from collections import namedtuple
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any, TextIO
 
 import click
 import duckdb
 import pandas as pd
+import yaml
 
 from pudl import PUDL_DBT_PATH
 from pudl.dagster.build import build_defs
@@ -24,6 +27,8 @@ from pudl.validate.dbt import (
     build_with_context,
     dagster_to_dbt_selection,
 )
+from pudl.validate.quantile_review import format_review, review_quantile_test
+from pudl.validate.quantile_tests import QuantileTest, load_quantile_tests
 from pudl.workspace.setup import PudlPaths
 
 logger = get_logger(__name__)
@@ -504,6 +509,110 @@ def validate(
         )
 
 
+@click.command()
+@click.argument("table")
+@click.argument("column")
+@click.option("--group-by", help="Column containing the categories.")
+@click.option("--weight-column", help="Column to weight the records by.")
+@click.option("--row-condition", help="SQL that selects which records to include.")
+@click.option(
+    "--test",
+    "test_name",
+    help="Name of an existing test. Its settings and limits are used, unless you give "
+    "different ones.",
+)
+@click.option(
+    "--constraints",
+    "constraints_file",
+    type=click.File(),
+    help="YAML file of limits to review, or - for standard input. It's written in the "
+    "same way as the constraints of a test in schema.human.yml.",
+)
+@click.option(
+    "--category",
+    "categories",
+    multiple=True,
+    help="Only describe this category. Can be used more than once.",
+)
+@click.option(
+    "--entity",
+    help="Column that says which company, facility or place records come from. We choose "
+    "one if you don't.",
+)
+@click.option(
+    "--explain",
+    "ranges",
+    type=(str, float, float),
+    multiple=True,
+    metavar="CATEGORY LOW HIGH",
+    help="Show which entities and years are behind one range of values, like a peak or a "
+    "tail. Can be used more than once. Use '' as the category if there's no --group-by.",
+)
+@click.option(
+    "--parquet-base-path",
+    type=click.Path(exists=True, file_okay=False, path_type=Path),
+    help="Directory containing the Parquet files, if it isn't $PUDL_OUTPUT/parquet.",
+)
+def review_quantiles(
+    table: str,
+    column: str,
+    group_by: str | None,
+    weight_column: str | None,
+    row_condition: str | None,
+    test_name: str | None,
+    constraints_file: TextIO | None,
+    categories: tuple[str, ...],
+    entity: str | None,
+    ranges: tuple[tuple[str, float, float], ...],
+    parquet_base_path: Path | None,
+):
+    """Describe a distribution, and check how well some limits on it would work.
+
+    This helps to write and review expect_quantile_constraints tests. It uses the full ETL
+    outputs in $PUDL_OUTPUT/parquet. If there are limits to review, it also shows how much
+    room they leave for normal changes, and which errors they would catch.
+
+    Usage examples:
+
+    Describe the data for a new test:
+
+        $ dbt_helper review-quantiles core_eia861__yearly_energy_efficiency
+        weighted_average_life_years --group-by customer_class
+        --weight-column incremental_life_cycle_energy_savings_mwh
+
+    Review an existing test:
+
+        $ dbt_helper review-quantiles out_eia__yearly_boilers efficiency_100pct_load
+        --test out_eia__yearly_boilers__efficiency_100pct_load__boiler_fuel_code_1__quantiles
+    """
+    settings: dict[str, Any] = {"constraints": {}}
+    if test_name:
+        tests = itertools.chain(*load_quantile_tests(PUDL_DBT_PATH).values())
+        test = next((test for test in tests if test.name == test_name), None)
+        if test is None or (test.table, test.column) != (table, column):
+            raise click.UsageError(f"{table}.{column} has no test named {test_name}.")
+        settings = dict(test.to_dbt()["arguments"])
+    new_settings = {
+        "group_by": group_by,
+        "weight_column": weight_column,
+        "row_condition": row_condition,
+        "constraints": yaml.safe_load(constraints_file) if constraints_file else None,
+    }
+    settings |= {k: v for k, v in new_settings.items() if v is not None}
+    sections = review_quantile_test(
+        QuantileTest.from_dbt(table, column, {"arguments": settings})
+        if settings["constraints"]
+        # Without any limits, this isn't a valid test yet.
+        else QuantileTest.model_construct(table=table, column=column, **settings),
+        PUDL_DBT_PATH,
+        parquet_path=parquet_base_path,
+        categories=categories,
+        entity_column=entity,
+        ranges=[(category or None, low, high) for category, low, high in ranges],
+    )
+    click.echo(format_review(sections))
+
+
 @click.group(
     context_settings={"help_option_names": ["-h", "--help"]},
 )
@@ -520,6 +629,9 @@ def main() -> int:
 
     validate: run validation tests for a selection of dbt nodes.
 
+    review-quantiles: describe the distribution of a column, and check how well some limits
+    on its quantiles would work.
+
     Run ``dbt_helper {command} --help`` for detailed usage on each command.
     """
     return 0
@@ -527,6 +639,7 @@ def main() -> int:
 
 main.add_command(update_tables)
 main.add_command(validate)
+main.add_command(review_quantiles)
 
 # Alias for callers that import dbt_helper by name (e.g. integration tests).
 dbt_helper = main
