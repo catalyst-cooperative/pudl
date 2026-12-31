@@ -5,11 +5,14 @@ range that it allows. The statistics all come from other modules in
 :mod:`pudl.validate`. This only draws them.
 """
 
+from dataclasses import dataclass
+
 import numpy as np
 import plotly.graph_objects as go
 import polars as pl
 from plotly.subplots import make_subplots
 
+from pudl.validate.quantile_mistakes import combine_limits
 from pudl.viz.ridges import OVERLAP, find_tallest
 from pudl.viz.theme import COLORS, blend, fade, format_number, format_share, style
 
@@ -579,10 +582,495 @@ def draw_history(
     return fig
 
 
+def _spread_out(
+    heights: list[float], gap: float, low: float, high: float
+) -> list[float]:
+    """Move labels apart, so that they're at least ``gap`` away from each other.
+
+    Args:
+        heights: Where the labels should be, from the highest to the lowest.
+        gap: The least space between the middles of two labels.
+        low: The lowest place that a label can be.
+        high: The highest place that a label can be.
+    """
+    groups = []  # Labels that touch each other, as the top of the group and its heights
+    for height in heights:
+        group = [height]
+        while True:
+            size = gap * (len(group) - 1)
+            # Center the group on where its labels should be.
+            top = min(max(sum(group) / len(group) + size / 2, low + size), high)
+            if not groups or groups[-1][0] - gap * len(groups[-1][1]) >= top - 1e-9:
+                break
+            group = groups.pop()[1] + group
+        groups.append((top, group))
+    return [top - gap * i for top, group in groups for i in range(len(group))]
+
+
+def _find_bands(passing: pl.DataFrame) -> list[pl.DataFrame]:
+    """Find the areas where all of the limits pass.
+
+    Args:
+        passing: The output of :func:`~pudl.validate.quantile_mistakes.find_passing_shares` for one direction.
+
+    Returns:
+        One or two dataframes, sorted by ``factor``, with the ``low`` and ``high`` edges of an
+        area. Usually there's only one, but a test that fails can pass again if there are even
+        more mistakes. If nothing passes, the edges are the same. ``is_drawn`` is whether
+        something passes there or right beside it.
+    """
+    stages = [
+        data.sort("factor")
+        for _, data in combine_limits(passing)
+        .sort("stage_from")
+        .group_by("stage_from", maintain_order=True)
+    ]
+    first, last = stages[0], stages[-1]
+    # If something passes on both sides of where the stages meet, it's all one area.
+    is_joined = (first["pass_to"] == first["stage_to"]) & (
+        last["pass_from"] == last["stage_from"]
+    )
+    middle = (last["pass_from"] + last["pass_to"]) / 2
+    edges = [(first["pass_from"], first["pass_to"])]
+    if len(stages) == 2:
+        edges = [
+            (first["pass_from"], last["pass_to"].zip_with(is_joined, first["pass_to"])),
+            (
+                middle.zip_with(is_joined, last["pass_from"]),
+                middle.zip_with(is_joined, last["pass_to"]),
+            ),
+        ]
+    passes = pl.col("low") < pl.col("high")
+    return [
+        pl.DataFrame(
+            {"factor": first["factor"], "low": low, "high": high}
+        ).with_columns(
+            is_drawn=passes
+            | passes.shift(1, fill_value=False)
+            | passes.shift(-1, fill_value=False)
+        )
+        for low, high in edges
+    ]
+
+
+def _find_runs(flags: list[bool]) -> list[slice]:
+    """Find where each group of true values starts and ends."""
+    edges = np.flatnonzero(np.diff([0, *map(int, flags), 0]))
+    return [slice(*run) for run in edges.reshape(-1, 2).tolist()]
+
+
+@dataclass(frozen=True)
+class _DetectionScale:
+    """Where things go in :func:`draw_detection`."""
+
+    lowest_share: float
+    """The share at the bottom of the chart. The top is always 100%."""
+
+    @classmethod
+    def fit(cls, wrong: float) -> _DetectionScale:
+        """Show at least 1% to 100%, but some years have far less than that."""
+        lowest = 10.0 ** np.floor(np.log10(min(wrong or 1, 0.01)) + 1e-9)
+        return cls(max(lowest, 1e-5))
+
+    @property
+    def bottom(self) -> float:
+        """The height of the bottom. The axis has a log scale, so the top is at 2."""
+        return np.log10(100 * self.lowest_share)
+
+    @property
+    def decades(self) -> float:
+        """How many powers of 10 there are from the bottom to the top."""
+        return 2 - self.bottom
+
+    @property
+    def pixel(self) -> float:
+        """How tall one pixel is. The chart is about 335 pixels tall."""
+        return self.decades / 335
+
+    @staticmethod
+    def place(factor):
+        """Leave more space for small mistakes, because those are the hard ones to catch."""
+        size = np.log10(factor)
+        return np.sign(size) * np.sqrt(np.abs(size))
+
+    def percent(self, share):
+        """Convert a share to a percentage that's on the chart."""
+        return 100 * np.clip(share, self.lowest_share, 1)
+
+    def find_height(self, share: float) -> float:
+        """Find the height of a share on the log scale."""
+        return np.log10(100 * max(share, self.lowest_share))
+
+
+# Which side of the chart it's on (-1 or 1), where its factors go, and where it passes
+type _Band = tuple[int, np.ndarray, pl.DataFrame]
+
+
+def _fill_bands(fig: go.Figure, bands: list[_Band], scale: _DetectionScale) -> None:
+    """Fill in the areas where the test passes."""
+    for _, x, data in bands:
+        for part in _find_runs(data["is_drawn"].to_list()):
+            low, high = (
+                scale.percent(data[name].to_numpy()[part]) for name in ("low", "high")
+            )
+            fig.add_scatter(
+                x=np.concatenate([x[part], x[part][::-1]]),
+                y=np.concatenate([high, low[::-1]]),
+                mode="lines",
+                line={"width": 0},
+                fill="toself",
+                fillcolor=fade(COLORS["allowed"], 0.45),
+                hoverinfo="skip",
+            )
+
+
+def _add_limit_lines(
+    fig: go.Figure, passing: pl.DataFrame, scale: _DetectionScale
+) -> dict[int, list[tuple[float, str]]]:
+    """Draw a thin line where each limit starts to fail.
+
+    Returns:
+        The height of each line at the edge of the chart and its label, for each side.
+    """
+    limits = passing.sort("quantile", "limit", descending=[False, True]).group_by(
+        "quantile", "limit", "value", "side", maintain_order=True
+    )
+    ends = {-1: [], 1: []}
+    for (quantile, limit, value, side), data in limits:
+        data = data.filter(pl.col("pass_from") < pl.col("pass_to"))
+        for column, bound in (("pass_to", "stage_to"), ("pass_from", "stage_from")):
+            # There's at most one edge of each kind, in one of the stages.
+            line = data.filter(pl.col(column) != pl.col(bound)).sort("factor")
+            if line.is_empty():
+                continue
+            fig.add_scatter(
+                x=scale.place(line["factor"].to_numpy()),
+                y=scale.percent(line[column].to_numpy()),
+                mode="lines",
+                line={"color": COLORS["allowed"], "width": 1.5},
+                hoverinfo="skip",
+            )
+            last = line.row(0 if side < 0 else -1, named=True)
+            if abs(scale.place(last["factor"])) > 0.99 * scale.place(1000):
+                text = describe_limit(quantile, limit, value)
+                ends[side].append((scale.find_height(last[column]), text))
+    return ends
+
+
+def _label_limit_lines(
+    fig: go.Figure,
+    ends: dict[int, list[tuple[float, str]]],
+    wrong: float,
+    scale: _DetectionScale,
+) -> None:
+    """Label each of the thin lines at the edge of the chart, if there's space."""
+    pixel = scale.pixel
+    for side, labels in ends.items():
+        lines = [end for end, _ in labels]
+        if wrong:
+            lines.append(scale.find_height(wrong))
+        taken = []
+
+        def is_free(middle, end, lines=lines, taken=taken):
+            """Check whether a label would be on the chart, and not on top of anything."""
+            return (
+                scale.bottom + 8 * pixel < middle < 2 - 6 * pixel
+                and all(abs(middle - other) > 15 * pixel for other in taken)
+                and all(
+                    abs(middle - other) > 8 * pixel for other in lines if other != end
+                )
+            )
+
+        for end, text in sorted(labels, reverse=True):
+            # Put each label above its line, or below it if there's something else there.
+            options = [end + offset * pixel for offset in (11, -11)]
+            middle = next((option for option in options if is_free(option, end)), None)
+            if end <= scale.bottom or middle is None:
+                continue
+            taken.append(middle)
+            fig.add_annotation(
+                x=side * scale.place(1000),
+                y=middle,
+                text=text,
+                showarrow=False,
+                xanchor="left" if side < 0 else "right",
+                xshift=-8 * side,
+                font={"size": 14, "color": COLORS["text"]},
+            )
+
+
+def _outline_bands(
+    fig: go.Figure, bands: list[_Band], units: str, scale: _DetectionScale
+) -> None:
+    """Draw a thick line where the whole test starts to fail."""
+    for _, x, data in bands:
+        low, high = data["low"].to_numpy(), data["high"].to_numpy()
+        passes = low < high
+        for edges, text, is_edge in (
+            (high, "more", passes & (high < 1)),
+            (low, "less", passes & (low > 0)),
+        ):
+            # Draw the parts next to an edge, or between where something passes and nothing
+            # does.
+            is_drawn = is_edge[1:] | is_edge[:-1] | (passes[1:] != passes[:-1])
+            is_shown = np.append(is_drawn, False) | np.append(False, is_drawn)
+            fig.add_scatter(
+                x=x,
+                y=np.where(is_shown, scale.percent(edges), None),
+                mode="lines",
+                line={"color": COLORS["bright"], "width": 2.5},
+                hovertext=[
+                    f"<b>{describe_factor(factor)}</b><br>Constraints fail if it's {text} than "
+                    f"{format_share(share)} of the {units}"
+                    for factor, share in zip(data["factor"], edges, strict=True)
+                ],
+                hoverinfo="text",
+            )
+
+
+def _add_wrong_share(
+    fig: go.Figure, wrong: float, years: dict[str, float], scale: _DetectionScale
+) -> None:
+    """Draw a line at the share that's wrong, and say which years add up to that."""
+    height = scale.find_height(wrong)
+    line = {"color": COLORS["part"], "width": 1.5}
+    fig.add_hline(y=10**height, line={**line, "dash": "dash"}, opacity=0.8)
+    # There can be a lot of years, so spread them out.
+    order = sorted(years.items(), key=lambda item: (-item[1], item[0]))
+    texts = [f"{year}: {format_share(share)}" for year, share in order]
+    if len(order) != 1:
+        texts = [f"<b>Total: {format_share(wrong)}</b>", *texts]
+    label_heights = _spread_out(
+        [height] * len(texts),
+        # In powers of 10. There are usually two of them from the bottom to the top.
+        gap=min(0.045 * scale.decades, scale.decades / len(texts)),
+        low=scale.bottom,
+        high=2,
+    )
+    for text, label_height in zip(texts, label_heights, strict=True):
+        fig.add_shape(  # Connect it to its label.
+            type="line",
+            xref="paper",  # So that it isn't cut off at the edge.
+            xsizemode="pixel",
+            xanchor=1,
+            x0=0,
+            x1=16,
+            y0=10**height,
+            y1=10**label_height,
+            line={**line, "width": 1.5 if len(texts) < 6 else 1},
+            opacity=0.8,
+        )
+        fig.add_annotation(
+            x=scale.place(1000) * 1.02,
+            y=label_height,
+            text=text,
+            showarrow=False,
+            xanchor="left",
+            xshift=18,
+            font={"size": 10 if len(texts) > 22 else 13, "color": COLORS["part"]},
+        )
+
+
+def _add_mistakes(
+    fig: go.Figure,
+    sizes: dict[str, float],
+    wrong: float,
+    label: str,
+    fails: bool,
+    units: str,
+    scale: _DetectionScale,
+) -> None:
+    """Mark the size of each mistake on the line for the share that's wrong."""
+    color = COLORS["fail" if fails else "pass"]
+    for name, size in sizes.items():
+        # Put the label on the outer side, unless it's too close to the edge.
+        is_right = size == 1 or (size > 1) == (0.02 < size < 50)
+        fig.add_scatter(
+            x=[scale.place(size)],
+            y=[10 ** scale.find_height(wrong)],
+            mode="markers+text",
+            marker={
+                "symbol": "x" if fails else "circle",
+                "size": 14,
+                "color": color,
+                "line": {"color": COLORS["background"], "width": 1.5},
+            },
+            text=f"  {label}  ",
+            textposition=f"top {'right' if is_right else 'left'}",
+            textfont={"size": 14, "color": color},
+            hovertext="<b>"
+            + ("The wrong sign" if name == "wrong sign" else describe_factor(size))
+            + f"</b><br>{format_share(wrong)} of the {units}",
+            hoverinfo="text",
+            cliponaxis=False,
+        )
+
+
+def _label_bands(
+    fig: go.Figure,
+    bands: list[_Band],
+    passing: pl.DataFrame,
+    wrong: float,
+    sizes: dict[str, float],
+    scale: _DetectionScale,
+) -> None:
+    """Say where the test passes and fails, if there's enough space for that."""
+
+    def is_inside(x_place, label_height, should_pass):
+        """Check whether a label fits inside of the area that it's about."""
+        for corner in (-0.32, 0, 0.32):
+            at = x_place + corner
+            side = -1 if at < 0 else 1
+            here = [data for band_side, _, data in bands if band_side == side]
+            factors = here[0]["factor"].to_list()
+            column = int(np.abs(scale.place(np.array(factors)) - at).argmin())
+            for step in (-0.035, 0.035):
+                share = 10 ** (label_height + step * scale.decades - 2)
+                passes = any(
+                    data["low"][column] <= share <= data["high"][column]
+                    for data in here
+                )
+                if passes != should_pass:
+                    return False
+            # Don't put it on top of a line either.
+            lines = passing.filter(side=side, factor=factors[column])
+            edges = [*lines["pass_from"], *lines["pass_to"]]
+            if any(
+                abs(scale.find_height(edge) - label_height) < 0.045 * scale.decades
+                for edge in [*(e for e in edges if e not in (0, 1)), wrong]
+                if scale.lowest_share < edge <= 1
+            ):
+                return False
+        return True
+
+    def is_far_from_mistakes(x_place, label_height):
+        """Check that a label wouldn't cover any of the mistakes."""
+        height = scale.find_height(wrong)
+        return all(
+            abs(x_place - scale.place(size)) > 0.5
+            or abs(label_height - height) > 0.07 * scale.decades
+            for size in sizes.values()
+        )
+
+    # Use the first of these places where each label fits, or leave it out if there aren't
+    # any.
+    fail_heights = [np.log10(share) for share in (70, 28, 15, 8, 4, 2)]
+    pass_heights = [
+        scale.bottom + step * scale.decades for step in (0.065, 0.2, 0.4, 0.6, 0.85)
+    ]
+    for text, should_pass, columns, heights in (
+        ("Constraints Fail", False, (-1, -1.3, -0.7), fail_heights),
+        ("Constraints Fail", False, (1, 1.3, 0.7), fail_heights),
+        ("Constraints Pass", True, (0, -0.6, 0.6, -1.2, 1.2), pass_heights),
+    ):
+        free = [
+            (column, label_height)
+            for column in columns
+            for label_height in heights
+            if is_inside(column, label_height, should_pass)
+            and is_far_from_mistakes(column, label_height)
+        ]
+        if free:
+            fig.add_annotation(
+                x=free[0][0],
+                y=free[0][1],
+                text=f"<b>{text}</b>",
+                showarrow=False,
+                font={"size": 17, "color": COLORS["bright"]},
+            )
+
+
+def draw_detection(
+    passing: pl.DataFrame,
+    units: str = "weight",
+    years: dict[str, float] | None = None,
+    wrong: float = 0,
+    sizes: dict[str, float] | None = None,
+    fails: bool = False,
+) -> go.Figure:
+    """Show how big and how common a mistake has to be before the test fails.
+
+    Args:
+        passing: The output of
+            :func:`~pudl.validate.quantile_mistakes.find_passing_shares` for sizes in both
+            directions, with a ``side`` column that's -1 for values that are too small, and
+            1 for ones that are too big. Both sides have to include a size of 1, which is in
+            the middle.
+        units: What the shares are shares of: the weight, or records if there isn't one.
+        years: The years that are wrong, and how much of all of the weight is wrong in each.
+        wrong: How much of all of the weight is wrong. Your mistakes are on this line.
+        sizes: The sizes of your mistakes, from
+            :func:`~pudl.validate.quantile_mistakes.summarize_mistakes`.
+        fails: Whether the test fails with all of those mistakes.
+    """
+    years, sizes = years or {}, sizes or {}
+    fig = go.Figure()
+    scale = _DetectionScale.fit(wrong)
+    # The test passes if all of the limits do.
+    bands: list[_Band] = [
+        (side, scale.place(data["factor"].to_numpy()), data)
+        for side in (-1, 1)
+        for data in _find_bands(passing.filter(side=side))
+    ]
+    _fill_bands(fig, bands, scale)
+    ends = _add_limit_lines(fig, passing, scale)
+    _label_limit_lines(fig, ends, wrong, scale)
+    _outline_bands(fig, bands, units, scale)
+    if wrong:
+        _add_wrong_share(fig, wrong, years, scale)
+    label = "Your mistake" if len(years) < 2 else "Your mistakes"
+    _add_mistakes(fig, sizes, wrong, label, fails, units, scale)
+    _label_bands(fig, bands, passing, wrong, sizes, scale)
+    style(fig, height=440, hovermode="closest")
+    fig.update_layout(margin={"t": 30, "r": 110})
+    ticks = [size**sign for size in (1000, 100, 10, 2, 1.1) for sign in (1, -1)]
+    edge = scale.place(1000) * 1.02
+    fig.update_xaxes(
+        tickvals=[0, *(scale.place(tick) for tick in ticks)],
+        ticktext=["×1", *(format_factor(tick) for tick in ticks)],
+        range=[-edge, edge],
+        title_text="← values are too small   |   values are too big →",
+        fixedrange=True,
+        tickangle=0,
+    )
+    fig.update_yaxes(
+        type="log",
+        tickvals=[
+            step * 10.0**power
+            for power in range(round(scale.bottom), 3)
+            # Leave some out if there are a lot of them.
+            for step in ((1, 2, 5) if scale.decades < 3 else (1,))
+            if step * 10.0**power <= 100
+        ],
+        ticksuffix="%",
+        range=[scale.bottom, 2],
+        title_text=f"How much of the {units} is wrong",
+        fixedrange=True,
+    )
+    return fig
+
+
 def describe_limit(quantile: float, limit: str, value: float) -> str:
     """Write a limit using the usual notation for a quantile function, like Q(0.05) ≥ 18."""
     sign = "≥" if limit == "min_value" else "≤"
     return f"Q({quantile:g}) {sign} {format_number(value)}"
+
+
+def format_factor(factor: float) -> str:
+    """Write how wrong something is in a few characters, like ×10 or ÷1k."""
+    if factor == -1:
+        return "×−1"
+    size = factor if factor >= 1 else 1 / factor
+    size = float(f"{size:.2g}")
+    return f"{'×' if factor >= 1 else '÷'}{'1k' if size == 1000 else f'{size:g}'}"
+
+
+def describe_factor(factor: float) -> str:
+    """Describe how wrong something is."""
+    if factor == -1:
+        return "The wrong sign"
+    size = factor if factor >= 1 else 1 / factor
+    return f"{float(f'{size:.2g}'):,g} times too {'big' if factor >= 1 else 'small'}"
 
 
 def draw_yearly_shares(
