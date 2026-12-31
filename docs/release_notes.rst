@@ -123,6 +123,9 @@ Developer Experience
   charts of the data. To use it, run ``marimo edit`` on
   ``devtools/dbt-distribution-ui/dbt-distribution-ui.py`` in the ``dev`` pixi
   environment. See issue :issue:`5946` and PRs :pr:`5916,5920,5921`.
+* The notebook for editing quantile tests can ask an agent to write constraints with the
+  ``generate-quantile-constraints`` skill, and records how they were made. See PR
+  :pr:`5973`.
 
 .. _release-v2026.12.0:
 
