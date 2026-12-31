@@ -53,6 +53,11 @@ PUDL_ID_MAP_XLSX = PUDL_PACKAGE_DATA_PATH / "glue" / "pudl_id_mapping.xlsx"
 UTIL_ID_PUDL_MAP_CSV = PUDL_PACKAGE_DATA_PATH / "glue" / "utility_id_pudl.csv"
 """Path to the PUDL utility ID mapping CSV."""
 
+UTIL_ID_PUDL_DISCONNECTED_CSV = (
+    PUDL_PACKAGE_DATA_PATH / "glue" / "utility_id_pudl_disconnected_baseline.csv"
+)
+"""Path to the baseline of PUDL utility IDs known to have disconnected records."""
+
 UTIL_ID_FERC_MAP_CSV = PUDL_PACKAGE_DATA_PATH / "glue" / "utility_id_ferc1.csv"
 """Path to the PUDL-assign FERC1 utility ID mapping CSV."""
 
@@ -95,6 +100,56 @@ def get_plant_map() -> pd.DataFrame:
     )
 
 
+def find_disconnected_pudl_ids(utility_map: pd.DataFrame) -> list[int]:
+    """Find PUDL utility IDs whose records are not all linked to each other.
+
+    Several FERC and EIA utilities may share a ``utility_id_pudl``, but the records of
+    one PUDL utility are normally chained together by shared ``utility_id_ferc1`` or
+    ``utility_id_eia`` values. A PUDL ID whose records form more than one group, with no
+    FERC or EIA ID in common, may be two unrelated utilities that were accidentally
+    given the same ID. This doesn't use the utility names.
+
+    Records are linked across PUDL IDs only if a FERC or EIA ID is mapped to more than
+    one PUDL ID, which :func:`get_utility_map_pudl` already rules out.
+
+    Args:
+        utility_map: The utility ID mapping, with ``utility_id_pudl``,
+            ``utility_id_ferc1`` and ``utility_id_eia`` columns.
+
+    Returns:
+        The sorted PUDL utility IDs with more than one group of linked records.
+    """
+    utility_map = utility_map.reset_index(drop=True)
+    parent = list(range(len(utility_map)))
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for id_col in ["utility_id_ferc1", "utility_id_eia"]:
+        for positions in utility_map.groupby(id_col).indices.values():
+            for position in positions[1:]:
+                parent[find(position)] = find(positions[0])
+
+    n_groups = pd.Series([find(i) for i in parent]).groupby(
+        utility_map["utility_id_pudl"].to_numpy()
+    )
+    n_groups = n_groups.nunique()
+    return sorted(int(pudl_id) for pudl_id in n_groups[n_groups > 1].index)
+
+
+def get_baseline_disconnected_pudl_ids() -> set[int]:
+    """Get the PUDL utility IDs that are known to have disconnected records.
+
+    These are the exceptions to the check in :func:`get_utility_map_pudl`. Most are
+    deliberate manual consolidations of related utilities, but they are a baseline, not
+    a guarantee that each was reviewed. Remove an ID from the baseline once it is fixed.
+    """
+    return set(pd.read_csv(UTIL_ID_PUDL_DISCONNECTED_CSV).utility_id_pudl)
+
+
 def get_utility_map_pudl() -> pd.DataFrame:
     """Read in the manual FERC to EIA utility mapping data."""
     utility_map = (
@@ -117,6 +172,21 @@ def get_utility_map_pudl() -> pd.DataFrame:
     )
     assert duplicated_eia_ids.empty, (
         f"Expected each EIA ID to be assigned to only one utility ID PUDL, instead found:\n{duplicated_eia_ids}"
+    )
+
+    # Ensure that the records of a PUDL ID are linked to each other, which they are not
+    # if two unrelated utilities were accidentally given the same PUDL ID.
+    unreviewed_ids = sorted(
+        set(find_disconnected_pudl_ids(utility_map))
+        - get_baseline_disconnected_pudl_ids()
+    )
+    assert not unreviewed_ids, (
+        "Expected the records of each utility ID PUDL to share FERC or EIA IDs, "
+        "unless the PUDL ID is in "
+        f"{UTIL_ID_PUDL_DISCONNECTED_CSV.name}. If these are two unrelated utilities, "
+        "give one a new PUDL ID. If they are one utility, add the ID to the baseline. "
+        "Found:\n"
+        f"{utility_map[utility_map.utility_id_pudl.isin(unreviewed_ids)]}"
     )
 
     return utility_map

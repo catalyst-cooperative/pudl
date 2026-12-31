@@ -51,6 +51,12 @@ New Data Tests & Validations
   column. The minimum test returns at most one row, so the ``error_if`` row limits set
   on 92 of them could never be exceeded. See PR :pr:`5949`.
 
+* Loading the utility ID map now checks that the records of each ``utility_id_pudl``
+  are linked by a shared FERC or EIA utility ID, to catch unrelated utilities that
+  share a PUDL ID. The 53 PUDL IDs that currently fail the check are recorded in
+  ``utility_id_pudl_disconnected_baseline.csv``. See issue :issue:`5849` and PR
+  :pr:`5850`.
+
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 * Converted RUS Form 7 service interruption durations from hours to minutes for
