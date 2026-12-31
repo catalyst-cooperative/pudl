@@ -48,19 +48,9 @@ PUDL's processed versions of these data sources are distributed primarily as Par
 files. To get started using PUDL data, visit our :doc:`data_access` page, or continue
 reading to learn more about the PUDL data processing pipeline.
 
-We also publish SQLite databases containing relatively pristine versions of our more
-difficult to parse inputs, especially the old Visual FoxPro (DBF, pre-2021) and new XBRL
-data (2021+) published by FERC:
-
-* `FERC Form 1 (DBF) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_dbf.sqlite.zip>`__
-* `FERC Form 1 (XBRL) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_xbrl.sqlite.zip>`__
-* `FERC Form 2 (DBF) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_dbf.sqlite.zip>`__
-* `FERC Form 2 (XBRL) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_xbrl.sqlite.zip>`__
-* `FERC Form 6 (DBF) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_dbf.sqlite.zip>`__
-* `FERC Form 6 (XBRL) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_xbrl.sqlite.zip>`__
-* `FERC Form 60 (DBF) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_dbf.sqlite.zip>`__
-* `FERC Form 60 (XBRL) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_xbrl.sqlite.zip>`__
-* `FERC Form 714 (XBRL) <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc714_xbrl.sqlite.zip>`__
+We also publish relatively pristine versions of our more difficult to parse inputs,
+especially the old Visual FoxPro (DBF, pre-2021) and new XBRL data (2021+) from FERC
+Forms 1, 2, 6, 60 and 714. See :ref:`access-raw-ferc` for the formats and downloads.
 
 .. _raw-data-archive:
 
