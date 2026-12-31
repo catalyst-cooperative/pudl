@@ -469,7 +469,9 @@ they are only edited when something they describe has changed. After recompiling
 tables or accounts are different from ``main``. On a branch that is stacked on another,
 compare with that one instead, using ``--base``. When the edits are done,
 ``pixi run ferc_schedule_worklist --check`` fails if any other description was edited.
-To print the CFR text of one account, run ``pixi run ferc_account_text 1 182.3``.
+To read the CFR text of one account, now or on an earlier date, use the
+``fetch_ferc_account.py`` script in the `pudl skill
+<https://github.com/catalyst-cooperative/agent-skills>`__.
 
 The offline checks are in ``tests/unit/metadata/ferc_accounts_test.py`` and
 ``tests/unit/metadata/ferc_schedules_test.py``. They also trace every Form 1 and 714

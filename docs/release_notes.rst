@@ -40,9 +40,8 @@ Documentation
   description. See :issue:`5791` and :pr:`5943`.
 * Added the ``compile-ferc-metadata`` agent skill, which defines the annual update of
   the compiled FERC charts of accounts and schedule indexes, with a table of sources and
-  an update log. Also added the ``ferc_account_text`` command, which prints the eCFR
-  text of one account, and ``ferc_schedule_worklist``, which lists the schedules whose
-  descriptions need review and checks that no others were edited. See
+  an update log. Also added the ``ferc_schedule_worklist`` command, which lists the
+  schedules whose descriptions need review and checks that no others were edited. See
   :ref:`ferc-account-schedule-metadata` and PR :pr:`5881`. A ``skill-validator``
   pre-commit hook and workflow check the skills in ``skills/`` against the Agent Skills
   specification.

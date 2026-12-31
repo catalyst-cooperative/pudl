@@ -17,7 +17,6 @@ SKILL = SKILL_DIR / "SKILL.md"
 COMMANDS = (
     "compile_ferc_accounts",
     "compile_ferc_schedules",
-    "ferc_account_text",
     "ferc_schedule_worklist",
 )
 

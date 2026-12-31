@@ -127,7 +127,9 @@ print(schedules["204"]["title"], schedules["204"]["text"][:3000])
 `parse_toc_form` uses the "List of Schedules" on page 2 of the form.
 Form 714's form is parsed by `parse_ferc714_form` in the same module.
 
-To read one account's regulatory text, use `pixi run ferc_account_text 1 182.3` (Form 1, Account 182.3).
+To read one account's regulatory text, use the `scripts/fetch_ferc_account.py` script in the `pudl` skill, with the form and the account: `python fetch_ferc_account.py 1 182.3`.
+Add `--date 2023-01-01` to read an earlier edition.
+If the installed version of the `pudl` skill doesn't have the script, find the account in the form's CFR part on [the eCFR website](https://www.ecfr.gov/current/title-18).
 
 ## Adding a new edition of the blank forms
 
@@ -323,7 +325,7 @@ The compiler leaves them out and records them in `unconfirmed_accounts.json`, as
 For each one:
 
 1. Find it on the page in the blank form, to be sure that the form cites it and the compiler hasn't misread something.
-2. Look it up in the form's own chart, with `pixi run ferc_account_text`.
+2. Look it up in the form's own chart, with the `pudl` skill's `fetch_ferc_account.py`.
 3. Decide whether the form or the CFR is the odd one out; for example Form 60's `409.4`, where the CFR has `409.3`.
 4. Report your finding and leave the entry listed.
 
