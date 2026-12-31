@@ -250,6 +250,7 @@ def main(
             stage_results=stage_results,
             local_path=local_copy_path,
             build_path=build_path,
+            plan=plan,
         )
 
         _deploy_outputs(

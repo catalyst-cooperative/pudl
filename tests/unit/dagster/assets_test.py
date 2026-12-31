@@ -16,12 +16,12 @@ from pudl.dagster.assets.core import datapackage
 from pudl.dagster.assets.core.datapackage import (
     _collect_dagster_file_metadata,
     _collect_git_provenance,
-    _docs_version_slug,
     _enrich_resources,
     _enrich_sources,
     _resource_paths,
     build_datapackage_asset,
 )
+from pudl.deploy.release_identity import docs_version_slug
 from pudl.metadata.classes import FERCEQR_PACKAGE, PUDL_PACKAGE
 from pudl.workspace.datastore import ZenodoDoiSettings
 
@@ -126,6 +126,8 @@ def test_datapackage_asset_writes_descriptor(mocker, asset_resources, parquet_di
     datetime.fromisoformat(descriptor["created"])
     assert descriptor["git_sha"] == "deadbeef"
     assert descriptor["git_tags"] == ["v2026.1.1"]
+    # What the build knows about itself is recorded for deploy-time stamping.
+    assert descriptor["build"]["version"] == PUDL_PACKAGE.version
 
     # Every resource got file stats from the (mocked) Dagster event log.
     resources = descriptor["resources"]
@@ -284,14 +286,14 @@ def test_partitioned_asset_definition():
 )
 def test_docs_version_slug(version: str | None, expected_slug: str) -> None:
     """Known version formats should map to the expected docs slug."""
-    assert _docs_version_slug(version) == expected_slug
+    assert docs_version_slug(version) == expected_slug
 
 
 @pytest.mark.parametrize("version", ["v2026.5.1", "1.2.3", "main"])
 def test_docs_version_slug_rejects_invalid_release_versions(version: str) -> None:
     """Unexpected non-dev version formats should raise a clear error."""
     with pytest.raises(ValueError, match="Unexpected version format"):
-        _docs_version_slug(version)
+        docs_version_slug(version)
 
 
 def test_collect_dagster_file_metadata_uses_latest_materializations(
