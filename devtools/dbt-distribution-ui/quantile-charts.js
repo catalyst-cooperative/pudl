@@ -928,3 +928,605 @@ class Drawing {
     );
   }
 }
+
+/* --------------------------------- Explanation --------------------------------- */
+
+/** The description of a chart's category, or a button to add one. */
+class Explanation {
+  /** Call `onChange(text)` when the user has changed it, or `onChange()` if they
+  didn't. The text is null if they removed it. */
+  constructor(onChange) {
+    this.onChange = onChange;
+    this.host = html("div", "explanation");
+    this.source = html("div", "source"); // Where the constraints came from
+    this.isEditing = false;
+    this.contents = null; // What's being shown now
+  }
+
+  show(data) {
+    this.data = data;
+    this.draw();
+  }
+
+  draw() {
+    const { can_explain, explanation, provenance, rows } = this.data;
+    this.source.textContent = provenance ?? "";
+    this.source.hidden = !provenance || !rows.length;
+    if (this.isEditing) return; // Don't replace what the user is writing.
+    // It's only saved if there are constraints.
+    this.host.hidden = !can_explain || !rows.length;
+    // Only replace this if necessary, because someone might be clicking it. The height of
+    // the text box depends on its width.
+    const contents = JSON.stringify([
+      this.host.clientWidth,
+      this.host.hidden,
+      explanation,
+    ]);
+    if (contents === this.contents) return;
+    this.contents = contents;
+    if (explanation) this.showBox();
+    else this.showButton();
+  }
+
+  showButton() {
+    const button = linkButton("+ Add a description", () => {
+      this.showBox().focus({ preventScroll: true });
+    });
+    button.setAttribute("aria-label", `${this.data.title}, add a description`);
+    this.host.replaceChildren(button);
+  }
+
+  showBox() {
+    const box = html("textarea", "");
+    box.defaultValue = this.data.explanation ?? "";
+    box.rows = 1;
+    box.placeholder = "Why does it look like this, or why do these limits make sense?";
+    box.setAttribute("aria-label", `${this.data.title}, description`);
+    box.addEventListener("input", () => fitToText(box));
+    box.addEventListener("focus", () => (this.isEditing = true));
+    box.addEventListener("blur", () => this.finish(box.value));
+    box.addEventListener("keydown", (event) => {
+      event.stopPropagation(); // Marimo has its own shortcuts.
+      if (event.key === "Escape") box.value = box.defaultValue;
+      else if (event.key !== "Enter" || event.shiftKey) return;
+      event.preventDefault();
+      box.blur();
+    });
+    this.host.replaceChildren(box);
+    fitToText(box); // It doesn't have a size until it's on the page.
+    return box;
+  }
+
+  finish(text) {
+    this.isEditing = false;
+    this.contents = null; // Show a button again if there's no text.
+    const before = this.data.explanation ?? null;
+    this.data.explanation = text.trim() || null;
+    this.draw();
+    if (this.data.explanation === before) this.onChange();
+    else this.onChange(this.data.explanation);
+  }
+}
+
+/** Make a text box tall enough to show everything in it. */
+function fitToText(box) {
+  box.style.height = 0; // Otherwise, it never gets smaller.
+  box.style.height = `${box.scrollHeight}px`;
+}
+
+/* ------------------------------------ Chart ------------------------------------ */
+
+/** One category's chart, which can be edited with the mouse and keyboard. */
+class Chart {
+  /** Call `sendEdit(edit)` when the user has changed something, or `sendEdit(null)`
+  when they're done but nothing changed. */
+  constructor(sendEdit) {
+    this.sendEdit = sendEdit;
+    this.active = null; // The {row, part} that's pointed at, dragged, or has the focus
+    this.hovered = null; // The row that the mouse is closest to
+    this.typing = null; // The {row, part} whose number is being typed
+    this.gesture = null; // What the mouse is doing while its button is down
+    this.pendingKeys = null; // Changes made with the arrow keys: {row, before, timer}
+    this.isDrawing = false;
+    this.isFocusedByMouse = false;
+    this.makeElements();
+    this.listen();
+  }
+
+  makeElements() {
+    this.name = html("span", "name");
+    this.label = html("span", "label");
+    this.status = html("span", "status");
+    this.note = html("span", "note");
+    this.undoButton = linkButton("Undo last change", () =>
+      this.sendEdit({ action: "undo" }),
+    );
+    this.zoomButton = linkButton("Reset zoom", () => this.resetZoom());
+    this.exploreLink = html("a", "link", "Explore ↗");
+    this.exploreLink.target = "quantile-explorer"; // Always use the same tab.
+    this.exploreLink.title =
+      "See how this has changed, who it comes from, and what its constraints would catch";
+    this.addButton = linkButton("+ Add a quantile", () => this.addAnother());
+    this.addButton.classList.add("add-another");
+    this.marks = svg("g");
+    this.overlay = svg("g", { class: "overlay" }); // What's drawn under the mouse
+    this.svg = svg("svg", {}, this.marks, this.overlay);
+    this.explanation = new Explanation((description) =>
+      this.sendEdit(
+        description === undefined ? null : { action: "describe", description },
+      ),
+    );
+    this.input = html("input", "number"); // For typing on top of a number in the chart
+    this.input.hidden = true;
+    this.tooltip = html("div", "tooltip");
+    this.tooltip.hidden = true;
+    this.host = html(
+      "div",
+      "chart",
+      html("div", "title", this.name, this.label, this.status),
+      html(
+        "div",
+        "subtitle",
+        this.note,
+        this.exploreLink,
+        this.zoomButton,
+        this.undoButton,
+      ),
+      this.svg,
+      this.addButton,
+      this.explanation.host,
+      this.explanation.source,
+      this.input,
+      this.tooltip,
+    );
+  }
+
+  listen() {
+    const on = (element, handlers) => {
+      for (const [name, handler] of Object.entries(handlers)) {
+        element.addEventListener(name, handler.bind(this));
+      }
+    };
+    on(this.svg, {
+      pointerdown: this.onPointerDown,
+      pointermove: this.onPointerMove,
+      pointerup: this.onPointerUp,
+      pointercancel: () => this.endGesture("cancel"),
+      pointerleave: this.onPointerLeave,
+      click: this.onClick,
+      dblclick: this.onDoubleClick,
+      keydown: this.onKeyDown,
+    });
+    // If the SVG listened for these, Chrome would let the whole chart have the focus.
+    on(this.host, { focusin: this.onFocus, focusout: this.onBlur });
+    on(this.input, {
+      keydown: this.onInputKeyDown,
+      input: () => (this.tooltip.hidden = true),
+      blur: () => this.finishTyping(true),
+    });
+    this.cancelOnEscape = (event) =>
+      event.key === "Escape" && this.endGesture("cancel");
+    this.resizes = new ResizeObserver(() => {
+      if (this.host.clientWidth !== this.layout?.width) this.draw();
+    });
+    this.resizes.observe(this.host);
+  }
+
+  remove() {
+    this.finishEditing();
+    window.removeEventListener("keydown", this.cancelOnEscape);
+    this.resizes.disconnect();
+    cancelAnimationFrame(this.frame);
+    this.host.remove();
+  }
+
+  /** Is there a change that Python doesn't know about yet? */
+  get isBusy() {
+    return Boolean(
+      this.gesture || this.pendingKeys || this.typing || this.explanation.isEditing,
+    );
+  }
+
+  /* ---- Showing data ---- */
+
+  /** Show new data from Python. */
+  update(data, settings) {
+    const { view, active, hovered } = this;
+    this.data = new ChartData(data);
+    this.settings = settings;
+    // The row that's being pointed at has been replaced by a new object.
+    this.active = active && this.data.findPart(getPartKey(active.row, active.part));
+    this.hovered = this.data.rows.find((row) => row.key === hovered?.key) ?? null;
+    this.animateFrom(view);
+  }
+
+  /** The limits of both axes: [low, high, top] */
+  get targetView() {
+    const { low, high, y } = this.data;
+    return [low, high, 1.05 * Math.max(...y, 0) || 1];
+  }
+
+  /** Slide to a new range instead of jumping, so that it's clear what has moved. */
+  animateFrom(before) {
+    const after = this.targetView;
+    const isStill = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!before || isStill || before.every((value, i) => value === after[i])) {
+      return this.finishAnimation();
+    }
+    const mix = (a, b, t, isLog) => (isLog ? a * (b / a) ** t : a + (b - a) * t);
+    const start = performance.now();
+    const step = (now) => {
+      const t = (now - start) / 250;
+      if (t >= 1) return this.finishAnimation();
+      const eased = 1 - (1 - Math.max(t, 0)) ** 3;
+      this.view = after.map((end, i) =>
+        mix(before[i], end, eased, this.settings.log && i < 2),
+      );
+      this.draw();
+      this.frame = requestAnimationFrame(step);
+    };
+    cancelAnimationFrame(this.frame);
+    step(start);
+  }
+
+  /** Skip the rest of an animation, so that nothing moves away from the mouse. */
+  finishAnimation() {
+    cancelAnimationFrame(this.frame);
+    this.view = this.targetView;
+    this.draw();
+  }
+
+  /** Draw everything, and keep the focus on a {row, part}, even if its row moves. */
+  draw(focused = this.focused) {
+    const width = this.host.clientWidth;
+    if (!width || !this.data) return;
+    const { data, settings, hovered, active, typing } = this;
+    const isCumulative = settings.view === "Cumulative";
+    // All charts have the same axis titles, so only show them at the left and bottom.
+    const { isLeft, isLast } = findPlace(this.host);
+    this.layout = new Layout(data, this.view, {
+      width,
+      isCumulative,
+      isLog: settings.log,
+    });
+    const drawing = new Drawing(data, this.layout, {
+      active,
+      highlighted: [active?.row, hovered, typing?.row],
+      isStuck: this.gesture?.isStuck,
+      xTitle: isLast ? settings.x_title : "",
+      yTitle: !isLeft ? "" : isCumulative ? "Share at or below" : "Share in each bin",
+    });
+    const height =
+      this.layout.bottom + MARGIN.bottom - (isLast ? 0 : AXIS_TITLE_HEIGHT);
+    this.svg.setAttribute("width", width);
+    this.svg.setAttribute("height", height);
+    this.isDrawing = true; // Ignore changes to the focus that the user didn't make.
+    morph(this.marks, drawing.draw());
+    if (focused) this.focus(focused);
+    this.isDrawing = false;
+    this.drawHeader();
+    this.explanation.show(data);
+  }
+
+  drawHeader() {
+    const { rows, title, label: name, description, records } = this.data;
+    const nFailing = rows.filter((row) => !row.isPending && !passes(row)).length;
+    let status = "";
+    let result = "no constraints";
+    if (nFailing) {
+      status = "fail";
+      result = `${nFailing} of ${rows.length} ${nFailing === 1 ? "fails" : "fail"}`;
+    } else if (rows.length) {
+      status = "pass";
+      result = `${rows.length} of ${rows.length} pass`;
+    }
+    this.status.className = `status ${status}`;
+    this.status.textContent = result;
+    this.name.textContent = title;
+    this.label.textContent = name ? `(${name})` : "";
+    // The label may be cut short, so show all of it here.
+    const details = [...new Set([name, description])].filter(Boolean).join(": ");
+    this.name.title = details;
+    this.label.title = details;
+    const offChart = this.data.off_chart;
+    const extra = offChart ? ` · ${formatShare(offChart)} off chart` : "";
+    this.note.textContent = `${records.toLocaleString("en-US")} records${extra}`;
+    this.exploreLink.hidden = !this.data.explore_url;
+    this.exploreLink.href = this.data.explore_url ?? "";
+    this.exploreLink.setAttribute("aria-label", `${title}, explore`);
+    this.undoButton.hidden = !this.data.can_undo;
+    this.zoomButton.hidden = !this.data.is_zoomed;
+    this.addButton.hidden = !records;
+    this.addButton.setAttribute("aria-label", `${title}, add a quantile`);
+  }
+
+  /* ---- Focus ---- */
+
+  /** The {row, part} that has the keyboard's focus, if it's in this chart */
+  get focused() {
+    const element = getFocusedElement(this.host);
+    return this.marks.contains(element)
+      ? this.data.findPart(element.dataset.key)
+      : null;
+  }
+
+  focus({ row, part }) {
+    const element = this.marks.querySelector(`[data-key="${getPartKey(row, part)}"]`);
+    element?.focus({ preventScroll: true });
+  }
+
+  setActive(active, hovered = this.hovered) {
+    const isSame =
+      active?.row === this.active?.row && active?.part === this.active?.part;
+    if (isSame && hovered === this.hovered) return;
+    this.active = active;
+    this.hovered = hovered;
+    this.draw();
+  }
+
+  onFocus({ target }) {
+    if (this.isDrawing || !this.marks.contains(target)) return;
+    this.isFocusedByMouse = false;
+    this.setActive(this.focused);
+  }
+
+  onBlur({ target }) {
+    if (this.isDrawing || !this.marks.contains(target)) return;
+    this.commitKeys();
+    this.setActive(null);
+  }
+
+  /* ---- Changing constraints ---- */
+
+  /** Add a suggested constraint, and select one of its limits, ready to change. */
+  add(row) {
+    this.data.add(row);
+    this.hideHover();
+    this.active = { row, part: row.min === null ? "max" : "min" };
+    this.draw(this.active);
+    this.sendEdit({ action: "add", ...describeEdit(row, {}) });
+  }
+
+  /** Add a constraint on any quantile. The user types which one before Python knows about
+  it, so that Python can suggest limits that suit it. */
+  addAnother() {
+    this.finishEditing();
+    this.finishAnimation();
+    const quantile = this.data.findGap();
+    const row = { min: null, max: null, isNew: true };
+    this.data.rows.push(row);
+    this.data.setQuantile(row, quantile);
+    this.startTyping({ row, part: "quantile" });
+  }
+
+  removeRow(row) {
+    this.data.remove(row);
+    this.active = null;
+    this.hovered = null;
+    this.draw();
+    this.sendEdit({ action: "remove", row: row.id ?? null, quantile: row.quantile });
+  }
+
+  /** Change some of a row's values. */
+  change(row, changes) {
+    const before = { ...row };
+    Object.assign(row, changes);
+    if (row.quantile !== before.quantile) this.data.setQuantile(row, row.quantile);
+    this.draw();
+    this.commit(row, before);
+  }
+
+  /** Tell Python about a row that has changed, if it's different. */
+  commit(row, before) {
+    const edit = describeEdit(row, before);
+    this.sendEdit(
+      Object.keys(edit.changes).length ? { action: "change", ...edit } : null,
+    );
+  }
+
+  /** Change a limit, rounding it to a tidy number, without crossing the other limit. */
+  setLimit(row, side, value) {
+    const rounded = roundTo(value, this.layout.x.stepAt(value));
+    const other = row[SIDES[side].other];
+    if (other === null) {
+      row[side] = rounded;
+    } else {
+      row[side] = side === "min" ? Math.min(rounded, other) : Math.max(rounded, other);
+    }
+  }
+
+  /* ---- Mouse ---- */
+
+  getPoint(event) {
+    const box = this.svg.getBoundingClientRect();
+    return [event.clientX - box.left, event.clientY - box.top];
+  }
+
+  /** Find the label or button that an event is about. The layout finds the other parts
+  by their position, because they're small, and the mouse only needs to be close to
+  them. */
+  findButton(event) {
+    return this.data.findPart(event.target.closest("[data-button]")?.dataset.key);
+  }
+
+  onPointerDown(event) {
+    if (event.button !== 0 || this.findButton(event)) return; // See onClick.
+    this.finishEditing();
+    this.finishAnimation();
+    this.gesture = this.startGesture(...this.getPoint(event));
+    if (!this.gesture) return;
+    this.hideHover();
+    window.addEventListener("keydown", this.cancelOnEscape);
+    this.svg.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  }
+
+  /** Gestures have functions to call when they `move`, `finish`, or `cancel`. */
+  startGesture(px, py) {
+    const button = this.layout.findAdd(px, py);
+    if (button) return this.startAdding(button.row);
+    const handle = this.layout.findHandle(px, py);
+    if (handle) return this.startDragging(handle, px);
+    return this.layout.isInPlot(px, py) ? this.startZooming(px) : null;
+  }
+
+  endGesture(action, ...point) {
+    const { gesture } = this;
+    if (!gesture) return;
+    this.gesture = null;
+    window.removeEventListener("keydown", this.cancelOnEscape);
+    gesture[action]?.(...point);
+    this.sendEdit(null); // Show any data that arrived in the meantime.
+  }
+
+  /** Add a constraint once the button is released, unless the mouse has moved away. */
+  startAdding(row) {
+    return {
+      finish: (px, py) => {
+        if (this.layout.findAdd(px, py)?.row !== row) return;
+        this.add(row);
+        this.isFocusedByMouse = true;
+      },
+    };
+  }
+
+  /** Select part of the x-axis by dragging across it, and then zoom in on that. */
+  startZooming(startX) {
+    const { x, plotBottom } = this.layout;
+    const getRange = (px) =>
+      [startX, clamp(px, x.left, x.right)].sort((a, b) => a - b);
+    const isFarEnough = ([start, end]) => end - start >= ZOOM_DISTANCE;
+    return {
+      move: (px) => {
+        const [start, end] = getRange(px);
+        const height = plotBottom - MARGIN.top;
+        const selection = rect(start, MARGIN.top, end - start, height, "selection");
+        this.overlay.replaceChildren(...(isFarEnough([start, end]) ? [selection] : []));
+      },
+      finish: (px) => {
+        this.hideHover();
+        const range = getRange(px);
+        if (isFarEnough(range)) this.zoom(range.map(x.toValue));
+      },
+      cancel: () => this.hideHover(),
+    };
+  }
+
+  /** Show part of the x-axis. Python will send the details of the distribution there. */
+  zoom([low, high]) {
+    Object.assign(this.data, { low, high, is_zoomed: true });
+    this.animateFrom(this.view);
+    this.sendEdit({ action: "zoom", range: [low, high] });
+  }
+
+  /** Go back to the limits that Python chose. */
+  resetZoom() {
+    this.sendEdit({ action: "zoom", range: null });
+  }
+
+  /** Drag a limit, or the line that marks a quantile. */
+  startDragging({ row, part }, startX) {
+    const before = { ...row };
+    const offset = startX - this.layout.partX(row, part);
+    let hasMoved = false;
+    this.active = { row, part };
+    this.draw(this.active);
+    this.isFocusedByMouse = true;
+    const gesture = {
+      isStuck: false, // Is the user trying to remove the only limit?
+      move: (px) => {
+        hasMoved ||= Math.abs(px - startX) >= 2;
+        if (!hasMoved) return; // This is only a click so far.
+        const position = px - offset;
+        if (part === "value") {
+          this.data.setQuantile(row, this.layout.findQuantile(position, row));
+        } else {
+          gesture.isStuck = !this.dragLimit(row, part, position);
+        }
+        this.draw({ row, part });
+      },
+      finish: () => {
+        this.draw();
+        this.commit(row, before);
+      },
+      cancel: () => {
+        Object.assign(row, before);
+        this.data.sortRows();
+        this.draw({ row, part });
+      },
+    };
+    return gesture;
+  }
+
+  /** Move a limit, or remove it past the edge. Return whether that's allowed. */
+  dragLimit(row, side, position) {
+    const { x } = this.layout;
+    const { other, edge, outward } = SIDES[side];
+    const past = (position - x[edge]) * outward;
+    const isRemoving = past > REMOVE_DISTANCE;
+    const isAllowed = !isRemoving || row[other] !== null;
+    if (isRemoving && isAllowed) row[side] = null;
+    else if (row[side] !== null || past < 0) {
+      this.setLimit(row, side, x.toValue(clamp(position, x.left, x.right)));
+    }
+    return isAllowed;
+  }
+
+  onPointerMove(event) {
+    const [px, py] = this.getPoint(event);
+    if (this.gesture) return this.gesture.move?.(px, py);
+    const button = this.findButton(event);
+    const target = button ?? this.findTarget(px, py);
+    this.setCursor(button ? null : target, this.layout.isInPlot(px, py));
+    const key = event.target.closest("[data-row]")?.dataset.row;
+    const hovered =
+      this.data.rows.find((row) => row.key === key) ?? this.layout.findRow(py);
+    this.setActive(target ?? this.focused, hovered);
+    if (this.typing) return; // The tooltip might be showing what's wrong with it.
+    if (button) this.hideHover();
+    else this.showHover(px, py, target);
+  }
+
+  onPointerUp(event) {
+    const point = this.getPoint(event);
+    this.endGesture("finish", ...point);
+    this.setCursor(this.findTarget(...point), this.layout.isInPlot(...point));
+  }
+
+  onPointerLeave() {
+    this.hideHover();
+    if (this.gesture) return;
+    // Clicking on an end selects it for the arrow keys, but only while the mouse is
+    // nearby.
+    if (this.isFocusedByMouse && this.focused) getFocusedElement(this.host).blur();
+    this.setActive(this.focused, null);
+  }
+
+  onClick(event) {
+    const button = this.findButton(event);
+    if (button) this.press(button);
+  }
+
+  onDoubleClick(event) {
+    const point = this.getPoint(event);
+    const isEmpty = !this.findButton(event) && !this.findTarget(...point);
+    if (isEmpty && this.data.is_zoomed && this.layout.isInPlot(...point)) {
+      this.resetZoom();
+    }
+  }
+
+  findTarget(px, py) {
+    return this.layout.findAdd(px, py) ?? this.layout.findHandle(px, py);
+  }
+
+  /** Buttons set their own cursors. */
+  setCursor(target, isInPlot) {
+    this.svg.style.cursor = !target
+      ? isInPlot
+        ? "crosshair"
+        : ""
+      : target.part === "add"
+        ? "pointer"
+        : "ew-resize";
+  }
+}
