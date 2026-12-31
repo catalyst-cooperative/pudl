@@ -59,6 +59,7 @@ def import_pudl():
         dist,
         ds,
         format_number,
+        format_share,
         get_axis_title,
         hide_widgets,
         qc,
@@ -155,10 +156,14 @@ def ui_memory(mo):
     return (
         choices,
         get_location,
+        get_presets,
+        get_seed,
         get_version,
         go_to,
         open_link,
         remember,
+        set_presets,
+        set_seed,
         set_version,
     )
 
@@ -509,6 +514,8 @@ def show_contents(log_switch, mo, reload_button):
     SECTIONS = {
         "distribution": "The distribution",
         "history": "How it changed over time",
+        "years": "Leave out or repeat years",
+        "random": "Try some of the years",
     }
 
     def section_heading(name, text):
@@ -682,6 +689,8 @@ def chart_helpers(
         )
 
     return (
+        axis,
+        compare,
         edges,
         fine_edges,
         log_scale,
@@ -689,6 +698,7 @@ def chart_helpers(
         share_beyond,
         shares,
         show_figure,
+        small_edges,
         units,
         x_title,
     )
@@ -857,6 +867,308 @@ def show_history(
                 "<div><h3>Is each year inside the limits?</h3><p>Gray areas are allowed. Dashed "
                 "lines are all years together. Each chart has its own scale.</p>"
                 f"{show_figure(dc.draw_history(_yearly, results, x_title))}</div></div>"
+            ),
+        ]
+    )
+
+
+@app.cell(column=1, hide_code=True)
+def choose_year_copies(
+    by_year,
+    category,
+    choices,
+    get_presets,
+    mo,
+    qc,
+    set_presets,
+    test_key,
+    years,
+):
+    get_presets()  # Make these again if a button changes them.
+    _name = ("copies", test_key, category)
+    _saved = choices.get(_name, {})
+    copies_inputs = mo.ui.array(
+        [mo.ui.number(0, 9, 1, value=_saved.get(y, 1)) for y in years],
+        on_change=lambda values: choices.update({_name: dict(zip(years, values))}),
+    )
+
+    def _set_copies(copies):
+        choices[_name] = copies
+        set_presets(lambda n: n + 1)
+
+    _recent = qc.recent_full_years(by_year) if years else []
+    repeat_button = mo.ui.button(
+        label=f"Repeat the last {len(_recent)} full years",
+        tooltip="What if the next few years are like these?",
+        on_change=lambda _: _set_copies(dict.fromkeys(_recent, 2)),
+    )
+    reset_copies_button = mo.ui.button(
+        label="Start over", on_change=lambda _: _set_copies({})
+    )
+    return copies_inputs, repeat_button, reset_copies_button
+
+
+@app.cell(column=1, hide_code=True)
+def small_ridges(
+    axis,
+    by_year,
+    ds,
+    format_share,
+    mo,
+    pl,
+    rr,
+    small_edges,
+    units,
+    years,
+):
+    year_curves = ds.smooth_parts(
+        by_year if not years else by_year.drop_nulls("part"), small_edges, sigma=2
+    )
+    year_shares = dict(ds.quantiles_by_part(by_year, []).select("part", "share").rows())
+
+    year_ticks = axis.ends()
+
+    def show_year_ridges(controls, headings, make_ridge):
+        """Put a control and a ridge in each year's row."""
+        tallest = rr.find_tallest(year_curves)
+        rows = "".join(
+            f"<tr><th>{year}</th><td>{control}</td>"
+            f"<td>{make_ridge(year, tallest)}</td></tr>"
+            for year, control in controls.items()
+        )
+        head = "".join(f"<th>{name}</th>" for name in headings)
+        return mo.Html(
+            f"<table class='ridge-table'><thead><tr>{head}</tr></thead>"
+            f"<tbody>{rows}</tbody><tfoot><tr><td colspan='2'></td>"
+            f"<td>{rr.draw_axis(axis, year_ticks)}</td></tr></tfoot></table>"
+        )
+
+    def get_curve(year, curves=year_curves):
+        return curves.filter(pl.col("part") == year)
+
+    def describe_year(year):
+        return f"{year} has {format_share(year_shares.get(year))} of the {units}"
+
+    return describe_year, get_curve, show_year_ridges, year_ticks
+
+
+@app.cell(column=1, hide_code=True)
+def show_year_copies(
+    COLORS,
+    axis,
+    by_year,
+    compare,
+    constraints,
+    copies_inputs,
+    dc,
+    describe_year,
+    edges,
+    get_curve,
+    log_scale,
+    mo,
+    outcome,
+    pl,
+    qc,
+    repeat_button,
+    reset_copies_button,
+    results,
+    rr,
+    section_heading,
+    share_beyond,
+    shares,
+    show_figure,
+    show_year_ridges,
+    units,
+    x_title,
+    year_ticks,
+    years,
+):
+    _heading = section_heading(
+        "years",
+        "Good limits shouldn't depend on any one year, and should still work after a few more "
+        "normal years. Set a year to 0 to leave it out, or to 2 or more to count it that many "
+        "times.",
+    )
+    mo.stop(
+        len(years) < 2,
+        mo.vstack([_heading, outcome(None, "This needs at least two years of data.")]),
+    )
+    # A box can be blank while someone is typing.
+    _copies = {
+        year: 1 if n is None else n for year, n in zip(years, copies_inputs.value)
+    }
+    _changes = {year: n for year, n in _copies.items() if n != 1}
+
+    def _make_ridge(year, tallest):
+        n = _copies[year]
+        return rr.draw_ridge(
+            get_curve(year),
+            axis,
+            tallest,
+            COLORS["part"],
+            # More copies are more intense.
+            opacity=min(0.3 + 0.2 * (n - 1), 1) if n else 0,
+            tooltip=f"{describe_year(year)} now",
+            ticks=year_ticks,
+        )
+
+    if _changes:
+        _names = [
+            f"{'without' if n == 0 else f'{n:g} ×'} {year}"
+            for year, n in _changes.items()
+        ]
+        _name = (
+            ", ".join(_names) if len(_names) <= 3 else f"{len(_names)} years changed"
+        )
+        _chart = compare(
+            qc.reweight_parts(by_year, _changes), _name[0].upper() + _name[1:]
+        )
+    else:
+        _single = qc.leave_one_out(by_year, constraints).with_columns(
+            label="Without " + pl.col("left_out")
+        )
+        _failing = (
+            _single.filter(~pl.col("passes"))["left_out"].unique().sort().to_list()
+        )
+        _chart = mo.vstack(
+            [
+                outcome(
+                    not _failing,
+                    "Some constraints would fail without one of these years: "
+                    f"{', '.join(_failing)}."
+                    if _failing
+                    else "All of the constraints would still pass without any single year.",
+                    "above-chart",
+                ),
+                show_figure(
+                    dc.draw_distribution(
+                        edges,
+                        shares,
+                        results,
+                        x_title,
+                        log_scale,
+                        draws=_single,
+                        draws_name="Without one year",
+                        units=units,
+                        beyond=share_beyond(by_year),
+                        is_adjustable=True,
+                    )
+                ),
+            ]
+        )
+    mo.vstack(
+        [
+            _heading,
+            mo.hstack([repeat_button, reset_copies_button], justify="start", gap=1),
+            mo.Html(
+                "<div class='years-and-chart'>"
+                f"{show_year_ridges(dict(zip(years, copies_inputs)), ('Year', 'Times', 'Its shape'), _make_ridge)}"
+                f"<div class='follow'>{_chart}</div></div>"
+            ),
+        ]
+    )
+
+
+@app.cell(column=1, hide_code=True)
+def choose_random_years(choices, mo, remember, set_seed, years):
+    _most = max(len(years) - 1, 2)
+    n_years_slider = mo.ui.slider(
+        1,
+        _most,
+        value=min(choices.get("n random years", max(len(years) // 2, 1)), _most),
+        show_value=True,
+        label="Years in each try",
+        on_change=remember("n random years"),
+    )
+    draw_button = mo.ui.button(
+        label="🎲 Pick different years",
+        on_change=lambda _: set_seed(lambda seed: seed + 1),
+    )
+    return draw_button, n_years_slider
+
+
+@app.cell(column=1, hide_code=True)
+def show_random_years(
+    by_year,
+    constraints,
+    dc,
+    dist,
+    draw_button,
+    edges,
+    get_seed,
+    log_scale,
+    mo,
+    n_years_slider,
+    np,
+    outcome,
+    pl,
+    qc,
+    results,
+    section_heading,
+    shares,
+    show_figure,
+    units,
+    x_title,
+    years,
+):
+    N_TRIES = qc.N_DRAWS
+    _n = n_years_slider.value
+    _heading = section_heading(
+        "random",
+        "Imagine that we only had some of the years. Would the test still pass? This picks "
+        f"{_n} of the {len(years)} years at random, tests only those, and then starts again "
+        f"with another {_n}, for a total of {N_TRIES} tries.",
+    )
+    mo.stop(
+        len(years) < 3,
+        mo.vstack(
+            [_heading, outcome(None, "This needs at least three years of data.")]
+        ),
+    )
+    _by_year = by_year.drop_nulls("part")
+    _draws = qc.sample_parts(
+        _by_year, constraints, _n, N_TRIES, get_seed()
+    ).with_columns(label=pl.col("drawn").list.join(", "))
+
+    # Add up the histograms of the years in each selection, instead of counting everything again.
+    _weights = {}
+    for (_year,), _data in _by_year.group_by("part"):
+        _total = _data["weight"].sum()
+        _weights[_year] = dist.weighted_histogram(_data, edges) * _total, _total
+    _histograms = np.array(
+        [
+            sum(_weights[y][0] for y in drawn) / sum(_weights[y][1] for y in drawn)
+            for drawn in _draws.unique("draw", maintain_order=True)["drawn"].to_list()
+        ]
+    )
+    _failing = _draws.group_by("draw").agg(pl.col("passes").all())["passes"]
+    _n_failing = int((~_failing).sum())
+    mo.vstack(
+        [
+            _heading,
+            mo.hstack([n_years_slider, draw_button], justify="start", gap=2, wrap=True),
+            outcome(
+                _n_failing == 0,
+                f"At least one constraint fails in {_n_failing} of the {N_TRIES} tries."
+                if _n_failing
+                else f"All of the constraints pass in all {N_TRIES} tries.",
+            ),
+            show_figure(
+                dc.draw_distribution(
+                    edges,
+                    shares,
+                    results,
+                    x_title,
+                    log_scale,
+                    draws=_draws,
+                    band=tuple(np.quantile(_histograms, [0.05, 0.95], axis=0)),
+                    units=units,
+                )
+            ),
+            mo.md(
+                f"Each small dot is a quantile in one of the {N_TRIES} tries, and it's red if it "
+                "fails. If the dots are spread out, the years are very different from each other, "
+                "and narrow limits won't last. With fewer years in each try, they spread out more."
             ),
         ]
     )
