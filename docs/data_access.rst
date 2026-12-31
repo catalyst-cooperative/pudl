@@ -126,7 +126,8 @@ Not every table is available in every format:
   ``pudl.sqlite`` databases.
 - **No DuckDB for the DBF era**: The :ref:`minimally processed FERC data
   <access-raw-ferc>` converted from XBRL is available as Parquet and DuckDB, but the
-  data converted from DBF is only available as Parquet and SQLite.
+  data converted from DBF is only available as Parquet and SQLite. We recommend Parquet
+  for both eras. See :ref:`access-raw-ferc-parquet`.
 
 All Parquet data is available through :ref:`access-viewer` for previewing. It can be
 downloaded as a CSV through that platform if you need to work with it in spreadsheets.
@@ -442,6 +443,84 @@ every PUDL Parquet table with full column types, constraints, and foreign keys, 
 can browse the schema of every table without downloading any data.
 The hourly tables are only distributed as Parquet.
 The Census DP1 data is only available as SQLite.
+
+.. _access-raw-ferc-parquet:
+
+Raw FERC DBF & XBRL data converted to Parquet
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The minimally processed FERC data is also published as Parquet, with one directory per
+form and filing era. Each directory holds one Parquet file per raw table, plus a
+``datapackage.json`` `Frictionless Data Package
+<https://specs.frictionlessdata.io/data-package/>`__ descriptor listing the tables and
+their columns. These descriptors follow the original (v1) conventions and are not
+validated against the Data Package v2 standard. We recommend Parquet for programmatic
+access, since DuckDB, Polars, and pandas can read just the tables, columns,
+and rows you need directly from S3 without downloading a whole database. It is also what
+the :ref:`PUDL Data Viewer <access-viewer>` serves for the raw FERC tables.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 15 42 43
+
+   * - Form
+     - DBF (older filings)
+     - XBRL (2021 onward)
+   * - FERC Form 1
+     - ``s3://pudl.catalyst.coop/nightly/ferc1_dbf/``
+     - ``s3://pudl.catalyst.coop/nightly/ferc1_xbrl/``
+   * - FERC Form 2
+     - ``s3://pudl.catalyst.coop/nightly/ferc2_dbf/``
+     - ``s3://pudl.catalyst.coop/nightly/ferc2_xbrl/``
+   * - FERC Form 6
+     - ``s3://pudl.catalyst.coop/nightly/ferc6_dbf/``
+     - ``s3://pudl.catalyst.coop/nightly/ferc6_xbrl/``
+   * - FERC Form 60
+     - ``s3://pudl.catalyst.coop/nightly/ferc60_dbf/``
+     - ``s3://pudl.catalyst.coop/nightly/ferc60_xbrl/``
+   * - FERC Form 714
+     - (none)
+     - ``s3://pudl.catalyst.coop/nightly/ferc714_xbrl/``
+
+The same directories are published under ``stable/`` and under each versioned release
+(e.g. ``v2026.8.0/``) in place of ``nightly/``. Within a directory, tables and their
+descriptor have predictable names:
+
+.. code-block:: text
+
+   s3://pudl.catalyst.coop/nightly/<form>_<era>/datapackage.json
+   s3://pudl.catalyst.coop/nightly/<form>_<era>/<table_name>.parquet
+
+.. note::
+
+   The ``<form>_<era>_datapackage.json`` files at the top level of ``nightly/`` (e.g.
+   ``ferc1_xbrl_datapackage.json``) describe the SQLite files in
+   :ref:`access-raw-ferc`, not these Parquet files. To browse the schema of the Parquet
+   tables, use the ``datapackage.json`` inside the form/era directory.
+
+For example, to list every Form 1 XBRL table and query one of them with DuckDB:
+
+.. code-block:: sql
+
+   INSTALL httpfs;
+   LOAD httpfs;
+   -- Path-style S3 addressing is required because our bucket name contains dots.
+   CREATE SECRET (TYPE s3, PROVIDER config, REGION 'us-west-2', URL_STYLE 'path');
+   SELECT file FROM glob('s3://pudl.catalyst.coop/nightly/ferc1_xbrl/*.parquet');
+   SELECT * FROM read_parquet(
+       's3://pudl.catalyst.coop/nightly/ferc1_xbrl/identification_001_duration.parquet'
+   );
+
+Or with Polars:
+
+.. code-block:: python
+
+   import polars as pl
+
+   df = pl.scan_parquet(
+       "s3://pudl.catalyst.coop/nightly/ferc1_xbrl/identification_001_duration.parquet",
+       storage_options={"aws_region": "us-west-2", "aws_skip_signature": "true"},
+   ).collect()
 
 .. _access-raw-ferc:
 
@@ -861,7 +940,7 @@ FERC EQR (Form 920)
 
 In early 2026 we started processing and distributing the
 :doc:`FERC Electric Quarterly Reports (EQR) <data_sources/ferceqr>` dataset as a
-partitioned Apache Parquet dataset. Even as Parquet the EQR is close to 100 GB, so
+partitioned Apache Parquet dataset. Even as Parquet the EQR is well over 100 GB, so
 unlike the other PUDL data products, we can't archive it on Zenodo or provide access to
 multiple historical versions through S3. Instead, we update a single set of outputs in
 S3 on a quarterly basis. The current outputs can be found at:
