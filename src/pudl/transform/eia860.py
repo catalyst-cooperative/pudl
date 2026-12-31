@@ -424,6 +424,11 @@ def _core_eia860__generators(
                     "plant split, this spot fix may no longer be needed."
                 )
         gens_df.loc[elwood_mask, "plant_id_eia"] = 55199
+        # The moved generators also carry MPH Elwood's utility (67818). EIA-860M
+        # reports all nine turbines under Elwood Energy LLC (5259) through April
+        # 2026, so restore that too. Otherwise 55199's 2025 utility splits 7/6
+        # between 5259 and 67818 in harvesting and ends up null.
+        gens_df.loc[elwood_mask, "utility_id_eia"] = 5259
 
     return gens_df
 

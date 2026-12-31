@@ -412,6 +412,11 @@ def _out_eia__plants_utilities(
     - utility_name_eia (from EIA860)
     - utility_id_pudl
 
+    Plant-years with no ``utility_id_eia`` are kept, with null utility columns, so
+    that tables denormalized with this one don't lose their records. A plant's
+    utility can be missing when EIA-860 reports conflicting operators that year, or
+    when the plant reports to EIA-923 but not to EIA-860.
+
     Args:
         out_eia__yearly_plants: Denormalized EIA plants table.
         out_eia__yearly_utilities: Denormalized EIA utilities table.
@@ -430,7 +435,7 @@ def _out_eia__plants_utilities(
             "utility_name_eia",
         ],
         axis="columns",
-    ).dropna(subset=["utility_id_eia"])  # Drop unmergeable records
+    )
 
     # to avoid duplicate columns on the merge...
     out_df = pd.merge(
@@ -458,7 +463,7 @@ def _out_eia__plants_utilities(
             "data_maturity",
             "reporting_frequency_code_plant",
         ],
-    ].dropna(subset=["report_date", "plant_id_eia", "utility_id_eia"])
+    ].dropna(subset=["report_date", "plant_id_eia"])
     return out_df
 
 

@@ -29,7 +29,11 @@ FIRST_COLS = [
 def denorm_by_plant(
     df: pd.DataFrame, pu: pd.DataFrame, first_cols: list[str] | None = None
 ) -> pd.DataFrame:
-    """Denormalize a table that is reported on a per-plant basis."""
+    """Denormalize a table that is reported on a per-plant basis.
+
+    Records are kept even when their plant-year has no utility in ``pu``, with null
+    utility columns, since the utility is only descriptive here.
+    """
     if first_cols is None:
         first_cols = FIRST_COLS
     df = (
@@ -40,7 +44,7 @@ def denorm_by_plant(
             date_on=["year"],
             how="left",
         )
-        .dropna(subset=["plant_id_eia", "utility_id_eia"])
+        .dropna(subset=["plant_id_eia"])
         .pipe(pudl.helpers.organize_cols, cols=first_cols)
         .pipe(apply_pudl_dtypes, field_namespace="eia")
     )
@@ -76,7 +80,7 @@ def denorm_by_gen(
             date_on=["year"],
             how="left",
         )
-        .dropna(subset=["plant_id_eia", "utility_id_eia", "generator_id"])
+        .dropna(subset=["plant_id_eia", "generator_id"])
         .pipe(pudl.helpers.organize_cols, cols=first_cols)
         .pipe(apply_pudl_dtypes, field_namespace="eia")
     )
@@ -113,7 +117,7 @@ def denorm_by_boil(
             date_on=["year"],
             how="left",
         )
-        .dropna(subset=["plant_id_eia", "utility_id_eia", "boiler_id"])
+        .dropna(subset=["plant_id_eia", "boiler_id"])
         .pipe(pudl.helpers.organize_cols, cols=first_cols)
         .pipe(apply_pudl_dtypes, field_namespace="eia")
     )

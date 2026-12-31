@@ -68,6 +68,10 @@ Bug Fixes & Data Cleaning
 * Reverted EIA-860 2025's apparent split of Elwood Energy (``plant_id_eia`` 55199)
   into a new plant, MPH Elwood (69979), since EPA CEMS, EIA-923, and EIA-860M
   still report all nine turbines under 55199. See :issue:`5877` and :pr:`5878`.
+* Kept EIA-923 records for plant-years with no ``utility_id_eia`` in the
+  denormalized EIA-923 output and allocation tables instead of silently dropping
+  them, and restored Elwood Energy's 2025 utility so its 2025 data is no longer
+  lost. See issue :issue:`5962` and PR :pr:`XXXX`.
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
