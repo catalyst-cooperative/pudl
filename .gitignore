@@ -19,7 +19,8 @@ build/
 dist/
 .eggs/
 .tox/
-.agents/
+.agents/*
+!.agents/skills/
 src/pudl/_version.py
 coverage.xml
 .coverage
