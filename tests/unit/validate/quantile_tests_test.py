@@ -112,6 +112,153 @@ def test_edit_constraint_rows_values():
     assert added == [{"quantile": 0.5, "min_value": 3.0, "max_value": 8.0}]
 
 
+SCHEMA_YAML = """\
+sources:
+  - name: pudl
+    tables:
+      - name: fuel
+        data_tests:
+          - expect_columns_not_all_null
+        columns:
+          - name: heat
+            data_tests:
+              - not_null
+              # Comments should survive.
+              - expect_quantile_constraints:
+                  name: fuel__heat__fuel__quantiles
+                  arguments:
+                    weight_column: units
+                    group_by: fuel
+                    constraints:
+                      BIT:
+                        - quantile: 0.5
+                          min_value: 20.0
+                          max_value: 26.0
+
+              # This comment is about the next test.
+              - expect_quantile_constraints:
+                  name: fuel__heat__quantiles
+                  description: |-
+                    A long description that takes up more than one line in the file, because it has
+                    a lot to say.
+                  arguments:
+                    constraints:
+                      - quantile: 0.95
+                        max_value: 30.0 # Why 30?
+          - name: units
+            data_tests:
+              - not_null
+models:
+  - name: validate_fuel
+    columns:
+      - name: double_heat
+"""
+
+
+@pytest.fixture
+def heat_tests() -> list[qt.QuantileTest]:
+    return qt._get_quantile_tests(yaml.safe_load(SCHEMA_YAML))
+
+
+def test_replace_quantile_test(heat_tests):
+    """Changing a bound changes only that line, and preserves comments elsewhere."""
+    original, other = heat_tests
+    changed = original.model_copy(deep=True)
+    changed.constraints["BIT"][0].max_value = 27.5
+    updated = qt.update_quantile_test_yaml(SCHEMA_YAML, changed, original)
+    assert updated == SCHEMA_YAML.replace("max_value: 26.0", "max_value: 27.5")
+    # Replace the second one too, now that the file has changed.
+    changed = other.model_copy(update={"description": "Short."})
+    updated = qt.update_quantile_test_yaml(updated, changed, other)
+    assert qt._get_quantile_tests(yaml.safe_load(updated))[1] == changed
+    assert "# This comment is about the next test." in updated
+    # Nothing to do.
+    assert qt.update_quantile_test_yaml(SCHEMA_YAML, original, original) == SCHEMA_YAML
+
+
+@pytest.mark.parametrize(
+    "description",
+    [
+        "Short.",
+        'Punctuation: it\'s "quoted" # and not a comment',
+        "Long enough that it has to be wrapped when it is saved. " * 5,
+        "Two lines.\nThis is the second one.\n",
+        "Two paragraphs.\n\n" + "The second one is longer than the first. " * 5,
+    ],
+)
+def test_save_descriptions(heat_tests, description):
+    """Descriptions may be wrapped when they're saved, but their text is unchanged."""
+    original = heat_tests[0]
+    metadata = qt.CategoryMetadata.model_validate(
+        {
+            "description": description,
+            "provenance": {"source": "programmatic", "edited": True},
+        }
+    )
+    changed = original.model_copy(
+        update={"description": description, "category_metadata": {"BIT": metadata}}
+    )
+    updated = qt.update_quantile_test_yaml(SCHEMA_YAML, changed, original)
+    saved = qt._get_quantile_tests(yaml.safe_load(updated))[0]
+    # Each paragraph is a single line when we read it.
+    paragraphs = [" ".join(p.split()) for p in description.split("\n\n")]
+    assert saved.description == "\n\n".join(paragraphs)
+    assert saved.category_metadata["BIT"].description == saved.description
+    assert saved.category_metadata["BIT"].provenance == metadata.provenance
+    assert saved.constraints == original.constraints
+
+
+@pytest.mark.parametrize(
+    "table,column",
+    [
+        ("fuel", "heat"),  # Already has quantile tests
+        ("fuel", "units"),  # Has other tests
+        ("fuel", "year"),  # Not in the file yet
+        ("validate_fuel", "double_heat"),  # Has no tests
+    ],
+)
+def test_add_quantile_test(heat_tests, table, column):
+    new = qt.QuantileTest(
+        table=table,
+        column=column,
+        name="new_quantiles",
+        constraints={None: [qt.QuantileConstraint(quantile=0.5, min_value=1.0)]},
+    )
+    updated = qt.update_quantile_test_yaml(SCHEMA_YAML, new)
+    tests = qt._get_quantile_tests(yaml.safe_load(updated))
+    assert len(tests) == 3
+    assert new in tests
+    # All of the original lines are still there, in the same order.
+    remaining = iter(updated.splitlines())
+    assert all(line in remaining for line in SCHEMA_YAML.splitlines())
+
+
+def test_add_quantile_test_without_columns():
+    schema_yaml = "sources:\n  - name: pudl\n    tables:\n      - name: fuel\n"
+    new = qt.QuantileTest(
+        table="fuel",
+        column="heat",
+        constraints={None: [qt.QuantileConstraint(quantile=0.5, min_value=1.0)]},
+    )
+    updated = qt.update_quantile_test_yaml(schema_yaml, new)
+    assert qt._get_quantile_tests(yaml.safe_load(updated)) == [new]
+
+
+def test_update_quantile_test_errors(heat_tests):
+    original, other = heat_tests
+    with pytest.raises(ValueError, match="already a quantile test named"):
+        qt.update_quantile_test_yaml(
+            SCHEMA_YAML, original.model_copy(update={"name": other.name}), original
+        )
+    stale = original.model_copy(update={"weight_column": "something_else"})
+    with pytest.raises(KeyError, match="changed since it was read"):
+        qt.update_quantile_test_yaml(SCHEMA_YAML, original, stale)
+    with pytest.raises(KeyError, match="not in this schema file"):
+        qt.update_quantile_test_yaml(
+            SCHEMA_YAML, original.model_copy(update={"table": "gas", "name": "new"})
+        )
+
+
 @pytest.mark.parametrize(
     "arguments,match",
     [
@@ -193,7 +340,9 @@ def test_load_quantile_tests():
     """All of our real tests are valid, and can be written back without any changes."""
     tests = qt.load_quantile_tests(PUDL_DBT_PATH)
     assert tests
-    for path_tests in tests.values():
+    for path, path_tests in tests.items():
+        schema = yaml.safe_load(path.read_text())
+        assert qt._drop_quantile_tests(schema) != schema
         for test in path_tests:
             definition = test.to_dbt()
             assert qt.QuantileTest.from_dbt(test.table, test.column, definition) == test
