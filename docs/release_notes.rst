@@ -38,6 +38,10 @@ Documentation
   removed the note saying they were not working. See PR :pr:`5870`.
 * Added description of EPA plants in :ref:`core_eia__entity_plants` table
   description. See :issue:`5791` and :pr:`5943`.
+* Reorganized the direct download links on the :doc:`Data Access <data_access>` page
+  into collapsible tables with each file's format, years and size, including the new
+  FERC metadata files. Recommended Parquet and DuckDB over the deprecated SQLite files.
+  See PR :pr:`5872`.
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
