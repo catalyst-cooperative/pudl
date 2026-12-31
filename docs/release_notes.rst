@@ -44,6 +44,9 @@ New Data Tests & Validations
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
+* Converted RUS Form 7 service interruption durations from hours to minutes for
+  2006 and 2007 in :ref:`core_rus7__yearly_service_interruptions` and
+  :ref:`out_rus7__yearly_service_interruptions`. See :issue:`5924`.
 * Fixed incorrect and missing utility states in :ref:`core_eia860__scd_utilities`
   and :ref:`out_eia__yearly_utilities` from 2009 onward. Previously, the plant state
   on each EIA-860 ownership record counted as the operator's state. See :issue:`5917`.
