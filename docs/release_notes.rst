@@ -46,6 +46,10 @@ New Data Tests & Validations
 * Validated that ratios and fractions are between 0 and 1 across all PUDL tables.
   See PR :pr:`5899`.
 * Added 0-100 bounds tests for percentage columns in PUDL tables. See PR :pr:`5902`.
+* Added tests that the three remaining totals of the RUS Form 7 statement of operations
+  (Part A lines 20, 21 and 29) equal the sum of their parts in
+  ``core_rus7__yearly_statement_of_operations`` and
+  ``out_rus7__yearly_statement_of_operations``. See issue :issue:`5864`.
 * Replaced ``expect_column_min_to_be_between`` with
   ``expect_column_values_to_be_between`` in 353 tests that check every value of a
   column. The minimum test returns at most one row, so the ``error_if`` row limits set
@@ -56,6 +60,10 @@ Bug Fixes & Data Cleaning
 * Fixed incorrect and missing utility states in :ref:`core_eia860__scd_utilities`
   and :ref:`out_eia__yearly_utilities` from 2009 onward. Previously, the plant state
   on each EIA-860 ownership record counted as the operator's state. See :issue:`5917`.
+* The monthly value of other capital credits (RUS Form 7, Part A line 27) was stored
+  under ``opex_type`` ``other_capital_credits_ytd`` instead of
+  ``other_capital_credits``, because of a typo in the column map. It now sits with its
+  year-to-date values. See issue :issue:`5864`.
 * Fixed an off-by-one error in ``auto_match_utilities`` that incorrectly combined a new
   ``utility_id_pudl`` with the largest existing one. Split two utility IDs that had been
   unintentionally combined previously (4C Acquisition and Kelso Community Solar II). See
