@@ -25,7 +25,7 @@ def imports():
     import yaml
     from pydantic import ValidationError
 
-    return duckdb, html, mo, pl
+    return ValidationError, duckdb, html, mo, np, pl
 
 
 @app.cell(column=0, hide_code=True)
@@ -37,10 +37,11 @@ def import_pudl():
     from pudl.validate import quantile_tests as qt
     from pudl.validate import quantile_drafts as qd
     from pudl.validate import quantile_generation as qg
+    from pudl.validate import table_context as tc
     from pudl.viz.theme import COLORS
     from pudl.workspace.setup import PudlPaths
 
-    return PUDL_DBT_PATH, PudlPaths, dist, qd, qt
+    return COLORS, PUDL_DBT_PATH, PudlPaths, dist, qd, qg, qt, tc
 
 
 @app.cell(column=0, hide_code=True)
@@ -193,7 +194,9 @@ def ui_memory(mo):
         drafts,
         get_location,
         get_page_version,
+        get_rows_version,
         get_version,
+        get_zoom_version,
         go_to,
         list_edits,
         remember,
@@ -202,6 +205,8 @@ def ui_memory(mo):
         set_page_version,
         set_rows_version,
         set_table_version,
+        set_zoom_version,
+        zooms,
     )
 
 
@@ -228,7 +233,7 @@ def make_widgets(hide_widgets, mo):
         mo.ui.anywidget(_ColumnDivider()),
         stylesheet="editor.css",
     )
-    return clear_charts, page_load
+    return chart_widget, charts_view, clear_charts, page_load
 
 
 @app.cell(column=0, hide_code=True)
@@ -520,7 +525,7 @@ def choose_test(
         )
     else:
         test_picker_view = test_picker
-    return column, draft_key, saved_test, test_picker_view
+    return column, draft_key, saved_test, test_picker_view, x_title
 
 
 @app.cell(column=1, hide_code=True)
@@ -687,7 +692,690 @@ def read_distribution(
         .sort("records", "category", descending=[True, False])
         .iter_rows()
     )
-    return (weight_column,)
+    return category_records, distribution, weight_column
+
+
+@app.cell(column=1, hide_code=True)
+def suggest(dist, distribution, np):
+    def suggest_row(category, quantile, other_limits=()):
+        """Get a starting point for a new constraint, based on the current data.
+
+        These always pass. Limits are beyond the current value by at least 10% of the distance
+        between quantiles 0.05 and 0.95, so that small changes don't matter.
+        If a category already has some limits, new ones are also at least 4% of the distance
+        between those away from the current value, so that they're easy to see and to drag.
+        """
+        data = dist.select_category(distribution, category)
+        low, value, high = (
+            dist.distribution_quantile(data, q) for q in (0.05, quantile, 0.95)
+        )
+        extent = [low, high, *other_limits]
+        margin = max(0.1 * (high - low), 0.04 * (max(extent) - min(extent)))
+        margin = margin or 0.1 * abs(value) or 1
+        step = 10.0 ** np.floor(np.log10(margin))
+
+        row = {"category": category, "quantile": quantile}
+        if quantile <= 0.9:  # The highest quantiles only need a maximum.
+            limit = np.floor((value - margin) / step) * step
+            if limit <= 0 <= data["value"].min():
+                # No values are negative, so a limit of 0 or less wouldn't do anything.
+                row["min_value"] = float(f"{value / 2:.1g}")
+            else:
+                row["min_value"] = float(f"{limit:.10g}")
+        if quantile >= 0.1:  # The lowest only need a minimum.
+            limit = np.ceil((value + margin) / step) * step
+            row["max_value"] = float(f"{limit:.10g}")
+        return row
+
+    def suggest_rows(categories, other_limits=()):
+        """Suggest constraints on both tails and the middle of some distributions."""
+        return [
+            suggest_row(category, quantile, other_limits)
+            for category in categories
+            if not dist.select_category(distribution, category).is_empty()
+            for quantile in (0.05, 0.5, 0.95)
+        ]
+
+    def suggest_missing_rows(category, rows):
+        """Suggest constraints for the parts of a distribution that don't have any.
+
+        Most only need 3: one for each tail, and one for the middle. The user can add others.
+        """
+
+        def get_part(quantile):
+            return (
+                "low" if quantile < 0.25 else "middle" if quantile <= 0.75 else "high"
+            )
+
+        if len(rows) >= 3:
+            return []
+        parts = {get_part(row["quantile"]) for row in rows}
+        limits = [
+            row[side]
+            for row in rows
+            for side in ("min", "max")
+            if row[side] is not None
+        ]
+        return [
+            row
+            for row in suggest_rows([category], limits)
+            if get_part(row["quantile"]) not in parts
+        ]
+
+    return suggest_missing_rows, suggest_row
+
+
+@app.cell(column=1, hide_code=True)
+def name_codes(group_by, table, tc):
+    code_names = tc.get_code_names(table, group_by)
+    return (code_names,)
+
+
+@app.cell(column=1, hide_code=True)
+def choose_categories(
+    category_records,
+    choices,
+    code_names,
+    get_page_version,
+    group_by,
+    mo,
+    remember,
+    saved_test,
+    table,
+):
+    get_page_version()
+    MAX_CHARTS = 60  # Some columns, like IDs, have thousands of values.
+
+    def _label(category):
+        name = f" · {code_names[category]['label']}" if category in code_names else ""
+        return f"{category}{name} ({category_records.get(category, 0):,})"
+
+    _configured = list(saved_test.constraints) if saved_test and group_by else []
+    category_labels = {
+        _label(category): category for category in [*category_records, *_configured]
+    }
+    # Show all of them, so that it's easy to see which ones don't have any constraints.
+    _choice_name = f"categories of {table}.{group_by}"
+    _default = choices.get(_choice_name, list(category_records)[:MAX_CHARTS])
+    category_filter = mo.ui.multiselect(
+        category_labels,
+        value=[
+            label
+            for label, category in category_labels.items()
+            if category in _default or category in _configured
+        ],
+        full_width=True,
+        label=f"Show these values of `{group_by}` (number of records)",
+        on_change=remember(_choice_name),
+    )
+    _note = (
+        f"There are {len(category_records):,} values, so only the {MAX_CHARTS} with the most "
+        "records are shown at first."
+        if len(category_records) > MAX_CHARTS
+        else ""
+    )
+    mo.Html(
+        f"<div class='test-settings'>{category_filter}</div>{_note}"
+    ) if group_by else None
+    return (category_filter,)
+
+
+@app.cell(column=0, hide_code=True)
+def store_constraints(
+    draft_key,
+    drafts,
+    pl,
+    qg,
+    saved_test,
+    set_page_version,
+    set_rows_version,
+    set_table_version,
+    tests_by_table,
+):
+    # Unsaved constraints are kept in `drafts`. The charts and the table both read and change them
+    # there. By default, these functions use the test that's being shown.
+    ROW_SCHEMA = {
+        "category": pl.String,
+        "quantile": pl.Float64,
+        "min_value": pl.Float64,
+        "max_value": pl.Float64,
+    }
+    MANY_CHARTS = "(many charts)"  # For undoing changes that weren't made in one chart
+
+    def find_saved_test(key):
+        """Get a test as it's currently defined in the schema file, if it's there."""
+        if key == draft_key:
+            return saved_test
+        table, column, group_by, name = key
+        return next(
+            (
+                test
+                for test in tests_by_table.get(table, [])
+                if (test.column, test.group_by, test.name) == (column, group_by, name)
+            ),
+            None,
+        )
+
+    def get_rows(key=draft_key):
+        """Get the current constraints on each category."""
+        draft = drafts.get(key, {})
+        if "rows" in draft:
+            return draft["rows"]
+        saved = find_saved_test(key)
+        if saved is None:
+            return []  # Only suggest constraints when the user asks for them.
+        return [
+            {"category": category, **constraint.model_dump()}
+            for category, constraints in saved.constraints.items()
+            for constraint in constraints
+        ]
+
+    def get_category_metadata(key=draft_key):
+        """Get the current description and provenance of each category that has them."""
+        saved = qg.read_metadata(find_saved_test(key))
+        return drafts.get(key, {}).get("category_metadata", saved)
+
+    def get_undo_steps(key=draft_key):
+        """Get what the test was like before each edit, and which category's chart made it."""
+        return list(drafts.get(key, {}).get("undo", []))
+
+    def make_undo_step(category, key=draft_key):
+        """Remember what the test is like now, before changing it."""
+        return {
+            "category": category,
+            "rows": get_rows(key),
+            "category_metadata": get_category_metadata(key),
+            "description": drafts.get(key, {}).get("description"),
+        }
+
+    def set_rows(
+        rows,
+        undo_steps=(),
+        update_table=True,
+        category_metadata=None,
+        source=None,
+        key=draft_key,
+    ):
+        """Change the constraints, and update everything that depends on them.
+
+        If there's a source, use it as the provenance of any new constraints.
+        """
+        if category_metadata is None:
+            category_metadata = get_category_metadata(key)
+        if source:
+            category_metadata = qg.update_provenance(
+                get_rows(key), rows, category_metadata, source
+            )
+        drafts.setdefault(key, {}).update(
+            {
+                "rows": rows,
+                "undo": list(undo_steps)[-100:],
+                "category_metadata": category_metadata,
+            }
+        )
+        set_rows_version(lambda version: version + 1)
+        if update_table:
+            set_table_version(lambda version: version + 1)
+
+    def undo_last(_=None):
+        """Undo the last change to the test that's being shown."""
+        steps = get_undo_steps()
+        if not steps:
+            return
+        step = steps.pop()
+        draft = drafts[draft_key]
+        if draft.get("description") != step["description"]:
+            draft.pop("description", None)
+            if step["description"] is not None:
+                draft["description"] = step["description"]
+            set_page_version(lambda version: version + 1)
+        set_rows(step["rows"], steps, category_metadata=step["category_metadata"])
+
+    return get_category_metadata, get_rows, get_undo_steps, set_rows
+
+
+@app.cell(column=0, hide_code=True)
+def read_rows(
+    get_category_metadata,
+    get_rows,
+    get_rows_version,
+    get_undo_steps,
+):
+    get_rows_version()
+    constraint_table = get_rows()
+    category_metadata = get_category_metadata()
+    undo_steps = get_undo_steps()
+    return category_metadata, constraint_table, undo_steps
+
+
+@app.cell(column=0, hide_code=True)
+def read_constraints(
+    ValidationError,
+    constraint_table,
+    dist,
+    distribution,
+    group_by,
+    qt,
+):
+    constraints = {}
+    constraint_rows = {}  # The number of the row that each constraint comes from
+    problems = []
+    for _i, _row in enumerate(constraint_table, start=1):
+        _row = dict(_row)
+        _category = (_row.pop("category", None) or None) if group_by else None
+        _row = {k: v for k, v in _row.items() if v is not None and v != ""}
+        if not _row and _category is None:
+            continue  # A blank row that hasn't been filled in yet.
+        # Mistakes like these can only be made in the table.
+        _name = " ".join(
+            str(v) for v in (_category, _row.get("quantile")) if v is not None
+        )
+        _name = (
+            f"{_name} (row {_i} in the table)" if _name else f"Row {_i} in the table"
+        )
+        if group_by and _category is None:
+            problems.append(f"{_name} needs a category.")
+            continue
+        try:
+            _constraint = qt.QuantileConstraint(**_row)
+        except ValidationError as err:
+            problems += [
+                f"{_name}: {'.'.join(map(str, e['loc']))} {e['msg'].removeprefix('Value error, ')}"
+                for e in err.errors()
+            ]
+            continue
+        constraints.setdefault(_category, []).append(_constraint)
+        constraint_rows.setdefault(_category, []).append(_i - 1)
+
+    results = dist.evaluate_quantile_constraints(distribution, constraints)
+    return constraint_rows, constraints, results
+
+
+@app.cell(column=0, hide_code=True)
+def chart_controls(choices, get_page_version, mo, remember):
+    get_page_version()
+
+    view_picker = mo.ui.radio(
+        ["Histogram", "Cumulative"],
+        value=choices.get("view", "Histogram"),
+        inline=True,
+        on_change=remember("view"),
+    )
+    log_switch = mo.ui.switch(
+        value=choices.get("log_scale", False),
+        label="Log scale",
+        on_change=remember("log_scale"),
+    )
+    auto_bins_switch = mo.ui.switch(
+        value=choices.get("auto_bins", True),
+        label="Automatic bins",
+        on_change=remember("auto_bins"),
+    )
+    bins_slider = mo.ui.slider(
+        10,
+        200,
+        step=10,
+        value=choices.get("bins", 80),
+        label="Bins",
+        show_value=True,
+        on_change=remember("bins"),
+    )
+    charts_per_row_picker = mo.ui.radio(
+        {str(n): n for n in range(1, 6)},
+        value=str(choices.get("charts_per_row", 2)),
+        label="Charts per row:",
+        inline=True,
+        on_change=remember("charts_per_row"),
+    )
+    return (
+        auto_bins_switch,
+        bins_slider,
+        charts_per_row_picker,
+        log_switch,
+        view_picker,
+    )
+
+
+@app.cell(column=0, hide_code=True)
+def chart_legend(COLORS, html, mo):
+    def make_legend(view, x_title, weight_column):
+        """Explain the symbols that are used in all of the charts."""
+
+        def key(drawing, text):
+            return (
+                "<div style='display:flex;align-items:center;gap:12px'>"
+                "<svg width='48' height='22' style='flex:none' aria-hidden='true'>"
+                f"{drawing}</svg><span>{text}</span></div>"
+            )
+
+        def bar(start, end):
+            return (
+                f"<rect x='{start}' y='6' width='{end - start}' height='10' "
+                f"fill='{COLORS['allowed']}'/>"
+            )
+
+        def grip(x):
+            return f"<rect x='{x - 3}' y='1' width='6' height='20' rx='3' fill='{COLORS['text']}'/>"
+
+        weight = (
+            f"weighted by <code>{html.escape(weight_column)}</code>"
+            if weight_column
+            else "with all records counted equally"
+        )
+        is_cumulative = view == "Cumulative"
+        distribution = (
+            f"<path d='M0 20H14L22 11L32 4H48' fill='none' stroke='{COLORS['data']}' "
+            "stroke-width='2'/>"
+            if is_cumulative
+            else f"<path d='M1 21V14H12V6H24V2H34V12H47V21Z' fill='{COLORS['data']}' "
+            f"fill-opacity='0.3' stroke='{COLORS['data']}' stroke-width='1.5'/>"
+        )
+        keys = [
+            key(
+                bar(0, 48) + f"<circle cx='24' cy='11' r='6' fill='{COLORS['pass']}' "
+                f"stroke='{COLORS['background']}' stroke-width='1.5'/>",
+                "Quantile that passes",
+            ),
+            key(
+                bar(0, 28)
+                + f"<path d='M35 7L43 15M43 7L35 15' stroke='{COLORS['fail']}' stroke-width='3'/>",
+                "Quantile that fails",
+            ),
+            key(bar(0, 40) + grip(40), "Limit"),
+            key(
+                bar(0, 32)
+                + f"<path d='M32 0L47 11L32 22Z' fill='{COLORS['allowed']}'/>",
+                "No limit on this side",
+            ),
+            key(
+                f"<path d='M24 4V18M17 11H31' stroke='{COLORS['data']}' stroke-width='2.5'/>",
+                "Add a constraint",
+            ),
+        ]
+        if not is_cumulative:  # The dots are on the curve in the cumulative view.
+            keys.insert(
+                4,
+                key(
+                    f"<path d='M18 0H30L24 8Z' fill='{COLORS['pass']}'/>"
+                    f"<path d='M24 8V22' stroke='{COLORS['pass']}' stroke-width='2' "
+                    "stroke-dasharray='2 4'/>",
+                    "Quantile in the data",
+                ),
+            )
+        return mo.Html(
+            f"<div style='background:{COLORS['panel']};border-radius:8px;padding:12px 16px;"
+            "font-size:14px;line-height:1.5'>"
+            f"{key(distribution, f'Distribution of <code>{html.escape(x_title)}</code>, {weight}')}"
+            "<div style='display:grid;gap:6px 16px;margin-top:6px;"
+            "grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))'>"
+            f"{''.join(keys)}</div>"
+            f"<div style='margin-top:10px;color:{COLORS['muted']}'>"
+            "<b>Each chart has its own scales</b>, so compare their shapes, not "
+            "their heights. “Off chart” is the share of the data that's beyond the edges. "
+            "<b>Drag sideways across a chart to zoom in.</b>"
+            "</div></div>"
+        )
+
+    return (make_legend,)
+
+
+@app.cell(column=0, hide_code=True)
+def show_chart_options(
+    auto_bins_switch,
+    bins_slider,
+    charts_per_row_picker,
+    log_switch,
+    make_legend,
+    mo,
+    view_picker,
+    weight_column,
+    x_title,
+):
+    _options = [view_picker, log_switch]
+    if view_picker.value == "Histogram":
+        _options += (
+            [auto_bins_switch]
+            if auto_bins_switch.value
+            else [auto_bins_switch, bins_slider]
+        )
+    mo.vstack(
+        [
+            mo.Html(
+                f"<div class='chart-options'>{''.join(f'{option}' for option in _options)}"
+                "<div data-tooltip='There may be fewer if the window is narrow'>"
+                f"{charts_per_row_picker}</div></div>"
+            ),
+            make_legend(view_picker.value, x_title, weight_column),
+        ],
+        gap=0.75,
+    )
+
+
+@app.cell(column=1, hide_code=True)
+def prepare_chart(
+    category_metadata,
+    code_names,
+    constraint_rows,
+    dist,
+    distribution,
+    draft_key,
+    group_by,
+    np,
+    pl,
+    qg,
+    qt,
+    results,
+    suggest_missing_rows,
+    undo_steps,
+    zooms,
+):
+    def prepare_chart(category, view, log_scale, n_bins):
+        """Get everything that's needed to draw one category's distribution and constraints.
+
+        Choose bins that suit the data if n_bins is None.
+        """
+        data = dist.select_category(distribution, category)
+        category_results = results.filter(
+            pl.col("category").eq_missing(pl.lit(category))
+        )
+        cumulative = view == "Cumulative"
+        # The cumulative view needs extra space for labels beside the curve.
+        low, high = dist.get_x_range(
+            data, category_results, log_scale, 0.18 if cumulative else 0.06
+        )
+        zoom = zooms.get((*draft_key, category))
+        if zoom and log_scale:  # Zero and negative values aren't on a log scale.
+            zoom = [zoom[0] if zoom[0] > 0 else low, zoom[1]]
+        is_zoomed = bool(zoom) and zoom[0] < zoom[1]
+        if is_zoomed:
+            low, high = zoom
+
+        x = y = np.array([])
+        if cumulative and not data.is_empty():
+            x = data["value"].to_numpy()
+            y = data["cumulative_weight"].to_numpy() / data["weight"].sum()
+            # Only send what's on the chart, and the points on both sides of it.
+            start, end = np.searchsorted(x, [low, high])
+            x, y = x[max(start - 1, 0) : end + 1], y[max(start - 1, 0) : end + 1]
+            if len(x) > 1000:  # More points than this can't be distinguished.
+                keep = np.unique(np.searchsorted(y, np.linspace(y[0], y[-1], 1000)))
+                keep = keep[keep < len(x)]
+                x, y = x[keep], y[keep]
+        elif not data.is_empty():
+            # There's one more edge than there are bins.
+            if n_bins is None:
+                x = dist.histogram_bin_edges(data, low, high, log_scale)
+            else:
+                x = (np.geomspace if log_scale else np.linspace)(low, high, n_bins + 1)
+            y = dist.weighted_histogram(data, x)
+
+        beyond = data.filter(~pl.col("value").is_between(low, high))["weight"].sum()
+        rows = [
+            {
+                "id": row_number,
+                "quantile": result["quantile"],
+                "value": result["quantile_value"],
+                "min": result["min_value"],
+                "max": result["max_value"],
+            }
+            for row_number, result in zip(
+                constraint_rows.get(category, []),
+                category_results.iter_rows(named=True),
+            )
+        ]
+        missing = [
+            {
+                "quantile": row["quantile"],
+                "value": dist.distribution_quantile(data, row["quantile"]),
+                "min": row.get("min_value"),
+                "max": row.get("max_value"),
+            }
+            for row in suggest_missing_rows(category, rows)
+        ]
+        _metadata = category_metadata.get(category, qt.CategoryMetadata())
+        return {
+            # If this stays the same, the page updates the chart instead of making a new one.
+            "key": repr((draft_key, group_by, category, view, log_scale)),
+            "category": category,
+            "title": category or "All records",
+            **code_names.get(category, {}),  # A label and description
+            "records": int(data["records"].sum()),
+            "off_chart": float(beyond / data["weight"].sum()) if beyond else 0,
+            "is_zoomed": is_zoomed,
+            "low": float(low),
+            "high": float(high),
+            "x": np.asarray(x, dtype=float).tolist(),
+            "y": np.asarray(y, dtype=float).tolist(),
+            # So that the page can show quantiles 0.001 to 0.999 right away while one is dragged
+            "quantile_values": dist.distribution_quantiles(
+                data, np.arange(1, 1000) / 1000
+            ),
+            "rows": sorted(rows, key=lambda row: row["quantile"]),
+            "missing": missing,  # Suggestions that can be added with one click
+            # If there are no categories, the whole test has a description instead.
+            "can_explain": category is not None,
+            "explanation": _metadata.description,
+            "provenance": qg.describe_provenance(_metadata.provenance)
+            or "There's no record of how these were made",
+            # Only the last chart that was changed shows a button to undo that.
+            "can_undo": bool(undo_steps) and undo_steps[-1]["category"] == category,
+        }
+
+    return (prepare_chart,)
+
+
+@app.cell(column=1, hide_code=True, expand_output=True)
+def show_charts(charts_view):
+    charts_view
+
+
+@app.cell(column=1, hide_code=True)
+def update_charts(
+    COLORS,
+    auto_bins_switch,
+    bins_slider,
+    category_filter,
+    chart_widget,
+    charts_per_row_picker,
+    constraints,
+    get_page_version,
+    get_zoom_version,
+    group_by,
+    log_switch,
+    prepare_chart,
+    view_picker,
+    x_title,
+):
+    get_page_version()  # Send the data again if the page is reloaded.
+    get_zoom_version()
+    _shown = list(category_filter.value) if group_by else [None]
+    # Always show categories that are being tested, so that failures can't be hidden.
+    _shown += [category for category in constraints if category not in _shown]
+    chart_widget.widget.chart_data = {
+        "applied": chart_widget.widget.n_applied,
+        "version": get_page_version(),
+        "view": view_picker.value,
+        "log": log_switch.value,
+        "charts_per_row": charts_per_row_picker.value,
+        "x_title": x_title,
+        "colors": COLORS,
+        "charts": [
+            prepare_chart(
+                category,
+                view_picker.value,
+                log_switch.value,
+                None if auto_bins_switch.value else bins_slider.value,
+            )
+            for category in _shown
+        ],
+    }
+
+
+@app.cell(column=1, hide_code=True)
+def apply_chart_edits(
+    chart_widget,
+    draft_key,
+    drafts,
+    get_category_metadata,
+    get_rows,
+    get_undo_steps,
+    qg,
+    qt,
+    set_rows,
+    set_zoom_version,
+    suggest_row,
+    zooms,
+):
+    _edits = [
+        edit
+        for edit in chart_widget.value["edits"]
+        if edit["n"] > chart_widget.widget.n_applied
+    ]
+    if _edits:
+        _rows, _undo_steps = get_rows(), get_undo_steps()
+        _metadata = get_category_metadata()
+        for _edit in _edits:
+            if _edit["action"] == "zoom":  # This isn't a change to the test.
+                zooms[(*draft_key, _edit["category"])] = _edit["range"]
+            elif _edit["action"] == "undo":
+                if _undo_steps:
+                    _step = _undo_steps.pop()
+                    _rows, _metadata = _step["rows"], _step["category_metadata"]
+            else:
+                _category = _edit["category"]
+                _undo_steps.append(
+                    {
+                        "category": _category,
+                        "rows": _rows,
+                        "category_metadata": _metadata,
+                        "description": drafts.get(draft_key, {}).get("description"),
+                    }
+                )
+                if _edit["action"] == "describe":
+                    _old = _metadata.get(_category, qt.CategoryMetadata())
+                    _new = qt.CategoryMetadata(
+                        description=_edit["description"], provenance=_old.provenance
+                    )
+                    _metadata = {**_metadata, _category: _new}
+                    continue
+                if _edit["action"] == "add" and not _edit["changes"]:
+                    # The user only chose a quantile, so choose limits that suit it.
+                    _suggestion = suggest_row(_edit["category"], _edit["quantile"])
+                    _limits = {
+                        name: _suggestion.get(name)
+                        for name in ("min_value", "max_value")
+                    }
+                    _edit = {**_edit, "changes": _limits}
+                _old_rows, _rows = _rows, qt.edit_constraint_rows(_rows, _edit)
+                # New constraints always start as suggestions, even if they're changed later.
+                _metadata = qg.update_provenance(
+                    _old_rows, _rows, _metadata, "programmatic"
+                )
+        chart_widget.widget.n_applied = _edits[-1]["n"]
+        if all(edit["action"] == "zoom" for edit in _edits):
+            set_zoom_version(lambda version: version + 1)
+        else:
+            set_rows(_rows, _undo_steps, category_metadata=_metadata)
 
 
 if __name__ == "__main__":
