@@ -2576,6 +2576,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/typeguard-4.7.0-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/typer-0.25.1-pyhcf101f3_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/types-geopandas-1.2.1.20261226-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/types-jsonschema-4.26.0.20261224-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/types-networkx-3.7.0.20261221-pyhcf101f3_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/types-python-dateutil-2.9.0.20261223-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/types-pytz-2026.6.0.20261223-pyh29f7e6e_0.conda
@@ -3264,6 +3265,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/typeguard-4.7.0-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/typer-0.25.1-pyhcf101f3_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/types-geopandas-1.2.1.20261226-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/types-jsonschema-4.26.0.20261224-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/types-networkx-3.7.0.20261221-pyhcf101f3_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/types-python-dateutil-2.9.0.20261223-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/types-pytz-2026.6.0.20261223-pyh29f7e6e_0.conda
@@ -3649,6 +3651,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/typeguard-4.7.0-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/typer-0.25.1-pyhcf101f3_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/types-geopandas-1.2.1.20261226-pyh5ded981_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/types-jsonschema-4.26.0.20261224-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/types-networkx-3.7.0.20261221-pyhcf101f3_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/types-python-dateutil-2.9.0.20261223-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/types-pytz-2026.6.0.20261223-pyh29f7e6e_0.conda
@@ -19842,6 +19845,19 @@ packages:
   run_exports: {}
   size: 34827
   timestamp: 1798319082719
+- conda: https://conda.anaconda.org/conda-forge/noarch/types-jsonschema-4.26.0.20261224-pyhd8ed1ab_0.conda
+  sha256: e1be5fd7a2c8b77fd5ef582ed05326d9fec0b0f8f058dd7820a44873a4b1cfd9
+  md5: 6ddbda004b2cc62deb4c582cb3ef37ee
+  depends:
+  - python >=3.11
+  - referencing
+  license: Apache-2.0
+  license_family: APACHE
+  purls:
+  - pkg:pypi/types-jsonschema?source=hash-mapping
+  run_exports: {}
+  size: 24648
+  timestamp: 1798107403194
 - conda: https://conda.anaconda.org/conda-forge/noarch/types-networkx-3.7.0.20261221-pyhcf101f3_0.conda
   sha256: 35d7aa6f515eeaab070bf6b16f89462232b57faf8181e87f2be52e8b378c5274
   md5: eea61fdd8d9dd5ae09c9f7b0d0f88115

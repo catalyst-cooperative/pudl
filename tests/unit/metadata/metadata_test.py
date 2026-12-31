@@ -21,6 +21,7 @@ from pandera.errors import SchemaErrors
 from shapely import Point
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
+from pudl.dagster.asset_checks import _validate_datapackage_sources
 from pudl.metadata.classes import (
     DATAPACKAGES,
     FERCEQR_PACKAGE,
@@ -748,6 +749,28 @@ def test_get_sorted_resources() -> None:
     )
 
 
+def test_resource_sources_carry_the_short_name_and_title() -> None:
+    """A resource lists each source by the package-level ``name`` and its title."""
+    resource = PUDL_RESOURCES["core_eia860__scd_generators"].to_frictionless()
+    sources = {s["name"]: s["title"] for s in resource.sources}
+    assert sources["eia860"] == SOURCES["eia860"]["title"]
+    assert all(set(s) == {"name", "title"} for s in resource.sources)
+    assert [s["name"] for s in resource.sources] == [
+        s.name for s in PUDL_RESOURCES["core_eia860__scd_generators"].sources
+    ]
+
+
+def test_ferceqr_descriptor_resource_sources_resolve_at_the_package_level() -> None:
+    """Every resource source name is in the package ``sources`` with the same title."""
+    descriptor = json.loads(FERCEQR_PACKAGE.to_frictionless().to_json())
+    assert descriptor["resources"]
+    assert _validate_datapackage_sources(descriptor) == []
+    names = {s["name"] for s in descriptor["sources"]}
+    used = {s["name"] for r in descriptor["resources"] for s in r["sources"]}
+    assert used
+    assert used <= names
+
+
 def test_resource_descriptors_valid():
     # just make sure these validate properly
     descriptors = {
@@ -956,6 +979,41 @@ def test_frictionless_data_package_non_empty():
     assert len(pudl_datapackage.resources + ferceqr_datapackage.resources) == len(
         RESOURCE_METADATA
     )
+
+
+def test_frictionless_schema_omits_empty_primary_and_foreign_keys():
+    """Tables without keys must not write ``primaryKey: []`` / ``foreignKeys: []``.
+
+    The Table Schema standard requires these properties to be non-empty if present, so
+    an empty list makes the descriptor fail validation against the Data Package v2
+    profile. Tables that do have keys must still write them.
+    """
+    descriptors = {
+        r["name"]: r["schema"]
+        for package in (PUDL_PACKAGE, FERCEQR_PACKAGE)
+        for r in json.loads(package.to_frictionless().to_json())["resources"]
+    }
+    for name, schema in descriptors.items():
+        assert schema.get("primaryKey", ["placeholder"]), f"{name}: empty primaryKey"
+        assert schema.get("foreignKeys", ["placeholder"]), f"{name}: empty foreignKeys"
+
+    resources = {
+        r.name: r for p in (PUDL_PACKAGE, FERCEQR_PACKAGE) for r in p.resources
+    }
+    for name, resource in resources.items():
+        pk = resource.schema.primary_key
+        fks = resource.schema.foreign_keys
+        assert descriptors[name].get("primaryKey") == (pk or None), (
+            f"{name}: primaryKey doesn't match the resource metadata"
+        )
+        assert ("foreignKeys" in descriptors[name]) == bool(fks), (
+            f"{name}: foreignKeys presence doesn't match the resource metadata"
+        )
+    # Guard against the check passing vacuously.
+    assert any(r.schema.primary_key for r in resources.values())
+    assert any(not r.schema.primary_key for r in resources.values())
+    assert any(r.schema.foreign_keys for r in resources.values())
+    assert any(not r.schema.foreign_keys for r in resources.values())
 
 
 def _descriptor_source_names(package: Package) -> list[str]:

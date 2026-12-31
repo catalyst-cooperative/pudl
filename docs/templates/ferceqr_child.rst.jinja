@@ -33,7 +33,7 @@ organized wholesale markets.
   uses a different file format.
 * We are currently updating the processed FERC EQR outputs once a quarter, based on fresh
   snapshots of the original data.
-* Because the raw dataset is ~100 GB, we cannot archive it on Zenodo as we do with
+* Because the raw dataset is ~125 GB, we cannot archive it on Zenodo as we do with
   most of our other inputs, and cannot currently store multiple historical versions of
   the raw inputs. Instead, every new snapshot we take overwrites the previous one. These
   snapshots are saved directly to cloud storage.
@@ -41,8 +41,9 @@ organized wholesale markets.
   files that each contain a single quarter of data. This is unlike any of the other data
   in PUDL.
 * The :ref:`core_ferceqr__transactions` table is by far the largest of the FERC EQR
-  tables, with the compressed Parquet outputs taking up ~80 GB on disk. Take care when
-  querying it or you can easily run out of memory. The other tables are small enough
+  tables, with the compressed Parquet outputs taking up ~115 GB on disk, and growing by
+  roughly 3.5 GB each quarter. Take care when querying it or you can easily run out of
+  memory. The other tables are small enough
   that they can be loaded into memory in their entirety.
 {% endblock %}
 
