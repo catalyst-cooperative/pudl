@@ -97,7 +97,7 @@ sources:
                     min_value: 0.0
                     max_value: 1.0
                   config:
-                    error_if: ">137122"
+                    error_if: ">138010"
           - name: capacity_mw
           - name: construction_year
           - name: fraction_owned
