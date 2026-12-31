@@ -38,22 +38,22 @@ sources:
           - name: plant_type
           - name: employees_full_time_num
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: employees_part_time_num
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: employee_hours_worked_total
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: payroll_maintenance
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
                   config:
@@ -61,7 +61,7 @@ sources:
                   description: Possible bad value for MS0053 in 2021.
           - name: payroll_operations
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
                   config:
@@ -69,7 +69,7 @@ sources:
                   description: Possible bad values for MS0053 in 2021.
           - name: payroll_other_accounts
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
                   config:

@@ -18,13 +18,13 @@ sources:
         columns:
           - name: backup_capacity_mw
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: balancing_authority_code_eia
           - name: generators_number
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: pv_current_flow_type
@@ -33,7 +33,7 @@ sources:
           - name: utility_id_eia
           - name: utility_owned_capacity_mw
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: data_maturity

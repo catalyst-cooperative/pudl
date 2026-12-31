@@ -50,6 +50,10 @@ New Data Tests & Validations
   (Part A lines 20, 21 and 29) equal the sum of their parts in
   ``core_rus7__yearly_statement_of_operations`` and
   ``out_rus7__yearly_statement_of_operations``. See issue :issue:`5864`.
+* Replaced ``expect_column_min_to_be_between`` with
+  ``expect_column_values_to_be_between`` in 353 tests that check every value of a
+  column. The minimum test returns at most one row, so the ``error_if`` row limits set
+  on 92 of them could never be exceeded. See PR :pr:`5949`.
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^

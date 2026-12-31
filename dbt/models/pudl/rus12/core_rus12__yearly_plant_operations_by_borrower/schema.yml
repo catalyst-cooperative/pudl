@@ -35,12 +35,12 @@ sources:
           - name: plant_type
           - name: capacity_mw
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: gross_generation_mwh
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: ownership_pct
@@ -53,7 +53,7 @@ sources:
           - name: is_partly_owned_by_borrower
           - name: fuel_consumption_coal_lbs
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
               - dbt_expectations.expect_column_max_to_be_between:
@@ -62,7 +62,7 @@ sources:
                     row_condition: plant_type IN ('hydro', 'nuclear')
           - name: fuel_consumption_gas_cubic_feet
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
               - dbt_expectations.expect_column_max_to_be_between:
@@ -71,7 +71,7 @@ sources:
                     row_condition: plant_type IN ('hydro', 'nuclear')
           - name: fuel_consumption_oil_gallons
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
               - dbt_expectations.expect_column_max_to_be_between:
@@ -80,7 +80,7 @@ sources:
                     row_condition: plant_type IN ('hydro', 'nuclear')
           - name: fuel_consumption_other
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
               - dbt_expectations.expect_column_max_to_be_between:
@@ -89,26 +89,26 @@ sources:
                     row_condition: plant_type IN ('hydro', 'nuclear')
           - name: operating_hours_in_service
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: operating_hours_on_standby
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: operating_hours_out_of_service_scheduled
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: operating_hours_out_of_service_unscheduled
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: times_started
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
