@@ -8,3 +8,15 @@ sources:
           - name: tract_id_fips
             data_tests:
               - unique
+          - name: dp0190001
+            data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 100.0
+          - name: dp0200001
+            data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 100.0

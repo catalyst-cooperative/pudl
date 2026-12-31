@@ -5,6 +5,8 @@ import pandas as pd
 import pytest
 import timezonefinder
 
+from pudl.extract.excel import ExcelMetadata
+from pudl.metadata.resources import EiaEntity
 from pudl.settings import (
     Eia860DataConfig,
     Eia861DataConfig,
@@ -14,10 +16,45 @@ from pudl.settings import (
 from pudl.transform.eia import (
     SPECIAL_CASE_HARVESTERS,
     _assign_unit_ids_from_bga_graph,
+    _compile_all_entity_records,
     _restrict_years,
     find_timezone,
     occurrence_consistency,
 )
+
+
+@pytest.mark.parametrize("n_owners", [1, 3])
+def test_utility_state_excludes_plant_state(n_owners: int) -> None:
+    """Plant states must neither tie nor outvote the operator's address."""
+    date = pd.Timestamp("2024-01-01")
+    ownership = pd.DataFrame(
+        {
+            "report_date": date,
+            "utility_id": 18642,
+            "utility_name": "TVA",
+            "state": "MS",
+            "ownership_id": range(1, n_owners + 1),
+            "owner_name": "Owner",
+            "owner_state": "AL",
+            "owner_country": "USA",
+            "owner_street_address": "1 Main St",
+            "owner_city": "Mobile",
+            "owner_zip": "36602",
+        }
+    ).rename(columns=ExcelMetadata("eia860").get_column_map("ownership", year=2024))
+    utilities = pd.DataFrame(
+        {"report_date": [date], "utility_id_eia": [18642], "state": ["TN"]}
+    )
+    records = _compile_all_entity_records(
+        EiaEntity.UTILITIES, {"ownership": ownership, "utilities": utilities}
+    )
+    operators = records.loc[records.utility_id_eia == 18642, "utility_name_eia"]
+    assert operators.dropna().tolist() == ["TVA"] * n_owners
+    keys = ["utility_id_eia", "report_date"]
+    votes = occurrence_consistency(["utility_id_eia"], records, "state", keys)
+    states = _winners(votes, keys, "state")
+    assert states[1, date] == "AL"
+    assert states.get((18642, date)) == "TN"
 
 
 def _bga_rows(rows: list[dict]) -> pd.DataFrame:

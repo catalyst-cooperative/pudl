@@ -11,3 +11,11 @@ sources:
           - name: record_id
             data_tests:
               - dbt_expectations.expect_column_values_to_be_unique
+          - name: capacity_factor
+            data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 1.0
+                  config:
+                    error_if: ">4"
