@@ -19,7 +19,7 @@
 <link rel="alternate" type="text/markdown" title="Markdown version of this page" href="release_notes.html.md" />
 <link rel="alternate" type="text/markdown" href="release_notes.html.md">
 <link rel="describedby" href="llms.txt">
-    <title>PUDL Release Notes &#8212; PUDL 2026.12.1.dev26 documentation</title>
+    <title>PUDL Release Notes &#8212; PUDL 2026.12.1.dev27 documentation</title>
   
   
   
@@ -52,7 +52,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=a1caf9ea"></script>
+    <script src="_static/documentation_options.js?v=088a8d8c"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
@@ -143,8 +143,8 @@
       
     
     
-    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev26 documentation - Home"/>
-    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev26 documentation - Home"/>
+    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev27 documentation - Home"/>
+    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev27 documentation - Home"/>
   
   
 </a></div>
@@ -559,6 +559,10 @@ use <code class="docutils literal notranslate"><span class="pre">negative_subcom
 <li><p>Validated that ratios and fractions are between 0 and 1 across all PUDL tables.
 See PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5899">#5899</a>.</p></li>
 <li><p>Added 0-100 bounds tests for percentage columns in PUDL tables. See PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5902">#5902</a>.</p></li>
+<li><p>Replaced <code class="docutils literal notranslate"><span class="pre">expect_column_min_to_be_between</span></code> with
+<code class="docutils literal notranslate"><span class="pre">expect_column_values_to_be_between</span></code> in 353 tests that check every value of a
+column. The minimum test returns at most one row, so the <code class="docutils literal notranslate"><span class="pre">error_if</span></code> row limits set
+on 92 of them could never be exceeded. See PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5949">#5949</a>.</p></li>
 </ul>
 </section>
 <section id="bug-fixes-data-cleaning">

@@ -37,6 +37,10 @@
 * Validated that ratios and fractions are between 0 and 1 across all PUDL tables.
   See PR [#5899](https://github.com/catalyst-cooperative/pudl/pull/5899).
 * Added 0-100 bounds tests for percentage columns in PUDL tables. See PR [#5902](https://github.com/catalyst-cooperative/pudl/pull/5902).
+* Replaced `expect_column_min_to_be_between` with
+  `expect_column_values_to_be_between` in 353 tests that check every value of a
+  column. The minimum test returns at most one row, so the `error_if` row limits set
+  on 92 of them could never be exceeded. See PR [#5949](https://github.com/catalyst-cooperative/pudl/pull/5949).
 
 ### Bug Fixes & Data Cleaning
 
