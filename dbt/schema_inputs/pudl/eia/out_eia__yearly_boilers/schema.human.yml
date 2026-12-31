@@ -186,3 +186,43 @@ sources:
                   arguments:
                     min_value: 0.0
                     max_value: 1.0
+          - name: efficiency_100pct_load
+            data_tests:
+              - expect_quantile_constraints:
+                  name: out_eia__yearly_boilers__efficiency_100pct_load__boiler_fuel_code_1__quantiles
+                  arguments:
+                    weight_column: max_steam_flow_lbs_per_hour
+                    group_by: boiler_fuel_code_1
+                    constraints:
+                      NG:
+                        - quantile: 0.08
+                          min_value: 0.66
+                        - quantile: 0.56
+                          min_value: 0.825
+                          max_value: 0.905
+                        - quantile: 0.938
+                          max_value: 0.97
+                      BIT:
+                        - quantile: 0.05
+                          min_value: 0.866
+                        - quantile: 0.5
+                          min_value: 0.886
+                          max_value: 0.894
+                        - quantile: 0.95
+                          max_value: 0.908
+                      SUB:
+                        - quantile: 0.05
+                          min_value: 0.819
+                        - quantile: 0.5
+                          min_value: 0.86
+                          max_value: 0.876
+                        - quantile: 0.95
+                          max_value: 0.908
+                      RFO:
+                        - quantile: 0.05
+                          min_value: 0.855
+                        - quantile: 0.5
+                          min_value: 0.882
+                          max_value: 0.892
+                        - quantile: 0.95
+                          max_value: 0.908
