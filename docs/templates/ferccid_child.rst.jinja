@@ -1,0 +1,10 @@
+{% extends "data_source_parent.rst.jinja" %}
+
+{% block background %}
+FERC assigns a Company Identifier (CID) to each entity that files with the Commission.
+The same CID appears in many FERC filings, including Forms 1, 2, 6, 60 and 714 and the
+Electric Quarterly Reports (:doc:`ferceqr`), so the CID listing is a common key for
+linking those datasets to the companies that filed them.
+{% endblock %}
+
+{% block transformations %}{% endblock %}

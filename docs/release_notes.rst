@@ -31,6 +31,11 @@ Documentation
   removed the note saying they were not working. See PR :pr:`5870`.
 * Added description of EPA plants in :ref:`core_eia__entity_plants` table
   description. See :issue:`5791` and :pr:`5943`.
+* Listed every table on the data source page of each source that feeds it, grouped as
+  core, output and pre-core tables, instead of matching the legacy ``etl_group``. This
+  adds the 32 :doc:`FERC Form 1 <data_sources/ferc1>` output tables, among others.
+  Added :doc:`data_sources/pudl` and :doc:`data_sources/ferccid` pages. See PR
+  :pr:`5871`.
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
