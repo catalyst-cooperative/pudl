@@ -236,6 +236,65 @@ def name_quantile_tests(tests: Iterable[QuantileTest]) -> dict[str, QuantileTest
     }
 
 
+def edit_constraint_rows(rows: list[dict], edit: dict) -> list[dict]:
+    """Add, change, or remove one row in a table of quantile constraints.
+
+    Args:
+        rows: The table, with one dictionary for each constraint. They have the same keys
+            as :class:`QuantileConstraint`, and a ``category`` if there are categories.
+        edit: What to do, with these keys:
+
+            - ``action``: "add", "change" or "remove".
+            - ``category`` and ``quantile``: Which constraint to edit. If the quantile is
+              being changed, this is the old one.
+            - ``row``: The constraint's position in the table when the user edited it, or
+              None if it wasn't known. This is only necessary to tell apart constraints that
+              have the same category and quantile, because it may be out of date.
+            - ``changes``: The new values, if there are any.
+
+    Returns:
+        A new table. Each category's rows stay together, and new rows and rows that have a
+        new quantile are placed so that quantiles go from low to high. If the constraint
+        doesn't exist anymore, nothing changes.
+    """
+    rows = [dict(row) for row in rows]
+    category = edit.get("category")
+    matches = [
+        i
+        for i, row in enumerate(rows)
+        if row.get("category") == category and row["quantile"] == edit["quantile"]
+    ]
+    changes = edit.get("changes", {})
+    position = len(rows)
+    if matches:
+        position = edit["row"] if edit.get("row") in matches else matches[0]
+        if edit["action"] == "remove":
+            del rows[position]
+            return rows
+        rows[position].update(changes)
+        if changes.get("quantile", edit["quantile"]) == edit["quantile"]:
+            return rows
+        new_row = rows.pop(position)
+    elif edit["action"] == "add":
+        new_row = {"quantile": edit["quantile"], **changes}
+        if category is not None:
+            new_row["category"] = category
+    else:
+        return rows
+
+    same_category = [i for i, row in enumerate(rows) if row.get("category") == category]
+    lower = [
+        i for i in same_category if (rows[i]["quantile"] or 0) <= new_row["quantile"]
+    ]
+    if lower:
+        position = lower[-1] + 1
+    elif same_category:
+        position = same_category[0]
+    # Otherwise, it's the category's only row, so it stays put or goes at the end.
+    rows.insert(position, new_row)
+    return rows
+
+
 def read_human_schema(table: str, dbt_root: Path) -> tuple[Path, str]:
     """Find and read the ``schema.human.yml`` file for a PUDL table or dbt model.
 

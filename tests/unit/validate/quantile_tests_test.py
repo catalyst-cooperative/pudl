@@ -26,6 +26,92 @@ def test_bad_quantile_constraints(constraint, match):
         qt.QuantileConstraint(**constraint)
 
 
+CONSTRAINT_ROWS = [
+    {"category": "BIT", "quantile": 0.05, "min_value": 18.0},
+    {"category": "BIT", "quantile": 0.95, "max_value": 29.0},
+    {"category": "NG", "quantile": 0.5, "min_value": 1.0},
+    {"category": "SUB", "quantile": 0.5, "min_value": 16.0},
+]
+
+
+@pytest.mark.parametrize(
+    "edit,expected",
+    [
+        pytest.param(
+            {"action": "add", "category": "BIT", "quantile": 0.5},
+            [("BIT", 0.05), ("BIT", 0.5), ("BIT", 0.95), ("NG", 0.5), ("SUB", 0.5)],
+            id="add_between",
+        ),
+        pytest.param(
+            {"action": "add", "category": "NG", "quantile": 0.05},
+            [("BIT", 0.05), ("BIT", 0.95), ("NG", 0.05), ("NG", 0.5), ("SUB", 0.5)],
+            id="add_before",
+        ),
+        pytest.param(
+            {"action": "add", "category": "DFO", "quantile": 0.5},
+            [("BIT", 0.05), ("BIT", 0.95), ("NG", 0.5), ("SUB", 0.5), ("DFO", 0.5)],
+            id="add_new_category",
+        ),
+        pytest.param(
+            {"action": "remove", "category": "NG", "quantile": 0.5},
+            [("BIT", 0.05), ("BIT", 0.95), ("SUB", 0.5)],
+            id="remove",
+        ),
+        pytest.param(
+            {
+                "action": "change",
+                "category": "BIT",
+                "quantile": 0.05,
+                "changes": {"quantile": 0.99},
+            },
+            [("BIT", 0.95), ("BIT", 0.99), ("NG", 0.5), ("SUB", 0.5)],
+            id="change_order",
+        ),
+        pytest.param(
+            {
+                "action": "change",
+                "category": "NG",
+                "quantile": 0.5,
+                "changes": {"quantile": 0.6},
+            },
+            [("BIT", 0.05), ("BIT", 0.95), ("NG", 0.6), ("SUB", 0.5)],
+            id="change_only_row_in_category",
+        ),
+        pytest.param(
+            {
+                "action": "change",
+                "category": "NG",
+                "quantile": 0.1,
+                "changes": {"quantile": 0.6},
+            },
+            [("BIT", 0.05), ("BIT", 0.95), ("NG", 0.5), ("SUB", 0.5)],
+            id="change_missing_row",
+        ),
+    ],
+)
+def test_edit_constraint_rows_order(edit, expected):
+    rows = qt.edit_constraint_rows(CONSTRAINT_ROWS, edit)
+    assert [(row["category"], row["quantile"]) for row in rows] == expected
+    assert len(CONSTRAINT_ROWS) == 4  # The original doesn't change.
+
+
+def test_edit_constraint_rows_values():
+    """Edits find the right row, even if its number is out of date."""
+    rows = [
+        {"quantile": 0.5, "min_value": 1.0, "max_value": 8.0},
+        {"quantile": 0.5, "min_value": 2.0, "max_value": 9.0},
+    ]
+    edit = {"action": "change", "quantile": 0.5, "changes": {"min_value": 3.0}}
+    assert qt.edit_constraint_rows(rows, edit | {"row": 1}) == [
+        rows[0],
+        {"quantile": 0.5, "min_value": 3.0, "max_value": 9.0},
+    ]
+    assert qt.edit_constraint_rows(rows, edit | {"row": 7})[0]["min_value"] == 3.0
+    # Adding a row that already exists changes it instead.
+    added = qt.edit_constraint_rows(rows[:1], edit | {"action": "add", "row": None})
+    assert added == [{"quantile": 0.5, "min_value": 3.0, "max_value": 8.0}]
+
+
 @pytest.mark.parametrize(
     "arguments,match",
     [
