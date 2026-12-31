@@ -38,6 +38,33 @@
   font-size: 19px;
 }
 
+/* What an agent is doing, and what it says */
+.agent-request {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--primary);
+  border-radius: 4px;
+  background: var(--card);
+}
+.agent-request > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.agent-request > :last-child {
+  flex: none;
+}
+.agent-request p {
+  margin: 4px 0 0;
+}
+.agent-request ul {
+  margin: 0;
+  padding-left: 18px;
+  list-style: disc;
+}
+
 /* Lists of the tests that have been edited. The bar on the left shows how close they are to being
 done: orange if any unsaved ones fail, then yellow, then green once they're saved. It's red if any
 failing ones were saved, because that's almost always a mistake. */
