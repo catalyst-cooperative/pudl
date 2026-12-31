@@ -656,7 +656,7 @@ SOURCES: dict[str, Any] = {
         "concept_doi": "10.5281/zenodo.5879542",
         "source_file_dict": {
             "respondents": "Major interstate natural gas pipeline companies.",
-            "records_liberated": "~5.5 million (409 raw tables)",
+            "records_liberated": "~5.5 million (~410 raw tables)",
             "source_format": "XBRL (.XBRL) and Visual FoxPro Database (.DBC/.DBF)",
         },
         "working_partitions": {
@@ -693,7 +693,7 @@ SOURCES: dict[str, Any] = {
         "concept_doi": "10.5281/zenodo.7126395",
         "source_file_dict": {
             "respondents": "Interstate oil pipeline carriers.",
-            "records_liberated": "~3.5 million (218 raw tables)",
+            "records_liberated": "~3.5 million (~220 raw tables)",
             "source_format": "XBRL (.XBRL) and Visual FoxPro Database (.DBC/.DBF)",
         },
         "working_partitions": {
@@ -729,7 +729,7 @@ SOURCES: dict[str, Any] = {
         "concept_doi": "10.5281/zenodo.7126434",
         "source_file_dict": {
             "respondents": "Centralized service companies in utility holding company systems.",
-            "records_liberated": "~0.2 million (110 raw tables)",
+            "records_liberated": "~0.2 million (~110 raw tables)",
             "source_format": "XBRL (.XBRL) and Visual FoxPro Database (.DBC/.DBF)",
         },
         "working_partitions": {

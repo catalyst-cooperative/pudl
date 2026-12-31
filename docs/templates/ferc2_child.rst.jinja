@@ -86,7 +86,7 @@ Form 2 data comes in the two reporting eras described on the
   Data for 1991 to 1995 uses different formats that we haven't yet investigated, so
   PUDL's coverage begins in 1996.
   The raw DBF database has 117 tables, most named ``f2_<page>_<description>``.
-* **XBRL era (2021-present):** The raw XBRL database has 292 tables.
+* **XBRL era (2021-present):** The raw XBRL database has about 300 tables.
   The unprocessed filings are archived on Zenodo under
   `concept DOI 10.5281/zenodo.5879542 <https://doi.org/10.5281/zenodo.5879542>`__.
 {% endblock %}
@@ -98,7 +98,7 @@ we noticed this about Form 2:
 * **An account number the form gets wrong.** On page 336 the blank form labels
   amortization of underground storage land "Account 402.2", but the number of that
   account in the regulations is 404.2.
-  The schedule index flags the reference as unconfirmed.
+  The schedule index leaves the reference out.
 {% endblock %}
 
 {% block transformations %}

@@ -34,6 +34,9 @@ pages for each source:
 * :doc:`data_sources/epacems`
 * :doc:`data_sources/epamats`
 * :doc:`data_sources/ferc1`
+* :doc:`data_sources/ferc2`
+* :doc:`data_sources/ferc6`
+* :doc:`data_sources/ferc60`
 * :doc:`data_sources/ferc714`
 * :doc:`data_sources/ferceqr`
 * :doc:`data_sources/gridpathratoolkit`
