@@ -2,6 +2,9 @@
 PUDL ID Mapping
 ===============================================================================
 
+FERC-EIA Entity Mapping
+=======================
+
 The Status of FERC 1 and EIA IDs
 --------------------------------
 
@@ -253,3 +256,63 @@ This ensures that the newly mapped IDs get integrated into the PUDL database and
 tables that folks are using. Make sure to tell everyone else to do so as well so that
 you can all use the newly mapped PUDL IDs. But first, make sure to head back to the
 :doc:`existing_data_updates` page to wrap up the validation tests!
+
+EIA-EPA Entity Mapping
+=======================
+
+EIA and EPA units are mapped through a crosswalk produced by methods derived from
+the EPA. See :doc:`../data_sources/epacems` for more details on the distinction
+between EPA and EIA units, and :doc:`../data_sources/epacamd_eia` for details on
+the crosswalk itself.
+
+Annual coverage via backfilling and forward-filling
+----------------------------------------------------
+
+The crosswalk-matching code isn't simply run once -- PUDL re-runs it against each
+new year of EIA-860/923 data as that data is integrated, so
+:ref:`core_epa__assn_eia_epacamd` natively covers only the years that reprocessing
+has been run for so far (currently 2018-2024), not the full span of years EIA-860
+and EPA CEMS both report data for.
+
+To make the crosswalk usable for every one of those years (currently 2001-2025, see
+:func:`pudl.dagster.assets.core.glue._crosswalk_report_years`), years outside the
+native range are backfilled/forward-filled: years before the earliest native year
+reuse that year's matches, and years after the latest native year reuse its matches.
+The native years themselves are left completely unchanged, including any genuine
+differences within them -- for example, ``plant_id_epa`` 63628's EIA plant ID changed
+from 2953 to 63628 between the 2018 and 2019 runs of EPA's crosswalk-matching code,
+and that split is preserved rather than collapsed to a single answer. See
+:func:`pudl.dagster.assets.core.glue._backfill_and_forward_fill_report_years` for the
+implementation.
+
+:ref:`core_epa__assn_eia_epacamd_subplant_ids`, by contrast, has no ``report_year``
+column at all: its ``subplant_id`` assignments don't vary by year. The subplant graph
+is built once from a single, year-agnostic collapse of the crosswalk
+(:func:`pudl.dagster.assets.core.glue._core_epa__assn_eia_epacamd_unique`), rather than
+rebuilt independently per year. Rebuilding it per year was tested directly against
+production data and found to renumber subplants that have no real year-to-year change
+of their own: ``subplant_id`` is assigned relative to the *full* set of subplants
+:func:`pudl.dagster.assets.core.glue.make_subplant_ids` sees at a plant in a given
+year, so adding, removing, or reassigning any one subplant at a plant shifts every
+other subplant's number at that same plant, even one with no real change at all.
+
+This creates a known, narrow gap: a unit whose crosswalk mapping genuinely points to a
+different ``plant_id_eia`` in different eras (see
+:func:`pudl.dagster.assets.core.glue._core_epa__assn_eia_epacamd_unique`'s conflict
+resolution) is grouped, in the subplant ID table, under only one of its plant
+assignments -- not whichever one actually applied in a given year. Code that needs the
+correct ``plant_id_eia`` for a specific year should join against
+:ref:`core_epa__assn_eia_epacamd` directly, as described above, rather than relying on
+the subplant ID table's grouping for that purpose.
+
+:ref:`core_epacems__hourly_emissions` and :ref:`core_epamats__hourly_emissions`, by
+contrast, each join against the one report year's own slice of
+:ref:`core_epa__assn_eia_epacamd` that actually applies to that dataset-year, so the
+genuine year-to-year differences described above are preserved downstream instead of
+being collapsed to a single mapping. See
+:func:`pudl.transform.epacems._crosswalk_for_report_year`.
+
+.. note::
+    A mechanism for manually correcting individual crosswalk matches -- for cases
+    where the automated matching gets a connection wrong, or misses one entirely -- is
+    planned for a follow-up PR, and isn't yet part of the annual tables described here.

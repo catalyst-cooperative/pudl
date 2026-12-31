@@ -24,6 +24,22 @@ NREL-ATB
   rescue three columns that were added in 2025 but dropped on write-out.
   See issue :issue:`5892` and PR :pr:`5898`.
 
+EPA-EIA Crosswalk
+~~~~~~~~~~~~~~~~~
+
+* :ref:`core_epa__assn_eia_epacamd` now covers every year EIA-860 and EPA CEMS both
+  report data (2001-2025), not just the years PUDL has so far re-run EPA's
+  crosswalk-matching code against (2018-2024). Years outside that native range are
+  backfilled/forward-filled from the nearest native year's matches; the native years,
+  including genuine differences within them, are left unchanged.
+  :ref:`core_epacems__hourly_emissions` and :ref:`core_epamats__hourly_emissions` now
+  join each dataset-year against that year's own crosswalk slice, rather than a single
+  mapping collapsed across years. :ref:`core_epa__assn_eia_epacamd_subplant_ids`
+  remains a static, year-agnostic table with no ``report_year`` column: rebuilding its
+  subplant graph independently per year was tested against production data and found
+  to renumber subplants unrelated to any real year-to-year change, so its design is
+  unchanged by this work. See issue :issue:`5777`.
+
 Documentation
 ^^^^^^^^^^^^^
 * Pointed the table links in the :doc:`FERC Form 1 data dictionary
@@ -68,6 +84,12 @@ Bug Fixes & Data Cleaning
 * Reverted EIA-860 2025's apparent split of Elwood Energy (``plant_id_eia`` 55199)
   into a new plant, MPH Elwood (69979), since EPA CEMS, EIA-923, and EIA-860M
   still report all nine turbines under 55199. See :issue:`5877` and :pr:`5878`.
+* Fixed a pre-existing bug in :ref:`core_epa__assn_eia_epacamd_subplant_ids` that
+  raised an assertion error on real full-ETL data whenever an EPA emissions unit
+  legitimately covers more than one physical sub-component (e.g. a combined-cycle
+  unit's separate combustion- and steam-turbine ``generator_id_epa`` values) mapped
+  to the same EIA generator; such rows are now explicitly collapsed instead. See
+  issue :issue:`5777`.
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^

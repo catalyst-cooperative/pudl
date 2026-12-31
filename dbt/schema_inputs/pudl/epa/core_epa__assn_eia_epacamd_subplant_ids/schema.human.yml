@@ -13,8 +13,10 @@ sources:
                   - subplant_id
                   - emissions_unit_id_epa
                 description: |-
-                  Each association should be unique, but some generator_id values are null so this cannot
-                  be used as a natural primary key.
+                  Each association should be unique, but some generator_id values are null so this
+                  cannot be used as a natural primary key. This table is static (no report_year
+                  column): subplant_id is assigned once from a single, year-agnostic collapse of the
+                  crosswalk, not rebuilt per year (see pudl.dagster.assets.core.glue docs).
           # These three checks each key on a composite (plant_id_eia, other_id) expression
           # rather than a single real column, so they're declared at the table level rather
           # than attached to one column.

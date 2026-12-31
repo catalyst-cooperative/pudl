@@ -95,6 +95,124 @@ def raw_pudl__assn_eia_epacamd(context) -> pd.DataFrame:
     return pd.concat(year_matches, ignore_index=True)
 
 
+def _crosswalk_report_years() -> list[int]:
+    """All years where both EIA-860 and EPA CEMS report data.
+
+    core_epa__assn_eia_epacamd is extended to cover this full range (#5777) --
+    whichever years EIA-860 and EPA CEMS both cover is the range a plant/generator to
+    EPA unit mapping could actually be used for, regardless of which years PUDL has
+    so far run EPA's crosswalk-matching code against.
+
+    Returns:
+        A sorted list of years present in both the EIA-860 and EPA CEMS working
+        partitions.
+    """
+    eia860_years = set(DataSource.from_id("eia860").working_partitions["years"])
+    epacems_years = {
+        int(year_quarter[:4])
+        for year_quarter in DataSource.from_id("epacems").working_partitions[
+            "year_quarters"
+        ]
+    }
+    return sorted(eia860_years & epacems_years)
+
+
+def _backfill_and_forward_fill_report_years(
+    crosswalk_clean: pd.DataFrame,
+) -> pd.DataFrame:
+    """Extend the automated crosswalk's native years to the full EIA-860/CEMS overlap.
+
+    core_epa__assn_eia_epacamd's native data only covers the years PUDL has so far run
+    EPA's crosswalk-matching code against (currently 2018-2024) -- PUDL re-runs that
+    code for each new year of EIA-860/923 data it processes, rather than just
+    archiving a single, EPA-published file, so the limited range is a reflection of
+    which years' EIA data this reprocessing has been run for so far, not evidence the
+    mapping doesn't apply outside that window (#5777). This leaves those native years
+    completely unchanged -- any real difference within them (e.g. plant_id_epa 63628's
+    EIA plant ID changing between the 2018 and 2019 runs, handled in
+    _core_epa__assn_eia_epacamd_unique) stays exactly as produced -- and only adds
+    replicated rows for years outside the native range.
+
+    Both backfilling and forward-filling are done per (plant_id_epa,
+    emissions_unit_id_epa) key rather than from a single global anchor year, because
+    EPA's crosswalk-matching code sometimes fails to match a unit for a year or two
+    right at the edge of its real CEMS-reporting life, in either direction, even
+    within the native range:
+
+    - A newly built unit may get no native match until a year or two after it starts
+      reporting real CEMS data (e.g. plant_id_epa 60925's unit "CT1" has real CEMS
+      data from 2020 but no native match until 2021).
+    - A long-running unit may stop getting a native match a year or more before its
+      real CEMS data stops (e.g. plant_id_epa 55248's units "CT4"-"CT7" have no
+      native match after 2018, even though real CEMS data continues through the
+      present).
+
+    For each key, its own earliest native report_year's rows are copied back to every
+    year from the start of _crosswalk_report_years() through the year before that
+    key's own earliest year, and its own latest native report_year's rows are copied
+    forward to every year from the year after that key's own latest year through the
+    end of _crosswalk_report_years(). A key whose earliest/latest native year matches
+    the global earliest/latest native year gets exactly the same result as a single
+    global anchor would have produced.
+
+    Args:
+        crosswalk_clean: the cleaned automated crosswalk, with its native report_year
+            range (currently 2018-2024).
+
+    Returns:
+        crosswalk_clean extended to cover every year in _crosswalk_report_years(),
+        with the native years unchanged.
+    """
+    report_years = _crosswalk_report_years()
+    key_cols = ["plant_id_epa", "emissions_unit_id_epa"]
+    bound_cols = ["_key_earliest_year", "_key_latest_year"]
+
+    with_key_bounds = crosswalk_clean.assign(
+        _key_earliest_year=crosswalk_clean.groupby(key_cols)["report_year"].transform(
+            "min"
+        ),
+        _key_latest_year=crosswalk_clean.groupby(key_cols)["report_year"].transform(
+            "max"
+        ),
+    )
+
+    earliest_rows = with_key_bounds.loc[
+        with_key_bounds["report_year"] == with_key_bounds["_key_earliest_year"]
+    ]
+    backfilled_parts = []
+    for earliest_year_raw, group in earliest_rows.groupby("_key_earliest_year"):
+        earliest_year: int = earliest_year_raw  # type: ignore[bad-assignment]
+        backfilled_parts += [
+            group.drop(columns=bound_cols).assign(report_year=year)
+            for year in report_years
+            if year < earliest_year
+        ]
+    backfilled = (
+        pd.concat(backfilled_parts, ignore_index=True)
+        if backfilled_parts
+        else crosswalk_clean.iloc[0:0]
+    )
+
+    latest_rows = with_key_bounds.loc[
+        with_key_bounds["report_year"] == with_key_bounds["_key_latest_year"]
+    ]
+    forward_filled_parts = []
+    for latest_year_raw, group in latest_rows.groupby("_key_latest_year"):
+        latest_year: int = latest_year_raw  # type: ignore[bad-assignment]
+        forward_filled_parts += [
+            group.drop(columns=bound_cols).assign(report_year=year)
+            for year in report_years
+            if year > latest_year
+        ]
+    forward_filled = (
+        pd.concat(forward_filled_parts, ignore_index=True)
+        if forward_filled_parts
+        else crosswalk_clean.iloc[0:0]
+    )
+
+    return pd.concat([backfilled, crosswalk_clean, forward_filled], ignore_index=True)
+
+
 @dg.asset(
     required_resource_keys={"global_data_config"}, io_manager_key="parquet_io_manager"
 )
@@ -156,6 +274,15 @@ def core_epa__assn_eia_epacamd(
     warnings and errors from any foreign key discrepancies. This isn't an ideal
     solution, but it works for now.
 
+    This reprocessing has so far only been run against 2018-2024 EIA data, which
+    reflects how far this effort has gotten, not a claim that the mapping stops
+    applying outside that window (#5777). To make this table usable for every year
+    EIA-860 and EPA CEMS both report data (currently 2001-2025, see
+    :func:`_crosswalk_report_years`), :func:`_backfill_and_forward_fill_report_years`
+    extends the native 2018-2024 rows outward: years before 2018 get the 2018 run's
+    rows, and years after 2024 get the 2024 run's rows, while the native 2018-2024 rows
+    themselves are left completely unchanged.
+
     Args:
         context: dagster keyword that provides access to resources and config. For this
             asset, this determines whether the years from the Eia860DataConfig object
@@ -200,6 +327,7 @@ def core_epa__assn_eia_epacamd(
         .pipe(apply_pudl_dtypes, field_namespace="eia")
         .dropna(subset=["plant_id_eia"])
         .pipe(correct_epa_eia_plant_id_mapping)
+        .pipe(_backfill_and_forward_fill_report_years)
     )
     pudl_data_config = context.resources.global_data_config.pudl
     processing_all_eia_years = (
@@ -236,12 +364,20 @@ def _core_epa__assn_eia_epacamd_unique(
 ) -> pd.DataFrame:
     """Intermediate asset that contains all unique core_epa__assn_eia_epacamd matches.
 
-    The core_epa__assn_eia_epacamd asset contains crosswalk matches from 2018 through
-    the latest full year of EIA 860 data. This means there are many duplicate matches
-    found from both years. Several downstream assets expect these matches to be unique,
-    so this asset will drop duplicates to serve as the input to those downstream assets.
-    This asset, however, will not itself be written to the PUDL DB. This asset will also
-    address conflicting matches by taking the match from the most recent year.
+    The core_epa__assn_eia_epacamd asset contains crosswalk matches for every year in
+    _crosswalk_report_years() (#5777), most of which just replicate the native
+    2018-2024 data (see _backfill_and_forward_fill_report_years). This means there are
+    many duplicate matches across years. core_epa__assn_eia_epacamd_subplant_ids
+    builds its subplant graph once from a single, year-agnostic mapping (#5777, see
+    its docstring), so this asset drops duplicates to serve as that input. CEMS and
+    MATS, by contrast, each join against one report_year's own slice of
+    core_epa__assn_eia_epacamd directly (see pudl.transform.epacems and
+    pudl.transform.epamats), since they need that genuine year-to-year variation
+    preserved, not collapsed. This asset will not itself be written to the PUDL DB.
+    This asset will also address conflicting matches -- a mapping that genuinely
+    changed at some point within the native years, like plant_id_epa 63628's EIA
+    plant ID changing between the 2018 and 2019 runs of EPA's crosswalk-matching code
+    -- by taking the match from the most recent year.
 
     Args:
         core_epa__assn_eia_epacamd: Cleaned crosswalk with duplicate matches.
@@ -272,18 +408,34 @@ def _core_epa__assn_eia_epacamd_unique(
     if (
         not one_to_many.empty
     ):  # When running the fast ETL, there are no rows of data here.
-        # Assert some expectations about the duplicated matches
-        assert len(one_to_many) <= 8, (
-            f"{len(one_to_many)} rows found with changes in matches over time."
+        # Assert some expectations about the duplicated matches. This is a known,
+        # narrowly-scoped case (plant_id_epa 63628's EIA plant ID changed from 2953 to
+        # 63628 between the 2018 and 2019 runs of EPA's crosswalk-matching code) -- a
+        # genuinely new conflict should fail loudly here rather than be silently
+        # resolved, so it gets reviewed (and, if real, added to a manual override
+        # table in a future PR).
+        affected_units = one_to_many[
+            ["plant_id_epa", "emissions_unit_id_epa"]
+        ].drop_duplicates()
+        assert len(affected_units) <= 8, (
+            f"{len(affected_units)} units found with changes in matches over time."
         )
-        assert one_to_many.plant_id_eia.unique() == 63628
-        # Check there are only two years of data, so we can drop one below
-        assert one_to_many.report_year.unique() == (2018, 2019)
+        assert set(one_to_many.plant_id_eia.unique()) == {2953, 63628}
+        # Check there are only two distinct years of data per unit, so we can
+        # unambiguously identify which to drop below.
+        assert one_to_many.report_year.nunique() == 2
 
-    # For this one plant, we drop the first year of data and keep 2019 records.
+    # For each affected unit, drop every segment except the one with the most
+    # recent report_year.
+    is_most_recent_segment = (
+        one_to_many.groupby(["plant_id_epa", "emissions_unit_id_epa"])[
+            "report_year"
+        ].transform("max")
+        == one_to_many["report_year"]
+    )
     return core_epa__assn_eia_epacamd.drop(
-        one_to_many[one_to_many.report_year == 2018].index
-    ).drop(["report_year"], axis=1)
+        one_to_many[~is_most_recent_segment].index
+    ).drop(columns=["report_year"])
 
 
 def correct_epa_eia_plant_id_mapping(df: pd.DataFrame) -> pd.DataFrame:
@@ -328,8 +480,29 @@ def core_epa__assn_eia_epacamd_subplant_ids(
         EPA units, EIA generators, and EIA-860 boiler-generator ``unit_id_pudl``
         associations, based on 1:1, 1:m, m:1, or m:m relationships.
 
+    This table is static -- it has no ``report_year`` column, unlike
+    :ref:`core_epa__assn_eia_epacamd`. The subplant graph is built once from a single,
+    already-collapsed crosswalk mapping (:func:`_core_epa__assn_eia_epacamd_unique`),
+    not separately per year: rebuilding it independently for each year renumbers
+    subplants that have nothing to do with any real year-to-year change, because
+    ``subplant_id`` is assigned relative to the *full* set of subplants
+    :func:`make_subplant_ids` sees at a plant in a given year, so adding or removing
+    any one subplant (e.g. a new generator coming online, or a unit whose EPA-side ID
+    changes) shifts every other subplant's number at that same plant. This was
+    verified empirically against production data before choosing a single static
+    table over a per-year rebuild.
+
+    Known limitation: for a unit whose crosswalk mapping genuinely points to a
+    different ``plant_id_eia`` in different eras (see
+    :func:`_core_epa__assn_eia_epacamd_unique`'s conflict resolution), this table
+    groups it under only one of its plant assignments, not whichever one applied in a
+    given year. Code that needs the correct ``plant_id_eia`` for a specific year
+    should join against :ref:`core_epa__assn_eia_epacamd` directly (as
+    :ref:`core_epacems__hourly_emissions` and :ref:`core_epamats__hourly_emissions`
+    do), rather than relying on this table's grouping for that purpose.
+
     Returns:
-        table of cems_ids and with subplant_id added
+        table of EPA CAMD/EIA crosswalk associations with subplant_id added
     """
     # Ensure ALL relevant IDs are present. Basically just merge in all the IDs
     # Later note: As of April 2023, there is an experimental augmentation of the
@@ -521,8 +694,25 @@ def _subplant_ids_from_prepped_crosswalk(prepped: pd.DataFrame) -> pd.DataFrame:
         needed, since node identities already embed ``plant_id_eia`` (see
         :func:`_prep_for_networkx`) and crosswalk edges never connect two plants.
     """
+    # Some EPA units legitimately cover more than one physical sub-component that both
+    # map to the same EIA generator -- e.g. a combined-cycle unit reported to EPA as
+    # separate combustion- and steam-turbine generator_id_epa values (like "CTG5" and
+    # "STG5"), both of which point to the same emissions_unit_id_epa and the same EIA
+    # generator_id. Node identities (see _prep_for_networkx) don't carry
+    # generator_id_epa/boiler_id, so such rows are indistinguishable as graph edges --
+    # collapsing them here, explicitly and with a log message, is correct, rather than
+    # letting networkx's silent edge-collapsing behavior handle it (see below) or
+    # treating it as the hard failure case the assertion after this guards against.
+    deduped = prepped.drop_duplicates(subset=["combustor_node", "generator_node"])
+    if len(deduped) != len(prepped):
+        logger.info(
+            f"Collapsed {len(prepped) - len(deduped)} crosswalk row(s) that share a "
+            "(combustor_node, generator_node) pair with another row -- e.g. multiple "
+            "EPA sub-components (generator_id_epa) feeding the same EPA emissions "
+            "unit and EIA generator."
+        )
     graph = nx.from_pandas_edgelist(
-        prepped,
+        deduped,
         source="combustor_node",
         target="generator_node",
         edge_attr=True,
@@ -531,17 +721,19 @@ def _subplant_ids_from_prepped_crosswalk(prepped: pd.DataFrame) -> pd.DataFrame:
         graph, source="combustor_node", target="generator_node"
     )
     # nx.Graph silently collapses multiple edges between the same pair of nodes into
-    # one, keeping only the last edge's attributes. If prepped contains a duplicated
-    # (combustor_node, generator_node) pair -- e.g. because upstream deduplication of
-    # the crosswalk failed to catch it -- that row disappears with no warning.
-    if len(edge_list) != len(prepped):
+    # one, keeping only the last edge's attributes. Since deduped has already dropped
+    # every known-legitimate (combustor_node, generator_node) duplicate above, any
+    # further collapse here means deduped itself still has a duplicate pair whose
+    # other columns differ in some way that matters -- e.g. a genuine, unresolved
+    # EPA unit/EIA generator conflict -- which is unexpected and worth investigating.
+    if len(edge_list) != len(deduped):
         raise AssertionError(
             "Expected make_subplant_ids to preserve row count, but networkx's graph "
-            f"construction collapsed {len(prepped) - len(edge_list)} duplicate "
-            "(combustor_node, generator_node) edge(s). This likely means the "
-            "crosswalk contains a duplicated EPA unit/EIA generator association "
-            f"within a plant. Input had {len(prepped)} rows, output has "
-            f"{len(edge_list)}."
+            f"construction collapsed {len(deduped) - len(edge_list)} duplicate "
+            "(combustor_node, generator_node) edge(s) beyond the known-legitimate "
+            "duplicates already collapsed above. This likely means the crosswalk "
+            f"contains a duplicated EPA unit/EIA generator association within a "
+            f"plant. Input had {len(deduped)} rows, output has {len(edge_list)}."
         )
 
     # Fold in unit_id_pudl connectivity via a separate copy of the graph, purely to

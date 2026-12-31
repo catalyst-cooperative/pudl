@@ -48,7 +48,14 @@ What data is available through PUDL?
 ------------------------------------
 {% endblock %}
 {% block availability %}
-PUDL imports all matched rows of the crosswalk, but retains only the id and year columns.
+PUDL imports all matched rows of the crosswalk, but retains only the ID and year
+columns.
+
+The ``report_year`` column covers every year EIA-860 and EPA CEMS both report data,
+not just the years we've so far re-run EPA's crosswalk-matching code against. Years
+outside that native range are backfilled/forward-filled from the nearest native
+year's matches, rather than left out; the native years themselves, including any
+genuine differences within them, are left unchanged.
 {% endblock %}
 
 {% block respondents_title %}

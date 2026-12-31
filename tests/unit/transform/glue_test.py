@@ -75,7 +75,7 @@ def _make_subplant_ids(
     )
     # dg.asset-decorated functions type-check as returning `object`, not their
     # declared return type, when called directly.
-    return glue_assets.core_epa__assn_eia_epacamd_subplant_ids(  # type: ignore[bad-return]
+    actual: pd.DataFrame = glue_assets.core_epa__assn_eia_epacamd_subplant_ids(  # type: ignore[bad-return]
         _core_epa__assn_eia_epacamd_unique=pd.DataFrame(
             crosswalk_rows, columns=crosswalk_columns
         ),
@@ -84,6 +84,7 @@ def _make_subplant_ids(
             emissions_unit_rows, columns=["plant_id_eia", "emissions_unit_id_epa"]
         ),
     )
+    return actual
 
 
 def _rows_mask(actual: pd.DataFrame, row: dict, id_cols: list[str]) -> pd.Series:
@@ -613,32 +614,32 @@ def test_subplant_id_table_preserves_row_count():
     )
 
 
-def test_duplicate_crosswalk_edges_raise_instead_of_silently_dropping_rows():
-    """A duplicated (EPA unit, EIA generator) edge should raise, not vanish.
+def test_legitimate_duplicate_crosswalk_edges_are_collapsed_explicitly():
+    """Two rows sharing one (combustor_node, generator_node) pair collapse to one.
 
-    make_subplant_ids builds a networkx graph with one edge per crosswalk row. A
-    plain nx.Graph silently collapses duplicate edges between the same pair of nodes,
-    keeping only the last one's attributes -- so a duplicated (combustor_node,
-    generator_node) pair would otherwise make a row disappear with no warning.
-
-    make_subplant_ids itself already deduplicates its input before this can happen in
-    normal use (see test_subplant_id_table_preserves_row_count above and
-    make_subplant_ids's docstring), so this exercises the lower-level function
-    directly to confirm its own row-count guarantee holds independent of that
-    caller-side protection.
+    Some EPA units legitimately cover more than one physical sub-component that both
+    map to the same EIA generator -- e.g. a combined-cycle unit reported to EPA as
+    separate combustion- and steam-turbine generator_id_epa values, both pointing to
+    the same emissions_unit_id_epa and EIA generator_id. _prep_for_networkx discards
+    generator_id_epa/boiler_id, so such rows are indistinguishable as graph edges.
+    _subplant_ids_from_prepped_crosswalk should collapse them to one row rather than
+    raise, since this is expected on real data, not a sign of a genuine conflict.
     """
     prepped = pd.DataFrame(
         {
             "plant_id_eia": [6501, 6501],
             "emissions_unit_id_epa": ["U1", "U1"],
             "generator_id": ["G1", "G1"],
+            "unit_id_pudl": [None, None],
             "combustor_node": [("combustor", 6501, "U1"), ("combustor", 6501, "U1")],
             "generator_node": [("generator", 6501, "G1"), ("generator", 6501, "G1")],
+            "unit_node": [("unit", 6501, None), ("unit", 6501, None)],
         }
     )
 
-    with pytest.raises(AssertionError, match="row"):
-        glue_assets._subplant_ids_from_prepped_crosswalk(prepped)
+    actual = glue_assets._subplant_ids_from_prepped_crosswalk(prepped)
+
+    assert len(actual) == 1
 
 
 def test_subplant_id_is_one_indexed_and_contiguous_per_plant():
@@ -748,11 +749,12 @@ plant_id_eia,plant_id_epa,unit_id_pudl,emissions_unit_id_epa,generator_id,subpla
     )
     # dg.asset-decorated functions type-check as returning `object`, not their
     # declared return type, when called directly.
-    actual = glue_assets.core_epa__assn_eia_epacamd_subplant_ids(  # type: ignore[bad-return]
+    actual_full: pd.DataFrame = glue_assets.core_epa__assn_eia_epacamd_subplant_ids(  # type: ignore[bad-return]
         _core_epa__assn_eia_epacamd_unique=epacamd_eia_test,
         core_eia860__scd_generators=scd_generators_test,
         _core_epacems__emissions_unit_ids=emissions_unit_ids_epacems_test,
-    )[expected.columns].convert_dtypes()
+    )
+    actual = actual_full[expected.columns].convert_dtypes()
     crosswalk_index = [
         "plant_id_eia",
         "plant_id_epa",
@@ -765,3 +767,152 @@ plant_id_eia,plant_id_epa,unit_id_pudl,emissions_unit_id_epa,generator_id,subpla
         actual.set_index(crosswalk_index),
         check_like=True,
     )
+
+
+def _crosswalk_row_with_year(
+    plant_id_eia: int,
+    emissions_unit_id_epa: str,
+    generator_id: str,
+    report_year: int,
+) -> dict:
+    """Build one crosswalk row with a ``report_year``, for the year-aware helpers."""
+    return _crosswalk_row(plant_id_eia, emissions_unit_id_epa, generator_id) | {
+        "report_year": report_year
+    }
+
+
+def test_crosswalk_report_years_spans_eia860_and_epacems_overlap():
+    """_crosswalk_report_years() should be every year both EIA-860 and EPACEMS cover.
+
+    This is the full range core_epa__assn_eia_epacamd is backfilled/forward-filled to
+    (#5777) -- as of this writing that's 2001-2025, the full span of EIA-860's working
+    partitions (EPACEMS covers a wider range, so EIA-860 is the binding constraint).
+    """
+    assert glue_assets._crosswalk_report_years() == list(range(2001, 2026))
+
+
+def test_backfill_and_forward_fill_report_years_extends_native_years_outward():
+    """Years outside the native range get the nearest native year's values, unchanged.
+
+    Mirrors the real plant_id_epa 63628 case: the mapping genuinely changes partway
+    through the native range (2015 -> 2016 here, standing in for 2018 -> 2019), and
+    that change must be preserved -- years before it should see the earlier value,
+    years after should see the later value, not one value broadcast over everything.
+    """
+    crosswalk_clean = pd.DataFrame(
+        [
+            _crosswalk_row_with_year(63628, "5A-1", "OLD", 2015),
+            _crosswalk_row_with_year(63628, "5A-1", "NEW", 2016),
+        ]
+    )
+    actual = glue_assets._backfill_and_forward_fill_report_years(crosswalk_clean)
+
+    report_years = glue_assets._crosswalk_report_years()
+    assert sorted(actual.report_year.unique()) == report_years
+
+    before_and_including_change = actual[actual.report_year <= 2015]
+    after_change = actual[actual.report_year >= 2016]
+    assert (before_and_including_change.generator_id == "OLD").all()
+    assert (after_change.generator_id == "NEW").all()
+
+
+def test_backfill_and_forward_fill_report_years_extends_per_key():
+    """Each key should backfill/forward-fill from its own native years, not a global one.
+
+    Mirrors two real patterns this per-key design exists to fix:
+
+    - plant_id_epa 60925's unit "CT1": EPA's crosswalk-matching code didn't
+      successfully match this newly built unit until a year or two after it started
+      reporting real CEMS data, so its own earliest native year is later than
+      another unit's.
+    - plant_id_epa 55248's units "CT4"-"CT7": EPA's crosswalk-matching code stopped
+      matching these units years before their real CEMS data stopped, so their own
+      latest native year is earlier than another unit's.
+
+    A single global-anchor year (whether earliest or latest) would leave one of these
+    two keys with a gap: backfilling only from the global earliest year would never
+    reach CT1's true earliest year, and forward-filling only from the global latest
+    year would never reach U1's true latest year (U1 has no row there at all). Each
+    key should instead span the full report_years range, independently, using only
+    its own value throughout -- including in years where the other key's different
+    value already exists -- with no gap and no cross-key contamination.
+    """
+    crosswalk_clean = pd.DataFrame(
+        [
+            _crosswalk_row_with_year(100, "U1", "G1", 2015),
+            _crosswalk_row_with_year(60925, "CT1", "1A", 2017),
+        ]
+    )
+    actual = glue_assets._backfill_and_forward_fill_report_years(crosswalk_clean)
+
+    report_years = glue_assets._crosswalk_report_years()
+    u1 = actual[(actual.plant_id_epa == 100) & (actual.emissions_unit_id_epa == "U1")]
+    ct1 = actual[
+        (actual.plant_id_epa == 60925) & (actual.emissions_unit_id_epa == "CT1")
+    ]
+
+    assert sorted(u1.report_year.unique()) == report_years
+    assert (u1.generator_id == "G1").all()
+
+    assert sorted(ct1.report_year.unique()) == report_years
+    assert (ct1.generator_id == "1A").all()
+
+
+def test_core_epa__assn_eia_epacamd_unique_resolves_known_conflict_without_crashing():
+    """A known, narrowly-scoped conflict should resolve to its most recent segment.
+
+    Reproduces the real plant_id_epa 63628 case (EIA plant ID 2953 changed to 63628
+    between the 2018 and 2019 runs of EPA's crosswalk-matching code) after
+    backfill/forward-fill, alongside an unrelated, stable edge that should pass
+    through untouched. Regression test for a bug where comparing the full set of
+    conflicting plant_id_eia values to a single literal (rather than checking the
+    surviving segment) raised a ValueError instead of resolving cleanly.
+    """
+    core_epa__assn_eia_epacamd = pd.DataFrame(
+        [
+            _crosswalk_row_with_year(100, "U1", "G1", 2018),
+            _crosswalk_row_with_year(63628, "5A-1", "5A", 2001)
+            | {"plant_id_eia": 2953},
+            _crosswalk_row_with_year(63628, "5A-1", "5A", 2019)
+            | {"plant_id_eia": 63628},
+        ]
+    )
+
+    # dg.asset-decorated functions type-check as returning `object`, not their
+    # declared return type, when called directly.
+    actual: pd.DataFrame = glue_assets._core_epa__assn_eia_epacamd_unique(  # type: ignore[bad-return]
+        core_epa__assn_eia_epacamd
+    )
+
+    assert "report_year" not in actual.columns
+    assert len(actual) == 2
+    stable_edge = actual[actual.plant_id_epa == 100].iloc[0]
+    assert stable_edge.plant_id_eia == 100
+    resolved_edge = actual[actual.plant_id_epa == 63628].iloc[0]
+    assert resolved_edge.plant_id_eia == 63628
+
+
+def test_subplant_ids_table_has_no_report_year_column():
+    """core_epa__assn_eia_epacamd_subplant_ids should be a static, year-agnostic table.
+
+    Unlike core_epa__assn_eia_epacamd, this table builds its subplant graph once from
+    a single, already-collapsed crosswalk mapping and never varies by report_year --
+    rebuilding it independently per year was tested against production data and found
+    to renumber subplants unrelated to any real year-to-year change, since
+    subplant_id numbering depends on the full set of subplants make_subplant_ids sees
+    at a plant. This is a regression test for that design: no report_year column
+    should ever reappear on this table.
+    """
+    actual: pd.DataFrame = glue_assets.core_epa__assn_eia_epacamd_subplant_ids(  # type: ignore[bad-return]
+        _core_epa__assn_eia_epacamd_unique=pd.DataFrame(
+            [_crosswalk_row(6500, "U1", "G1")]
+        ),
+        core_eia860__scd_generators=pd.DataFrame(
+            [{"plant_id_eia": 6500, "generator_id": "G1", "unit_id_pudl": 1}]
+        ),
+        _core_epacems__emissions_unit_ids=pd.DataFrame(
+            [{"plant_id_eia": 6500, "emissions_unit_id_epa": "U1"}]
+        ),
+    )
+
+    assert "report_year" not in actual.columns

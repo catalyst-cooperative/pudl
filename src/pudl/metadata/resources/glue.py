@@ -18,6 +18,13 @@ one can connect the two sources.
 The original EPA crosswalk runs on 2018 EIA data. We adapted the crosswalk code to run on
 each new year of EIA data, capturing changes in plant information over time.
 
+``report_year`` covers every year EIA-860 and EPA CEMS both report data (currently
+2001-2025), not just the years we've so far re-run EPA's crosswalk-matching code
+against (currently 2018-2024): years outside that native range are
+backfilled/forward-filled from the nearest native year's matches, while the native
+years are left completely unchanged. See
+:doc:`../dev/pudl_id_mapping` for details.
+
 Our version of the crosswalk clarifies some of the column names and removes unmatched
 rows. The :func:`pudl.dagster.assets.core.glue.core_epa__assn_eia_epacamd` function doc strings explain
 what changes are made from the EPA's version.""",
@@ -68,6 +75,15 @@ table addition ensures there is also complete coverage of those units as well.
 
 For more information about the how this subplant_id is made, see the documentation for
 :func:`pudl.dagster.assets.core.glue.make_subplant_ids`.
+
+Unlike core_epa__assn_eia_epacamd, this table has no ``report_year`` column:
+``subplant_id`` assignments don't vary by year. The subplant graph is built once from
+a single, year-agnostic collapse of the crosswalk, rather than rebuilt independently
+per year -- rebuilding it per year was found to renumber subplants unrelated to any
+real year-to-year change, since subplant_id numbering depends on the full set of
+connections seen at a plant. See :doc:`../dev/pudl_id_mapping` for details, including
+a known limitation this creates for the small number of units whose mapping
+legitimately differs across years.
 
 But by analyzing the relationships between combustors and generators,
 as provided in the core_epa__assn_eia_epacamd crosswalk, we can identify distinct power plants.

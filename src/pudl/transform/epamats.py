@@ -132,8 +132,10 @@ def transform_epamats(
     """Transform EPA MATS hourly data and ready it for export to Parquet.
 
     Args:
-        raw_lf: LazyFrame pointing to raw EPA MATS data.
-        core_epa__assn_eia_epacamd: EPA-EIA crosswalk DataFrame.
+        raw_lf: LazyFrame pointing to raw EPA MATS data, with a ``year`` column.
+        core_epa__assn_eia_epacamd: The full, annually-varying EPA-EIA crosswalk
+            DataFrame, with its ``report_year`` column (#5777) -- see
+            :func:`pudl.transform.epacems.harmonize_eia_epa_orispl`.
         plant_utc_offset: Plant UTC offset DataFrame.
 
     Returns:
@@ -168,16 +170,20 @@ def transform_epamats(
 def core_epamats__hourly_emissions(
     context,
     raw_epamats__hourly_emissions: pd.DataFrame,
-    _core_epa__assn_eia_epacamd_unique: pd.DataFrame,
+    core_epa__assn_eia_epacamd: pd.DataFrame,
     core_eia__entity_plants: pd.DataFrame,
 ) -> pl.LazyFrame:
     """Transform raw EPA MATS hourly emissions data and write to Parquet."""
-    unique_crosswalk = pl.DataFrame(_core_epa__assn_eia_epacamd_unique)
-    _validate_crosswalk_uniqueness(unique_crosswalk)
+    raw_df = pl.DataFrame(raw_epamats__hourly_emissions)
+    crosswalk = pl.DataFrame(core_epa__assn_eia_epacamd)
+    _validate_crosswalk_uniqueness(crosswalk)
     plant_utc_offset = _load_plant_utc_offset(pl.DataFrame(core_eia__entity_plants))
 
+    # Join the full annual crosswalk directly (#5777), rather than splitting the raw
+    # data up by report_year and re-slicing/re-validating the crosswalk for each one
+    # -- harmonize_eia_epa_orispl matches each row against its own report_year.
     return transform_epamats(
-        pl.DataFrame(raw_epamats__hourly_emissions).lazy(),
-        core_epa__assn_eia_epacamd=unique_crosswalk,
+        raw_df.lazy(),
+        core_epa__assn_eia_epacamd=crosswalk,
         plant_utc_offset=plant_utc_offset,
     )

@@ -46,25 +46,31 @@ def harmonize_eia_epa_orispl(
     convert_to_utc uses the plant ID to look up timezones.
 
     Args:
-        lf: A CEMS hourly LazyFrame for one year-month-state.
-        crosswalk_lf: The core_epa__assn_eia_epacamd table as a Polars LazyFrame.
+        lf: A CEMS/MATS hourly LazyFrame, with a ``year`` column, for one or more
+            years.
+        crosswalk_lf: The full, annually-varying core_epa__assn_eia_epacamd table
+            (with its ``report_year`` column) as a Polars LazyFrame.
 
     Returns:
         The same data, with the ORISPL plant codes corrected to match the EIA plant IDs.
     """
-    # Merge CEMS with Crosswalk to get correct EIA ORISPL code and fill in all unmapped
-    # values with old plant_id_epa value.
+    # Merge CEMS/MATS with the crosswalk to get the correct EIA ORISPL code and fill
+    # in all unmapped values with the old plant_id_epa value. Joined on report_year as
+    # well as the EPA unit identifiers (#5777), so each year's data is matched against
+    # that year's own mapping rather than one collapsed across years.
     return lf.join(
         crosswalk_lf.select(
             [
                 "plant_id_eia",
                 "plant_id_epa",
                 "emissions_unit_id_epa",
+                "report_year",
             ]
         )
         .unique()
         .sort(["plant_id_eia", "emissions_unit_id_epa"]),
-        on=["plant_id_epa", "emissions_unit_id_epa"],
+        left_on=["plant_id_epa", "emissions_unit_id_epa", "year"],
+        right_on=["plant_id_epa", "emissions_unit_id_epa", "report_year"],
         how="left",
         coalesce=True,
         maintain_order="left",
@@ -153,20 +159,26 @@ def _validate_crosswalk_uniqueness(crosswalk_df: pl.DataFrame) -> None:
     """Validate that crosswalk has unique plant_id_eia values per EPA plant/unit.
 
     This validation is done separately to avoid materializing the LazyFrame during
-    transformation.
+    transformation. When ``crosswalk_df`` has a ``report_year`` column, uniqueness is
+    checked per year (#5777), since a mapping can legitimately differ between years
+    without that being a conflict within either year.
 
     Args:
         crosswalk_df: A polars DataFrame of the core_epa__assn_eia_epacamd table.
 
     Raises:
         AssertionError: If crosswalk has multiple plant_id_eia values for a single EPA
-        identifier.
+        identifier (within the same report_year, if present).
     """
     logger.debug("Validating crosswalk uniqueness")
 
-    # Count distinct EIA plant IDs per EPA plant/unit combination
+    group_cols = ["plant_id_epa", "emissions_unit_id_epa"]
+    if "report_year" in crosswalk_df.columns:
+        group_cols.append("report_year")
+
+    # Count distinct EIA plant IDs per EPA plant/unit (/year) combination
     num_violations = (
-        crosswalk_df.group_by(["plant_id_epa", "emissions_unit_id_epa"])
+        crosswalk_df.group_by(group_cols)
         .agg(pl.col("plant_id_eia").n_unique().alias("unique_eia_plants"))
         .filter(pl.col("unique_eia_plants") > 1)
         .height
@@ -190,8 +202,10 @@ def transform_epacems(
     """Transform EPA CEMS hourly data and ready it for export to Parquet.
 
     Args:
-        raw_lf: LazyFrame pointing to raw EPA CEMS data.
-        core_epa__assn_eia_epacamd: EPA-EIA crosswalk DataFrame.
+        raw_lf: LazyFrame pointing to raw EPA CEMS data, with a ``year`` column.
+        core_epa__assn_eia_epacamd: The full, annually-varying EPA-EIA crosswalk
+            DataFrame, with its ``report_year`` column (#5777) -- see
+            :func:`harmonize_eia_epa_orispl`.
         core_eia__entity_plants: EIA plants DataFrame.
 
     Returns:
@@ -257,13 +271,16 @@ def _partitioned_path(pudl_paths: PudlPaths) -> Path:
 )
 def core_epacems__hourly_emissions(
     context,
-    _core_epa__assn_eia_epacamd_unique: pd.DataFrame,
+    core_epa__assn_eia_epacamd: pd.DataFrame,
     core_eia__entity_plants: pd.DataFrame,
 ) -> pl.LazyFrame:
     """Extract EPA CEMS data by quarter and write to partitioned Parquet files."""
-    # Validate uniqueness once before processing all partitions
-    unique_crosswalk = pl.DataFrame(_core_epa__assn_eia_epacamd_unique)
-    _validate_crosswalk_uniqueness(unique_crosswalk)
+    crosswalk = pl.DataFrame(core_epa__assn_eia_epacamd)
+    # Validate once, up front, for the whole annual crosswalk (#5777) -- each
+    # year_quarter below joins against the full crosswalk directly (see
+    # harmonize_eia_epa_orispl), rather than re-slicing and re-validating it per
+    # quarter.
+    _validate_crosswalk_uniqueness(crosswalk)
     plant_utc_offset = _load_plant_utc_offset(pl.DataFrame(core_eia__entity_plants))
     partitioned_path = _partitioned_path(context.resources.pudl_paths)
 
@@ -277,7 +294,7 @@ def core_epacems__hourly_emissions(
 
         extract_quarter(context, year_quarter).pipe(
             transform_epacems,
-            core_epa__assn_eia_epacamd=unique_crosswalk,
+            core_epa__assn_eia_epacamd=crosswalk,
             plant_utc_offset=plant_utc_offset,
         ).sink_parquet(
             output_path,
