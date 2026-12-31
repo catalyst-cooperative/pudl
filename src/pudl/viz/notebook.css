@@ -1,0 +1,686 @@
+/* A dark theme for marimo notebooks, using the darkest One Dark colors.
+
+pudl/viz/__init__.py says how to use it. This has to be a single file, because marimo only copies
+a notebook's first stylesheet into the shadow roots that contain its controls. Selectors that
+start with :host are for those. Rules that only one notebook needs don't belong here. That notebook
+can show them in a <style> element instead, unless they're for controls. */
+
+/* ------------------------------------------- Colors ------------------------------------------- */
+
+/* All colors are here, so that adding a light theme only takes another block like this one, for
+.light. The first ones match COLORS in pudl/viz/theme.py, which says what each of them is for. */
+.dark,
+.dark body,
+[data-theme="dark"] {
+  --viz-background: #0e1013;
+  --viz-panel: #181b20;
+  --viz-grid: #23272e;
+  --viz-text: #c5cbd6;
+  --viz-muted: #8b929f;
+  --viz-bright: #eceff4;
+  --viz-data: #4fa6ed;
+  --viz-part: #bf68d9;
+  --viz-changed: #efbd5d;
+  --viz-allowed: #6f7888;
+  --viz-pass: #8ebd6b;
+  --viz-warning: #e8762c;
+  --viz-fail: #e55561;
+
+  /* The names that marimo uses for its own colors */
+  --background: var(--viz-background);
+  --foreground: var(--viz-text);
+  --card: var(--viz-panel);
+  --card-foreground: var(--viz-text);
+  --popover: var(--viz-panel);
+  --popover-foreground: var(--viz-text);
+  --muted: var(--viz-panel);
+  --muted-foreground: var(--viz-muted);
+  --border: #282c34;
+  --input: #3b424e;
+  --primary: var(--viz-data);
+  --primary-foreground: var(--viz-background);
+  --secondary: #1f2329;
+  --secondary-foreground: var(--viz-text);
+  --accent: #282c34;
+  --accent-foreground: var(--viz-bright);
+  --ring: var(--viz-data);
+}
+
+/* ------------------------------------------- Text ------------------------------------------- */
+
+/* Use the same font for headings as for everything else, instead of marimo's serif font. */
+:root {
+  --marimo-heading-font: "PT Sans", sans-serif;
+}
+
+/* Marimo uses a monospace font in all text boxes, but not all of them contain code. */
+.plain-text {
+  --marimo-monospace-font: "PT Sans", sans-serif;
+}
+
+/* Show all of the text in a description, instead of scrolling it. */
+:host(marimo-text-area) textarea {
+  field-sizing: content;
+  min-height: 4em;
+  color: var(--foreground);
+}
+
+/* Names of tests can be longer than a line. */
+.markdown {
+  overflow-wrap: anywhere;
+}
+
+/* Line up the title with the top of the other column. */
+.markdown > h1:first-child {
+  margin-top: 0;
+}
+
+/* Wrap long tooltips, instead of making them as wide as the page. */
+[data-radix-popper-content-wrapper] > [role="tooltip"] {
+  max-width: 440px;
+  line-height: 1.45;
+  white-space: normal;
+}
+
+/* ----------------------------------------- Columns ------------------------------------------ */
+
+/* The table disappears for a moment whenever a limit is dragged, because marimo makes it again.
+Firefox would scroll the page to make up for that, and lose the user's place. */
+#App {
+  overflow-anchor: none;
+}
+
+/* Narrow controls on the left, and charts in the rest of the window on the right.
+
+Marimo has no setting for this, so these rules depend on the structure of its pages.
+If that changes, the columns go back to having equal widths. */
+:root {
+  --smallest-width: 360px;
+  /* The user can choose a width by dragging the line between the columns. */
+  --controls-width: clamp(
+    var(--smallest-width),
+    var(--chosen-width, 520px),
+    max(520px, var(--smallest-width), 100vw - 720px)
+  );
+}
+
+/* The line between the columns, which a notebook's own widget has to add. */
+.column-divider {
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  bottom: 35px; /* Marimo's status bar */
+  width: 13px;
+  margin-left: -6px;
+  background: linear-gradient(var(--border), var(--border)) center / 1px 100% no-repeat;
+  cursor: col-resize;
+  touch-action: none;
+}
+.column-divider:hover,
+.column-divider:active {
+  background-image: linear-gradient(var(--primary), var(--primary));
+  background-size: 3px 100%;
+}
+
+/* App view in the editor, from `marimo edit` */
+[data-config-width="columns"] div:has(> .w-fit > .grid .published) {
+  /* Marimo has an invisible area on both sides of each output, to detect when the mouse is near
+  it. It's 50px wide. With less space than that on the right, the page scrolls sideways. */
+  padding-inline: 32px 50px;
+}
+[data-config-width="columns"] .w-fit:has(> .grid .published) {
+  width: 100%;
+}
+.grid:has(.published):has(> div:nth-child(2)) {
+  grid-template-columns: var(--controls-width) minmax(560px, 1fr);
+}
+.grid:has(.published):has(> div:nth-child(2)) [data-testid="column-frame"] {
+  --content-width: 100%;
+}
+
+/* Read-only app view, from `marimo run` */
+[data-config-width="columns"] > div:has(.flex-row.gap-8.w-full) {
+  padding-inline: 32px;
+}
+[data-config-width="columns"] .w-fit:has(.flex-row.gap-8.w-full) {
+  width: 100%;
+}
+.flex-row.gap-8.w-full > .flex-1.flex-col:first-child:not(:last-child) {
+  flex: 0 0 var(--controls-width);
+  width: var(--controls-width);
+}
+.flex-row.gap-8.w-full > .flex-1.flex-col:last-child:not(:first-child) {
+  flex: 1 1 0;
+  min-width: 560px;
+}
+
+/* Edit view, where columns can still be resized by dragging their edges. */
+.grid > div:first-child [data-testid="column-frame"] {
+  --content-width-medium: var(--controls-width);
+}
+.grid > div:nth-child(2) [data-testid="column-frame"] {
+  --content-width-medium: max(520px, calc(100vw - var(--controls-width) - 460px));
+}
+
+/* The controls stay in view while the charts scroll, and scroll separately if they don't fit.
+
+The page has some empty space above the controls, so their last few lines would be below the
+window until the page is scrolled. The padding at the bottom makes room to scroll them up. */
+.grid:has(.published) > div:first-child:not(:last-child) [data-testid="column-frame"],
+.flex-row.gap-8.w-full > .flex-1.flex-col:first-child:not(:last-child) {
+  position: sticky;
+  top: 0;
+  max-height: 100vh;
+  padding-bottom: 80px;
+  overflow: hidden auto;
+  overflow-anchor: none;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+}
+.grid:has(.published) > div:first-child:not(:last-child) [data-testid="column-frame"] {
+  max-height: calc(100vh - 35px); /* Marimo's status bar */
+}
+.flex-row.gap-8.w-full > .flex-1.flex-col:first-child:not(:last-child) {
+  align-self: flex-start;
+}
+
+/* Marimo leaves space for cells that don't show anything, including ones with invisible
+widgets. */
+.marimo-cell:empty {
+  display: none;
+}
+.grid > div:first-child:not(:last-child) .marimo-cell:has(.invisible-widgets),
+.flex-row.gap-8.w-full > .flex-1.flex-col:first-child:not(:last-child) > :has(.invisible-widgets) {
+  position: absolute;
+  background: transparent !important; /* So that they don't cover the title */
+  border: none !important;
+}
+
+/* Marimo's own list of headings covers the edge of the last column. */
+.fixed.right-8:has(> .items-end) {
+  display: none;
+}
+
+/* ----------------------------------------- Controls ----------------------------------------- */
+
+/* A row of dropdowns that's the title of the page as well, like table › column › group */
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+  margin-left: -10px; /* Line up the text with everything else, instead of its padding. */
+}
+.breadcrumbs > [data-tooltip] {
+  max-width: 100%;
+  border-radius: 6px;
+}
+.breadcrumbs > [data-tooltip]:hover {
+  background: var(--accent);
+}
+.breadcrumbs > .separator {
+  color: var(--muted-foreground);
+  font-size: 24px;
+  line-height: 1;
+}
+
+/* Marimo's controls are in shadow roots. It copies this file into them, but selectors there can't
+refer to anything outside. These are the only searchable dropdowns that don't have a label. */
+:not(.mo-label) > [data-testid="marimo-plugin-searchable-dropdown"] > button {
+  max-width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 4px 10px;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--accent-foreground);
+  font-size: 21px; /* Small enough for three long names to fit on one line */
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* The longest names don't fit on one line in small windows. */
+:not(.mo-label) > [data-testid="marimo-plugin-searchable-dropdown"] > button > span {
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:not(.mo-label) > [data-testid="marimo-plugin-searchable-dropdown"] > button > svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-left: 4px;
+  opacity: 1;
+  color: var(--primary);
+}
+
+/* Labeled controls are in shadow roots too, but variables do reach those. A notebook can set these
+for some of its controls. Everywhere else, they aren't set, so nothing changes. */
+[part="label"] > label {
+  font-size: var(--setting-label-size, revert-layer);
+  font-weight: var(--setting-label-weight, revert-layer);
+}
+[part="label"] > label .markdown,
+.mo-label > .relative > :is(button, input) {
+  color: var(--setting-color, revert-layer);
+}
+.mo-label > .relative > :is(button, input) {
+  height: var(--setting-height, revert-layer);
+  font-size: var(--setting-size, revert-layer);
+}
+
+/* Marimo's radio buttons have smaller labels than its switches, and aren't lined up with them. */
+[data-testid="marimo-plugin-radio"] > div {
+  align-items: center;
+}
+[data-testid="marimo-plugin-radio"] label {
+  font-size: 16px;
+}
+
+/* Set these variables to make some buttons look like links. */
+:host(marimo-button) button {
+  display: var(--link-display, revert-layer);
+  height: var(--link-height, revert-layer);
+  margin: var(--link-space, revert-layer);
+  padding: var(--link-space, revert-layer);
+  border-width: var(--link-space, revert-layer);
+  background: var(--link-background, revert-layer);
+  box-shadow: var(--link-shadow, revert-layer);
+  color: var(--link-color, revert-layer);
+  font: var(--link-font, revert-layer);
+  text-align: var(--link-align, revert-layer);
+  text-decoration: var(--link-line, revert-layer);
+  text-underline-offset: 3px;
+  white-space: var(--link-wrap, revert-layer);
+}
+:host(marimo-button) button .paragraph {
+  display: var(--link-display, revert-layer);
+}
+
+/* Set these variables to make some number boxes and dropdowns smaller. */
+:host(marimo-number) .h-6,
+:host(marimo-dropdown) select {
+  height: var(--small-control-height, var(--setting-height, revert-layer));
+  margin-bottom: var(--small-control-space, revert-layer);
+}
+:host(marimo-number) button[slot] {
+  padding-inline: var(--arrow-space, revert-layer);
+}
+:host(marimo-number) input {
+  flex: none;
+  width: var(--number-width, 100%);
+  padding-inline: var(--number-space, revert-layer);
+}
+:host(marimo-slider) .text-xs {
+  color: var(--foreground);
+  font-size: 15px;
+}
+
+/* Set --table-tools to none to hide the buttons above some tables, if they're only for choosing rows. */
+:host(marimo-table) .h-10.border-b:has(> .ml-auto) {
+  display: var(--table-tools, revert-layer);
+}
+
+/* ------------------------------------- Parts of a page -------------------------------------- */
+
+/* Numbered steps can be in different columns, so make them easy to find. */
+h2.step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-weight: 700;
+}
+h2.step > span {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 50%;
+  background: var(--viz-changed); /* One Dark's yellow. Blue is used for too many other things. */
+  color: var(--background);
+  font-weight: 700;
+}
+
+/* Whether something passes should be obvious at a glance. */
+.test-status {
+  display: flex;
+  gap: 10px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Descriptions of tables can be very long. */
+.data-descriptions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  align-items: start;
+  gap: 0 24px;
+}
+.data-description {
+  max-width: 90ch;
+  max-height: 360px;
+  overflow: auto;
+  line-height: 1.5;
+}
+.data-description :is(p, ul, h1, h2) {
+  margin: 0 0 0.7em;
+}
+.data-description :is(h1, h2) {
+  font-size: 1.1em;
+  font-weight: 700;
+}
+.data-description ul {
+  padding-left: 1.4em;
+  list-style: disc;
+}
+.data-description blockquote {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.data-description a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+/* Sections of a long page */
+h2.step.section {
+  margin-top: 16px;
+  padding-top: 24px;
+  color: var(--accent-foreground);
+  font-size: 24px;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 8px;
+}
+
+/* Lines of text are easier to read if they aren't too long, so the box is wider than they are. */
+.section-text {
+  margin-top: 10px;
+  padding: 10px 16px;
+  border-left: 3px solid var(--input);
+  border-radius: 4px;
+  background: var(--card);
+}
+.section-text p {
+  max-width: 115ch;
+  margin: 0;
+}
+
+/* A sentence that starts with a symbol, like ✓ or ✗ */
+.outcome {
+  max-width: 100ch;
+  padding-left: 1.4em;
+  text-indent: -1.4em;
+}
+.outcome > span {
+  display: inline-block;
+  width: 1.2em;
+  font-weight: 700;
+  text-indent: 0;
+}
+
+/* Two charts beside each other, if there's space */
+.side-by-side {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr));
+  align-items: start;
+  gap: 16px 32px;
+}
+.side-by-side > div {
+  min-width: 0;
+}
+.side-by-side.wide {
+  grid-template-columns: repeat(auto-fit, minmax(min(620px, 100%), 1fr));
+}
+.side-by-side p {
+  margin: 0;
+  color: var(--muted-foreground);
+}
+.side-by-side h3,
+h3.subsection {
+  margin: 0 0 4px;
+  color: var(--accent-foreground);
+  font-size: 18px;
+  font-weight: 700;
+}
+h3.subsection {
+  margin-top: 12px;
+}
+
+/* A key to the symbols and colors in all of the charts. It stays at the bottom of the window. */
+:has(> * > .symbols),
+.marimo-cell:has(.symbols) {
+  position: sticky;
+  z-index: 5;
+  bottom: 0;
+}
+.symbols {
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  background: var(--background);
+  font-size: 15px;
+  white-space: nowrap;
+}
+.symbols ul {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  grid-auto-flow: column;
+  grid-template-rows: repeat(4, auto);
+  gap: 0 32px;
+  justify-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.symbols li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.55;
+}
+.symbols b {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+}
+.symbols b > i {
+  width: 16px;
+}
+.symbols b > i.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+/* A small table that's only for reading */
+table.facts {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+table.facts :is(th, td) {
+  padding: 4px 10px 4px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+}
+table.facts :is(th, td):first-child {
+  text-align: left;
+}
+table.facts th {
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+
+/* Longer text about something, with small headings */
+.explanations {
+  margin-top: 16px;
+  line-height: 1.45;
+}
+.explanations h4 {
+  margin: 0;
+  color: var(--accent-foreground);
+  font-weight: 700;
+}
+.explanations p {
+  margin: 0 0 10px;
+}
+.explanations .muted {
+  color: var(--muted-foreground);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+/* A list of links to the sections */
+.section-links {
+  margin: 0;
+  padding: 0;
+  columns: 2 220px;
+  line-height: 1.7;
+  list-style: none;
+}
+.section-links span {
+  display: inline-block;
+  width: 1.6em;
+  color: var(--muted-foreground);
+}
+.section-links a {
+  color: var(--primary);
+}
+.section-links a:hover {
+  text-decoration: underline;
+}
+
+/* ---------------------------------------- Ridgelines ---------------------------------------- */
+
+/* Ridgelines with a control or some numbers in every row. See pudl.viz.ridges. */
+.ridge-table {
+  --row: 25px;
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.ridge-table thead th {
+  /* The tallest ridges are taller than their rows, so the first one needs more space. */
+  padding: 0 10px calc(var(--row) * 0.8) 0;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+.ridge-table tbody :is(th, td) {
+  height: var(--row);
+  padding: 0 10px 0 0;
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.ridge-table tbody td:last-child {
+  vertical-align: bottom;
+}
+.ridge-table marimo-checkbox {
+  position: relative;
+  top: 2px;
+}
+.ridge-table tr > :last-child {
+  width: 99%;
+  padding-right: 0;
+}
+.ridge-table tfoot td {
+  padding: 0;
+}
+.ridge {
+  position: relative;
+  height: var(--row);
+}
+.ridge svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.ridge path,
+.range-picker path {
+  vector-effect: non-scaling-stroke;
+}
+.ridge b {
+  position: absolute;
+  right: 0;
+  z-index: 1;
+  bottom: 4px;
+  padding: 0 4px;
+  background: var(--background);
+  color: var(--viz-changed);
+  font-size: 14px;
+  font-weight: 400;
+}
+.ridge-axis div {
+  position: relative;
+  height: 22px;
+  margin-top: 5px;
+}
+.ridge-axis span {
+  position: absolute;
+  font-size: 14px;
+  transform: translateX(-50%);
+}
+.ridge-axis p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  text-align: center;
+}
+.ridge-axis p:empty {
+  display: none;
+}
+
+/* Marimo's controls are in shadow roots, which only these variables reach. */
+.ridge-table {
+  --small-control-height: 21px;
+  --small-control-space: 0;
+  --arrow-space: 6px;
+  --number-width: 26px;
+  --number-space: 6px;
+}
+
+/* A histogram on top of a slider that highlights part of it. See pudl.viz.ridges.draw_range. */
+.range-picker {
+  position: relative;
+  max-width: 900px;
+  padding-top: 8px;
+}
+.range-picker > svg {
+  display: block;
+  width: 100%;
+  height: 110px;
+}
+.range-labels {
+  position: relative;
+  height: 28px;
+}
+.range-labels > * {
+  position: absolute;
+  /* Center it, but keep it between the edges. */
+  left: clamp(0%, var(--at) - var(--width) / 2, 100% - var(--width));
+  width: var(--width);
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  text-align: center;
+  white-space: nowrap;
+}
+.range-labels > b {
+  color: var(--accent-foreground);
+  font-weight: 700;
+}

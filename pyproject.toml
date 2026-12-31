@@ -115,6 +115,8 @@ numpy = ">=2.5"
 pandas = ">=3.1,<4"
 pandera-polars = ">=0.34"
 pint = ">=0.26.2"
+# Used by pudl.viz
+plotly = ">=7"
 polars = ">=2.2"
 prek = ">=0.6"
 # potentially unresolveable breaking changes in prettier 4.x
@@ -183,7 +185,6 @@ matplotx = ">=0.3.10"
 memray = ">=1.18.0"
 pandas-stubs = ">=3"
 polars-cli = ">=0.10"
-plotly = ">=7"
 pyrefly = ">=1.5.3"
 ripgrep = ">=15" # Primarily for agent skills use
 scipy-stubs = ">=1.18"
