@@ -19,46 +19,46 @@ sources:
         columns:
           - name: customer_incentives_incremental_cost
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: customer_incentives_incremental_life_cycle_cost
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: customer_other_costs_incremental_life_cycle_cost
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: incremental_energy_savings_mwh
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: incremental_life_cycle_energy_savings_mwh
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: incremental_life_cycle_peak_reduction_mw
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: incremental_peak_reduction_mw
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: other_costs_incremental_cost
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: weighted_average_life_years
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0

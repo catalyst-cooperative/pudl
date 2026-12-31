@@ -300,26 +300,26 @@ sources:
           - name: opex_type
           - name: opex_report_month
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
-                  row_condition: opex_type != 'interest_charged_to_construction_credit'
+                  row_condition: opex_type != 'interest_charged_to_construction_credit' and opex_group != 'net_patronage_capital_or_margins'
                   config:
                     error_if: ">307"
           - name: opex_ytd
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
-                  row_condition: opex_type != 'interest_charged_to_construction_credit'
+                  row_condition: opex_type != 'interest_charged_to_construction_credit' and opex_group != 'net_patronage_capital_or_margins'
                   config:
                     error_if: ">135"
           - name: opex_ytd_budget
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
-                  row_condition: opex_type != 'interest_charged_to_construction_credit'
+                  row_condition: opex_type != 'interest_charged_to_construction_credit' and opex_group != 'net_patronage_capital_or_margins'
                   config:
                     error_if: ">43"
           - name: is_total

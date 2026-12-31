@@ -356,7 +356,6 @@ ENTITIES: dict[HarvestableEntity, EntitySpec] = {
             {
                 "operator_utility_id_eia": "utility_id_eia",
                 "operator_utility_name_eia": "utility_name_eia",
-                "operator_state": "state",
             },
         ],
     },
