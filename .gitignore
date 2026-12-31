@@ -37,6 +37,7 @@ environments/user-environment.yml
 .pixi/
 commit.txt
 devtools/profiles/
+devtools/dbt-distribution-ui/drafts*.json
 mlruns/
 experiments.sqlite
 notebooks/*.pkl.gz
