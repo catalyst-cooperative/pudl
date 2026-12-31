@@ -29,6 +29,8 @@ Documentation
 * Pointed the table links in the :doc:`FERC Form 1 data dictionary
   <data_dictionaries/ferc1_db>` at the current PUDL Data Viewer table previews, and
   removed the note saying they were not working. See PR :pr:`5870`.
+* Added description of EPA plants in :ref:`core_eia__entity_plants` table
+  description. See :issue:`5791` and :pr:`5943`.
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -41,13 +43,24 @@ New Data Tests & Validations
   and other credits (61). Lines 34d and 46 subtract some of their inputs, so they
   use ``negative_subcomponents_list``. All six pass with no exceptions. See issue
   :issue:`5717` and PR :pr:`5725`.
+* Validated that ratios and fractions are between 0 and 1 across all PUDL tables.
+  See PR :pr:`5899`.
+* Added 0-100 bounds tests for percentage columns in PUDL tables. See PR :pr:`5902`.
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
+* Fixed incorrect and missing utility states in :ref:`core_eia860__scd_utilities`
+  and :ref:`out_eia__yearly_utilities` from 2009 onward. Previously, the plant state
+  on each EIA-860 ownership record counted as the operator's state. See :issue:`5917`.
 * Fixed an off-by-one error in ``auto_match_utilities`` that incorrectly combined a new
   ``utility_id_pudl`` with the largest existing one. Split two utility IDs that had been
   unintentionally combined previously (4C Acquisition and Kelso Community Solar II). See
   issue :issue:`5823` and PR :pr:`5825`.
+* Filled in ``unit_id_pudl`` for boilerless generators that share an EIA-860 unit
+  code with another generator, such as the combustion turbines of a combined cycle
+  plant, and propagated it through :ref:`core_eia860__scd_generators` to the
+  generator-level output tables. See :issue:`5778` and :pr:`5858`. Thanks to
+  :user:`grgmiller` for this contribution!
 * Removed the duplicated ``operating_margins`` entry from the
   ``subcomponents_sum_to_total`` tests for ``total_net_patronage_capital_or_margins`` in
   ``core_rus12__yearly_statement_of_operations``. See issue :issue:`5865` and PR
@@ -64,6 +77,11 @@ Performance Improvements
 
 Developer Experience
 ^^^^^^^^^^^^^^^^^^^^
+
+* Added the `pudl-diff <https://www.github.com/catalyst-cooperative/pudl-diff>`__
+  CLI tool as a part of the nightly builds to support rapid and detailed
+  comparison of per-table changes as a result of code development. See issue
+  :issue:`5691` and PR :pr:`5860`.
 
 .. _release-v2026.12.0:
 

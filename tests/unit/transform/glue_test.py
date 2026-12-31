@@ -47,11 +47,14 @@ def _make_subplant_ids(
 
     * crosswalk_rows: plant_id_epa, emissions_unit_id_epa, generator_id_epa,
       plant_id_eia, boiler_id, generator_id (mirrors ``_core_epa__assn_eia_epacamd_unique``)
-    * generator_rows: plant_id_eia, generator_id (mirrors ``core_eia860__scd_generators``)
+    * generator_rows: plant_id_eia, generator_id (mirrors
+      ``core_eia860__scd_generators``, minus unit_id_pudl)
     * emissions_unit_rows: plant_id_eia, emissions_unit_id_epa (mirrors
       ``_core_epacems__emissions_unit_ids``)
-    * bga_rows: plant_id_eia, generator_id, unit_id_pudl (mirrors
-      ``core_eia860__assn_boiler_generator``)
+    * bga_rows: plant_id_eia, generator_id, unit_id_pudl -- combined with
+      generator_rows (outer, on plant_id_eia/generator_id) to build the
+      ``core_eia860__scd_generators`` stand-in, since that's now where
+      ``unit_id_pudl`` comes from.
     """
     crosswalk_columns = [
         "plant_id_epa",
@@ -61,20 +64,24 @@ def _make_subplant_ids(
         "boiler_id",
         "generator_id",
     ]
+    scd_generators = pd.DataFrame(
+        generator_rows, columns=["plant_id_eia", "generator_id"]
+    ).merge(
+        pd.DataFrame(
+            bga_rows, columns=["plant_id_eia", "generator_id", "unit_id_pudl"]
+        ),
+        on=["plant_id_eia", "generator_id"],
+        how="outer",
+    )
     # dg.asset-decorated functions type-check as returning `object`, not their
     # declared return type, when called directly.
     return glue_assets.core_epa__assn_eia_epacamd_subplant_ids(  # type: ignore[bad-return]
         _core_epa__assn_eia_epacamd_unique=pd.DataFrame(
             crosswalk_rows, columns=crosswalk_columns
         ),
-        core_eia860__scd_generators=pd.DataFrame(
-            generator_rows, columns=["plant_id_eia", "generator_id"]
-        ),
+        core_eia860__scd_generators=scd_generators,
         _core_epacems__emissions_unit_ids=pd.DataFrame(
             emissions_unit_rows, columns=["plant_id_eia", "emissions_unit_id_epa"]
-        ),
-        core_eia860__assn_boiler_generator=pd.DataFrame(
-            bga_rows, columns=["plant_id_eia", "generator_id", "unit_id_pudl"]
         ),
     )
 
@@ -734,13 +741,17 @@ plant_id_eia,plant_id_epa,unit_id_pudl,emissions_unit_id_epa,generator_id,subpla
         )
     )
     expected = epacamd_eia_subplant_ids_expected.convert_dtypes()
+    scd_generators_test = generators_entity_eia_test.merge(
+        boiler_generator_assn_eia860_test,
+        on=["plant_id_eia", "generator_id"],
+        how="outer",
+    )
     # dg.asset-decorated functions type-check as returning `object`, not their
     # declared return type, when called directly.
     actual = glue_assets.core_epa__assn_eia_epacamd_subplant_ids(  # type: ignore[bad-return]
         _core_epa__assn_eia_epacamd_unique=epacamd_eia_test,
-        core_eia860__scd_generators=generators_entity_eia_test,
+        core_eia860__scd_generators=scd_generators_test,
         _core_epacems__emissions_unit_ids=emissions_unit_ids_epacems_test,
-        core_eia860__assn_boiler_generator=boiler_generator_assn_eia860_test,
     )[expected.columns].convert_dtypes()
     crosswalk_index = [
         "plant_id_eia",

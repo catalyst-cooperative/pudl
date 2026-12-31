@@ -269,7 +269,6 @@ def allocate_gen_fuel_asset_factory(
                 key=f"out_eia923__{agg_freqs[freq]}_generation_fuel_by_generator_energy_source"
             ),
             "pu": AssetIn(key="_out_eia__plants_utilities"),
-            "bga": AssetIn(key="core_eia860__assn_boiler_generator"),
             "scd_gens": AssetIn("core_eia860__scd_generators"),
         },
         io_manager_key=io_manager_key,
@@ -278,7 +277,6 @@ def allocate_gen_fuel_asset_factory(
     def gen_fuel_by_gen(
         net_gen_fuel_alloc: pd.DataFrame,
         pu: pd.DataFrame,
-        bga: pd.DataFrame,
         scd_gens: pd.DataFrame,
     ) -> pd.DataFrame:
         """Aggregate gen fuel data columns to generators."""
@@ -289,7 +287,7 @@ def allocate_gen_fuel_asset_factory(
                 sum_cols=DATA_COLUMNS,
             )
             # make the output resemble out_eia923__generation:
-            .pipe(pudl.output.eia923.denorm_by_gen, pu=pu, bga=bga, scd_gens=scd_gens)
+            .pipe(pudl.output.eia923.denorm_by_gen, pu=pu, scd_gens=scd_gens)
         )
 
     @asset(
