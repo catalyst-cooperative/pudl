@@ -1249,3 +1249,288 @@ def test_subplant_ids_table_has_no_report_year_column():
     )
 
     assert "report_year" not in actual.columns
+
+
+def _manual_override_row(
+    plant_id_epa: int,
+    emissions_unit_id_epa: str,
+    plant_id_eia: int,
+    generator_id: str,
+    mapping_type: str,
+    start_year: int | None = None,
+    end_year: int | None = None,
+) -> dict:
+    """Build one epa_eia_crosswalk_manual.csv-style row."""
+    return {
+        "plant_id_epa": plant_id_epa,
+        "emissions_unit_id_epa": emissions_unit_id_epa,
+        "plant_id_eia": plant_id_eia,
+        "generator_id": generator_id,
+        "start_year": start_year,
+        "end_year": end_year,
+        "mapping_type": mapping_type,
+    }
+
+
+def _manual_overrides_df(rows: list[dict]) -> pd.DataFrame:
+    """Build a manual-override DataFrame with real ``start_year``/``end_year`` dtypes.
+
+    Casts to nullable ``Int64``, matching :func:`glue_assets._read_manual_epacamd_eia_crosswalk`'s
+    output -- unlike a plain ``pd.DataFrame(rows)``, which would leave an unset bound
+    as a ``float64`` ``NaN``. That distinction matters for any check that groups
+    rows by their ``(start_year, end_year)`` bounds (see
+    :func:`glue_assets._target_periods`): pandas' nullable ``pd.NA`` is a single
+    object every unset value shares, so it groups correctly as a dict key, while
+    plain ``NaN`` values are separate float objects that don't compare equal to
+    each other and would wrongly appear to be distinct bounds.
+    """
+    df = pd.DataFrame(rows)
+    df["start_year"] = df["start_year"].astype("Int64")
+    df["end_year"] = df["end_year"].astype("Int64")
+    return df
+
+
+def test_validate_manual_overrides_schema_rejects_exact_duplicate_rows():
+    """Two identical rows are a copy-paste error, not two independent corrections."""
+    manual = _manual_overrides_df(
+        [
+            _manual_override_row(1, "A", 1, "G1", "addition"),
+            _manual_override_row(1, "A", 1, "G1", "addition"),
+        ]
+    )
+    with pytest.raises(AssertionError, match="exact duplicate row"):
+        glue_assets._validate_manual_overrides_schema(manual)
+
+
+def test_validate_manual_overrides_schema_rejects_reversed_bounds():
+    """A start_year after end_year is a typo, not a valid (empty) range."""
+    manual = _manual_overrides_df(
+        [_manual_override_row(1, "A", 1, "G1", "addition", 2020, 2010)]
+    )
+    with pytest.raises(AssertionError, match="start_year after end_year"):
+        glue_assets._validate_manual_overrides_schema(manual)
+
+
+def test_validate_manual_overrides_schema_rejects_ambiguous_overlapping_addition_rows():
+    """Two addition rows for the same edge over overlapping years are ambiguous.
+
+    Even though both agree on the mapping, the duplication should be resolved into
+    one row (or into non-overlapping bounds) rather than left as two declarations
+    of the same thing.
+    """
+    manual = _manual_overrides_df(
+        [
+            _manual_override_row(1, "A", 1, "G1", "addition", 2010, 2015),
+            _manual_override_row(1, "A", 1, "G1", "addition", 2012, 2020),
+        ]
+    )
+    with pytest.raises(AssertionError, match="ambiguous duplicate row"):
+        glue_assets._validate_manual_overrides_schema(manual)
+
+
+def test_validate_manual_overrides_schema_rejects_contradictory_addition_and_deletion():
+    """The same edge can't be both added and deleted in the same year."""
+    manual = _manual_overrides_df(
+        [
+            _manual_override_row(1, "A", 1, "G1", "addition", 2010, 2015),
+            _manual_override_row(1, "A", 1, "G1", "deletion", 2012, 2020),
+        ]
+    )
+    with pytest.raises(AssertionError, match="self-contradictory row"):
+        glue_assets._validate_manual_overrides_schema(manual)
+
+
+def test_validate_manual_overrides_schema_allows_non_overlapping_same_edge_rows():
+    """The same edge declared twice is fine when the two declarations never overlap.
+
+    E.g. a unit's mapping was corrected once, then corrected again years later --
+    two addition rows for the same edge, bounded to non-overlapping eras.
+    """
+    manual = _manual_overrides_df(
+        [
+            _manual_override_row(1, "A", 1, "G1", "addition", 2010, 2015),
+            _manual_override_row(1, "A", 1, "G1", "addition", 2016, 2020),
+        ]
+    )
+    glue_assets._validate_manual_overrides_schema(manual)  # does not raise
+
+
+def test_validate_manual_overrides_schema_rejects_open_ended_overlapping_targets():
+    """Two open-ended addition rows for different targets of the same unit overlap.
+
+    Mirrors a real ambiguity risk: one row bounded ``(None, 2017)`` and another
+    ``(2011, None)`` for the same EPA unit both read as reasonable one-sided
+    corrections on their own, but together they'd map the unit to both targets for
+    2011-2017 -- and since the targets differ, none of the overlap checks above
+    (which only compare declarations of the *same* edge) would catch it.
+    """
+    manual = _manual_overrides_df(
+        [
+            _manual_override_row(1, "A", 1, "G1", "addition", None, 2017),
+            _manual_override_row(1, "A", 2, "G2", "addition", 2011, None),
+        ]
+    )
+    with pytest.raises(AssertionError, match="don't tile the timeline cleanly"):
+        glue_assets._validate_manual_overrides_schema(manual)
+
+
+def test_validate_manual_overrides_schema_rejects_gap_between_target_transitions():
+    """A gap between two different-target addition periods is also ambiguous.
+
+    If an EPA unit's target changes from G1 to G2 but the two addition rows'
+    bounds leave a year in between covered by neither (e.g. G1 ends 2015 and G2
+    starts 2017, skipping 2016), that gap year silently falls back to whatever the
+    automated crosswalk produces -- which may well be the same wrong mapping the
+    correction exists to fix. A clean handoff requires the new target's
+    ``start_year`` to be exactly the old target's ``end_year`` plus one.
+    """
+    manual = _manual_overrides_df(
+        [
+            _manual_override_row(1, "A", 1, "G1", "addition", None, 2015),
+            _manual_override_row(1, "A", 2, "G2", "addition", 2017, None),
+        ]
+    )
+    with pytest.raises(AssertionError, match="don't tile the timeline cleanly"):
+        glue_assets._validate_manual_overrides_schema(manual)
+
+
+def test_validate_manual_overrides_schema_allows_contiguous_target_transition():
+    """A clean handoff between two different targets, with no gap or overlap, passes.
+
+    Mirrors the real plant_id_epa 1571 case: unit SGT1 maps to plant 1571 through
+    2016, then to the renumbered plant 61890 from 2017 onward, with no year
+    uncovered and no year double-covered.
+    """
+    manual = _manual_overrides_df(
+        [
+            _manual_override_row(1, "A", 1, "G1", "addition", None, 2016),
+            _manual_override_row(1, "A", 2, "G2", "addition", 2017, None),
+        ]
+    )
+    glue_assets._validate_manual_overrides_schema(manual)  # does not raise
+
+
+def test_validate_manual_overrides_schema_allows_simultaneous_dual_targets_mid_transition():
+    """A unit with two co-reported generators can still transition cleanly.
+
+    Mirrors the real plant_id_epa 1010 case: unit "1" feeds both generator "1" and
+    "1A" simultaneously (identical bounds -- a legitimate shared-equipment period,
+    not a timeline transition) before 2011, and both again, at the renumbered
+    plant, from 2011 onward -- two periods, each internally a sibling pair, with a
+    clean handoff between them.
+    """
+    manual = _manual_overrides_df(
+        [
+            _manual_override_row(1, "A", 1, "G1", "addition", None, 2010),
+            _manual_override_row(1, "A", 1, "G1A", "addition", None, 2010),
+            _manual_override_row(1, "A", 2, "G1", "addition", 2011, None),
+            _manual_override_row(1, "A", 2, "G1A", "addition", 2011, None),
+        ]
+    )
+    glue_assets._validate_manual_overrides_schema(manual)  # does not raise
+
+
+def test_validate_manual_overrides_against_crosswalk_rejects_fully_redundant_addition():
+    """An addition the automated crosswalk already produces for every year is stale.
+
+    It isn't correcting anything, so it should be removed rather than kept "just in
+    case" -- mirrors the real cleanup this validation was written to automate.
+    """
+    crosswalk = pd.DataFrame(
+        [_crosswalk_row_with_year(1, "A", "G1", y) for y in (2018, 2019, 2020)]
+    )
+    manual = _manual_overrides_df([_manual_override_row(1, "A", 1, "G1", "addition")])
+    with pytest.raises(AssertionError, match="fully redundant"):
+        glue_assets._validate_manual_overrides_against_crosswalk(crosswalk, manual)
+
+
+def test_validate_manual_overrides_against_crosswalk_rejects_noop_deletion():
+    """A deletion that never matches anything in the automated crosswalk is a no-op."""
+    crosswalk = pd.DataFrame(
+        [_crosswalk_row_with_year(1, "A", "G1", y) for y in (2018, 2019, 2020)]
+    )
+    manual = _manual_overrides_df([_manual_override_row(1, "A", 9, "G9", "deletion")])
+    with pytest.raises(AssertionError, match="no-op"):
+        glue_assets._validate_manual_overrides_against_crosswalk(crosswalk, manual)
+
+
+def test_validate_manual_overrides_against_crosswalk_rejects_unresolved_conflict():
+    """An addition that leaves another automated edge for the unit unaccounted for.
+
+    The automated crosswalk maps unit A to G1 in 2018; an addition row redirecting
+    it to G2, bounded to 2018 only (not extending to the crosswalk's latest year),
+    doesn't delete, declare as a sibling, or otherwise account for the G1 edge it's
+    implicitly contradicting -- so it should fail loudly rather than leave both
+    mappings silently present in the crosswalk.
+    """
+    crosswalk = pd.DataFrame(
+        [_crosswalk_row_with_year(1, "A", "G1", y) for y in (2018, 2019, 2020)]
+    )
+    manual = _manual_overrides_df(
+        [_manual_override_row(1, "A", 2, "G2", "addition", 2018, 2018)]
+    )
+    with pytest.raises(AssertionError, match="unresolved conflict"):
+        glue_assets._validate_manual_overrides_against_crosswalk(crosswalk, manual)
+
+
+def test_validate_manual_overrides_against_crosswalk_allows_deletion_protected_conflict():
+    """A conflicting edge covered by an explicit deletion row is not unresolved."""
+    crosswalk = pd.DataFrame(
+        [_crosswalk_row_with_year(1, "A", "G1", y) for y in (2018, 2019, 2020)]
+    )
+    manual = _manual_overrides_df(
+        [
+            _manual_override_row(1, "A", 2, "G2", "addition", 2018, 2018),
+            _manual_override_row(1, "A", 1, "G1", "deletion", 2018, 2018),
+        ]
+    )
+    glue_assets._validate_manual_overrides_against_crosswalk(
+        crosswalk, manual
+    )  # does not raise
+
+
+def test_validate_manual_overrides_against_crosswalk_allows_sibling_protected_conflict():
+    """A conflicting edge a sibling addition genuinely supplies is not unresolved.
+
+    Unit A's automated mapping to G1 only exists in 2018 -- a real gap, e.g. EPA's
+    crosswalk-matching code losing track of the unit afterward. A correction
+    redirects the unit to G2 for 2018-2019, while a sibling addition separately
+    re-declares G1 for 2019 (the year automated no longer provides it), so the unit
+    legitimately maps to both G1 and G2 that year -- not an unreviewed leftover.
+    """
+    crosswalk = pd.DataFrame(
+        [
+            _crosswalk_row_with_year(1, "A", "G1", 2018),
+            # An unrelated unit's row, purely to extend the crosswalk's global
+            # report_year range to include 2019.
+            _crosswalk_row_with_year(99, "Z", "ZZ", 2019),
+        ]
+    )
+    manual = _manual_overrides_df(
+        [
+            _manual_override_row(1, "A", 2, "G2", "addition", 2018, 2019),
+            _manual_override_row(1, "A", 1, "G1", "addition", 2019, 2019),
+        ]
+    )
+    glue_assets._validate_manual_overrides_against_crosswalk(
+        crosswalk, manual
+    )  # does not raise
+
+
+def test_validate_manual_overrides_against_crosswalk_allows_latest_year_protected_conflict():
+    """A conflicting edge that persists into the crosswalk's latest year is not unresolved.
+
+    Unit A's automated mapping to G1 holds in every year, including the crosswalk's
+    latest. An addition redirecting it to G2, bounded to include that latest year,
+    deliberately lets both mappings coexist going forward rather than needing an
+    explicit sibling addition to repeat what the automated crosswalk already shows.
+    """
+    crosswalk = pd.DataFrame(
+        [_crosswalk_row_with_year(1, "A", "G1", y) for y in (2018, 2019, 2020)]
+    )
+    manual = _manual_overrides_df(
+        [_manual_override_row(1, "A", 2, "G2", "addition", 2019, 2020)]
+    )
+    glue_assets._validate_manual_overrides_against_crosswalk(
+        crosswalk, manual
+    )  # does not raise

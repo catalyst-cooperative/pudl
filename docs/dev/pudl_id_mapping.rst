@@ -338,7 +338,142 @@ subplants are actually connected via a shared ``unit_id_pudl``, which still renu
 them (keeping the older of the two original subplants' id) -- only that unrelated
 data changes and input ordering don't cause renumbering on their own.
 
-.. note::
-    A mechanism for manually correcting individual crosswalk matches -- for cases
-    where the automated matching gets a connection wrong, or misses one entirely -- is
-    planned for a follow-up PR, and isn't yet part of the annual tables described here.
+Manual override table
+----------------------------------------------------
+
+The automated crosswalk has known gaps and errors that can't be fixed by better
+matching logic alone: cases EPA's crosswalk-matching code never covers at all (e.g.
+whole combined-cycle blocks with no row), and cases it maps to the wrong EIA
+generator. :func:`pudl.dagster.assets.core.glue._apply_manual_overrides` layers a
+small, reviewed override table on top of the automated crosswalk to correct these,
+seeded from `Open Grid Emissions
+<https://github.com/singularity-energy/open-grid-emissions>`__'s own long-maintained
+crosswalk corrections (see :issue:`5776`). It replaces an older one-off hardcoded fix
+for a single plant (``plant_id_epa`` 55248), which is now expressed the same way as
+any other correction: a time-bounded deletion/addition pair in the table below.
+
+File format
+^^^^^^^^^^^
+
+The override table lives at
+``src/pudl/package_data/glue/epa_eia_crosswalk_manual.csv``, with one row per
+corrected edge per applicable time range:
+
+``plant_id_epa``, ``emissions_unit_id_epa``, ``plant_id_eia``, ``generator_id``
+    The edge being added or removed, in the same terms as
+    :ref:`core_epa__assn_eia_epacamd`.
+``mapping_type``
+    Either ``"addition"`` (the edge belongs in the crosswalk, but automated matching
+    misses it) or ``"deletion"`` (automated matching produces this edge, but it's
+    wrong). There is no separate "correction" type: replacing one EIA generator with
+    another is expressed as one deletion row for the wrong edge plus one addition row
+    for the right one, both bounded to the same years. Keeping the table purely
+    additive/subtractive this way means an addition row never silently drops some
+    other edge that automated got right for the same unit -- see
+    :func:`pudl.dagster.assets.core.glue._assert_no_unresolved_conflicts` below.
+``start_year``, ``end_year``
+    The inclusive range of ``report_year`` values the row applies to. Either or
+    both may be blank: a blank ``start_year`` means "since the earliest year the
+    crosswalk covers," a blank ``end_year`` means "through the latest year" (an
+    open-ended correction that keeps applying to every future year too, not just
+    the ones that existed when the row was written), and both blank means every
+    year. A few concrete situations, drawn from the table's actual rows:
+
+    * **An edge that holds for the whole crosswalk:** leave both blank, e.g. EPA
+      unit (``plant_id_epa`` 147, ``emissions_unit_id_epa`` ``K-1``) always maps
+      to (``plant_id_eia`` 147, ``generator_id`` ``KY1``).
+    * **One EPA unit legitimately mapping to more than one EIA generator at
+      once:** give every row the same bounds. EPA unit (613, ``PFL7A``) maps to
+      both (613, ``7GT1``) and (613, ``ST7``) for 2021 and earlier -- a
+      combustion turbine and the steam turbine it shares with a sibling unit --
+      so both addition rows are bounded ``end_year=2021``. Identical bounds
+      across rows for the same unit is how the validation checks (see below)
+      tell this apart from an unresolved, ambiguous transition.
+    * **A mapping that changes from one EIA generator to another:** use two
+      addition rows whose bounds are contiguous -- the first row's
+      ``end_year`` is exactly one less than the second row's ``start_year``,
+      with neither bound left blank at that boundary. EPA unit (1571,
+      ``SMECO``) maps to (1571, ``SGT1``) through 2016 (``end_year=2016``),
+      then to (61890, ``SGT1``) from 2017 onward (``start_year=2017``,
+      ``end_year`` blank), matching EIA-860's record of that generator moving
+      between plants.
+      :func:`pudl.dagster.assets.core.glue._assert_no_ambiguous_target_transitions`
+      enforces that these bounds tile the timeline with no gap or overlap.
+    * **A correction only needed until automated matching catches up:** bound
+      the row to just the years it's needed, and leave later years alone
+      rather than adding a redundant row. EPA unit (1010, unit ``1``) is
+      corrected to map to ``plant_id_eia`` 57842 only for 2011-2016
+      (``start_year=2011``, ``end_year=2016``); EPA's own crosswalk gets that
+      mapping right again starting in 2017, so no override row covers that
+      year or any year after it.
+``author``, ``last_updated``, ``notes``
+    Provenance for the row -- who reviewed it, when, and why -- so a future reviewer
+    isn't left re-deriving the reasoning from scratch.
+
+Adding or editing an override
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+**1)** Add or edit a row in
+``src/pudl/package_data/glue/epa_eia_crosswalk_manual.csv``, following the column
+semantics above. A correction -- replacing one target with another -- needs two
+rows: a ``"deletion"`` for the wrong edge and an ``"addition"`` for the right one,
+both bounded to the same years. Fill in ``author``, ``last_updated``, and ``notes``
+with how you confirmed the edge (e.g. a CAMPD facility page, an EIA-860 filing, or a
+traced ``plant_id_eia`` change), so a future reviewer doesn't have to redo your
+research.
+
+**2)** Materialize the crosswalk tables to run your edit through both validation
+check groups and see its effect downstream:
+
+.. code-block:: console
+
+    $ pixi run dg launch --assets "core_epa__assn_eia_epacamd,core_epa__assn_eia_epacamd_subplant_ids" --config src/pudl/package_data/settings/dg_full.yml
+
+A bad row fails loudly here, naming the exact row(s) and the rule they broke (see
+Validation, below) -- fix it and re-run until it passes.
+
+**3)** If your edit changes row counts -- closing a coverage gap or adding
+previously-missing generators, for example -- regenerate the row count expectations
+so ``dbt_helper validate`` doesn't flag the change as unexpected:
+
+.. code-block:: console
+
+    $ pixi run dbt_helper update-tables core_epa__assn_eia_epacamd core_epa__assn_eia_epacamd_subplant_ids --row-counts --no-schema --clobber
+
+Validation
+^^^^^^^^^^
+
+Because this table is hand-maintained, two groups of checks run every time it's read
+(:func:`pudl.dagster.assets.core.glue._read_manual_epacamd_eia_crosswalk`), raising
+``AssertionError`` immediately rather than letting a bad row silently corrupt the
+crosswalk:
+
+* :func:`pudl.dagster.assets.core.glue._validate_manual_overrides_schema` checks the
+  table's own internal consistency: no exact duplicate rows; no reversed
+  ``start_year``/``end_year`` bounds; no two rows declaring the same edge with the
+  same ``mapping_type`` over overlapping years (an ambiguous duplicate); no row
+  adding an edge that another row deletes over overlapping years (a
+  self-contradiction); and, when an EPA unit's addition-row targets change over
+  time, that the distinct year-ranges those targets cover tile the timeline
+  cleanly, with no gap or overlap at a transition between them.
+* :func:`pudl.dagster.assets.core.glue._validate_manual_overrides_against_crosswalk`
+  checks the table against the automated crosswalk it corrects: no addition row
+  that's already fully redundant with what automated produces for every applicable
+  year (it isn't correcting anything, so it should be removed); no deletion row
+  that's a no-op (automated never produces that edge in the first place); and no
+  addition row that leaves some other automated edge for the same unit unaccounted
+  for, unless a deletion row removes it, a sibling addition row also declares it (a
+  unit that legitimately maps to more than one EIA generator, e.g. a shared steam
+  turbine), or it matches the crosswalk's latest-year mapping -- read as a
+  deliberate decision to let the old and new mapping coexist going forward, rather
+  than an unreviewed leftover.
+
+Closing coverage gaps
+^^^^^^^^^^^^^^^^^^^^^
+
+Some EPA CEMS units have no automated match at all, so
+:ref:`core_epa__assn_eia_epacamd_subplant_ids` has no way to connect their emissions
+to any EIA generator. The override table's addition rows close these gaps the same
+way they correct mismatches -- as of this table's current content, every EPA unit
+EPA CEMS reports has at least one match, resolving a previously known 105-unit
+coverage gap (see :issue:`5776`).
