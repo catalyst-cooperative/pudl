@@ -58,6 +58,7 @@ def import_helpers():
     )
 
     return (
+        describe_results,
         get_axis_title,
         hide_widgets,
         shorten_test_name,
@@ -124,7 +125,7 @@ def explain_disabled(html, mo):
             f"<div data-tooltip='{html.escape(reason)}' style='cursor:not-allowed'>{button}</div>"
         )
 
-    return
+    return (explain_disabled,)
 
 
 @app.cell(column=0, hide_code=True)
@@ -195,6 +196,7 @@ def ui_memory(mo):
         get_location,
         get_page_version,
         get_rows_version,
+        get_table_version,
         get_version,
         get_zoom_version,
         go_to,
@@ -762,7 +764,7 @@ def suggest(dist, distribution, np):
             if get_part(row["quantile"]) not in parts
         ]
 
-    return suggest_missing_rows, suggest_row
+    return suggest_missing_rows, suggest_row, suggest_rows
 
 
 @app.cell(column=1, hide_code=True)
@@ -931,7 +933,16 @@ def store_constraints(
             set_page_version(lambda version: version + 1)
         set_rows(step["rows"], steps, category_metadata=step["category_metadata"])
 
-    return get_category_metadata, get_rows, get_undo_steps, set_rows
+    return (
+        MANY_CHARTS,
+        ROW_SCHEMA,
+        get_category_metadata,
+        get_rows,
+        get_undo_steps,
+        make_undo_step,
+        set_rows,
+        undo_last,
+    )
 
 
 @app.cell(column=0, hide_code=True)
@@ -946,6 +957,17 @@ def read_rows(
     category_metadata = get_category_metadata()
     undo_steps = get_undo_steps()
     return category_metadata, constraint_table, undo_steps
+
+
+@app.cell(column=0, hide_code=True)
+def choose_table_view(choices, get_page_version, mo, remember):
+    get_page_version()
+    table_switch = mo.ui.switch(
+        value=choices.get("show_table", False),
+        label="Also show the constraints in a table",
+        on_change=remember("show_table"),
+    )
+    return (table_switch,)
 
 
 @app.cell(column=0, hide_code=True)
@@ -988,7 +1010,7 @@ def read_constraints(
         constraint_rows.setdefault(_category, []).append(_i - 1)
 
     results = dist.evaluate_quantile_constraints(distribution, constraints)
-    return constraint_rows, constraints, results
+    return constraint_rows, constraints, problems, results
 
 
 @app.cell(column=0, hide_code=True)
@@ -1034,6 +1056,95 @@ def chart_controls(choices, get_page_version, mo, remember):
         log_switch,
         view_picker,
     )
+
+
+@app.cell(column=0, hide_code=True)
+def choose_scope(choices, get_page_version, mo, remember):
+    get_page_version()
+    scope_picker = mo.ui.radio(
+        {"Charts without any": False, "All charts shown": True},
+        value=choices.get("scope", "Charts without any"),
+        inline=True,
+        label="Write constraints for:",
+        on_change=lambda replace: remember("scope")(
+            "All charts shown" if replace else "Charts without any"
+        ),
+    )
+    return (scope_picker,)
+
+
+@app.cell(column=0, hide_code=True)
+def choose_targets(
+    category_filter,
+    constraint_table,
+    dist,
+    distribution,
+    group_by,
+    qg,
+    scope_picker,
+):
+    # The categories that the button below would write constraints for, and why there aren't any
+    _shown = category_filter.value if group_by else [None]
+    _constrained = qg.group_rows(constraint_table)
+    _chosen = [c for c in _shown if scope_picker.value or c not in _constrained]
+    targets = [
+        c for c in _chosen if not dist.select_category(distribution, c).is_empty()
+    ]
+    if targets:
+        no_targets_reason = None
+    elif not _shown:
+        no_targets_reason = "No charts are shown. Choose some categories first."
+    elif _chosen:
+        no_targets_reason = "The charts without any constraints have no data."
+    else:
+        no_targets_reason = (
+            "Every chart already has constraints. To replace them, choose “All charts shown”. "
+            "To add one, click a + beside a chart's bars."
+        )
+    return no_targets_reason, targets
+
+
+@app.cell(column=0, hide_code=True)
+def suggest_button(
+    MANY_CHARTS,
+    category_metadata,
+    constraint_table,
+    explain_disabled,
+    get_undo_steps,
+    make_undo_step,
+    mo,
+    no_targets_reason,
+    qg,
+    set_rows,
+    suggest_rows,
+    targets,
+):
+    def _suggest(_):
+        others = qg.replace_rows(constraint_table, targets, [])
+        rows = qg.replace_rows(constraint_table, targets, suggest_rows(targets))
+        set_rows(
+            rows,
+            [*get_undo_steps(), make_undo_step(MANY_CHARTS)],
+            category_metadata=qg.update_provenance(
+                others, rows, category_metadata, "programmatic"
+            ),
+        )
+
+    suggest_button = mo.ui.button(
+        label="💡 Suggest",
+        on_change=_suggest,
+        disabled=not targets,
+        full_width=True,
+    )
+    suggest_button_view = (
+        mo.Html(
+            "<div data-tooltip='Choose limits around the current quantiles. "
+            f"This is quick and simple.'>{suggest_button}</div>"
+        )
+        if targets
+        else explain_disabled(suggest_button, no_targets_reason)
+    )
+    return (suggest_button_view,)
 
 
 @app.cell(column=0, hide_code=True)
@@ -1120,6 +1231,50 @@ def chart_legend(COLORS, html, mo):
 
 
 @app.cell(column=0, hide_code=True)
+def show_status(
+    COLORS,
+    describe_results,
+    get_failures,
+    html,
+    mo,
+    problems,
+    results,
+    scope_picker,
+    step_heading,
+    suggest_button_view,
+):
+    _hint = "The problems are listed in step 3." if problems else ""
+    _failures = get_failures(results)
+    if _failures:
+        _symbol, _color, _text = "✗", COLORS["fail"], describe_results(results)[1]
+    elif problems:
+        _symbol, _color, _text = "✗", COLORS["fail"], "Some constraints aren't valid"
+    elif len(results):
+        _symbol, _color, _text = "✓", COLORS["pass"], describe_results(results)[1]
+    else:
+        _symbol, _color, _text = "", COLORS["muted"], "There are no constraints yet"
+    mo.vstack(
+        [
+            step_heading(2, "Edit the constraints"),
+            mo.Html(
+                f"<div class='test-status' style='color:{_color}'>{_symbol} {_text}</div>"
+                f"<div>{html.escape(', '.join(_failures) or _hint)}</div>"
+            ),
+            scope_picker,
+            suggest_button_view,
+        ],
+        gap=0.75,
+    )
+
+
+@app.cell(column=0, hide_code=True)
+def show_undo(MANY_CHARTS, mo, undo_last, undo_steps):
+    undo_button = mo.ui.button(label="↩ Undo the last change", on_change=undo_last)
+    # A chart has its own button for undoing changes that were made there.
+    undo_button if undo_steps and undo_steps[-1]["category"] == MANY_CHARTS else None
+
+
+@app.cell(column=0, hide_code=True)
 def show_chart_options(
     auto_bins_switch,
     bins_slider,
@@ -1149,6 +1304,125 @@ def show_chart_options(
         ],
         gap=0.75,
     )
+
+
+@app.cell(column=0, hide_code=True)
+def explain_editing(mo):
+    # This has its own cell because marimo closes it whenever the cell runs.
+    mo.accordion(
+        {
+            "How to edit the charts": mo.md(
+                """
+                - **Change a limit:** drag the end of a bar, which snaps to round numbers. For an exact
+                  value, click its number and type. Press Enter when you're done, or Escape to cancel.
+                - **Remove a limit:** drag it off the edge of the chart, or delete its number.
+                - **Add a limit:** drag an arrow inward, or click "no limit" and type.
+                - **Change a quantile:** drag its dotted line, or the dot on its bar, to the value where
+                  you want it, which snaps to round quantiles. For an exact quantile, click the number to
+                  the left of its bar and type a new one like 0.99 or 99%.
+                - **Add a constraint:** click the + beside the bars. It's there if a chart has no
+                  constraint on its low, middle or high quantiles. For any other quantile, click
+                  **+ Add a quantile** below the chart, and type which one.
+                - **Remove a constraint:** click the trash can at the end of its bar.
+                - **Explain a chart:** click **Add a description** below it. Say why the distribution
+                  looks like that, or why the limits make sense, if it isn't obvious.
+                - **Zoom in:** drag sideways across an empty part of a chart. To see everything again,
+                  click **Reset zoom** above the chart, or double-click the chart.
+                - **Change your mind:** press Escape while you're still dragging or typing. Afterwards,
+                  use **Undo last change** above the chart.
+                - **Use the keyboard:** click a limit or a dotted line, or select it with Tab.
+                  Then move it with the arrow keys (ten times as far with Shift), or type a new number.
+                  Press Delete to remove a limit. Enter presses the selected button. Ctrl+Z or ⌘Z undoes the last change.
+                """
+            ),
+            "How constraints are suggested": mo.md(
+                """
+                Suggestions are a starting point based on the current data. You get them from
+                the **Suggest** button above, or from a **+** on a chart.
+
+                1. Find quantiles 0.05, 0.5 and 0.95 of each category, using the weights and
+                   row filter.
+                2. Set limits below 0.05, on both sides of 0.5, and above 0.95. Each is at
+                   least 10% of the distance between quantiles 0.05 and 0.95 away from the
+                   current value.
+                3. Round the limits outward, to tidy numbers.
+                4. If no values are negative, but a minimum would be 0 or less, use about half
+                   of the current value instead.
+
+                **Suggestions always pass at first**, even if the data is wrong. They also
+                don't consider how much the data changes from year to year, so check them
+                against what you know, and widen them if necessary.
+                """
+            ),
+        }
+    )
+
+
+@app.cell(column=0, hide_code=True)
+def show_table(
+    ROW_SCHEMA,
+    get_rows,
+    get_table_version,
+    group_by,
+    mo,
+    pl,
+    set_rows,
+    table_switch,
+):
+    get_table_version()
+    table_editor = (
+        mo.ui.data_editor(
+            pl.DataFrame(get_rows(), schema=ROW_SCHEMA).select(
+                [name for name in ROW_SCHEMA if name != "category" or group_by]
+            ),
+            pagination=False,
+            on_change=lambda df: set_rows(
+                df.to_dicts(), update_table=False, source="manual"
+            ),
+        )
+        if table_switch.value
+        else None
+    )
+    # Display this in the same cell, because marimo deletes the data that it needs otherwise.
+    mo.vstack(
+        [
+            table_switch,
+            # editor.css makes this column wide enough for the table if it finds this.
+            mo.Html("<span class='shows-table'></span>"),
+            table_editor,
+            mo.md(
+                """
+                Click a cell and type, like in a spreadsheet. Leave `min_value` or `max_value` empty
+                (null) if there's no limit on that side. Add a row with **New row**. To delete one,
+                click its number, then **Delete row**.
+                """
+            ),
+        ]
+    ) if table_switch.value else table_switch
+
+
+@app.cell(column=0, hide_code=True)
+def check_tests(describe_results, duckdb):
+    def get_failures(results):
+        """Name the constraints that fail."""
+        return [
+            f"{row['category'] or ''} {row['quantile']:g}".strip()
+            for row in results.iter_rows(named=True)
+            if not row["passes"]
+        ]
+
+    def outcome_key(test):
+        """Identify everything about a test that affects whether it passes."""
+        return test.model_dump_json(exclude={"name", "description", "config"})
+
+    def check_test(dist, test, dbt_root):
+        """Read the data for a test that isn't being shown, and see whether it passes."""
+        try:
+            return describe_results(dist.check_quantile_test(test, dbt_root))
+        except (duckdb.Error, FileNotFoundError) as err:
+            return False, f"It couldn't be checked: {err}"
+
+    return (get_failures,)
 
 
 @app.cell(column=1, hide_code=True)
