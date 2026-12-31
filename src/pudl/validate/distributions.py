@@ -223,6 +223,34 @@ def _rounding_step(distribution: pl.DataFrame, max_step: float) -> float | None:
     return None
 
 
+def get_x_range(
+    distribution: pl.DataFrame,
+    results: pl.DataFrame,
+    log_scale: bool = False,
+    padding: float = 0.06,
+) -> tuple[float, float]:
+    """Show nearly all of the data, and all of the limits, but not extreme outliers.
+
+    Args:
+        distribution: A single category from :func:`weighted_distribution`.
+        results: The results for that category from :func:`evaluate_quantile_constraints`.
+        log_scale: Whether the x-axis has a log scale.
+        padding: How much space to add on both sides, as a fraction of the range.
+    """
+    values = [distribution_quantile(distribution, q) for q in (0.005, 0.995)]
+    for name in ("quantile_value", "min_value", "max_value"):
+        values += results[name].drop_nulls().to_list()
+    values = [v for v in values if v is not None and (v > 0 or not log_scale)]
+    if not values:
+        return (0.1, 1) if log_scale else (0, 1)
+    low, high = min(values), max(values)
+    if log_scale:
+        margin = (high / low) ** padding if high > low else 1.5
+        return low / margin, high * margin
+    margin = padding * (high - low) or abs(high) * 0.1 or 1
+    return low - margin, high + margin
+
+
 def histogram_bin_edges(
     distribution: pl.DataFrame, low: float, high: float, log_scale: bool = False
 ) -> np.ndarray:

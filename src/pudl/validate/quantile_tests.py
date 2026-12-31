@@ -5,11 +5,14 @@ tested.
 """
 
 import re
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
 import yaml
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
+
+from pudl.dbt_schema import _prettier_yaml_dumps
 
 QUANTILE_TEST = "expect_quantile_constraints"
 """The name of the generic dbt test that checks weighted quantiles."""
@@ -220,3 +223,33 @@ def load_quantile_tests(dbt_root: Path) -> dict[Path, list[QuantileTest]]:
         if QUANTILE_TEST in text:
             tests[path] = _get_quantile_tests(yaml.safe_load(text))
     return tests
+
+
+def name_quantile_tests(tests: Iterable[QuantileTest]) -> dict[str, QuantileTest]:
+    """Get the name of each test, or make one up if it doesn't have one.
+
+    Args:
+        tests: All of the tests from one file, in order.
+    """
+    return {
+        test.name or f"Unnamed test {i}": test for i, test in enumerate(tests, start=1)
+    }
+
+
+def read_human_schema(table: str, dbt_root: Path) -> tuple[Path, str]:
+    """Find and read the ``schema.human.yml`` file for a PUDL table or dbt model.
+
+    Returns:
+        The path to the file, and its contents. If it doesn't exist yet, the contents
+        are a minimal schema that a test can be added to.
+    """
+    models = dbt_root / "models"
+    if not (matches := [*models.glob(f"*/*/{table}"), *models.glob(f"**/{table}.sql")]):
+        raise FileNotFoundError(f"No dbt schema found for {table}.")
+    table_dir = matches[0] if matches[0].is_dir() else matches[0].parent
+    relative_dir = table_dir.relative_to(models)
+    path = dbt_root / "schema_inputs" / relative_dir / "schema.human.yml"
+    if path.exists() and (text := path.read_text()).strip():
+        return path, text
+    source = {"name": relative_dir.parts[0], "tables": [{"name": table_dir.name}]}
+    return path, _prettier_yaml_dumps({"sources": [source]})

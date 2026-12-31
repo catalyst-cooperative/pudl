@@ -273,6 +273,34 @@ def test_log_histogram_bins_with_zeros():
     assert (np.diff(edges) > 0).all()
 
 
+@pytest.mark.parametrize("log_scale", [True, False])
+def test_get_x_range(log_scale):
+    """Show the limits, but not a few extreme values."""
+    values = [float(value) for value in (*range(1, 1000), 1e9)]
+    data = pl.DataFrame({"value": values}).with_columns(
+        weight=1.0, cumulative_weight=pl.int_range(1, 1001).cast(pl.Float64)
+    )
+    results = pl.DataFrame(
+        {"quantile_value": [500.0], "min_value": [None], "max_value": [2000.0]},
+        schema_overrides={"min_value": pl.Float64},
+    )
+    low, high = dist.get_x_range(data, results, log_scale)
+    assert low < 6 < 2000 < high < 5000
+    assert low > 0 or not log_scale
+
+
+def test_get_x_range_without_data():
+    """There's still something to draw."""
+    empty = pl.DataFrame(
+        schema=dict.fromkeys(("value", "weight", "cumulative_weight"), pl.Float64)
+    )
+    limits = pl.DataFrame(
+        schema=dict.fromkeys(("quantile_value", "min_value", "max_value"), pl.Float64)
+    )
+    assert dist.get_x_range(empty, limits, log_scale=False) == (0, 1)
+    assert dist.get_x_range(empty, limits, log_scale=True) == (0.1, 1)
+
+
 @pytest.mark.parametrize(
     "value,expected", [(0, 0), (-12345.6, -12350), (0.0123, 0.012)]
 )
