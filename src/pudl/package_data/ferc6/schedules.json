@@ -3,6 +3,8 @@
     "form": "6",
     "format_version": 1,
     "blank_forms": [
+      "ferc6_blank_2026-04-01.html",
+      "ferc6q_blank_2026-04-01.html",
       "ferc6_blank_2025-07-31.html",
       "ferc6q_blank_2025-07-31.html"
     ],
@@ -138,7 +140,7 @@
     {
       "schedule": "108",
       "page": "108",
-      "title": "Important Changes During the Quarter/Year",
+      "title": "Important Changes During the Year",
       "description": "Describes significant events and changes that occurred during the reporting period affecting the oil pipeline company's structure, operations, or finances. Required disclosures include changes to capital stock, long-term debt, franchises, mergers, consolidations, rate changes, major operational developments, and other material events that affect the financial condition or operations of the respondent. Both annual and quarterly filers must complete this schedule.",
       "final_report_year": null,
       "pudl_tables": [],
@@ -320,7 +322,7 @@
     {
       "schedule": "200",
       "page": "200",
-      "title": "Receivables from Affiliated Companies",
+      "title": "Receivable From Affiliated Companies",
       "description": "Details the various affiliated company debtors and the character of transactions constituting the current asset Account 13, Receivables from Affiliated Companies, at year end. Items amounting to $500,000 or more must be listed individually; smaller balances may be combined under a 'Minor accounts, less than $500,000' caption.",
       "final_report_year": null,
       "pudl_tables": [],
@@ -377,7 +379,7 @@
     {
       "schedule": "204",
       "page": "204",
-      "title": "Investments in Common Stocks of Affiliated Companies / Companies Controlled Directly by Respondent Other than through Title to Securities",
+      "title": "Investments in Common Stocks of Affiliated Companies",
       "description": "Two related schedules presented on facing pages. Schedule 204 details equity method investments in common stocks of affiliated companies (Account 20), showing beginning balance, adjustments for equity in earnings, undistributed earnings, amortization, disposals, and ending balance for each carrier and noncarrier affiliate. The companion schedule lists companies controlled directly by the respondent through means other than stock title, identifying the means of establishment, whether control is sole or joint, and any other parties sharing control.",
       "final_report_year": null,
       "pudl_tables": [],
@@ -747,7 +749,7 @@
     {
       "schedule": "226",
       "page": "226",
-      "title": "Long-Term Debt",
+      "title": "Long Term Debt",
       "description": "Provides detailed information on all long-term debt obligations, classified into categories: mortgage bonds, collateral trust bonds, income bonds, debt to affiliated companies, and miscellaneous obligations. For each issuance, reports nominal date of issue, maturity date, amounts held in treasury and sinking funds, amounts pledged, amounts due within one year, amounts due after one year, annual interest rate, interest payment dates, interest accrued, interest charged, and interest paid. Corresponds to long-term debt accounts (Account 57-series) in the Uniform System of Accounts.",
       "final_report_year": null,
       "pudl_tables": [],
@@ -815,7 +817,7 @@
     {
       "schedule": "250",
       "page": "250",
-      "title": "Capital Stock (Account 70)",
+      "title": "Capital Stock",
       "description": "Details all classes and series of capital stock (Account 70) outstanding at year end, including both preferred and common stock. Reports for each class: shares authorized by charter, par or stated value per share, call price, shares and dollar amounts outstanding per balance sheet, shares and cost of reacquired (treasury) stock, and shares and amounts held in sinking and other funds. References to SEC 10-K filings are permitted for applicable stock exchange reporting information if fiscal years are compatible.",
       "final_report_year": null,
       "pudl_tables": [],
@@ -881,7 +883,7 @@
     {
       "schedule": "300",
       "page": "300",
-      "title": "Operating Revenues",
+      "title": "Operating Revenue",
       "description": "Reports the oil pipeline company's total pipeline operating revenues year-to-date, broken out by crude oil and products for each revenue sub-account: Gathering Revenues (200), Trunk Revenues (210), Delivery Revenues (220), Allowance Oil Revenue (230), Storage and Demurrage Revenue (240), Rental Revenue (250), and Incidental Revenue (260). This quarterly summary schedule covers only current-period throughput revenues; Schedule 301 provides the detailed annual Account 600 data with prior-year comparisons.",
       "final_report_year": null,
       "pudl_tables": [],
@@ -906,7 +908,7 @@
     {
       "schedule": "301",
       "page": "301",
-      "title": "Operating Revenue Accounts (Account 600)",
+      "title": "Operating Revenue Accounts",
       "description": "Reports the respondent's annual pipeline operating revenues classified under Account 600 in accordance with the Uniform System of Accounts. Revenues are reported separately for crude oil and products across gathering, trunk, and delivery services. For revenue sub-accounts 200 (Gathering Revenues), 210 (Trunk Revenues), and 220 (Delivery Revenues), the amounts derived from interstate transportation and intrastate transportation of oil must be separately identified, with the two figures summing to the total for each sub-account.",
       "final_report_year": null,
       "pudl_tables": [],
@@ -934,7 +936,7 @@
     {
       "schedule": "302",
       "page": "302",
-      "title": "Operating Expense Accounts (Account 610)",
+      "title": "Operating Expense Accounts",
       "description": "States the pipeline operating expenses classified under Account 610 in accordance with the Uniform System of Accounts. Expenses are broken out separately for crude oil (gathering, trunk, and delivery) and products (trunk and delivery) pipelines, with grand totals. Expense categories include operations and maintenance (salaries and wages 300, materials and supplies 310, outside services 320, operating fuel and power 330), general and administrative categories (500-570 range), depreciation (540), amortization (541), pipeline taxes (580), and other operating expenses (590-592).",
       "final_report_year": null,
       "pudl_tables": [],
@@ -973,7 +975,7 @@
     {
       "schedule": "305",
       "page": "305",
-      "title": "Pipeline Taxes (Other than Income Taxes)",
+      "title": "Pipeline Taxes",
       "description": "Details taxes accrued and charged to Account 580, Pipeline Taxes, in the respondent's income account for the year, exclusive of income taxes. Reports separately: (A) state, local, and other taxes listed by state name with dollar amounts; and (B) U.S. government taxes by kind of tax. If an important adjustment was made in Account 580 for taxes applicable to a prior year, the full particulars must be disclosed in a footnote.",
       "final_report_year": null,
       "pudl_tables": [],
@@ -1068,7 +1070,7 @@
     {
       "schedule": "351",
       "page": "351",
-      "title": "Payments for Services Rendered by Other than Employees",
+      "title": "Payments for Services Rendered by Other Than Employees",
       "description": "Lists payments made during the year to individuals or organizations other than employees in exchange for services rendered to the oil pipeline company. Reports the name of each recipient, the nature of the services provided, and the amount paid. This schedule provides transparency about significant contracted services, consulting arrangements, legal services, and other professional services.",
       "final_report_year": null,
       "pudl_tables": [],

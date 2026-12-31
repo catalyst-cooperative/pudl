@@ -1,0 +1,33 @@
+name: skill-validator
+
+on:
+  pull_request:
+    paths:
+      - "skills/**"
+  push:
+    branches: [main]
+    paths:
+      - "skills/**"
+
+jobs:
+  skill-validator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          # Nothing to cache: this is not a Go project.
+          cache: false
+
+      - name: Install the latest skill-validator
+        run: go install github.com/agent-ecosystem/skill-validator/cmd/skill-validator@latest
+
+      # Annotate errors and warnings on the pull request and write the full
+      # report to the job summary. Only errors fail; exit code 2 means
+      # warnings alone.
+      - name: Check the skills
+        run: |
+          skill-validator check --skip=links --emit-annotations skills/ || [ $? -eq 2 ]
+          skill-validator check --skip=links -o markdown --per-file skills/ >> "$GITHUB_STEP_SUMMARY" || [ $? -eq 2 ]

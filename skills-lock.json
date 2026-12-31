@@ -1,5 +1,10 @@
 {
   "skills": {
+    "compile-ferc-metadata": {
+      "computedHash": "e5cb700810298b6b7c778a93f8ef118e026b4c84d5d6f08714b18e9918808aa9",
+      "source": ".",
+      "sourceType": "local"
+    },
     "dagster-expert": {
       "commit": "3706b270260a7effe6a9d54ba8653783e7e86e02",
       "computedHash": "7aa21f1c139f8cfddbfd7b3855badd81ac50466a6cde3ae80431003abbb0e7ba",

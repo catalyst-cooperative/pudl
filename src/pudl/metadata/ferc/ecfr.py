@@ -22,11 +22,12 @@ def _get(url: str) -> str:
     """GET a URL from the eCFR API and return its text.
 
     ``requests`` sends the ``Accept-Encoding: gzip`` header the API requires and
-    decompresses the response.
+    decompresses the response. The body is always UTF-8, so it is decoded explicitly:
+    ``response.text`` would guess Latin-1 and garble ``§`` if the response didn't say so.
     """
     response = requests.get(url, timeout=180)
     response.raise_for_status()
-    return response.text
+    return response.content.decode("utf-8")
 
 
 def latest_ecfr_date() -> str:

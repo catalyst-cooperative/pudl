@@ -53,6 +53,13 @@ Documentation
   :doc:`Form 1 <data_dictionaries/ferc1_schedules_accounts>`, generated from the
   compiled FERC metadata. Each schedule and account has its own link target. See PR
   :pr:`5875`.
+* Added the ``compile-ferc-metadata`` agent skill, which defines the annual update of
+  the compiled FERC charts of accounts and schedule indexes, with a table of sources and
+  an update log. Also added the ``ferc_schedule_worklist`` command, which lists the
+  schedules whose descriptions need review and checks that no others were edited. See
+  :ref:`ferc-account-schedule-metadata` and PR :pr:`5881`. A ``skill-validator``
+  pre-commit hook and workflow check the skills in ``skills/`` against the Agent Skills
+  specification.
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
