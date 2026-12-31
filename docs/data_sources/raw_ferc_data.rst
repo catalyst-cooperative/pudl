@@ -101,7 +101,7 @@ The unprocessed filings are archived on Zenodo under the concept DOIs on the for
 Finding your way around
 -----------------------
 
-Each form has hundreds of raw tables.
+Most of the forms have hundreds of raw tables.
 We have compiled each form's chart of accounts, and an index relating every schedule of
 the form to the raw tables that hold it, as JSON files published with the other outputs.
 See :ref:`access-ferc-metadata`.
@@ -116,7 +116,12 @@ Things to watch out for
 * **Revised and resubmitted filings.** The raw XBRL tables keep every version of every
   filing that FERC published, including revisions and resubmissions, so a naive
   aggregate can count the same facts more than once.
-  Keep the latest version of each filing and period.
+  Don't just keep the newest row for each period, since a later filing can leave out
+  values that an earlier one reported.
+  Instead take the most recent non-null value of each column, within each combination of
+  the table's primary key columns other than ``filing_name`` and ``publication_time``.
+  This is how we deduplicate the data we integrate into PUDL. See
+  :func:`pudl.transform.ferc.filter_for_freshest_data_xbrl`.
 * **The DBF and XBRL tables aren't the same shape.** The two eras divide the forms into
   different numbers of tables, with different names and columns.
   The schedule index maps both onto the form's schedules.
@@ -125,7 +130,7 @@ Things to watch out for
   We haven't reviewed the data quality of the forms that aren't integrated into PUDL.
 * **Schedule references don't always match the chart of accounts.** A schedule on the
   blank form can cite an account number that the regulations don't define.
-  The schedule index flags these as unconfirmed.
+  The schedule index leaves these references out.
 * **Coverage and format of older years varies by form.** The form pages give the
   first year of each era and note any years we haven't processed.
 
