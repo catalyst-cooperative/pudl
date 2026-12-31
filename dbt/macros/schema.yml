@@ -13,6 +13,27 @@ macros:
       - name: source_name
         type: string
         description: Name of dbt source corresponding to table. This should be either 'pudl' or 'ferceqr'. Defaults to 'pudl'
+  - name: quantile_constraint_results
+    description: Logic behind the expect_quantile_constraints data test. Returns one row per constraint with the observed quantile, its bounds, and whether it passes. Constraints with no data to check do not pass.
+    arguments:
+      - name: model
+        type: string
+        description: The table or model to check.
+      - name: column_name
+        type: string
+        description: Numeric column to check.
+      - name: constraints
+        type: any
+        description: List of constraints, each with a quantile and a min_value, a max_value, or both. If there's a group_by, a dictionary mapping each category to its own list of constraints, or to a dictionary that contains them as quantiles, and can have a description and provenance.
+      - name: weight_column
+        type: string
+        description: Optional numeric column to weight the records by. Without it, all records are weighted equally.
+      - name: row_condition
+        type: string
+        description: Optional SQL condition used to filter the records. Applies to all categories.
+      - name: group_by
+        type: string
+        description: Optional column identifying the category each set of constraints applies to. Categories that aren't listed in the constraints are ignored.
   - name: subcomponents_sum_to_total_check
     description: Logic behind the subcomponents_sum_to_total data test, which checks that subcomponent records sum to a reported total record within each group. Subcomponents and totals are identified by the values of one or more categorical columns.
     arguments:
