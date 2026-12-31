@@ -42,9 +42,30 @@ def account_label(form: str, account: str) -> str:
     return f"ferc{form}-account-{account}"
 
 
-def schedule_label(form: str, schedule: str) -> str:
-    """Return the label of a schedule's anchor."""
-    return f"ferc{form}-schedule-{schedule}"
+def schedule_label(form: str, rec: dict) -> str:
+    """Return the label of a schedule's anchor.
+
+    The label uses the page the schedule starts on. FERC reuses the pages of schedules it
+    drops, so a dropped schedule's label also has its final report year. Form 714's list
+    of schedules is the only schedule with no page.
+    """
+    label = f"ferc{form}-schedule-{rec['page'] or 'list'}"
+    if rec["final_report_year"]:
+        label += f"-{rec['final_report_year']}"
+    return label
+
+
+def schedule_title(rec: dict) -> str:
+    """Return a schedule's title, with the name or page number the form gives it."""
+    title = rst_escape(rec["title"])
+    if name := rec["schedule"]:
+        # Form 714's names already contain the word (Part II - Schedule 1).
+        title = f"{name if 'Schedule' in name else f'Schedule {name}'}: {title}"
+    elif rec["page"]:
+        title = f"Page {rec['page']}: {title}"
+    if rec["final_report_year"]:
+        title += f" (dropped after {rec['final_report_year']})"
+    return title
 
 
 def rst_escape(text: str | None) -> str:
@@ -155,25 +176,31 @@ def _schedules(
 ) -> list[dict[str, Any]]:
     out = []
     for rec in schedules:
-        unknown = sorted(set(rec["pudl_tables"]) - set(pudl_ref_names))
+        pudl_tables = {*rec["pudl_tables"], *rec["derived_pudl_tables"]}
+        unknown = sorted(pudl_tables - set(pudl_ref_names))
         if unknown:
-            raise ValueError(
-                f"Schedule {rec['schedule']} has unknown tables: {unknown}"
-            )
+            raise ValueError(f"{schedule_title(rec)} has unknown tables: {unknown}")
         other = {
             other_form: _account_refs(
                 other_form, accts, accounts.get(other_form, set())
             )
             for other_form, accts in rec["other_form_accounts"].items()
         }
-        title = f"Schedule {rec['schedule']}: {rst_escape(rec['title'])}"
         out.append(
             {
-                "label": schedule_label(form, rec["schedule"]),
-                "heading": heading(title, "^"),
+                "label": schedule_label(form, rec),
+                "heading": heading(schedule_title(rec), "^"),
+                # Forms 1, 2 and 6 name their schedules by page, so don't repeat it.
+                "page": rec["page"]
+                if rec["schedule"] and rec["schedule"] != rec["page"]
+                else None,
                 "description": rst_escape(rec["description"]),
                 "pudl_tables": ",\n".join(
                     _ref(name, pudl_ref_names[name]) for name in rec["pudl_tables"]
+                ),
+                "derived_pudl_tables": ",\n".join(
+                    _ref(name, pudl_ref_names[name])
+                    for name in rec["derived_pudl_tables"]
                 ),
                 "xbrl_tables": ",\n".join(
                     _link(name, f"{PREVIEW_URL}/ferc{form}_xbrl/{name}")
@@ -222,6 +249,7 @@ def form_page_context(form: str, pudl_ref_names: Mapping[str, str]) -> dict[str,
         "title": f"FERC Form {form} Schedules and Accounts",
         "schedules": _schedules(form, schedules, known, pudl_ref_names),
         "schedule_count": len(schedules),
+        "dropped_count": sum(1 for rec in schedules if rec["final_report_year"]),
         "charts": _charts(form, accounts),
         "account_count": len(accounts),
     }

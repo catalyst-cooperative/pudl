@@ -31,6 +31,35 @@ def test_form_page_context_has_accounts_only_where_charted(form):
     )
 
 
+def test_reused_pages_have_their_own_labels_and_titles():
+    """A dropped schedule is distinguished from the current one on the same page."""
+    schedules = {
+        s["label"]: s["heading"].splitlines()[0]
+        for s in form_page_context("1", PUDL_REF_NAMES)["schedules"]
+    }
+    assert "dropped" not in schedules["ferc1-schedule-429"]
+    assert schedules["ferc1-schedule-429-2001"].endswith("(dropped after 2001)")
+
+
+@pytest.mark.parametrize(
+    ("form", "label", "title", "page"),
+    [
+        ("1", "ferc1-schedule-204", "Schedule 204: ", None),
+        ("60", "ferc60-schedule-101", "Schedule I: ", "101"),
+        ("60", "ferc60-schedule-2", "Page 2: ", None),
+        ("714", "ferc714-schedule-2", "Part II - Schedule 1: ", "2"),
+        ("714", "ferc714-schedule-list", "List of Schedules", None),
+    ],
+)
+def test_schedules_use_the_names_on_the_form(form, label, title, page):
+    """Titles use the form's own names, and pages are given where they differ."""
+    schedules = {
+        s["label"]: s for s in form_page_context(form, PUDL_REF_NAMES)["schedules"]
+    }
+    assert schedules[label]["heading"].startswith(title)
+    assert schedules[label]["page"] == page
+
+
 def test_form_page_context_rejects_unknown_pudl_tables():
     """A schedule that cites a renamed PUDL table fails instead of linking nowhere."""
     with pytest.raises(ValueError, match="unknown tables"):

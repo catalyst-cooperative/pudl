@@ -12,7 +12,7 @@ documentation is built. See :ref:`access-ferc-metadata` to download them, and
 :doc:`/data_sources/ferc{{ form }}` for more about the form.
 
 Every schedule{% if charts %} and account{% endif %} has its own link target, so it
-can be linked to directly. The anchors are ``#ferc{{ form }}-schedule-<schedule>``
+can be linked to directly. The anchors are ``#ferc{{ form }}-schedule-<page>``
 {%- if charts %} and ``#ferc{{ form }}-account-<account>``{% endif %}, with any dots or
 underscores in the number written as hyphens.
 
@@ -22,16 +22,21 @@ Schedules
 ---------
 
 {% if form == "714" %}
-Schedules are identified by their XBRL schedule number.
+The form names its schedules by part and number.
+{% elif form == "60" %}
+The form names most of its schedules with Roman numerals, which are described on
+:doc:`/data_sources/ferc60`.
 {% else %}
 Schedules are identified by the page number of the blank form on which they begin, as
 in the form's own list of schedules.
 {% endif %}
-{% if form == "60" %}
-The blank form also labels its schedules with Roman numerals, which are described on
-:doc:`/data_sources/ferc60`.
+The form has {{ schedule_count - dropped_count }} schedules.
+{% if dropped_count %}
+Also listed are {{ dropped_count }} schedules that FERC has dropped, since the older raw
+data has them. FERC has reused some of their names and pages. The link target of a
+dropped schedule ends with the final year FERC required it, as in
+``#ferc{{ form }}-schedule-<page>-<year>``.
 {% endif %}
-The form has {{ schedule_count }} schedules.
 
 {% for s in schedules %}
 .. _{{ s.label }}:
@@ -40,11 +45,18 @@ The form has {{ schedule_count }} schedules.
 
 {{ s.description }}
 
+{% if s.page %}
+:Page: {{ s.page }}
+{% endif %}
 {% if s.pudl_tables %}
 :PUDL tables:
    {{ s.pudl_tables | indent(3) }}
-
 {% endif %}
+{% if s.derived_pudl_tables %}
+:PUDL tables combining other schedules:
+   {{ s.derived_pudl_tables | indent(3) }}
+{% endif %}
+
 {% if s.xbrl_tables or s.dbf_tables or s.accounts or s.other_form_accounts %}
 .. dropdown:: Raw tables and accounts
    :animate: fade-in
