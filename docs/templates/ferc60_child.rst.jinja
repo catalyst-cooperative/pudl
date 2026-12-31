@@ -56,19 +56,21 @@ SQLite databases are also available while they are being deprecated.
 See :doc:`Data Access </data_access>` for download links, and
 :doc:`Raw FERC Data <raw_ferc_data>` for how the DBF and XBRL reporting eras differ.
 
-The compiled schedule index covers all {{ ferc_schedules | length }} schedules of the
-form, and the chart of accounts has
+The compiled schedule index covers the
+{{ ferc_schedules | selectattr("final_report_year", "none") | list | length }} schedules of
+the current form and
+{{ ferc_schedules | rejectattr("final_report_year", "none") | list | length }} that FERC has
+dropped, and the chart of accounts has
 {{ ferc_accounts | rejectattr("implied") | list | length }} accounts.
 Both are published as JSON, which you can use to work out which raw tables hold a given
 piece of information.
 See :ref:`access-ferc-metadata`.
 
-The schedule index identifies each schedule by its page number (101, 103, 201 and so
-on).
-The form also calls the schedules Schedule I through Schedule XXI, and most DBF table
-names use those Roman numerals: ``f60_i_comp_bal`` holds Schedule I, which is on page
-101.
-The List of Schedules on page 2 of the blank form gives both for every schedule.
+The form identifies most schedules by a Roman numeral, Schedule I through Schedule XXI,
+and most DBF table names use those numerals: ``f60_i_comp_bal`` holds Schedule I, which
+starts on page 101.
+The schedule index gives both the name and the page of every schedule, as does the List
+of Schedules on page 2 of the blank form.
 {% endblock %}
 
 {% block respondents %}

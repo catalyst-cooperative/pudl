@@ -1350,7 +1350,7 @@ class DataSource(PudlMeta):
         download_paths = sorted(download_paths)
         # Compiled FERC charts of accounts and schedule indexes, where they exist.
         compiled = {
-            kind: json.loads(path.read_text(encoding="utf-8"))
+            kind: json.loads(path.read_text(encoding="utf-8"))[kind]
             for kind in ("accounts", "schedules")
             if (
                 path := pudl.PUDL_PACKAGE_DATA_PATH / self.name / f"{kind}.json"
