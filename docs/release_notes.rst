@@ -100,6 +100,11 @@ Developer Experience
   how it changes from year to year, and where unusual values come from. It also shows
   which errors some quantile constraints would catch, and suggests limits that leave
   enough room for normal changes. See issue :issue:`5945` and PR :pr:`5971`.
+  which errors some quantile constraints would catch, and how much room they leave for
+  normal changes. See issue :issue:`5945` and PR :pr:`5971`.
+* Added the ``generate-quantile-constraints`` agent skill, for choosing which columns
+  need quantile tests, and writing and checking their constraints. See issue
+  :issue:`5945` and PR :pr:`5948`.
 
 .. _release-v2026.12.0:
 
