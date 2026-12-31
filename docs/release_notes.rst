@@ -119,6 +119,10 @@ Developer Experience
   its history, largest contributors, and which mistakes it would catch. To use it, run
   ``marimo run devtools/dbt-distribution-ui/explore-quantile-tests.py`` in the ``dev``
   pixi environment. See issue :issue:`5967` and PR :pr:`5968`.
+* Added a Marimo notebook for editing our dbt quantile tests by dragging their limits in
+  charts of the data. To use it, run ``marimo edit`` on
+  ``devtools/dbt-distribution-ui/dbt-distribution-ui.py`` in the ``dev`` pixi
+  environment. See issue :issue:`5946` and PRs :pr:`5916,5920,5921`.
 
 .. _release-v2026.12.0:
 
