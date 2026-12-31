@@ -597,6 +597,7 @@ extend-select = ["NPY201"] # preview rule to easy migration to Numpy 2.0
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"] # Ignore unused imports
 "tests/*" = ["D"]
+"devtools/dbt-quantile-constraints/*" = ["ALL"] # Only for reviewing #5912
 
 [tool.ruff.lint.isort]
 known-first-party = ["pudl"]
