@@ -13,8 +13,8 @@ documentation is built. See :ref:`access-ferc-metadata` to download them, and
 
 Every schedule{% if charts %} and account{% endif %} has its own link target, so it
 can be linked to directly. The anchors are ``#ferc{{ form }}-schedule-<schedule>``
-{%- if charts %} and ``#ferc{{ form }}-account-<account>``, with any dots in an account
-number written as hyphens{% endif %}.
+{%- if charts %} and ``#ferc{{ form }}-account-<account>``{% endif %}, with any dots or
+underscores in the number written as hyphens.
 
 .. _ferc{{ form }}-schedules:
 

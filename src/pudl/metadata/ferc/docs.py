@@ -5,7 +5,8 @@ The data dictionary pages for each FERC form are generated from the compiled
 remain the only copy of the metadata. This module turns the records into the RST
 fragments and anchors the page template needs. Every schedule and account gets its own
 label, e.g. ``ferc1-schedule-204`` and ``ferc1-account-101.1``, so it can be linked
-individually.
+individually. Sphinx writes the dots and underscores in a label as hyphens in the HTML
+anchor (``#ferc1-account-101-1``).
 """
 
 import re
@@ -34,8 +35,6 @@ CHART_TITLES = {
     "service_company_property": "Service company property",
 }
 """Display titles for the charts of accounts, which are keyed by snake case names."""
-
-ACCOUNT_COLUMNS = ("Account", "Description", "Section", "Group", "Details")
 
 
 def account_label(form: str, account: str) -> str:
@@ -121,7 +120,6 @@ def _charts(form: str, accounts: list[dict]) -> list[dict[str, Any]]:
         out.append(
             {
                 "heading": heading(title, "^"),
-                "title": title,
                 "count": len(recs),
                 # One citation per chart is stated once; otherwise list it per account.
                 "cite": _cite_link(cites[0]) if len(cites) == 1 else None,
@@ -226,5 +224,4 @@ def form_page_context(form: str, pudl_ref_names: Mapping[str, str]) -> dict[str,
         "schedule_count": len(schedules),
         "charts": _charts(form, accounts),
         "account_count": len(accounts),
-        "account_columns": ACCOUNT_COLUMNS,
     }
