@@ -44,6 +44,9 @@
 
 ### Bug Fixes & Data Cleaning
 
+* Converted RUS Form 7 service interruption durations from hours to minutes for
+  2006 and 2007 in [core_rus7_\_yearly_service_interruptions](data_dictionaries/pudl_db.html.md#core-rus7-yearly-service-interruptions) and
+  [out_rus7_\_yearly_service_interruptions](data_dictionaries/pudl_db.html.md#out-rus7-yearly-service-interruptions). See [#5924](https://github.com/catalyst-cooperative/pudl/issues/5924).
 * Fixed incorrect and missing utility states in [core_eia860_\_scd_utilities](data_dictionaries/pudl_db.html.md#core-eia860-scd-utilities)
   and [out_eia_\_yearly_utilities](data_dictionaries/pudl_db.html.md#out-eia-yearly-utilities) from 2009 onward. Previously, the plant state
   on each EIA-860 ownership record counted as the operator’s state. See [#5917](https://github.com/catalyst-cooperative/pudl/issues/5917).

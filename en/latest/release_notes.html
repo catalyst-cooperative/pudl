@@ -19,7 +19,7 @@
 <link rel="alternate" type="text/markdown" title="Markdown version of this page" href="release_notes.html.md" />
 <link rel="alternate" type="text/markdown" href="release_notes.html.md">
 <link rel="describedby" href="llms.txt">
-    <title>PUDL Release Notes &#8212; PUDL 2026.12.1.dev28 documentation</title>
+    <title>PUDL Release Notes &#8212; PUDL 2026.12.1.dev29 documentation</title>
   
   
   
@@ -52,7 +52,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=aafd7ccb"></script>
+    <script src="_static/documentation_options.js?v=03bd08ad"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
@@ -143,8 +143,8 @@
       
     
     
-    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev28 documentation - Home"/>
-    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev28 documentation - Home"/>
+    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev29 documentation - Home"/>
+    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev29 documentation - Home"/>
   
   
 </a></div>
@@ -568,6 +568,9 @@ on 92 of them could never be exceeded. See PR <a class="reference external" href
 <section id="bug-fixes-data-cleaning">
 <h3>Bug Fixes &amp; Data Cleaning<a class="headerlink" href="#bug-fixes-data-cleaning" title="Link to this heading">#</a></h3>
 <ul class="simple">
+<li><p>Converted RUS Form 7 service interruption durations from hours to minutes for
+2006 and 2007 in <a class="reference internal" href="data_dictionaries/pudl_db.html#core-rus7-yearly-service-interruptions"><span class="std std-ref">core_rus7__yearly_service_interruptions</span></a> and
+<a class="reference internal" href="data_dictionaries/pudl_db.html#out-rus7-yearly-service-interruptions"><span class="std std-ref">out_rus7__yearly_service_interruptions</span></a>. See <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5924">#5924</a>.</p></li>
 <li><p>Fixed incorrect and missing utility states in <a class="reference internal" href="data_dictionaries/pudl_db.html#core-eia860-scd-utilities"><span class="std std-ref">core_eia860__scd_utilities</span></a>
 and <a class="reference internal" href="data_dictionaries/pudl_db.html#out-eia-yearly-utilities"><span class="std std-ref">out_eia__yearly_utilities</span></a> from 2009 onward. Previously, the plant state
 on each EIA-860 ownership record counted as the operator’s state. See <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5917">#5917</a>.</p></li>
