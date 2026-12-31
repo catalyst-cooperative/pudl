@@ -71,7 +71,7 @@ Bug Fixes & Data Cleaning
 * Kept EIA-923 records for plant-years with no ``utility_id_eia`` in the
   denormalized EIA-923 output and allocation tables instead of silently dropping
   them, and restored Elwood Energy's 2025 utility so its 2025 data is no longer
-  lost. See issue :issue:`5962` and PR :pr:`XXXX`.
+  lost. See issue :issue:`5962` and PR :pr:`5963`.
 
 Performance Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^
