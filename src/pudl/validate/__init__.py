@@ -5,6 +5,7 @@ validation framework and approach:
 
 * :mod:`pudl.validate.dbt` -- wrappers around dbt invocations for custom behavior
 * :mod:`pudl.validate.quality` -- bespoke data quality checking utilities
+* :mod:`pudl.validate.quantile_tests` -- how quantile tests are defined in our dbt schemas
 
 Submodules are exported here so callers can use the namespace-qualified idiom::
 

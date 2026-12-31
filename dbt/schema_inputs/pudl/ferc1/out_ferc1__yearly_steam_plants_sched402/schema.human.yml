@@ -206,14 +206,14 @@ models:
       - name: capability_ratio
         data_tests:
           - expect_quantile_constraints:
+              description: |-
+                Quantile 0.5 reduced from 0.9 to 0.85 in April 2025 to pass etl-fast. Keep an eye on it,
+                and investigate if it gets worse.
               arguments:
                 constraints:
                   - quantile: 0.5
                     min_value: 0.85
                     max_value: 0.98
-                    description: |-
-                      Quantile 0.5 reduced from 0.9 to 0.85 in April 2025 to pass etl-fast. Keep an eye on it,
-                      and investigate if it gets worse.
           - expect_quantile_constraints:
               description: XBRL data (post-2021) reports 0 capability for ~22% of plants, so we exclude.
               arguments:

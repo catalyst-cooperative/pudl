@@ -1,0 +1,221 @@
+"""How our ``expect_quantile_constraints`` dbt tests are written.
+
+The models define what a valid test looks like. None of this looks at the data that gets
+tested.
+"""
+
+import re
+from pathlib import Path
+from typing import Annotated, Any, Literal
+
+import yaml
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
+
+QUANTILE_TEST = "expect_quantile_constraints"
+"""The name of the generic dbt test that checks weighted quantiles."""
+
+
+def _unwrap_description(description: str | None) -> str | None:
+    """Undo the line wrapping that's added when a description is saved.
+
+    Blank lines still separate paragraphs.
+    """
+    paragraphs = re.split(r"\n\s*\n", (description or "").strip())
+    return "\n\n".join(" ".join(p.split()) for p in paragraphs) or None
+
+
+Description = Annotated[str | None, AfterValidator(_unwrap_description)]
+
+
+class QuantileConstraint(BaseModel):
+    """The range of values that we expect one quantile of a distribution to have."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    quantile: float = Field(ge=0, le=1)
+    min_value: float | None = None
+    max_value: float | None = None
+
+    @model_validator(mode="after")
+    def check_bounds(self):
+        """There has to be something to check, and it has to be possible to pass."""
+        if self.min_value is None and self.max_value is None:
+            raise ValueError(
+                f"Quantile {self.quantile} needs a min_value, a max_value, or both."
+            )
+        if (
+            self.min_value is not None
+            and self.max_value is not None
+            and self.min_value > self.max_value
+        ):
+            raise ValueError(
+                f"Quantile {self.quantile} has a min_value ({self.min_value}) that's "
+                f"greater than its max_value ({self.max_value})."
+            )
+        return self
+
+
+class Provenance(BaseModel):
+    """Where some quantile constraints came from, if we know."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    source: Literal["manual", "programmatic", "llm"]
+    model: str | None = None
+    """ID of the LLM that wrote the constraints."""
+    skill_version: str | None = None
+    """When the skill that the LLM used was last committed. None if it didn't use it."""
+    edited: bool = False
+    """Whether someone has changed the constraints since they were generated."""
+
+    @model_validator(mode="after")
+    def check_source(self):
+        """Only an LLM has a model and a skill, and we always want to know the model."""
+        if self.source == "llm" and not self.model:
+            raise ValueError("Constraints from an llm need the ID of the model.")
+        if self.source != "llm" and (self.model or self.skill_version):
+            raise ValueError("Only an llm can have a model or skill_version.")
+        if self.source == "manual" and self.edited:
+            raise ValueError("Only generated constraints can be marked as edited.")
+        return self
+
+
+class CategoryMetadata(BaseModel):
+    """Information about the constraints on one category, for people to read."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    description: Description = None
+    provenance: Provenance | None = None
+
+
+def split_metadata(contents: list | dict) -> tuple[dict, dict]:
+    """Separate the constraints in a dbt schema file from each category's metadata.
+
+    Returns:
+        The list of constraints on each category, and the metadata of the ones that have
+        any. If there aren't any categories, the only key is None.
+    """
+    if not isinstance(contents, dict):
+        return {None: contents}, {}
+    constraints, category_metadata = {}, {}
+    for category, value in contents.items():
+        if isinstance(value, dict):
+            metadata = dict(value)
+            constraints[category] = metadata.pop("quantiles", [])
+            category_metadata[category] = metadata
+        else:
+            constraints[category] = value
+    return constraints, category_metadata
+
+
+class QuantileTest(BaseModel):
+    """One ``expect_quantile_constraints`` test, as defined in ``schema.human.yml``.
+
+    ``constraints`` maps each category to its list of constraints. If there's no
+    ``group_by``, the only key is ``None``. In the file, a category can also have
+    metadata, which we keep separately in ``category_metadata``.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    table: str
+    """The table or dbt model whose column is being tested."""
+    column: str
+    name: str | None = None
+    description: Description = None
+    config: dict[str, Any] | None = None
+    weight_column: str | None = None
+    row_condition: str | None = None
+    group_by: str | None = None
+    constraints: dict[str | None, list[QuantileConstraint]]
+    category_metadata: dict[str, CategoryMetadata] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def check_categories(self):
+        """Categories only make sense if we know which column they're in."""
+        if not self.constraints or not all(self.constraints.values()):
+            raise ValueError("A quantile test needs at least one constraint.")
+        if self.group_by is None and set(self.constraints) != {None}:
+            raise ValueError("Constraints have categories but no group_by.")
+        if self.group_by is not None and None in self.constraints:
+            raise ValueError(f"Every constraint needs a category from {self.group_by}.")
+        if unknown := set(self.category_metadata) - set(self.constraints):
+            raise ValueError(f"Categories have metadata but no constraints: {unknown}")
+        return self
+
+    @model_validator(mode="after")
+    def check_provenance(self):
+        """The provenance of a whole test is in its dbt config."""
+        if provenance := ((self.config or {}).get("meta") or {}).get("provenance"):
+            Provenance.model_validate(provenance)
+        return self
+
+    @classmethod
+    def from_dbt(cls, table: str, column: str, definition: dict) -> QuantileTest:
+        """Interpret the contents of a test in a dbt schema file."""
+        arguments = dict(definition["arguments"])
+        constraints, category_metadata = split_metadata(arguments.pop("constraints"))
+        other = {k: v for k, v in definition.items() if k != "arguments"}
+        return cls.model_validate(
+            {
+                "table": table,
+                "column": column,
+                "constraints": constraints,
+                "category_metadata": category_metadata,
+                **other,
+                **arguments,
+            }
+        )
+
+    def to_dbt(self) -> dict[str, Any]:
+        """Convert to the contents of a test in a dbt schema file."""
+        constraints = {}
+        for category, category_constraints in self.constraints.items():
+            contents = [c.model_dump(exclude_none=True) for c in category_constraints]
+            if category in self.category_metadata:
+                metadata = self.category_metadata[category]
+                if metadata := metadata.model_dump(exclude_defaults=True):
+                    contents = {**metadata, "quantiles": contents}
+            constraints[category] = contents
+        arguments = {
+            "weight_column": self.weight_column,
+            "row_condition": self.row_condition,
+            "group_by": self.group_by,
+            "constraints": constraints if self.group_by else constraints[None],
+        }
+        definition = {
+            "name": self.name,
+            "description": self.description,
+            "config": self.config,
+            "arguments": {k: v for k, v in arguments.items() if v is not None},
+        }
+        return {k: v for k, v in definition.items() if v is not None}
+
+
+def _iter_dbt_tables(schema: dict | None):
+    """Iterate over all the source tables and models in a dbt schema."""
+    for source in (schema or {}).get("sources") or []:
+        yield from source.get("tables") or []
+    yield from (schema or {}).get("models") or []
+
+
+def _get_quantile_tests(schema: dict | None) -> list[QuantileTest]:
+    return [
+        QuantileTest.from_dbt(table["name"], column["name"], data_test[QUANTILE_TEST])
+        for table in _iter_dbt_tables(schema)
+        for column in table.get("columns") or []
+        for data_test in column.get("data_tests") or []
+        if isinstance(data_test, dict) and QUANTILE_TEST in data_test
+    ]
+
+
+def load_quantile_tests(dbt_root: Path) -> dict[Path, list[QuantileTest]]:
+    """Read all of our quantile tests, organized by the file that defines them."""
+    tests = {}
+    for path in sorted((dbt_root / "schema_inputs").glob("**/schema.human.yml")):
+        text = path.read_text()
+        # Parsing YAML is slow, and most tables don't have any quantile tests.
+        if QUANTILE_TEST in text:
+            tests[path] = _get_quantile_tests(yaml.safe_load(text))
+    return tests
