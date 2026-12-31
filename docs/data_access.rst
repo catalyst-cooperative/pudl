@@ -838,7 +838,16 @@ Their download links are in the tables above.
   eCFR citation.
 * ``ferc{N}_schedules.json`` (Forms 1, 2, 6, 60 and 714): every schedule of the form,
   with its title, a description, the XBRL, DBF and PUDL tables that hold its data, and
-  the FERC accounts it reports.
+  the FERC accounts it cites. It includes the schedules FERC has dropped, with the final
+  year each was required.
+
+A JSON Schema for each kind of file describes every field, and is the same for all the
+forms:
+
+* `ferc_accounts.schema.json
+  <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc_accounts.schema.json>`__
+* `ferc_schedules.schema.json
+  <https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc_schedules.schema.json>`__
 
 See :ref:`ferc-account-schedule-metadata` for how they are compiled.
 
