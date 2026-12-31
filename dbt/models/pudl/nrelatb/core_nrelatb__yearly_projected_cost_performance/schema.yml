@@ -19,6 +19,11 @@ sources:
           - name: technology_description_detail_1
           - name: technology_description_detail_2
           - name: capacity_factor
+            data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 1.0
           - name: capex_per_kw
           - name: capex_overnight_per_kw
           - name: capex_overnight_additional_per_kw

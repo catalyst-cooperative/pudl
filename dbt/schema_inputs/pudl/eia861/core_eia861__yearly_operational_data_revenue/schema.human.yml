@@ -10,8 +10,8 @@ sources:
         columns:
           - name: revenue
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
                     row_condition: revenue_class != 'credits_or_adjustments'
-                    error_if: ">764" # Relatively high, worth investigating
+                    error_if: ">796" # Relatively high, worth investigating
