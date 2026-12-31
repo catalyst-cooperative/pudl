@@ -12,6 +12,9 @@ from conftest import (
     run_notebook,
 )
 
+from pudl.validate import quantile_tests as qt
+from pudl.validate import quantile_drafts as qd
+
 
 def explore(directory, log=False, choices=None, **location):
     """Run the notebook as if the user had chosen something."""
@@ -121,3 +124,22 @@ def test_row_condition(project):
     found = explore(project.notebooks, table=TABLE, column="sulfur_content_pct")
     assert found["test_name"] == UNGROUPED_TEST
     assert found["by_year"]["value"].min() > 0
+
+
+def test_unsaved_edits(project):
+    """Edits that haven't been saved in the other notebook are shown too."""
+    key = (TABLE, COLUMN, "energy_source_code", GROUPED_TEST)
+    test = qt.QuantileTest(
+        table=TABLE,
+        column=COLUMN,
+        name=GROUPED_TEST,
+        group_by="energy_source_code",
+        constraints={"NG": [qt.QuantileConstraint(quantile=0.5, min_value=7)]},
+    )
+    qd.store_draft(
+        project.drafts, key, qd.QuantileTestDraft.from_notebook(key, {}, test)
+    )
+    found = explore(project.notebooks, table=TABLE, column=COLUMN)
+    assert found["unsaved"] == {key}
+    assert found["category"] == "NG"
+    assert found["results"]["passes"].to_list() == [False]
