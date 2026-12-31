@@ -139,6 +139,7 @@ keep_generated_files = "PUDL_DOCS_KEEP_GENERATED_FILES" in os.environ
 redirects = {
     "data_dictionary": "data_dictionaries/pudl_db.html",
     "data_sources/wip_future": "future_data.html",
+    "data_sources/other_data": "raw_ferc_data.html",
     "bibliography": "citations_media/index.html",
     "cite": "citations_media/how_to_cite_pudl.html",
 }
@@ -319,6 +320,9 @@ INCLUDED_SOURCES = [
     "eia930",
     "eiaaeo",
     "ferc1",
+    "ferc2",
+    "ferc6",
+    "ferc60",
     "ferc714",
     "ferceqr",
     "epacems",
