@@ -230,6 +230,17 @@ def _compress_sqlite_file(sqlite_file: Path) -> None:
     logger.info(f"Compressed {sqlite_file.name}")
 
 
+def _write_ferc_metadata(local_path: Path) -> None:
+    """Write the compiled FERC accounts, schedules and their JSON Schemas.
+
+    They go next to the raw FERC datapackage descriptors they describe.
+    """
+    for name, source in published_metadata_files().items():
+        shutil.copyfile(source, local_path / name)
+    for name, schema in json_schemas().items():
+        (local_path / name).write_text(json.dumps(schema, indent=2) + "\n")
+
+
 def download_build_outputs(local_path: Path, build_path: UPath) -> None:
     """Download raw ETL build outputs from builds.catalyst.coop to local disk.
 
@@ -333,12 +344,7 @@ def prepare_outputs_for_distribution(local_path: Path, build_path: UPath) -> Non
     # Remove parquet directory
     shutil.rmtree(pudl_parquet_dir)
 
-    # Publish the compiled FERC charts of accounts and schedule indexes next to the
-    # raw FERC datapackage descriptors they describe.
-    for name, source in published_metadata_files().items():
-        shutil.copyfile(source, local_path / name)
-    for name, schema in json_schemas().items():
-        (local_path / name).write_text(json.dumps(schema, indent=2) + "\n")
+    _write_ferc_metadata(local_path)
 
     # Compress SQLite databases in parallel. zlib (used by ZIP_DEFLATED) releases
     # the GIL during actual compression, and each file is fully independent, so a
