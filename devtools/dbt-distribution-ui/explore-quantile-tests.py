@@ -43,6 +43,7 @@ def import_pudl():
     from pudl import PUDL_DBT_PATH
     from pudl.validate import distributions as dist
     from pudl.validate import quantile_tests as qt
+    from pudl.validate import quantile_drafts as qd
     from pudl.validate import quantile_generation as qg
     from pudl.validate import distribution_summaries as ds
     from pudl.validate import quantile_checks as qc
@@ -64,6 +65,7 @@ def import_pudl():
         get_axis_title,
         hide_widgets,
         qc,
+        qd,
         qg,
         qm,
         qt,
@@ -103,7 +105,7 @@ def intro(mo):
                         - **Charts:** move the mouse over anything to see its numbers. Drag across a chart
                           to zoom in, and double-click to see everything again.
                         - **Tests:** these are the `expect_quantile_constraints` tests in our dbt schema
-                          files.
+                          files, and any unsaved edits from the notebook for editing them.
                         """
                     )
                 }
@@ -192,14 +194,27 @@ def follow_link(open_link, page_address):
 
 
 @app.cell(column=0, hide_code=True)
-def load_tests(PUDL_DBT_PATH, get_version, qt):
-    get_version()
+def watch_drafts(mo):
+    # The notebook for editing tests keeps its unsaved edits here.
+    drafts_file = mo.watch.file(mo.notebook_dir() / "drafts.json")
+    return (drafts_file,)
 
-    tests = {}  # Every test, by its location and name
-    for _tests in qt.load_quantile_tests(PUDL_DBT_PATH).values():
-        for _name, _test in qt.name_quantile_tests(_tests).items():
+
+@app.cell(column=0, hide_code=True)
+def load_tests(PUDL_DBT_PATH, drafts_file, get_version, mo, qd, qt):
+    get_version()
+    drafts_file.exists()  # Run this again whenever that file changes.
+
+    tests = {}  # Every test that's saved or unsaved, by its location and name
+    for _saved_tests in qt.load_quantile_tests(PUDL_DBT_PATH).values():
+        for _name, _test in qt.name_quantile_tests(_saved_tests).items():
             tests[(_test.table, _test.column, _test.group_by, _name)] = _test
-    return (tests,)
+    unsaved = set()
+    for _key, _draft in qd.load_drafts(mo.notebook_dir() / "drafts.json").items():
+        if _draft.definition:
+            tests[_key] = _draft.to_test()
+            unsaved.add(_key)
+    return tests, unsaved
 
 
 @app.cell(column=0, hide_code=True)
@@ -253,6 +268,7 @@ def choose_test(
     test_key,
     test_name,
     tests,
+    unsaved,
 ):
     _names = ("table", "column", "group_by", "test", "category")
     code_names = tc.get_code_names(table, group_by)
@@ -314,6 +330,11 @@ def choose_test(
             ),
             # Most places only have one test.
             *([test_picker] if len(location_options["test"]) > 1 else []),
+            *(
+                [mo.callout("This test has unsaved edits, which are included here.")]
+                if test_key in unsaved
+                else []
+            ),
         ],
         gap=0.5,
     )

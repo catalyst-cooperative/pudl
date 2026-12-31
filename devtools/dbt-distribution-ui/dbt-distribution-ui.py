@@ -69,6 +69,14 @@ def import_helpers():
 
 
 @app.cell(column=0, hide_code=True)
+def link_to_explorer():
+    # This starts the notebook for exploring tests the first time that it makes a link.
+    from explorer_server import get_explorer_link
+
+    return (get_explorer_link,)
+
+
+@app.cell(column=0, hide_code=True)
 def intro(PUDL_DBT_PATH, PudlPaths, mo):
     mo.vstack(
         [
@@ -1976,7 +1984,9 @@ def prepare_chart(
     dist,
     distribution,
     draft_key,
+    get_explorer_link,
     group_by,
+    mo,
     np,
     pl,
     qg,
@@ -2074,6 +2084,14 @@ def prepare_chart(
             "explanation": _metadata.description,
             "provenance": qg.describe_provenance(_metadata.provenance)
             or "There's no record of how these were made",
+            # The other notebook only shows distributions that have constraints.
+            "explore_url": get_explorer_link(
+                *draft_key,
+                category,
+                mode="edit" if mo.app_meta().mode == "edit" else "run",
+            )
+            if rows
+            else None,
             # Only the last chart that was changed shows a button to undo that.
             "can_undo": bool(undo_steps) and undo_steps[-1]["category"] == category,
         }
