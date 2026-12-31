@@ -284,6 +284,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "sulfur_content_pct",
                 "ash_content_pct",
                 "data_maturity",
+                "reporting_frequency_code_boiler",
             ],
             "primary_key": [
                 "plant_id_eia",
@@ -327,6 +328,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "sulfur_content_pct",
                 "ash_content_pct",
                 "data_maturity",
+                "reporting_frequency_code_boiler",
             ],
             "primary_key": [
                 "plant_id_eia",
@@ -370,6 +372,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "sulfur_content_pct",
                 "ash_content_pct",
                 "data_maturity",
+                "reporting_frequency_code_boiler",
             ],
             "primary_key": [
                 "plant_id_eia",

@@ -265,23 +265,9 @@ def _out_eia__yearly_generators(
     )
     out_df = pd.merge(out_df, pu_eia, on=["report_date", "plant_id_eia"], how="left")
 
-    # Merge in the unit_id_pudl assigned to each generator in the BGA process
-    # Pull the BGA table and make it unit-generator only:
-    out_df = pd.merge(
-        out_df,
-        core_eia860__assn_boiler_generator[
-            [
-                "report_date",
-                "plant_id_eia",
-                "generator_id",
-                "unit_id_pudl",
-                "bga_source",
-            ]
-        ].drop_duplicates(),
-        on=["report_date", "plant_id_eia", "generator_id"],
-        how="left",
-        validate="m:1",
-    )
+    # unit_id_pudl comes from core_eia860__scd_generators, which also covers
+    # boilerless generators; the BGA table only contributes bga_source.
+    out_df = merge_bga_source(out_df, core_eia860__assn_boiler_generator)
 
     # In order to be able to differentiate between single and multi-fuel
     # plants, we need to count how many different simple energy sources there
@@ -719,6 +705,56 @@ def fill_generator_technology_description(gens_df: pd.DataFrame) -> pd.DataFrame
         )
 
     return out_df
+
+
+def merge_bga_source(
+    gens: pd.DataFrame, core_eia860__assn_boiler_generator: pd.DataFrame
+) -> pd.DataFrame:
+    """Merge ``bga_source`` onto generators, checking ``unit_id_pudl`` agrees.
+
+    ``gens`` already carries ``unit_id_pudl`` from
+    :ref:`core_eia860__scd_generators`, which covers boilerless generators that
+    :ref:`core_eia860__assn_boiler_generator` can't represent (see
+    `#5778 <https://github.com/catalyst-cooperative/pudl/issues/5778>`__). Both
+    tables' ``unit_id_pudl`` come from the same graph computation in
+    :func:`pudl.transform.eia._assign_unit_ids_from_bga_graph`, so wherever the BGA
+    table has a value for a generator-year, the two must be identical. We check that
+    instead of silently keeping one copy, so the tables can't drift apart unnoticed.
+
+    Args:
+        gens: generator-year records with ``report_date``, ``plant_id_eia``,
+            ``generator_id`` and ``unit_id_pudl`` columns.
+        core_eia860__assn_boiler_generator: the boiler generator association table.
+
+    Returns:
+        ``gens`` with a ``bga_source`` column added.
+
+    Raises:
+        AssertionError: if any generator-year's ``unit_id_pudl`` in the BGA table
+            differs from (or is missing in) ``gens``.
+    """
+    idx_gens = ["report_date", "plant_id_eia", "generator_id"]
+    bga_gens = core_eia860__assn_boiler_generator.loc[
+        :, idx_gens + ["unit_id_pudl", "bga_source"]
+    ].drop_duplicates()
+    gens = pd.merge(
+        gens,
+        bga_gens,
+        on=idx_gens,
+        how="left",
+        validate="m:1",
+        suffixes=("", "_bga"),
+    )
+    mismatched = gens.unit_id_pudl_bga.notna() & (
+        gens.unit_id_pudl.ne(gens.unit_id_pudl_bga).fillna(True)
+    )
+    if mismatched.any():
+        raise AssertionError(
+            "unit_id_pudl in core_eia860__assn_boiler_generator disagrees with "
+            f"core_eia860__scd_generators for {mismatched.sum()} generator-years:\n"
+            f"{gens.loc[mismatched, idx_gens + ['unit_id_pudl', 'unit_id_pudl_bga']]}"
+        )
+    return gens.drop(columns="unit_id_pudl_bga")
 
 
 #######################################################################################

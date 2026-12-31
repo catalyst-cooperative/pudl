@@ -7,6 +7,13 @@ sources:
           - foreign_key:
               arguments:
                 fk_column_names:
+                  - reporting_frequency_code_boiler
+                pk_table_name: source('pudl', 'core_eia__codes_reporting_frequencies')
+                pk_column_names:
+                  - code
+          - foreign_key:
+              arguments:
+                fk_column_names:
                   - data_maturity
                 pk_table_name: source('pudl', 'core_pudl__codes_data_maturities')
                 pk_column_names:
@@ -169,6 +176,12 @@ sources:
           - name: fuel_consumed_mmbtu
           - name: sulfur_content_pct
             data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 10.0
+                  config:
+                    error_if: ">13"
               - expect_quantile_constraints:
                   arguments:
                     row_condition: fuel_type_code_pudl='coal'
@@ -180,6 +193,12 @@ sources:
                     weight_column: fuel_consumed_units
           - name: ash_content_pct
             data_tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  arguments:
+                    min_value: 0.0
+                    max_value: 25.0
+                  config:
+                    error_if: ">500"
               - expect_quantile_constraints:
                   arguments:
                     row_condition: energy_source_code='BIT'
@@ -213,3 +232,4 @@ sources:
                         max_value: 20.0
                     weight_column: fuel_consumed_units
           - name: data_maturity
+          - name: reporting_frequency_code_boiler
