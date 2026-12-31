@@ -81,6 +81,49 @@ sources:
                     max_value: 1.0
                   config:
                     error_if: ">1534"
+              - expect_quantile_constraints:
+                  name: out_ferc1__yearly_steam_plants_sched402__capacity_factor__plant_type__quantiles
+                  description: |-
+                    About a third of combustion turbines (by capacity) have values below 0.001, mostly
+                    because their capacity is in kW. Around 260 records of all types have generation that is
+                    1,000x too small. See issues 5913 and 5950. These are included so that the test would
+                    notice if there were more of them. Small negative values are probably plants that used
+                    more power than they generated.
+                  arguments:
+                    weight_column: capacity_mw
+                    row_condition: capacity_factor <> 0
+                    group_by: plant_type
+                    constraints:
+                      steam:
+                        - quantile: 0.07
+                          min_value: 0.03
+                        - quantile: 0.75
+                          min_value: 0.6
+                          max_value: 0.775
+                        - quantile: 0.95
+                          max_value: 0.9
+                      combustion_turbine:
+                        - quantile: 0.63
+                          min_value: 0.02
+                          max_value: 0.1
+                        - quantile: 0.85
+                          max_value: 0.45
+                      combined_cycle:
+                        - quantile: 0.05
+                          min_value: 0.01
+                        - quantile: 0.68
+                          min_value: 0.485
+                          max_value: 0.665
+                        - quantile: 0.95
+                          max_value: 0.84
+                      nuclear:
+                        - quantile: 0.087
+                          min_value: 0.45
+                        - quantile: 0.5
+                          min_value: 0.78
+                          max_value: 0.9
+                        - quantile: 0.95
+                          max_value: 0.975
           - name: capacity_mw
             data_tests:
               - expect_quantile_constraints:
@@ -215,23 +258,6 @@ models:
                 max_value: 1.0
               config:
                 error_if: ">1534"
-          - expect_quantile_constraints:
-              name: validate_ferc1__yearly_steam_plants_sched402__capacity_factor__quantiles
-              description: |-
-                Plants have been running less over time. The median for a single year fell from above
-                0.6 in 2002-2008 to around 0.3 in 2021-2024, so the median across all years is falling
-                slowly too. Lowered the minimum for quantile 0.5 from 0.5 to 0.45 in December 2026, when
-                the actual value was 0.509.
-              arguments:
-                row_condition: capacity_factor>0.05
-                constraints:
-                  - quantile: 0.5
-                    min_value: 0.45
-                  - quantile: 0.95
-                    max_value: 0.9
-                  - quantile: 0.7
-                    min_value: 0.6
-                    max_value: 0.8
       - name: water_limited_ratio
         data_tests:
           - expect_quantile_constraints:
