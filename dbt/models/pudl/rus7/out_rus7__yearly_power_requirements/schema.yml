@@ -22,12 +22,12 @@ sources:
           - name: state
           - name: electric_sales_revenue
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: transmission_revenue
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: other_electric_revenue
@@ -40,22 +40,22 @@ sources:
                   description: Commonly violated (~5% of data).
           - name: purchases_and_generation_cost
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: electric_sales_mwh
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: own_use_mwh
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: purchased_mwh
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: generated_mwh
@@ -68,12 +68,12 @@ sources:
                   description: VA0039 reports 4 negative generations, two other companies in 2006. Investigate.
           - name: interchange_mwh
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: peak_mw
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: is_peak_coincident

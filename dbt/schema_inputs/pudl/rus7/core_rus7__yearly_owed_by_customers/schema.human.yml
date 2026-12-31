@@ -21,4 +21,4 @@ sources:
                   arguments:
                     min_value: 0.0
                   config:
-                    error_if: ">176"
+                    error_if: ">44"

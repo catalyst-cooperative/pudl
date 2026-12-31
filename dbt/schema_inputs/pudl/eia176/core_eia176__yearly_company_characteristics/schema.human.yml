@@ -42,11 +42,11 @@ sources:
                     error_if: ">13"
           - name: customer_choice_residential_eligible
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: customer_choice_residential_participating
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0

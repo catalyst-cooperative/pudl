@@ -47,9 +47,9 @@ New Data Tests & Validations
   See PR :pr:`5899`.
 * Added 0-100 bounds tests for percentage columns in PUDL tables. See PR :pr:`5902`.
 * Replaced ``expect_column_min_to_be_between`` with
-  ``expect_column_values_to_be_between`` in the 92 tests that set an ``error_if`` row
-  limit. The minimum test returns at most one row, so those limits could never be
-  exceeded. See PR :pr:`5949`.
+  ``expect_column_values_to_be_between`` in 353 tests that check every value of a
+  column. The minimum test returns at most one row, so the ``error_if`` row limits set
+  on 92 of them could never be exceeded. See PR :pr:`5949`.
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^

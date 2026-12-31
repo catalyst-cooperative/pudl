@@ -24,18 +24,18 @@ sources:
                     error_if: ">1"
           - name: annual_total_cost
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: customer_class
           - name: energy_efficiency_annual_actual_peak_reduction_mw
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: energy_efficiency_annual_direct_cost
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: energy_efficiency_annual_effects_mwh
@@ -52,22 +52,22 @@ sources:
                     error_if: ">1"
           - name: energy_efficiency_incremental_actual_peak_reduction_mw
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: energy_efficiency_incremental_effects_mwh
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: load_management_annual_actual_peak_reduction_mw
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: load_management_annual_direct_cost
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: load_management_annual_effects_mwh
@@ -78,12 +78,12 @@ sources:
                     error_if: ">10"
           - name: load_management_annual_incentive_cost
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: load_management_annual_potential_peak_reduction_mw
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: load_management_incremental_actual_peak_reduction_mw
@@ -107,14 +107,14 @@ sources:
           - name: nerc_region
           - name: price_responsiveness_customers
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: report_date
           - name: state
           - name: time_responsiveness_customers
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
           - name: utility_id_eia

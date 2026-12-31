@@ -13,7 +13,7 @@ sources:
         columns:
           - name: customers
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
                     row_condition: utility_id_eia != 99999
@@ -23,11 +23,11 @@ sources:
                   arguments:
                     min_value: 0.0
                     row_condition: utility_id_eia != 99999
-                    error_if: ">30"
+                    error_if: ">2"
           - name: sales_revenue
             data_tests:
               - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
                     row_condition: utility_id_eia != 99999
-                    error_if: ">300" # Relatively large, worth investigating
+                    error_if: ">20"
