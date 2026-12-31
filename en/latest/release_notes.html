@@ -19,7 +19,7 @@
 <link rel="alternate" type="text/markdown" title="Markdown version of this page" href="release_notes.html.md" />
 <link rel="alternate" type="text/markdown" href="release_notes.html.md">
 <link rel="describedby" href="llms.txt">
-    <title>PUDL Release Notes &#8212; PUDL 2026.12.1.dev27 documentation</title>
+    <title>PUDL Release Notes &#8212; PUDL 2026.12.1.dev28 documentation</title>
   
   
   
@@ -52,7 +52,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=088a8d8c"></script>
+    <script src="_static/documentation_options.js?v=aafd7ccb"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
@@ -143,8 +143,8 @@
       
     
     
-    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev27 documentation - Home"/>
-    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev27 documentation - Home"/>
+    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev28 documentation - Home"/>
+    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev28 documentation - Home"/>
   
   
 </a></div>
@@ -587,6 +587,9 @@ generator-level output tables. See <a class="reference external" href="https://g
 <li><p>Reverted EIA-860 2025’s apparent split of Elwood Energy (<code class="docutils literal notranslate"><span class="pre">plant_id_eia</span></code> 55199)
 into a new plant, MPH Elwood (69979), since EPA CEMS, EIA-923, and EIA-860M
 still report all nine turbines under 55199. See <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5877">#5877</a> and <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5878">#5878</a>.</p></li>
+<li><p>Corrected ten historical steam plant capacities in FERC Form 1 Schedule 402,
+including eight apparent unit errors and two apparent transcription errors.
+See issue <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5913">#5913</a> and PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5938">#5938</a>.</p></li>
 </ul>
 </section>
 <section id="performance-improvements">
