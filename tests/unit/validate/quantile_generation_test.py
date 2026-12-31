@@ -3,6 +3,7 @@
 import re
 import subprocess  # noqa: S404
 
+import pytest
 import yaml
 
 from pudl import PUDL_DBT_PATH
@@ -10,6 +11,87 @@ from pudl.validate import quantile_generation as qg
 from pudl.validate import quantile_tests as qt
 
 LLM = qt.Provenance(source="llm", model="test-1", skill_version="2026-12-28")
+OLD_ROWS = [
+    {"category": "a", "quantile": 0.5, "min_value": 1, "max_value": 2},
+    {"category": "b", "quantile": 0.5, "min_value": 3, "max_value": 4},
+]
+
+
+@pytest.mark.parametrize(
+    "old,edited,expected",
+    [
+        (None, False, qt.Provenance(source="programmatic")),  # A new category
+        (LLM, False, LLM),  # No change
+        (LLM, True, LLM.model_copy(update={"edited": True})),
+        (qt.Provenance(source="manual"), True, qt.Provenance(source="manual")),
+    ],
+)
+def test_update_provenance(old, edited, expected):
+    """Generated constraints are marked if they're edited."""
+    metadata: qg.Metadata = {
+        "a": qt.CategoryMetadata(description="Why", provenance=old)
+    }
+    new_rows = [OLD_ROWS[0] | ({"min_value": 0} if edited else {})]
+    result = qg.update_provenance(
+        OLD_ROWS[:1] if old else [], new_rows, metadata, "programmatic"
+    )
+    assert result == {"a": qt.CategoryMetadata(description="Why", provenance=expected)}
+
+
+def test_update_unknown_provenance():
+    """If we don't know where constraints came from, editing them doesn't change that."""
+    new_rows = [OLD_ROWS[0] | {"min_value": 0}, {"category": "c", "quantile": None}]
+    assert qg.update_provenance(OLD_ROWS, new_rows, {}, "manual") == {}
+
+
+def make_test(categories: list, metadata: dict, config: dict | None = None):
+    """Make a test that has the same constraint on every category."""
+    return qt.QuantileTest(
+        table="t",
+        column="x",
+        group_by=None if None in categories else "g",
+        constraints={
+            c: [qt.QuantileConstraint(quantile=0, min_value=1)] for c in categories
+        },
+        category_metadata=metadata,
+        config=config,
+    )
+
+
+@pytest.mark.parametrize(
+    "test",
+    [
+        make_test(["a"], {}),
+        make_test(["a", "b"], {"a": qt.CategoryMetadata(provenance=LLM)}),
+        make_test(
+            ["a", "b"],
+            {"a": qt.CategoryMetadata(description="Why")},
+            {"severity": "warn", "meta": {"x": 1, "provenance": LLM.model_dump()}},
+        ),
+        make_test([None], {}, {"meta": {"provenance": LLM.model_dump()}}),
+    ],
+)
+def test_metadata_round_trip(test):
+    """Metadata ends up where it was, unless something changes."""
+    metadata, config = qg.write_metadata(
+        qg.read_metadata(test), list(test.constraints), test.config
+    )
+    assert metadata == {
+        c: m for c, m in test.category_metadata.items() if m != qt.CategoryMetadata()
+    }
+    new_test = make_test(list(test.constraints), metadata, config)
+    assert qg.read_metadata(new_test) == qg.read_metadata(test)
+
+
+def test_shared_provenance():
+    """Provenance is only repeated if it isn't the same for the whole test."""
+    llm = qt.CategoryMetadata(provenance=LLM)
+    metadata, config = qg.write_metadata({"a": llm, "b": llm}, ["a", "b"], None)
+    assert metadata == {}
+    assert config == {"meta": {"provenance": LLM.model_dump(exclude_defaults=True)}}
+    metadata, config = qg.write_metadata({"a": llm}, ["a", "b"], config)
+    assert metadata == {"a": llm}
+    assert config is None
 
 
 def test_describe_provenance():
