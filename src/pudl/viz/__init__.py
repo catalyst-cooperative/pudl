@@ -1,6 +1,7 @@
 """Tools for making charts and notebooks that look like they belong together.
 
 * :mod:`pudl.viz.theme` -- the colors and fonts we use, and how we write numbers
+* :mod:`pudl.viz.ridges` -- small ridgelines and histograms for use in HTML tables
 * ``notebook.css`` -- a dark theme for `marimo <https://marimo.io>`__ notebooks
 
 Nothing here depends on marimo, so these also work in scripts and other notebooks. To use
