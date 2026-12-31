@@ -23,7 +23,7 @@ def imports():
     import numpy as np
     import polars as pl
 
-    return duckdb, functools, html, mo, pl
+    return duckdb, functools, html, mo, np, pl
 
 
 @app.cell(column=0, hide_code=True)
@@ -44,6 +44,8 @@ def import_pudl():
     from pudl.validate import distributions as dist
     from pudl.validate import quantile_tests as qt
     from pudl.validate import quantile_generation as qg
+    from pudl.validate import distribution_summaries as ds
+    from pudl.validate import quantile_checks as qc
     from pudl.validate import table_context as tc
     from pudl.viz import distributions as dc
     from pudl.viz import ridges as rr
@@ -52,12 +54,17 @@ def import_pudl():
     return (
         COLORS,
         PUDL_DBT_PATH,
+        dc,
         describe_results,
         dist,
+        ds,
         format_number,
+        get_axis_title,
         hide_widgets,
+        qc,
         qg,
         qt,
+        rr,
         shorten_test_name,
         show_breadcrumbs,
         show_descriptions,
@@ -145,7 +152,15 @@ def ui_memory(mo):
         """Get a function that remembers the value of a control."""
         return lambda value: choices.update({name: value})
 
-    return get_location, get_version, go_to, open_link
+    return (
+        choices,
+        get_location,
+        get_version,
+        go_to,
+        open_link,
+        remember,
+        set_version,
+    )
 
 
 @app.cell(column=0, hide_code=True)
@@ -425,7 +440,7 @@ def read_distribution(
         mo.callout("There's no data here, so its constraints fail.", kind="danger"),
     )
     years = sorted(by_year["part"].drop_nulls().unique()) if year else []
-    return (results,)
+    return by_year, constraints, results, years
 
 
 @app.cell(column=0, hide_code=True)
@@ -471,6 +486,379 @@ def show_status(
         f"<div class='explanations'>{_explanations or '<p>This has no description.</p>'}"
         f"<p class='muted'>{html.escape(_provenance or 'There is no record of how these constraints were made.')}"
         "</p></div>"
+    )
+
+
+@app.cell(column=0, hide_code=True)
+def chart_controls(choices, mo, remember, set_version):
+    log_switch = mo.ui.switch(
+        value=choices.get("log", False),
+        label="Log scale",
+        on_change=remember("log"),
+    )
+    reload_button = mo.ui.button(
+        label="🔄 Reload",
+        tooltip="Read the tests and data again",
+        on_change=lambda _: set_version(lambda version: version + 1),
+    )
+    return log_switch, reload_button
+
+
+@app.cell(column=0, hide_code=True)
+def show_contents(log_switch, mo, reload_button):
+    SECTIONS = {
+        "distribution": "The distribution",
+        "history": "How it changed over time",
+    }
+
+    def section_heading(name, text):
+        """Start a section, which the list of contents links to."""
+        number = list(SECTIONS).index(name) + 2
+        return mo.Html(
+            f"<h2 class='step section' id='{name}'><span>{number}</span> {SECTIONS[name]}"
+            f"</h2><div class='section-text'><p>{text}</p></div>"
+        )
+
+    _links = "".join(
+        f"<li><span>{number}</span><a href='#{name}'>{title}</a></li>"
+        for number, (name, title) in enumerate(SECTIONS.items(), start=2)
+    )
+    mo.vstack(
+        [
+            mo.Html(f"<ul class='section-links'>{_links}</ul>"),
+            mo.hstack([log_switch, reload_button], justify="start", gap=2, wrap=True),
+        ]
+    )
+    return (section_heading,)
+
+
+@app.cell(column=0, hide_code=True)
+def show_symbols(COLORS, mo):
+    def _dot(style, color, text):
+        return f"<li><b><i class='dot' style='{style}:{color}'></i></b>{text}</li>"
+
+    def _box(color, text, height="12px"):
+        return (
+            f"<li><b><i style='background:{color};height:{height}'></i></b>{text}</li>"
+        )
+
+    _items = [
+        _dot("background", COLORS["pass"], "Inside limits"),
+        f"<li><b style='color:{COLORS['fail']}'>✕</b>Outside limits</li>",
+        _dot("border:2px solid; color", COLORS["bright"], "Before a change"),
+        _box(COLORS["allowed"], "Allowed range", "7px"),
+        _box(COLORS["data"], "All of the data"),
+        _box(COLORS["part"], "One year or contributor"),
+        _box(COLORS["changed"], "After a change"),
+    ]
+    # This stays at the bottom of the window. See notebook.css.
+    mo.Html(f"<div class='symbols'><ul>{''.join(_items)}</ul></div>")
+
+
+@app.cell(column=0, hide_code=True)
+def chart_helpers(
+    COLORS,
+    by_year,
+    column,
+    constraints,
+    dc,
+    dist,
+    format_number,
+    get_axis_title,
+    html,
+    log_switch,
+    mo,
+    np,
+    pl,
+    results,
+    rr,
+    table,
+    test,
+):
+    x_title = get_axis_title(table, column)
+    log_scale = log_switch.value
+    edges = dist.histogram_bin_edges(
+        by_year, *dist.get_x_range(by_year, results, log_scale), log_scale
+    )
+    shares = dist.weighted_histogram(by_year, edges)
+
+    def show_figure(figure):
+        """Show a chart without Plotly's row of buttons."""
+        return mo.ui.plotly(figure, config={"displayModeBar": False})
+
+    # Without a weight, every record counts equally, so shares are just shares of records.
+    units = "weight" if test.weight_column else "records"
+
+    def describe_failures(changed, is_mistake=False):
+        """Say which constraints would fail. If there's a mistake, they should."""
+        failing = [
+            f"quantile {row['quantile']:g} would be {format_number(row['quantile_value'])}"
+            for row in changed.iter_rows(named=True)
+            if not row["passes"]
+        ]
+        if is_mistake:
+            return (
+                outcome(
+                    False,
+                    f"The test would fail, so we'd notice this: {', '.join(failing)}.",
+                    "above-chart",
+                )
+                if failing
+                else outcome(
+                    True,
+                    "The test would still pass, so we wouldn't notice.",
+                    "above-chart",
+                )
+            )
+        if not failing:
+            return outcome(
+                True, "All of the constraints would still pass.", "above-chart"
+            )
+        verb = "constraint" if len(failing) == 1 else "constraints"
+        return outcome(
+            False,
+            f"{len(failing)} {verb} would fail: {', '.join(failing)}.",
+            "above-chart",
+        )
+
+    def outcome(passes, text, style=""):
+        """Show a sentence with the same colors and symbols as the charts."""
+        symbol, color = {
+            True: ("✓", COLORS["pass"]),
+            False: ("✗", COLORS["fail"]),
+            None: ("•", COLORS["data"]),
+            "warning": ("⚠", COLORS["changed"]),
+        }[passes]
+        return mo.Html(
+            f"<div class='outcome {style}'><span style='color:{color}'>{symbol}</span> "
+            f"{html.escape(text)}</div>"
+        )
+
+    def share_beyond(data):
+        """Find how much of the weight is on each side of what the charts show."""
+        total = data["weight"].sum() or 1
+        return (
+            data.filter(pl.col("value") < edges[0])["weight"].sum() / total,
+            data.filter(pl.col("value") > edges[-1])["weight"].sum() / total,
+        )
+
+    def compare(changed, name, is_mistake=False):
+        """Draw the distribution before and after a change, and say what would fail."""
+        if changed.is_empty():
+            return outcome(None, "That leaves nothing to look at.")
+        changed_results = dist.evaluate_quantile_constraints(changed, constraints)
+        figure = dc.draw_distribution(
+            edges,
+            shares,
+            results,
+            x_title,
+            log_scale,
+            changed_shares=dist.weighted_histogram(changed, edges),
+            changed_results=changed_results,
+            changed_name=name,
+            units=units,
+            beyond=share_beyond(changed),
+            beyond_before=share_beyond(by_year),
+            is_adjustable=True,
+        )
+        return mo.vstack(
+            [describe_failures(changed_results, is_mistake), show_figure(figure)]
+        )
+
+    # The small ridgelines beside the charts use the same x-axis.
+    axis = rr.Axis(float(edges[0]), float(edges[-1]), log_scale)
+    fine_edges = (np.geomspace if log_scale else np.linspace)(edges[0], edges[-1], 201)
+    small_edges = fine_edges[::2]
+
+    def make_table(rows, headings):
+        """Make a small table that's only for reading."""
+        head = "".join(f"<th>{html.escape(name)}</th>" for name in headings)
+        body = "".join(
+            f"<tr>{''.join(f'<td>{html.escape(str(cell))}</td>' for cell in row)}</tr>"
+            for row in rows
+        )
+        return mo.Html(
+            f"<table class='facts'><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>"
+        )
+
+    return (
+        edges,
+        fine_edges,
+        log_scale,
+        outcome,
+        share_beyond,
+        shares,
+        show_figure,
+        units,
+        x_title,
+    )
+
+
+@app.cell(column=1, hide_code=True)
+def show_distribution(
+    PUDL_DBT_PATH,
+    by_year,
+    category,
+    column,
+    dc,
+    dist,
+    ds,
+    edges,
+    format_number,
+    group_by,
+    log_scale,
+    mo,
+    outcome,
+    pl,
+    results,
+    section_heading,
+    share_beyond,
+    shares,
+    show_figure,
+    table,
+    tc,
+    test,
+    units,
+    x_title,
+    years,
+):
+    _facts = []
+    _records = by_year["records"].sum()
+    _span = f" from {years[0]} to {years[-1]}" if years else ""
+    _facts.append(outcome(None, f"{_records:,} records{_span}."))
+
+    # Peaks are only a hint, so describe them carefully.
+    _peaks = ds.find_peaks(by_year)
+    if len(_peaks) > 1:
+        _list = ", ".join(
+            f"{format_number(peak)} ({share:.0%}, in {present} of {n} years)"
+            for peak, share, present, n in _peaks.select(
+                "peak", "share", "years_present", "years"
+            ).rows()
+        )
+        _facts.append(
+            outcome(
+                None,
+                f"There may be {len(_peaks)} separate peaks, near {_list}. If they're there "
+                "in most years, constraining the gap between them could be useful.",
+            )
+        )
+    _common = ds.common_values(by_year)
+    if len(_common):
+        _list = ", ".join(
+            f"{format_number(value)} ({share:.0%})"
+            for value, share in _common.select("value", "share").rows()
+        )
+        _facts.append(
+            outcome(
+                None,
+                f"A few exact values have a lot of the {units}: {_list}. They could be "
+                "defaults, or limits that many records are close to.",
+            )
+        )
+    _counts = tc.count_unusual_values(
+        dist.dbt_relation(table, PUDL_DBT_PATH), column, test.weight_column, group_by
+    ).filter(pl.col("category").eq_missing(pl.lit(category)))
+    _labels = {
+        "null": "are empty",
+        "infinite": "are infinite",
+        "negative": "are negative",
+        "zero": "are zero",
+        "unusable_weight": "have no usable weight",
+    }
+    if len(_counts):
+        _row = _counts.row(0, named=True)
+        _list = ", ".join(
+            f"{_row[name] / _row['records']:.1%} {label}"
+            for name, label in _labels.items()
+            if _row[name]
+        )
+        if _list:
+            _facts.append(
+                outcome(
+                    None,
+                    f"Of all {_row['records']:,} records before filtering, {_list}.",
+                )
+            )
+    mo.vstack(
+        [
+            section_heading(
+                "distribution",
+                "Each row below the histogram is one constraint. The gray bar is the range that's "
+                "allowed, and the dot is where that quantile is now.",
+            ),
+            show_figure(
+                dc.draw_distribution(
+                    edges,
+                    shares,
+                    results,
+                    x_title,
+                    log_scale,
+                    units=units,
+                    beyond=share_beyond(by_year),
+                )
+            ),
+            *_facts,
+        ]
+    )
+
+
+@app.cell(column=1, hide_code=True)
+def show_history(
+    by_year,
+    category,
+    constraints,
+    dc,
+    ds,
+    fine_edges,
+    log_scale,
+    mo,
+    outcome,
+    pl,
+    qc,
+    results,
+    section_heading,
+    show_figure,
+    units,
+    x_title,
+    years,
+):
+    _heading = section_heading(
+        "history",
+        "Look for sudden jumps, steady drift, and years that don't look like the others. It's "
+        "fine if some years are outside of the limits, because the test only checks all of the "
+        "years together.",
+    )
+    mo.stop(not years, mo.vstack([_heading, outcome(None, "This table has no dates.")]))
+    _quantiles = sorted({limit.quantile for limit in constraints[category]})
+    _by_year = by_year.drop_nulls("part")
+    _yearly = ds.quantiles_by_part(_by_year, _quantiles)
+    ALL_YEARS = "All years"
+    # The last year often isn't finished yet.
+    _is_partial = _by_year["part"].max() not in qc.recent_full_years(_by_year, 1)
+    _labels = {_by_year["part"].max(): f"{_by_year['part'].max()} (partial)"}
+    _whole = _by_year.with_columns(part=pl.lit(ALL_YEARS))
+    _ridgeline = dc.draw_ridgeline(
+        pl.concat([ds.smooth_parts(part, fine_edges) for part in (_by_year, _whole)]),
+        pl.concat([_yearly, ds.quantiles_by_part(_whole, _quantiles)]),
+        x_title,
+        log_scale,
+        labels=_labels if _is_partial else None,
+        everything=ALL_YEARS,
+        units=units,
+    )
+    mo.vstack(
+        [
+            _heading,
+            mo.Html(
+                "<div class='side-by-side'>"
+                "<div><h3>Shape of each year</h3><p>The curves are smoothed, so they "
+                f"go a little past the data. Move the mouse over one for its quantiles.</p>{show_figure(_ridgeline)}</div>"
+                "<div><h3>Is each year inside the limits?</h3><p>Gray areas are allowed. Dashed "
+                "lines are all years together. Each chart has its own scale.</p>"
+                f"{show_figure(dc.draw_history(_yearly, results, x_title))}</div></div>"
+            ),
+        ]
     )
 
 
