@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Verbatim excerpts of 18 CFR Part 367 from the eCFR API, 2026-12-22. -->
+<DIV5 N="367" TYPE="PART">
+<DIV6 N="F" TYPE="SUBPART" VOLUME="1" hierarchy_metadata="{&amp;quot;path&amp;quot;:&amp;quot;/on/_SUBSTITUTE_DATE_/title-18/part-367/subpart-F&amp;quot;,&amp;quot;citation&amp;quot;:&amp;quot;18 CFR Part 367 Subpart F&amp;quot;}">
+<HEAD>Subpart F&#x2014;Balance Sheet Chart of Accounts</HEAD>
+<DIV7 N="ECFR7585e44db592491" TYPE="SUBJGRP" hierarchy_metadata="{&amp;quot;path&amp;quot;:&amp;quot;/on/_SUBSTITUTE_DATE_/title-18/part-367/subject-group-ECFR7585e44db592491&amp;quot;,&amp;quot;citation&amp;quot;:&amp;quot;18 CFR Part 367 Subpart F - Other Property and Investments&amp;quot;}">
+<HEAD>Other Property and Investments</HEAD>
+<DIV8 N="367.1230" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-18/section-367.1230&quot;,&quot;citation&quot;:&quot;18 CFR 367.1230&quot;}">
+<HEAD>&#xA7; 367.1230 Account 123, Investment in associate companies.</HEAD>
+</DIV8>
+</DIV7>
+</DIV6>
+<DIV6 N="J" TYPE="SUBPART" VOLUME="1" hierarchy_metadata="{&amp;quot;path&amp;quot;:&amp;quot;/on/_SUBSTITUTE_DATE_/title-18/part-367/subpart-J&amp;quot;,&amp;quot;citation&amp;quot;:&amp;quot;18 CFR Part 367 Subpart J&amp;quot;}">
+<HEAD>Subpart J&#x2014;Operating Revenue Chart of Accounts</HEAD>
+<DIV8 N="367.4570" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-18/section-367.4570&quot;,&quot;citation&quot;:&quot;18 CFR 367.4570&quot;}">
+<HEAD>&#xA7; 367.4570 Account 457, Services rendered to associate companies.</HEAD>
+</DIV8>
+<DIV8 N="367.4571" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-18/section-367.4571&quot;,&quot;citation&quot;:&quot;18 CFR 367.4571&quot;}">
+<HEAD>&#xA7; 367.4571 Account 457.1, Direct costs charged to associate companies.</HEAD>
+</DIV8>
+</DIV6>
+<DIV6 N="K" TYPE="SUBPART" VOLUME="1" hierarchy_metadata="{&amp;quot;path&amp;quot;:&amp;quot;/on/_SUBSTITUTE_DATE_/title-18/part-367/subpart-K&amp;quot;,&amp;quot;citation&amp;quot;:&amp;quot;18 CFR Part 367 Subpart K&amp;quot;}">
+<HEAD>Subpart K&#x2014;Operation and Maintenance Expense Chart of Accounts</HEAD>
+<DIV8 N="367.5000" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-18/section-367.5000&quot;,&quot;citation&quot;:&quot;18 CFR 367.5000&quot;}">
+<HEAD>&#xA7; 367.5000 Accounts 500-598, Electric operation and maintenance accounts.</HEAD>
+<P>Service companies must use accounts 500 through 598 in part 101 of this chapter.</P>
+</DIV8>
+</DIV6>
+</DIV5>

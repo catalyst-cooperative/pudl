@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Verbatim excerpts of 18 CFR Part 201 from the eCFR API, 2026-12-22. -->
+<DIV5 N="201" TYPE="PART">
+<EXTRACT>
+<HD5>Gas Plant Accounts
+</HD5>
+<HD1>1. Intangible Plant
+</HD1>
+<FP-1>301 Organization.
+</FP-1>
+<FP-1>302 Franchises and consents.
+</FP-1>
+<FP-1>303 Miscellaneous intangible plant.
+</FP-1>
+<HD1>2. Production Plant
+</HD1>
+<HD1>a. manufactured gas production plant
+</HD1>
+<FP-1>304 Land and land rights.
+</FP-1>
+<FP-1>320 Other equipment.
+</FP-1>
+<HD1>b. natural gas production plant
+</HD1>
+<HD2>B.1. Natural Gas Production and Gathering Plant
+</HD2>
+<FP-1>325.1 Producing lands.
+</FP-1>
+<FP-1>325.2 Producing leaseholds.
+</FP-1>
+</EXTRACT>
+<HD5>321 Asset retirement costs for manufactured gas production plant.
+</HD5>
+</DIV5>

@@ -4,6 +4,7 @@ This module handles distribution of completed ETL builds to public cloud storage
 (GCS and S3), git branch updates, Zenodo releases, and Cloud Run deployments.
 """
 
+import json
 import os
 import re
 import shutil
@@ -31,6 +32,8 @@ from pudl.deploy.github import dispatch_github_workflow
 from pudl.deploy.zenodo_metadata import get_latest_release_tag
 from pudl.helpers import run_git
 from pudl.logging_helpers import configure_root_logger, get_logger
+from pudl.metadata.ferc import published_metadata_files
+from pudl.metadata.ferc.models import json_schemas
 
 logger = get_logger(__name__)
 
@@ -227,6 +230,17 @@ def _compress_sqlite_file(sqlite_file: Path) -> None:
     logger.info(f"Compressed {sqlite_file.name}")
 
 
+def _write_ferc_metadata(local_path: Path) -> None:
+    """Write the compiled FERC accounts, schedules and their JSON Schemas.
+
+    They go next to the raw FERC datapackage descriptors they describe.
+    """
+    for name, source in published_metadata_files().items():
+        shutil.copyfile(source, local_path / name)
+    for name, schema in json_schemas().items():
+        (local_path / name).write_text(json.dumps(schema, indent=2) + "\n")
+
+
 def download_build_outputs(local_path: Path, build_path: UPath) -> None:
     """Download raw ETL build outputs from builds.catalyst.coop to local disk.
 
@@ -248,6 +262,8 @@ def prepare_outputs_for_distribution(local_path: Path, build_path: UPath) -> Non
 
     Takes raw ETL output structure and produces distribution-ready outputs:
     - Moves parquet files from parquet/ subdirectory to root
+    - Copies the compiled FERC accounts and schedules JSON files to root
+    - Writes the JSON Schemas that describe those files to root
     - Compresses SQLite databases with maximum compression
     - Creates parquet archive (no compression, already compressed)
     - Removes test databases and temporary directories
@@ -327,6 +343,8 @@ def prepare_outputs_for_distribution(local_path: Path, build_path: UPath) -> Non
 
     # Remove parquet directory
     shutil.rmtree(pudl_parquet_dir)
+
+    _write_ferc_metadata(local_path)
 
     # Compress SQLite databases in parallel. zlib (used by ZIP_DEFLATED) releases
     # the GIL during actual compression, and each file is fully independent, so a

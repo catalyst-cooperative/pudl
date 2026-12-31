@@ -365,3 +365,105 @@ you can do something like:
    from pudl.metadata.units import PUDL_UNIT_REGISTRY as pudl_units
 
    [unit for unit in dir(pudl_units) if not str(unit).startswith("_")]
+
+.. _ferc-account-schedule-metadata:
+
+FERC charts of accounts and schedule indexes
+--------------------------------------------
+
+Each FERC form PUDL covers has a chart of accounts defined in 18 C.F.R. and a list of
+schedules in its blank form. We compile two JSON files per form from those sources, in
+``src/pudl/package_data/ferc{N}/``:
+
+* ``accounts.json`` (Forms 1, 2, 6, 60): one record per account, compiled from the eCFR
+  text of Part 101, 201, 352 or 367 by ``compile_ferc_accounts``.
+* ``schedules.json`` (Forms 1, 2, 6, 60, 714): one record per schedule, relating it to
+  the raw XBRL and DBF tables, PUDL tables, and accounts that can be traced to a
+  source, compiled by ``compile_ferc_schedules``.
+
+Each file is an object with the records under ``accounts`` or ``schedules``, and a
+``metadata`` object that says what they were compiled from: the CFR part and eCFR date,
+or the blank forms and the Zenodo DOIs of the raw data. It has no compile time, so that
+recompiling from the same sources changes nothing. ``accounts.json`` is only rewritten
+if an account has changed, so its date can be older than the last time we checked.
+``format_version`` increases when a change to the structure would break code that reads
+the files.
+
+:mod:`pudl.metadata.ferc.models` defines the structure of the files and describes every
+field. The compilers validate their output against those Pydantic models, and
+``schedule_text.json`` when they read it. The release process generates a JSON Schema
+from the models for each kind of file, ``ferc_accounts.schema.json`` and
+``ferc_schedules.schema.json``, and publishes them with the data.
+
+An account the CFR defines but doesn't list in a chart takes its place in the chart from
+a related account, and has ``placement_inferred`` set.
+
+FERC's regulations prescribe the forms but don't define their schedules, so the blank
+forms are the authority on what each schedule is called. Each record has both:
+
+* ``schedule``: the form's own name for the schedule. Form 60 uses roman numerals
+  (``II``) and Form 714 uses parts (``Part II - Schedule 1``). Forms 1, 2 and 6 have
+  only page numbers, so ``schedule`` and ``page`` are the same (``204``).
+* ``page``: the page number printed on the form where the schedule starts.
+
+A schedule that FERC has dropped has a ``final_report_year``, which is null for the
+schedules on the current form. FERC reuses page numbers: Form 1's page 429 was Electric
+Distribution Meters and Line Transformers through 2001, and later became Transactions
+with Associated (Affiliated) Companies. A few respondents reported dropped schedules for
+a year longer.
+
+``pudl_tables`` holds the ``core`` and ``out`` tables with one schedule's data, and
+``derived_pudl_tables`` the tables that combine it with other schedules.
+
+Two further files hold the hand-maintained inputs and review state.
+``schedule_text.json`` has the titles and descriptions the blank forms don't provide,
+the tables whose names don't say which schedule they belong to (``extra_dbf_tables``,
+``extra_xbrl_tables`` and ``extra_pudl_tables``), ``derived_pudl_tables``, and the
+``extra_accounts``, ``exclude_accounts`` and ``other_form_accounts`` corrections. It is
+keyed by page, or for Form 714 by the number in the XBRL table names (``02_1``). A
+dropped schedule's key ends in ``_retired``.
+
+``unconfirmed_accounts.json`` is written by the compiler and lists the account
+references that no chart confirms, so that a person can decide whether the form or the
+CFR is the odd one out.
+
+The release process publishes ``accounts.json`` and ``schedules.json`` next to the raw
+FERC datapackages as ``ferc{N}_accounts.json`` and ``ferc{N}_schedules.json``.
+
+To recompile after a change in the eCFR text, a new blank form, or new tables, compile
+the charts first and then the schedules:
+
+.. code-block:: bash
+
+   pixi run compile_ferc_accounts 1 2 6 60
+   pixi run compile_ferc_schedules 1 2 6 60 714
+
+``compile_ferc_accounts`` needs network access to www.ecfr.gov.
+``compile_ferc_schedules`` reads the blank forms in ``docs/data_sources/``, and the
+``datapackage.json`` in each directory of raw FERC Parquet files, such as
+``$PUDL_OUTPUT/ferc6_dbf/``. PUDL only writes those descriptors when it extracts the raw
+data, and not when it reuses a nightly build.
+The output depends only on those sources and ``schedule_text.json``, never on the
+previously compiled files, so edit ``schedule_text.json`` and not ``schedules.json``.
+Review the diff before committing. The compiler stops if a raw table is on no schedule,
+unless it is a DBF table in ``UNSCHEDULED_DBF_TABLES``.
+
+The blank forms include the quarterly ones: Form 3-Q for Forms 1 and 2, and Form 6-Q for
+Form 6. Schedules that only the quarterly form has, such as Form 1's 208 and 324, are
+added to the index, and accounts are read from both forms.
+
+The latest edition of each form says what schedules there are. A schedule's accounts are
+cumulative, because older data uses accounts that FERC has since dropped: the compiler
+adds the ones that older HTML editions cite, and ``extra_accounts`` has the few that
+only FERC's row labels in the DBF data show. The compiler warns if a schedule is on the
+form's list but its page has no text.
+
+The offline checks are in ``tests/unit/metadata/ferc_accounts_test.py`` and
+``tests/unit/metadata/ferc_schedules_test.py``. They also trace every Form 1 and 714
+table in PUDL through the asset graph to the schedules its data comes from, and fail if
+``pudl_tables`` or ``derived_pudl_tables`` is out of date.
+
+``tests/pipeline/metadata/ferc_schedules_test.py`` checks the raw XBRL and DBF table
+names against the ETL outputs: all of the forms in the nightly builds, and only Forms 1
+and 714 in the merge queue, whose fast ETL omits the others. A raw table that is on no
+schedule fails the test for Forms 1 and 714, and is a warning for the other forms.
