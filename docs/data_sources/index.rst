@@ -22,6 +22,7 @@ The following data sources serve as the foundation for our data pipeline.
    epacamd_eia
    epacems
    epamats
+   raw_ferc_data
    ferc1
    ferc714
    ferceqr

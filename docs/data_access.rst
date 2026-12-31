@@ -455,6 +455,7 @@ Each form is listed below with every way to get its data and metadata.
 Expand a form to see its downloads.
 The DBF era (2020 and earlier) and the XBRL era (2021 to the present) are published
 separately because their tables differ.
+See :doc:`Raw FERC Data </data_sources/raw_ferc_data>` for more on the two eras.
 
 .. dropdown:: FERC Form 1: Annual Report of Major Electric Utilities
    :animate: fade-in
