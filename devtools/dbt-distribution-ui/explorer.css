@@ -1,0 +1,88 @@
+/* What only the notebook for exploring tests needs. The rest is in src/pudl/viz/notebook.css. */
+
+:root {
+  --table-tools: none; /* The table of contributors is only for choosing them. */
+}
+
+/* The companies or places with the most data */
+.ridge-table.contributors tbody th {
+  max-width: 270px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ridge-table.contributors tbody td:nth-child(n + 3):nth-child(-n + 6),
+.ridge-table.contributors thead th:nth-child(n + 3):nth-child(-n + 6) {
+  padding-right: 20px;
+  text-align: right;
+}
+.ridge-table.contributors thead th:nth-child(2) {
+  padding-right: 24px;
+}
+.fits-contributors {
+  container-type: inline-size;
+}
+.ridge-table.contributors tbody tr:hover :is(th, td) {
+  color: var(--accent-foreground);
+}
+
+/* The headings are buttons that sort the table. */
+.ridge-table thead {
+  --link-color: var(--muted-foreground);
+  --link-display: inline;
+  --link-height: auto;
+  --link-font: inherit;
+  --link-space: 0;
+  --link-background: none;
+  --link-shadow: none;
+  --link-wrap: nowrap;
+  --link-line: underline dotted;
+}
+
+/* A ridge for each year, with a control beside it, and a chart that depends on them */
+.years-and-chart {
+  display: grid;
+  grid-template-columns: minmax(270px, 3fr) minmax(0, 7fr);
+  align-items: start;
+  gap: 24px;
+}
+.years-and-chart > * {
+  min-width: 0;
+}
+
+/* Keep the chart in view if there are more years than fit in the window. */
+.follow {
+  position: sticky;
+  top: 8px;
+  container-type: inline-size;
+}
+
+/* Keep the chart in the same place when this changes from one line to two. */
+@container (max-width: 560px) {
+  .years-and-chart .outcome.above-chart {
+    min-height: 3em;
+  }
+}
+
+/* How to group the data has a big effect, so it looks like the choices at the top. */
+.group-data {
+  margin: 4px 0 0;
+  font-size: 21px;
+}
+.group-data > span:first-child {
+  color: var(--muted-foreground);
+}
+.distribution-facts p {
+  margin: 0 0 6px;
+}
+@container (max-width: 760px) {
+  .ridge-table.contributors tbody th {
+    max-width: 150px;
+  }
+  .ridge-table.contributors tr > :nth-child(4):not(:last-child) {
+    display: none; /* The number of records is the least important column. */
+  }
+  .ridge-table.contributors thead th:nth-child(6) {
+    max-width: 70px;
+    white-space: normal;
+  }
+}
