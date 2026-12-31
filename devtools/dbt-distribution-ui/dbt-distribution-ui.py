@@ -25,7 +25,7 @@ def imports():
     import yaml
     from pydantic import ValidationError
 
-    return ValidationError, duckdb, html, mo, np, pl
+    return ValidationError, difflib, duckdb, html, mo, np, pl, yaml
 
 
 @app.cell(column=0, hide_code=True)
@@ -193,7 +193,12 @@ def ui_memory(mo):
     return (
         choices,
         drafts,
+        forget_edits,
+        get_edits_version,
+        get_is_saving,
+        get_is_warning,
         get_location,
+        get_message,
         get_page_version,
         get_rows_version,
         get_table_version,
@@ -201,12 +206,18 @@ def ui_memory(mo):
         get_zoom_version,
         go_to,
         list_edits,
+        outcomes,
         remember,
         remember_draft,
         set_edits_version,
+        set_is_saving,
+        set_is_warning,
+        set_location,
+        set_message,
         set_page_version,
         set_rows_version,
         set_table_version,
+        set_version,
         set_zoom_version,
         zooms,
     )
@@ -235,7 +246,7 @@ def make_widgets(hide_widgets, mo):
         mo.ui.anywidget(_ColumnDivider()),
         stylesheet="editor.css",
     )
-    return chart_widget, charts_view, clear_charts, page_load
+    return chart_widget, charts_view, clear_charts, page_load, window_focus
 
 
 @app.cell(column=0, hide_code=True)
@@ -564,6 +575,44 @@ def show_pickers(
 
 
 @app.cell(column=1, hide_code=True)
+def warn_about_failures(
+    failures,
+    get_is_warning,
+    html,
+    mo,
+    set_is_saving,
+    set_is_warning,
+):
+    def _save(_):
+        set_is_warning(False)
+        set_is_saving(True)
+
+    fix_button = mo.ui.button(
+        label="Go back and fix them",
+        on_change=lambda _: set_is_warning(False),
+        full_width=True,
+    )
+    save_anyway_button = mo.ui.button(
+        label="Save anyway", kind="warn", on_change=_save, full_width=True
+    )
+    _failures = "".join(f"<li>{html.escape(name)}</li>" for name in failures)
+    mo.Html(
+        f"""
+        <div class="dialog-backdrop">
+          <div class="dialog" role="alertdialog" aria-label="This test would fail">
+            <h3>This test would fail</h3>
+            <p>These constraints don't pass with the current data:</p>
+            <ul class="failures">{_failures}</ul>
+            <p>Please fix them before saving, unless you want the test to fail, for example
+            because it shows a problem with the data.</p>
+            <div class="dialog-buttons">{fix_button}{save_anyway_button}</div>
+          </div>
+        </div>
+        """
+    ) if get_is_warning() else None
+
+
+@app.cell(column=1, hide_code=True)
 def choose_settings(
     column,
     draft_key,
@@ -694,7 +743,7 @@ def read_distribution(
         .sort("records", "category", descending=[True, False])
         .iter_rows()
     )
-    return category_records, distribution, weight_column
+    return category_records, distribution, row_condition, weight_column
 
 
 @app.cell(column=1, hide_code=True)
@@ -1402,6 +1451,351 @@ def show_table(
 
 
 @app.cell(column=0, hide_code=True)
+def save_settings(
+    column,
+    draft_key,
+    drafts,
+    get_page_version,
+    group_by,
+    mo,
+    remember_draft,
+    saved_test,
+    step_heading,
+    table,
+    weight_column,
+):
+    get_page_version()
+    default_name = "__".join(
+        filter(None, [table, column, group_by or weight_column, "quantiles"])
+    )
+    _draft = drafts.get(draft_key, {})
+    name_box = mo.ui.text(
+        value=_draft.get(
+            "name", (saved_test.name if saved_test else None) or default_name
+        ),
+        full_width=True,
+        label="Test name",
+        on_change=remember_draft(draft_key, "name"),
+    )
+    _description = _draft.get(
+        "description", saved_test.description if saved_test else None
+    )
+    description_box = mo.ui.text_area(
+        value=_description or "",
+        full_width=True,
+        placeholder="Where do the limits come from? Are there any known problems?",
+        on_change=remember_draft(draft_key, "description"),
+    )
+    severity_picker = mo.ui.dropdown(
+        ["error", "warn"],
+        value=_draft.get(
+            "severity",
+            ((saved_test.config if saved_test else None) or {}).get(
+                "severity", "error"
+            ),
+        ),
+        allow_select_none=False,
+        label="If the test fails",
+        on_change=remember_draft(draft_key, "severity"),
+    )
+    _section = mo.accordion(
+        {
+            "Description: why these constraints?": mo.Html(
+                f"<div class='plain-text'>{description_box}</div>"
+            )
+        },
+        expanded=bool(_description),  # Many tests don't have one.
+    )
+    # The page remembers whether the section is open, even if we switch to another test, unless it's
+    # in a different kind of element.
+    _tag = "section" if _description else "div"
+    # If another cell showed these, marimo would show the section again whenever one of them changed.
+    mo.vstack(
+        [
+            step_heading(3, "Save edits"),
+            mo.Html(f"<div class='save-location'>in the tests of <b>{table}</b></div>"),
+            name_box,
+            mo.Html(f"<{_tag}>{_section}</{_tag}>"),
+            severity_picker,
+        ]
+    )
+    return default_name, description_box, name_box, severity_picker
+
+
+@app.cell(column=0, hide_code=True)
+def make_edited_test(
+    PUDL_DBT_PATH,
+    ValidationError,
+    category_metadata,
+    column,
+    constraints,
+    default_name,
+    describe_results,
+    description_box,
+    draft_key,
+    drafts,
+    get_failures,
+    group_by,
+    list_edits,
+    name_box,
+    outcome_key,
+    outcomes,
+    problems,
+    qg,
+    qt,
+    results,
+    row_condition,
+    saved_test,
+    severity_picker,
+    store_draft,
+    table,
+    weight_column,
+):
+    _config = dict(saved_test.config or {}) if saved_test else {}
+    if severity_picker.value != _config.get("severity", "error"):
+        _config["severity"] = severity_picker.value
+    if _config.get("severity") == "error":
+        del _config["severity"]
+
+    if saved_test and category_metadata == qg.read_metadata(saved_test):
+        # Don't reorganize metadata that hasn't changed.
+        _metadata = {
+            category: metadata
+            for category, metadata in saved_test.category_metadata.items()
+            if category in constraints and metadata != qt.CategoryMetadata()
+        }
+    else:
+        _metadata, _config = qg.write_metadata(
+            category_metadata, list(constraints), _config
+        )
+
+    schema_path, schema_text = qt.read_human_schema(table, PUDL_DBT_PATH)
+    new_schema_text = schema_text
+    save_problems = list(problems)
+    edited_test = None
+    # A new test isn't anything to save, or to warn about, until it has a constraint.
+    is_empty = saved_test is None and not constraints
+    if not save_problems and not is_empty:
+        try:
+            edited_test = qt.QuantileTest(
+                table=table,
+                column=column,
+                name=name_box.value.strip() or None,
+                description=description_box.value.strip() or None,
+                config=_config or None,
+                weight_column=weight_column,
+                row_condition=row_condition,
+                group_by=group_by,
+                constraints=constraints,
+                category_metadata=_metadata,
+            )
+            new_schema_text = qt.update_quantile_test_yaml(
+                schema_text, edited_test, saved_test
+            )
+        except ValidationError as err:
+            save_problems += [
+                e["msg"].removeprefix("Value error, ") for e in err.errors()
+            ]
+        except (KeyError, ValueError) as err:
+            save_problems.append(str(err.args[0]))
+    has_changes = new_schema_text != schema_text
+    # If there are problems, we can't tell what would change, but there are edits to discard.
+    has_edits = draft_key in drafts and (has_changes or bool(save_problems))
+    _passes, _outcome = describe_results(results)
+    if save_problems:
+        _passes, _outcome = False, "It has problems that need to be fixed."
+    elif edited_test:
+        outcomes[outcome_key(edited_test)] = _passes, _outcome
+    failures = get_failures(results)
+    list_edits(
+        draft_key,
+        {
+            "name": name_box.value.strip() or default_name,
+            "passes": _passes,
+            "outcome": _outcome,
+        }
+        if has_edits
+        else None,
+    )
+    if draft_key in drafts:
+        store_draft(draft_key, edited_test, has_edits)
+    return (
+        edited_test,
+        failures,
+        has_changes,
+        has_edits,
+        new_schema_text,
+        save_problems,
+        schema_path,
+        schema_text,
+    )
+
+
+@app.cell(column=0, hide_code=True)
+def reset_button(
+    draft_key,
+    explain_disabled,
+    forget_edits,
+    has_edits,
+    mo,
+    set_page_version,
+    set_rows_version,
+    set_table_version,
+    store_draft,
+):
+    def _reset(_):
+        forget_edits(draft_key)
+        store_draft(draft_key, None, has_edits=False)
+        set_page_version(lambda version: version + 1)
+        set_rows_version(lambda version: version + 1)
+        set_table_version(lambda version: version + 1)
+
+    reset_button = mo.ui.button(
+        kind="danger" if has_edits else "neutral",
+        label="🔥 Discard edits",
+        on_change=_reset,
+        full_width=True,
+        disabled=not has_edits,
+    )
+    reset_button_view = explain_disabled(
+        reset_button, None if has_edits else "There are no edits to discard."
+    )
+    return (reset_button_view,)
+
+
+@app.cell(column=0, hide_code=True)
+def save_button(
+    explain_disabled,
+    failures,
+    has_changes,
+    mo,
+    save_problems,
+    set_is_saving,
+    set_is_warning,
+):
+    _can_save = has_changes and not save_problems
+    save_button = mo.ui.button(
+        kind="success" if _can_save else "neutral",
+        label="🌱 Save edits",
+        on_change=lambda _: (set_is_warning if failures else set_is_saving)(True),
+        full_width=True,
+        disabled=not _can_save,
+    )
+    if _can_save:
+        _reason = None
+    elif save_problems:
+        _reason = "This can't be saved until the problems listed above are fixed."
+    else:
+        _reason = "There are no changes to save."
+    save_button_view = explain_disabled(save_button, _reason)
+    return (save_button_view,)
+
+
+@app.cell(column=0, hide_code=True)
+def save_test(
+    PUDL_DBT_PATH,
+    draft_key,
+    edited_test,
+    forget_edits,
+    get_is_saving,
+    new_schema_text,
+    schema_path,
+    set_is_saving,
+    set_location,
+    set_message,
+    set_version,
+    store_draft,
+):
+    # The save button sets this, or the warning if some constraints fail.
+    if get_is_saving():
+        set_is_saving(False)  # First, so that it isn't tried again if this fails.
+        # This import takes a while, because it loads all of our Dagster definitions.
+        from pudl.scripts.dbt_helper import update_table_schema
+
+        schema_path.parent.mkdir(parents=True, exist_ok=True)
+        schema_path.write_text(new_schema_text)
+        update_table_schema(schema_path.parent.name, PUDL_DBT_PATH)
+        forget_edits(draft_key)
+        store_draft(draft_key, None, has_edits=False)
+        set_location(
+            {
+                "table": edited_test.table,
+                "column": edited_test.column,
+                "group_by": edited_test.group_by,
+                "test": edited_test.name,
+            }
+        )
+        set_message(
+            f"Saved **{edited_test.name}** and regenerated `schema.yml`. Check it with:\n\n"
+            f"```\npixi run dbt_helper validate --select {edited_test.name}\n```"
+        )
+        set_version(lambda version: version + 1)
+
+
+@app.cell(column=0, hide_code=True)
+def show_save(
+    COLORS,
+    difflib,
+    get_message,
+    has_changes,
+    has_edits,
+    html,
+    mo,
+    new_schema_text,
+    reset_button_view,
+    results,
+    save_button_view,
+    save_problems,
+    schema_text,
+):
+    def _show_diff(old, new):
+        """Show only the lines that would change, with a little context, in color."""
+        colors = {"+": COLORS["pass"], "-": COLORS["fail"], "@": COLORS["muted"]}
+        lines = list(
+            difflib.unified_diff(old.splitlines(), new.splitlines(), lineterm="", n=2)
+        )[2:]
+        body = "\n".join(
+            f"<span style='color:{colors.get(line[:1], COLORS['text'])}'>{html.escape(line)}</span>"
+            for line in lines
+        )
+        return mo.Html(
+            "<pre style='max-height:360px;overflow:auto;padding:12px;border-radius:6px;"
+            f"font-size:12px;line-height:1.45;background:{COLORS['panel']}'>{body}</pre>"
+        )
+
+    _failing = int((~results["passes"]).sum())
+    if save_problems:
+        _status = [
+            mo.callout(mo.md("\n".join(f"- {p}" for p in save_problems)), kind="warn")
+        ]
+    elif has_changes:
+        _status = [_show_diff(schema_text, new_schema_text)]
+        if _failing:
+            _status.insert(
+                0,
+                mo.md(
+                    f"⚠️ {_failing} of these constraints would fail with the current data."
+                ),
+            )
+    else:
+        _status = [mo.md("This test has no unsaved edits.")]
+    _message = (
+        [mo.callout(mo.md(get_message()), kind="success")]
+        if get_message() and not has_edits
+        else []
+    )
+    mo.vstack(
+        [
+            *_status,
+            mo.hstack([reset_button_view, save_button_view], widths="equal").style(
+                white_space="nowrap"
+            ),
+            *_message,
+        ]
+    )
+
+
+@app.cell(column=0, hide_code=True)
 def check_tests(describe_results, duckdb):
     def get_failures(results):
         """Name the constraints that fail."""
@@ -1422,7 +1816,156 @@ def check_tests(describe_results, duckdb):
         except (duckdb.Error, FileNotFoundError) as err:
             return False, f"It couldn't be checked: {err}"
 
-    return (get_failures,)
+    return check_test, get_failures, outcome_key
+
+
+@app.cell(column=0, hide_code=True)
+def find_uncommitted(
+    PUDL_DBT_PATH,
+    ValidationError,
+    get_version,
+    mo,
+    qt,
+    window_focus,
+    yaml,
+):
+    get_version()
+    window_focus
+    uncommitted_tests, uncommitted_error = [], None
+    try:
+        uncommitted_tests = qt.find_uncommitted_quantile_tests(PUDL_DBT_PATH)
+    except (ValidationError, yaml.YAMLError) as err:
+        # Somebody might be in the middle of editing a file, or merging it.
+        uncommitted_error = str(err)
+    get_check_version, set_check_version = mo.state(0, allow_self_loops=True)
+    return (
+        get_check_version,
+        set_check_version,
+        uncommitted_error,
+        uncommitted_tests,
+    )
+
+
+@app.cell(column=0, hide_code=True)
+def check_uncommitted(
+    PUDL_DBT_PATH,
+    check_test,
+    dist,
+    get_check_version,
+    outcome_key,
+    outcomes,
+    set_check_version,
+    uncommitted_tests,
+):
+    # Reading the data can be slow, so check one test at a time, and let everything else run in
+    # between. The first time that this runs, don't check any, so that the charts appear first.
+    _unchecked = [t for t in uncommitted_tests if outcome_key(t) not in outcomes]
+    if _unchecked:
+        if get_check_version() > 0:
+            outcomes[outcome_key(_unchecked[0])] = check_test(
+                dist, _unchecked[0], PUDL_DBT_PATH
+            )
+        set_check_version(lambda version: version + 1)
+
+
+@app.cell(column=0, hide_code=True)
+def show_edited_tests(
+    COLORS,
+    draft_key,
+    drafts,
+    get_check_version,
+    get_edits_version,
+    go_to,
+    html,
+    mo,
+    outcome_key,
+    outcomes,
+    qt,
+    tests_by_table,
+    uncommitted_error,
+    uncommitted_tests,
+):
+    get_edits_version()
+    get_check_version()
+
+    def _find_name(test):
+        """Get what `locate_test` calls a test, which might not have a name."""
+        tests = qt.name_quantile_tests(tests_by_table.get(test.table, []))
+        return next(
+            (name for name, other in tests.items() if other == test),
+            test.name or "Unnamed test",
+        )
+
+    # Each item is the test's location, its name, whether it passes, and why.
+    _unsaved = [
+        (key, *(draft["unsaved"][k] for k in ("name", "passes", "outcome")))
+        for key, draft in drafts.items()
+        if draft.get("unsaved")
+    ]
+    _uncommitted = [
+        (
+            (test.table, test.column, test.group_by, _find_name(test)),
+            _find_name(test),
+            *outcomes.get(outcome_key(test), (None, "This is still being checked.")),
+        )
+        for test in uncommitted_tests
+    ]
+
+    def _make_link(key, name):
+        location = dict(zip(("table", "column", "group_by", "test"), key))
+        # Let long names wrap between their parts. Markdown could change the underscores.
+        label = html.escape(name).replace("__", "&#95;&#95;<wbr>")
+        return mo.ui.button(label=label, on_change=lambda _: go_to(location))
+
+    edited_test_links = mo.ui.array(
+        [_make_link(key, name) for key, name, *_ in _unsaved + _uncommitted]
+    )
+    _links = iter(edited_test_links)
+
+    def _make_list(title, hint, kind, items):
+        symbols = {True: ("✓", "pass"), False: ("✗", "fail"), None: ("…", "muted")}
+        rows = "".join(
+            f"<li{' class=current' if key == draft_key else ''}>"
+            f"<span data-tooltip='{html.escape(outcome, quote=True)}' role='img' "
+            f"aria-label='{html.escape(outcome, quote=True)}' "
+            f"style='color:{COLORS[symbols[passes][1]]}'>{symbols[passes][0]}</span>"
+            f"<div>{next(_links)}</div></li>"
+            for key, _, passes, outcome in items
+        )
+        return (
+            f"<section class='edited-tests {kind}'><h4>{title}</h4><p>{hint}</p>"
+            f"<ul>{rows}</ul></section>"
+        )
+
+    _lists = []
+    if _unsaved:
+        _all_pass = all(passes for _, _, passes, _ in _unsaved)
+        _lists.append(
+            _make_list(
+                "Unsaved",
+                "These edits are only on this computer until you save them.",
+                "unsaved" if _all_pass else "failing",
+                _unsaved,
+            )
+        )
+    if _uncommitted:
+        # Tests that are still being checked don't count as failing.
+        _none_fail = all(passes is not False for _, _, passes, _ in _uncommitted)
+        _lists.append(
+            _make_list(
+                "Uncommitted",
+                "These are saved, but haven't been committed in git.",
+                "uncommitted" if _none_fail else "broken",
+                _uncommitted,
+            )
+        )
+    if uncommitted_error:
+        _lists.append(
+            "<section class='edited-tests broken'><h4>Uncommitted</h4>"
+            "<p>A schema file can't be read, so these can't be listed:</p>"
+            f"<pre>{html.escape(uncommitted_error)}</pre></section>"
+        )
+    mo.Html("".join(_lists)) if _lists else None
 
 
 @app.cell(column=1, hide_code=True)
