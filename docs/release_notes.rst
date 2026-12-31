@@ -38,6 +38,13 @@ Documentation
   removed the note saying they were not working. See PR :pr:`5870`.
 * Added description of EPA plants in :ref:`core_eia__entity_plants` table
   description. See :issue:`5791` and :pr:`5943`.
+* Added the ``compile-ferc-metadata`` agent skill, which defines the annual update of
+  the compiled FERC charts of accounts and schedule indexes, with a table of sources and
+  an update log. Also added the ``ferc_schedule_worklist`` command, which lists the
+  schedules whose descriptions need review and checks that no others were edited. See
+  :ref:`ferc-account-schedule-metadata` and PR :pr:`5881`. A ``skill-validator``
+  pre-commit hook and workflow check the skills in ``skills/`` against the Agent Skills
+  specification.
 
 New Data Tests & Validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^

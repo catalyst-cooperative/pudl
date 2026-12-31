@@ -458,6 +458,21 @@ adds the ones that older HTML editions cite, and ``extra_accounts`` has the few 
 only FERC's row labels in the DBF data show. The compiler warns if a schedule is on the
 form's list but its page has no text.
 
+The metadata is updated about once a year. The workflow is defined by the
+``compile-ferc-metadata`` skill in ``skills/``, which is written for both maintainers
+and agents. Its ``references`` directory has a table of the sources, with when each was
+last checked, and a log of every update.
+
+The titles and descriptions in ``schedule_text.json`` are written by people and LLMs, so
+they are only edited when something they describe has changed. After recompiling,
+``pixi run ferc_schedule_worklist`` lists the schedules whose blank form text, raw
+tables or accounts are different from ``main``. On a branch that is stacked on another,
+compare with that one instead, using ``--base``. When the edits are done,
+``pixi run ferc_schedule_worklist --check`` fails if any other description was edited.
+To read the CFR text of one account, now or on an earlier date, use the
+``fetch_ferc_account.py`` script in the `pudl skill
+<https://github.com/catalyst-cooperative/agent-skills>`__.
+
 The offline checks are in ``tests/unit/metadata/ferc_accounts_test.py`` and
 ``tests/unit/metadata/ferc_schedules_test.py``. They also trace every Form 1 and 714
 table in PUDL through the asset graph to the schedules its data comes from, and fail if
