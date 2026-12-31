@@ -480,17 +480,29 @@ def core_epa__assn_eia_epacamd_subplant_ids(
         EPA units, EIA generators, and EIA-860 boiler-generator ``unit_id_pudl``
         associations, based on 1:1, 1:m, m:1, or m:m relationships.
 
-    The subplant graph is built once from a single, already-collapsed crosswalk
-    mapping (:func:`_core_epa__assn_eia_epacamd_unique`), not separately per year --
-    rebuilding it independently for each year would risk renumbering the same
-    physical subplant differently across years, since ``subplant_id`` numbering
-    depends on the full set of connections :func:`make_subplant_ids` sees. The single
-    result is instead cross-joined against every year in
-    :func:`_crosswalk_report_years` (#5777), to match ``core_epa__assn_eia_epacamd``'s
-    annual shape for downstream per-year joins.
+    This table is static -- it has no ``report_year`` column, unlike
+    :ref:`core_epa__assn_eia_epacamd`. The subplant graph is built once from a single,
+    already-collapsed crosswalk mapping (:func:`_core_epa__assn_eia_epacamd_unique`),
+    not separately per year: rebuilding it independently for each year renumbers
+    subplants that have nothing to do with any real year-to-year change, because
+    ``subplant_id`` is assigned relative to the *full* set of subplants
+    :func:`make_subplant_ids` sees at a plant in a given year, so adding or removing
+    any one subplant (e.g. a new generator coming online, or a unit whose EPA-side ID
+    changes) shifts every other subplant's number at that same plant. This was
+    verified empirically against production data before choosing a single static
+    table over a per-year rebuild.
+
+    Known limitation: for a unit whose crosswalk mapping genuinely points to a
+    different ``plant_id_eia`` in different eras (see
+    :func:`_core_epa__assn_eia_epacamd_unique`'s conflict resolution), this table
+    groups it under only one of its plant assignments, not whichever one applied in a
+    given year. Code that needs the correct ``plant_id_eia`` for a specific year
+    should join against :ref:`core_epa__assn_eia_epacamd` directly (as
+    :ref:`core_epacems__hourly_emissions` and :ref:`core_epamats__hourly_emissions`
+    do), rather than relying on this table's grouping for that purpose.
 
     Returns:
-        table of cems_ids and with subplant_id and report_year added
+        table of EPA CAMD/EIA crosswalk associations with subplant_id added
     """
     # Ensure ALL relevant IDs are present. Basically just merge in all the IDs
     # Later note: As of April 2023, there is an experimental augmentation of the
@@ -541,12 +553,7 @@ def core_epa__assn_eia_epacamd_subplant_ids(
             "when none are expected. Duplicates found: \n"
             f"{subplant_ids_updated[epacamd_eia_dupe_mask]}"
         )
-    # Cross-join to broadcast the single result across every covered report_year,
-    # since there's no native year-to-year variation to preserve here (unlike
-    # core_epa__assn_eia_epacamd, see _backfill_and_forward_fill_report_years).
-    return subplant_ids_updated.merge(
-        pd.DataFrame({"report_year": _crosswalk_report_years()}), how="cross"
-    ).pipe(apply_pudl_dtypes, "glue")
+    return subplant_ids_updated
 
 
 def augment_crosswalk_with_generators_eia860(

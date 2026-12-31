@@ -47,7 +47,7 @@ what changes are made from the EPA's version.""",
     "core_epa__assn_eia_epacamd_subplant_ids": {
         "description": {
             "additional_summary_text": "EPA units and EIA units/generators, at the subplant level.",
-            "additional_primary_key_text": """The primary keys would have been: report_year, plant_id_eia, generator_id, subplant_id and emissions_unit_id_epa, but there are some null records in the generator_id column. ~2 percent of all EPA CAMD records are not successfully mapped to EIA generators.""",
+            "additional_primary_key_text": """The primary keys would have been: plant_id_eia, generator_id, subplant_id and emissions_unit_id_epa, but there are some null records in the generator_id column. ~2 percent of all EPA CAMD records are not successfully mapped to EIA generators.""",
             "additional_details_text": """This table is an augmented version of the core_epa__assn_eia_epacamd
 crosswalk table which initially comes from the EPA's Github repo camd-eia-crosswalk:
 https://github.com/USEPA/camd-eia-crosswalk.
@@ -76,11 +76,14 @@ table addition ensures there is also complete coverage of those units as well.
 For more information about the how this subplant_id is made, see the documentation for
 :func:`pudl.dagster.assets.core.glue.make_subplant_ids`.
 
-``report_year`` covers the same range as core_epa__assn_eia_epacamd's, but
-``subplant_id`` assignments don't vary by year: the subplant graph is built once from
-a single, year-agnostic collapse of the crosswalk and broadcast across every covered
-year, rather than rebuilt independently per year. See :doc:`../dev/pudl_id_mapping`
-for details.
+Unlike core_epa__assn_eia_epacamd, this table has no ``report_year`` column:
+``subplant_id`` assignments don't vary by year. The subplant graph is built once from
+a single, year-agnostic collapse of the crosswalk, rather than rebuilt independently
+per year -- rebuilding it per year was found to renumber subplants unrelated to any
+real year-to-year change, since subplant_id numbering depends on the full set of
+connections seen at a plant. See :doc:`../dev/pudl_id_mapping` for details, including
+a known limitation this creates for the small number of units whose mapping
+legitimately differs across years.
 
 But by analyzing the relationships between combustors and generators,
 as provided in the core_epa__assn_eia_epacamd crosswalk, we can identify distinct power plants.
@@ -88,7 +91,6 @@ These are the smallest coherent units of aggregation.""",
         },
         "schema": {
             "fields": [
-                "report_year",
                 "plant_id_eia",
                 "plant_id_epa",
                 "subplant_id",

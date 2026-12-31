@@ -27,15 +27,18 @@ NREL-ATB
 EPA-EIA Crosswalk
 ~~~~~~~~~~~~~~~~~
 
-* :ref:`core_epa__assn_eia_epacamd` and :ref:`core_epa__assn_eia_epacamd_subplant_ids`
-  now cover every year EIA-860 and EPA CEMS both report data (2001-2025), not just the
-  years PUDL has so far re-run EPA's crosswalk-matching code against (2018-2024).
-  Years outside that native range are backfilled/forward-filled from the nearest
-  native year's matches; the native years, including genuine differences within them,
-  are left unchanged. :ref:`core_epacems__hourly_emissions` and
-  :ref:`core_epamats__hourly_emissions` now join each dataset-year against that
-  year's own crosswalk slice, rather than a single mapping collapsed across years.
-  See issue :issue:`5777`.
+* :ref:`core_epa__assn_eia_epacamd` now covers every year EIA-860 and EPA CEMS both
+  report data (2001-2025), not just the years PUDL has so far re-run EPA's
+  crosswalk-matching code against (2018-2024). Years outside that native range are
+  backfilled/forward-filled from the nearest native year's matches; the native years,
+  including genuine differences within them, are left unchanged.
+  :ref:`core_epacems__hourly_emissions` and :ref:`core_epamats__hourly_emissions` now
+  join each dataset-year against that year's own crosswalk slice, rather than a single
+  mapping collapsed across years. :ref:`core_epa__assn_eia_epacamd_subplant_ids`
+  remains a static, year-agnostic table with no ``report_year`` column: rebuilding its
+  subplant graph independently per year was tested against production data and found
+  to renumber subplants unrelated to any real year-to-year change, so its design is
+  unchanged by this work. See issue :issue:`5777`.
 
 Documentation
 ^^^^^^^^^^^^^

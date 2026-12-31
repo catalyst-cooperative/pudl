@@ -55,12 +55,6 @@ def _make_subplant_ids(
       generator_rows (outer, on plant_id_eia/generator_id) to build the
       ``core_eia860__scd_generators`` stand-in, since that's now where
       ``unit_id_pudl`` comes from.
-
-    core_epa__assn_eia_epacamd_subplant_ids now broadcasts its single result across
-    every crosswalk report year (#5777), so this picks one arbitrary report_year and
-    drops the column -- restoring the single-year shape the rest of this module's
-    tests assert against, since the underlying graph-based assignment is identical
-    across every broadcast year by construction.
     """
     crosswalk_columns = [
         "plant_id_epa",
@@ -90,8 +84,7 @@ def _make_subplant_ids(
             emissions_unit_rows, columns=["plant_id_eia", "emissions_unit_id_epa"]
         ),
     )
-    one_report_year = actual.report_year.iloc[0]
-    return actual[actual.report_year == one_report_year].drop(columns=["report_year"])
+    return actual
 
 
 def _rows_mask(actual: pd.DataFrame, row: dict, id_cols: list[str]) -> pd.Series:
@@ -756,21 +749,12 @@ plant_id_eia,plant_id_epa,unit_id_pudl,emissions_unit_id_epa,generator_id,subpla
     )
     # dg.asset-decorated functions type-check as returning `object`, not their
     # declared return type, when called directly.
-    actual_all_years: pd.DataFrame = (
-        glue_assets.core_epa__assn_eia_epacamd_subplant_ids(  # type: ignore[bad-return]
-            _core_epa__assn_eia_epacamd_unique=epacamd_eia_test,
-            core_eia860__scd_generators=scd_generators_test,
-            _core_epacems__emissions_unit_ids=emissions_unit_ids_epacems_test,
-        )
+    actual_full: pd.DataFrame = glue_assets.core_epa__assn_eia_epacamd_subplant_ids(  # type: ignore[bad-return]
+        _core_epa__assn_eia_epacamd_unique=epacamd_eia_test,
+        core_eia860__scd_generators=scd_generators_test,
+        _core_epacems__emissions_unit_ids=emissions_unit_ids_epacems_test,
     )
-    # core_epa__assn_eia_epacamd_subplant_ids now broadcasts its single result across
-    # every crosswalk report year (#5777); this test only cares about the underlying
-    # graph-based assignment, which is identical across every broadcast year by
-    # construction, so just look at one of them.
-    one_report_year = actual_all_years.report_year.iloc[0]
-    actual = actual_all_years[actual_all_years.report_year == one_report_year][
-        expected.columns
-    ].convert_dtypes()
+    actual = actual_full[expected.columns].convert_dtypes()
     crosswalk_index = [
         "plant_id_eia",
         "plant_id_epa",
@@ -908,15 +892,16 @@ def test_core_epa__assn_eia_epacamd_unique_resolves_known_conflict_without_crash
     assert resolved_edge.plant_id_eia == 63628
 
 
-def test_subplant_ids_broadcast_identically_across_every_report_year():
-    """subplant_id assignments should be identical across every broadcast year.
+def test_subplant_ids_table_has_no_report_year_column():
+    """core_epa__assn_eia_epacamd_subplant_ids should be a static, year-agnostic table.
 
-    core_epa__assn_eia_epacamd_subplant_ids builds its subplant graph once and
-    broadcasts the single result across every crosswalk report year (#5777), rather
-    than rebuilding the graph independently per year -- rebuilding it per year would
-    risk renumbering the same physical subplant differently across years. This checks
-    that every year in _crosswalk_report_years() is present, and that each year's
-    subplant_id assignments are identical to every other year's.
+    Unlike core_epa__assn_eia_epacamd, this table builds its subplant graph once from
+    a single, already-collapsed crosswalk mapping and never varies by report_year --
+    rebuilding it independently per year was tested against production data and found
+    to renumber subplants unrelated to any real year-to-year change, since
+    subplant_id numbering depends on the full set of subplants make_subplant_ids sees
+    at a plant. This is a regression test for that design: no report_year column
+    should ever reappear on this table.
     """
     actual: pd.DataFrame = glue_assets.core_epa__assn_eia_epacamd_subplant_ids(  # type: ignore[bad-return]
         _core_epa__assn_eia_epacamd_unique=pd.DataFrame(
@@ -930,14 +915,4 @@ def test_subplant_ids_broadcast_identically_across_every_report_year():
         ),
     )
 
-    assert sorted(actual.report_year.unique()) == glue_assets._crosswalk_report_years()
-    per_year_assignments = actual.set_index("report_year")[
-        ["plant_id_eia", "generator_id", "subplant_id"]
-    ]
-    first_year_assignment = per_year_assignments.loc[per_year_assignments.index[0]]
-    for report_year in per_year_assignments.index.unique():
-        pd.testing.assert_series_equal(
-            per_year_assignments.loc[report_year],
-            first_year_assignment,
-            check_names=False,
-        )
+    assert "report_year" not in actual.columns

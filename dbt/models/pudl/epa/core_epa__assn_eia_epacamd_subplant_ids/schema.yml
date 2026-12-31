@@ -5,23 +5,19 @@ sources:
       - name: core_epa__assn_eia_epacamd_subplant_ids
         data_tests:
           - expect_columns_not_all_null
-          - check_row_counts_per_partition:
-              arguments:
-                partition_expr: report_year
+          - check_row_counts_per_partition
           - dbt_expectations.expect_compound_columns_to_be_unique:
               arguments:
                 column_list:
-                  - report_year
                   - plant_id_eia
                   - generator_id
                   - subplant_id
                   - emissions_unit_id_epa
                 description: |-
-                  Each association should be unique within a report_year, but some generator_id values are
-                  null so this cannot be used as a natural primary key. subplant_id itself doesn't vary by
-                  report_year (see pudl.dagster.assets.core.glue docs), so the same combination reappears,
-                  unchanged, in every covered year -- report_year is included here only to avoid flagging
-                  that expected cross-year repetition as a false duplicate.
+                  Each association should be unique, but some generator_id values are null so this cannot
+                  be used as a natural primary key. This table is static (no report_year column):
+                  subplant_id is assigned once from a single, year-agnostic collapse of the crosswalk, not
+                  rebuilt per year (see pudl.dagster.assets.core.glue docs).
           - one_value_per_key:
               arguments:
                 column_name: cast(plant_id_eia as varchar) || '_' || generator_id
@@ -47,7 +43,6 @@ sources:
                 unit_id_pudl should always end up reconciled into the same subplant_id within a plant,
                 even if the EPA crosswalk didn't connect them directly.
         columns:
-          - name: report_year
           - name: plant_id_eia
             data_tests:
               - not_null

@@ -285,13 +285,25 @@ and that split is preserved rather than collapsed to a single answer. See
 :func:`pudl.dagster.assets.core.glue._backfill_and_forward_fill_report_years` for the
 implementation.
 
-:ref:`core_epa__assn_eia_epacamd_subplant_ids` also carries a ``report_year`` column
-covering the same range, but its ``subplant_id`` assignments don't vary by year: the
-subplant graph is built once from a single, year-agnostic collapse of the crosswalk
-(:func:`pudl.dagster.assets.core.glue._core_epa__assn_eia_epacamd_unique`) and then
-broadcast across every covered year, rather than rebuilt independently per year, which
-would risk renumbering the same physical subplant differently from one year to the
-next.
+:ref:`core_epa__assn_eia_epacamd_subplant_ids`, by contrast, has no ``report_year``
+column at all: its ``subplant_id`` assignments don't vary by year. The subplant graph
+is built once from a single, year-agnostic collapse of the crosswalk
+(:func:`pudl.dagster.assets.core.glue._core_epa__assn_eia_epacamd_unique`), rather than
+rebuilt independently per year. Rebuilding it per year was tested directly against
+production data and found to renumber subplants that have no real year-to-year change
+of their own: ``subplant_id`` is assigned relative to the *full* set of subplants
+:func:`pudl.dagster.assets.core.glue.make_subplant_ids` sees at a plant in a given
+year, so adding, removing, or reassigning any one subplant at a plant shifts every
+other subplant's number at that same plant, even one with no real change at all.
+
+This creates a known, narrow gap: a unit whose crosswalk mapping genuinely points to a
+different ``plant_id_eia`` in different eras (see
+:func:`pudl.dagster.assets.core.glue._core_epa__assn_eia_epacamd_unique`'s conflict
+resolution) is grouped, in the subplant ID table, under only one of its plant
+assignments -- not whichever one actually applied in a given year. Code that needs the
+correct ``plant_id_eia`` for a specific year should join against
+:ref:`core_epa__assn_eia_epacamd` directly, as described above, rather than relying on
+the subplant ID table's grouping for that purpose.
 
 :ref:`core_epacems__hourly_emissions` and :ref:`core_epamats__hourly_emissions`, by
 contrast, each join against the one report year's own slice of
