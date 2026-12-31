@@ -46,6 +46,7 @@ def import_pudl():
     from pudl.validate import quantile_generation as qg
     from pudl.validate import distribution_summaries as ds
     from pudl.validate import quantile_checks as qc
+    from pudl.validate import quantile_mistakes as qm
     from pudl.validate import table_context as tc
     from pudl.viz import distributions as dc
     from pudl.viz import ridges as rr
@@ -64,6 +65,7 @@ def import_pudl():
         hide_widgets,
         qc,
         qg,
+        qm,
         qt,
         rr,
         shorten_test_name,
@@ -447,7 +449,16 @@ def read_distribution(
         mo.callout("There's no data here, so its constraints fail.", kind="danger"),
     )
     years = sorted(by_year["part"].drop_nulls().unique()) if year else []
-    return by_year, column_types, constraints, read, results, years
+    return (
+        by_year,
+        column_types,
+        constraints,
+        limits,
+        read,
+        results,
+        year,
+        years,
+    )
 
 
 @app.cell(column=0, hide_code=True)
@@ -519,6 +530,8 @@ def show_contents(log_switch, mo, reload_button):
         "years": "Leave out or repeat years",
         "random": "Try some of the years",
         "contributors": "Who it comes from",
+        "errors": "Pretend there's a mistake",
+        "filter": "What the row filter leaves out",
     }
 
     def section_heading(name, text):
@@ -953,7 +966,7 @@ def small_ridges(
     def describe_year(year):
         return f"{year} has {format_share(year_shares.get(year))} of the {units}"
 
-    return describe_year, get_curve, show_year_ridges, year_ticks
+    return describe_year, get_curve, show_year_ridges, year_shares, year_ticks
 
 
 @app.cell(column=1, hide_code=True)
@@ -1593,6 +1606,323 @@ def show_range(
             mo.Html(
                 "<div class='side-by-side'><div><h3>Who has the highlighted part?</h3>"
                 f"{_table}{_example}</div>{_yearly}</div>"
+            ),
+        ]
+    )
+
+
+@app.cell(column=1, hide_code=True)
+def choose_errors(
+    by_year,
+    category,
+    choices,
+    dc,
+    get_presets,
+    mo,
+    qc,
+    remember,
+    set_presets,
+    test_key,
+    units,
+    years,
+):
+    get_presets()  # Make these again if a button or "All" changes them.
+    NO_ERROR = "×1"
+    _sizes = (1000, 100, 10, 2, 1.5, 1.1)
+    _factors = [*_sizes, *(1 / size for size in reversed(_sizes)), -1]
+    _options = {dc.format_factor(factor): factor for factor in _factors}
+    _options = {
+        **{k: v for k, v in _options.items() if v > 1},
+        NO_ERROR: 1,
+        **{k: v for k, v in _options.items() if v < 1},
+    }
+    error_years = years or ["all"]  # Some tables have no dates.
+    _name = ("errors", test_key, category)
+    # Start with the most likely mistake: something's wrong with the newest data.
+    _newest = qc.recent_full_years(by_year, 1) if years else error_years
+    _saved = choices.get(_name, dict.fromkeys(_newest, "×1k"))
+
+    def _make_picker(value, on_change=None):
+        return mo.ui.dropdown(
+            _options, value=value, allow_select_none=value is None, on_change=on_change
+        )
+
+    _names = {factor: name for name, factor in _options.items()}
+    error_pickers = mo.ui.array(
+        [_make_picker(_saved.get(year, NO_ERROR)) for year in error_years],
+        on_change=lambda values: choices.update(
+            {_name: {y: _names[v] for y, v in zip(error_years, values)}}
+        ),
+    )
+
+    def _set_all(factor):
+        if factor is not None:
+            choices[_name] = dict.fromkeys(error_years, _names[factor])
+            set_presets(lambda n: n + 1)
+
+    _current = {_saved.get(year, NO_ERROR) for year in error_years}
+    all_errors_picker = _make_picker(
+        _current.pop() if len(_current) == 1 else None, _set_all
+    )
+    error_share_slider = mo.ui.slider(
+        steps=[1, 2, 5, 10, 20, 50, 100],
+        value=choices.get("error share", 100),
+        show_value=True,
+        label=f"Percent of the {units} in those years that's wrong",
+        on_change=remember("error share"),
+    )
+    return all_errors_picker, error_pickers, error_share_slider, error_years
+
+
+@app.cell(column=1, hide_code=True)
+def show_errors(
+    COLORS,
+    all_errors_picker,
+    axis,
+    by_year,
+    compare,
+    constraints,
+    dc,
+    describe_year,
+    dist,
+    ds,
+    error_pickers,
+    error_share_slider,
+    error_years,
+    format_number,
+    format_share,
+    get_curve,
+    limits,
+    mo,
+    np,
+    outcome,
+    pl,
+    qc,
+    qm,
+    rr,
+    section_heading,
+    show_figure,
+    show_year_ridges,
+    small_edges,
+    units,
+    year_shares,
+    year_ticks,
+    years,
+):
+    _factors = {
+        year: factor
+        for year, factor in zip(error_years, error_pickers.value)
+        if factor != 1
+    }
+    _share = error_share_slider.value / 100
+    _wrong = qc.simulate_errors(by_year, _factors, _share)
+    _wrong_curves = ds.smooth_parts(_wrong.drop_nulls("part"), small_edges, sigma=2)
+
+    def _make_ridge(year, tallest):
+        if year not in _factors:
+            return rr.draw_ridge(
+                get_curve(year),
+                axis,
+                tallest,
+                COLORS["part"],
+                tooltip=describe_year(year),
+                ticks=year_ticks,
+            )
+        curve = get_curve(year, _wrong_curves)
+        return rr.draw_ridge(
+            curve,
+            axis,
+            tallest,
+            COLORS["changed"],
+            tooltip=f"{describe_year(year)}. {dc.describe_factor(_factors[year])}",
+            note="off the chart" if curve["share"].sum() < 0.1 else "",
+            ticks=year_ticks,
+        )
+
+    _controls = dict(zip(error_years, error_pickers))
+    if len(error_years) > 1:
+        _controls = {"All": all_errors_picker, **_controls}
+
+    def _make_row(year, tallest):
+        return "" if year == "All" else _make_ridge(year, tallest)
+
+    _sizes, _affected = qm.summarize_mistakes(by_year, _factors, _share)
+    _signs = {year for year, factor in _factors.items() if factor < 0}
+    _fails = not dist.evaluate_quantile_constraints(_wrong, constraints)["passes"].all()
+
+    _steps = 10 ** (np.linspace(0, 3**0.5, 121) ** 2)  # More of them are small.
+    _passing = pl.concat(
+        [
+            qm.find_passing_shares(
+                by_year,
+                limits,
+                # Include the exact size of the mistake, so that it's on the right side of the edge.
+                sorted({*(_steps**_side).tolist(), _sizes.get(_name, 1.0)}),
+                _factors,
+                _share,
+            ).with_columns(side=_side)
+            for _name, _side in (("too small", -1), ("too big", 1))
+        ]
+    )
+
+    _facts = []
+    if _factors:
+        _fact = f"This changes {format_share(_affected)} of the {units}."
+        if len(_sizes) == 1 and not _signs:
+            ((_name, _size),) = _sizes.items()
+            _needed = qm.find_first_failure(
+                _passing.filter(
+                    side=1 if _name == "too big" else -1,
+                    factor=_size,
+                )
+            )
+            _fact += (
+                " The test wouldn't notice a mistake like this, no matter how common it is."
+                if _needed is None
+                else " The test only notices mistakes like this in more than "
+                f"{format_share(_needed)}."
+            )
+        _facts.append(outcome(None, _fact))
+        _chart = compare(_wrong, "With the mistake", is_mistake=True)
+    else:
+        _chart = compare(by_year, "No mistakes yet")
+        _facts.append(outcome(None, "Choose a mistake for at least one year."))
+
+    _notes = []
+    if any(
+        len({f for f in _factors.values() if f > 0 and (f > 1) == is_big}) > 1
+        for is_big in (True, False)
+    ):
+        _notes.append(
+            "Your mistakes have different sizes, so this shows their average: the geometric mean, "
+            f"weighted by each year's share of the {units}."
+        )
+    if len(_sizes) == 2:
+        _notes.append(
+            "Some of your mistakes are too big and others are too small, so they're marked on both "
+            "sides. Each side changes the size of the mistakes in that direction, and leaves the "
+            "others as they are."
+        )
+    if _signs:
+        _notes.append(
+            "The wrong sign isn't a size, so it's in the middle."
+            if "wrong sign" in _sizes
+            else "Your mistakes also include the years with the wrong sign."
+        )
+    _example = limits[0]
+    _is_min = _example.min_value is not None
+    _example_value = _example.min_value if _is_min else _example.max_value
+    _example = (
+        f"<b>{dc.describe_limit(_example.quantile, 'min_value' if _is_min else 'max_value', _example_value)}</b> "
+        f"means that the {_example.quantile:g} quantile has to be "
+        f"{'at least' if _is_min else 'at most'} {format_number(_example_value)}"
+    )
+    _problems = qc.find_bad_limits(qc.describe_limits(by_year, constraints))
+    mo.vstack(
+        [
+            section_heading(
+                "errors",
+                "A good test fails if there's a serious mistake in the data. Wrong units are often "
+                "off by a factor of 1,000, and percentages by a factor of 100. Choose what's wrong "
+                "with each year.",
+            ),
+            error_share_slider,
+            mo.Html(
+                "<div class='years-and-chart'>"
+                f"{show_year_ridges(_controls, ('Year', 'Values are', 'Its shape'), _make_row)}"
+                f"<div class='follow'>{mo.vstack([_chart, *_facts])}</div></div>"
+            ),
+            mo.Html(
+                "<h3 class='subsection'>How bad does a mistake have to be?</h3>"
+                "<p>If a mistake is in the gray area, the test still passes, so we wouldn't notice "
+                "it. Bigger mistakes are farther from the middle, and more common ones are higher up. "
+                f"Each thin gray line is one limit. For example, {_example}.</p>"
+                "<p>The dashed purple line is how much of the data is wrong in the years you chose. "
+                "Below it, only some of the data in those years is wrong. Above it, the same mistake "
+                "spreads to the other years.</p>"
+            ),
+            *[outcome("warning", problem) for problem in _problems],
+            *[outcome(None, note) for note in _notes],
+            show_figure(
+                dc.draw_detection(
+                    _passing,
+                    units,
+                    years={y: _share * year_shares.get(y, 0) for y in _factors}
+                    if years
+                    else {},
+                    wrong=_affected,
+                    sizes=_sizes,
+                    fails=_fails,
+                )
+            ),
+        ]
+    )
+
+
+@app.cell(column=1, hide_code=True)
+def show_row_filter(
+    PUDL_DBT_PATH,
+    by_year,
+    category,
+    dc,
+    dist,
+    ds,
+    format_share,
+    mo,
+    outcome,
+    read,
+    section_heading,
+    show_figure,
+    table,
+    tc,
+    test,
+    year,
+    years,
+):
+    _heading = section_heading(
+        "filter",
+        "Records that a test leaves out aren't tested at all. A sudden change in how many there "
+        "are could be a problem that the test won't notice.",
+    )
+    mo.stop(
+        not test.row_condition,
+        mo.vstack([_heading, outcome(None, "This test includes all rows.")]),
+    )
+    _everything = read(year, None)
+    _excluded = ds.excluded_share(_everything, by_year).drop_nulls("part")
+    _total = 1 - by_year["records"].sum() / _everything["records"].sum()
+    _warnings = [
+        outcome(
+            "warning",
+            f"If {error}, the filter would include {then:,} records instead of {now:,} "
+            f"({then / now - 1:+.1%}). That could hide the mistake.",
+        )
+        for error, now, then in tc.find_hidden_errors(
+            test, dist.dbt_relation(table, PUDL_DBT_PATH), [category]
+        ).rows()
+    ]
+    mo.vstack(
+        [
+            _heading,
+            outcome(
+                None,
+                f"The filter leaves out {format_share(_total)} of the records that have a value and a "
+                "weight.",
+            ),
+            *_warnings,
+            *(
+                [
+                    show_figure(
+                        dc.draw_yearly_shares(
+                            _excluded["part"],
+                            _excluded["records_excluded"],
+                            "Records left out",
+                            "of its records are left out",
+                        )
+                    )
+                ]
+                if years and _total
+                else []
             ),
         ]
     )
