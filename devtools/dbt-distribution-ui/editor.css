@@ -1,0 +1,151 @@
+/* What only the notebook for editing tests needs. The rest is in src/pudl/viz/notebook.css. */
+
+/* Make room for the constraints table when it's shown. */
+:root:has(.shows-table) {
+  /* Fits the constraints table, including the empty space that marimo adds on its right,
+  and a scroll bar. */
+  --smallest-width: 715px;
+}
+
+/* The weights, row filter and categories */
+.test-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 12px 16px;
+  max-width: 1100px;
+  --setting-color: var(--accent-foreground);
+  --setting-label-size: 18px;
+  --setting-label-weight: 700;
+  --setting-size: 16px;
+  --setting-height: 34px;
+}
+
+/* How the charts are drawn */
+.chart-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 28px;
+}
+
+/* Where edits will be saved */
+.save-location {
+  margin-top: -8px;
+  overflow-wrap: anywhere;
+}
+.save-location b {
+  color: var(--accent-foreground);
+  font-size: 19px;
+}
+
+/* Lists of the tests that have been edited. The bar on the left shows how close they are to being
+done: orange if any unsaved ones fail, then yellow, then green once they're saved. It's red if any
+failing ones were saved, because that's almost always a mistake. */
+.edited-tests {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-left: 5px solid var(--edited-color);
+  border-radius: 4px;
+  background: var(--card);
+}
+.edited-tests.failing {
+  --edited-color: var(--viz-warning);
+}
+.edited-tests.broken {
+  --edited-color: var(--viz-fail);
+}
+.edited-tests.unsaved {
+  --edited-color: var(--viz-changed);
+}
+.edited-tests.uncommitted {
+  --edited-color: var(--viz-pass);
+}
+.edited-tests h4 {
+  margin: 0;
+  color: var(--accent-foreground);
+  font-size: 18px;
+  font-weight: 700;
+}
+.edited-tests p {
+  margin: 0 0 6px;
+  color: var(--muted-foreground);
+}
+.edited-tests pre {
+  max-height: 200px;
+  overflow: auto;
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+.edited-tests li {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.edited-tests li > span {
+  font-weight: 700;
+}
+
+/* Make buttons look like links. They're in shadow roots, which these variables do reach. */
+.edited-tests li > div {
+  --link-color: var(--primary);
+  --link-display: inline;
+  --link-height: auto;
+  --link-font: inherit;
+  --link-space: 0;
+  --link-background: none;
+  --link-shadow: none;
+  --link-wrap: normal;
+  --link-align: left;
+  --link-line: underline;
+  overflow-wrap: anywhere;
+}
+.edited-tests li.current > div {
+  --link-color: var(--accent-foreground); /* This is the one that's being shown. */
+  --link-line: none;
+  font-weight: 700;
+}
+
+/* The warning about saving a test that fails covers the whole page. */
+.dialog-backdrop {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 65%);
+}
+.dialog {
+  width: min(640px, 90vw);
+  padding: 24px;
+  border: 1px solid var(--input);
+  border-radius: 10px;
+  background: var(--card);
+  overflow-wrap: anywhere;
+}
+.dialog h3 {
+  margin: 0 0 12px;
+  color: var(--viz-changed);
+  font-size: 24px;
+  font-weight: 700;
+}
+.dialog p {
+  margin: 0 0 12px;
+}
+.dialog .failures {
+  max-height: 30vh;
+  margin: 0 0 12px;
+  padding-left: 1.4em;
+  overflow: auto;
+  list-style: disc;
+}
+.dialog-buttons {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 12px;
+  margin-top: 20px;
+}
