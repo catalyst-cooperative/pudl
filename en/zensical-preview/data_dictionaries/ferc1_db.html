@@ -1,0 +1,2701 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head><meta name="robots" content="noindex">
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The Public Utility Data Liberation Project (PUDL) cleans, integrates, and standardizes some of the most widely used public energy data in the US.">
+      
+      
+        <meta name="author" content="Catalyst Cooperative">
+      
+      
+        <link rel="canonical" href="https://docs.catalyst.coop/pudl/en/zensical-preview/data_dictionaries/ferc1_db.html">
+      
+      
+      
+        <link rel="describedby" href="../llms.txt">
+        
+          <link rel="alternate" type="text/markdown" href="./ferc1_db.md">
+        
+      
+      
+        <link rel="prev" href="./index.html">
+      
+      
+        <link rel="next" href="./ferc1_schedules_accounts.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../_static/favicon.ico">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>Raw FERC Form 1 Data Dictionary - PUDL</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../_static/custom.css">
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="PUDL" class="md-header__button md-logo" aria-label="PUDL" data-md-component="logo">
+      
+  <img src="../_static/catalyst_logo-200x200.png" alt="PUDL">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            PUDL
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Raw FERC Form 1 Data Dictionary
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/catalyst-cooperative/pudl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+      
+    
+    
+    
+      
+      
+    
+    <a href="https://mastodon.energy/@CatalystCoop" target="_blank" rel="noopener me" title="mastodon.energy" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://bsky.app/profile/catalyst.coop" target="_blank" rel="noopener" title="bsky.app" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/catalyst-cooperative/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://opencollective.com/pudl" target="_blank" rel="noopener" title="Support us on Open Collective" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../index.html" class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../data.html" class="md-tabs__link">
+          
+  
+  Data
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../code.html" class="md-tabs__link">
+          
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+    
+    
+    
+    
+      
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../autoapi/pudl/index.html" class="md-tabs__link">
+          
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../release_notes.html" class="md-tabs__link">
+        
+  
+  Release Notes
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="PUDL" class="md-nav__button md-logo" aria-label="PUDL" data-md-component="logo">
+      
+  <img src="../_static/catalyst_logo-200x200.png" alt="PUDL">
+
+    </a>
+    PUDL
+  </label>
+  
+    <div class="md-nav__source">
+      
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/catalyst-cooperative/pudl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+      
+    
+    
+    
+      
+      
+    
+    <a href="https://mastodon.energy/@CatalystCoop" target="_blank" rel="noopener me" title="mastodon.energy" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://bsky.app/profile/catalyst.coop" target="_blank" rel="noopener" title="bsky.app" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/catalyst-cooperative/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://opencollective.com/pudl" target="_blank" rel="noopener" title="Support us on Open Collective" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
+    </a>
+  
+</div>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Data
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Resources
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://data.catalyst.coop" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PUDL Data Viewer
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./pudl_db.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PUDL Data Dictionary
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data_access.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Access
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../data_sources/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PUDL Data Sources
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="./index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Other Data Dictionaries
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Other Data Dictionaries
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+      <a href="ferc1_db.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Raw FERC Form 1 Data Dictionary
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferc1_schedules_accounts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FERC Form 1 Schedules and Accounts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferc2_schedules_accounts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FERC Form 2 Schedules and Accounts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferc6_schedules_accounts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FERC Form 6 Schedules and Accounts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferc60_schedules_accounts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FERC Form 60 Schedules and Accounts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferc714_schedules_accounts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FERC Form 714 Schedules and Accounts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./codes_and_labels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PUDL Code Metadata
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./usage_warnings.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PUDL Usage Warnings
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../methodology/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Methodology
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../citations_media/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Citations & Media
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../LICENSE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Licensing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../code.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    
+  
+  
+  
+  
+    <a href="../autoapi/pudl/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API Reference
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release_notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Release Notes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../index.html" class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../data.html" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Data
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="./index.html" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Other Data Dictionaries
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="raw-ferc-form-1-data-dictionary">Raw FERC Form 1 Data Dictionary<a class="headerlink" href="#raw-ferc-form-1-data-dictionary" title="Permanent link">&para;</a></h1>
+<p>We have mapped the Visual FoxPro DBF files to their corresponding FERC Form 1 database
+tables and provided a short description of the contents of each table here.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<ul>
+<li>The mapping of File Name to Table Name is consistent across all years of data.</li>
+<li>Page numbers correspond to the pages of the FERC Form 1 PDF as it appeared in
+    2015 and may not be valid for other years.</li>
+<li>Many tables without descriptions were discontinued prior to 2015.</li>
+<li>The "Freq" column indicates the reporting frequency -- A for Annual; Q for
+    Quarterly. A/Q if the data is reported both annually and quarterly.</li>
+</ul>
+</div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Table Name / Data Link</th>
+<th style="text-align: left;">File Name</th>
+<th style="text-align: left;">Pages</th>
+<th style="text-align: left;">Freq</th>
+<th style="text-align: left;">Table Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_106_2009">f1_106_2009</a></td>
+<td style="text-align: left;">F1_106_2009.DBF</td>
+<td style="text-align: left;">106</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Information on Formula Rates</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_106a_2009">f1_106a_2009</a></td>
+<td style="text-align: left;">F1_106A_2009.DBF</td>
+<td style="text-align: left;">106</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Information on Formula Rates</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_106b_2009">f1_106b_2009</a></td>
+<td style="text-align: left;">F1_106B_2009.DBF</td>
+<td style="text-align: left;">106</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Information on Formula Rates</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_208_elc_dep">f1_208_elc_dep</a></td>
+<td style="text-align: left;">F1_208_ELC_DEP.DBF</td>
+<td style="text-align: left;">208</td>
+<td style="text-align: left;">Q</td>
+<td style="text-align: left;">Electric Plant In Service and Accumulated Provision For Depreciation by Function</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_231_trn_stdycst">f1_231_trn_stdycst</a></td>
+<td style="text-align: left;">F1_231_TRN_STDYCST.DBF</td>
+<td style="text-align: left;">231</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Transmission Service and Generation Interconnection Study Costs</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_324_elc_expns">f1_324_elc_expns</a></td>
+<td style="text-align: left;">F1_324_ELC_EXPNS.DBF</td>
+<td style="text-align: left;">324</td>
+<td style="text-align: left;">Q</td>
+<td style="text-align: left;">Electric Production, Other Power Supply Expenses, Transmission and Distribution Expenses</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_325_elc_cust">f1_325_elc_cust</a></td>
+<td style="text-align: left;">F1_325_ELC_CUST.DBF</td>
+<td style="text-align: left;">325</td>
+<td style="text-align: left;">Q</td>
+<td style="text-align: left;">Electric Customer Accounts, Service, Sales, Administration and General Expenses</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_331_transiso">f1_331_transiso</a></td>
+<td style="text-align: left;">F1_331_TRANSISO.DBF</td>
+<td style="text-align: left;">331</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Transmission of Electricity by ISO/RTOs</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_338_dep_depl">f1_338_dep_depl</a></td>
+<td style="text-align: left;">F1_338_DEP_DEPL.DBF</td>
+<td style="text-align: left;">338</td>
+<td style="text-align: left;">Q</td>
+<td style="text-align: left;">Depreciation, Depletion and Amortization of Electric Plant (FERC Accounts 403, 403.1, 404, and 405, except Amortization of Acquisition Adjustments)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_397_isorto_stl">f1_397_isorto_stl</a></td>
+<td style="text-align: left;">F1_397_ISORTO_STL.DBF</td>
+<td style="text-align: left;">397</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Amounts Included in ISO/RTO Settlement Statements</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_398_ancl_ps">f1_398_ancl_ps</a></td>
+<td style="text-align: left;">F1_398_ANCL_PS.DBF</td>
+<td style="text-align: left;">398</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Purchases and Sales of Ancillary Services</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_399_mth_peak">f1_399_mth_peak</a></td>
+<td style="text-align: left;">F1_399_MTH_PEAK.DBF</td>
+<td style="text-align: left;">399</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Monthly Peak Loads and Energy Output</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_400_sys_peak">f1_400_sys_peak</a></td>
+<td style="text-align: left;">F1_400_SYS_PEAK.DBF</td>
+<td style="text-align: left;">400</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Monthly Transmission System Peak Load</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_400a_iso_peak">f1_400a_iso_peak</a></td>
+<td style="text-align: left;">F1_400A_ISO_PEAK.DBF</td>
+<td style="text-align: left;">980, 400a</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Monthly ISO/RTO Transmission System Peak Load</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_429_trans_aff">f1_429_trans_aff</a></td>
+<td style="text-align: left;">F1_429_TRANS_AFF.DBF</td>
+<td style="text-align: left;">429</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Transactions with Associated (Affiliated) Companies</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_acb_epda">f1_acb_epda</a></td>
+<td style="text-align: left;">F1_2.DBF</td>
+<td style="text-align: left;">336-337</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Depreciation &amp; Amortization of Electric Plant (Basis for Amortization Charges)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_accumdepr_prvsn">f1_accumdepr_prvsn</a></td>
+<td style="text-align: left;">F1_3.DBF</td>
+<td style="text-align: left;">219</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Accumulated Provision for Depreciation of Elecric Utility Plant (Account 108)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_accumdfrrdtaxcr">f1_accumdfrrdtaxcr</a></td>
+<td style="text-align: left;">F1_4.DBF</td>
+<td style="text-align: left;">266-267</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Accumulated Deferred Investment Tax Credits</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_adit_190_detail">f1_adit_190_detail</a></td>
+<td style="text-align: left;">F1_5.DBF</td>
+<td style="text-align: left;">234-234a</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Accumulated Deferred Income Taxes (Individual Schedule Lines)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_adit_190_notes">f1_adit_190_notes</a></td>
+<td style="text-align: left;">F1_6.DBF</td>
+<td style="text-align: left;">234-234b</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Accumulated Deferred Income Taxes (Notes)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_adit_amrt_prop">f1_adit_amrt_prop</a></td>
+<td style="text-align: left;">F1_7.DBF</td>
+<td style="text-align: left;">272-273</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Accumulated Deferred Income Taxes - Accelerated Amortization Property</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_adit_other">f1_adit_other</a></td>
+<td style="text-align: left;">F1_8.DBF</td>
+<td style="text-align: left;">276-277</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Accumulated Deferred Income Taxes - Other</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_adit_other_prop">f1_adit_other_prop</a></td>
+<td style="text-align: left;">F1_9.DBF</td>
+<td style="text-align: left;">274-275</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Accumulated Deferred Income Taxes - Other Property</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_allowances">f1_allowances</a></td>
+<td style="text-align: left;">F1_10.DBF</td>
+<td style="text-align: left;">228-229</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">SO2 Emissions Allowances</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_allowances_nox">f1_allowances_nox</a></td>
+<td style="text-align: left;">F1_ALLOWANCES_NOX.DBF</td>
+<td style="text-align: left;">228-229</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">NOx Emissions Allowances</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_audit_log">f1_audit_log</a></td>
+<td style="text-align: left;">F1_78.DBF</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Not a data table. Has to do with data access logging? Appears only in 1994-1995 data.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_bal_sheet_cr">f1_bal_sheet_cr</a></td>
+<td style="text-align: left;">F1_11.DBF</td>
+<td style="text-align: left;">112-113</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Comparative Balance Sheet (Liabilities &amp; Other Credits)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_capital_stock">f1_capital_stock</a></td>
+<td style="text-align: left;">F1_12.DBF</td>
+<td style="text-align: left;">250-251</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Capital Stock</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_cash_flow">f1_cash_flow</a></td>
+<td style="text-align: left;">F1_13.DBF</td>
+<td style="text-align: left;">120-121</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Statement of Cash Flows</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_cmmn_utlty_p_e">f1_cmmn_utlty_p_e</a></td>
+<td style="text-align: left;">F1_14.DBF</td>
+<td style="text-align: left;">356</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Common Utility Plant &amp; Expenses</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_cmpinc_hedge">f1_cmpinc_hedge</a></td>
+<td style="text-align: left;">F1_CMPINC_HEDGE.DBF</td>
+<td style="text-align: left;">990, 122(a)(b)</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Statement of Accumulated Comparative Income, Comparative Income, and Hedging Activities</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_cmpinc_hedge_a">f1_cmpinc_hedge_a</a></td>
+<td style="text-align: left;">F1_CMPINC_HEDGE_A.DBF</td>
+<td style="text-align: left;">990</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Statement of Accumulated Comparative Income, Comparative Income, and Hedging Activities</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_co_directors">f1_co_directors</a></td>
+<td style="text-align: left;">F1_18.DBF</td>
+<td style="text-align: left;">105</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Names, Titles, and Addresses of Directors</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_codes_val">f1_codes_val</a></td>
+<td style="text-align: left;">F1_76.DBF</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Contains various DBF/Visual FoxPro error codes and their meanings.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_col_lit_tbl">f1_col_lit_tbl</a></td>
+<td style="text-align: left;">F1_79.DBF</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Descriptive headers for each column in the Form 1. Useful for discerning their semantic content.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_comp_balance_db">f1_comp_balance_db</a></td>
+<td style="text-align: left;">F1_15.DBF</td>
+<td style="text-align: left;">110-111</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Comparative Balance Sheet (Assets &amp; Other Debits)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_construction">f1_construction</a></td>
+<td style="text-align: left;">F1_16.DBF</td>
+<td style="text-align: left;">217</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Spending on Construction (1994-2002 only)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_control_respdnt">f1_control_respdnt</a></td>
+<td style="text-align: left;">F1_17.DBF</td>
+<td style="text-align: left;">102</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Control Over Respondent</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_cptl_stk_expns">f1_cptl_stk_expns</a></td>
+<td style="text-align: left;">F1_19.DBF</td>
+<td style="text-align: left;">254-254b</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Capital Stock Expense</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_csscslc_pcsircs">f1_csscslc_pcsircs</a></td>
+<td style="text-align: left;">F1_20.DBF</td>
+<td style="text-align: left;">252</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Information related to utility preferred capital stock. Reported 1994-2002.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_dacs_epda">f1_dacs_epda</a></td>
+<td style="text-align: left;">F1_21.DBF</td>
+<td style="text-align: left;">336-337</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Depreciation &amp; Amortization of Electric Plant (Depreciation &amp; Amortization Charges)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_dscnt_cptl_stk">f1_dscnt_cptl_stk</a></td>
+<td style="text-align: left;">F1_22.DBF</td>
+<td style="text-align: left;">254</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Discount on capital stock</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_edcfu_epda">f1_edcfu_epda</a></td>
+<td style="text-align: left;">F1_23.DBF</td>
+<td style="text-align: left;">336-337</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Depreciation &amp; Amortization of Electric Plant (Factors Used in Estimating Depreciation Charges)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_elc_op_mnt_expn">f1_elc_op_mnt_expn</a></td>
+<td style="text-align: left;">F1_27.DBF</td>
+<td style="text-align: left;">320-323</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Electric Operation &amp; Maintenance Expenses</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_elc_oper_rev_nb">f1_elc_oper_rev_nb</a></td>
+<td style="text-align: left;">F1_26.DBF</td>
+<td style="text-align: left;">300-301b</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Electric Operating Revenues (Unbilled Revenues Only)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_elctrc_erg_acct">f1_elctrc_erg_acct</a></td>
+<td style="text-align: left;">F1_24.DBF</td>
+<td style="text-align: left;">401-401a</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Electric Energy Account</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_elctrc_oper_rev">f1_elctrc_oper_rev</a></td>
+<td style="text-align: left;">F1_25.DBF</td>
+<td style="text-align: left;">300-301a</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Electric Operating Revenues (Individual Schedule Lines)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_electric">f1_electric</a></td>
+<td style="text-align: left;">F1_28.DBF</td>
+<td style="text-align: left;">429</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Electric distribution meters and line transformers. Reported 1994-2002.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_email">f1_email</a></td>
+<td style="text-align: left;">F1_EMAIL.DBF</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Respondent point of contact email addresses.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_envrnmntl_expns">f1_envrnmntl_expns</a></td>
+<td style="text-align: left;">F1_29.DBF</td>
+<td style="text-align: left;">431</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Environmental Expenses. Filed 1994-2002. We do not have a copy of this page.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_envrnmntl_fclty">f1_envrnmntl_fclty</a></td>
+<td style="text-align: left;">F1_30.DBF</td>
+<td style="text-align: left;">430</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Environmental Facilities. Filed 1994-2002. We do not have a copy of this page.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_footnote_data">f1_footnote_data</a></td>
+<td style="text-align: left;">F1_85.DBF</td>
+<td style="text-align: left;">450</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Footnote Data. Used to be large binary attachments, now nearly empty. Not loaded into the combined FERC 1 SQLite DB.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_footnote_tbl">f1_footnote_tbl</a></td>
+<td style="text-align: left;">F1_87.DBF</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Table containing pointers to the footnote data. Not loaded into the combined FERC 1 SQLite DB.</td>
+</tr>
+<tr>
+<td style="text-align: left;">f1_freeze</td>
+<td style="text-align: left;">F1_FREEZE.DBF</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_fuel">f1_fuel</a></td>
+<td style="text-align: left;">F1_31.DBF</td>
+<td style="text-align: left;">402-403b</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Steam-Electric Generation Plant Statistics - Large Plants (Fuel Details)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_general_info">f1_general_info</a></td>
+<td style="text-align: left;">F1_32.DBF</td>
+<td style="text-align: left;">101</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">General Information</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_gnrt_plant">f1_gnrt_plant</a></td>
+<td style="text-align: left;">F1_33.DBF</td>
+<td style="text-align: left;">410-411</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Generating Plant Statistics (Small Plants)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_hydro">f1_hydro</a></td>
+<td style="text-align: left;">F1_86.DBF</td>
+<td style="text-align: left;">406-407</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Hydroelectric Gen Plant Stats (Large Plants)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_ident_attsttn">f1_ident_attsttn</a></td>
+<td style="text-align: left;">F1_88.DBF</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Identification &amp; Attestation</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_important_chg">f1_important_chg</a></td>
+<td style="text-align: left;">F1_34.DBF</td>
+<td style="text-align: left;">108-109</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Important Changes During the Quarter/Year</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_incm_stmnt_2">f1_incm_stmnt_2</a></td>
+<td style="text-align: left;">F1_35.DBF</td>
+<td style="text-align: left;">114-117b</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Statement of Income (Other Income &amp; Deductions, Interest Charges, Extraordinary Items)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_income_stmnt">f1_income_stmnt</a></td>
+<td style="text-align: left;">F1_36.DBF</td>
+<td style="text-align: left;">114-117a</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Statement of Income</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_leased">f1_leased</a></td>
+<td style="text-align: left;">F1_90.DBF</td>
+<td style="text-align: left;">213</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Electric Plant Leased to Others</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_load_file_names">f1_load_file_names</a></td>
+<td style="text-align: left;">F1_80.DBF</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Lists files containing various pieces of information to be loaded into the DBF database. Only present in 1995.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_long_term_debt">f1_long_term_debt</a></td>
+<td style="text-align: left;">F1_93.DBF</td>
+<td style="text-align: left;">256-257</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Long-Term Debt</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_misc_dfrrd_dr">f1_misc_dfrrd_dr</a></td>
+<td style="text-align: left;">F1_38.DBF</td>
+<td style="text-align: left;">233</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Miscellaneous Deferred Debits</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_miscgen_expnelc">f1_miscgen_expnelc</a></td>
+<td style="text-align: left;">F1_37.DBF</td>
+<td style="text-align: left;">335</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Miscellaneous General Expenses - Electric</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_mthly_peak_otpt">f1_mthly_peak_otpt</a></td>
+<td style="text-align: left;">F1_39.DBF</td>
+<td style="text-align: left;">401-401b</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Monthly Peaks &amp; Output</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_mtrl_spply">f1_mtrl_spply</a></td>
+<td style="text-align: left;">F1_40.DBF</td>
+<td style="text-align: left;">227</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Materials &amp; Supplies</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_nbr_elc_deptemp">f1_nbr_elc_deptemp</a></td>
+<td style="text-align: left;">F1_41.DBF</td>
+<td style="text-align: left;">323</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Payroll totals and number of permanent and temporary employees. Reported 1994-2001.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_nonutility_prop">f1_nonutility_prop</a></td>
+<td style="text-align: left;">F1_42.DBF</td>
+<td style="text-align: left;">221</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Investments in non-utility property. Reported 1994-2002.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_note_fin_stmnt">f1_note_fin_stmnt</a></td>
+<td style="text-align: left;">F1_43.DBF</td>
+<td style="text-align: left;">122-123</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Notes to Financial Statements</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_nuclear_fuel">f1_nuclear_fuel</a></td>
+<td style="text-align: left;">F1_44.DBF</td>
+<td style="text-align: left;">202-203</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Nuclear Fuel Materials</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_officers_co">f1_officers_co</a></td>
+<td style="text-align: left;">F1_45.DBF</td>
+<td style="text-align: left;">104</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Officers</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_othr_dfrrd_cr">f1_othr_dfrrd_cr</a></td>
+<td style="text-align: left;">F1_46.DBF</td>
+<td style="text-align: left;">269</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Other Deferred Credits</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_othr_pd_in_cptl">f1_othr_pd_in_cptl</a></td>
+<td style="text-align: left;">F1_47.DBF</td>
+<td style="text-align: left;">253</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Other Paid-in Capital</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_othr_reg_assets">f1_othr_reg_assets</a></td>
+<td style="text-align: left;">F1_48.DBF</td>
+<td style="text-align: left;">232</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Other Regulatory Assets</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_othr_reg_liab">f1_othr_reg_liab</a></td>
+<td style="text-align: left;">F1_49.DBF</td>
+<td style="text-align: left;">278</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Other Regulatory Liabilities</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_overhead">f1_overhead</a></td>
+<td style="text-align: left;">F1_50.DBF</td>
+<td style="text-align: left;">218</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">General description of construction overhead procedure. Reported 1994-2002. We have no copy of this page.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_pccidica">f1_pccidica</a></td>
+<td style="text-align: left;">F1_51.DBF</td>
+<td style="text-align: left;">340</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Deductions of income and interest charges. Reported 1994-2001.</td>
+</tr>
+<tr>
+<td style="text-align: left;">f1_pins</td>
+<td style="text-align: left;">F1_PINS.DBF</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Personal Identification Numbers used to authenticate respondents. Not distributed in FERC’s public data.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_plant">f1_plant</a></td>
+<td style="text-align: left;">F1_92.DBF</td>
+<td style="text-align: left;">214</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Electric Plant Held for Future Use</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_plant_in_srvce">f1_plant_in_srvce</a></td>
+<td style="text-align: left;">F1_52.DBF</td>
+<td style="text-align: left;">204-207</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Electric Plant in Service</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_privilege">f1_privilege</a></td>
+<td style="text-align: left;">F1_81.DBF</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Empty table pertaining to original DBF database permissions.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_pumped_storage">f1_pumped_storage</a></td>
+<td style="text-align: left;">F1_53.DBF</td>
+<td style="text-align: left;">408-409</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Pumped Storage Generating Plant Statistics (Large Plants)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_purchased_pwr">f1_purchased_pwr</a></td>
+<td style="text-align: left;">F1_54.DBF</td>
+<td style="text-align: left;">326-327</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Purchased Power</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_r_d_demo_actvty">f1_r_d_demo_actvty</a></td>
+<td style="text-align: left;">F1_59.DBF</td>
+<td style="text-align: left;">352-353</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Research, Development &amp; Demonstration Activities</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_reconrpt_netinc">f1_reconrpt_netinc</a></td>
+<td style="text-align: left;">F1_55.DBF</td>
+<td style="text-align: left;">261</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Reconciliation of Reported Net Income with Taxable Income for Federal Income Taxes</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_reg_comm_expn">f1_reg_comm_expn</a></td>
+<td style="text-align: left;">F1_56.DBF</td>
+<td style="text-align: left;">350-351</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Regulatory Commission Expenses</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_respdnt_control">f1_respdnt_control</a></td>
+<td style="text-align: left;">F1_57.DBF</td>
+<td style="text-align: left;">103</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Corporations Controlled by Respondent</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_respondent_id">f1_respondent_id</a></td>
+<td style="text-align: left;">F1_1.DBF</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Respondent ID</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_retained_erng">f1_retained_erng</a></td>
+<td style="text-align: left;">F1_58.DBF</td>
+<td style="text-align: left;">118-119</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Statement of Retained Earnings for the Year</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_rg_trn_srv_rev">f1_rg_trn_srv_rev</a></td>
+<td style="text-align: left;">F1_RG_TRN_SRV_REV.DBF</td>
+<td style="text-align: left;">302</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Regional Transmission Service Revenues (Account 457.1)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_row_lit_tbl">f1_row_lit_tbl</a></td>
+<td style="text-align: left;">F1_84.DBF</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Descriptive labels for each numbered row in the Form 1. Useful for identifying semantic content and changes in line numbers from year to year.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_s0_checks">f1_s0_checks</a></td>
+<td style="text-align: left;">F1_S0_CHECKS.DBF</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Empty table, apparently related to validating calculations within the DBF database.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_s0_filing_log">f1_s0_filing_log</a></td>
+<td style="text-align: left;">F1_S0_FILING_LOG.DBF</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Records the email of whoever submitted each filing, and when it was submitted, received, and loaded.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_sale_for_resale">f1_sale_for_resale</a></td>
+<td style="text-align: left;">F1_61.DBF</td>
+<td style="text-align: left;">310-311</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Sales for Resale</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_sales_by_sched">f1_sales_by_sched</a></td>
+<td style="text-align: left;">F1_60.DBF</td>
+<td style="text-align: left;">304</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Sales of Electricity by Rate Schedules</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_sbsdry_detail">f1_sbsdry_detail</a></td>
+<td style="text-align: left;">F1_91.DBF</td>
+<td style="text-align: left;">224-225</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Investment in Subsidiary Companies (Account 123.1)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_sbsdry_totals">f1_sbsdry_totals</a></td>
+<td style="text-align: left;">F1_62.DBF</td>
+<td style="text-align: left;">224-225</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Investment in Subsidiary Companies (Total Line for Schedule)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_sched_lit_tbl">f1_sched_lit_tbl</a></td>
+<td style="text-align: left;">F1_77.DBF</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Strings used to describe the schedules in the form each year.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_schedules_list">f1_schedules_list</a></td>
+<td style="text-align: left;">F1_63.DBF</td>
+<td style="text-align: left;">002-004</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Lists the schedules submitted by each respondent each quarter or year.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_security">f1_security</a></td>
+<td style="text-align: left;">F1_SECURITY.DBF</td>
+<td style="text-align: left;">106</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Respondent password information. Empty table.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_security_holder">f1_security_holder</a></td>
+<td style="text-align: left;">F1_64.DBF</td>
+<td style="text-align: left;">106</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Shares held by the utility. Describes proxy voting.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_slry_wg_dstrbtn">f1_slry_wg_dstrbtn</a></td>
+<td style="text-align: left;">F1_65.DBF</td>
+<td style="text-align: left;">354-355</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Distribution of Salaries &amp; Wages</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_steam">f1_steam</a></td>
+<td style="text-align: left;">F1_89.DBF</td>
+<td style="text-align: left;">402-403a</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Steam-Electric Generation Plant Statistics - Large Plants (Plant Information)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_substations">f1_substations</a></td>
+<td style="text-align: left;">F1_66.DBF</td>
+<td style="text-align: left;">426-427</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Substations</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_sys_error_log">f1_sys_error_log</a></td>
+<td style="text-align: left;">F1_82.DBF</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Database error logs. Reported 1994-1995 only.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_taxacc_ppchrgyr">f1_taxacc_ppchrgyr</a></td>
+<td style="text-align: left;">F1_67.DBF</td>
+<td style="text-align: left;">262-263</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Taxes Accrued, Prepaid &amp; Charged During Year</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_unique_num_val">f1_unique_num_val</a></td>
+<td style="text-align: left;">F1_83.DBF</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Very small junk table.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_unrcvrd_cost">f1_unrcvrd_cost</a></td>
+<td style="text-align: left;">F1_68.DBF</td>
+<td style="text-align: left;">230-230b</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Unrecovered Plant &amp; Regulatory Study Costs</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_utltyplnt_smmry">f1_utltyplnt_smmry</a></td>
+<td style="text-align: left;">F1_69.DBF</td>
+<td style="text-align: left;">200-201</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Summary of Utility Plant &amp; Accumulated Provisions for Depreciation, Amortization, &amp; Depletion</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_work">f1_work</a></td>
+<td style="text-align: left;">F1_70.DBF</td>
+<td style="text-align: left;">216</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Construction Work in Progress - Electric</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_xmssn_adds">f1_xmssn_adds</a></td>
+<td style="text-align: left;">F1_71.DBF</td>
+<td style="text-align: left;">424-425</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Transmission Lines Added During Year</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_xmssn_elc_bothr">f1_xmssn_elc_bothr</a></td>
+<td style="text-align: left;">F1_72.DBF</td>
+<td style="text-align: left;">332</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Transmission of Electricity by Others</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_xmssn_elc_fothr">f1_xmssn_elc_fothr</a></td>
+<td style="text-align: left;">F1_73.DBF</td>
+<td style="text-align: left;">328-330</td>
+<td style="text-align: left;">A/Q</td>
+<td style="text-align: left;">Transmission of Electricity for Others</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_xmssn_line">f1_xmssn_line</a></td>
+<td style="text-align: left;">F1_74.DBF</td>
+<td style="text-align: left;">422-423</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Transmission Line Statistics</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="https://data.catalyst.coop/preview/ferc1_dbf/f1_xtraordnry_loss">f1_xtraordnry_loss</a></td>
+<td style="text-align: left;">F1_75.DBF</td>
+<td style="text-align: left;">230-230a</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Extraordinary Property Losses</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="./index.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Other Data Dictionaries">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Other Data Dictionaries
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="./ferc1_schedules_accounts.html" class="md-footer__link md-footer__link--next" aria-label="Next: FERC Form 1 Schedules and Accounts">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                FERC Form 1 Schedules and Accounts
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      &copy; 2016-2026 Catalyst Cooperative, CC-BY-4.0
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/catalyst-cooperative/pudl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+      
+    
+    
+    
+      
+      
+    
+    <a href="https://mastodon.energy/@CatalystCoop" target="_blank" rel="noopener me" title="mastodon.energy" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://bsky.app/profile/catalyst.coop" target="_blank" rel="noopener" title="bsky.app" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/catalyst-cooperative/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://opencollective.com/pudl" target="_blank" rel="noopener" title="Support us on Open Collective" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+          
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.code.annotate","content.code.copy","content.code.select","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.path","navigation.prune","navigation.tabs","navigation.top","navigation.tracking","search.highlight","toc.follow"],"redirect":"../redirect.json","search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+        <script src="../_static/version-switcher.js"></script>
+      
+        <script src="../_static/diagram-zoom.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,8291 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head><meta name="robots" content="noindex">
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The Public Utility Data Liberation Project (PUDL) cleans, integrates, and standardizes some of the most widely used public energy data in the US.">
+      
+      
+        <meta name="author" content="Catalyst Cooperative">
+      
+      
+        <link rel="canonical" href="https://docs.catalyst.coop/pudl/en/zensical-preview/data_dictionaries/codes_and_labels.html">
+      
+      
+      
+        <link rel="describedby" href="../llms.txt">
+        
+          <link rel="alternate" type="text/markdown" href="./codes_and_labels.md">
+        
+      
+      
+        <link rel="prev" href="./ferc714_schedules_accounts.html">
+      
+      
+        <link rel="next" href="./usage_warnings.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../_static/favicon.ico">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>PUDL Code Metadata - PUDL</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../_static/custom.css">
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="PUDL" class="md-header__button md-logo" aria-label="PUDL" data-md-component="logo">
+      
+  <img src="../_static/catalyst_logo-200x200.png" alt="PUDL">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            PUDL
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              PUDL Code Metadata
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/catalyst-cooperative/pudl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+      
+    
+    
+    
+      
+      
+    
+    <a href="https://mastodon.energy/@CatalystCoop" target="_blank" rel="noopener me" title="mastodon.energy" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://bsky.app/profile/catalyst.coop" target="_blank" rel="noopener" title="bsky.app" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/catalyst-cooperative/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://opencollective.com/pudl" target="_blank" rel="noopener" title="Support us on Open Collective" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../index.html" class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../data.html" class="md-tabs__link">
+          
+  
+  Data
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../code.html" class="md-tabs__link">
+          
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+    
+    
+    
+    
+      
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../autoapi/pudl/index.html" class="md-tabs__link">
+          
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../release_notes.html" class="md-tabs__link">
+        
+  
+  Release Notes
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="PUDL" class="md-nav__button md-logo" aria-label="PUDL" data-md-component="logo">
+      
+  <img src="../_static/catalyst_logo-200x200.png" alt="PUDL">
+
+    </a>
+    PUDL
+  </label>
+  
+    <div class="md-nav__source">
+      
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/catalyst-cooperative/pudl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+      
+    
+    
+    
+      
+      
+    
+    <a href="https://mastodon.energy/@CatalystCoop" target="_blank" rel="noopener me" title="mastodon.energy" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://bsky.app/profile/catalyst.coop" target="_blank" rel="noopener" title="bsky.app" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/catalyst-cooperative/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://opencollective.com/pudl" target="_blank" rel="noopener" title="Support us on Open Collective" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
+    </a>
+  
+</div>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Data
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Resources
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://data.catalyst.coop" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PUDL Data Viewer
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./pudl_db.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PUDL Data Dictionary
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data_access.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Access
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../data_sources/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PUDL Data Sources
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="./index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Other Data Dictionaries
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Other Data Dictionaries
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferc1_db.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Raw FERC Form 1 Data Dictionary
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferc1_schedules_accounts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FERC Form 1 Schedules and Accounts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferc2_schedules_accounts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FERC Form 2 Schedules and Accounts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferc6_schedules_accounts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FERC Form 6 Schedules and Accounts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferc60_schedules_accounts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FERC Form 60 Schedules and Accounts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferc714_schedules_accounts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FERC Form 714 Schedules and Accounts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PUDL Code Metadata
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="codes_and_labels.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PUDL Code Metadata
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-averaging-periods" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_averaging_periods
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-balancing-authorities" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_balancing_authorities
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-boiler-generator-assn-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_boiler_generator_assn_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-boiler-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_boiler_status
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-boiler-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_boiler_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-coalmine-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_coalmine_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-contract-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_contract_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-cooling-system-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_cooling_system_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-cooling-tower-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_cooling_tower_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-cooling-water-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_cooling_water_sources
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-cooling-water-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_cooling_water_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-emission-control-equipment-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_emission_control_equipment_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-energy-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_energy_sources
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-environmental-equipment-manufacturers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_environmental_equipment_manufacturers
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-firing-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_firing_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-fuel-transportation-modes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_fuel_transportation_modes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-fuel-types-agg" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_fuel_types_agg
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-mercury-compliance-strategies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_mercury_compliance_strategies
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-momentary-interruptions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_momentary_interruptions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-nox-compliance-strategies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_nox_compliance_strategies
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-nox-control-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_nox_control_status
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-nox-units" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_nox_units
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-operational-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_operational_status
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-particulate-compliance-strategies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_particulate_compliance_strategies
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-particulate-units" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_particulate_units
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-prime-movers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_prime_movers
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-regulations" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_regulations
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-reporting-frequencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_reporting_frequencies
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-sector-consolidated" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_sector_consolidated
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-so2-compliance-strategies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_so2_compliance_strategies
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-so2-units" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_so2_units
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-sorbent-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_sorbent_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-steam-plant-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_steam_plant_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-storage-enclosure-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_storage_enclosure_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-storage-technology-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_storage_technology_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-wet-dry-bottom" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_wet_dry_bottom
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-wind-quality-class" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_wind_quality_class
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-ferc1-codes-power-purchase-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_ferc1__codes_power_purchase_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-pudl-codes-data-maturities" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_pudl__codes_data_maturities
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-rus-codes-fuel-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_rus__codes_fuel_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-rus-codes-investment-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_rus__codes_investment_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./usage_warnings.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PUDL Usage Warnings
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../methodology/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Methodology
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../citations_media/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Citations & Media
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../LICENSE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Licensing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../code.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    
+  
+  
+  
+  
+    <a href="../autoapi/pudl/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API Reference
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release_notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Release Notes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-averaging-periods" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_averaging_periods
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-balancing-authorities" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_balancing_authorities
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-boiler-generator-assn-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_boiler_generator_assn_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-boiler-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_boiler_status
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-boiler-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_boiler_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-coalmine-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_coalmine_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-contract-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_contract_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-cooling-system-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_cooling_system_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-cooling-tower-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_cooling_tower_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-cooling-water-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_cooling_water_sources
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-cooling-water-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_cooling_water_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-emission-control-equipment-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_emission_control_equipment_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-energy-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_energy_sources
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-environmental-equipment-manufacturers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_environmental_equipment_manufacturers
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-firing-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_firing_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-fuel-transportation-modes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_fuel_transportation_modes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-fuel-types-agg" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_fuel_types_agg
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-mercury-compliance-strategies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_mercury_compliance_strategies
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-momentary-interruptions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_momentary_interruptions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-nox-compliance-strategies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_nox_compliance_strategies
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-nox-control-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_nox_control_status
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-nox-units" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_nox_units
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-operational-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_operational_status
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-particulate-compliance-strategies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_particulate_compliance_strategies
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-particulate-units" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_particulate_units
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-prime-movers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_prime_movers
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-regulations" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_regulations
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-reporting-frequencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_reporting_frequencies
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-sector-consolidated" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_sector_consolidated
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-so2-compliance-strategies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_so2_compliance_strategies
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-so2-units" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_so2_units
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-sorbent-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_sorbent_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-steam-plant-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_steam_plant_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-storage-enclosure-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_storage_enclosure_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-storage-technology-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_storage_technology_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-wet-dry-bottom" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_wet_dry_bottom
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-eia-codes-wind-quality-class" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_eia__codes_wind_quality_class
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-ferc1-codes-power-purchase-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_ferc1__codes_power_purchase_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-pudl-codes-data-maturities" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_pudl__codes_data_maturities
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-rus-codes-fuel-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_rus__codes_fuel_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-rus-codes-investment-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_rus__codes_investment_types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../index.html" class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../data.html" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Data
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="./index.html" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Other Data Dictionaries
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="pudl-code-metadata">PUDL Code Metadata<a class="headerlink" href="#pudl-code-metadata" title="Permanent link">&para;</a></h1>
+<p>The following tables map from codes used in raw data to labels used in the PUDL database.
+Also included is a table of non-standard codes that are mapped to canonical, standardized codes.</p>
+<h2 id="core-eia-codes-averaging-periods">core_eia__codes_averaging_periods<a class="headerlink" href="#core-eia-codes-averaging-periods" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for the averaging period specified by emissions statutes and regulations for the EIA 860.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NV</td>
+<td>never_to_exceed</td>
+<td>Never to exceed.</td>
+</tr>
+<tr>
+<td>FM</td>
+<td>5_min</td>
+<td>Five minutes.</td>
+</tr>
+<tr>
+<td>SM</td>
+<td>six_min</td>
+<td>Six minutes.</td>
+</tr>
+<tr>
+<td>FT</td>
+<td>fifteen_min</td>
+<td>Fifteen minutes.</td>
+</tr>
+<tr>
+<td>OH</td>
+<td>one_hr</td>
+<td>One hour.</td>
+</tr>
+<tr>
+<td>WO</td>
+<td>two_hrs</td>
+<td>Two hours.</td>
+</tr>
+<tr>
+<td>TH</td>
+<td>three_hrs</td>
+<td>Three hours.</td>
+</tr>
+<tr>
+<td>EH</td>
+<td>eight_hrs</td>
+<td>Eight hours.</td>
+</tr>
+<tr>
+<td>DA</td>
+<td>one_day</td>
+<td>24 hours.</td>
+</tr>
+<tr>
+<td>WA</td>
+<td>one_week</td>
+<td>One week.</td>
+</tr>
+<tr>
+<td>MO</td>
+<td>thirty_days</td>
+<td>30 days.</td>
+</tr>
+<tr>
+<td>ND</td>
+<td>ninety_days</td>
+<td>90 days.</td>
+</tr>
+<tr>
+<td>YR</td>
+<td>annual</td>
+<td>Annual.</td>
+</tr>
+<tr>
+<td>PS</td>
+<td>periodic</td>
+<td>Periodic stack testing.</td>
+</tr>
+<tr>
+<td>DT</td>
+<td>defined_by_testing</td>
+<td>Defined by testing.</td>
+</tr>
+<tr>
+<td>NS</td>
+<td>not_specified</td>
+<td>Not specified.</td>
+</tr>
+<tr>
+<td>OT</td>
+<td>other</td>
+<td>Other: specify in schedule 7.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-balancing-authorities">core_eia__codes_balancing_authorities<a class="headerlink" href="#core-eia-codes-balancing-authorities" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for balancing authorities in EIA 860, EIA 923, and EIA 930.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+<th>report_timezone</th>
+<th>balancing_authority_region_name_eia</th>
+<th>balancing_authority_retirement_date</th>
+<th>balancing_authority_region_code_eia</th>
+<th>interconnect_code_eia</th>
+<th>is_generation_only</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AEC</td>
+<td>power_south_coop</td>
+<td>PowerSouth Energy Cooperative</td>
+<td>America/Chicago</td>
+<td>Southeast</td>
+<td>2021-09-01</td>
+<td>SE</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>AESO</td>
+<td>alberta_electric_system_operator</td>
+<td>Alberta Electric System Operator</td>
+<td></td>
+<td>Canada</td>
+<td></td>
+<td>CAN</td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>AECI</td>
+<td>associated_electric_coop</td>
+<td>Associated Electric Cooperative, Inc.</td>
+<td>America/Chicago</td>
+<td>Midwest</td>
+<td></td>
+<td>MIDW</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>AVA</td>
+<td>avista</td>
+<td>Avista Corporation</td>
+<td>America/Los_Angeles</td>
+<td>Northwest</td>
+<td></td>
+<td>NW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>AVRN</td>
+<td>avangrid</td>
+<td>Avangrid Renewables LLC</td>
+<td>America/Los_Angeles</td>
+<td>Northwest</td>
+<td></td>
+<td>NW</td>
+<td></td>
+<td>True</td>
+</tr>
+<tr>
+<td>AZPS</td>
+<td>arizona_public_service</td>
+<td>Arizona Public Service Company</td>
+<td>America/Phoenix</td>
+<td>Southwest</td>
+<td></td>
+<td>SW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>BANC</td>
+<td>northern_california</td>
+<td>Balancing Authority of Northern California</td>
+<td>America/Los_Angeles</td>
+<td>California</td>
+<td></td>
+<td>CAL</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>BCHA</td>
+<td>bc_hydro</td>
+<td>British Columbia Hydro and Power Authority</td>
+<td></td>
+<td>Canada</td>
+<td></td>
+<td>CAN</td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>BHBA</td>
+<td>black_hills_energy</td>
+<td>Black Hills Energy</td>
+<td>America/Denver</td>
+<td>Northwest</td>
+<td></td>
+<td>NW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>BPAT</td>
+<td>bonneville_power</td>
+<td>Bonneville Power Administration</td>
+<td>America/Los_Angeles</td>
+<td>Northwest</td>
+<td></td>
+<td>NW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>CHPD</td>
+<td>public_utility_district_of_chelan_county</td>
+<td>Public Utility District No. 1 of Chelan County</td>
+<td>America/Los_Angeles</td>
+<td>Northwest</td>
+<td></td>
+<td>NW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>CISO</td>
+<td>california_iso</td>
+<td>California Independent System Operator</td>
+<td>America/Los_Angeles</td>
+<td>California</td>
+<td></td>
+<td>CAL</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>CEA</td>
+<td>chugach_electric</td>
+<td>Chugach Electric Assn Inc</td>
+<td>America/Anchorage</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>CEN</td>
+<td>centro_nacional_de_control_de_energia</td>
+<td>Centro Nacional de Control de Energia</td>
+<td></td>
+<td>Mexico</td>
+<td></td>
+<td>MEX</td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>CFE</td>
+<td>comision_federal_de_electricidad</td>
+<td>Comisión Federal de Electricidad</td>
+<td></td>
+<td>Mexico</td>
+<td>2018-07-01</td>
+<td>MEX</td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>CPLE</td>
+<td>duke_energy_progress_east</td>
+<td>Duke Energy Progress East</td>
+<td>America/New_York</td>
+<td>Carolinas</td>
+<td></td>
+<td>CAR</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>CPLW</td>
+<td>duke_energy_progress_west</td>
+<td>Duke Energy Progress West</td>
+<td>America/New_York</td>
+<td>Carolinas</td>
+<td></td>
+<td>CAR</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>CSTO</td>
+<td>constellation</td>
+<td>Constellation Energy Control and Dispatch, LLC</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>CSWS</td>
+<td>public_service_company_of_oklahoma_and_southwestern_electric</td>
+<td>American Electric Power Service Corp. As Agent For Public Svc. Co. Of Oklahoma &amp; SW Ele Pwr Co.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>DEAA</td>
+<td>arlington_valley</td>
+<td>Arlington Valley, LLC - AVBA</td>
+<td>America/Phoenix</td>
+<td>Southwest</td>
+<td></td>
+<td>SW</td>
+<td>western</td>
+<td>True</td>
+</tr>
+<tr>
+<td>DOPD</td>
+<td>public_utility_of_douglas_county</td>
+<td>PUD No. 1 of Douglas County</td>
+<td>America/Los_Angeles</td>
+<td>Northwest</td>
+<td></td>
+<td>NW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>DUK</td>
+<td>duke_energy_carolinas</td>
+<td>Duke Energy Carolinas</td>
+<td>America/New_York</td>
+<td>Carolinas</td>
+<td></td>
+<td>CAR</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>EDE</td>
+<td>empire_district</td>
+<td>The Empire District Electric Company</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>EEI</td>
+<td>electric_energy</td>
+<td>Electric Energy, Inc.</td>
+<td>America/Chicago</td>
+<td>Midwest</td>
+<td>2020-02-29</td>
+<td>MIDW</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>EPE</td>
+<td>el_paso_electric</td>
+<td>El Paso Electric Company</td>
+<td>America/Phoenix</td>
+<td>Southwest</td>
+<td></td>
+<td>SW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>ERCO</td>
+<td>electric_reliability_council_of_texas</td>
+<td>Electric Reliability Council of Texas, Inc.</td>
+<td>America/Chicago</td>
+<td>Texas</td>
+<td></td>
+<td>TEX</td>
+<td>ercot</td>
+<td>False</td>
+</tr>
+<tr>
+<td>FMPP</td>
+<td>florida_municipal_power_pool</td>
+<td>Florida Municipal Power Pool</td>
+<td>America/New_York</td>
+<td>Florida</td>
+<td></td>
+<td>FLA</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>FPC</td>
+<td>progress_energy_florida</td>
+<td>Progress Energy Florida</td>
+<td>America/New_York</td>
+<td>Florida</td>
+<td></td>
+<td>FLA</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>FPL</td>
+<td>florida_power_and_light</td>
+<td>Florida Power &amp; Light Company</td>
+<td>America/New_York</td>
+<td>Florida</td>
+<td></td>
+<td>FLA</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>GCPD</td>
+<td>public_utility_grant_county</td>
+<td>Public Utility District No. 2 of Grant County, Washington</td>
+<td>America/Los_Angeles</td>
+<td>Northwest</td>
+<td></td>
+<td>NW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>GLHB</td>
+<td>gridliance</td>
+<td>GridLiance (GLHB)</td>
+<td>America/Chicago</td>
+<td>Midwest</td>
+<td>2022-09-01</td>
+<td>MIDW</td>
+<td></td>
+<td>True</td>
+</tr>
+<tr>
+<td>GRDA</td>
+<td>grand_river_dam</td>
+<td>Grand River Dam Authority</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>GRID</td>
+<td>gridforce_energy_management</td>
+<td>Gridforce Energy Management, LLC</td>
+<td>America/Los_Angeles</td>
+<td>Pacific Northwest</td>
+<td></td>
+<td></td>
+<td>western</td>
+<td>True</td>
+</tr>
+<tr>
+<td>GRIF</td>
+<td>griffith_energy</td>
+<td>Griffith Energy, LLC</td>
+<td>America/Phoenix</td>
+<td>Southwest</td>
+<td>2023-11-01</td>
+<td>SW</td>
+<td>western</td>
+<td>True</td>
+</tr>
+<tr>
+<td>GRIS</td>
+<td>gridforce_south</td>
+<td>Gridforce South</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>GRMA</td>
+<td>gila_river_power</td>
+<td>Gila River Power, LLC</td>
+<td>America/Phoenix</td>
+<td>Southwest</td>
+<td>2018-05-03</td>
+<td>SW</td>
+<td>western</td>
+<td>True</td>
+</tr>
+<tr>
+<td>GVL</td>
+<td>gainesville_regional</td>
+<td>Gainesville Regional Utilities</td>
+<td>America/New_York</td>
+<td>Florida</td>
+<td></td>
+<td>FLA</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>GWA</td>
+<td>naturener_power_watch</td>
+<td>NaturEner Power Watch, LLC (GWA)</td>
+<td>America/Denver</td>
+<td>Northwest</td>
+<td></td>
+<td>NW</td>
+<td>western</td>
+<td>True</td>
+</tr>
+<tr>
+<td>HECO</td>
+<td>hawaiian_electric</td>
+<td>Hawaiian Electric Co Inc</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>HGMA</td>
+<td>new_harquahala</td>
+<td>New Harquahala Generating Company, LLC - HGBA</td>
+<td>America/Phoenix</td>
+<td>Southwest</td>
+<td></td>
+<td>SW</td>
+<td>western</td>
+<td>True</td>
+</tr>
+<tr>
+<td>HQT</td>
+<td>hydro_quebec</td>
+<td>Hydro-Québec TransEnergie</td>
+<td></td>
+<td>Canada</td>
+<td></td>
+<td>CAN</td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>HST</td>
+<td>city_of_homestead</td>
+<td>City of Homestead</td>
+<td>America/New_York</td>
+<td>Florida</td>
+<td></td>
+<td>FLA</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>IESO</td>
+<td>ontario_ieso</td>
+<td>Ontario Independent Electric System Operator</td>
+<td></td>
+<td>Canada</td>
+<td></td>
+<td>CAN</td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>IID</td>
+<td>imperial_irrigation</td>
+<td>Imperial Irrigation District</td>
+<td>America/Los_Angeles</td>
+<td>California</td>
+<td></td>
+<td>CAL</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>INDN</td>
+<td>independence_power_and_light</td>
+<td>Independence Power &amp; Light (Independence,Missouri)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>IPCO</td>
+<td>idaho_power</td>
+<td>Idaho Power Company</td>
+<td>America/Los_Angeles</td>
+<td>Northwest</td>
+<td></td>
+<td>NW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>ISNE</td>
+<td>iso_new_england</td>
+<td>ISO New England Inc.</td>
+<td>America/New_York</td>
+<td>New England</td>
+<td></td>
+<td>NE</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>JEA</td>
+<td>jacksonville_energy</td>
+<td>Jacksonville Energy</td>
+<td>America/New_York</td>
+<td>Florida</td>
+<td></td>
+<td>FLA</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>KACY</td>
+<td>kansas_city</td>
+<td>Board Of Public Utilities (Kansas City KS)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>KCPL</td>
+<td>kansas_city_power_and_light</td>
+<td>Kansas City Power &amp; Light Company</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>LDWP</td>
+<td>los_angeles_dept_of_water_and_power</td>
+<td>Los Angeles Department of Water and Power</td>
+<td>America/Los_Angeles</td>
+<td>California</td>
+<td></td>
+<td>CAL</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>LES</td>
+<td>lincoln_electric</td>
+<td>Lincoln Electric System</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>LGEE</td>
+<td>louisville_gas_and_electric_and_kentucky</td>
+<td>LG&amp;E and KU Services Company as agent for Louisville Gas and Electric Company and Kentucky Utilities</td>
+<td>America/New_York</td>
+<td>Midwest</td>
+<td></td>
+<td>MIDW</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>MHEB</td>
+<td>manitoba_hydro</td>
+<td>Manitoba Hydro</td>
+<td></td>
+<td>Canada</td>
+<td></td>
+<td>CAN</td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>MISO</td>
+<td>midcontinent_iso</td>
+<td>Midcontinent Independent Transmission System Operator, Inc..</td>
+<td>America/New_York</td>
+<td>Midwest</td>
+<td></td>
+<td>MIDW</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>MPS</td>
+<td>kansas_city_power_and_light_missouri</td>
+<td>KCPL - Greater Missouri Operations</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>NBSO</td>
+<td>new_brunswick_system_operator</td>
+<td>New Brunswick System Operator</td>
+<td></td>
+<td>Canada</td>
+<td></td>
+<td>CAN</td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>NEVP</td>
+<td>nevada_power</td>
+<td>Nevada Power Company</td>
+<td>America/Los_Angeles</td>
+<td>Northwest</td>
+<td></td>
+<td>NW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>NPPD</td>
+<td>nebraska_public_power</td>
+<td>Nebraska Public Power District</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>NSB</td>
+<td>new_smyrna_beach</td>
+<td>New Smyrna Beach, Utilities Commission of</td>
+<td>America/New_York</td>
+<td>Florida</td>
+<td>2020-01-08</td>
+<td>FLA</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>NWMT</td>
+<td>northwestern_energy</td>
+<td>NorthWestern Energy (NWMT)</td>
+<td>America/Denver</td>
+<td>Northwest</td>
+<td></td>
+<td>NW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>NYIS</td>
+<td>new_york_iso</td>
+<td>New York Independent System Operator</td>
+<td>America/New_York</td>
+<td>New York</td>
+<td></td>
+<td>NY</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>OKGE</td>
+<td>oklahoma_gas_and_electric</td>
+<td>Oklahoma Gas And Electric Co.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>OPPD</td>
+<td>omaha_public_power</td>
+<td>Omaha Public Power District</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>OVEC</td>
+<td>ohio_valley</td>
+<td>Ohio Valley Electric Corporation</td>
+<td>America/New_York</td>
+<td>Mid-Atlantic</td>
+<td>2018-12-01</td>
+<td>MIDA</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>PACE</td>
+<td>pacificorp_east</td>
+<td>PacifiCorp - East</td>
+<td>America/Denver</td>
+<td>Northwest</td>
+<td></td>
+<td>NW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>PACW</td>
+<td>pacificorp_west</td>
+<td>PacifiCorp - West</td>
+<td>America/Los_Angeles</td>
+<td>Northwest</td>
+<td></td>
+<td>NW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>PGE</td>
+<td>portland_general_electric</td>
+<td>Portland General Electric Company</td>
+<td>America/Los_Angeles</td>
+<td>Northwest</td>
+<td></td>
+<td>NW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>PJM</td>
+<td>pjm_interconnection</td>
+<td>PJM Interconnection, LLC</td>
+<td>America/New_York</td>
+<td>Mid-Atlantic</td>
+<td></td>
+<td>MIDA</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>PNM</td>
+<td>public_service_company_of_new_mexico</td>
+<td>Public Service Company of New Mexico</td>
+<td>America/Phoenix</td>
+<td>Southwest</td>
+<td></td>
+<td>SW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>PSCO</td>
+<td>public_service_company_of_colorado</td>
+<td>Public Service Company of Colorado</td>
+<td>America/Denver</td>
+<td>Northwest</td>
+<td></td>
+<td>NW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>PSEI</td>
+<td>pugent_sound_energy</td>
+<td>Puget Sound Energy</td>
+<td>America/Los_Angeles</td>
+<td>Northwest</td>
+<td></td>
+<td>NW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>SC</td>
+<td>south_carolina_public_service</td>
+<td>South Carolina Public Service Authority</td>
+<td>America/New_York</td>
+<td>Carolinas</td>
+<td></td>
+<td>CAR</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>SCEG</td>
+<td>south_carolina_electric_and_gas</td>
+<td>South Carolina Electric &amp; Gas Company</td>
+<td>America/New_York</td>
+<td>Carolinas</td>
+<td></td>
+<td>CAR</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>seattle_city_light</td>
+<td>Seattle City Light</td>
+<td>America/Los_Angeles</td>
+<td>Northwest</td>
+<td></td>
+<td>NW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>SEC</td>
+<td>seminole_electric_coop</td>
+<td>Seminole Electric Cooperative</td>
+<td>America/New_York</td>
+<td>Florida</td>
+<td></td>
+<td>FLA</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>SECI</td>
+<td>sunflower_electric_power</td>
+<td>Sunflower Electric Power Corporation</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>SEPA</td>
+<td>southeastern_power</td>
+<td>Southeastern Power Administration</td>
+<td>America/Chicago</td>
+<td>Southeast</td>
+<td></td>
+<td>SE</td>
+<td>eastern</td>
+<td>True</td>
+</tr>
+<tr>
+<td>SOCO</td>
+<td>southern_company_services</td>
+<td>Southern Company Services, Inc. - Trans</td>
+<td>America/Chicago</td>
+<td>Southeast</td>
+<td></td>
+<td>SE</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>SPA</td>
+<td>southwestern_power</td>
+<td>Southwestern Power Administration</td>
+<td>America/Chicago</td>
+<td>Central</td>
+<td></td>
+<td>CENT</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>SPC</td>
+<td>saskatchewan_power_corporation</td>
+<td>Saskatchewan Power Corporation</td>
+<td></td>
+<td>Canada</td>
+<td></td>
+<td>CAN</td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>SPRM</td>
+<td>city_utilities_of_springfield</td>
+<td>City Utilities Of Springfield, MO</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>SPS</td>
+<td>southwestern_public_service</td>
+<td>Southwestern Public Service Co. (Xcel Energy)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>SRP</td>
+<td>salt_river_project</td>
+<td>Salt River Project</td>
+<td>America/Phoenix</td>
+<td>Southwest</td>
+<td></td>
+<td>SW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>SWPP</td>
+<td>southwest_power_pool</td>
+<td>Southwest Power Pool</td>
+<td>America/Chicago</td>
+<td>Central</td>
+<td></td>
+<td>CENT</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>SWPW</td>
+<td>southwest_power_pool_west</td>
+<td>Southwest Power Pool West</td>
+<td>America/Denver</td>
+<td>Northwest</td>
+<td></td>
+<td>NW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>TAL</td>
+<td>city_of_tallahassee</td>
+<td>City of Tallahassee</td>
+<td>America/New_York</td>
+<td>Florida</td>
+<td></td>
+<td>FLA</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>TEC</td>
+<td>tampa_electric</td>
+<td>Tampa Electric Company</td>
+<td>America/New_York</td>
+<td>Florida</td>
+<td></td>
+<td>FLA</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>TEPC</td>
+<td>tuscon_electric_power</td>
+<td>Tucson Electric Power Company</td>
+<td>America/Phoenix</td>
+<td>Southwest</td>
+<td></td>
+<td>SW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>TIDC</td>
+<td>turlock_irrigation_district</td>
+<td>Turlock Irrigation District</td>
+<td>America/Los_Angeles</td>
+<td>California</td>
+<td></td>
+<td>CAL</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>TPWR</td>
+<td>city_of_tacoma</td>
+<td>City of Tacoma, Department of Public Utilities, Light Division</td>
+<td>America/Los_Angeles</td>
+<td>Northwest</td>
+<td></td>
+<td>NW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>TVA</td>
+<td>tennessee_valley_authority</td>
+<td>Tennessee Valley Authority</td>
+<td>America/Chicago</td>
+<td>Tennessee</td>
+<td></td>
+<td>TEN</td>
+<td>eastern</td>
+<td>False</td>
+</tr>
+<tr>
+<td>WACM</td>
+<td>western_area_power_mountain</td>
+<td>Western Area Power Administration - Rocky Mountain Region</td>
+<td>America/Phoenix</td>
+<td>Northwest</td>
+<td>2026-04-01</td>
+<td>NW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>WALC</td>
+<td>western_area_power_southwest</td>
+<td>Western Area Power Administration - Desert Southwest Region</td>
+<td>America/Phoenix</td>
+<td>Southwest</td>
+<td></td>
+<td>SW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>WAUE</td>
+<td>western_area_power_east</td>
+<td>Western Area Power Administration - Upper Great Plains East</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>WAUW</td>
+<td>western_area_power_west</td>
+<td>Western Area Power Administration UGP West</td>
+<td>America/Denver</td>
+<td>Northwest</td>
+<td>2026-04-01</td>
+<td>NW</td>
+<td>western</td>
+<td>False</td>
+</tr>
+<tr>
+<td>WFEC</td>
+<td>western_farmers_electric_coop</td>
+<td>Western Farmers Electric Cooperative</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>WR</td>
+<td>westar_energy</td>
+<td>Westar Energy</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>False</td>
+</tr>
+<tr>
+<td>WWA</td>
+<td>naturener_wind</td>
+<td>NaturEner Wind Watch, LLC</td>
+<td>America/Denver</td>
+<td>Northwest</td>
+<td></td>
+<td>NW</td>
+<td>western</td>
+<td>True</td>
+</tr>
+<tr>
+<td>YAD</td>
+<td>alcoa_power_yadkin</td>
+<td>Alcoa Power Generating, Inc. - Yadkin Division</td>
+<td>America/New_York</td>
+<td>Carolinas</td>
+<td></td>
+<td>CAR</td>
+<td>eastern</td>
+<td>True</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fixed Codes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Non Standard Code</th>
+<th>Standard Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CA</td>
+<td>CISO</td>
+</tr>
+<tr>
+<td>CI</td>
+<td>CISO</td>
+</tr>
+<tr>
+<td>CP</td>
+<td>CPLE</td>
+</tr>
+<tr>
+<td>DU</td>
+<td>DUK</td>
+</tr>
+<tr>
+<td>EP</td>
+<td>EPE</td>
+</tr>
+<tr>
+<td>ER</td>
+<td>ERCO</td>
+</tr>
+<tr>
+<td>IP</td>
+<td>IPCO</td>
+</tr>
+<tr>
+<td>IS</td>
+<td>ISNE</td>
+</tr>
+<tr>
+<td>MI</td>
+<td>MISO</td>
+</tr>
+<tr>
+<td>NE</td>
+<td>NEVP</td>
+</tr>
+<tr>
+<td>NVE</td>
+<td>NEVP</td>
+</tr>
+<tr>
+<td>NY</td>
+<td>NYIS</td>
+</tr>
+<tr>
+<td>PJ</td>
+<td>PJM</td>
+</tr>
+<tr>
+<td>PS</td>
+<td>PSCO</td>
+</tr>
+<tr>
+<td>SE</td>
+<td>SEC</td>
+</tr>
+<tr>
+<td>SR</td>
+<td>SRP</td>
+</tr>
+<tr>
+<td>SW</td>
+<td>SWPP</td>
+</tr>
+<tr>
+<td>TEN</td>
+<td>TVA</td>
+</tr>
+<tr>
+<td>TEX</td>
+<td>ERCO</td>
+</tr>
+<tr>
+<td>TIC</td>
+<td>TIDC</td>
+</tr>
+<tr>
+<td>TID</td>
+<td>TIDC</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-boiler-generator-assn-types">core_eia__codes_boiler_generator_assn_types<a class="headerlink" href="#core-eia-codes-boiler-generator-assn-types" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for boiler-generator associations in the EIA 860.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>actual</td>
+<td>An actual boiler generator association.</td>
+</tr>
+<tr>
+<td>T</td>
+<td>theoretical</td>
+<td>A theoretical boiler generator association.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fixed Codes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Non Standard Code</th>
+<th>Standard Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>t</td>
+<td>T</td>
+</tr>
+<tr>
+<td>a</td>
+<td>A</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-boiler-status">core_eia__codes_boiler_status<a class="headerlink" href="#core-eia-codes-boiler-status" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for boiler status in the EIA 860.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CN</td>
+<td>cancelled</td>
+<td>Cancelled (previously reported as “planned”).</td>
+</tr>
+<tr>
+<td>CO</td>
+<td>under_construction</td>
+<td>A new unit under construction.</td>
+</tr>
+<tr>
+<td>OP</td>
+<td>operating</td>
+<td>In commercial service or out of service less than 365 days.</td>
+</tr>
+<tr>
+<td>OS</td>
+<td>out_of_service</td>
+<td>Out of service for 365 days or longer.</td>
+</tr>
+<tr>
+<td>PL</td>
+<td>planned</td>
+<td>Expected to go into commercial service within 10 years.</td>
+</tr>
+<tr>
+<td>RE</td>
+<td>retired</td>
+<td>No longer in service and not expected to be returned to service.</td>
+</tr>
+<tr>
+<td>SB</td>
+<td>standby</td>
+<td>Standby or inactive reserve; i.e., not normally used, but available for service</td>
+</tr>
+<tr>
+<td>SC</td>
+<td>cold_standby</td>
+<td>Cold standby or reserve; deactivated (usually requires 3 to 6 months to reactivate)</td>
+</tr>
+<tr>
+<td>TS</td>
+<td>test</td>
+<td>Operating under test conditions (not in commercial service)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fixed Codes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Non Standard Code</th>
+<th>Standard Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>op</td>
+<td>OP</td>
+</tr>
+<tr>
+<td>re</td>
+<td>RE</td>
+</tr>
+<tr>
+<td>OA</td>
+<td>OP</td>
+</tr>
+<tr>
+<td>IP</td>
+<td>CN</td>
+</tr>
+<tr>
+<td>R</td>
+<td>RE</td>
+</tr>
+<tr>
+<td>P</td>
+<td>PL</td>
+</tr>
+<tr>
+<td>V</td>
+<td>CO</td>
+</tr>
+<tr>
+<td>ts</td>
+<td>TS</td>
+</tr>
+<tr>
+<td>os</td>
+<td>OS</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-boiler-types">core_eia__codes_boiler_types<a class="headerlink" href="#core-eia-codes-boiler-types" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for boiler regulatory types in the EIA 860.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D</td>
+<td>nps_post_1971</td>
+<td>Standards of Performance for fossil-fuel fired steam boilers for which construction began after August 17, 1971.</td>
+</tr>
+<tr>
+<td>Da</td>
+<td>nps_post_1978</td>
+<td>Standards of Performance for fossil-fuel fired steam boilers for which construction began after September 18, 1978.</td>
+</tr>
+<tr>
+<td>Db</td>
+<td>nps_post_1984</td>
+<td>Standards of Performance for fossil-fuel fired steam boilers for which construction began after June 19, 1984.</td>
+</tr>
+<tr>
+<td>Dc</td>
+<td>nps_small_units</td>
+<td>Standards of Performance for small industrial-commercial-institutional steam generating units.</td>
+</tr>
+<tr>
+<td>N</td>
+<td>not_covered</td>
+<td>Not covered under New Source Performance Standards.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-coalmine-types">core_eia__codes_coalmine_types<a class="headerlink" href="#core-eia-codes-coalmine-types" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for coalmines reported as fuel sources in the EIA-923.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P</td>
+<td>preparation_plant</td>
+<td>A coal preparation plant.</td>
+</tr>
+<tr>
+<td>S</td>
+<td>surface</td>
+<td>A surface mine.</td>
+</tr>
+<tr>
+<td>U</td>
+<td>underground</td>
+<td>An underground mine.</td>
+</tr>
+<tr>
+<td>US</td>
+<td>underground_and_surface</td>
+<td>Both an underground and surface mine with most coal extracted from underground</td>
+</tr>
+<tr>
+<td>SU</td>
+<td>surface_and_underground</td>
+<td>Both an underground and surface mine with most coal extracted from surface</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fixed Codes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Non Standard Code</th>
+<th>Standard Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>p</td>
+<td>P</td>
+</tr>
+<tr>
+<td>U/S</td>
+<td>US</td>
+</tr>
+<tr>
+<td>S/U</td>
+<td>SU</td>
+</tr>
+<tr>
+<td>Su</td>
+<td>S</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-contract-types">core_eia__codes_contract_types<a class="headerlink" href="#core-eia-codes-contract-types" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for fuel supply contracts reported in EIA-923.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C</td>
+<td>contract</td>
+<td>Fuel received under a purchase order or contract with a term of one year or longer. Contracts with a shorter term are considered spot purchases</td>
+</tr>
+<tr>
+<td>NC</td>
+<td>new_contract</td>
+<td>Fuel received under a purchase order or contract with duration of one year or longer, under which deliveries were first made during the reporting month</td>
+</tr>
+<tr>
+<td>S</td>
+<td>spot_purchase</td>
+<td>Fuel obtained through a spot market purchase</td>
+</tr>
+<tr>
+<td>T</td>
+<td>tolling_agreement</td>
+<td>Fuel received under a tolling agreement (bartering arrangement of fuel for generation)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fixed Codes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Non Standard Code</th>
+<th>Standard Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N</td>
+<td>NC</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-cooling-system-types">core_eia__codes_cooling_system_types<a class="headerlink" href="#core-eia-codes-cooling-system-types" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for cooling systems.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DC</td>
+<td>dry_cooling</td>
+<td>Dry (air) cooling system</td>
+</tr>
+<tr>
+<td>H</td>
+<td>hybrid_non_specified</td>
+<td>Hybrid (non-specified)</td>
+</tr>
+<tr>
+<td>HRC</td>
+<td>hybrid_wet_dry</td>
+<td>Hybrid: cooling pond(s) or canal(s) with dry cooling</td>
+</tr>
+<tr>
+<td>HRF</td>
+<td>hybrid_forced_draft_dry</td>
+<td>Hybrid: forced draft cooling tower(s) with dry cooling</td>
+</tr>
+<tr>
+<td>HRI</td>
+<td>hybrid_induced_draft_dry</td>
+<td>Hybrid: induced draft cooling tower(s) with dry cooling</td>
+</tr>
+<tr>
+<td>O</td>
+<td>once_through_non_specified</td>
+<td>Once through (non-specified)</td>
+</tr>
+<tr>
+<td>O + R</td>
+<td>once_through_non_specified_and_recirculating_non_specified</td>
+<td>Once through (non-specified) and Recirculating (non-specified)</td>
+</tr>
+<tr>
+<td>OC</td>
+<td>once_with_pond</td>
+<td>Once through with cooling pond(s)</td>
+</tr>
+<tr>
+<td>OF</td>
+<td>once_fresh</td>
+<td>Once through, fresh water</td>
+</tr>
+<tr>
+<td>ON</td>
+<td>once_without_pond</td>
+<td>Once through without cooling pond(s)</td>
+</tr>
+<tr>
+<td>OS</td>
+<td>once_saline</td>
+<td>Once through, saline water</td>
+</tr>
+<tr>
+<td>R</td>
+<td>recirculating_non_specified</td>
+<td>Recirculating (non-specified)</td>
+</tr>
+<tr>
+<td>RC</td>
+<td>recirculating_pond</td>
+<td>Recirculating with cooling pond(s) or canal(s)</td>
+</tr>
+<tr>
+<td>RF</td>
+<td>recirculating_forced_draft</td>
+<td>Recirculating with forced draft cooling tower(s)</td>
+</tr>
+<tr>
+<td>RI</td>
+<td>recirculating_induced_draft</td>
+<td>Recirculating with induced draft cooling tower(s)</td>
+</tr>
+<tr>
+<td>RN</td>
+<td>recirculating_natural_draft</td>
+<td>Recirculating with natural draft cooling tower(s)</td>
+</tr>
+<tr>
+<td>HT</td>
+<td>helper_tower</td>
+<td>Helper tower</td>
+</tr>
+<tr>
+<td>OT</td>
+<td>other</td>
+<td>Other</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fixed Codes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Non Standard Code</th>
+<th>Standard Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RECIRCULATING WITH INDUCED DRAFT COOLING TOWER</td>
+<td>RI</td>
+</tr>
+<tr>
+<td>DRY (AIR) COOLING SYSTEM</td>
+<td>DC</td>
+</tr>
+<tr>
+<td>ONCE THROUGH WITHOUT COOLING POND(S) OR CANAL(S)</td>
+<td>ON</td>
+</tr>
+<tr>
+<td>RECIRCULATING WITH COOLING PONDS</td>
+<td>RC</td>
+</tr>
+<tr>
+<td>RECIRCULATING</td>
+<td>R</td>
+</tr>
+<tr>
+<td>RECIRCULATING WITH NATURAL DRAFT COOLING TOWER</td>
+<td>RN</td>
+</tr>
+<tr>
+<td>ONCE THROUGH</td>
+<td>O</td>
+</tr>
+<tr>
+<td>ONCE THROUGH WITH COOLING PONDS</td>
+<td>OC</td>
+</tr>
+<tr>
+<td>HYBRID: RECIRCULATING WITH INDUCED DRAFT COOLING TOWER(S) WITH DRY COOLING</td>
+<td>HRI</td>
+</tr>
+<tr>
+<td>ONCE THROUGH AND RECIRCULATING</td>
+<td>O + R</td>
+</tr>
+<tr>
+<td>RECIRCULATING WITH FORCED DRAFT COOLING TOWER</td>
+<td>RF</td>
+</tr>
+<tr>
+<td>HYBRID (DRY AND WET COOLING)</td>
+<td>H</td>
+</tr>
+<tr>
+<td>OTHER - SPECIFY IN FOOTNOTE</td>
+<td>OT</td>
+</tr>
+<tr>
+<td>HYBRID: RECIRCULATING WITH FORCED DRAFT COOLING TOWER(S) WITH DRY COOLING</td>
+<td>HRF</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-cooling-tower-types">core_eia__codes_cooling_tower_types<a class="headerlink" href="#core-eia-codes-cooling-tower-types" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for cooling towers.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MD</td>
+<td>mechanical_dry</td>
+<td>Mechanical draft, dry process</td>
+</tr>
+<tr>
+<td>MW</td>
+<td>mechanical_wet</td>
+<td>Mechanical draft, wet process</td>
+</tr>
+<tr>
+<td>ND</td>
+<td>natural_dry</td>
+<td>Natural draft, dry process</td>
+</tr>
+<tr>
+<td>NW</td>
+<td>natural_wet</td>
+<td>Natural draft, wet process</td>
+</tr>
+<tr>
+<td>WD</td>
+<td>combo_wet_dry</td>
+<td>Combination wet and dry process</td>
+</tr>
+<tr>
+<td>OT</td>
+<td>other</td>
+<td>Other</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-cooling-water-sources">core_eia__codes_cooling_water_sources<a class="headerlink" href="#core-eia-codes-cooling-water-sources" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for cooling water sources in EIA-860.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SW</td>
+<td>surface_water</td>
+<td>Surface Water (ex: river, canal, bay)</td>
+</tr>
+<tr>
+<td>GW</td>
+<td>ground_water</td>
+<td>Ground Water (ex: aquifer, well)</td>
+</tr>
+<tr>
+<td>PD</td>
+<td>plant_discharge</td>
+<td>Plant Discharge Water (ex: wastewater treatment plant discharge)</td>
+</tr>
+<tr>
+<td>OT</td>
+<td>other</td>
+<td>Other (specify in SCHEDULE 7)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-cooling-water-types">core_eia__codes_cooling_water_types<a class="headerlink" href="#core-eia-codes-cooling-water-types" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for cooling water.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR</td>
+<td>brackish_water</td>
+<td>Brackish water</td>
+</tr>
+<tr>
+<td>FR</td>
+<td>fresh_water</td>
+<td>Fresh water</td>
+</tr>
+<tr>
+<td>BE</td>
+<td>reclaimed_water</td>
+<td>Reclaimed water (ex: treated wastewater effluent)</td>
+</tr>
+<tr>
+<td>SA</td>
+<td>saline_water</td>
+<td>Saline water</td>
+</tr>
+<tr>
+<td>OT</td>
+<td>other</td>
+<td>Other</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-emission-control-equipment-types">core_eia__codes_emission_control_equipment_types<a class="headerlink" href="#core-eia-codes-emission-control-equipment-types" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for emissions control equipment installed on a boiler.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ACI</td>
+<td>activated_carbon_injection</td>
+<td>Activated carbon injection system</td>
+</tr>
+<tr>
+<td>BP</td>
+<td>baghouse_pulse</td>
+<td>Baghouse (fabric filter), pulse</td>
+</tr>
+<tr>
+<td>BR</td>
+<td>baghouse_reverse_air</td>
+<td>Baghouse (fabric filter), reverse air</td>
+</tr>
+<tr>
+<td>BS</td>
+<td>baghouse_shake_deflate</td>
+<td>Baghouse (fabric filter), shake and deflate</td>
+</tr>
+<tr>
+<td>CD</td>
+<td>circulating_dry_scrubber</td>
+<td>Circulating dry scrubber</td>
+</tr>
+<tr>
+<td>DSI</td>
+<td>dry_sorbent_injection</td>
+<td>Dry sorbent (powder) injection type</td>
+</tr>
+<tr>
+<td>EC</td>
+<td>electrostatic_cold_conditioned</td>
+<td>Electrostatic precipitator, cold side, with flue gas conditioning</td>
+</tr>
+<tr>
+<td>EH</td>
+<td>electrostatic_hot_conditioned</td>
+<td>Electrostatic precipitator, hot side, with flue gas conditioning</td>
+</tr>
+<tr>
+<td>EK</td>
+<td>electrostatic_cold_unconditioned</td>
+<td>Electrostatic precipitator, cold side, without flue gas conditioning</td>
+</tr>
+<tr>
+<td>EW</td>
+<td>electrostatic_hot_unconditioned</td>
+<td>Electrostatic precipitator, hot side, without flue gas conditioning</td>
+</tr>
+<tr>
+<td>JB</td>
+<td>wet_scrubber_jet_bubbling</td>
+<td>Jet bubbling reactor (wet) scrubber</td>
+</tr>
+<tr>
+<td>LIJ</td>
+<td>lime_injection</td>
+<td>Lime injection</td>
+</tr>
+<tr>
+<td>LNB</td>
+<td>low_nox_burner</td>
+<td>Low NOx burner</td>
+</tr>
+<tr>
+<td>MA</td>
+<td>wet_scrubber_mechanical</td>
+<td>Mechanically aided type (wet) scrubber</td>
+</tr>
+<tr>
+<td>MC</td>
+<td>multiple_cyclone</td>
+<td>Multiple cyclone</td>
+</tr>
+<tr>
+<td>OT</td>
+<td>other</td>
+<td>Other</td>
+</tr>
+<tr>
+<td>PA</td>
+<td>wet_scrubber_packed</td>
+<td>Packed type (wet) scrubber</td>
+</tr>
+<tr>
+<td>SC</td>
+<td>single_cyclone</td>
+<td>Single cyclone</td>
+</tr>
+<tr>
+<td>SD</td>
+<td>spray_dryer</td>
+<td>Spray dryer type / dry FGD / semi-dry FGD</td>
+</tr>
+<tr>
+<td>SN</td>
+<td>selective_noncatalytic_reduction</td>
+<td>Selective noncatalytic reduction</td>
+</tr>
+<tr>
+<td>SP</td>
+<td>wet_scrubber_spray</td>
+<td>Spray type (wet) scrubber</td>
+</tr>
+<tr>
+<td>SR</td>
+<td>selective_catalytic_reduction</td>
+<td>Selective catalytic reduction</td>
+</tr>
+<tr>
+<td>TR</td>
+<td>wet_scrubber_tray</td>
+<td>Tray type (wet) scrubber</td>
+</tr>
+<tr>
+<td>VE</td>
+<td>wet_scrubber_venturi</td>
+<td>Venturi type (wet) scrubber.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fixed Codes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Non Standard Code</th>
+<th>Standard Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SR-2</td>
+<td>SR</td>
+</tr>
+<tr>
+<td>sn</td>
+<td>SN</td>
+</tr>
+<tr>
+<td>LN</td>
+<td>LNB</td>
+</tr>
+<tr>
+<td>DP</td>
+<td>DSI</td>
+</tr>
+<tr>
+<td>SNCR</td>
+<td>SN</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-energy-sources">core_eia__codes_energy_sources<a class="headerlink" href="#core-eia-codes-energy-sources" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for energy sources reported to EIA.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>fuel_units</th>
+<th>min_fuel_mmbtu_per_unit</th>
+<th>max_fuel_mmbtu_per_unit</th>
+<th>fuel_group_eia</th>
+<th>fuel_derived_from</th>
+<th>fuel_phase</th>
+<th>fuel_type_code_pudl</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AB</td>
+<td>agricultural_byproducts</td>
+<td>short_tons</td>
+<td>7.0</td>
+<td>18.0</td>
+<td>renewable</td>
+<td>biomass</td>
+<td>solid</td>
+<td>waste</td>
+<td>Agricultural by-products</td>
+</tr>
+<tr>
+<td>ANT</td>
+<td>anthracite</td>
+<td>short_tons</td>
+<td>22.0</td>
+<td>28.0</td>
+<td>fossil</td>
+<td>coal</td>
+<td>solid</td>
+<td>coal</td>
+<td>Anthracite coal</td>
+</tr>
+<tr>
+<td>BFG</td>
+<td>blast_furnace_gas</td>
+<td>mcf</td>
+<td>0.07</td>
+<td>0.12</td>
+<td>fossil</td>
+<td>gas</td>
+<td>gas</td>
+<td>gas</td>
+<td>Blast furnace gas</td>
+</tr>
+<tr>
+<td>BIT</td>
+<td>bituminous_coal</td>
+<td>short_tons</td>
+<td>20.0</td>
+<td>29.0</td>
+<td>fossil</td>
+<td>coal</td>
+<td>solid</td>
+<td>coal</td>
+<td>Bituminous coal</td>
+</tr>
+<tr>
+<td>BLQ</td>
+<td>black_liquor</td>
+<td>short_tons</td>
+<td>10.0</td>
+<td>14.0</td>
+<td>renewable</td>
+<td>biomass</td>
+<td>liquid</td>
+<td>waste</td>
+<td>Black liquor</td>
+</tr>
+<tr>
+<td>DFO</td>
+<td>distillate_fuel_oil</td>
+<td>barrels</td>
+<td>5.5</td>
+<td>6.2</td>
+<td>fossil</td>
+<td>petroleum</td>
+<td>liquid</td>
+<td>oil</td>
+<td>Distillate fuel oil, including diesel, No. 1, No. 2, and No. 4 fuel oils</td>
+</tr>
+<tr>
+<td>GEO</td>
+<td>geothermal</td>
+<td></td>
+<td></td>
+<td></td>
+<td>renewable</td>
+<td>other</td>
+<td></td>
+<td>other</td>
+<td>Geothermal</td>
+</tr>
+<tr>
+<td>JF</td>
+<td>jet_fuel</td>
+<td>barrels</td>
+<td>5.0</td>
+<td>6.0</td>
+<td>fossil</td>
+<td>petroleum</td>
+<td>liquid</td>
+<td>oil</td>
+<td>Jet fuel</td>
+</tr>
+<tr>
+<td>KER</td>
+<td>kerosene</td>
+<td>barrels</td>
+<td>5.6</td>
+<td>6.1</td>
+<td>fossil</td>
+<td>petroleum</td>
+<td>liquid</td>
+<td>oil</td>
+<td>Kerosene</td>
+</tr>
+<tr>
+<td>LFG</td>
+<td>landfill_gas</td>
+<td>mcf</td>
+<td>0.3</td>
+<td>0.6</td>
+<td>renewable</td>
+<td>biomass</td>
+<td>gas</td>
+<td>waste</td>
+<td>Landfill gas</td>
+</tr>
+<tr>
+<td>LIG</td>
+<td>lignite</td>
+<td>short_tons</td>
+<td>10.0</td>
+<td>14.5</td>
+<td>fossil</td>
+<td>coal</td>
+<td>solid</td>
+<td>coal</td>
+<td>Lignite coal</td>
+</tr>
+<tr>
+<td>MSB</td>
+<td>municipal_solid_waste_biogenic</td>
+<td>short_tons</td>
+<td>9.0</td>
+<td>12.0</td>
+<td>renewable</td>
+<td>biomass</td>
+<td>solid</td>
+<td>waste</td>
+<td>Municipal solid waste (biogenic)</td>
+</tr>
+<tr>
+<td>MSN</td>
+<td>municipal_solid_nonbiogenic</td>
+<td>short_tons</td>
+<td>9.0</td>
+<td>12.0</td>
+<td>fossil</td>
+<td>petroleum</td>
+<td>solid</td>
+<td>waste</td>
+<td>Municipal solid waste (non-biogenic)</td>
+</tr>
+<tr>
+<td>MSW</td>
+<td>municipal_solid_waste</td>
+<td>short_tons</td>
+<td>9.0</td>
+<td>12.0</td>
+<td>renewable</td>
+<td>biomass</td>
+<td>solid</td>
+<td>waste</td>
+<td>Municipal solid waste (all types)</td>
+</tr>
+<tr>
+<td>MWH</td>
+<td>electricity_storage</td>
+<td>mwh</td>
+<td></td>
+<td></td>
+<td>other</td>
+<td>other</td>
+<td></td>
+<td>other</td>
+<td>Electricity used for electricity storage</td>
+</tr>
+<tr>
+<td>NG</td>
+<td>natural_gas</td>
+<td>mcf</td>
+<td>0.8</td>
+<td>1.1</td>
+<td>fossil</td>
+<td>gas</td>
+<td>gas</td>
+<td>gas</td>
+<td>Natural gas</td>
+</tr>
+<tr>
+<td>NUC</td>
+<td>nuclear</td>
+<td></td>
+<td></td>
+<td></td>
+<td>other</td>
+<td>other</td>
+<td></td>
+<td>nuclear</td>
+<td>Nuclear, including uranium, plutonium, and thorium</td>
+</tr>
+<tr>
+<td>OBG</td>
+<td>other_biomass_gas</td>
+<td>mcf</td>
+<td>0.36</td>
+<td>1.6</td>
+<td>renewable</td>
+<td>biomass</td>
+<td>gas</td>
+<td>waste</td>
+<td>Other biomass gas, including digester gas, methane, and other biomass gasses</td>
+</tr>
+<tr>
+<td>OBL</td>
+<td>other_biomass_liquid</td>
+<td>barrels</td>
+<td>3.5</td>
+<td>4.0</td>
+<td>renewable</td>
+<td>biomass</td>
+<td>liquid</td>
+<td>waste</td>
+<td>Other biomass liquids</td>
+</tr>
+<tr>
+<td>OBS</td>
+<td>other_biomass_solid</td>
+<td>short_tons</td>
+<td>8.0</td>
+<td>25.0</td>
+<td>renewable</td>
+<td>biomass</td>
+<td>solid</td>
+<td>waste</td>
+<td>Other biomass solids</td>
+</tr>
+<tr>
+<td>OG</td>
+<td>other_gas</td>
+<td>mcf</td>
+<td>0.32</td>
+<td>3.3</td>
+<td>fossil</td>
+<td>other</td>
+<td>gas</td>
+<td>gas</td>
+<td>Other gas</td>
+</tr>
+<tr>
+<td>OTH</td>
+<td>other</td>
+<td></td>
+<td></td>
+<td></td>
+<td>other</td>
+<td>other</td>
+<td></td>
+<td>other</td>
+<td>Other</td>
+</tr>
+<tr>
+<td>PC</td>
+<td>petroleum_coke</td>
+<td>short_tons</td>
+<td>24.0</td>
+<td>30.0</td>
+<td>fossil</td>
+<td>petroleum</td>
+<td>solid</td>
+<td>coal</td>
+<td>Petroleum coke</td>
+</tr>
+<tr>
+<td>PG</td>
+<td>propane_gas</td>
+<td>mcf</td>
+<td>2.5</td>
+<td>2.75</td>
+<td>fossil</td>
+<td>petroleum</td>
+<td>gas</td>
+<td>gas</td>
+<td>Gaseous propane</td>
+</tr>
+<tr>
+<td>PUR</td>
+<td>purchased_steam</td>
+<td></td>
+<td></td>
+<td></td>
+<td>other</td>
+<td>other</td>
+<td></td>
+<td>other</td>
+<td>Purchased steam</td>
+</tr>
+<tr>
+<td>RC</td>
+<td>refined_coal</td>
+<td>short_tons</td>
+<td>20.0</td>
+<td>29.0</td>
+<td>fossil</td>
+<td>coal</td>
+<td>solid</td>
+<td>coal</td>
+<td>Refined coal</td>
+</tr>
+<tr>
+<td>RFO</td>
+<td>residual_fuel_oil</td>
+<td>barrels</td>
+<td>5.7</td>
+<td>6.9</td>
+<td>fossil</td>
+<td>petroleum</td>
+<td>liquid</td>
+<td>oil</td>
+<td>Residual fuel oil, including Nos. 5 &amp; 6 fuel oils and bunker C fuel oil</td>
+</tr>
+<tr>
+<td>SC</td>
+<td>coal_synfuel</td>
+<td>short_tons</td>
+<td></td>
+<td></td>
+<td>fossil</td>
+<td>coal</td>
+<td>solid</td>
+<td>coal</td>
+<td>Coal synfuel. Coal-based solid fuel that has been processed by a coal synfuel plant, and coal-based fuels such as briquettes, pellets, or extrusions, which are formed from fresh or recycled coal and binding materials.</td>
+</tr>
+<tr>
+<td>SG</td>
+<td>syngas_other</td>
+<td>mcf</td>
+<td></td>
+<td></td>
+<td>fossil</td>
+<td>other</td>
+<td>gas</td>
+<td>gas</td>
+<td>Synthetic gas, other than coal-derived</td>
+</tr>
+<tr>
+<td>SGC</td>
+<td>syngas_coal</td>
+<td>mcf</td>
+<td>0.2</td>
+<td>0.3</td>
+<td>fossil</td>
+<td>coal</td>
+<td>gas</td>
+<td>gas</td>
+<td>Coal-derived synthesis gas</td>
+</tr>
+<tr>
+<td>SGP</td>
+<td>syngas_petroleum_coke</td>
+<td>mcf</td>
+<td>0.2</td>
+<td>1.1</td>
+<td>fossil</td>
+<td>petroleum</td>
+<td>gas</td>
+<td>gas</td>
+<td>Synthesis gas from petroleum coke</td>
+</tr>
+<tr>
+<td>SLW</td>
+<td>sludge_waste</td>
+<td>short_tons</td>
+<td>10.0</td>
+<td>16.0</td>
+<td>renewable</td>
+<td>biomass</td>
+<td>liquid</td>
+<td>waste</td>
+<td>Sludge waste</td>
+</tr>
+<tr>
+<td>SUB</td>
+<td>subbituminous_coal</td>
+<td>short_tons</td>
+<td>15.0</td>
+<td>20.0</td>
+<td>fossil</td>
+<td>coal</td>
+<td>solid</td>
+<td>coal</td>
+<td>Sub-bituminous coal</td>
+</tr>
+<tr>
+<td>SUN</td>
+<td>solar</td>
+<td></td>
+<td></td>
+<td></td>
+<td>renewable</td>
+<td>other</td>
+<td></td>
+<td>solar</td>
+<td>Solar</td>
+</tr>
+<tr>
+<td>TDF</td>
+<td>tire_derived_fuels</td>
+<td>short_tons</td>
+<td>16.0</td>
+<td>32.0</td>
+<td>other</td>
+<td>other</td>
+<td>solid</td>
+<td>waste</td>
+<td>Tire-derived fuels</td>
+</tr>
+<tr>
+<td>WAT</td>
+<td>water</td>
+<td></td>
+<td></td>
+<td></td>
+<td>renewable</td>
+<td>other</td>
+<td></td>
+<td>hydro</td>
+<td>Water at a conventional hydroelectric turbine, and water used in wave buoy hydrokinetic technology, current hydrokinetic technology, and tidal hydrokinetic technology, or pumping energy for reversible (pumped storage) hydroelectric turbine</td>
+</tr>
+<tr>
+<td>WC</td>
+<td>waste_coal</td>
+<td>short_tons</td>
+<td>6.5</td>
+<td>16.0</td>
+<td>fossil</td>
+<td>coal</td>
+<td>solid</td>
+<td>coal</td>
+<td>Waste/Other coal, including anthracite culm, bituminous gob, fine coal, lignite waste, waste coal.</td>
+</tr>
+<tr>
+<td>WDL</td>
+<td>wood_liquids</td>
+<td>barrels</td>
+<td>8.0</td>
+<td>14.0</td>
+<td>renewable</td>
+<td>biomass</td>
+<td>liquid</td>
+<td>waste</td>
+<td>Wood waste liquids excluding black liquor, including red liquor, sludge wood, spent sulfite liquor, and other wood-based liquids</td>
+</tr>
+<tr>
+<td>WDS</td>
+<td>wood_solids</td>
+<td>short_tons</td>
+<td>7.0</td>
+<td>18.0</td>
+<td>renewable</td>
+<td>biomass</td>
+<td>solid</td>
+<td>waste</td>
+<td>Wood/Wood waste solids, including paper pellets, railroad ties, utility poles, wood chips, park, and wood waste solids</td>
+</tr>
+<tr>
+<td>WH</td>
+<td>waste_heat</td>
+<td></td>
+<td></td>
+<td></td>
+<td>other</td>
+<td>other</td>
+<td></td>
+<td>other</td>
+<td>Waste heat not directly attributed to a fuel source. WH should only be reported when the fuel source is undetermined, and for combined cycle steam turbines that do not have supplemental firing.</td>
+</tr>
+<tr>
+<td>WND</td>
+<td>wind</td>
+<td></td>
+<td></td>
+<td></td>
+<td>renewable</td>
+<td>other</td>
+<td></td>
+<td>wind</td>
+<td>Wind</td>
+</tr>
+<tr>
+<td>WO</td>
+<td>waste_oil</td>
+<td>barrels</td>
+<td>3.0</td>
+<td>5.8</td>
+<td>fossil</td>
+<td>petroleum</td>
+<td>liquid</td>
+<td>oil</td>
+<td>Waste/Other oil, including crude oil, liquid butane, liquid propane, naptha, oil waste, re-refined motor oil, sludge oil, tar oil, or other petroleum-based liquid wastes</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fixed Codes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Non Standard Code</th>
+<th>Standard Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BL</td>
+<td>BLQ</td>
+</tr>
+<tr>
+<td>HPS</td>
+<td>WAT</td>
+</tr>
+<tr>
+<td>ng</td>
+<td>NG</td>
+</tr>
+<tr>
+<td>WOC</td>
+<td>WC</td>
+</tr>
+<tr>
+<td>OW</td>
+<td>WO</td>
+</tr>
+<tr>
+<td>WT</td>
+<td>WND</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>OG</td>
+</tr>
+<tr>
+<td>OOG</td>
+<td>OG</td>
+</tr>
+<tr>
+<td>Sun</td>
+<td>SUN</td>
+</tr>
+<tr>
+<td>sub</td>
+<td>SUB</td>
+</tr>
+<tr>
+<td>PV</td>
+<td>SUN</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-environmental-equipment-manufacturers">core_eia__codes_environmental_equipment_manufacturers<a class="headerlink" href="#core-eia-codes-environmental-equipment-manufacturers" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for manufacturers of boilers and environmental control equipment in the EIA-860.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AA</td>
+<td>advanced_air_technologies</td>
+<td>Advanced Air Technologies</td>
+</tr>
+<tr>
+<td>AB</td>
+<td>advanced_burnertechnologies</td>
+<td>Advanced Burner Technologies</td>
+</tr>
+<tr>
+<td>ABB</td>
+<td>abb_environmental_systems</td>
+<td>ABB Environmental Systems</td>
+</tr>
+<tr>
+<td>AC</td>
+<td>advanced_combustion_technology</td>
+<td>Advanced Combustion Technology</td>
+</tr>
+<tr>
+<td>AEE</td>
+<td>aee_von_roll</td>
+<td>AEE Von Roll</td>
+</tr>
+<tr>
+<td>AES</td>
+<td>alliant_environmental_solutions</td>
+<td>Alliant Environmental Solutions</td>
+</tr>
+<tr>
+<td>AI</td>
+<td>aalborg_industries</td>
+<td>Aalborg Industries</td>
+</tr>
+<tr>
+<td>AL</td>
+<td>alstom</td>
+<td>Alstom</td>
+</tr>
+<tr>
+<td>AM</td>
+<td>american_air_filter</td>
+<td>American Air Filter</td>
+</tr>
+<tr>
+<td>AN</td>
+<td>andritz</td>
+<td>Andritz</td>
+</tr>
+<tr>
+<td>AP</td>
+<td>airpol</td>
+<td>AirPol</td>
+</tr>
+<tr>
+<td>API</td>
+<td>air_pollution_industries</td>
+<td>Air Polution Industries</td>
+</tr>
+<tr>
+<td>AS</td>
+<td>american_shack</td>
+<td>American Shack</td>
+</tr>
+<tr>
+<td>AT</td>
+<td>applied_thermal_systems</td>
+<td>Applied Thermal Systems</td>
+</tr>
+<tr>
+<td>AU</td>
+<td>applied_utility_systems</td>
+<td>Applied Utility Systems (AUS)</td>
+</tr>
+<tr>
+<td>AX</td>
+<td>amerex_industries</td>
+<td>Amerex Industries</td>
+</tr>
+<tr>
+<td>AZ</td>
+<td>alzeta</td>
+<td>Alzeta</td>
+</tr>
+<tr>
+<td>BC</td>
+<td>babcock_borsig_power</td>
+<td>Babcock Borsig Power</td>
+</tr>
+<tr>
+<td>BE</td>
+<td>bact_engineering</td>
+<td>Bact Engineering</td>
+</tr>
+<tr>
+<td>BI</td>
+<td>bleco_industries</td>
+<td>Bleco Industries</td>
+</tr>
+<tr>
+<td>BL</td>
+<td>bechtel_corporation</td>
+<td>Bechtel Corporation</td>
+</tr>
+<tr>
+<td>BM</td>
+<td>bloom</td>
+<td>Bloom</td>
+</tr>
+<tr>
+<td>BMD</td>
+<td>burns_mcdonnell</td>
+<td>Burns &amp; McDonnell</td>
+</tr>
+<tr>
+<td>BO</td>
+<td>bionomics</td>
+<td>Bionomics</td>
+</tr>
+<tr>
+<td>BPC</td>
+<td>belco_pollution_control</td>
+<td>Belco Pollution Control</td>
+</tr>
+<tr>
+<td>BPE</td>
+<td>babcock_power_environmental_inc</td>
+<td>Babcock Power Environmental Inc (BPEI)</td>
+</tr>
+<tr>
+<td>BR</td>
+<td>bros</td>
+<td>BROS</td>
+</tr>
+<tr>
+<td>BT</td>
+<td>belco_technologies</td>
+<td>Belco Technologies</td>
+</tr>
+<tr>
+<td>BW</td>
+<td>babcock_wilcox</td>
+<td>Babcock and Wilcox</td>
+</tr>
+<tr>
+<td>CA</td>
+<td>chiyoda</td>
+<td>Chiyoda</td>
+</tr>
+<tr>
+<td>CB</td>
+<td>clyde_bergeman_eec</td>
+<td>Clyde Bergeman EEC</td>
+</tr>
+<tr>
+<td>CC</td>
+<td>chemico</td>
+<td>Chemico</td>
+</tr>
+<tr>
+<td>CE</td>
+<td>combustion_engineering</td>
+<td>Combustion Engineering</td>
+</tr>
+<tr>
+<td>CM</td>
+<td>combustion_components_associates_inc</td>
+<td>Combustion Components Associates Inc</td>
+</tr>
+<tr>
+<td>CMI</td>
+<td>cmi</td>
+<td>CMI</td>
+</tr>
+<tr>
+<td>CN</td>
+<td>coen</td>
+<td>Coen</td>
+</tr>
+<tr>
+<td>CO</td>
+<td>combustion_equipment</td>
+<td>Combustion Equipment</td>
+</tr>
+<tr>
+<td>CSI</td>
+<td>combustion_solutions_inc</td>
+<td>Combustion Solutions Inc</td>
+</tr>
+<tr>
+<td>CT</td>
+<td>callidus_technologies</td>
+<td>Callidus Technologies</td>
+</tr>
+<tr>
+<td>DA</td>
+<td>delta_conveying_systems</td>
+<td>Delta Conveying Systems</td>
+</tr>
+<tr>
+<td>DB</td>
+<td>deutsche_babcock</td>
+<td>Deutsche-Babcock</td>
+</tr>
+<tr>
+<td>DC</td>
+<td>ducon</td>
+<td>Ducon</td>
+</tr>
+<tr>
+<td>DD</td>
+<td>damper_design_inc</td>
+<td>Damper Design Inc</td>
+</tr>
+<tr>
+<td>DJ</td>
+<td>de_jong_coen_bv</td>
+<td>De Jong Coen bv</td>
+</tr>
+<tr>
+<td>DL</td>
+<td>deltak</td>
+<td>Deltak</td>
+</tr>
+<tr>
+<td>DM</td>
+<td>davey_mckee</td>
+<td>Davey McKee</td>
+</tr>
+<tr>
+<td>DQ</td>
+<td>duquense</td>
+<td>Duquense Light Company &amp; Energy Systems Associates</td>
+</tr>
+<tr>
+<td>DS</td>
+<td>doosan</td>
+<td>Doosan</td>
+</tr>
+<tr>
+<td>DV</td>
+<td>davis</td>
+<td>Davis</td>
+</tr>
+<tr>
+<td>DX</td>
+<td>deltex</td>
+<td>Deltex</td>
+</tr>
+<tr>
+<td>EA</td>
+<td>eagle_air</td>
+<td>Eagle Air</td>
+</tr>
+<tr>
+<td>EC</td>
+<td>econotherm</td>
+<td>Econotherm</td>
+</tr>
+<tr>
+<td>EE</td>
+<td>environmental_engineering</td>
+<td>Environmental Engineering</td>
+</tr>
+<tr>
+<td>EEC</td>
+<td>environmental_elements_corp</td>
+<td>Environmental Elements Corporation</td>
+</tr>
+<tr>
+<td>EG</td>
+<td>energy_environmental_research_corp</td>
+<td>Energy and Environmental Research Corp (EER)</td>
+</tr>
+<tr>
+<td>EI</td>
+<td>entollter_inc</td>
+<td>Entollter Inc</td>
+</tr>
+<tr>
+<td>EL</td>
+<td>electric_power_technologies</td>
+<td>Electric Power Technologies</td>
+</tr>
+<tr>
+<td>EP</td>
+<td>epri</td>
+<td>EPRI</td>
+</tr>
+<tr>
+<td>EPI</td>
+<td>energy_products_idaho</td>
+<td>Energy Products of Idaho</td>
+</tr>
+<tr>
+<td>ER</td>
+<td>eerie_city_iron_works</td>
+<td>Eerie City Iron Works</td>
+</tr>
+<tr>
+<td>ET</td>
+<td>entek</td>
+<td>Entek</td>
+</tr>
+<tr>
+<td>ETE</td>
+<td>entropy_technology</td>
+<td>Entropy Technology and Environmental Consultants (ETEC Inc)</td>
+</tr>
+<tr>
+<td>FB</td>
+<td>faber</td>
+<td>Faber</td>
+</tr>
+<tr>
+<td>FL</td>
+<td>flakt_inc</td>
+<td>Flakt Inc</td>
+</tr>
+<tr>
+<td>FM</td>
+<td>fmc</td>
+<td>FMC</td>
+</tr>
+<tr>
+<td>FN</td>
+<td>forney</td>
+<td>Forney</td>
+</tr>
+<tr>
+<td>FT</td>
+<td>fuel_tech_inc</td>
+<td>Fuel Tech Inc</td>
+</tr>
+<tr>
+<td>FW</td>
+<td>foster_wheeler</td>
+<td>Foster Wheeler</td>
+</tr>
+<tr>
+<td>GE</td>
+<td>general_electric</td>
+<td>General Electric</td>
+</tr>
+<tr>
+<td>GF</td>
+<td>grafwolff</td>
+<td>Grafwolff</td>
+</tr>
+<tr>
+<td>GR</td>
+<td>ge_energy</td>
+<td>GE Energy and Environmental Research Corp (GEEER)</td>
+</tr>
+<tr>
+<td>GT</td>
+<td>gotaverken</td>
+<td>Gotaverken</td>
+</tr>
+<tr>
+<td>HA</td>
+<td>hamon</td>
+<td>Hamon</td>
+</tr>
+<tr>
+<td>HL</td>
+<td>holman</td>
+<td>Holman</td>
+</tr>
+<tr>
+<td>HT</td>
+<td>hitachi</td>
+<td>Hitachi</td>
+</tr>
+<tr>
+<td>IC</td>
+<td>international_combustion_ltd</td>
+<td>International Combustion Limited</td>
+</tr>
+<tr>
+<td>ID</td>
+<td>indeck</td>
+<td>Indeck</td>
+</tr>
+<tr>
+<td>IH</td>
+<td>in_house_design</td>
+<td>In house design</td>
+</tr>
+<tr>
+<td>IHI</td>
+<td>ishikawajima_harima</td>
+<td>Ishikawajima-Harima Heavy Industries (IHI Corp)</td>
+</tr>
+<tr>
+<td>IS</td>
+<td>innovative_steam_technology</td>
+<td>Innovative Steam Technology</td>
+</tr>
+<tr>
+<td>JO</td>
+<td>joy_manufacturing</td>
+<td>Joy Manufacturing</td>
+</tr>
+<tr>
+<td>JZ</td>
+<td>john_zink_todd_combustion</td>
+<td>John Zink Todd Combustion/Todd Combustion</td>
+</tr>
+<tr>
+<td>KC</td>
+<td>korea_cottrell</td>
+<td>Korea Cottrell</td>
+</tr>
+<tr>
+<td>KE</td>
+<td>m_w_kellogg</td>
+<td>M. W. Kellogg</td>
+</tr>
+<tr>
+<td>KL</td>
+<td>keeler_dorr_oliver</td>
+<td>Keeler Dorr Oliver</td>
+</tr>
+<tr>
+<td>KP</td>
+<td>kvaerner_pulping</td>
+<td>Kvaerner Pulping</td>
+</tr>
+<tr>
+<td>KR</td>
+<td>krebs_engineers</td>
+<td>Krebs Engineers</td>
+</tr>
+<tr>
+<td>KW</td>
+<td>kawasaki_heavy_industries</td>
+<td>Kawaski Heavy Industries</td>
+</tr>
+<tr>
+<td>LLB</td>
+<td>lurgi_lentjes_bischoff</td>
+<td>Lurgi Lentjes Bischoff</td>
+</tr>
+<tr>
+<td>MB</td>
+<td>mitsui_babcock</td>
+<td>Mitsui-Babcock</td>
+</tr>
+<tr>
+<td>MC</td>
+<td>macrotek</td>
+<td>Macrotek</td>
+</tr>
+<tr>
+<td>ME</td>
+<td>mitchell_engineering</td>
+<td>Mitchell Engineering</td>
+</tr>
+<tr>
+<td>MG</td>
+<td>mcgill_air_clean</td>
+<td>McGill Air Clean</td>
+</tr>
+<tr>
+<td>MI</td>
+<td>mitsubishi_heavy_industries</td>
+<td>Mitsubishi Heavy Industries</td>
+</tr>
+<tr>
+<td>MK</td>
+<td>merrick_industries</td>
+<td>Merrick Industries</td>
+</tr>
+<tr>
+<td>MT</td>
+<td>mobotec</td>
+<td>Mobotec</td>
+</tr>
+<tr>
+<td>MX</td>
+<td>marselex</td>
+<td>Marselex</td>
+</tr>
+<tr>
+<td>NB</td>
+<td>nebraska_boiler</td>
+<td>Nebraska Boiler</td>
+</tr>
+<tr>
+<td>NC</td>
+<td>natcom_inc</td>
+<td>Natcom Inc</td>
+</tr>
+<tr>
+<td>NE</td>
+<td>nei</td>
+<td>NEI</td>
+</tr>
+<tr>
+<td>NL</td>
+<td>noell_inc</td>
+<td>Noell Inc</td>
+</tr>
+<tr>
+<td>NM</td>
+<td>nem</td>
+<td>NEM</td>
+</tr>
+<tr>
+<td>NPA</td>
+<td>neptune_airpol</td>
+<td>Neptune Airpol</td>
+</tr>
+<tr>
+<td>NSP</td>
+<td>nsp</td>
+<td>NSP</td>
+</tr>
+<tr>
+<td>NT</td>
+<td>nooter_erickson</td>
+<td>Nooter Erickson</td>
+</tr>
+<tr>
+<td>OT</td>
+<td>other</td>
+<td>Other (specify in a Footnote on SCHEDULE 7, COMMENTS)</td>
+</tr>
+<tr>
+<td>PA</td>
+<td>procedair</td>
+<td>Procedair</td>
+</tr>
+<tr>
+<td>PB</td>
+<td>peabody</td>
+<td>Peabody</td>
+</tr>
+<tr>
+<td>PI</td>
+<td>power_and_industrial</td>
+<td>Power and Industrial</td>
+</tr>
+<tr>
+<td>PL</td>
+<td>pillard</td>
+<td>Pillard</td>
+</tr>
+<tr>
+<td>PPC</td>
+<td>ppc_industries</td>
+<td>PPC Industries</td>
+</tr>
+<tr>
+<td>PR</td>
+<td>pyro_power</td>
+<td>Pyro Power</td>
+</tr>
+<tr>
+<td>PS</td>
+<td>peerless_manufacturing_co</td>
+<td>Peerless Manufacturing Company</td>
+</tr>
+<tr>
+<td>PU</td>
+<td>pure_air</td>
+<td>Pure Air</td>
+</tr>
+<tr>
+<td>PX</td>
+<td>phoenix_combustion</td>
+<td>Phoenix Combustion</td>
+</tr>
+<tr>
+<td>RC</td>
+<td>research_cottrell</td>
+<td>Research Cottrell</td>
+</tr>
+<tr>
+<td>RD</td>
+<td>rodenhuis_verloop</td>
+<td>Rodenhuis and Verloop</td>
+</tr>
+<tr>
+<td>RI</td>
+<td>riley</td>
+<td>Riley</td>
+</tr>
+<tr>
+<td>RJ</td>
+<td>rjm</td>
+<td>RJM</td>
+</tr>
+<tr>
+<td>RR</td>
+<td>rolls_royce</td>
+<td>Rolls Royce</td>
+</tr>
+<tr>
+<td>RS</td>
+<td>riley_stoker</td>
+<td>Riley-Stoker/Riley Power</td>
+</tr>
+<tr>
+<td>RV</td>
+<td>rv_industries</td>
+<td>RV Industries</td>
+</tr>
+<tr>
+<td>SB</td>
+<td>smartburn</td>
+<td>SmartBurn</td>
+</tr>
+<tr>
+<td>SC</td>
+<td>southern_co</td>
+<td>Southern Company</td>
+</tr>
+<tr>
+<td>SHU</td>
+<td>saarberg_holter_umweltechnick</td>
+<td>Saarberg-Holter Umweltechnick GmbH</td>
+</tr>
+<tr>
+<td>SK</td>
+<td>schenck_weigh_feeders</td>
+<td>Schenck Weigh Feeders</td>
+</tr>
+<tr>
+<td>SM</td>
+<td>smoot_co</td>
+<td>Smoot Company</td>
+</tr>
+<tr>
+<td>ST</td>
+<td>sterling</td>
+<td>Sterling</td>
+</tr>
+<tr>
+<td>SW</td>
+<td>siemens_westinghouse</td>
+<td>Siemens-Westinghouse</td>
+</tr>
+<tr>
+<td>TC</td>
+<td>turbosonic</td>
+<td>Turbosonic</td>
+</tr>
+<tr>
+<td>TEC</td>
+<td>thermal_equipment_corp</td>
+<td>Thermal Equipment Corporation</td>
+</tr>
+<tr>
+<td>TH</td>
+<td>thyssen_cea</td>
+<td>Thyssen/CEA</td>
+</tr>
+<tr>
+<td>TK</td>
+<td>turbotak</td>
+<td>Turbotak</td>
+</tr>
+<tr>
+<td>TM</td>
+<td>tampella_power_corp</td>
+<td>Tampella Power Corporation</td>
+</tr>
+<tr>
+<td>TP</td>
+<td>tempala_power</td>
+<td>Tempala Power</td>
+</tr>
+<tr>
+<td>TS</td>
+<td>toshiba</td>
+<td>Toshiba</td>
+</tr>
+<tr>
+<td>UE</td>
+<td>utility_engineering</td>
+<td>Utility Engineering</td>
+</tr>
+<tr>
+<td>UM</td>
+<td>united_mcgill</td>
+<td>United McGill</td>
+</tr>
+<tr>
+<td>UO</td>
+<td>universal_oil_products</td>
+<td>Universal Oil Products</td>
+</tr>
+<tr>
+<td>VO</td>
+<td>vogt</td>
+<td>Vogt Machine Company/Vogt Power</td>
+</tr>
+<tr>
+<td>WAP</td>
+<td>wheelabrator_air_pollution_control</td>
+<td>Wheelabrator Air Pollution Control</td>
+</tr>
+<tr>
+<td>WE</td>
+<td>westinghouse</td>
+<td>Westinghouse</td>
+</tr>
+<tr>
+<td>WG</td>
+<td>weigl_engineering</td>
+<td>Weigl Engineering</td>
+</tr>
+<tr>
+<td>WI</td>
+<td>wickes</td>
+<td>Wickes</td>
+</tr>
+<tr>
+<td>ZC</td>
+<td>zeeco</td>
+<td>Zeeco</td>
+</tr>
+<tr>
+<td>ZN</td>
+<td>zurn</td>
+<td>Zurn</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-firing-types">core_eia__codes_firing_types<a class="headerlink" href="#core-eia-codes-firing-types" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for boiler firing types in the EIA-860.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CB</td>
+<td>cell_burner</td>
+<td>A boiler with a cell burner.</td>
+</tr>
+<tr>
+<td>CY</td>
+<td>cyclone_firing</td>
+<td>A cyclone-fired boiler.</td>
+</tr>
+<tr>
+<td>DB</td>
+<td>duct_burner</td>
+<td>A boiler with a duct burner.</td>
+</tr>
+<tr>
+<td>FB</td>
+<td>fluidized_bed_firing</td>
+<td>A boiler with fluidized bed firing (circulating fluidized bed, bubbling fluidized bed).</td>
+</tr>
+<tr>
+<td>SS</td>
+<td>stoker</td>
+<td>A stoker-fired boiler (spreader, vibrating Gate, slinger).</td>
+</tr>
+<tr>
+<td>TF</td>
+<td>tangential_firing</td>
+<td>A boiler with tangential, concentric or corner firing.</td>
+</tr>
+<tr>
+<td>VF</td>
+<td>vertical_firing</td>
+<td>A vertical or arch-fired boiler.</td>
+</tr>
+<tr>
+<td>WF</td>
+<td>wall_fired</td>
+<td>A wall-fired boiler (opposed wall, rear wall, front wall, side wall).</td>
+</tr>
+<tr>
+<td>OT</td>
+<td>other</td>
+<td>Other: specify in Schedule 7.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fixed Codes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Non Standard Code</th>
+<th>Standard Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AF</td>
+<td>VF</td>
+</tr>
+<tr>
+<td>CF</td>
+<td>TF</td>
+</tr>
+<tr>
+<td>FF</td>
+<td>WF</td>
+</tr>
+<tr>
+<td>OF</td>
+<td>WF</td>
+</tr>
+<tr>
+<td>RF</td>
+<td>WF</td>
+</tr>
+<tr>
+<td>SF</td>
+<td>WF</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-fuel-transportation-modes">core_eia__codes_fuel_transportation_modes<a class="headerlink" href="#core-eia-codes-fuel-transportation-modes" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for fuel transportation modes reported in the EIA-860 and EIA-923.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GL</td>
+<td>great_lakes</td>
+<td>Shipments of coal moved to consumers via the Great Lakes. These shipments are moved via the Great Lakes coal loading docks.</td>
+</tr>
+<tr>
+<td>OP</td>
+<td>onsite_production</td>
+<td>Fuel is produced on-site, making fuel shipment unnecessary.</td>
+</tr>
+<tr>
+<td>RR</td>
+<td>rail</td>
+<td>Shipments of fuel moved to consumers by rail (private or public/commercial). Included is coal hauled to or away from a railroad siding by truck if the truck did not use public roads.</td>
+</tr>
+<tr>
+<td>RV</td>
+<td>river</td>
+<td>Shipments of fuel moved to consumers via river by barge. Not included are shipments to Great Lakes coal loading docks, tidewater piers, or coastal ports.</td>
+</tr>
+<tr>
+<td>PL</td>
+<td>pipeline</td>
+<td>Shipments of fuel moved to consumers by pipeline</td>
+</tr>
+<tr>
+<td>SP</td>
+<td>slurry_pipeline</td>
+<td>Shipments of coal moved to consumers by slurry pipeline.</td>
+</tr>
+<tr>
+<td>TC</td>
+<td>tramway_conveyor</td>
+<td>Shipments of fuel moved to consumers by tramway or conveyor.</td>
+</tr>
+<tr>
+<td>TP</td>
+<td>tidewater_port</td>
+<td>Shipments of coal moved to Tidewater Piers and Coastal Ports for further shipments to consumers via coastal water or ocean.</td>
+</tr>
+<tr>
+<td>TR</td>
+<td>truck</td>
+<td>Shipments of fuel moved to consumers by truck. Not included is fuel hauled to or away from a railroad siding by truck on non-public roads.</td>
+</tr>
+<tr>
+<td>WT</td>
+<td>other_waterway</td>
+<td>Shipments of fuel moved to consumers by other waterways.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fixed Codes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Non Standard Code</th>
+<th>Standard Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TK</td>
+<td>TR</td>
+</tr>
+<tr>
+<td>tk</td>
+<td>TR</td>
+</tr>
+<tr>
+<td>tr</td>
+<td>TR</td>
+</tr>
+<tr>
+<td>WA</td>
+<td>WT</td>
+</tr>
+<tr>
+<td>wa</td>
+<td>WT</td>
+</tr>
+<tr>
+<td>CV</td>
+<td>TC</td>
+</tr>
+<tr>
+<td>cv</td>
+<td>TC</td>
+</tr>
+<tr>
+<td>rr</td>
+<td>RR</td>
+</tr>
+<tr>
+<td>pl</td>
+<td>PL</td>
+</tr>
+<tr>
+<td>rv</td>
+<td>RV</td>
+</tr>
+<tr>
+<td>RT</td>
+<td>TR</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-fuel-types-agg">core_eia__codes_fuel_types_agg<a class="headerlink" href="#core-eia-codes-fuel-types-agg" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for aggregated fuel types used in the Annual Energy Review or Monthly Energy Review.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SUN</td>
+<td>Solar PV and thermal</td>
+</tr>
+<tr>
+<td>COL</td>
+<td>Coal</td>
+</tr>
+<tr>
+<td>DFO</td>
+<td>Distillate Petroleum</td>
+</tr>
+<tr>
+<td>GEO</td>
+<td>Geothermal</td>
+</tr>
+<tr>
+<td>HPS</td>
+<td>Hydroelectric Pumped Storage</td>
+</tr>
+<tr>
+<td>HYC</td>
+<td>Hydroelectric Conventional</td>
+</tr>
+<tr>
+<td>MLG</td>
+<td>Biogenic Municipal Solid Waste and Landfill Gas</td>
+</tr>
+<tr>
+<td>NG</td>
+<td>Natural Gas</td>
+</tr>
+<tr>
+<td>NUC</td>
+<td>Nuclear</td>
+</tr>
+<tr>
+<td>OOG</td>
+<td>Other Gases</td>
+</tr>
+<tr>
+<td>ORW</td>
+<td>Other Renewables</td>
+</tr>
+<tr>
+<td>OTH</td>
+<td>Other (including Nonbiogenic Municipal Solid Waste)</td>
+</tr>
+<tr>
+<td>PC</td>
+<td>Petroleum Coke</td>
+</tr>
+<tr>
+<td>RFO</td>
+<td>Residual Petroleum</td>
+</tr>
+<tr>
+<td>WND</td>
+<td>Wind</td>
+</tr>
+<tr>
+<td>WOC</td>
+<td>Waste Coal</td>
+</tr>
+<tr>
+<td>WOO</td>
+<td>Waste Oil</td>
+</tr>
+<tr>
+<td>WWW</td>
+<td>Wood and Wood Waste</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-mercury-compliance-strategies">core_eia__codes_mercury_compliance_strategies<a class="headerlink" href="#core-eia-codes-mercury-compliance-strategies" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for compliance strategies used to control mercury in the EIA-860.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BH</td>
+<td>baghouse</td>
+<td>Baghouse (fabric filter). After 2011, values use more specific columns BS, BP, BR.</td>
+</tr>
+<tr>
+<td>BS</td>
+<td>baghouse_shake_deflate</td>
+<td>Baghouse (fabric filter), shake and deflate.</td>
+</tr>
+<tr>
+<td>BP</td>
+<td>baghouse_pulse</td>
+<td>Baghouse (fabric filter), pulse.</td>
+</tr>
+<tr>
+<td>BR</td>
+<td>baghouse_reverse_air</td>
+<td>Baghouse (fabric filter), reverse air.</td>
+</tr>
+<tr>
+<td>CD</td>
+<td>circulating_dry_scrubber</td>
+<td>Circulating dry scrubber.</td>
+</tr>
+<tr>
+<td>SD</td>
+<td>spray_dryer</td>
+<td>Spray dryer type / dry FGD / semi-dry FGD.</td>
+</tr>
+<tr>
+<td>DS</td>
+<td>dry_scrubber</td>
+<td>Dry scrubber. Generic categorical column from pre-2013 data.</td>
+</tr>
+<tr>
+<td>WS</td>
+<td>wet_scrubber</td>
+<td>Wet scrubber. Generic categorical column from pre-2013 data.</td>
+</tr>
+<tr>
+<td>DSI</td>
+<td>dry_sorbent_injector</td>
+<td>Dry sorbent (powder) injection type.</td>
+</tr>
+<tr>
+<td>ACI</td>
+<td>activated_carbon_injection</td>
+<td>Activated carbon injection system.</td>
+</tr>
+<tr>
+<td>LIJ</td>
+<td>lime_injection</td>
+<td>Lime injection.</td>
+</tr>
+<tr>
+<td>EP</td>
+<td>electrostatic_precipitator</td>
+<td>Electrostatic precipitator. After 2011, values use more specific columns EC, EH, EK, EW.</td>
+</tr>
+<tr>
+<td>EC</td>
+<td>ec_cold_side_w_fg_cond</td>
+<td>Electrostatic precipitator, cold side, with flue gas conditioning.</td>
+</tr>
+<tr>
+<td>EH</td>
+<td>ec_hot_side_w_fg_cond</td>
+<td>Electrostatic precipitator, hot side, with flue gas conditioning.</td>
+</tr>
+<tr>
+<td>EK</td>
+<td>ec_cold_side_wo_fg_cond</td>
+<td>Electrostatic precipitator, cold side, without flue gas conditioning.</td>
+</tr>
+<tr>
+<td>EW</td>
+<td>ec_hot_side_wo_fg_cond</td>
+<td>Electrostatic precipitator, hot side, without flue gas conditioning.</td>
+</tr>
+<tr>
+<td>FGD</td>
+<td>flue_gas_desulfurization</td>
+<td>Flue gas desulfurization (pre-2013 only.)</td>
+</tr>
+<tr>
+<td>JB</td>
+<td>jet_bubbling_reactor</td>
+<td>Jet bubbling reactor (wet) scrubber.</td>
+</tr>
+<tr>
+<td>MA</td>
+<td>mechanically_aided_scrubber</td>
+<td>Mechanically aided type (wet) scrubber.</td>
+</tr>
+<tr>
+<td>PA</td>
+<td>packed_type_scrubber</td>
+<td>Packed type (wet) scrubber.</td>
+</tr>
+<tr>
+<td>SP</td>
+<td>spray_type_scrubber</td>
+<td>Spray type (wet) scrubber.</td>
+</tr>
+<tr>
+<td>TR</td>
+<td>tray_type_scrubber</td>
+<td>Tray type (wet) scrubber.</td>
+</tr>
+<tr>
+<td>VE</td>
+<td>venturi</td>
+<td>Venturi type (wet) scrubber.</td>
+</tr>
+<tr>
+<td>OT</td>
+<td>other</td>
+<td>Other: specify in schedule 7.</td>
+</tr>
+<tr>
+<td>ND</td>
+<td>not_determined</td>
+<td>Not determined at this time.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-momentary-interruptions">core_eia__codes_momentary_interruptions<a class="headerlink" href="#core-eia-codes-momentary-interruptions" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for utility definitions of momentary service interruptions.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L</td>
+<td>less_than_1_minute</td>
+<td>Respondent defines a momentary interruption as less than 1 minute.</td>
+</tr>
+<tr>
+<td>F</td>
+<td>less_than_5_minutes</td>
+<td>Respondent defines a momentary interruption as less than 5 minutes.</td>
+</tr>
+<tr>
+<td>O</td>
+<td>other</td>
+<td>Respondent defines a momentary interruption using some other criteria.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fixed Codes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Non Standard Code</th>
+<th>Standard Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5</td>
+<td>F</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-nox-compliance-strategies">core_eia__codes_nox_compliance_strategies<a class="headerlink" href="#core-eia-codes-nox-compliance-strategies" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for compliance strategies used to control nitrogen oxide in the EIA-860.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AA</td>
+<td>advanced_overfire_air</td>
+<td>Advanced overfire air.</td>
+</tr>
+<tr>
+<td>BF</td>
+<td>biased_firing</td>
+<td>Biased firing (alternative burners).</td>
+</tr>
+<tr>
+<td>CF</td>
+<td>fluidized_bed_combustor</td>
+<td>Fluidized bed combustor.</td>
+</tr>
+<tr>
+<td>FR</td>
+<td>flue_gas_recirculation</td>
+<td>Flue gas recirculation.</td>
+</tr>
+<tr>
+<td>FU</td>
+<td>fuel_reburning</td>
+<td>Fuel reburning.</td>
+</tr>
+<tr>
+<td>H2O</td>
+<td>water_injection</td>
+<td>Water injection.</td>
+</tr>
+<tr>
+<td>LA</td>
+<td>low_excess_air</td>
+<td>Low excess air.</td>
+</tr>
+<tr>
+<td>LN</td>
+<td>low_nox_burner</td>
+<td>Low NOx burner.</td>
+</tr>
+<tr>
+<td>NH3</td>
+<td>ammonia_injection</td>
+<td>Ammonia injection.</td>
+</tr>
+<tr>
+<td>NC</td>
+<td>no_change</td>
+<td>No change in historic operation of unit anticipated.</td>
+</tr>
+<tr>
+<td>ND</td>
+<td>not_determined</td>
+<td>Not determined at this time.</td>
+</tr>
+<tr>
+<td>OV</td>
+<td>overfire_air</td>
+<td>Overfire air.</td>
+</tr>
+<tr>
+<td>RP</td>
+<td>repower_unit</td>
+<td>Repower unit.</td>
+</tr>
+<tr>
+<td>SC</td>
+<td>slagging</td>
+<td>Slagging.</td>
+</tr>
+<tr>
+<td>SN</td>
+<td>noncatalytic_reduction</td>
+<td>Selective noncatalytic reduction.</td>
+</tr>
+<tr>
+<td>SR</td>
+<td>catalytic_reduction</td>
+<td>Selective catalytic reduction.</td>
+</tr>
+<tr>
+<td>STM</td>
+<td>steam_injection</td>
+<td>Steam injection.</td>
+</tr>
+<tr>
+<td>UE</td>
+<td>decrease_utilization</td>
+<td>Decrease utilization; rely on energy conservation and/or improved efficiency.</td>
+</tr>
+<tr>
+<td>OT</td>
+<td>other</td>
+<td>Other: specify in Schedule 7.</td>
+</tr>
+<tr>
+<td>BO</td>
+<td>out_of_service</td>
+<td>Burner out of service.</td>
+</tr>
+<tr>
+<td>MS</td>
+<td>meeting_standard</td>
+<td>Boiler currently meeting standard.</td>
+</tr>
+<tr>
+<td>NP</td>
+<td>no_plans</td>
+<td>No plans to control.</td>
+</tr>
+<tr>
+<td>SE</td>
+<td>seeking_revision</td>
+<td>Seeking revision of government regulation.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fixed Codes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Non Standard Code</th>
+<th>Standard Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H2</td>
+<td>H2O</td>
+</tr>
+<tr>
+<td>NH</td>
+<td>NH3</td>
+</tr>
+<tr>
+<td>ST</td>
+<td>STM</td>
+</tr>
+<tr>
+<td>ln</td>
+<td>LN</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-nox-control-status">core_eia__codes_nox_control_status<a class="headerlink" href="#core-eia-codes-nox-control-status" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for the operational status of nitrogen oxide control units associated with boilers in the EIA-860 data.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CN</td>
+<td>cancelled</td>
+<td>Cancelled (previously reported as planned)</td>
+</tr>
+<tr>
+<td>CO</td>
+<td>under_construction</td>
+<td>A new unit under construction.</td>
+</tr>
+<tr>
+<td>OP</td>
+<td>operating</td>
+<td>In commercial service or out of service less than 365 days.</td>
+</tr>
+<tr>
+<td>OS</td>
+<td>out_of_service</td>
+<td>Out of service for 365 days or longer.</td>
+</tr>
+<tr>
+<td>OZ</td>
+<td>ozone_season</td>
+<td>Operating during the ozone season.</td>
+</tr>
+<tr>
+<td>PL</td>
+<td>planned</td>
+<td>Planned.</td>
+</tr>
+<tr>
+<td>RE</td>
+<td>retired</td>
+<td>No longer in service and not expected to be returned to service.</td>
+</tr>
+<tr>
+<td>SB</td>
+<td>standby</td>
+<td>Standby or inactive reserve.</td>
+</tr>
+<tr>
+<td>SC</td>
+<td>cold_standby</td>
+<td>Cold standby or reserve.</td>
+</tr>
+<tr>
+<td>TS</td>
+<td>test</td>
+<td>Operating under test conditions.</td>
+</tr>
+<tr>
+<td>NC</td>
+<td>no_plans</td>
+<td>No plans to control.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-nox-units">core_eia__codes_nox_units<a class="headerlink" href="#core-eia-codes-nox-units" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for units of measurement for nitrogen oxide in the EIA-860.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NH</td>
+<td>lbs_per_hour</td>
+<td>Pounds of nitrogen oxides emitted per hour.</td>
+</tr>
+<tr>
+<td>NL</td>
+<td>declining_level</td>
+<td>Annual nitrogen oxides emission level less than a level in a previous year.</td>
+</tr>
+<tr>
+<td>NM</td>
+<td>ppm_stack_gas</td>
+<td>Parts per million of nitrogen oxides in stack gas.</td>
+</tr>
+<tr>
+<td>NO</td>
+<td>ambient_air_quality</td>
+<td>Ambient air quality concentration of nitrogen oxides (parts per million).</td>
+</tr>
+<tr>
+<td>NP</td>
+<td>lbs_per_mmbtu_fuel</td>
+<td>Pounds of nitrogen oxides per mmbtu in fuel.</td>
+</tr>
+<tr>
+<td>OT</td>
+<td>other</td>
+<td>Other: specify in schedule 7.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-operational-status">core_eia__codes_operational_status<a class="headerlink" href="#core-eia-codes-operational-status" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for operational status reported to EIA.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+<th>operational_status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CN</td>
+<td>cancelled</td>
+<td>Cancelled, but previously reported as 'planned'</td>
+<td>proposed</td>
+</tr>
+<tr>
+<td>CO</td>
+<td>under_construction</td>
+<td>New unit under construction.</td>
+<td>proposed</td>
+</tr>
+<tr>
+<td>IP</td>
+<td>indefinitely_postponed</td>
+<td>Planned new indefinitely postponed, or no longer in resource plan</td>
+<td>proposed</td>
+</tr>
+<tr>
+<td>L</td>
+<td>planned_approvals_pending</td>
+<td>Not under construction but site preparation could be underway</td>
+<td>proposed</td>
+</tr>
+<tr>
+<td>OA</td>
+<td>out_of_service_short_term</td>
+<td>Was not used for some or all of the reporting period but is expected to be returned to service in the next calendar year.</td>
+<td>existing</td>
+</tr>
+<tr>
+<td>OP</td>
+<td>operating</td>
+<td>Operating (in commercial service or out of service within 365 days). For generators, this means in service (commercial operation) and producing some electricity. Includes peaking units that are run on an as needed (intermittent or seasonal) basis.</td>
+<td>existing</td>
+</tr>
+<tr>
+<td>OS</td>
+<td>out_of_service_long_term</td>
+<td>Was not used for some or all of the reporting period and is NOT expected to be returned to service in the next calendar year.</td>
+<td>existing</td>
+</tr>
+<tr>
+<td>OT</td>
+<td>other</td>
+<td>proposed</td>
+<td>proposed</td>
+</tr>
+<tr>
+<td>OZ</td>
+<td>operate_during_ozone_season</td>
+<td>Operated only during the ozone season (May through September). Only used for emissions equipment.</td>
+<td>existing</td>
+</tr>
+<tr>
+<td>P</td>
+<td>planned_approvals_not_initiated</td>
+<td>Planned for installation but regulatory approvals not initiated; Not under construction</td>
+<td>proposed</td>
+</tr>
+<tr>
+<td>PL</td>
+<td>planned</td>
+<td>Planned (expected to go into commercial service within 10 years)</td>
+<td>proposed</td>
+</tr>
+<tr>
+<td>RE</td>
+<td>retired</td>
+<td>No longer in service and not expected to be returned to service.</td>
+<td>retired</td>
+</tr>
+<tr>
+<td>SB</td>
+<td>standby</td>
+<td>Standby/Backup. Available for service but not normally used (has little or no generation during the year) for this reporting period. Includes old code BU from 2004-2006.</td>
+<td>existing</td>
+</tr>
+<tr>
+<td>SC</td>
+<td>standby_col</td>
+<td>Cold Standby (Reserve); deactivated. Usually requires 3 to 6 months to reactivate</td>
+<td>existing</td>
+</tr>
+<tr>
+<td>T</td>
+<td>planned_approvals_received</td>
+<td>Regulatory approvals received. Not under construction but site preparation could be underway</td>
+<td>proposed</td>
+</tr>
+<tr>
+<td>TS</td>
+<td>construction_complete</td>
+<td>Construction complete, but not yet in commercial operation (including low power testing of nuclear units). Operating under test conditions.</td>
+<td>proposed</td>
+</tr>
+<tr>
+<td>U</td>
+<td>under_construction_less_than_half_complete</td>
+<td>Under construction, less than or equal to 50 percent complete (based on construction time to date of operation)</td>
+<td>proposed</td>
+</tr>
+<tr>
+<td>V</td>
+<td>under_construction_more_than_half_complete</td>
+<td>Under construction, more than 50 percent complete (based on construction time to date of operation)</td>
+<td>proposed</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fixed Codes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Non Standard Code</th>
+<th>Standard Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(L) Regulatory approvals pending. Not under construction</td>
+<td>L</td>
+</tr>
+<tr>
+<td>(OA) Out of service but expected to return to service in next calendar year</td>
+<td>OA</td>
+</tr>
+<tr>
+<td>(OP) Operating</td>
+<td>OP</td>
+</tr>
+<tr>
+<td>(OS) Out of service and NOT expected to return to service in next calendar year</td>
+<td>OS</td>
+</tr>
+<tr>
+<td>(OT) Other</td>
+<td>OT</td>
+</tr>
+<tr>
+<td>(P) Planned for installation, but regulatory approvals not initiated</td>
+<td>P</td>
+</tr>
+<tr>
+<td>(SB) Standby/Backup: available for service but not normally used</td>
+<td>SB</td>
+</tr>
+<tr>
+<td>(T) Regulatory approvals received. Not under construction</td>
+<td>T</td>
+</tr>
+<tr>
+<td>(TS) Construction complete, but not yet in commercial operation</td>
+<td>TS</td>
+</tr>
+<tr>
+<td>(U) Under construction, less than or equal to 50 percent complete</td>
+<td>U</td>
+</tr>
+<tr>
+<td>(V) Under construction, more than 50 percent complete</td>
+<td>V</td>
+</tr>
+<tr>
+<td>BU</td>
+<td>SB</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-particulate-compliance-strategies">core_eia__codes_particulate_compliance_strategies<a class="headerlink" href="#core-eia-codes-particulate-compliance-strategies" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for compliance strategies used to control particulate matter in the EIA-860.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BO</td>
+<td>out_of_service</td>
+<td>Burner out of service.</td>
+</tr>
+<tr>
+<td>FR</td>
+<td>flue_gas_recirculation</td>
+<td>Flue gas recirculation.</td>
+</tr>
+<tr>
+<td>LA</td>
+<td>low_excess_air</td>
+<td>Low excess air.</td>
+</tr>
+<tr>
+<td>LN</td>
+<td>low_nox_burner</td>
+<td>Low NOx burner.</td>
+</tr>
+<tr>
+<td>MS</td>
+<td>meeting_standard</td>
+<td>Boiler currently meeting standard.</td>
+</tr>
+<tr>
+<td>NC</td>
+<td>no_plans</td>
+<td>No plans to control.</td>
+</tr>
+<tr>
+<td>OV</td>
+<td>overfire_air</td>
+<td>Overfire air.</td>
+</tr>
+<tr>
+<td>OT</td>
+<td>other</td>
+<td>Other: specify in Schedule 7.</td>
+</tr>
+<tr>
+<td>SE</td>
+<td>seeking_revision</td>
+<td>Seeking revision of government regulation.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-particulate-units">core_eia__codes_particulate_units<a class="headerlink" href="#core-eia-codes-particulate-units" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for units of measurement for particulate matter in the EIA-860.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OP</td>
+<td>pct_opacity</td>
+<td>Percent of opacity.</td>
+</tr>
+<tr>
+<td>PB</td>
+<td>lbs_per_mmbtu_fuel</td>
+<td>Pounds of particulate matter per million Btu in fuel.</td>
+</tr>
+<tr>
+<td>PC</td>
+<td>grains_per_cf_stack_gas</td>
+<td>Grains of particulate matter per standard cubic foot of stack gas.</td>
+</tr>
+<tr>
+<td>PG</td>
+<td>lbs_per_thousand_lbs_stack_gas</td>
+<td>Pounds of particulate matter per thousand pounds of stack gas.</td>
+</tr>
+<tr>
+<td>PH</td>
+<td>lbs_per_hour</td>
+<td>Pounds of particulate matter emitted per hour.</td>
+</tr>
+<tr>
+<td>UG</td>
+<td>mcg_per_m3</td>
+<td>Micrograms of particulate matter per cubic meter.</td>
+</tr>
+<tr>
+<td>OT</td>
+<td>other</td>
+<td>Other: specify in schedule 7.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fixed Codes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Non Standard Code</th>
+<th>Standard Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DP</td>
+<td>PB</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-prime-movers">core_eia__codes_prime_movers<a class="headerlink" href="#core-eia-codes-prime-movers" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for prime movers reported in the EIA-860 and EIA-923.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BA</td>
+<td>battery_storage</td>
+<td>Energy Storage, Battery</td>
+</tr>
+<tr>
+<td>BT</td>
+<td>binary_cycle_turbine</td>
+<td>Turbines Used in a Binary Cycle. Including those used for geothermal applications</td>
+</tr>
+<tr>
+<td>CA</td>
+<td>combined_cycle_steam_turbine</td>
+<td>Combined-Cycle, Steam Turbine Part</td>
+</tr>
+<tr>
+<td>CC</td>
+<td>combined_cycle_total</td>
+<td>Combined-Cycle, Total Unit</td>
+</tr>
+<tr>
+<td>CE</td>
+<td>compressed_air_storage</td>
+<td>Energy Storage, Compressed Air</td>
+</tr>
+<tr>
+<td>CP</td>
+<td>concentrated_solar_storage</td>
+<td>Energy Storage, Concentrated Solar Power</td>
+</tr>
+<tr>
+<td>CS</td>
+<td>combined_cycle_single_shaft</td>
+<td>Combined-Cycle Single-Shaft Combustion Turbine and Steam Turbine share of single</td>
+</tr>
+<tr>
+<td>CT</td>
+<td>combined_cycle_combustion_turbine</td>
+<td>Combined-Cycle Combustion Turbine Part</td>
+</tr>
+<tr>
+<td>ES</td>
+<td>other_storage</td>
+<td>Energy Storage, Other (Specify on Schedule 9, Comments)</td>
+</tr>
+<tr>
+<td>FC</td>
+<td>fuel_cell</td>
+<td>Fuel Cell</td>
+</tr>
+<tr>
+<td>FW</td>
+<td>flywheel_storage</td>
+<td>Energy Storage, Flywheel</td>
+</tr>
+<tr>
+<td>GT</td>
+<td>gas_combustion_turbine</td>
+<td>Combustion (Gas) Turbine. Including Jet Engine design</td>
+</tr>
+<tr>
+<td>HA</td>
+<td>hydrokinetic_axial_flow</td>
+<td>Hydrokinetic, Axial Flow Turbine</td>
+</tr>
+<tr>
+<td>HB</td>
+<td>hydrokinetic_wave_buoy</td>
+<td>Hydrokinetic, Wave Buoy</td>
+</tr>
+<tr>
+<td>HK</td>
+<td>hydrokinetic_other</td>
+<td>Hydrokinetic, Other</td>
+</tr>
+<tr>
+<td>HY</td>
+<td>hydraulic_turbine</td>
+<td>Hydraulic Turbine. Including turbines associated with delivery of water by pipeline.</td>
+</tr>
+<tr>
+<td>IC</td>
+<td>internal_combustion</td>
+<td>Internal Combustion (diesel, piston, reciprocating) Engine</td>
+</tr>
+<tr>
+<td>OT</td>
+<td>other</td>
+<td>Other</td>
+</tr>
+<tr>
+<td>PS</td>
+<td>pumped_storage</td>
+<td>Energy Storage, Reversible Hydraulic Turbine (Pumped Storage)</td>
+</tr>
+<tr>
+<td>PV</td>
+<td>solar_pv</td>
+<td>Solar Photovoltaic</td>
+</tr>
+<tr>
+<td>ST</td>
+<td>steam_turbine</td>
+<td>Steam Turbine. Including Nuclear, Geothermal, and Solar Steam (does not include Combined Cycle).</td>
+</tr>
+<tr>
+<td>UNK</td>
+<td>unknown</td>
+<td>Unknown prime mover.</td>
+</tr>
+<tr>
+<td>WS</td>
+<td>wind_offshore</td>
+<td>Wind Turbine, Offshore</td>
+</tr>
+<tr>
+<td>WT</td>
+<td>wind_onshore</td>
+<td>Wind Turbine, Onshore</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fixed Codes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Non Standard Code</th>
+<th>Standard Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ic</td>
+<td>IC</td>
+</tr>
+<tr>
+<td>WY</td>
+<td>WT</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-regulations">core_eia__codes_regulations<a class="headerlink" href="#core-eia-codes-regulations" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for levels of statutes and codes under which boilers operate in the EIA-860.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FD</td>
+<td>federal</td>
+<td>The most stringent applicable statute or regulation determining the pollutant's control standards for this boiler is federal.</td>
+</tr>
+<tr>
+<td>ST</td>
+<td>state</td>
+<td>The most stringent applicable statute or regulation determining the pollutant's control standards for this boiler is state-level.</td>
+</tr>
+<tr>
+<td>LO</td>
+<td>local</td>
+<td>The most stringent applicable statute or regulation determining the pollutant's control standards for this boiler is local.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fixed Codes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Non Standard Code</th>
+<th>Standard Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>St</td>
+<td>ST</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-reporting-frequencies">core_eia__codes_reporting_frequencies<a class="headerlink" href="#core-eia-codes-reporting-frequencies" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for the reporting frequencies used by entities (plants, generators, boilers and prime-mover/energy-source's) in the EIA-923.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>annual</td>
+<td>The respondent only provides an annual total(s) for this record via the EIA-923 annual survey form. Any monthly data in this record is estimated based on the respondent's reported annual total(s) and power plants with similar characteristics to this plant.</td>
+</tr>
+<tr>
+<td>M</td>
+<td>monthly</td>
+<td>The respondent provides monthly values for this record and does so via the EIA-923 monthly survey form.</td>
+</tr>
+<tr>
+<td>AM</td>
+<td>monthly_annual</td>
+<td>The respondent provides monthly values for this record, but does so once per year via the EIA-923 annual survey form.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-sector-consolidated">core_eia__codes_sector_consolidated<a class="headerlink" href="#core-eia-codes-sector-consolidated" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for EIA consolidated NAICS sectors.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>electric_utility</td>
+<td>Traditional regulated electric utilities.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ipp_non_cogen</td>
+<td>Independent power producers which are not cogenerators.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ipp_cogen</td>
+<td>Independent power producers which are cogenerators, but whose primary business purpose is the same of electricity to the public.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>commercial_non_cogen</td>
+<td>Commercial non-cogeneration facilities that produce electric power, are connected to the grid, and can sell power to the public.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>commercial_cogen</td>
+<td>Commercial cogeneration facilities that produce electric power, are connected to the grid, and can sell power to the public.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>industrial_non_cogen</td>
+<td>Industrial non-cogeneration facilities that produce electric power, are connected to the grid, and can sell power to the public.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>industrial_cogen</td>
+<td>Industrial cogeneration facilities that produce electric power, are connected to the grid, and can sell power to the public</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-so2-compliance-strategies">core_eia__codes_so2_compliance_strategies<a class="headerlink" href="#core-eia-codes-so2-compliance-strategies" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for compliance strategies used to control sulfur dioxide in the EIA-860.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BO</td>
+<td>out_of_service</td>
+<td>Burner out of service.</td>
+</tr>
+<tr>
+<td>CF</td>
+<td>fluidized_bed_combustor</td>
+<td>Fluidized bed combustor.</td>
+</tr>
+<tr>
+<td>CU</td>
+<td>control_unit</td>
+<td>Control unit under Phase I extension plan.</td>
+</tr>
+<tr>
+<td>FR</td>
+<td>flue_gas_recirculation</td>
+<td>Flue gas recirculation.</td>
+</tr>
+<tr>
+<td>IF</td>
+<td>flue_gas_desulfurization</td>
+<td>Use flue gas desulfurization unit or other SO2 control process (specify the specific type of equipment in Schedule 6A).</td>
+</tr>
+<tr>
+<td>LA</td>
+<td>low_excess_air</td>
+<td>Low excess air.</td>
+</tr>
+<tr>
+<td>LN</td>
+<td>low_nitrogen_oxide_burner</td>
+<td>Low nitrogen oxide burner.</td>
+</tr>
+<tr>
+<td>MS</td>
+<td>meeting_standard</td>
+<td>Currently meeting standard.</td>
+</tr>
+<tr>
+<td>RP</td>
+<td>repower_unit</td>
+<td>Repower unit.</td>
+</tr>
+<tr>
+<td>SS</td>
+<td>lower_sulfur_fuel</td>
+<td>Switch to lower sulfur fuel.</td>
+</tr>
+<tr>
+<td>SU</td>
+<td>substitution_unit</td>
+<td>Designate Phase II unit(s) as substitution unit(s).</td>
+</tr>
+<tr>
+<td>TU</td>
+<td>transfer_unit</td>
+<td>Transfer unit under Phase I extension plan.</td>
+</tr>
+<tr>
+<td>UC</td>
+<td>compensating_units</td>
+<td>Decrease utilization - designate Phase II unit(s) as compensating unit(s).</td>
+</tr>
+<tr>
+<td>UE</td>
+<td>conservation_efficiency</td>
+<td>Decrease utilization - rely on energy conservation and/or improved efficiency.</td>
+</tr>
+<tr>
+<td>US</td>
+<td>sulfur_free_generators</td>
+<td>Decrease utilization - designate sulfur-free generators to compensate.</td>
+</tr>
+<tr>
+<td>UP</td>
+<td>purchase_power</td>
+<td>Decrease utilization - purchase power.</td>
+</tr>
+<tr>
+<td>WA</td>
+<td>allowances</td>
+<td>Allocated allowances and purchase allowances.</td>
+</tr>
+<tr>
+<td>OT</td>
+<td>other</td>
+<td>Other: specify in schedule 7.</td>
+</tr>
+<tr>
+<td>OV</td>
+<td>overfire_air</td>
+<td>Overfire air.</td>
+</tr>
+<tr>
+<td>SE</td>
+<td>seeking_revision</td>
+<td>Seeking revision of government regulation.</td>
+</tr>
+<tr>
+<td>ND</td>
+<td>not_determined</td>
+<td>Not determined at this time.</td>
+</tr>
+<tr>
+<td>NP</td>
+<td>no_plans</td>
+<td>No plans to control.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fixed Codes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Non Standard Code</th>
+<th>Standard Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NC</td>
+<td>NP</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-so2-units">core_eia__codes_so2_units<a class="headerlink" href="#core-eia-codes-so2-units" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for units of measurement for sulfur dioxide in the EIA-860.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DC</td>
+<td>ambient_air_quality</td>
+<td>Ambient air quality concentration of sulfur dioxide (parts per million).</td>
+</tr>
+<tr>
+<td>DH</td>
+<td>lbs_per_hour</td>
+<td>Pounds of sulfur dioxide emitted per hour.</td>
+</tr>
+<tr>
+<td>DL</td>
+<td>declining_level</td>
+<td>Annual sulfur dioxide emission level less than a level in a previous year.</td>
+</tr>
+<tr>
+<td>DM</td>
+<td>stack_gas_ppm</td>
+<td>Parts per million of sulfur dioxide in stack gas.</td>
+</tr>
+<tr>
+<td>DP</td>
+<td>lbs_dioxide_per_mmbtu_fuel</td>
+<td>Pounds of sulfur dioxide per million Btu in fuel.</td>
+</tr>
+<tr>
+<td>SB</td>
+<td>lbs_sulfur_per_mmbtu_fuel</td>
+<td>Pounds of sulfur per million Btu in fuel.</td>
+</tr>
+<tr>
+<td>SR</td>
+<td>pct_efficiency</td>
+<td>Percent sulfur removal efficiency (by weight).</td>
+</tr>
+<tr>
+<td>SU</td>
+<td>pct_content</td>
+<td>Percent sulfur content of fuel (by weight).</td>
+</tr>
+<tr>
+<td>OT</td>
+<td>other</td>
+<td>Other: specify in schedule 7.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-sorbent-types">core_eia__codes_sorbent_types<a class="headerlink" href="#core-eia-codes-sorbent-types" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for flue gas desulfurization sorbent types used in EIA-860.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AF</td>
+<td>alkaline_fly_ash</td>
+<td>Alkaline fly ash</td>
+</tr>
+<tr>
+<td>AM</td>
+<td>ammonia</td>
+<td>Ammonia</td>
+</tr>
+<tr>
+<td>CC</td>
+<td>calcium_carbide</td>
+<td>Calcium carbide slurry</td>
+</tr>
+<tr>
+<td>CEF</td>
+<td>ce_filtrate</td>
+<td>CE filtrate</td>
+</tr>
+<tr>
+<td>CSH</td>
+<td>caustic_sodium_hydroxide</td>
+<td>Caustic sodium hydroxide</td>
+</tr>
+<tr>
+<td>DB</td>
+<td>dibasic_acid_assisted</td>
+<td>Dibasic acid assisted</td>
+</tr>
+<tr>
+<td>DL</td>
+<td>dolomitic_limestone</td>
+<td>Dolomitic limestone</td>
+</tr>
+<tr>
+<td>LA</td>
+<td>lime_alkaline_fly_ash</td>
+<td>Lime and alkaline fly ash</td>
+</tr>
+<tr>
+<td>LF</td>
+<td>limestone_alkaline_fly_ash</td>
+<td>Limestone and alkaline fly ash</td>
+</tr>
+<tr>
+<td>LI</td>
+<td>lime_slacked_hydrated</td>
+<td>Lime, slacked lime or hydrated lime</td>
+</tr>
+<tr>
+<td>LS</td>
+<td>limestone</td>
+<td>Limestone, dolomitic limestone or calcium carbonate</td>
+</tr>
+<tr>
+<td>MO</td>
+<td>magnesium_oxide</td>
+<td>Magnesium oxide</td>
+</tr>
+<tr>
+<td>OT</td>
+<td>other</td>
+<td>Other (specify in Schedule 7)</td>
+</tr>
+<tr>
+<td>SA</td>
+<td>sodium_salt</td>
+<td>Soda ash, sodium bicarbonate, sodium carbonate, sodium formate, or soda liquid</td>
+</tr>
+<tr>
+<td>SB</td>
+<td>sodium_bicarbonate</td>
+<td>Sodium bicarbonate</td>
+</tr>
+<tr>
+<td>SC</td>
+<td>sodium_carbonate</td>
+<td>Sodium carbonate</td>
+</tr>
+<tr>
+<td>SF</td>
+<td>sodium_formate</td>
+<td>Sodium formate</td>
+</tr>
+<tr>
+<td>SL</td>
+<td>soda_liquid</td>
+<td>Soda liquid</td>
+</tr>
+<tr>
+<td>SS</td>
+<td>sodium_sulfite</td>
+<td>Sodium sulfite</td>
+</tr>
+<tr>
+<td>TR</td>
+<td>trona</td>
+<td>Trona</td>
+</tr>
+<tr>
+<td>TW</td>
+<td>treated_wastewater</td>
+<td>Treated wastewater</td>
+</tr>
+<tr>
+<td>W</td>
+<td>water</td>
+<td>Water</td>
+</tr>
+<tr>
+<td>WT</td>
+<td>water_or_treated_wastewater</td>
+<td>Water or treated wastewater. Selected only if no other sorbent is used.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fixed Codes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Non Standard Code</th>
+<th>Standard Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CS</td>
+<td>CSH</td>
+</tr>
+<tr>
+<td>CE</td>
+<td>CEF</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-steam-plant-types">core_eia__codes_steam_plant_types<a class="headerlink" href="#core-eia-codes-steam-plant-types" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for steam plants in the EIA-860.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>steam_over_100mw</td>
+<td>Plants with combustible-fueled steam-electric generators with a sum of 100 MW or more steam-electric nameplate capacity (including combined cycle steam-electric generators with duct firing).</td>
+</tr>
+<tr>
+<td>2</td>
+<td>steam_between_10mw_and_100mw</td>
+<td>Plants with combustible-fueled steam-electric generators with a sum of 10 MW or more but less than 100 MW steam-electric nameplate capacity (including combined cycle steam-electric generators with duct firing).</td>
+</tr>
+<tr>
+<td>3</td>
+<td>nuclear_over_100mw</td>
+<td>Plants with nuclear fueled generators, combined cycle steam-electric generators without duct firing and solar thermal electric generators using a steam cycle with a sum of 100 MW or more steam-electric nameplate capacity.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>non_steam</td>
+<td>Plants with non-steam fueled electric generators (wind, PV, geothermal, fuel cell, combustion turbines, IC engines, etc.) and electric generators not meeting conditions of categories above.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-storage-enclosure-types">core_eia__codes_storage_enclosure_types<a class="headerlink" href="#core-eia-codes-storage-enclosure-types" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for energy storage enclosures.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BL</td>
+<td>building</td>
+<td>Building</td>
+</tr>
+<tr>
+<td>CS</td>
+<td>containerized_stationary</td>
+<td>Containerized Stationary</td>
+</tr>
+<tr>
+<td>CT</td>
+<td>containerized_transportable</td>
+<td>Containerized Transportable</td>
+</tr>
+<tr>
+<td>OT</td>
+<td>other</td>
+<td>Other</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-storage-technology-types">core_eia__codes_storage_technology_types<a class="headerlink" href="#core-eia-codes-storage-technology-types" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for energy storage technologies.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ECC</td>
+<td>electro_chemical_capacitor</td>
+<td>Electro-chemical Capacitor</td>
+</tr>
+<tr>
+<td>FLB</td>
+<td>flow_battery</td>
+<td>Flow Battery</td>
+</tr>
+<tr>
+<td>LIB</td>
+<td>lithium_ion_battery</td>
+<td>Lithium-ion Battery</td>
+</tr>
+<tr>
+<td>MAB</td>
+<td>metal_air_battery</td>
+<td>Metal Air Battery</td>
+</tr>
+<tr>
+<td>NAB</td>
+<td>sodium_based_battery</td>
+<td>Sodium Based Battery</td>
+</tr>
+<tr>
+<td>NIB</td>
+<td>nickel_based_battery</td>
+<td>Nickel Based Battery</td>
+</tr>
+<tr>
+<td>OTH</td>
+<td>other</td>
+<td>Other</td>
+</tr>
+<tr>
+<td>PBB</td>
+<td>lead_acid_battery</td>
+<td>Lead-acid Battery</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-wet-dry-bottom">core_eia__codes_wet_dry_bottom<a class="headerlink" href="#core-eia-codes-wet-dry-bottom" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for boiler bottoms in the EIA-860.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W</td>
+<td>wet_bottom</td>
+<td>A boiler with slag tanks that are installed at furnace throat to contain and remove molten ash from the furnace.</td>
+</tr>
+<tr>
+<td>D</td>
+<td>dry_bottom</td>
+<td>A boiler with no slag tanks at furnace throat area, where the throat area is clear, and bottom ash drops through the throat to the bottom ash water hoppers.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-eia-codes-wind-quality-class">core_eia__codes_wind_quality_class<a class="headerlink" href="#core-eia-codes-wind-quality-class" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for wind quality classes.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+<th>wind_speed_avg_ms</th>
+<th>extreme_fifty_year_gust_ms</th>
+<th>turbulence_intensity_a</th>
+<th>turbulence_intensity_b</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>high_wind</td>
+<td>Class 1 - High Wind.</td>
+<td>10.0</td>
+<td>70.0</td>
+<td>0.21</td>
+<td>0.18</td>
+</tr>
+<tr>
+<td>2</td>
+<td>medium_wind</td>
+<td>Class 2 - Medium Wind.</td>
+<td>8.5</td>
+<td>59.6</td>
+<td>0.226</td>
+<td>0.191</td>
+</tr>
+<tr>
+<td>3</td>
+<td>low_wind</td>
+<td>Class 3 - Low Wind.</td>
+<td>7.5</td>
+<td>52.5</td>
+<td>0.24</td>
+<td>0.2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>very_low_wind</td>
+<td>Class 4 - Very Low Wind.</td>
+<td>6.0</td>
+<td>42.0</td>
+<td>0.27</td>
+<td>0.22</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-ferc1-codes-power-purchase-types">core_ferc1__codes_power_purchase_types<a class="headerlink" href="#core-ferc1-codes-power-purchase-types" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for electric power purchase types.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>label</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AD</td>
+<td>adjustment</td>
+<td>Out-of-period adjustment. Use this code for any accounting adjustments or 'true-ups' for service provided in prior reporting years. Provide an explanation in a footnote for each adjustment.</td>
+</tr>
+<tr>
+<td>EX</td>
+<td>electricity_exchange</td>
+<td>Exchanges of electricity. Use this category for transactions involving a balancing of debits and credits for energy, capacity, etc. and any settlements for imbalanced exchanges.</td>
+</tr>
+<tr>
+<td>IF</td>
+<td>intermediate_firm</td>
+<td>Intermediate-term firm service. The same as LF service expect that 'intermediate-term' means longer than one year but lessthan five years.</td>
+</tr>
+<tr>
+<td>IU</td>
+<td>intermediate_unit</td>
+<td>Intermediate-term service from a designated generating unit. The same as LU service expect that "intermediate-term" means longer than one year but less than five years.</td>
+</tr>
+<tr>
+<td>LF</td>
+<td>long_firm</td>
+<td>Long-term firm service. "Long-term" means five years or longer and "firm" means that service cannot be interrupted for economic reasons and is intended to remain reliable even under adverse conditions (e.g., the supplier must attempt to buy emergency energy from third parties to maintain deliveries of LF service). This category should not be used for long-term firm service firm service which meets the definition of RQ service. For all transaction identified as LF, provide in a footnote the termination date of the contract defined as the earliest date that either buyer or seller can unilaterally get out of the contract.</td>
+</tr>
+<tr>
+<td>LU</td>
+<td>long_unit</td>
+<td>Long-term service from a designated generating unit. "Long-term" means five years or longer. The availability and reliability of service, aside from transmission constraints, must match the availability and reliability of the designated unit.</td>
+</tr>
+<tr>
+<td>OS</td>
+<td>other_service</td>
+<td>Other service. Use this category only for those services which cannot be placed in the above-defined categories, such as all non-firm service regardless of the Length of the contract and service from designated units of Less than one year. Describe the nature of the service in a footnote for each adjustment.</td>
+</tr>
+<tr>
+<td>RQ</td>
+<td>requirement</td>
+<td>Requirements service. Requirements service is service which the supplier plans to provide on an ongoing basis (i.e., the supplier includes projects load for this service in its system resource planning). In addition, the reliability of requirement service must be the same as, or second only to, the supplier’s service to its own ultimate consumers.</td>
+</tr>
+<tr>
+<td>SF</td>
+<td>short_firm</td>
+<td>Short-term service. Use this category for all firm services, where the duration of each period of commitment for service is one year or less.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-pudl-codes-data-maturities">core_pudl__codes_data_maturities<a class="headerlink" href="#core-pudl-codes-data-maturities" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for maturity levels of data records. Some data sources report less-than-final data. PUDL sometimes includes this data, but use at your own risk.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>final</td>
+<td>Data that has been reviewed and validated by the publishing agency, and is considered to be in its final form. Note that even final data is subject to later revision, sometimes years after the fact.</td>
+</tr>
+<tr>
+<td>provisional</td>
+<td>An early draft of final release data, that has not yet been fully reviewed or validated by the publishing agency. Should be used with caution. E.g. Early Release versions of the complete annual EIA-860 and EIA-923 data.</td>
+</tr>
+<tr>
+<td>monthly_update</td>
+<td>Data that is updated monthly throughout the year, but that is not monthly in resolution. Should be used with caution, as it may be revised when incorporated into final annual reporting. E.g. the generator attributes reported in the EIA-860m.</td>
+</tr>
+<tr>
+<td>incremental_ytd</td>
+<td>Incremental releases of data with sub-annual resolution. Should be used with caution, as in many cases not all respondents are required to report at sub-annual frequency, meaning data coverage may not be complete. This data is also likely to be revised prior to its final annual release. E.g. the EIA-923 monthly or FERC Form 1 quarterly data releases.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-rus-codes-fuel-types">core_rus__codes_fuel_types<a class="headerlink" href="#core-rus-codes-fuel-types" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for fuel types in RUS.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Biomass - biodiesel</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Biomass - other</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Biomass - waste</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Biomass - wood</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Hybrid</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Hydro</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Methane - landfill gas</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Methane - waste</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Solar - hot water/heating</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Solar - photovoltaic</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Solar - thermal generation</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Wind</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Other</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Renewable Energy Credit</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Blended</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-rus-codes-investment-types">core_rus__codes_investment_types<a class="headerlink" href="#core-rus-codes-investment-types" title="Permanent link">&para;</a></h2>
+<p>Code table containing descriptions of categorical codes for investment types.</p>
+<p><strong>Code Mappings</strong></p>
+<table>
+<thead>
+<tr>
+<th>code</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Non-Utility Property (Net)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Investments in Associated Organizations</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Investments In Economic Development Projects</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Other Investments</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Special Funds</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Cash – General</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Special Deposits</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Temporary Investments</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Accounts &amp; Notes Receivable – Net</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Commitments to Invest Within 12 Months but not Actually Purchased</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Total Investments (1 thru 10)</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="./ferc714_schedules_accounts.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: FERC Form 714 Schedules and Accounts">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                FERC Form 714 Schedules and Accounts
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="./usage_warnings.html" class="md-footer__link md-footer__link--next" aria-label="Next: PUDL Usage Warnings">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                PUDL Usage Warnings
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      &copy; 2016-2026 Catalyst Cooperative, CC-BY-4.0
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/catalyst-cooperative/pudl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+      
+    
+    
+    
+      
+      
+    
+    <a href="https://mastodon.energy/@CatalystCoop" target="_blank" rel="noopener me" title="mastodon.energy" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://bsky.app/profile/catalyst.coop" target="_blank" rel="noopener" title="bsky.app" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/catalyst-cooperative/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://opencollective.com/pudl" target="_blank" rel="noopener" title="Support us on Open Collective" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+          
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.code.annotate","content.code.copy","content.code.select","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.path","navigation.prune","navigation.tabs","navigation.top","navigation.tracking","search.highlight","toc.follow"],"redirect":"../redirect.json","search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+        <script src="../_static/version-switcher.js"></script>
+      
+        <script src="../_static/diagram-zoom.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,3215 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head><meta name="robots" content="noindex">
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The Public Utility Data Liberation Project (PUDL) cleans, integrates, and standardizes some of the most widely used public energy data in the US.">
+      
+      
+        <meta name="author" content="Catalyst Cooperative">
+      
+      
+        <link rel="canonical" href="https://docs.catalyst.coop/pudl/en/zensical-preview/data_access.html">
+      
+      
+      
+        <link rel="describedby" href="./llms.txt">
+        
+          <link rel="alternate" type="text/markdown" href="./data_access.md">
+        
+      
+      
+        <link rel="prev" href="./data_dictionaries/pudl_db.html">
+      
+      
+        <link rel="next" href="./data_sources/index.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="./_static/favicon.ico">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>Data Access - PUDL</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="./assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="./assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="./_static/custom.css">
+    
+    <script>__md_scope=new URL(".",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./index.html" title="PUDL" class="md-header__button md-logo" aria-label="PUDL" data-md-component="logo">
+      
+  <img src="./_static/catalyst_logo-200x200.png" alt="PUDL">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            PUDL
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Data Access
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/catalyst-cooperative/pudl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+      
+    
+    
+    
+      
+      
+    
+    <a href="https://mastodon.energy/@CatalystCoop" target="_blank" rel="noopener me" title="mastodon.energy" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://bsky.app/profile/catalyst.coop" target="_blank" rel="noopener" title="bsky.app" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/catalyst-cooperative/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://opencollective.com/pudl" target="_blank" rel="noopener" title="Support us on Open Collective" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="./index.html" class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./data.html" class="md-tabs__link">
+          
+  
+  Data
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="./code.html" class="md-tabs__link">
+          
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+    
+    
+    
+    
+      
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="./autoapi/pudl/index.html" class="md-tabs__link">
+          
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="./release_notes.html" class="md-tabs__link">
+        
+  
+  Release Notes
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./index.html" title="PUDL" class="md-nav__button md-logo" aria-label="PUDL" data-md-component="logo">
+      
+  <img src="./_static/catalyst_logo-200x200.png" alt="PUDL">
+
+    </a>
+    PUDL
+  </label>
+  
+    <div class="md-nav__source">
+      
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/catalyst-cooperative/pudl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+      
+    
+    
+    
+      
+      
+    
+    <a href="https://mastodon.energy/@CatalystCoop" target="_blank" rel="noopener me" title="mastodon.energy" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://bsky.app/profile/catalyst.coop" target="_blank" rel="noopener" title="bsky.app" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/catalyst-cooperative/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://opencollective.com/pudl" target="_blank" rel="noopener" title="Support us on Open Collective" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
+    </a>
+  
+</div>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Data
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Resources
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://data.catalyst.coop" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PUDL Data Viewer
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./data_dictionaries/pudl_db.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PUDL Data Dictionary
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Access
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="data_access.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Access
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#quick-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Quick Reference
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-should-you-access-pudl-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How Should You Access PUDL Data?
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="How Should You Access PUDL Data?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#data-platform" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Data Platform
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#data-format" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Data Format
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#data-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Data Version
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl-data-viewer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PUDL Data Viewer
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kaggle" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Kaggle
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cloud-storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cloud Storage
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Cloud Storage">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pandas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pandas
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#duckdb" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        DuckDB
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#polars" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Polars
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#r-dplyr" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        R (dplyr)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-aws-cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The AWS CLI
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#direct-links-for-bulk-download" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Direct Links for Bulk Download
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Direct Links for Bulk Download">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pudl-databases-and-metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PUDL databases and metadata
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#raw-ferc-dbf-xbrl-data-converted-to-parquet" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Raw FERC DBF &amp; XBRL data converted to Parquet
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#raw-ferc-data-and-metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Raw FERC data and metadata
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#querying-the-raw-ferc-duckdb-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Querying the raw FERC DuckDB files
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc-charts-of-accounts-and-schedule-indexes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        FERC charts of accounts and schedule indexes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc-eqr-form-920" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        FERC EQR (Form 920)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#coding-agents-pudl-agent-skill" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Coding Agents (PUDL Agent Skill)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#zenodo-archives" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Zenodo Archives
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#raw-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Raw Data
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#development-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Development Environment
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="./data_sources/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PUDL Data Sources
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="./data_dictionaries/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Other Data Dictionaries
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="./methodology/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Methodology
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="./citations_media/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Citations & Media
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./LICENSE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Licensing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="./code.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    
+  
+  
+  
+  
+    <a href="./autoapi/pudl/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API Reference
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./release_notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Release Notes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#quick-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Quick Reference
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-should-you-access-pudl-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How Should You Access PUDL Data?
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="How Should You Access PUDL Data?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#data-platform" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Data Platform
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#data-format" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Data Format
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#data-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Data Version
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl-data-viewer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PUDL Data Viewer
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kaggle" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Kaggle
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cloud-storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cloud Storage
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Cloud Storage">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pandas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pandas
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#duckdb" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        DuckDB
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#polars" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Polars
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#r-dplyr" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        R (dplyr)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-aws-cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The AWS CLI
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#direct-links-for-bulk-download" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Direct Links for Bulk Download
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Direct Links for Bulk Download">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pudl-databases-and-metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PUDL databases and metadata
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#raw-ferc-dbf-xbrl-data-converted-to-parquet" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Raw FERC DBF &amp; XBRL data converted to Parquet
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#raw-ferc-data-and-metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Raw FERC data and metadata
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#querying-the-raw-ferc-duckdb-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Querying the raw FERC DuckDB files
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc-charts-of-accounts-and-schedule-indexes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        FERC charts of accounts and schedule indexes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc-eqr-form-920" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        FERC EQR (Form 920)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#coding-agents-pudl-agent-skill" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Coding Agents (PUDL Agent Skill)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#zenodo-archives" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Zenodo Archives
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#raw-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Raw Data
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#development-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Development Environment
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="./index.html" class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="./data.html" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Data
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="data-access">Data Access<a class="headerlink" href="#data-access" title="Permanent link">&para;</a></h1>
+<p>We publish the PUDL pipeline outputs in several ways to serve different users and use
+cases. We're always trying to increase the accessibility of the PUDL data, so if you
+have a suggestion, please <a href="https://github.com/catalyst-cooperative/pudl/issues">open a GitHub
+issue</a>. If you have a question, you
+can <a href="https://github.com/orgs/catalyst-cooperative/discussions/new?category=help-me">create a GitHub
+discussion</a>.</p>
+<p>We recommend working with tables with the <code>out_</code> prefix, as these tables contain the
+most complete and easiest to work with data. For more information about the different
+types of tables, read through
+<a href="dev/naming_conventions.html#asset-naming">PUDL's naming conventions</a>.</p>
+<h2 id="quick-reference">Quick Reference<a class="headerlink" href="#quick-reference" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th><a href="#access-platform">Platform</a></th>
+<th><a href="#access-format">Format</a></th>
+<th><a href="#access-version">Version</a></th>
+<th>User Types</th>
+<th>Use Cases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#access-viewer">PUDL Data Viewer</a></td>
+<td>Parquet, CSV</td>
+<td><code>nightly</code></td>
+<td>Data Explorer, Spreadsheet Analyst, Jupyter Notebook User</td>
+<td>Explore PUDL data interactively in a web browser, including hourly timeseries data. Select data to download as CSVs for local analysis in spreadsheets. Download full tables as Parquet files to play with programmatically.</td>
+</tr>
+<tr>
+<td><a href="#access-kaggle">Kaggle</a></td>
+<td>Parquet, DuckDB, SQLite</td>
+<td><code>nightly</code></td>
+<td>Data Scientist, Data Analyst, Jupyter Notebook User</td>
+<td>Work with PUDL data products in Jupyter Notebooks via the web with minimal setup. Explore curated and contributed analyses and visualizations using PUDL data. notebooks. Create and share your own interactive notebooks using PUDL data.</td>
+</tr>
+<tr>
+<td><a href="#access-cloud">Cloud Storage</a></td>
+<td>Parquet, DuckDB, SQLite</td>
+<td><code>nightly</code>, <code>stable</code></td>
+<td>Data Scientist, Analytics Engineer, Data Engineer, Cloud Developer</td>
+<td>Performant remote queries of clearly versioned PUDL Parquet outputs from cloud computing platforms or GitHub Actions. Fast bulk download of outputs for local use. Parquet based data warehouse for large-scale data analysis in the cloud. Integrates well with Pandas, Polars, DuckDB, and other dataframe libraries.</td>
+</tr>
+<tr>
+<td><a href="#access-zenodo">Zenodo Archives</a></td>
+<td>Parquet, DuckDB, SQLite</td>
+<td><code>stable</code></td>
+<td>Researcher, Publisher, Archivist</td>
+<td>Access a specific, immutable version of the PUDL data by DOI for <a href="citations_media/how_to_cite_pudl.html">citation</a> in academic publications or other applications where long-term reproducibility is needed. Web-based bulk download of data for local analysis.</td>
+</tr>
+<tr>
+<td><a href="#access-agent-skill">Coding Agents (PUDL Agent Skill)</a></td>
+<td>Parquet</td>
+<td><code>nightly</code>, <code>stable</code></td>
+<td>Coding Agent User</td>
+<td>Let an AI coding agent (Claude Code, OpenCode, Pi, etc.) discover PUDL tables, look up column meanings and data-quality caveats, and load the Parquet outputs into a notebook or script.</td>
+</tr>
+</tbody>
+</table>
+<p><a id="access-modes"></a></p>
+<h2 id="how-should-you-access-pudl-data">How Should You Access PUDL Data?<a class="headerlink" href="#how-should-you-access-pudl-data" title="Permanent link">&para;</a></h2>
+<p>In order to serve a wider variety of users, we provide several ways to access PUDL data.
+When choosing an access method you'll want to consider:</p>
+<ul>
+<li>What tool or platform do you want to use to access the data?</li>
+<li>What data format are you most comfortable with?</li>
+<li>Which historical version of the data do you want?</li>
+</ul>
+<p><a id="access-platform"></a></p>
+<h3 id="data-platform">Data Platform<a class="headerlink" href="#data-platform" title="Permanent link">&para;</a></h3>
+<p>PUDL data is distributed on a number of different platforms to accommodate a variety of
+different use cases. These include <a href="#access-viewer">PUDL Data Viewer</a>,
+<a href="#access-kaggle">Kaggle</a>, <a href="#access-cloud">Cloud Storage</a>,
+<a href="#access-zenodo">Zenodo Archives</a>, and the <a href="#access-agent-skill">PUDL agent skill</a> for
+use with AI coding agents.</p>
+<p><a id="access-format"></a></p>
+<h3 id="data-format">Data Format<a class="headerlink" href="#data-format" title="Permanent link">&para;</a></h3>
+<p>PUDL data is distributed in several file formats:</p>
+<ul>
+<li><a href="https://parquet.apache.org/docs/">Apache Parquet</a>: a compressed, columnar storage
+    format in which each file stores a single table. Parquet supports rich data types
+    and metadata, and is highly performant. <strong>Parquet is PUDL's primary output format</strong>,
+    and the format we recommend for all new work.</li>
+<li><a href="https://duckdb.org">DuckDB</a>: a fast, self-contained analytical database that holds
+    many tables in a single file. We publish the fully processed PUDL data as a single
+    <code>pudl.duckdb</code> database, assembled from the Parquet outputs. It preserves the full
+    set of column types and primary key constraints, but omits foreign key constraints
+    to keep the file size down.</li>
+<li><a href="https://www.sqlite.org">SQLite</a>: a self-contained relational database that holds
+    many tables in a single file, supported by many programming languages and tools.</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p><strong>The ``pudl.sqlite`` database is being deprecated.</strong> It is currently provided
+purely for backwards compatibility, and <strong>we will stop producing SQLite versions of
+the fully processed PUDL data in 2027</strong>. Please migrate to the Parquet outputs or
+the new <code>pudl.duckdb</code> database. The SQLite versions of the
+<a href="#access-raw-ferc">minimally processed raw FERC data</a> are also deprecated. That data
+is available as Parquet, and for the XBRL era as DuckDB.</p>
+</div>
+<p>Not every table is available in every format:</p>
+<ul>
+<li><strong>Parquet only</strong>: The hourly data tables are distributed only as Parquet files.
+    These tables have <code>hourly</code> in their names, and are excluded from the <code>pudl.duckdb</code>
+    and <code>pudl.sqlite</code> databases.</li>
+<li><strong>No DuckDB for the DBF era</strong>: The <a href="#access-raw-ferc">minimally processed FERC data</a>
+    converted from XBRL is available as Parquet and DuckDB, but the data converted from
+    DBF is only available as Parquet and SQLite. We recommend Parquet for both eras. See
+    <a href="#access-raw-ferc-parquet">Raw FERC DBF &amp; XBRL data converted to Parquet</a>.</li>
+</ul>
+<p>All Parquet data is available through <a href="#access-viewer">PUDL Data Viewer</a> for previewing.
+It can be downloaded as a CSV through that platform if you need to work with it in
+spreadsheets. For programmatic use we <strong>strongly recommend</strong> that you access the Parquet
+files in S3 directly. See <a href="#access-cloud">Cloud Storage</a>.</p>
+<p>The <code>pudl.duckdb</code> and <code>pudl.sqlite</code> databases and the raw FERC databases can be
+downloaded from S3 (see <a href="#access-cloud">Cloud Storage</a>) or our regular versioned
+releases (see <a href="#access-zenodo">Zenodo Archives</a>). All the converted FERC databases can
+also be accessed through <a href="#access-viewer">PUDL Data Viewer</a>.</p>
+<p><a id="access-version"></a></p>
+<h3 id="data-version">Data Version<a class="headerlink" href="#data-version" title="Permanent link">&para;</a></h3>
+<p>We assign a version number to our quarterly data releases so they can be easily
+identified. These versions are based on the date of publication. For example,
+<code>v2024.11.0</code> would be the first release of the data that happened in November 2024.
+These are referred to as <code>stable</code> releases, and are archived for long-term access and
+<a href="citations_media/how_to_cite_pudl.html">citation</a>.</p>
+<p>We also provide access to a <code>nightly</code> development build of the data, which is updated
+most weekday mornings. These builds are useful for beta testing new outputs, but are
+ephemeral and may not be as well validated as the <code>stable</code> releases. Nightly builds are
+not archived and can't be cited. See
+<a href="citations_media/how_to_cite_pudl.html#cite-why-versioned">Why Cite a Versioned Release?</a>.</p>
+<p><a id="access-viewer"></a></p>
+<h2 id="pudl-data-viewer">PUDL Data Viewer<a class="headerlink" href="#pudl-data-viewer" title="Permanent link">&para;</a></h2>
+<p>The <a href="https://data.catalyst.coop/">PUDL Data Viewer</a> provides flexible search of table
+metadata, live data preview with filtering and sorting, and CSV export of up to 5
+million rows. It provides access to all of the PUDL Parquet outputs, the minimally
+processed FERC Form 1, 2, 6, 60, and 714 data, and the FERC EQR.</p>
+<p>It also provides links to download Parquet files for each table, which you can view
+locally with tools like <a href="https://www.tadviewer.com/">Tad</a>.</p>
+<p><a id="access-kaggle"></a></p>
+<h2 id="kaggle">Kaggle<a class="headerlink" href="#kaggle" title="Permanent link">&para;</a></h2>
+<p>Are you comfortable with Jupyter Notebooks? Want to explore a fresh version of all
+available PUDL data without needing to do any environment setup? We provide several
+<a href="https://www.kaggle.com/catalystcooperative/code">example notebooks on Kaggle</a>. (they
+are also pushed to our <a href="https://github.com/catalyst-cooperative/pudl-examples">PUDL Examples Repo on
+GitHub</a>). These notebooks pull
+data directly from the Parquet outputs in S3 (see below) and so can also be used locally
+if you're familiar with setting up a Python environment and running Jupyter.</p>
+<p>Our nightly build outputs also automatically update the <a href="https://www.kaggle.com/datasets/catalystcooperative/pudl-project">PUDL Kaggle
+dataset</a> once a week.
+This dataset contains all the PUDL outputs, so it's quite large and can take a few
+minutes to copy into your Kaggle notebook's private workspace, but once it's copied,
+access will be fast.</p>
+<p><a id="access-cloud"></a></p>
+<h2 id="cloud-storage">Cloud Storage<a class="headerlink" href="#cloud-storage" title="Permanent link">&para;</a></h2>
+<p>All PUDL data products are freely available in the <a href="https://registry.opendata.aws/catalyst-cooperative-pudl/">AWS Open Data
+Registry</a> including both
+<code>stable</code> and <code>nightly</code> outputs and multiple years of past stable releases. These include
+data in Parquet, DuckDB, and SQLite formats. The AWS S3 bucket is:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>s3://pudl.catalyst.coop
+</span></code></pre></div>
+<p>The same outputs are available in a similarly named "requester pays" Google Cloud
+Storage bucket. However, you will need to authenticate your GCP account. The GCS bucket
+is:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>gs://pudl.catalyst.coop
+</span></code></pre></div>
+<p>The SQLite databases must be downloaded for local use, but Parquet and DuckDB files can
+be queried remotely using a number of different tools. Some examples below:</p>
+<h3 id="pandas">Pandas<a class="headerlink" href="#pandas" title="Permanent link">&para;</a></h3>
+<p>Using <a href="https://pandas.pydata.org/docs/reference/api/pandas.read_parquet.html">Pandas
+read_parquet()</a></p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>You will need to install pandas with the <a href="https://pandas.pydata.org/pandas-docs/stable/getting_started/install.html#install-optional-dependencies">extra cloud
+dependencies</a>.</p>
+</div>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Outputs from the most recent nightly build:</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">nightly_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="s2">"s3://pudl.catalyst.coop/nightly/core_eia__codes_energy_sources.parquet"</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="p">)</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Outputs from the most recent stable data release:</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">stable_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="s2">"s3://pudl.catalyst.coop/stable/core_eia__codes_energy_sources.parquet"</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="p">)</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># A specific stable version of the data:</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">versioned_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="s2">"s3://pudl.catalyst.coop/v2024.11.0/core_eia__codes_energy_sources.parquet"</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="p">)</span>
+</span></code></pre></div>
+<h3 id="duckdb">DuckDB<a class="headerlink" href="#duckdb" title="Permanent link">&para;</a></h3>
+<p><a href="https://duckdb.org/2021/06/25/querying-parquet.html">DuckDB</a> with the <a href="https://duckdb.org/docs/guides/network_cloud_storage/s3_import.html">httpfs
+extension</a> can
+query the PUDL outputs in place on S3 — you don't need to download anything first.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Our bucket name contains dots (<code>pudl.catalyst.coop</code>), which breaks DuckDB's default
+virtual-host S3 addressing: the request goes to
+<code>pudl.catalyst.coop.s3.us-west-2.amazonaws.com</code>, and AWS's wildcard TLS certificate
+(<code>*.s3.us-west-2.amazonaws.com</code>) only covers a single label, so the handshake fails.
+Create an anonymous S3 secret that uses path-style addressing to avoid this. It
+applies to both <code>read_parquet()</code> and <code>ATTACH</code>:</p>
+</div>
+<div class="language-sql highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1">-- Install the httpfs extension once and it will be available in subsequent sessions</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">INSTALL</span><span class="w"> </span><span class="n">httpfs</span><span class="p">;</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">LOAD</span><span class="w"> </span><span class="n">httpfs</span><span class="p">;</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">SECRET</span><span class="w"> </span><span class="p">(</span><span class="k">TYPE</span><span class="w"> </span><span class="n">s3</span><span class="p">,</span><span class="w"> </span><span class="n">PROVIDER</span><span class="w"> </span><span class="n">config</span><span class="p">,</span><span class="w"> </span><span class="n">REGION</span><span class="w"> </span><span class="s1">'us-west-2'</span><span class="p">,</span><span class="w"> </span><span class="n">URL_STYLE</span><span class="w"> </span><span class="s1">'path'</span><span class="p">);</span>
+</span></code></pre></div>
+<p>To query an individual Parquet file:</p>
+<div class="language-sql highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">read_parquet</span><span class="p">(</span><span class="s1">'s3://pudl.catalyst.coop/nightly/core_eia__codes_energy_sources.parquet'</span><span class="p">);</span>
+</span></code></pre></div>
+<p>To query the full <code>pudl.duckdb</code> database, attach it read-only and refer to its tables by
+name:</p>
+<div class="language-sql highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">ATTACH</span><span class="w"> </span><span class="s1">'s3://pudl.catalyst.coop/nightly/pudl.duckdb'</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">pudl</span><span class="w"> </span><span class="p">(</span><span class="n">READ_ONLY</span><span class="p">);</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">SELECT</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="n">report_date</span><span class="p">,</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="n">plant_id_eia</span><span class="p">,</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="n">generator_id</span><span class="p">,</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">    </span><span class="n">capacity_mw</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="k">FROM</span><span class="w"> </span><span class="n">pudl</span><span class="p">.</span><span class="n">out_eia__yearly_generators</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">technology_description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Nuclear'</span><span class="p">;</span>
+</span></code></pre></div>
+<p>The same works from the <a href="https://duckdb.org/docs/stable/clients/python/overview">DuckDB Python
+API</a>:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">duckdb</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">con</span> <span class="o">=</span> <span class="n">duckdb</span><span class="o">.</span><span class="n">connect</span><span class="p">()</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"INSTALL httpfs; LOAD httpfs;"</span><span class="p">)</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="s2">"CREATE SECRET (TYPE s3, PROVIDER config, REGION 'us-west-2', URL_STYLE 'path')"</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="p">)</span>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"ATTACH 's3://pudl.catalyst.coop/nightly/pudl.duckdb' AS pudl (READ_ONLY)"</span><span class="p">)</span>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="n">df</span> <span class="o">=</span> <span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    <span class="s2">"SELECT * FROM pudl.out_eia__yearly_generators WHERE technology_description = 'Nuclear'"</span>
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="p">)</span><span class="o">.</span><span class="n">df</span><span class="p">()</span>
+</span></code></pre></div>
+<p>Downloading <code>pudl.duckdb</code> for local use works too, and will be faster if you plan to run
+many queries — see <a href="#direct-download">Direct Links for Bulk Download</a>.</p>
+<h3 id="polars">Polars<a class="headerlink" href="#polars" title="Permanent link">&para;</a></h3>
+<p><a href="https://docs.pola.rs/">Polars</a> can scan the <a href="https://docs.pola.rs/user-guide/io/cloud-storage/">Parquet outputs directly from
+S3</a>, using lazy evaluation so that
+filters and column selection are pushed down and only the data you actually need is
+downloaded:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">lf</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">scan_parquet</span><span class="p">(</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    <span class="s2">"s3://pudl.catalyst.coop/nightly/out_eia__yearly_generators.parquet"</span><span class="p">,</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="n">storage_options</span><span class="o">=</span><span class="p">{</span><span class="s2">"aws_region"</span><span class="p">:</span> <span class="s2">"us-west-2"</span><span class="p">,</span> <span class="s2">"aws_skip_signature"</span><span class="p">:</span> <span class="s2">"true"</span><span class="p">},</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="p">)</span>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="n">df</span> <span class="o">=</span> <span class="p">(</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    <span class="n">lf</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"technology_description"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"Nuclear"</span><span class="p">)</span>
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    <span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"report_date"</span><span class="p">,</span> <span class="s2">"plant_id_eia"</span><span class="p">,</span> <span class="s2">"generator_id"</span><span class="p">,</span> <span class="s2">"capacity_mw"</span><span class="p">)</span>
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    <span class="o">.</span><span class="n">collect</span><span class="p">()</span>
+</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="p">)</span>
+</span></code></pre></div>
+<h3 id="r-dplyr">R (dplyr)<a class="headerlink" href="#r-dplyr" title="Permanent link">&para;</a></h3>
+<p>The <a href="https://arrow.apache.org/docs/r/">arrow</a> package lets you <a href="https://www.pmassicotte.com/posts/2024-05-01-query-s3-duckplyr/">open a Parquet file
+directly from S3</a> with
+<a href="https://dplyr.tidyverse.org/">dplyr</a> verbs. Column selection and row filters are pushed
+down to Arrow, so only the data you ask for is read; call <code>collect()</code> to pull the result
+into a regular data frame:</p>
+<div class="language-r highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nf">library</span><span class="p">(</span><span class="n">arrow</span><span class="p">)</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nf">library</span><span class="p">(</span><span class="n">dplyr</span><span class="p">)</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">generators</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">open_dataset</span><span class="p">(</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span><span class="s">"s3://pudl.catalyst.coop/nightly/out_eia__yearly_generators.parquet"</span><span class="p">,</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span><span class="n">format</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"parquet"</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="p">)</span>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="n">df</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">generators</span><span class="w"> </span><span class="o">|&gt;</span>
+</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">  </span><span class="nf">filter</span><span class="p">(</span><span class="n">technology_description</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"Nuclear"</span><span class="p">)</span><span class="w"> </span><span class="o">|&gt;</span>
+</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">  </span><span class="nf">select</span><span class="p">(</span><span class="n">report_date</span><span class="p">,</span><span class="w"> </span><span class="n">plant_id_eia</span><span class="p">,</span><span class="w"> </span><span class="n">generator_id</span><span class="p">,</span><span class="w"> </span><span class="n">capacity_mw</span><span class="p">)</span><span class="w"> </span><span class="o">|&gt;</span>
+</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">  </span><span class="nf">collect</span><span class="p">()</span>
+</span></code></pre></div>
+<h3 id="the-aws-cli">The AWS CLI<a class="headerlink" href="#the-aws-cli" title="Permanent link">&para;</a></h3>
+<p>You can also use <a href="https://aws.amazon.com/cli/">the AWS CLI</a> to see what data is
+available and download it locally. For example, to list the contents of the AWS S3
+bucket to see what historic versions are available:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>aws<span class="w"> </span>s3<span class="w"> </span>ls<span class="w"> </span>--no-sign-request<span class="w"> </span>s3://pudl.catalyst.coop/
+</span></code></pre></div>
+<p>To list the contents of a particular version:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>aws<span class="w"> </span>s3<span class="w"> </span>ls<span class="w"> </span>--no-sign-request<span class="w"> </span>s3://pudl.catalyst.coop/v2026.8.0/
+</span></code></pre></div>
+<p>To download the full PUDL DuckDB database (9 GB) from the nightly build outputs:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>aws<span class="w"> </span>s3<span class="w"> </span>cp<span class="w"> </span>--no-sign-request<span class="w"> </span>s3://pudl.catalyst.coop/nightly/pudl.duckdb<span class="w"> </span>.
+</span></code></pre></div>
+<p><a id="direct-download"></a></p>
+<h3 id="direct-links-for-bulk-download">Direct Links for Bulk Download<a class="headerlink" href="#direct-links-for-bulk-download" title="Permanent link">&para;</a></h3>
+<p>The links below allow bulk download of the most recent <code>nightly</code> builds of the PUDL
+Parquet, DuckDB, and SQLite outputs, as well as their associated metadata in JSON. Each
+database is listed with every way to get its data and metadata. Expand a database to see
+its downloads.</p>
+<h4 id="pudl-databases-and-metadata">PUDL databases and metadata<a class="headerlink" href="#pudl-databases-and-metadata" title="Permanent link">&para;</a></h4>
+<details class="note">
+<summary>PUDL: Main Database</summary>
+<table>
+<thead>
+<tr>
+<th>Contents</th>
+<th>Format</th>
+<th>Years</th>
+<th>Size</th>
+<th>Download</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fully processed data, all tables</td>
+<td>Parquet (ZIP)</td>
+<td>all years</td>
+<td>~12.0 GB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/pudl_parquet.zip">pudl_parquet.zip</a></td>
+</tr>
+<tr>
+<td>Fully processed data, excluding hourly tables</td>
+<td>DuckDB</td>
+<td>all years</td>
+<td>~10.6 GB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/pudl.duckdb">pudl.duckdb</a></td>
+</tr>
+<tr>
+<td>Parquet Data Package descriptor</td>
+<td>JSON</td>
+<td>all years</td>
+<td>~3.4 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/pudl_parquet_datapackage.json">pudl_parquet_datapackage.json</a></td>
+</tr>
+<tr>
+<td>Fully processed data, excluding hourly tables (deprecated)</td>
+<td>SQLite (ZIP)</td>
+<td>all years</td>
+<td>~3.5 GB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/pudl.sqlite.zip">pudl.sqlite.zip</a></td>
+</tr>
+</tbody>
+</table>
+</details>
+<details class="note">
+<summary>Census DP1: Profile of General Demographic Characteristics</summary>
+<table>
+<thead>
+<tr>
+<th>Contents</th>
+<th>Format</th>
+<th>Years</th>
+<th>Size</th>
+<th>Download</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Census 2010 DP1 data</td>
+<td>SQLite (ZIP)</td>
+<td>2010</td>
+<td>~510 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/censusdp1tract.sqlite.zip">censusdp1tract.sqlite.zip</a></td>
+</tr>
+</tbody>
+</table>
+</details>
+<p>The Parquet ZIP file contains one file per table, with a <code>datapackage.json</code> descriptor.
+The descriptor is a <a href="https://datapackage.org/">Frictionless Data Package v2</a> listing
+every PUDL Parquet table with full column types, constraints, and foreign keys, so you
+can browse the schema of every table without downloading any data. The hourly tables are
+only distributed as Parquet. The Census DP1 data is only available as SQLite.</p>
+<p><a id="access-raw-ferc-parquet"></a></p>
+<h4 id="raw-ferc-dbf-xbrl-data-converted-to-parquet">Raw FERC DBF &amp; XBRL data converted to Parquet<a class="headerlink" href="#raw-ferc-dbf-xbrl-data-converted-to-parquet" title="Permanent link">&para;</a></h4>
+<p>The minimally processed FERC data is also published as Parquet, with one directory per
+form and filing era. Each directory holds one Parquet file per raw table, plus a
+<code>datapackage.json</code> <a href="https://specs.frictionlessdata.io/data-package/">Frictionless Data
+Package</a> descriptor listing the tables
+and their columns. These descriptors follow the original (v1) conventions and are not
+validated against the Data Package v2 standard. We recommend Parquet for programmatic
+access, since DuckDB, Polars, and pandas can read just the tables, columns, and rows you
+need directly from S3 without downloading a whole database. It is also what the
+<a href="#access-viewer">PUDL Data Viewer</a> serves for the raw FERC tables.</p>
+<table>
+<thead>
+<tr>
+<th>Form</th>
+<th>DBF (older filings)</th>
+<th>XBRL (2021 onward)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FERC Form 1</td>
+<td><code>s3://pudl.catalyst.coop/nightly/ferc1_dbf/</code></td>
+<td><code>s3://pudl.catalyst.coop/nightly/ferc1_xbrl/</code></td>
+</tr>
+<tr>
+<td>FERC Form 2</td>
+<td><code>s3://pudl.catalyst.coop/nightly/ferc2_dbf/</code></td>
+<td><code>s3://pudl.catalyst.coop/nightly/ferc2_xbrl/</code></td>
+</tr>
+<tr>
+<td>FERC Form 6</td>
+<td><code>s3://pudl.catalyst.coop/nightly/ferc6_dbf/</code></td>
+<td><code>s3://pudl.catalyst.coop/nightly/ferc6_xbrl/</code></td>
+</tr>
+<tr>
+<td>FERC Form 60</td>
+<td><code>s3://pudl.catalyst.coop/nightly/ferc60_dbf/</code></td>
+<td><code>s3://pudl.catalyst.coop/nightly/ferc60_xbrl/</code></td>
+</tr>
+<tr>
+<td>FERC Form 714</td>
+<td>(none)</td>
+<td><code>s3://pudl.catalyst.coop/nightly/ferc714_xbrl/</code></td>
+</tr>
+</tbody>
+</table>
+<p>The same directories are published under <code>stable/</code> and under each versioned release
+(e.g. <code>v2026.8.0/</code>) in place of <code>nightly/</code>. Within a directory, tables and their
+descriptor have predictable names:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>s3://pudl.catalyst.coop/nightly/&lt;form&gt;_&lt;era&gt;/datapackage.json
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>s3://pudl.catalyst.coop/nightly/&lt;form&gt;_&lt;era&gt;/&lt;table_name&gt;.parquet
+</span></code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The <code>&lt;form&gt;_&lt;era&gt;_datapackage.json</code> files at the top level of <code>nightly/</code> (e.g.
+<code>ferc1_xbrl_datapackage.json</code>) describe the SQLite files in
+<a href="#access-raw-ferc">Raw FERC data and metadata</a>, not these Parquet files. To browse
+the schema of the Parquet tables, use the <code>datapackage.json</code> inside the form/era
+directory.</p>
+</div>
+<p>For example, to list every Form 1 XBRL table and query one of them with DuckDB:</p>
+<div class="language-sql highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="n">INSTALL</span><span class="w"> </span><span class="n">httpfs</span><span class="p">;</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="k">LOAD</span><span class="w"> </span><span class="n">httpfs</span><span class="p">;</span>
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="c1">-- Path-style S3 addressing is required because our bucket name contains dots.</span>
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">SECRET</span><span class="w"> </span><span class="p">(</span><span class="k">TYPE</span><span class="w"> </span><span class="n">s3</span><span class="p">,</span><span class="w"> </span><span class="n">PROVIDER</span><span class="w"> </span><span class="n">config</span><span class="p">,</span><span class="w"> </span><span class="n">REGION</span><span class="w"> </span><span class="s1">'us-west-2'</span><span class="p">,</span><span class="w"> </span><span class="n">URL_STYLE</span><span class="w"> </span><span class="s1">'path'</span><span class="p">);</span>
+</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">file</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">glob</span><span class="p">(</span><span class="s1">'s3://pudl.catalyst.coop/nightly/ferc1_xbrl/*.parquet'</span><span class="p">);</span>
+</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">read_parquet</span><span class="p">(</span>
+</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="w">    </span><span class="s1">'s3://pudl.catalyst.coop/nightly/ferc1_xbrl/identification_001_duration.parquet'</span>
+</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="p">);</span>
+</span></code></pre></div>
+<p>Or with Polars:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="n">df</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">scan_parquet</span><span class="p">(</span>
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>    <span class="s2">"s3://pudl.catalyst.coop/nightly/ferc1_xbrl/identification_001_duration.parquet"</span><span class="p">,</span>
+</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>    <span class="n">storage_options</span><span class="o">=</span><span class="p">{</span><span class="s2">"aws_region"</span><span class="p">:</span> <span class="s2">"us-west-2"</span><span class="p">,</span> <span class="s2">"aws_skip_signature"</span><span class="p">:</span> <span class="s2">"true"</span><span class="p">},</span>
+</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="p">)</span><span class="o">.</span><span class="n">collect</span><span class="p">()</span>
+</span></code></pre></div>
+<p><a id="access-raw-ferc"></a></p>
+<h4 id="raw-ferc-data-and-metadata">Raw FERC data and metadata<a class="headerlink" href="#raw-ferc-data-and-metadata" title="Permanent link">&para;</a></h4>
+<p>We convert the raw FERC DBF and XBRL filings into formats that are easier to work with
+and publish them with every nightly build, whether or not the data has been integrated
+into the main PUDL database. Each form is listed below with every way to get its data
+and metadata. Expand a form to see its downloads. The DBF era (2020 and earlier) and the
+XBRL era (2021 to the present) are published separately because their tables differ. See
+<a href="data_sources/raw_ferc_data.html">Raw FERC Data</a> for more on the two eras.</p>
+<details class="note">
+<summary>FERC Form 1: Annual Report of Major Electric Utilities</summary>
+<table>
+<thead>
+<tr>
+<th>Contents</th>
+<th>Format</th>
+<th>Years</th>
+<th>Size</th>
+<th>Download</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data derived from DBF</td>
+<td>Parquet (ZIP)</td>
+<td>1994-2020</td>
+<td>~130 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_dbf.zip">ferc1_dbf.zip</a></td>
+</tr>
+<tr>
+<td>DBF Data Package descriptor</td>
+<td>JSON</td>
+<td>1994-2020</td>
+<td>~270 KB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_dbf_datapackage.json">ferc1_dbf_datapackage.json</a></td>
+</tr>
+<tr>
+<td>Data derived from XBRL</td>
+<td>Parquet (ZIP)</td>
+<td>2021-present</td>
+<td>~95 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_xbrl.zip">ferc1_xbrl.zip</a></td>
+</tr>
+<tr>
+<td>Data derived from XBRL</td>
+<td>DuckDB</td>
+<td>2021-present</td>
+<td>~240 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_xbrl.duckdb">ferc1_xbrl.duckdb</a></td>
+</tr>
+<tr>
+<td>XBRL Data Package descriptor</td>
+<td>JSON</td>
+<td>2021-present</td>
+<td>~2.3 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_xbrl_datapackage.json">ferc1_xbrl_datapackage.json</a></td>
+</tr>
+<tr>
+<td>XBRL taxonomy metadata</td>
+<td>JSON</td>
+<td>2021-present</td>
+<td>~8.5 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_xbrl_taxonomy_metadata.json">ferc1_xbrl_taxonomy_metadata.json</a></td>
+</tr>
+<tr>
+<td>Chart of accounts</td>
+<td>JSON</td>
+<td>all years</td>
+<td>~230 KB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_accounts.json">ferc1_accounts.json</a></td>
+</tr>
+<tr>
+<td>Schedule index</td>
+<td>JSON</td>
+<td>all years</td>
+<td>~84 KB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_schedules.json">ferc1_schedules.json</a></td>
+</tr>
+<tr>
+<td>Data derived from DBF (deprecated)</td>
+<td>SQLite (ZIP)</td>
+<td>1994-2020</td>
+<td>~280 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_dbf.sqlite.zip">ferc1_dbf.sqlite.zip</a></td>
+</tr>
+<tr>
+<td>Data derived from XBRL (deprecated)</td>
+<td>SQLite (ZIP)</td>
+<td>2021-present</td>
+<td>~250 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc1_xbrl.sqlite.zip">ferc1_xbrl.sqlite.zip</a></td>
+</tr>
+</tbody>
+</table>
+</details>
+<details class="note">
+<summary>FERC Form 2: Annual Report of Major Natural Gas Companies</summary>
+<table>
+<thead>
+<tr>
+<th>Contents</th>
+<th>Format</th>
+<th>Years</th>
+<th>Size</th>
+<th>Download</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data derived from DBF</td>
+<td>Parquet (ZIP)</td>
+<td>1996-2020</td>
+<td>~34 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_dbf.zip">ferc2_dbf.zip</a></td>
+</tr>
+<tr>
+<td>DBF Data Package descriptor</td>
+<td>JSON</td>
+<td>1996-2020</td>
+<td>~220 KB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_dbf_datapackage.json">ferc2_dbf_datapackage.json</a></td>
+</tr>
+<tr>
+<td>Data derived from XBRL</td>
+<td>Parquet (ZIP)</td>
+<td>2021-present</td>
+<td>~15 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_xbrl.zip">ferc2_xbrl.zip</a></td>
+</tr>
+<tr>
+<td>Data derived from XBRL</td>
+<td>DuckDB</td>
+<td>2021-present</td>
+<td>~99 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_xbrl.duckdb">ferc2_xbrl.duckdb</a></td>
+</tr>
+<tr>
+<td>XBRL Data Package descriptor</td>
+<td>JSON</td>
+<td>2021-present</td>
+<td>~2.3 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_xbrl_datapackage.json">ferc2_xbrl_datapackage.json</a></td>
+</tr>
+<tr>
+<td>XBRL taxonomy metadata</td>
+<td>JSON</td>
+<td>2021-present</td>
+<td>~7.2 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_xbrl_taxonomy_metadata.json">ferc2_xbrl_taxonomy_metadata.json</a></td>
+</tr>
+<tr>
+<td>Chart of accounts</td>
+<td>JSON</td>
+<td>all years</td>
+<td>~230 KB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_accounts.json">ferc2_accounts.json</a></td>
+</tr>
+<tr>
+<td>Schedule index</td>
+<td>JSON</td>
+<td>all years</td>
+<td>~86 KB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_schedules.json">ferc2_schedules.json</a></td>
+</tr>
+<tr>
+<td>Data derived from DBF (deprecated)</td>
+<td>SQLite (ZIP)</td>
+<td>1996-2020</td>
+<td>~75 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_dbf.sqlite.zip">ferc2_dbf.sqlite.zip</a></td>
+</tr>
+<tr>
+<td>Data derived from XBRL (deprecated)</td>
+<td>SQLite (ZIP)</td>
+<td>2021-present</td>
+<td>~37 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc2_xbrl.sqlite.zip">ferc2_xbrl.sqlite.zip</a></td>
+</tr>
+</tbody>
+</table>
+</details>
+<details class="note">
+<summary>FERC Form 6: Annual Report of Oil Pipeline Companies</summary>
+<table>
+<thead>
+<tr>
+<th>Contents</th>
+<th>Format</th>
+<th>Years</th>
+<th>Size</th>
+<th>Download</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data derived from DBF</td>
+<td>Parquet (ZIP)</td>
+<td>2000-2020</td>
+<td>~19 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_dbf.zip">ferc6_dbf.zip</a></td>
+</tr>
+<tr>
+<td>DBF Data Package descriptor</td>
+<td>JSON</td>
+<td>2000-2020</td>
+<td>~130 KB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_dbf_datapackage.json">ferc6_dbf_datapackage.json</a></td>
+</tr>
+<tr>
+<td>Data derived from XBRL</td>
+<td>Parquet (ZIP)</td>
+<td>2021-present</td>
+<td>~11 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_xbrl.zip">ferc6_xbrl.zip</a></td>
+</tr>
+<tr>
+<td>Data derived from XBRL</td>
+<td>DuckDB</td>
+<td>2021-present</td>
+<td>~56 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_xbrl.duckdb">ferc6_xbrl.duckdb</a></td>
+</tr>
+<tr>
+<td>XBRL Data Package descriptor</td>
+<td>JSON</td>
+<td>2021-present</td>
+<td>~1.3 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_xbrl_datapackage.json">ferc6_xbrl_datapackage.json</a></td>
+</tr>
+<tr>
+<td>XBRL taxonomy metadata</td>
+<td>JSON</td>
+<td>2021-present</td>
+<td>~3.0 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_xbrl_taxonomy_metadata.json">ferc6_xbrl_taxonomy_metadata.json</a></td>
+</tr>
+<tr>
+<td>Chart of accounts</td>
+<td>JSON</td>
+<td>all years</td>
+<td>~46 KB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_accounts.json">ferc6_accounts.json</a></td>
+</tr>
+<tr>
+<td>Schedule index</td>
+<td>JSON</td>
+<td>all years</td>
+<td>~45 KB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_schedules.json">ferc6_schedules.json</a></td>
+</tr>
+<tr>
+<td>Data derived from DBF (deprecated)</td>
+<td>SQLite (ZIP)</td>
+<td>2000-2020</td>
+<td>~44 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_dbf.sqlite.zip">ferc6_dbf.sqlite.zip</a></td>
+</tr>
+<tr>
+<td>Data derived from XBRL (deprecated)</td>
+<td>SQLite (ZIP)</td>
+<td>2021-present</td>
+<td>~30 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc6_xbrl.sqlite.zip">ferc6_xbrl.sqlite.zip</a></td>
+</tr>
+</tbody>
+</table>
+</details>
+<details class="note">
+<summary>FERC Form 60: Annual Report of Centralized Service Companies</summary>
+<table>
+<thead>
+<tr>
+<th>Contents</th>
+<th>Format</th>
+<th>Years</th>
+<th>Size</th>
+<th>Download</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data derived from DBF</td>
+<td>Parquet (ZIP)</td>
+<td>2006-2020</td>
+<td>~2.0 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_dbf.zip">ferc60_dbf.zip</a></td>
+</tr>
+<tr>
+<td>DBF Data Package descriptor</td>
+<td>JSON</td>
+<td>2006-2020</td>
+<td>~72 KB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_dbf_datapackage.json">ferc60_dbf_datapackage.json</a></td>
+</tr>
+<tr>
+<td>Data derived from XBRL</td>
+<td>Parquet (ZIP)</td>
+<td>2021-present</td>
+<td>~3.9 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_xbrl.zip">ferc60_xbrl.zip</a></td>
+</tr>
+<tr>
+<td>Data derived from XBRL</td>
+<td>DuckDB</td>
+<td>2021-present</td>
+<td>~21 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_xbrl.duckdb">ferc60_xbrl.duckdb</a></td>
+</tr>
+<tr>
+<td>XBRL Data Package descriptor</td>
+<td>JSON</td>
+<td>2021-present</td>
+<td>~980 KB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_xbrl_datapackage.json">ferc60_xbrl_datapackage.json</a></td>
+</tr>
+<tr>
+<td>XBRL taxonomy metadata</td>
+<td>JSON</td>
+<td>2021-present</td>
+<td>~2.0 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_xbrl_taxonomy_metadata.json">ferc60_xbrl_taxonomy_metadata.json</a></td>
+</tr>
+<tr>
+<td>Chart of accounts</td>
+<td>JSON</td>
+<td>all years</td>
+<td>~58 KB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_accounts.json">ferc60_accounts.json</a></td>
+</tr>
+<tr>
+<td>Schedule index</td>
+<td>JSON</td>
+<td>all years</td>
+<td>~27 KB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_schedules.json">ferc60_schedules.json</a></td>
+</tr>
+<tr>
+<td>Data derived from DBF (deprecated)</td>
+<td>SQLite (ZIP)</td>
+<td>2006-2020</td>
+<td>~2.9 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_dbf.sqlite.zip">ferc60_dbf.sqlite.zip</a></td>
+</tr>
+<tr>
+<td>Data derived from XBRL (deprecated)</td>
+<td>SQLite (ZIP)</td>
+<td>2021-present</td>
+<td>~5.5 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc60_xbrl.sqlite.zip">ferc60_xbrl.sqlite.zip</a></td>
+</tr>
+</tbody>
+</table>
+</details>
+<details class="note">
+<summary>FERC Form 714: Annual Electric Balancing Authority Area and Planning Area Report</summary>
+<table>
+<thead>
+<tr>
+<th>Contents</th>
+<th>Format</th>
+<th>Years</th>
+<th>Size</th>
+<th>Download</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data derived from XBRL</td>
+<td>Parquet (ZIP)</td>
+<td>2021-present</td>
+<td>~31 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc714_xbrl.zip">ferc714_xbrl.zip</a></td>
+</tr>
+<tr>
+<td>Data derived from XBRL</td>
+<td>DuckDB</td>
+<td>2021-present</td>
+<td>~60 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc714_xbrl.duckdb">ferc714_xbrl.duckdb</a></td>
+</tr>
+<tr>
+<td>XBRL Data Package descriptor</td>
+<td>JSON</td>
+<td>2021-present</td>
+<td>~66 KB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc714_xbrl_datapackage.json">ferc714_xbrl_datapackage.json</a></td>
+</tr>
+<tr>
+<td>XBRL taxonomy metadata</td>
+<td>JSON</td>
+<td>2021-present</td>
+<td>~190 KB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc714_xbrl_taxonomy_metadata.json">ferc714_xbrl_taxonomy_metadata.json</a></td>
+</tr>
+<tr>
+<td>Schedule index</td>
+<td>JSON</td>
+<td>all years</td>
+<td>~9 KB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc714_schedules.json">ferc714_schedules.json</a></td>
+</tr>
+<tr>
+<td>Data derived from XBRL (deprecated)</td>
+<td>SQLite (ZIP)</td>
+<td>2021-present</td>
+<td>~240 MB</td>
+<td><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc714_xbrl.sqlite.zip">ferc714_xbrl.sqlite.zip</a></td>
+</tr>
+</tbody>
+</table>
+</details>
+<p>The Parquet ZIP files contain one file per table, with a <code>datapackage.json</code> descriptor.
+The XBRL taxonomy metadata describes the structure of the XBRL filings. There is no
+DuckDB version of the DBF-derived data yet, and Form 714 has no DBF era.</p>
+<p><a id="access-raw-ferc-duckdb"></a></p>
+<h4 id="querying-the-raw-ferc-duckdb-files">Querying the raw FERC DuckDB files<a class="headerlink" href="#querying-the-raw-ferc-duckdb-files" title="Permanent link">&para;</a></h4>
+<p>The DuckDB files let you query the raw FERC XBRL data remotely, without downloading it.
+Within DuckDB you can do queries like this:</p>
+<div class="language-sql highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="n">INSTALL</span><span class="w"> </span><span class="n">httpfs</span><span class="p">;</span>
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="k">LOAD</span><span class="w"> </span><span class="n">httpfs</span><span class="p">;</span>
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="c1">-- Path-style S3 addressing is required because our bucket name contains dots.</span>
+</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c1">-- See the DuckDB notes under Cloud Storage above.</span>
+</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">SECRET</span><span class="w"> </span><span class="p">(</span><span class="k">TYPE</span><span class="w"> </span><span class="n">s3</span><span class="p">,</span><span class="w"> </span><span class="n">PROVIDER</span><span class="w"> </span><span class="n">config</span><span class="p">,</span><span class="w"> </span><span class="n">REGION</span><span class="w"> </span><span class="s1">'us-west-2'</span><span class="p">,</span><span class="w"> </span><span class="n">URL_STYLE</span><span class="w"> </span><span class="s1">'path'</span><span class="p">);</span>
+</span><span id="__span-15-6"><a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="n">ATTACH</span><span class="w"> </span><span class="s1">'s3://pudl.catalyst.coop/nightly/ferc1_xbrl.duckdb'</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">ferc1_xbrl</span><span class="w"> </span><span class="p">(</span><span class="n">READ_ONLY</span><span class="p">);</span>
+</span><span id="__span-15-7"><a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">ferc1_xbrl</span><span class="p">.</span><span class="n">transmission_lines_added_during_year_424_duration</span><span class="p">;</span>
+</span></code></pre></div>
+<p>You can also use the <a href="https://duckdb.org/docs/stable/clients/python/overview">DuckDB Python
+API</a> to create a connection and
+execute the above statements, and then use that connection with <a class="autorefs autorefs-external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.read_sql.html#pandas.read_sql"><code>pandas.read_sql</code></a>
+and other libraries that understand DBAPI connections.</p>
+<p><a id="access-ferc-metadata"></a></p>
+<h4 id="ferc-charts-of-accounts-and-schedule-indexes">FERC charts of accounts and schedule indexes<a class="headerlink" href="#ferc-charts-of-accounts-and-schedule-indexes" title="Permanent link">&para;</a></h4>
+<p>Two JSON files per form help you find the raw tables that hold a given schedule or
+account. Their download links are in the tables above.</p>
+<ul>
+<li><code>ferc{N}_accounts.json</code> (Forms 1, 2, 6 and 60): the form's chart of accounts from 18
+    C.F.R., with each account's description, chart, section, parent account, and eCFR
+    citation.</li>
+<li><code>ferc{N}_schedules.json</code> (Forms 1, 2, 6, 60 and 714): every schedule of the form,
+    with its title, a description, the XBRL, DBF and PUDL tables that hold its data, and
+    the FERC accounts it cites. It includes the schedules FERC has dropped, with the
+    final year each was required.</li>
+</ul>
+<p>A JSON Schema for each kind of file describes every field, and is the same for all the
+forms:</p>
+<ul>
+<li><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc_accounts.schema.json">ferc_accounts.schema.json</a></li>
+<li><a href="https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/nightly/ferc_schedules.schema.json">ferc_schedules.schema.json</a></li>
+</ul>
+<p>They are also rendered as browsable pages in the
+<a href="data_dictionaries/index.html">data dictionaries</a>. See
+<a href="dev/metadata.html#ferc-account-schedule-metadata">FERC charts of accounts and schedule indexes</a>
+for how they are compiled.</p>
+<p><a id="access-ferceqr"></a></p>
+<h3 id="ferc-eqr-form-920">FERC EQR (Form 920)<a class="headerlink" href="#ferc-eqr-form-920" title="Permanent link">&para;</a></h3>
+<p>In early 2026 we started processing and distributing the
+<a href="data_sources/ferceqr.html">FERC Electric Quarterly Reports (EQR)</a> dataset as a
+partitioned Apache Parquet dataset. Even as Parquet the EQR is well over 100 GB, so
+unlike the other PUDL data products, we can't archive it on Zenodo or provide access to
+multiple historical versions through S3. Instead, we update a single set of outputs in
+S3 on a quarterly basis. The current outputs can be found at:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>aws<span class="w"> </span>s3<span class="w"> </span>ls<span class="w"> </span>--no-sign-request<span class="w"> </span>s3://pudl.catalyst.coop/ferceqr/
+</span></code></pre></div>
+<p>Each of the subdirectories corresponds to a table. Like the main PUDL database, these
+tables are documented in the <a href="data_dictionaries/pudl_db.html">PUDL Data Dictionary</a>:</p>
+<ul>
+<li><a class="autorefs autorefs-internal" href="data_dictionaries/pudl_db.html#core-ferceqr-contracts"><code>core_ferceqr__contracts</code></a></li>
+<li><a class="autorefs autorefs-internal" href="data_dictionaries/pudl_db.html#core-ferceqr-quarterly-identity"><code>core_ferceqr__quarterly_identity</code></a></li>
+<li><a class="autorefs autorefs-internal" href="data_dictionaries/pudl_db.html#core-ferceqr-quarterly-index-pub"><code>core_ferceqr__quarterly_index_pub</code></a></li>
+<li><a class="autorefs autorefs-internal" href="data_dictionaries/pudl_db.html#core-ferceqr-transactions"><code>core_ferceqr__transactions</code></a></li>
+</ul>
+<p>A <a href="https://datapackage.org/">Frictionless Data Package v2</a> descriptor for the whole
+dataset, with the size and SHA-256 hash of every file, is published at
+<code>s3://pudl.catalyst.coop/ferceqr/datapackage.json</code>.</p>
+<p>The subdirectories contain a number of Parquet files (<code>2025q3.parquet</code>,
+<code>2025q2.parquet</code>, etc.), each containing one quarter of data for that table. Most tools
+for reading Parquet files out of cloud storage are able to query and read from many
+files sharing the same schema at the same time, typically with file globbing wildcards.
+Note that the EQR tables (particularly <a class="autorefs autorefs-internal" href="data_dictionaries/pudl_db.html#core-ferceqr-transactions"><code>core_ferceqr__transactions</code></a>) can be much
+larger than memory, so you will need to select only a subset of the data and/or use
+tools that are designed to work with large data efficiently like
+<a href="https://duckdb.org/docs/stable/">DuckDB</a> or <a href="https://docs.pola.rs/">Polars</a>. Some brief
+examples:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">SQL (DuckDB)</label><label for="__tabbed_1_2">Python (DuckDB/Pandas)</label><label for="__tabbed_1_3">Python (Polars)</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-sql highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="n">INSTALL</span><span class="w"> </span><span class="n">httpfs</span><span class="p">;</span>
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="k">LOAD</span><span class="w"> </span><span class="n">httpfs</span><span class="p">;</span>
+</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="c1">-- Path-style S3 addressing is required because our bucket name contains dots.</span>
+</span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">SECRET</span><span class="w"> </span><span class="p">(</span><span class="k">TYPE</span><span class="w"> </span><span class="n">s3</span><span class="p">,</span><span class="w"> </span><span class="n">PROVIDER</span><span class="w"> </span><span class="n">config</span><span class="p">,</span><span class="w"> </span><span class="n">REGION</span><span class="w"> </span><span class="s1">'us-west-2'</span><span class="p">,</span><span class="w"> </span><span class="n">URL_STYLE</span><span class="w"> </span><span class="s1">'path'</span><span class="p">);</span>
+</span><span id="__span-17-5"><a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="s1">'s3://pudl.catalyst.coop/ferceqr/core_ferceqr__contracts/*.parquet'</span>
+</span><span id="__span-17-6"><a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">seller_company_name</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'%Bonneville%'</span>
+</span><span id="__span-17-7"><a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="k">LIMIT</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-python highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">duckdb</span>
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>
+</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="c1"># Path-style S3 addressing is required because our bucket name contains dots.</span>
+</span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="n">con</span> <span class="o">=</span> <span class="n">duckdb</span><span class="o">.</span><span class="n">connect</span><span class="p">()</span>
+</span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"INSTALL httpfs; LOAD httpfs;"</span><span class="p">)</span>
+</span><span id="__span-18-6"><a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+</span><span id="__span-18-7"><a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>    <span class="s2">"CREATE SECRET (TYPE s3, PROVIDER config, REGION 'us-west-2', URL_STYLE 'path')"</span>
+</span><span id="__span-18-8"><a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="p">)</span>
+</span><span id="__span-18-9"><a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="c1"># Query S3 with DuckDB and convert the result to pandas</span>
+</span><span id="__span-18-10"><a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="n">df</span> <span class="o">=</span> <span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"""</span>
+</span><span id="__span-18-11"><a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a><span class="s2">   SELECT *</span>
+</span><span id="__span-18-12"><a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="s2">   FROM 's3://pudl.catalyst.coop/ferceqr/core_ferceqr__contracts/*.parquet'</span>
+</span><span id="__span-18-13"><a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a><span class="s2">   WHERE seller_company_name LIKE '%Bonneville%'</span>
+</span><span id="__span-18-14"><a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a><span class="s2">   LIMIT 10</span>
+</span><span id="__span-18-15"><a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a><span class="s2">"""</span><span class="p">)</span><span class="o">.</span><span class="n">to_df</span><span class="p">()</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-python highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>
+</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="c1"># Use scan_parquet (lazy evaluation) and filter</span>
+</span><span id="__span-19-4"><a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="n">df</span> <span class="o">=</span> <span class="p">(</span>
+</span><span id="__span-19-5"><a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>    <span class="n">pl</span><span class="o">.</span><span class="n">scan_parquet</span><span class="p">(</span>
+</span><span id="__span-19-6"><a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>        <span class="s2">"s3://pudl.catalyst.coop/ferceqr/core_ferceqr__contracts/*.parquet"</span><span class="p">,</span>
+</span><span id="__span-19-7"><a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>        <span class="n">storage_options</span><span class="o">=</span><span class="p">{</span><span class="s2">"aws_region"</span><span class="p">:</span> <span class="s2">"us-west-2"</span><span class="p">,</span> <span class="s2">"aws_skip_signature"</span><span class="p">:</span> <span class="s2">"True"</span><span class="p">},</span>
+</span><span id="__span-19-8"><a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>    <span class="p">)</span>
+</span><span id="__span-19-9"><a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>    <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"seller_company_name"</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">"Bonneville"</span><span class="p">))</span>
+</span><span id="__span-19-10"><a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>    <span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+</span><span id="__span-19-11"><a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>    <span class="o">.</span><span class="n">collect</span><span class="p">()</span>
+</span><span id="__span-19-12"><a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a><span class="p">)</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<p><a id="access-agent-skill"></a></p>
+<h2 id="coding-agents-pudl-agent-skill">Coding Agents (PUDL Agent Skill)<a class="headerlink" href="#coding-agents-pudl-agent-skill" title="Permanent link">&para;</a></h2>
+<p>If you already work with an AI coding agent (Claude Code, OpenCode, Pi, and similar
+tools), you can install the <strong>PUDL agent skill</strong> from the
+<a href="https://github.com/catalyst-cooperative/agent-skills">catalyst-cooperative/agent-skills</a>
+repository on GitHub. The skill teaches your agent how to:</p>
+<ul>
+<li>discover which PUDL tables exist and what each table and column means,</li>
+<li>surface data-quality caveats and usage warnings recorded in the table metadata, and</li>
+<li>load the Parquet outputs directly from S3 or a local directory into a notebook or
+    script.</li>
+</ul>
+<p>It reads the same published Parquet outputs and Frictionless metadata described
+elsewhere on this page, and does not require the <code>pudl</code> Python package to be installed.
+See the <a href="https://github.com/catalyst-cooperative/agent-skills/tree/main/skills/pudl">skill's
+README</a> for
+installation and usage instructions. It builds on a companion <code>datapackage</code> skill
+defined in the same repository which provides similar help for any dataset described by
+a <code>datapackage.json</code> descriptor.</p>
+<p><a id="access-zenodo"></a></p>
+<h2 id="zenodo-archives">Zenodo Archives<a class="headerlink" href="#zenodo-archives" title="Permanent link">&para;</a></h2>
+<p>If you want a specific, immutable version of our data for any reason, you can find them
+all <a href="https://zenodo.org/doi/10.5281/zenodo.3653158">here on Zenodo</a>. Zenodo assigns
+long-lived DOIs to each archive, suitable for citation in academic journals and other
+publications. The most recent versioned PUDL data release can always be found using this
+Concept DOI: <a href="https://doi.org/10.5281/zenodo.3653158">https://doi.org/10.5281/zenodo.3653158</a></p>
+<p>When you cite PUDL, use the DOI for the specific version you used, not the Concept DOI.
+See <a href="citations_media/how_to_cite_pudl.html">How to Cite PUDL</a> for details and example
+citations.</p>
+<p>From Zenodo you can download the <code>pudl.duckdb</code> database, individual SQLite databases, a
+zipfile containing all the Parquet files bundled together (<code>pudl_parquet.zip</code>, which
+includes a <code>datapackage.json</code> descriptor), and the standalone
+<code>pudl_parquet_datapackage.json</code> descriptor for browsing the schema without downloading
+any data.</p>
+<p>The documentation for the latest such stable build is
+<a href="https://docs.catalyst.coop/pudl/en/stable/">here</a>. You can access the documentation for
+a specific version by hovering over the version selector at the bottom left of the page.</p>
+<p><a id="access-raw"></a></p>
+<h2 id="raw-data">Raw Data<a class="headerlink" href="#raw-data" title="Permanent link">&para;</a></h2>
+<p>Sometimes you want to see the raw data that is published by the government, but it's
+hard to find or difficult to download, or you want to see what an older version of the
+published data looked like prior to being revised or deleted.</p>
+<p>We use Zenodo to archive and version our raw data inputs. You can find all of our
+archives in <a href="https://zenodo.org/communities/catalyst-cooperative/">the Catalyst Cooperative
+Community</a>.</p>
+<p>These have been minimally processed - in some cases, we've compressed them or grouped
+them into ZIP archives to fit the Zenodo repository requirements. In all cases we've
+added some metadata to help identify the resources you're looking for. But, apart from
+that, these datasets are unmodified.</p>
+<p><a id="access-development"></a></p>
+<h2 id="development-environment">Development Environment<a class="headerlink" href="#development-environment" title="Permanent link">&para;</a></h2>
+<p>If you want to run the PUDL data processing pipeline yourself from scratch, run the
+software tests, or make changes to the source code, you'll need to set up our
+development environment. This is a bit involved, so it has its
+<a href="dev/dev_setup.html">own separate documentation</a>.</p>
+<p>Most users shouldn't need to do this, and will probably find working with the
+pre-processed data via one of the other access modes easier. But if you want to
+<a href="CONTRIBUTING.html">contribute to the project</a>, please give it a shot!</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="./data_dictionaries/pudl_db.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: PUDL Data Dictionary">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                PUDL Data Dictionary
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="./data_sources/index.html" class="md-footer__link md-footer__link--next" aria-label="Next: Data Sources">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Data Sources
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      &copy; 2016-2026 Catalyst Cooperative, CC-BY-4.0
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/catalyst-cooperative/pudl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+      
+    
+    
+    
+      
+      
+    
+    <a href="https://mastodon.energy/@CatalystCoop" target="_blank" rel="noopener me" title="mastodon.energy" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://bsky.app/profile/catalyst.coop" target="_blank" rel="noopener" title="bsky.app" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/catalyst-cooperative/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://opencollective.com/pudl" target="_blank" rel="noopener" title="Support us on Open Collective" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+          
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":".","features":["content.code.annotate","content.code.copy","content.code.select","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.path","navigation.prune","navigation.tabs","navigation.top","navigation.tracking","search.highlight","toc.follow"],"redirect":"./redirect.json","search":"./assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="./assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+        <script src="./_static/version-switcher.js"></script>
+      
+        <script src="./_static/diagram-zoom.js"></script>
+      
+    
+  </body>
+</html>

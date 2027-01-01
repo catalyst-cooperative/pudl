@@ -1,0 +1,3718 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head><meta name="robots" content="noindex">
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The Public Utility Data Liberation Project (PUDL) cleans, integrates, and standardizes some of the most widely used public energy data in the US.">
+      
+      
+        <meta name="author" content="Catalyst Cooperative">
+      
+      
+        <link rel="canonical" href="https://docs.catalyst.coop/pudl/en/zensical-preview/data_sources/sec10k.html">
+      
+      
+      
+        <link rel="describedby" href="../llms.txt">
+        
+          <link rel="alternate" type="text/markdown" href="./sec10k.md">
+        
+      
+      
+        <link rel="prev" href="./rus7.html">
+      
+      
+        <link rel="next" href="./vcerare.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../_static/favicon.ico">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>U.S. Securities and Exchange Commission (SEC) Form 10-K - PUDL</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../_static/custom.css">
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="PUDL" class="md-header__button md-logo" aria-label="PUDL" data-md-component="logo">
+      
+  <img src="../_static/catalyst_logo-200x200.png" alt="PUDL">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            PUDL
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              U.S. Securities and Exchange Commission (SEC) Form 10-K
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/catalyst-cooperative/pudl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+      
+    
+    
+    
+      
+      
+    
+    <a href="https://mastodon.energy/@CatalystCoop" target="_blank" rel="noopener me" title="mastodon.energy" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://bsky.app/profile/catalyst.coop" target="_blank" rel="noopener" title="bsky.app" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/catalyst-cooperative/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://opencollective.com/pudl" target="_blank" rel="noopener" title="Support us on Open Collective" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../index.html" class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../data.html" class="md-tabs__link">
+          
+  
+  Data
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../code.html" class="md-tabs__link">
+          
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+    
+    
+    
+    
+      
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../autoapi/pudl/index.html" class="md-tabs__link">
+          
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../release_notes.html" class="md-tabs__link">
+        
+  
+  Release Notes
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="PUDL" class="md-nav__button md-logo" aria-label="PUDL" data-md-component="logo">
+      
+  <img src="../_static/catalyst_logo-200x200.png" alt="PUDL">
+
+    </a>
+    PUDL
+  </label>
+  
+    <div class="md-nav__source">
+      
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/catalyst-cooperative/pudl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+      
+    
+    
+    
+      
+      
+    
+    <a href="https://mastodon.energy/@CatalystCoop" target="_blank" rel="noopener me" title="mastodon.energy" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://bsky.app/profile/catalyst.coop" target="_blank" rel="noopener" title="bsky.app" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/catalyst-cooperative/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://opencollective.com/pudl" target="_blank" rel="noopener" title="Support us on Open Collective" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
+    </a>
+  
+</div>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Data
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Resources
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://data.catalyst.coop" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PUDL Data Viewer
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data_dictionaries/pudl_db.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PUDL Data Dictionary
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data_access.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Access
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="./index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PUDL Data Sources
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  PUDL Data Sources
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./censusdp1tract.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Census DP1 -- Profile of General Demographic Characteristics
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./censuspep.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Population Estimates Program's (PEP) Federal Information Processing Series (FIPS) Codes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./eiaapi.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  EIA Bulk API Data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./eia176.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  EIA Form 176 -- Annual Report of Natural and Supplemental Gas Supply and Disposition
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./eia191.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  EIA Form 191 -- Monthly Underground Natural Gas Storage Report
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./eia860.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  EIA Form 860 -- Annual Electric Generator Report
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./eia861.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  EIA Form 861 -- Annual Electric Power Industry Report
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./eia923.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  EIA Form 923 -- Power Plant Operations Report
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./eia930.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  EIA Form 930 -- Hourly and Daily Balancing Authority Operations Report
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./eiaaeo.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  EIA Annual Energy Outlook (AEO)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./epacamd_eia.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  EPA CAMD to EIA Power Sector Data Crosswalk
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./epacems.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  EPA Hourly Continuous Emission Monitoring System (CEMS)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./epamats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  EPA MATS -- Mercury and Air Toxics Standards
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./raw_ferc_data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Raw FERC Data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferc1.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FERC Form 1 -- Annual Report of Major Electric Utilities
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferc2.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FERC Form 2 -- Annual Report of Major Natural Gas Companies
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferc6.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FERC Form 6 -- Annual Report of Oil Pipeline Companies
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferc60.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FERC Form 60 -- Annual Report of Centralized Service Companies
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferc714.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FERC Form 714 -- Annual Electric Balancing Authority Area and Planning Area Report
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferceqr.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FERC Form 920 -- Electric Quarterly Report (EQR)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferccid.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FERC CID - Company Identifier Listing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./gridpathratoolkit.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  GridPath Resource Adequacy Toolkit Data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./nrelatb.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  NREL Annual Technology Baseline (ATB) for Electricity
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./phmsagas.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pipelines and Hazardous Materials Safety Administration (PHMSA) Annual Natural Gas Report
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./pudl.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The Public Utility Data Liberation (PUDL) Project
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./rus12.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  USDA RUS Form 12 -- Financial and Operating Report: Electric Power Supply
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./rus7.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  USDA RUS Form 7 -- Financial and Operating Report: Electric Distribution
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  U.S. Securities and Exchange Commission (SEC) Form 10-K
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="sec10k.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  U.S. Securities and Exchange Commission (SEC) Form 10-K
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#pudl-database-tables" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PUDL Database Tables
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#background" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Background
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Background">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#three-types-of-companies-and-three-record-linkages" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Three Types of Companies and Three Record Linkages
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-can-this-data-be-used-for" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What can this data be used for?
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-can-t-this-data-be-used-for" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What can't this data be used for?
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#data-available-through-pudl" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Data available through PUDL
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#who-submits-this-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Who submits this data?
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-does-the-original-data-look-like" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What does the original data look like?
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notable-irregularities" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Notable Irregularities
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Notable Irregularities">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#our-sec-10-k-dataset-is-not-currently-being-updated" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Our SEC 10-K dataset is not currently being updated
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#exhibit-21-subsidiaries-for-2018-2022-are-missing" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Exhibit 21 subsidiaries for 2018-2022 are missing
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#we-don-t-attempt-to-capture-nested-subsidiary-relationships" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        We don't attempt to capture nested subsidiary relationships
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#about-5-of-company-addresses-are-being-lost" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        About 5% of company addresses are being lost
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#industry-classifications-applied-to-companies-have-poor-coverage" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Industry classifications applied to companies have poor coverage
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#there-are-a-variety-of-issues-with-record-linkage" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        There are a variety of issues with record linkage
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="There are a variety of issues with record linkage">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-sec-10-k-filer-to-eia-utility-linkage-is-based-only-on-2023-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The SEC 10-K filer to EIA utility linkage is based only on 2023 data
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#matches-between-eia-utility-ids-and-sec-10-k-energy-companies-are-sparse" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Matches between EIA utility ids and SEC 10-K energy companies are sparse
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Matches between EIA utility ids and SEC 10-K energy companies are sparse">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#only-14-of-eia-utilities-are-linked-to-an-sec-10-k-filer-or-subsidiary" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Only 14% of EIA utilities are linked to an SEC 10-K filer or subsidiary
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#only-half-of-sec-filers-providing-electric-services-are-linked-to-eia-utilities" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Only half of SEC filers providing electric services are linked to EIA utilities
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-are-the-most-common-sic-codes-among-sec-filers-with-an-eia-match" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What are the most common SIC codes among SEC filers with an EIA match?
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-sic-codes-have-the-highest-match-rates" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What SIC codes have the highest match rates?
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#identification-of-subsidiary-companies-is-extremely-sparse" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Identification of subsidiary companies is extremely sparse
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#subsidiary-company-ids-lack-continuity-between-filings" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Subsidiary company IDs lack continuity between filings
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-fraction-of-a-subsidiary-owned-by-its-parent-is-rarely-reported" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The fraction of a subsidiary owned by its parent is rarely reported
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl-data-transformations" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PUDL Data Transformations
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./vcerare.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Vibrant Clean Energy Resource Adequacy Renewable Energy (RARE) Power Dataset
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./future_data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  High Priority Target Datasets
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../data_dictionaries/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Other Data Dictionaries
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../methodology/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Methodology
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../citations_media/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Citations & Media
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../LICENSE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Licensing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../code.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    
+  
+  
+  
+  
+    <a href="../autoapi/pudl/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API Reference
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release_notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Release Notes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#pudl-database-tables" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PUDL Database Tables
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#background" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Background
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Background">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#three-types-of-companies-and-three-record-linkages" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Three Types of Companies and Three Record Linkages
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-can-this-data-be-used-for" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What can this data be used for?
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-can-t-this-data-be-used-for" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What can't this data be used for?
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#data-available-through-pudl" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Data available through PUDL
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#who-submits-this-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Who submits this data?
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-does-the-original-data-look-like" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What does the original data look like?
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notable-irregularities" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Notable Irregularities
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Notable Irregularities">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#our-sec-10-k-dataset-is-not-currently-being-updated" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Our SEC 10-K dataset is not currently being updated
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#exhibit-21-subsidiaries-for-2018-2022-are-missing" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Exhibit 21 subsidiaries for 2018-2022 are missing
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#we-don-t-attempt-to-capture-nested-subsidiary-relationships" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        We don't attempt to capture nested subsidiary relationships
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#about-5-of-company-addresses-are-being-lost" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        About 5% of company addresses are being lost
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#industry-classifications-applied-to-companies-have-poor-coverage" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Industry classifications applied to companies have poor coverage
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#there-are-a-variety-of-issues-with-record-linkage" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        There are a variety of issues with record linkage
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="There are a variety of issues with record linkage">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-sec-10-k-filer-to-eia-utility-linkage-is-based-only-on-2023-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The SEC 10-K filer to EIA utility linkage is based only on 2023 data
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#matches-between-eia-utility-ids-and-sec-10-k-energy-companies-are-sparse" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Matches between EIA utility ids and SEC 10-K energy companies are sparse
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Matches between EIA utility ids and SEC 10-K energy companies are sparse">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#only-14-of-eia-utilities-are-linked-to-an-sec-10-k-filer-or-subsidiary" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Only 14% of EIA utilities are linked to an SEC 10-K filer or subsidiary
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#only-half-of-sec-filers-providing-electric-services-are-linked-to-eia-utilities" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Only half of SEC filers providing electric services are linked to EIA utilities
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-are-the-most-common-sic-codes-among-sec-filers-with-an-eia-match" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What are the most common SIC codes among SEC filers with an EIA match?
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-sic-codes-have-the-highest-match-rates" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What SIC codes have the highest match rates?
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#identification-of-subsidiary-companies-is-extremely-sparse" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Identification of subsidiary companies is extremely sparse
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#subsidiary-company-ids-lack-continuity-between-filings" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Subsidiary company IDs lack continuity between filings
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-fraction-of-a-subsidiary-owned-by-its-parent-is-rarely-reported" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The fraction of a subsidiary owned by its parent is rarely reported
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl-data-transformations" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PUDL Data Transformations
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../index.html" class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../data.html" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Data
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="./index.html" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    PUDL Data Sources
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="u-s-securities-and-exchange-commission-sec-form-10-k">U.S. Securities and Exchange Commission (SEC) Form 10-K<a class="headerlink" href="#u-s-securities-and-exchange-commission-sec-form-10-k" title="Permanent link">&para;</a></h1>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Source URL</strong></td>
+<td><a href="https://www.sec.gov/search-filings/edgar-application-programming-interfaces">https://www.sec.gov/search-filings/edgar-application-programming-interfaces</a></td>
+</tr>
+<tr>
+<td><strong>Source Description</strong></td>
+<td>The SEC Form 10-K is an annual report required by the U.S. Securities and Exchange Commission (SEC), that gives a comprehensive summary of a company's financial performance.</td>
+</tr>
+<tr>
+<td><strong>Download Size</strong></td>
+<td>178 MB</td>
+</tr>
+<tr>
+<td><strong>Temporal Coverage</strong></td>
+<td>1993-2023</td>
+</tr>
+<tr>
+<td><strong>PUDL Code</strong></td>
+<td><code>sec10k</code></td>
+</tr>
+<tr>
+<td><strong>Unprocessed Source Data Archive</strong></td>
+<td><a href="https://doi.org/10.5281/zenodo.15161693">10.5281/zenodo.15161693</a></td>
+</tr>
+<tr>
+<td><strong>Issues</strong></td>
+<td><a href="https://github.com/catalyst-cooperative/pudl/issues?utf8=%E2%9C%93&amp;q=is%3Aissue+is%3Aopen+label%3Asec10k">Open U.S. Securities and Exchange Commission (SEC) Form 10-K issues</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="pudl-database-tables">PUDL Database Tables<a class="headerlink" href="#pudl-database-tables" title="Permanent link">&para;</a></h2>
+<p>We've segmented the processed data into the following normalized data tables.
+Clicking on the links will show you a description of the table as well as
+the names and descriptions of each of its fields.</p>
+<p>All tables that list this data source as an input are included, so a table that
+combines several sources appears on the page for each of them.</p>
+<p>Tables are grouped by processing stage. <code>core_</code> tables are cleaned and normalized
+data, and <code>out_</code> tables are denormalized outputs built from them. <code>_core_</code> tables
+are works in progress: they have defined schemas and dtypes and some cleaning and
+standardization, but haven't yet been normalized or had the entities they describe
+reconciled. Some, like the <code>forensics</code> tables, mainly support analysis of the raw
+data.</p>
+<details class="note">
+<summary>Core tables (7)</summary>
+<table>
+<thead>
+<tr>
+<th>Data Dictionary</th>
+<th>Browse Online</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../data_dictionaries/pudl_db.html#core-sec10k-assn-exhibit-21-subsidiaries-and-eia-utilities"><code>core_sec10k__assn_exhibit_21_subsidiaries_and_eia_utilities</code></a></td>
+<td><a href="https://data.catalyst.coop/preview/pudl/core_sec10k__assn_exhibit_21_subsidiaries_and_eia_utilities">Preview</a></td>
+</tr>
+<tr>
+<td><a href="../data_dictionaries/pudl_db.html#core-sec10k-assn-exhibit-21-subsidiaries-and-filers"><code>core_sec10k__assn_exhibit_21_subsidiaries_and_filers</code></a></td>
+<td><a href="https://data.catalyst.coop/preview/pudl/core_sec10k__assn_exhibit_21_subsidiaries_and_filers">Preview</a></td>
+</tr>
+<tr>
+<td><a href="../data_dictionaries/pudl_db.html#core-sec10k-assn-sec10k-filers-and-eia-utilities"><code>core_sec10k__assn_sec10k_filers_and_eia_utilities</code></a></td>
+<td><a href="https://data.catalyst.coop/preview/pudl/core_sec10k__assn_sec10k_filers_and_eia_utilities">Preview</a></td>
+</tr>
+<tr>
+<td><a href="../data_dictionaries/pudl_db.html#core-sec10k-changelog-company-name"><code>core_sec10k__changelog_company_name</code></a></td>
+<td><a href="https://data.catalyst.coop/preview/pudl/core_sec10k__changelog_company_name">Preview</a></td>
+</tr>
+<tr>
+<td><a href="../data_dictionaries/pudl_db.html#core-sec10k-quarterly-company-information"><code>core_sec10k__quarterly_company_information</code></a></td>
+<td><a href="https://data.catalyst.coop/preview/pudl/core_sec10k__quarterly_company_information">Preview</a></td>
+</tr>
+<tr>
+<td><a href="../data_dictionaries/pudl_db.html#core-sec10k-quarterly-exhibit-21-company-ownership"><code>core_sec10k__quarterly_exhibit_21_company_ownership</code></a></td>
+<td><a href="https://data.catalyst.coop/preview/pudl/core_sec10k__quarterly_exhibit_21_company_ownership">Preview</a></td>
+</tr>
+<tr>
+<td><a href="../data_dictionaries/pudl_db.html#core-sec10k-quarterly-filings"><code>core_sec10k__quarterly_filings</code></a></td>
+<td><a href="https://data.catalyst.coop/preview/pudl/core_sec10k__quarterly_filings">Preview</a></td>
+</tr>
+</tbody>
+</table>
+</details>
+<details class="note">
+<summary>Output tables (4)</summary>
+<table>
+<thead>
+<tr>
+<th>Data Dictionary</th>
+<th>Browse Online</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../data_dictionaries/pudl_db.html#out-sec10k-changelog-company-name"><code>out_sec10k__changelog_company_name</code></a></td>
+<td><a href="https://data.catalyst.coop/preview/pudl/out_sec10k__changelog_company_name">Preview</a></td>
+</tr>
+<tr>
+<td><a href="../data_dictionaries/pudl_db.html#out-sec10k-parents-and-subsidiaries"><code>out_sec10k__parents_and_subsidiaries</code></a></td>
+<td><a href="https://data.catalyst.coop/preview/pudl/out_sec10k__parents_and_subsidiaries">Preview</a></td>
+</tr>
+<tr>
+<td><a href="../data_dictionaries/pudl_db.html#out-sec10k-quarterly-company-information"><code>out_sec10k__quarterly_company_information</code></a></td>
+<td><a href="https://data.catalyst.coop/preview/pudl/out_sec10k__quarterly_company_information">Preview</a></td>
+</tr>
+<tr>
+<td><a href="../data_dictionaries/pudl_db.html#out-sec10k-quarterly-filings"><code>out_sec10k__quarterly_filings</code></a></td>
+<td><a href="https://data.catalyst.coop/preview/pudl/out_sec10k__quarterly_filings">Preview</a></td>
+</tr>
+</tbody>
+</table>
+</details>
+<h2 id="background">Background<a class="headerlink" href="#background" title="Permanent link">&para;</a></h2>
+<p>The <a href="https://en.wikipedia.org/wiki/Form_10-K">SEC Form 10-K</a> includes detailed financial
+statements for publicly listed US companies. Most of this data is available in the
+structured, machine-readable <a href="https://en.wikipedia.org/wiki/XBRL">XBRL (eXtensible Business Reporting
+Language)</a> format. However, some common attachments
+to the 10-K have not been integrated into the XBRL reporting and are available only as
+unstructured PDFs or HTML.</p>
+<p>Our main interest in the SEC Form 10-K is providing better access to some of that
+unstructured data, primarily an attachment called Exhibit 21 which reports "Subsidiaries
+of the Registrant" as described in <a href="https://www.law.cornell.edu/cfr/text/17/229.601">17 CFR §
+229.601</a>:</p>
+<p>List all subsidiaries of the registrant, the state or other jurisdiction of
+incorporation or organization of each, and the names under which such subsidiaries do
+business. This list may be incorporated by reference from a document which includes a
+complete and accurate list.</p>
+<p>This data is relevant to the US energy system and the transition away from fossil fuels
+because electricity and natural gas utility holding companies often have complex
+ownership relationships that tie together the economic and political interests of many
+nested parent and subsidiary companies. Without understanding that network of
+relationships, it is hard to understand the incentives driving the behavior of
+individual utilities.</p>
+<p>In order to link this subsidiary company information to other datasets we also need
+contextual information about the SEC 10-K filings they are part of and the companies
+submitting those filings.</p>
+<p>In 2024 we captured a snapshot of the raw HTML of the SEC 10-K filings from the SEC's
+EDGAR database, including the Exhibit 21 attachments. We extract two kinds of data from
+this raw data source: metadata about the filing companies and filing itself, and
+ownership data about the company's subsidiaries.</p>
+<p>First, metadata related to each filing and the companies associated with the filing was
+parsed out of the plaintext headers of the HTML documents. While the headers are not
+necessarily intended to be machine readable, they are highly structured. From them, we
+compile a database of all SEC 10-K filings and the companies involved.</p>
+<p>Each filing has a single company that is the primary filer, and the filing is associated
+with their <a href="https://www.sec.gov/search-filings/cik-lookup">Central Index Key</a> (CIK) -- a
+persistent company identifier assigned by the SEC that is more durable and standardized
+than the company name. The <code>core_sec10k</code> tables derived from the headers provide the
+context that's necessary to link the subsidiary company information extracted from
+Exhibit 21 to other sets of companies, including the SEC 10-K filers themselves, as well
+as companies that file the EIA Form 860.</p>
+<p>Second, we wrote <a href="https://github.com/catalyst-cooperative/mozilla-sec-eia">a machine learning
+pipeline</a> to extract structured
+tabular data from the unstructured Exhibit 21 attachments. This includes an ID
+indicating what filing the attachment was part of, the subsidiary company name and
+location, and in some cases, the fraction of the subsidiary that is owned by the parent
+company making the filing.</p>
+<h3 id="three-types-of-companies-and-three-record-linkages">Three Types of Companies and Three Record Linkages<a class="headerlink" href="#three-types-of-companies-and-three-record-linkages" title="Permanent link">&para;</a></h3>
+<p>There are three sets of companies referenced in the SEC 10-K tables in PUDL. These
+categories are not exclusive.</p>
+<ul>
+<li><strong>SEC 10-K Filers:</strong> any company associated with a <code>central_index_key</code>. These
+    companies appear both as the primary filers of a filing, and in the list of
+    additional filers found in the filing headers.</li>
+<li><strong>Exhibit 21 Subsidiaries:</strong> identified by name and location in the Exhibit 21
+    attachment.</li>
+<li><strong>EIA Utiliites:</strong> Companies that report the <a href="eia860.html">EIA Form 860</a> and which are
+    identified by <code>utility_id_eia</code> in the PUDL database.</li>
+</ul>
+<p>The same company can file its own SEC 10-K, appear as a subsidiary company in another
+company's SEC 10-K Exhibit 21, and be a utility that reports its generation to EIA. The
+challenge of integrating the SEC 10-K into PUDL is linking these three types of entities
+to each other when they refer to the same company. We attempt to make all three possible
+linkages among these entities, prioritizing precision over recall: we only include
+high-confidence links.</p>
+<ul>
+<li>Based on company names, addresses, and other information we use
+    <a href="https://github.com/moj-analytical-services/splink">Splink</a> to predict a record
+    linkage between the universe of SEC 10-K Filers and EIA Utilities. Both the SEC 10-K
+    and EIA datasets are relatively rich in the details they include about each company,
+    which increases the options we have for making high-coverage, high-accuracy links.</li>
+<li>Based on standardized company names and incorporation locations, we try to link each
+    Exhibit 21 Subsidiary to a corresponding SEC 10-K Filer. This linkage is sparse
+    because we have so little information about the subsidiary. It is likely that
+    additional links exist, but we do not have enough evidence to confirm them.</li>
+<li>Similarly, we try to link any remaining Exhibit 21 Subsidiaries (those without an
+    SEC 10-K link) to corresponding EIA Utilities, based on company name. This linkage
+    is also sparse.</li>
+</ul>
+<p>For more details on how these record linkages are done and how the Exhibit 21 data is
+extracted, see
+<a href="../methodology/sec10k_modeling.html">SEC 10-K Ownership Data Extraction Modeling</a>.</p>
+<h3 id="what-can-this-data-be-used-for">What can this data be used for?<a class="headerlink" href="#what-can-this-data-be-used-for" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Linking companies that file SEC 10-K to EIA Utilities. 50-60% of SEC 10-K filers
+    that identify primarily as providing electric services are matched to an EIA Utility
+    ID. This is especially useful for making transitive links for subsidiary companies
+    that couldn't be matched to an EIA Utility based on the company name in the
+    subsidiary record, but <em>were</em> matched to an SEC 10-K filer with a Central Index Key
+    (CIK), and the additional information associated with the CIK made it possible to
+    link to an EIA Utility.</li>
+<li>Tracking changes in SEC 10-K company name, address, and other attributes such as
+    taxpayer ID and industrial classification over time. This is especially useful in
+    entity matching to other datasets where finding historical matches, and not just
+    matches to a company's current name and associated information, is needed.</li>
+<li>Case studies of a particular owner company, where subsidiaries are tracked over
+    time.</li>
+<li>Case studies of a particular subsidiary company <em>with a well-behaved name</em>, where
+    ownership is tracked over time. We don't have a way to link subsidiary records
+    across name changes or variations in spelling between filings, so this is dependent
+    solely on successful name lookups.</li>
+</ul>
+<h3 id="what-can-t-this-data-be-used-for">What can't this data be used for?<a class="headerlink" href="#what-can-t-this-data-be-used-for" title="Permanent link">&para;</a></h3>
+<p>We encountered substantial challenges in working with this dataset, and many use cases
+we had hoped to support are not possible or severely limited. See the Irregularities
+section below for a full listing, but notably, this dataset is not appropriate for:</p>
+<ul>
+<li>Programmatic or bulk tracking of subsidiary ownership over time. Because subsidiary
+    company IDs are specific to each parent company filing, it is not possible to link
+    subsidiary records across name changes or variations in spelling between filings, in
+    aggregate.</li>
+<li>Tracking ownership percentages over time. An explicit percentage is only rarely
+    reported, and our extraction pipeline did not track unstructured statements like
+    "all subsidiaries are wholly owned."</li>
+<li>Confidently linking subsidiary companies to EIA Utilities. This linkage requires
+    either a decent name match between the subsidiary and the EIA Utility, or two layers
+    of matching, first between the subsidiary name/location and the database of SEC 10-K
+    filers, and second between the SEC 10-K filers and the EIA Utilities.</li>
+</ul>
+<h3 id="data-available-through-pudl">Data available through PUDL<a class="headerlink" href="#data-available-through-pudl" title="Permanent link">&para;</a></h3>
+<p>PUDL includes data extracted from a 2024 snapshot of quarterly SEC 10-K filings going
+back to 1995. Exhibit 21 attachments reporting subsidiary relationships are included for
+most filings, with the exception of Q1 filings from 2018-2022 (see Irregularities
+below).</p>
+<p>If you are interested in PUDL integrating updates to this data on an ongoing basis, get
+in touch with us!</p>
+<h3 id="who-submits-this-data">Who submits this data?<a class="headerlink" href="#who-submits-this-data" title="Permanent link">&para;</a></h3>
+<p>Any US company with more than $10,000,000 in assets and more than 2000 shareholders must
+file the SEC 10-K. This means the vast majority of respondents are not related to the
+energy sector at all, and many smaller wholly owned subsidiary companies may not be
+required to file their own SEC 10-K.</p>
+<h3 id="what-does-the-original-data-look-like">What does the original data look like?<a class="headerlink" href="#what-does-the-original-data-look-like" title="Permanent link">&para;</a></h3>
+<p>The SEC filing database is called EDGAR. The agency provides an <a href="https://www.sec.gov/search-filings">online search
+interface</a> for all filings back to 2001 as well as
+<a href="https://www.sec.gov/search-filings/edgar-application-programming-interfaces">a REST
+API</a> and
+<a href="https://www.sec.gov/about/rss-feeds">several RSS feeds</a> that can go back a bit farther.
+EDGAR is the original source of all of the SEC 10-K data in PUDL.</p>
+<p>The original data is a collection of HTML documents with custom plaintext SEC headers.
+The PUDL output tables contain a field <code>source_url</code> which points to these original
+documents as plain text on the SEC website. <a href="https://www.sec.gov/Archives/edgar/data/1058624/0001104659-09-021814.txt">See this filing as an
+example</a>.</p>
+<h2 id="notable-irregularities">Notable Irregularities<a class="headerlink" href="#notable-irregularities" title="Permanent link">&para;</a></h2>
+<p>This dataset is a work in progress, and has several known issues, some of which can be
+easily addressed if we are able to secure additional resources. Other issues are more
+inherent in the dataset.</p>
+<h3 id="our-sec-10-k-dataset-is-not-currently-being-updated">Our SEC 10-K dataset is not currently being updated<a class="headerlink" href="#our-sec-10-k-dataset-is-not-currently-being-updated" title="Permanent link">&para;</a></h3>
+<p>Unlike almost all of the the other datasets that feed into PUDL, we are not currently
+updating the underlying SEC 10-K data and generating new outputs on a regular basis. We
+do not currently have dedicated funding to run this pipeline or for its ongoing
+maintenance.</p>
+<h3 id="exhibit-21-subsidiaries-for-2018-2022-are-missing">Exhibit 21 subsidiaries for 2018-2022 are missing<a class="headerlink" href="#exhibit-21-subsidiaries-for-2018-2022-are-missing" title="Permanent link">&para;</a></h3>
+<p>Due to an error while running the Exhibit 21 extraction pipeline, no subsidiaries were
+captured from the Q1 filings for 2018-2022. Approximately 80% of companies make their
+annual SEC 10-K filings in Q1, so this results in a substantial data gap in those years
+which may also affect the quality of the record linkage. See issue <a class="magiclink magiclink-github magiclink-issue" href="https://github.com/catalyst-cooperative/pudl/issues/4165" title="GitHub Issue: catalyst-cooperative/pudl #4165">#4165</a> and PR <a class="magiclink magiclink-github magiclink-pull" href="https://github.com/catalyst-cooperative/pudl/pull/4134" title="GitHub Pull Request: catalyst-cooperative/pudl #4134">!4134</a>.
+We should be able to fill in these gaps by re-running the extraction pipeline.</p>
+<h3 id="we-don-t-attempt-to-capture-nested-subsidiary-relationships">We don't attempt to capture nested subsidiary relationships<a class="headerlink" href="#we-don-t-attempt-to-capture-nested-subsidiary-relationships" title="Permanent link">&para;</a></h3>
+<p>Exhibit 21 attachments often present subsidiary relationships in a nested format, using
+indentation to indicate ownership hierarchies. Our dataset does not attempt to capture
+this nested structure directly. Instead, if an Exhibit 21 lists multiple layers of
+subsidiaries, we extract all subsidiaries as direct children of the parent company that
+filed the Exhibit 21. In practice, many of the intermediate subsidiaries also file their
+own 10-K reports, where they list their own subsidiaries, and which can be used to infer
+the full ownership hierarchy.</p>
+<h3 id="about-5-of-company-addresses-are-being-lost">About 5% of company addresses are being lost<a class="headerlink" href="#about-5-of-company-addresses-are-being-lost" title="Permanent link">&para;</a></h3>
+<p>A bug in our extraction of company information from the plaintext headers of the SEC
+10-K filings meant that we were unable to associate about 5% of the reported company
+mailing addresses with the other reported company information, which may have slightly
+impacted the quality of the record linkage to EIA Utilities and leads to more null
+values in those fields than would be observed in the source data. See issue <a class="magiclink magiclink-github magiclink-issue" href="https://github.com/catalyst-cooperative/pudl/issues/4165" title="GitHub Issue: catalyst-cooperative/pudl #4165">#4165</a> and PR <a class="magiclink magiclink-github magiclink-pull" href="https://github.com/catalyst-cooperative/pudl/pull/4134" title="GitHub Pull Request: catalyst-cooperative/pudl #4134">!4134</a>.
+This bug has been fixed, and the lost addresses can be recovered by re-running the
+upstream extraction.</p>
+<h3 id="industry-classifications-applied-to-companies-have-poor-coverage">Industry classifications applied to companies have poor coverage<a class="headerlink" href="#industry-classifications-applied-to-companies-have-poor-coverage" title="Permanent link">&para;</a></h3>
+<p>A couple of the most useful fields in the SEC 10-K company information are
+<code>industry_id_sic</code> and <code>industry_name_sic</code> which indicate what sector the company is part
+of. However, both columns contain significant numbers of null values.</p>
+<h3 id="there-are-a-variety-of-issues-with-record-linkage">There are a variety of issues with record linkage<a class="headerlink" href="#there-are-a-variety-of-issues-with-record-linkage" title="Permanent link">&para;</a></h3>
+<h4 id="the-sec-10-k-filer-to-eia-utility-linkage-is-based-only-on-2023-data">The SEC 10-K filer to EIA utility linkage is based only on 2023 data<a class="headerlink" href="#the-sec-10-k-filer-to-eia-utility-linkage-is-based-only-on-2023-data" title="Permanent link">&para;</a></h4>
+<p>Due to memory constraints, the statistical record linkage used to associate the SEC's
+<code>central_index_key</code> with the EIA's <code>utility_id_eia</code> was only run on 2023 data. This
+means companies that do not appear in the 2023 data have not been linked. With
+additional funding, we should be able to revise the pipeline to run the linkage across
+all years of data.</p>
+<h4 id="matches-between-eia-utility-ids-and-sec-10-k-energy-companies-are-sparse">Matches between EIA utility ids and SEC 10-K energy companies are sparse<a class="headerlink" href="#matches-between-eia-utility-ids-and-sec-10-k-energy-companies-are-sparse" title="Permanent link">&para;</a></h4>
+<h6 id="only-14-of-eia-utilities-are-linked-to-an-sec-10-k-filer-or-subsidiary">Only 14% of EIA utilities are linked to an SEC 10-K filer or subsidiary<a class="headerlink" href="#only-14-of-eia-utilities-are-linked-to-an-sec-10-k-filer-or-subsidiary" title="Permanent link">&para;</a></h6>
+<p>Ideally, the link from EIA to SEC would have high coverage: most companies with EIA ids
+would have a link to either a parent or a subsidiary company listed in the SEC 10-K.</p>
+<p>As of PUDL release v2025.9.1, only 2,308 out of 16,636 utilities with EIA ids have been
+identified in the SEC data; just under 14%. While these are all high-confidence matches,
+this connection between SEC and EIA may not have high enough coverage to support many
+desired use cases.</p>
+<table>
+<thead>
+<tr>
+<th>EIA utility IDs</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All</td>
+<td>16,636</td>
+</tr>
+<tr>
+<td>Mapped to an SEC 10-K filer (with Central Index Key)</td>
+<td>529</td>
+</tr>
+<tr>
+<td>Mapped to an SEC 10-K subsidiary (without Central Index Key)</td>
+<td>1,779</td>
+</tr>
+</tbody>
+</table>
+<p>Maps to an SEC 10-K filer central index key are more trustworthy, since the data we have
+about filers is significantly richer than the data we have about subsidiaries who don't
+themselves file.</p>
+<h6 id="only-half-of-sec-filers-providing-electric-services-are-linked-to-eia-utilities">Only half of SEC filers providing electric services are linked to EIA utilities<a class="headerlink" href="#only-half-of-sec-filers-providing-electric-services-are-linked-to-eia-utilities" title="Permanent link">&para;</a></h6>
+<p>Ideally, we would also like the inverse link to have high coverage: most SEC companies
+that are clearly utilities would have a link to their associated EIA utility id.</p>
+<p>This is a little trickier to evaluate. SEC filers use a four-digit Standard Industrial
+Classification (SIC) code to identify the company's primary industry. The SICs for
+electric services (4911 and 4931) have a very high proportion of utility companies, but
+there are a large number of smaller utility companies that file under SICs outside the
+electric services group. We see SICs as unexpected as computer storage devices, nursing
+facilities, and real estate among our -- high-confidence! -- matches to EIA utilities.</p>
+<p>If we want to know how many utility-like SEC companies have a match, we can approach it
+from two angles:</p>
+<ul>
+<li>Do most matches occur in utility-like industries? --&gt; What are the most common SIC
+    codes among matches?</li>
+<li>Do most utility-like industries have good match coverage? --&gt; What SIC codes have
+    the highest match rates?</li>
+</ul>
+<h5 id="what-are-the-most-common-sic-codes-among-sec-filers-with-an-eia-match">What are the most common SIC codes among SEC filers with an EIA match?<a class="headerlink" href="#what-are-the-most-common-sic-codes-among-sec-filers-with-an-eia-match" title="Permanent link">&para;</a></h5>
+<p>As of PUDL release v2025.9.1, the two most common SIC codes among SEC filers matched to
+EIA utility ids are for electric services (4911 or 4931). These two codes cover just
+under 60% of all SEC filers, from any industry, having an EIA match. A very long tail of
+low-incidence SIC codes covers the remaining 40% of the matches; see some of the more
+common ones in the table below.</p>
+<p><strong>Top 10 SICs by frequency within EIA-matched SEC filers</strong></p>
+<table>
+<thead>
+<tr>
+<th>Standard Industrial Code (SIC)</th>
+<th>All filings reporting this SIC</th>
+<th>Matches reporting this SIC</th>
+<th>Percent of all filings using this SIC</th>
+<th>Percent of all matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4911 electric services</td>
+<td>11788</td>
+<td>6889</td>
+<td>58%</td>
+<td>46%</td>
+</tr>
+<tr>
+<td>4931 electric &amp; other services combined</td>
+<td>4057</td>
+<td>2104</td>
+<td>52%</td>
+<td>14%</td>
+</tr>
+<tr>
+<td>6798 real estate investment trusts</td>
+<td>10344</td>
+<td>413</td>
+<td>4%</td>
+<td>2.7%</td>
+</tr>
+<tr>
+<td>6189 asset-backed securities</td>
+<td>29750</td>
+<td>374</td>
+<td>1.3%</td>
+<td>2.5%</td>
+</tr>
+<tr>
+<td>1311 crude petroleum &amp; natural gas</td>
+<td>8888</td>
+<td>227</td>
+<td>2.6%</td>
+<td>1.5%</td>
+</tr>
+<tr>
+<td>2621 paper mills</td>
+<td>453</td>
+<td>184</td>
+<td>41%</td>
+<td>1.2%</td>
+</tr>
+<tr>
+<td>2834 pharmaceutical preparations</td>
+<td>10418</td>
+<td>177</td>
+<td>1.7%</td>
+<td>1.2%</td>
+</tr>
+<tr>
+<td>4991 cogeneration services &amp; small power producers</td>
+<td>238</td>
+<td>129</td>
+<td>54%</td>
+<td>0.86%</td>
+</tr>
+<tr>
+<td>4922 natural gas transmission</td>
+<td>1222</td>
+<td>123</td>
+<td>10%</td>
+<td>0.82%</td>
+</tr>
+<tr>
+<td>4961 steam &amp; air conditioning supply</td>
+<td>1548</td>
+<td>123</td>
+<td>7.9%</td>
+<td>0.82%</td>
+</tr>
+</tbody>
+</table>
+<h5 id="what-sic-codes-have-the-highest-match-rates">What SIC codes have the highest match rates?<a class="headerlink" href="#what-sic-codes-have-the-highest-match-rates" title="Permanent link">&para;</a></h5>
+<p>As of PUDL release v2025.9.1, the SIC codes where the majority of companies have a match
+to EIA utilities are for electric services (4911, 4991, 4931) and paperboard mills
+(2631).</p>
+<p>We currently match 57% of companies reporting an SIC code for electric services to an
+EIA Utility id. However, inspection of the unmatched SEC 10-K filers reporting these SIC
+codes suggests that nearly all of them ought to be EIA 860/923 respondents. With further
+refinement the match rate in these SIC codes can likely be improved, given the richeness
+of both the EIA and SEC filer datasets.</p>
+<p>Other SIC categories where we have relatively high match rates are in the table below.</p>
+<p><strong>Top 10 SICs by match rate</strong></p>
+<table>
+<thead>
+<tr>
+<th>Standard Industrial Code (SIC)</th>
+<th>All filings reporting this SIC</th>
+<th>Matches reporting this SIC</th>
+<th>Percent of all filings reporting this SIC</th>
+<th>Percent of all matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4911 electric services</td>
+<td>11788</td>
+<td>6889</td>
+<td>58%</td>
+<td>46%</td>
+</tr>
+<tr>
+<td>2631 paperboard mills</td>
+<td>223</td>
+<td>121</td>
+<td>54%</td>
+<td>0.8%</td>
+</tr>
+<tr>
+<td>4991 cogeneration services &amp; small power producers</td>
+<td>238</td>
+<td>129</td>
+<td>54%</td>
+<td>0.86%</td>
+</tr>
+<tr>
+<td>4931 electric &amp; other services combined</td>
+<td>4057</td>
+<td>2104</td>
+<td>52%</td>
+<td>14%</td>
+</tr>
+<tr>
+<td>2621 paper mills</td>
+<td>453</td>
+<td>184</td>
+<td>41%</td>
+<td>1.2%</td>
+</tr>
+<tr>
+<td>2600 papers &amp; allied products</td>
+<td>40</td>
+<td>16</td>
+<td>40%</td>
+<td>0.11%</td>
+</tr>
+<tr>
+<td>2650 paperboard containers &amp; boxes</td>
+<td>288</td>
+<td>99</td>
+<td>34%</td>
+<td>0.66%</td>
+</tr>
+<tr>
+<td>3011 tires and inner tubes</td>
+<td>115</td>
+<td>31</td>
+<td>27%</td>
+<td>0.21%</td>
+</tr>
+<tr>
+<td>3760 guided missiles &amp; space vehicles &amp; parts</td>
+<td>157</td>
+<td>42</td>
+<td>27%</td>
+<td>0.28%</td>
+</tr>
+<tr>
+<td>2511 wood household furniture, (no upholstered)</td>
+<td>150</td>
+<td>35</td>
+<td>23%</td>
+<td>0.23%</td>
+</tr>
+</tbody>
+</table>
+<h4 id="identification-of-subsidiary-companies-is-extremely-sparse">Identification of subsidiary companies is extremely sparse<a class="headerlink" href="#identification-of-subsidiary-companies-is-extremely-sparse" title="Permanent link">&para;</a></h4>
+<p>As of PUDL release v2025.9.1, less than 2% of all subsidiary records have a match to an
+SEC 10-K filer. The percentage of subsidiary records that have matches varies by year.
+From 1994 to 2011, this percentage ranged from 1.2% to 4.3%. From 2012 on, this
+percentage was much more stable, ranging only from 1.0% to 1.3%. This is not necessarily
+bad -- many subsidiary companies may not be large enough to be required to file a 10-K --
+but spot checks have shown many instances where a match we missed can easily be found by
+hand. Again, we retain only high-confidence matches, so minor variations in the spelling
+of the company name can cause a match to be excluded from the results. This is
+particularly visible in cases where a match is missing from one or more years in an
+otherwise-contiguous span; see "Subsidiary company IDs lack continuity between filings"
+below.</p>
+<p>The match rate is significantly better, but still low, within the electricity services
+Standard Industrial Classification (SIC) codes 4911 and 4931: 12% overall, and steadily
+increasing from under 4% in 1994 to nearly 20% in 2023.</p>
+<h4 id="subsidiary-company-ids-lack-continuity-between-filings">Subsidiary company IDs lack continuity between filings<a class="headerlink" href="#subsidiary-company-ids-lack-continuity-between-filings" title="Permanent link">&para;</a></h4>
+<p>No meaningful company ID is reported for subsidiaries that appear in the Exhibit 21
+attachments. We construct an ad-hoc ID for each subsidiary record by concatenating the
+Central Index Key (CIK) of the main filer (the parent company) with the name and
+location of the subsidiary company as observed in the Exhibit 21 attachment. However:</p>
+<ul>
+<li>the same subsidiary company can appear in the filings from multiple parent
+    companies,</li>
+<li>locations are reported in a variety of formats, and</li>
+<li>subsidiary company names do not always use the same spelling or abbreviations.</li>
+</ul>
+<p>This means that if a subsidiary company is reported under more than one parent company,
+it is guaranteed to be assigned a different ID in each of them. Unless a subsidiary has
+also been associated with its own SEC CIK or EIA utility ID, we cannot programmatically
+determine how the same company is connected to multiple parents. Given how little
+information we have about each subsidiary, it will be difficult to generate
+authoritiative IDs that can be applied across filings from different parent companies.</p>
+<p>Because subsidiary names and locations may be reported differently from year to year
+even within the same parent company's filings, we can't authoritatively track changes in
+those parent-subsidiary relationships through time. It is likely however that we can
+better standardize names and improve the temporal continuity of these IDs by analyzing
+the set of subsidiaries that appear under a given filer each year.</p>
+<h4 id="the-fraction-of-a-subsidiary-owned-by-its-parent-is-rarely-reported">The fraction of a subsidiary owned by its parent is rarely reported<a class="headerlink" href="#the-fraction-of-a-subsidiary-owned-by-its-parent-is-rarely-reported" title="Permanent link">&para;</a></h4>
+<p>In most cases, no ownership fraction is reported in the structured portions of Exhibit
+21, so we cannot state confidently how much of each subsidiary the parent company owns.
+When ownership fractions are not included, it's very common for an Exhibit 21 to include
+language that all subsidiaries are wholly owned by the parent, but our existing model
+does not detect when this information is present.</p>
+<h2 id="pudl-data-transformations">PUDL Data Transformations<a class="headerlink" href="#pudl-data-transformations" title="Permanent link">&para;</a></h2>
+<p>To see the transformations applied to the data in each table, you can read the
+docstrings for <a class="autorefs autorefs-internal" href="../autoapi/pudl/transform/sec10k.html#pudl.transform.sec10k"><code>pudl.transform.sec10k</code></a> created for each table's
+respective transform function.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="./rus7.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: USDA RUS Form 7 -- Financial and Operating Report: Electric Distribution">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                USDA RUS Form 7 -- Financial and Operating Report: Electric Distribution
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="./vcerare.html" class="md-footer__link md-footer__link--next" aria-label="Next: Vibrant Clean Energy Resource Adequacy Renewable Energy (RARE) Power Dataset">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Vibrant Clean Energy Resource Adequacy Renewable Energy (RARE) Power Dataset
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      &copy; 2016-2026 Catalyst Cooperative, CC-BY-4.0
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/catalyst-cooperative/pudl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+      
+    
+    
+    
+      
+      
+    
+    <a href="https://mastodon.energy/@CatalystCoop" target="_blank" rel="noopener me" title="mastodon.energy" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://bsky.app/profile/catalyst.coop" target="_blank" rel="noopener" title="bsky.app" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/catalyst-cooperative/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://opencollective.com/pudl" target="_blank" rel="noopener" title="Support us on Open Collective" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+          
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.code.annotate","content.code.copy","content.code.select","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.path","navigation.prune","navigation.tabs","navigation.top","navigation.tracking","search.highlight","toc.follow"],"redirect":"../redirect.json","search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+        <script src="../_static/version-switcher.js"></script>
+      
+        <script src="../_static/diagram-zoom.js"></script>
+      
+    
+  </body>
+</html>

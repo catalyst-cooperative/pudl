@@ -1,0 +1,4527 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head><meta name="robots" content="noindex">
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The Public Utility Data Liberation Project (PUDL) cleans, integrates, and standardizes some of the most widely used public energy data in the US.">
+      
+      
+        <meta name="author" content="Catalyst Cooperative">
+      
+      
+        <link rel="canonical" href="https://docs.catalyst.coop/pudl/en/zensical-preview/data_dictionaries/ferc6_schedules_accounts.html">
+      
+      
+      
+        <link rel="describedby" href="../llms.txt">
+        
+          <link rel="alternate" type="text/markdown" href="./ferc6_schedules_accounts.md">
+        
+      
+      
+        <link rel="prev" href="./ferc2_schedules_accounts.html">
+      
+      
+        <link rel="next" href="./ferc60_schedules_accounts.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../_static/favicon.ico">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>FERC Form 6 Schedules and Accounts - PUDL</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../_static/custom.css">
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="PUDL" class="md-header__button md-logo" aria-label="PUDL" data-md-component="logo">
+      
+  <img src="../_static/catalyst_logo-200x200.png" alt="PUDL">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            PUDL
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              FERC Form 6 Schedules and Accounts
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/catalyst-cooperative/pudl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+      
+    
+    
+    
+      
+      
+    
+    <a href="https://mastodon.energy/@CatalystCoop" target="_blank" rel="noopener me" title="mastodon.energy" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://bsky.app/profile/catalyst.coop" target="_blank" rel="noopener" title="bsky.app" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/catalyst-cooperative/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://opencollective.com/pudl" target="_blank" rel="noopener" title="Support us on Open Collective" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../index.html" class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../data.html" class="md-tabs__link">
+          
+  
+  Data
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../code.html" class="md-tabs__link">
+          
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+    
+    
+    
+    
+      
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../autoapi/pudl/index.html" class="md-tabs__link">
+          
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../release_notes.html" class="md-tabs__link">
+        
+  
+  Release Notes
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="PUDL" class="md-nav__button md-logo" aria-label="PUDL" data-md-component="logo">
+      
+  <img src="../_static/catalyst_logo-200x200.png" alt="PUDL">
+
+    </a>
+    PUDL
+  </label>
+  
+    <div class="md-nav__source">
+      
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/catalyst-cooperative/pudl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+      
+    
+    
+    
+      
+      
+    
+    <a href="https://mastodon.energy/@CatalystCoop" target="_blank" rel="noopener me" title="mastodon.energy" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://bsky.app/profile/catalyst.coop" target="_blank" rel="noopener" title="bsky.app" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/catalyst-cooperative/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://opencollective.com/pudl" target="_blank" rel="noopener" title="Support us on Open Collective" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
+    </a>
+  
+</div>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Data
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Resources
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://data.catalyst.coop" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PUDL Data Viewer
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./pudl_db.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PUDL Data Dictionary
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data_access.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Access
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../data_sources/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PUDL Data Sources
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="./index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Other Data Dictionaries
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Other Data Dictionaries
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferc1_db.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Raw FERC Form 1 Data Dictionary
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferc1_schedules_accounts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FERC Form 1 Schedules and Accounts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferc2_schedules_accounts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FERC Form 2 Schedules and Accounts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FERC Form 6 Schedules and Accounts
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="ferc6_schedules_accounts.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FERC Form 6 Schedules and Accounts
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#ferc6-schedules" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedules
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Schedules">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 1: Identification and Verification
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 2: List of Schedules
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-101" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 101: General Information
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-102" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 102: Control Over Respondent
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-103" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 103: Companies Controlled by Respondent
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-104" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 104: Principal General Officers
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-105" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 105: Directors
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-108" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 108: Important Changes During the Year
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-110" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 110: Comparative Balance Sheet Statement
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-114" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 114: Income Statement
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-116" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 116: Statement of Accumulated Other Comprehensive Income and Hedging Activities
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-118" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 118: Appropriated Retained Income
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-119" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 119: Unappropriated Retained Income Statement
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-120" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 120: Statement of Cash Flows
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-122" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 122: Notes to Financial Statements
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-200" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 200: Receivable From Affiliated Companies
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-202" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 202: Investments in Affiliated Companies
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-204" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 204: Investments in Common Stocks of Affiliated Companies
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-212" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 212: Carrier Property
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-214" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 214: Undivided Joint Interest Property
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-216" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 216: Accrued Depreciation - Carrier Property
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-217" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 217: Accrued Depreciation - Undivided Joint Interest Property
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-218" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 218: Amortization Base and Reserve
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-220" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 220: Noncarrier Property
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-221" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 221: Other Deferred Charges
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-225" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 225: Payables to Affiliated Companies
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-226" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 226: Long Term Debt
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-230" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 230: Analysis of Federal Income and Other Taxes Deferred
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-250" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 250: Capital Stock
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-252" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 252: Capital Stock Changes During the Year
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-254" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 254: Additional Paid-in Capital
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-300" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 300: Operating Revenue
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-301" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 301: Operating Revenue Accounts
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-302" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 302: Operating Expense Accounts
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-305" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 305: Pipeline Taxes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-335" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 335: Income from Noncarrier Property
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-336" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 336: Interest and Dividend Income
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-337" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 337: Miscellaneous Items in Income and Retained Income Accounts for the Year
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-351" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 351: Payments for Services Rendered by Other Than Employees
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-600" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 600: Statistics of Operations
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-602" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 602: Miles of Pipeline Operated at End of Year
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-700" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 700: Annual Cost of Service Based Analysis Schedule
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ferc6-accounts" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Chart of accounts
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Chart of accounts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#balance-sheet" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Balance sheet
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#carrier-property" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Carrier property
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#operating-revenue" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Operating revenue
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#operating-expenses" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Operating expenses
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#income" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Income
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retained-income" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Retained income
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferc60_schedules_accounts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FERC Form 60 Schedules and Accounts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferc714_schedules_accounts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FERC Form 714 Schedules and Accounts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./codes_and_labels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PUDL Code Metadata
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./usage_warnings.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PUDL Usage Warnings
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../methodology/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Methodology
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../citations_media/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Citations & Media
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../LICENSE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Licensing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../code.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    
+  
+  
+  
+  
+    <a href="../autoapi/pudl/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API Reference
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release_notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Release Notes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#ferc6-schedules" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedules
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Schedules">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 1: Identification and Verification
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 2: List of Schedules
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-101" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 101: General Information
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-102" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 102: Control Over Respondent
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-103" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 103: Companies Controlled by Respondent
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-104" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 104: Principal General Officers
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-105" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 105: Directors
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-108" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 108: Important Changes During the Year
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-110" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 110: Comparative Balance Sheet Statement
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-114" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 114: Income Statement
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-116" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 116: Statement of Accumulated Other Comprehensive Income and Hedging Activities
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-118" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 118: Appropriated Retained Income
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-119" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 119: Unappropriated Retained Income Statement
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-120" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 120: Statement of Cash Flows
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-122" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 122: Notes to Financial Statements
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-200" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 200: Receivable From Affiliated Companies
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-202" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 202: Investments in Affiliated Companies
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-204" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 204: Investments in Common Stocks of Affiliated Companies
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-212" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 212: Carrier Property
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-214" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 214: Undivided Joint Interest Property
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-216" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 216: Accrued Depreciation - Carrier Property
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-217" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 217: Accrued Depreciation - Undivided Joint Interest Property
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-218" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 218: Amortization Base and Reserve
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-220" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 220: Noncarrier Property
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-221" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 221: Other Deferred Charges
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-225" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 225: Payables to Affiliated Companies
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-226" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 226: Long Term Debt
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-230" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 230: Analysis of Federal Income and Other Taxes Deferred
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-250" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 250: Capital Stock
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-252" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 252: Capital Stock Changes During the Year
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-254" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 254: Additional Paid-in Capital
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-300" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 300: Operating Revenue
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-301" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 301: Operating Revenue Accounts
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-302" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 302: Operating Expense Accounts
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-305" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 305: Pipeline Taxes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-335" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 335: Income from Noncarrier Property
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-336" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 336: Interest and Dividend Income
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-337" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 337: Miscellaneous Items in Income and Retained Income Accounts for the Year
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-351" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 351: Payments for Services Rendered by Other Than Employees
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-600" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 600: Statistics of Operations
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-602" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 602: Miles of Pipeline Operated at End of Year
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ferc6-schedule-700" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schedule 700: Annual Cost of Service Based Analysis Schedule
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ferc6-accounts" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Chart of accounts
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Chart of accounts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#balance-sheet" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Balance sheet
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#carrier-property" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Carrier property
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#operating-revenue" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Operating revenue
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#operating-expenses" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Operating expenses
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#income" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Income
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retained-income" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Retained income
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../index.html" class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../data.html" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Data
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="./index.html" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Other Data Dictionaries
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="ferc6-schedules-accounts">FERC Form 6 Schedules and Accounts<a class="headerlink" href="#ferc6-schedules-accounts" title="Permanent link">&para;</a></h1>
+<p>This page lists the schedules and chart of accounts of FERC
+Form 6, and where the data for each is found in the raw data. It is generated
+from the compiled <code>ferc6_schedules.json</code> and <code>ferc6_accounts.json</code> files when the
+documentation is built. See
+<a href="../data_access.html#access-ferc-metadata">FERC charts of accounts and schedule indexes</a> to
+download them, and <a href="../data_sources/ferc6.html">FERC Form 6 -- Annual Report of Oil Pipeline Companies</a> for more about
+the form.</p>
+<p>Every schedule and account has its own link target, so it
+can be linked to directly. The anchors are <code>#ferc6-schedule-&lt;page&gt;</code> and <code>#ferc6-account-&lt;account&gt;</code>, with any dots or
+underscores in the number written as hyphens.</p>
+<h2 id="ferc6-schedules">Schedules<a class="headerlink" href="#ferc6-schedules" title="Permanent link">&para;</a></h2>
+<p>Schedules are identified by the page number of the blank form on which they begin, as
+in the form's own list of schedules.
+The form has 42 schedules.</p>
+<h3 id="ferc6-schedule-1">Schedule 1: Identification and Verification<a class="headerlink" href="#ferc6-schedule-1" title="Permanent link">&para;</a></h3>
+<p>Identifies the oil pipeline company filing the FERC Form 6, including its exact legal name, address, contact person information, reporting period, and whether the filing is an original or resubmission. Also includes the certification of a principal officer verifying the accuracy and completeness of all statements in the report.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/annual_corporate_officer_certification_001_duration"><code>annual_corporate_officer_certification_001_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/identification_001_duration"><code>identification_001_duration</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_ident_attsttn"><code>f6_ident_attsttn</code></a></p>
+</details>
+<h3 id="ferc6-schedule-2">Schedule 2: List of Schedules<a class="headerlink" href="#ferc6-schedule-2" title="Permanent link">&para;</a></h3>
+<p>A table of contents listing all schedules included in the FERC Form 6 annual report, with reference page numbers, revision dates, and a remarks column where filers may note which schedules are not applicable or have no data. Also includes checkboxes regarding whether two copies of the Annual Report to Stockholders will be submitted or whether no such report has been prepared.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/list_of_schedule_002_duration"><code>list_of_schedule_002_duration</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_list_of_sched"><code>f6_list_of_sched</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_list_of_sched_add"><code>f6_list_of_sched_add</code></a></p>
+</details>
+<h3 id="ferc6-schedule-101">Schedule 101: General Information<a class="headerlink" href="#ferc6-schedule-101" title="Permanent link">&para;</a></h3>
+<p>Provides detailed corporate information about the oil pipeline company, including date of incorporation, reference to governing laws and charter, a listing of constituent or merged companies, dates and authorities for consolidations and mergers effected during the year, reorganization history, and whether business was conducted under any other name during the year. Filers must cite specific legal references and explain all corporate combinations.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/general_information_101_duration"><code>general_information_101_duration</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_general_info"><code>f6_general_info</code></a></p>
+</details>
+<h3 id="ferc6-schedule-102">Schedule 102: Control Over Respondent<a class="headerlink" href="#ferc6-schedule-102" title="Permanent link">&para;</a></h3>
+<p>Identifies all companies that exercise control over the reporting oil pipeline company, whether directly or indirectly, listing the controlling company name, direct parent, and percentage of stock held. Control includes power to direct management through stock ownership, common directors, officers, contracts, or other means, as defined in 18 C.F.R. Part 352.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/control_over_respondent_102_duration"><code>control_over_respondent_102_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/control_over_respondent_102_instant"><code>control_over_respondent_102_instant</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_cntrl_over_resp"><code>f6_cntrl_over_resp</code></a></p>
+</details>
+<h3 id="ferc6-schedule-103">Schedule 103: Companies Controlled by Respondent<a class="headerlink" href="#ferc6-schedule-103" title="Permanent link">&para;</a></h3>
+<p>Lists all companies controlled by the reporting oil pipeline company, the kind of business each controlled company conducts, and the percentage of stock held by the respondent. This schedule is the outward-facing counterpart to Schedule 102, together documenting the full ownership and control structure of the respondent's corporate family.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/companies_controlled_by_respondent_103_duration"><code>companies_controlled_by_respondent_103_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/companies_controlled_by_respondent_103_instant"><code>companies_controlled_by_respondent_103_instant</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_ctrl_by_resp"><code>f6_ctrl_by_resp</code></a></p>
+</details>
+<h3 id="ferc6-schedule-104">Schedule 104: Principal General Officers<a class="headerlink" href="#ferc6-schedule-104" title="Permanent link">&para;</a></h3>
+<p>Lists the principal general officers of the oil pipeline company at the end of the reporting period, including their titles, names, and office addresses. This schedule documents the senior executive leadership responsible for overseeing the company's regulated pipeline operations and financial reporting.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/principal_general_officers_104_duration"><code>principal_general_officers_104_duration</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_principal_officers"><code>f6_principal_officers</code></a></p>
+</details>
+<h3 id="ferc6-schedule-105">Schedule 105: Directors<a class="headerlink" href="#ferc6-schedule-105" title="Permanent link">&para;</a></h3>
+<p>Lists all members of the board of directors of the oil pipeline company at the end of the reporting period, including their names, titles, and addresses. The schedule provides transparency about the governance structure of FERC-regulated oil pipeline companies and complements Schedule 104 on executive officers.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/directors_105_duration"><code>directors_105_duration</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_directors"><code>f6_directors</code></a></p>
+</details>
+<h3 id="ferc6-schedule-108">Schedule 108: Important Changes During the Year<a class="headerlink" href="#ferc6-schedule-108" title="Permanent link">&para;</a></h3>
+<p>Describes significant events and changes that occurred during the reporting period affecting the oil pipeline company's structure, operations, or finances. Required disclosures include changes to capital stock, long-term debt, franchises, mergers, consolidations, rate changes, major operational developments, and other material events that affect the financial condition or operations of the respondent. Both annual and quarterly filers must complete this schedule.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/important_changes_during_the_quarter_year_108_duration"><code>important_changes_during_the_quarter_year_108_duration</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_important_changes"><code>f6_important_changes</code></a></p>
+</details>
+<h3 id="ferc6-schedule-110">Schedule 110: Comparative Balance Sheet Statement<a class="headerlink" href="#ferc6-schedule-110" title="Permanent link">&para;</a></h3>
+<p>Presents the oil pipeline company's balance sheet in comparative format showing assets, liabilities, and equity at the end of the current and prior reporting periods. Prepared in conformity with the Uniform System of Accounts (18 C.F.R. Part 352). References the supporting schedules on pages 200-254 for detailed breakdowns of specific balance sheet line items. For quarterly filings, includes both current period end and the prior December 31 year-end balance.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/comparative_balance_sheet_110_instant"><code>comparative_balance_sheet_110_instant</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_comp_bal_sheet"><code>f6_comp_bal_sheet</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-14">14</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-20">20</a></p>
+</details>
+<h3 id="ferc6-schedule-114">Schedule 114: Income Statement<a class="headerlink" href="#ferc6-schedule-114" title="Permanent link">&para;</a></h3>
+<p>Reports the oil pipeline company's operating and non-operating income and expenses for both year-to-date and quarterly periods. Includes carrier operating revenues (Account 600), operating expenses (Account 610), net carrier operating income, income from noncarrier property (Account 620), interest and dividend income (Account 630), miscellaneous income (Account 640), unusual or infrequent credits and charges (Account 645), and net income. Cross-references supporting schedules (301, 302, 335, 336, 337) for each line item.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/income_statement_114_duration"><code>income_statement_114_duration</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_income_stmnt"><code>f6_income_stmnt</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-600">600</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-610">610</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-620">620</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-630">630</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-640">640</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-645">645</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-650">650</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-660">660</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-665">665</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-670">670</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-671">671</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-675">675</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-676">676</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-680">680</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-695">695</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-696">696</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-697">697</a></p>
+</details>
+<h3 id="ferc6-schedule-116">Schedule 116: Statement of Accumulated Other Comprehensive Income and Hedging Activities<a class="headerlink" href="#ferc6-schedule-116" title="Permanent link">&para;</a></h3>
+<p>Reports accumulated other comprehensive income items on a net-of-tax basis, including unrealized gains and losses on available-for-sale securities, minimum pension liability adjustments, foreign currency hedges, other adjustments, and other cash flow hedge categories such as interest rate swaps. For fair value hedges, filers must provide in footnotes the affected accounts and related amounts. The schedule also reports net income from the income statement and total comprehensive income.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/statement_of_accumulated_other_comprehensive_income_and_hedging_activities_116_duration"><code>statement_of_accumulated_other_comprehensive_income_and_hedging_activities_116_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/statement_of_accumulated_other_comprehensive_income_and_hedging_activities_116_instant"><code>statement_of_accumulated_other_comprehensive_income_and_hedging_activities_116_instant</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_cmpinc_hedge"><code>f6_cmpinc_hedge</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_cmpinc_hedge_a"><code>f6_cmpinc_hedge_a</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-77">77</a></p>
+</details>
+<h3 id="ferc6-schedule-118">Schedule 118: Appropriated Retained Income<a class="headerlink" href="#ferc6-schedule-118" title="Permanent link">&para;</a></h3>
+<p>Provides an analysis of the balance in Account 74, Appropriated Retained Income, at end of year, showing each class of appropriation with the balance at end of the current year and the balance at end of the previous year. Common appropriation classes include additions to property through retained income, debt service reserves, and sinking fund requirements.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/appropriated_retained_income_118_instant"><code>appropriated_retained_income_118_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/appropriated_retained_income_other_appropriations_118_duration"><code>appropriated_retained_income_other_appropriations_118_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/appropriated_retained_income_other_appropriations_118_instant"><code>appropriated_retained_income_other_appropriations_118_instant</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_approp_ret_inc"><code>f6_approp_ret_inc</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-74">74</a></p>
+</details>
+<h3 id="ferc6-schedule-119">Schedule 119: Unappropriated Retained Income Statement<a class="headerlink" href="#ferc6-schedule-119" title="Permanent link">&para;</a></h3>
+<p>Reports items of the retained income accounts classified in accordance with the Uniform System of Accounts for both the current and prior year-to-date periods. Includes beginning retained income balance, net income, dividends declared, other debits and credits, and ending balance. Also reports assigned Federal income tax consequences (Accounts 710 and 720) and equity in undistributed earnings of affiliated companies (equity method). Line 18 must agree with Line 12 of the Income Statement (Schedule 114).</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/unappropriated_retained_income_statement_119_duration"><code>unappropriated_retained_income_statement_119_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/unappropriated_retained_income_statement_119_instant"><code>unappropriated_retained_income_statement_119_instant</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_unapprop_ret_inc"><code>f6_unapprop_ret_inc</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-700">700</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-705">705</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-710">710</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-720">720</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-740">740</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-750">750</a></p>
+</details>
+<h3 id="ferc6-schedule-120">Schedule 120: Statement of Cash Flows<a class="headerlink" href="#ferc6-schedule-120" title="Permanent link">&para;</a></h3>
+<p>Presents cash flows from operating, investing, and financing activities for current and prior year-to-date periods. Coding conventions specify treatment of proceeds vs. payments, bond types, commercial paper, and specific investing items. Non-cash investing and financing activities must be disclosed in Notes to Financial Statements (Schedule 122). Operating activities include only gains and losses pertaining to operations; investing and financing activity gains and losses are reported in their respective sections.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/statement_of_cash_flows_120_duration"><code>statement_of_cash_flows_120_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/statement_of_cash_flows_120_instant"><code>statement_of_cash_flows_120_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/statement_of_cash_flows_cash_provided_by_other_sources_120_duration"><code>statement_of_cash_flows_cash_provided_by_other_sources_120_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/statement_of_cash_flows_construction_and_acquisition_of_plant_120_duration"><code>statement_of_cash_flows_construction_and_acquisition_of_plant_120_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/statement_of_cash_flows_non_cash_charges_120_duration"><code>statement_of_cash_flows_non_cash_charges_120_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/statement_of_cash_flows_other_adjustment_to_short_term_debt_120_duration"><code>statement_of_cash_flows_other_adjustment_to_short_term_debt_120_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/statement_of_cash_flows_other_adjustments_to_financing_activities_120_duration"><code>statement_of_cash_flows_other_adjustments_to_financing_activities_120_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/statement_of_cash_flows_other_adjustments_to_investing_cash_flows_120_duration"><code>statement_of_cash_flows_other_adjustments_to_investing_cash_flows_120_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/statement_of_cash_flows_other_adjustments_to_operating_cash_charges_120_duration"><code>statement_of_cash_flows_other_adjustments_to_operating_cash_charges_120_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/statement_of_cash_flows_other_payment_for_retirement_to_financing_acitivities_120_duration"><code>statement_of_cash_flows_other_payment_for_retirement_to_financing_acitivities_120_duration</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_stmnt_cash_flow"><code>f6_stmnt_cash_flow</code></a></p>
+</details>
+<h3 id="ferc6-schedule-122">Schedule 122: Notes to Financial Statements<a class="headerlink" href="#ferc6-schedule-122" title="Permanent link">&para;</a></h3>
+<p>Provides important disclosures supporting the four basic financial statements. For annual filings, covers: accounting principles and estimates, significant commitments and contingencies (including IRS assessments and refund claims), pension and postretirement benefit accounting changes and details, income tax accounting methods, rate and regulatory matters, and effects of any business acquisitions or divestitures. For quarterly filings, provides disclosures sufficient to prevent the interim information from being misleading, focusing on significant changes since the most recent annual report.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/notes_to_financial_statements_122_duration"><code>notes_to_financial_statements_122_duration</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_note_fin_stmnt"><code>f6_note_fin_stmnt</code></a></p>
+</details>
+<h3 id="ferc6-schedule-200">Schedule 200: Receivable From Affiliated Companies<a class="headerlink" href="#ferc6-schedule-200" title="Permanent link">&para;</a></h3>
+<p>Details the various affiliated company debtors and the character of transactions constituting the current asset Account 13, Receivables from Affiliated Companies, at year end. Items amounting to $500,000 or more must be listed individually; smaller balances may be combined under a 'Minor accounts, less than $500,000' caption.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/receivables_from_affiliated_companies_200_duration"><code>receivables_from_affiliated_companies_200_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/receivables_from_affiliated_companies_200_instant"><code>receivables_from_affiliated_companies_200_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/receivables_from_affiliated_companies_totals_200_instant"><code>receivables_from_affiliated_companies_totals_200_instant</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_recv_affiliated"><code>f6_recv_affiliated</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-13">13</a></p>
+</details>
+<h3 id="ferc6-schedule-202">Schedule 202: Investments in Affiliated Companies<a class="headerlink" href="#ferc6-schedule-202" title="Permanent link">&para;</a></h3>
+<p>Details investments in affiliated companies classified by security type under Account 20 (Investments in Affiliated Companies) and Account 22 (Investments in Sinking and Other Funds). Investment categories include stock, bonds (including U.S. government bonds), unsecured notes, investment advances, and other secured obligations. For equity method investments, reports beginning balance, equity adjustments, undistributed earnings, amortization, and disposals. Also details the extent of control the respondent exercises over each affiliate.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/investments_in_affiliated_companies_202_duration"><code>investments_in_affiliated_companies_202_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/investments_in_affiliated_companies_202_instant"><code>investments_in_affiliated_companies_202_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/investments_in_affiliated_companies_bonds_including_u_s_government_bonds_202_duration"><code>investments_in_affiliated_companies_bonds_including_u_s_government_bonds_202_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/investments_in_affiliated_companies_bonds_including_u_s_government_bonds_202_instant"><code>investments_in_affiliated_companies_bonds_including_u_s_government_bonds_202_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/investments_in_affiliated_companies_investment_advances_202_duration"><code>investments_in_affiliated_companies_investment_advances_202_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/investments_in_affiliated_companies_investment_advances_202_instant"><code>investments_in_affiliated_companies_investment_advances_202_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/investments_in_affiliated_companies_other_secured_obligations_202_duration"><code>investments_in_affiliated_companies_other_secured_obligations_202_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/investments_in_affiliated_companies_other_secured_obligations_202_instant"><code>investments_in_affiliated_companies_other_secured_obligations_202_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/investments_in_affiliated_companies_stock_202_duration"><code>investments_in_affiliated_companies_stock_202_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/investments_in_affiliated_companies_stock_202_instant"><code>investments_in_affiliated_companies_stock_202_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/investments_in_affiliated_companies_totals_202_duration"><code>investments_in_affiliated_companies_totals_202_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/investments_in_affiliated_companies_totals_202_instant"><code>investments_in_affiliated_companies_totals_202_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/investments_in_affiliated_companies_unsecured_notes_202_duration"><code>investments_in_affiliated_companies_unsecured_notes_202_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/investments_in_affiliated_companies_unsecured_notes_202_instant"><code>investments_in_affiliated_companies_unsecured_notes_202_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/investments_in_sinking_and_other_funds_202_duration"><code>investments_in_sinking_and_other_funds_202_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/investments_in_sinking_and_other_funds_202_instant"><code>investments_in_sinking_and_other_funds_202_instant</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_invest_affil"><code>f6_invest_affil</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_invest_affiliated"><code>f6_invest_affiliated</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-20">20</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-22">22</a></p>
+</details>
+<h3 id="ferc6-schedule-204">Schedule 204: Investments in Common Stocks of Affiliated Companies<a class="headerlink" href="#ferc6-schedule-204" title="Permanent link">&para;</a></h3>
+<p>Two related schedules presented on facing pages. Schedule 204 details equity method investments in common stocks of affiliated companies (Account 20), showing beginning balance, adjustments for equity in earnings, undistributed earnings, amortization, disposals, and ending balance for each carrier and noncarrier affiliate. The companion schedule lists companies controlled directly by the respondent through means other than stock title, identifying the means of establishment, whether control is sole or joint, and any other parties sharing control.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/companies_controlled_directly_by_respondent_other_than_through_title_to_securities_204_duration"><code>companies_controlled_directly_by_respondent_other_than_through_title_to_securities_204_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/investments_in_common_stocks_of_affiliated_companies_204_duration"><code>investments_in_common_stocks_of_affiliated_companies_204_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/investments_in_common_stocks_of_affiliated_companies_204_instant"><code>investments_in_common_stocks_of_affiliated_companies_204_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/investments_in_common_stocks_of_affiliated_companies_total_204_duration"><code>investments_in_common_stocks_of_affiliated_companies_total_204_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/investments_in_common_stocks_of_affiliated_companies_total_204_instant"><code>investments_in_common_stocks_of_affiliated_companies_total_204_instant</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_invest_affil"><code>f6_invest_affil</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_invest_affil_a"><code>f6_invest_affil_a</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-20">20</a></p>
+</details>
+<h3 id="ferc6-schedule-212">Schedule 212: Carrier Property<a class="headerlink" href="#ferc6-schedule-212" title="Permanent link">&para;</a></h3>
+<p>Provides an analysis of changes during the year in Account 30, Carrier Property, by carrier property accounts, excluding undivided joint interest property (reported in Schedule 214). Reports beginning balance, expenditures for new construction and improvements (including transfers from Account 187, Construction Work in Progress), expenditures for existing property purchased or acquired, property sold or retired, other adjustments and transfers, net change, and ending balance. Acquisitions or sales exceeding $250,000 must be footnoted with company name, mileage, date, and original cost. Transfers to or from Account 34 (Noncarrier Property) must be explained in Schedule 220.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/carrier_property_212_duration"><code>carrier_property_212_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/carrier_property_212_instant"><code>carrier_property_212_instant</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_carrier_property"><code>f6_carrier_property</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-30">30</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-34">34</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-101">101</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-102">102</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-103">103</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-104">104</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-105">105</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-106">106</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-107">107</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-108">108</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-109">109</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-110">110</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-111">111</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-112">112</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-113">113</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-114">114</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-115">115</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-116">116</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-117">117</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-151">151</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-152">152</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-153">153</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-154">154</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-155">155</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-156">156</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-157">157</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-158">158</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-159">159</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-160">160</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-161">161</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-162">162</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-163">163</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-164">164</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-165">165</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-166">166</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-167">167</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-171">171</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-176">176</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-179">179</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-183">183</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-184">184</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-185">185</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-186">186</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-186-1">186.1</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-187">187</a></p>
+</details>
+<h3 id="ferc6-schedule-214">Schedule 214: Undivided Joint Interest Property<a class="headerlink" href="#ferc6-schedule-214" title="Permanent link">&para;</a></h3>
+<p>Provides an analysis of changes during the year in Account 30, Carrier Property, specifically for the respondent's proportionate interest in undivided joint interest pipelines. Each undivided joint interest pipeline in which the respondent has an interest is reported separately by pipeline name, using the same column structure as Schedule 212. The total carrier property from Schedule 212 and the sum of all undivided joint interest properties from Schedule 214 together represent all carrier property owned by the reporting entity at year end.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/undivided_joint_interest_property_214_duration"><code>undivided_joint_interest_property_214_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/undivided_joint_interest_property_214_instant"><code>undivided_joint_interest_property_214_instant</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_undiv_joint_int_prop"><code>f6_undiv_joint_int_prop</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-30">30</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-34">34</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-101">101</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-102">102</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-103">103</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-104">104</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-105">105</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-106">106</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-107">107</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-108">108</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-109">109</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-110">110</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-111">111</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-112">112</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-113">113</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-114">114</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-115">115</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-116">116</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-117">117</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-151">151</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-152">152</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-153">153</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-154">154</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-155">155</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-156">156</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-157">157</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-158">158</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-159">159</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-160">160</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-161">161</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-162">162</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-163">163</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-164">164</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-165">165</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-166">166</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-167">167</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-171">171</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-176">176</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-179">179</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-183">183</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-184">184</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-185">185</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-186">186</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-186-1">186.1</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-187">187</a></p>
+</details>
+<h3 id="ferc6-schedule-216">Schedule 216: Accrued Depreciation - Carrier Property<a class="headerlink" href="#ferc6-schedule-216" title="Permanent link">&para;</a></h3>
+<p>Reports the accrued depreciation on carrier property, exclusive of depreciation on undivided joint interest property (which is reported separately in Schedule 217). For each carrier property account category (gathering lines, trunk lines, etc.), shows balance at beginning of year, depreciation charges to Account 540 and 541, net charges for property retirements, other debits, balance at end of year, and annual composite depreciation rates.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/accrued_depreciation_carrier_property_216_duration"><code>accrued_depreciation_carrier_property_216_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/accrued_depreciation_carrier_property_216_instant"><code>accrued_depreciation_carrier_property_216_instant</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_acc_depr_carrier"><code>f6_acc_depr_carrier</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_depr_carrier_prop"><code>f6_depr_carrier_prop</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-31">31</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-101">101</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-102">102</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-103">103</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-104">104</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-105">105</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-106">106</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-107">107</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-108">108</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-109">109</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-110">110</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-111">111</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-112">112</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-113">113</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-114">114</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-115">115</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-116">116</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-117">117</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-151">151</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-152">152</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-153">153</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-154">154</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-155">155</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-156">156</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-157">157</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-158">158</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-159">159</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-160">160</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-161">161</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-162">162</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-163">163</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-164">164</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-165">165</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-166">166</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-167">167</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-171">171</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-176">176</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-179">179</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-183">183</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-184">184</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-185">185</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-186">186</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-186-1">186.1</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-187">187</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-540">540</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-541">541</a></p>
+</details>
+<h3 id="ferc6-schedule-217">Schedule 217: Accrued Depreciation - Undivided Joint Interest Property<a class="headerlink" href="#ferc6-schedule-217" title="Permanent link">&para;</a></h3>
+<p>Reports accrued depreciation for carrier property owned as undivided joint interest pipeline property, corresponding to the property investments reported in Schedule 214. Reports by system or pipeline name to distinguish multiple undivided joint interest pipeline interests. Uses the same column structure as Schedule 216, including charges to Accounts 540 and 541, retirement credits, and annual composite rates.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/accrued_depreciation_undivided_joint_interest_property_217_duration"><code>accrued_depreciation_undivided_joint_interest_property_217_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/accrued_depreciation_undivided_joint_interest_property_217_instant"><code>accrued_depreciation_undivided_joint_interest_property_217_instant</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_acc_depr_system"><code>f6_acc_depr_system</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_depr_sys_prop"><code>f6_depr_sys_prop</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-31">31</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-101">101</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-102">102</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-103">103</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-104">104</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-105">105</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-106">106</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-107">107</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-108">108</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-109">109</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-110">110</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-111">111</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-112">112</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-113">113</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-114">114</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-115">115</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-116">116</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-117">117</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-151">151</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-152">152</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-153">153</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-154">154</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-155">155</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-156">156</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-157">157</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-158">158</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-159">159</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-160">160</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-161">161</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-162">162</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-163">163</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-164">164</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-165">165</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-166">166</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-167">167</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-171">171</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-176">176</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-179">179</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-183">183</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-184">184</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-185">185</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-186">186</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-186-1">186.1</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-540">540</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-541">541</a></p>
+</details>
+<h3 id="ferc6-schedule-218">Schedule 218: Amortization Base and Reserve<a class="headerlink" href="#ferc6-schedule-218" title="Permanent link">&para;</a></h3>
+<p>Provides an analysis of the amortization base (Account 32, Carrier Property - Intangible Assets) and its corresponding amortization reserve (Account 540/541 for intangible asset depreciation). Reports beginning balances, debits and credits to the base account and the reserve account, and ending balances for each category of intangible carrier property being amortized.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/amortization_base_and_reserve_218_duration"><code>amortization_base_and_reserve_218_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/amortization_base_and_reserve_218_instant"><code>amortization_base_and_reserve_218_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/amortization_base_and_reserve_totals_218_duration"><code>amortization_base_and_reserve_totals_218_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/amortization_base_and_reserve_totals_218_instant"><code>amortization_base_and_reserve_totals_218_instant</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_amort_base"><code>f6_amort_base</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-32">32</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-540">540</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-541">541</a></p>
+</details>
+<h3 id="ferc6-schedule-220">Schedule 220: Noncarrier Property<a class="headerlink" href="#ferc6-schedule-220" title="Permanent link">&para;</a></h3>
+<p>Lists each item of noncarrier property included in Account 34, Noncarrier Property, at year end. For each item, provides a general description of the property, the date it was first included in Account 34, and the book cost. Relates directly to Schedule 335 (Income from Noncarrier Property), which reports revenues and expenses generated by these assets. Transfers to or from Account 34 from Carrier Property (Schedule 212) must be explained here.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/noncarrier_property_220_duration"><code>noncarrier_property_220_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/noncarrier_property_220_instant"><code>noncarrier_property_220_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/noncarrier_property_totals_220_instant"><code>noncarrier_property_totals_220_instant</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_noncarrier_prop"><code>f6_noncarrier_prop</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-34">34</a></p>
+</details>
+<h3 id="ferc6-schedule-221">Schedule 221: Other Deferred Charges<a class="headerlink" href="#ferc6-schedule-221" title="Permanent link">&para;</a></h3>
+<p>Details each type of deferred charge included in Account 44, Other Deferred Charges, at year end. Reports the description of each deferred charge type and the balance at end of year. Deferred charges represent costs paid or accrued that are to be allocated to future accounting periods, such as unamortized debt issuance costs, deferred regulatory assets, or other items awaiting future amortization.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/other_deferred_charges_221_duration"><code>other_deferred_charges_221_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/other_deferred_charges_221_instant"><code>other_deferred_charges_221_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/other_deferred_charges_totals_221_instant"><code>other_deferred_charges_totals_221_instant</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_other_defer_chrgs"><code>f6_other_defer_chrgs</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-44">44</a></p>
+</details>
+<h3 id="ferc6-schedule-225">Schedule 225: Payables to Affiliated Companies<a class="headerlink" href="#ferc6-schedule-225" title="Permanent link">&para;</a></h3>
+<p>Details payables to affiliated companies constituting Account 51, Payables to Affiliated Companies, at year end. Reports the name of each affiliated company creditor, the nature of the liability, and the balance at end of year. Items under $500,000 may be combined. This schedule is the liability counterpart to Schedule 200 (Receivables from Affiliated Companies).</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/payables_to_affiliated_companies_225_duration"><code>payables_to_affiliated_companies_225_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/payables_to_affiliated_companies_225_instant"><code>payables_to_affiliated_companies_225_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/payables_to_affiliated_companies_totals_225_instant"><code>payables_to_affiliated_companies_totals_225_instant</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_payables_affil"><code>f6_payables_affil</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-51">51</a></p>
+</details>
+<h3 id="ferc6-schedule-226">Schedule 226: Long Term Debt<a class="headerlink" href="#ferc6-schedule-226" title="Permanent link">&para;</a></h3>
+<p>Provides detailed information on all long-term debt obligations, classified into categories: mortgage bonds, collateral trust bonds, income bonds, debt to affiliated companies, and miscellaneous obligations. For each issuance, reports nominal date of issue, maturity date, amounts held in treasury and sinking funds, amounts pledged, amounts due within one year, amounts due after one year, annual interest rate, interest payment dates, interest accrued, interest charged, and interest paid. Corresponds to long-term debt accounts (Account 57-series) in the Uniform System of Accounts.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/long_term_debt_collateral_trust_bonds_226_duration"><code>long_term_debt_collateral_trust_bonds_226_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/long_term_debt_collateral_trust_bonds_226_instant"><code>long_term_debt_collateral_trust_bonds_226_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/long_term_debt_collateral_trust_bonds_totals_226_duration"><code>long_term_debt_collateral_trust_bonds_totals_226_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/long_term_debt_collateral_trust_bonds_totals_226_instant"><code>long_term_debt_collateral_trust_bonds_totals_226_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/long_term_debt_debt_to_affiliated_companies_226_duration"><code>long_term_debt_debt_to_affiliated_companies_226_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/long_term_debt_debt_to_affiliated_companies_226_instant"><code>long_term_debt_debt_to_affiliated_companies_226_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/long_term_debt_debt_to_affiliated_companies_totals_226_duration"><code>long_term_debt_debt_to_affiliated_companies_totals_226_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/long_term_debt_debt_to_affiliated_companies_totals_226_instant"><code>long_term_debt_debt_to_affiliated_companies_totals_226_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/long_term_debt_income_bonds_226_duration"><code>long_term_debt_income_bonds_226_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/long_term_debt_income_bonds_226_instant"><code>long_term_debt_income_bonds_226_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/long_term_debt_income_bonds_totals_226_duration"><code>long_term_debt_income_bonds_totals_226_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/long_term_debt_income_bonds_totals_226_instant"><code>long_term_debt_income_bonds_totals_226_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/long_term_debt_miscellaneous_obligations_226_duration"><code>long_term_debt_miscellaneous_obligations_226_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/long_term_debt_miscellaneous_obligations_226_instant"><code>long_term_debt_miscellaneous_obligations_226_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/long_term_debt_miscellaneous_obligations_totals_226_duration"><code>long_term_debt_miscellaneous_obligations_totals_226_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/long_term_debt_miscellaneous_obligations_totals_226_instant"><code>long_term_debt_miscellaneous_obligations_totals_226_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/long_term_debt_mortgage_bonds_226_duration"><code>long_term_debt_mortgage_bonds_226_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/long_term_debt_mortgage_bonds_226_instant"><code>long_term_debt_mortgage_bonds_226_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/long_term_debt_mortgage_bonds_totals_226_duration"><code>long_term_debt_mortgage_bonds_totals_226_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/long_term_debt_mortgage_bonds_totals_226_instant"><code>long_term_debt_mortgage_bonds_totals_226_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/long_term_debt_total_226_duration"><code>long_term_debt_total_226_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/long_term_debt_total_226_instant"><code>long_term_debt_total_226_instant</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_long_term_debt"><code>f6_long_term_debt</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-57">57</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-60">60</a></p>
+</details>
+<h3 id="ferc6-schedule-230">Schedule 230: Analysis of Federal Income and Other Taxes Deferred<a class="headerlink" href="#ferc6-schedule-230" title="Permanent link">&para;</a></h3>
+<p>Reports current and noncurrent deferred income tax accounts, showing items causing temporary differences between financial reporting and tax reporting. Current deferred taxes correspond to Account 19-5 (Deferred Income Tax Assets) and Account 59 (Deferred Income Tax Liabilities); noncurrent accumulated deferred taxes correspond to Account 45 (Accumulated Deferred Income Tax Assets) and Account 64 (Accumulated Deferred Income Tax Liabilities). Tracks beginning balance, net change for current year temporary differences, adjustments for loss carryforwards and carry-backs, and ending balance. Net credits/debits must agree with Account 671 (Provision for Deferred Taxes) and Account 696 (Provision for Deferred Taxes-Extraordinary Items).</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/analysis_of_federal_income_and_other_taxes_deferred_230_duration"><code>analysis_of_federal_income_and_other_taxes_deferred_230_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/analysis_of_federal_income_and_other_taxes_deferred_230_instant"><code>analysis_of_federal_income_and_other_taxes_deferred_230_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/analysis_of_federal_income_and_other_taxes_deferred_totals_230_duration"><code>analysis_of_federal_income_and_other_taxes_deferred_totals_230_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/analysis_of_federal_income_and_other_taxes_deferred_totals_230_instant"><code>analysis_of_federal_income_and_other_taxes_deferred_totals_230_instant</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_analysis_inc_tax"><code>f6_analysis_inc_tax</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-19">19</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-45">45</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-59">59</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-64">64</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-671">671</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-696">696</a></p>
+</details>
+<h3 id="ferc6-schedule-250">Schedule 250: Capital Stock<a class="headerlink" href="#ferc6-schedule-250" title="Permanent link">&para;</a></h3>
+<p>Details all classes and series of capital stock (Account 70) outstanding at year end, including both preferred and common stock. Reports for each class: shares authorized by charter, par or stated value per share, call price, shares and dollar amounts outstanding per balance sheet, shares and cost of reacquired (treasury) stock, and shares and amounts held in sinking and other funds. References to SEC 10-K filings are permitted for applicable stock exchange reporting information if fiscal years are compatible.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/capital_stock_account_70_250_duration"><code>capital_stock_account_70_250_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/capital_stock_account_70_250_instant"><code>capital_stock_account_70_250_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/capital_stock_account_70_totals_250_instant"><code>capital_stock_account_70_totals_250_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/capital_stock_common_stock_250_duration"><code>capital_stock_common_stock_250_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/capital_stock_common_stock_250_instant"><code>capital_stock_common_stock_250_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/capital_stock_common_stock_totals_250_instant"><code>capital_stock_common_stock_totals_250_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/capital_stock_preferred_stock_250_duration"><code>capital_stock_preferred_stock_250_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/capital_stock_preferred_stock_250_instant"><code>capital_stock_preferred_stock_250_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/capital_stock_preferred_stock_totals_250_instant"><code>capital_stock_preferred_stock_totals_250_instant</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_capital_stock"><code>f6_capital_stock</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-70">70</a></p>
+</details>
+<h3 id="ferc6-schedule-252">Schedule 252: Capital Stock Changes During the Year<a class="headerlink" href="#ferc6-schedule-252" title="Permanent link">&para;</a></h3>
+<p>Details all stock actually or nominally issued and all stock reacquired or canceled during the year. For each issuance reports: class of stock, date of issue, purpose and regulatory authorization, number of shares, net proceeds received, cash value of other property or services received as consideration, discounts or premiums, and issuance expenses. For reacquisitions, reports number of shares and purchase price. Nominally issued stock requires only class, date, purpose, and number of shares.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/capital_stock_changes_during_the_year_252_duration"><code>capital_stock_changes_during_the_year_252_duration</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_cap_stk_chgs"><code>f6_cap_stk_chgs</code></a></p>
+</details>
+<h3 id="ferc6-schedule-254">Schedule 254: Additional Paid-in Capital<a class="headerlink" href="#ferc6-schedule-254" title="Permanent link">&para;</a></h3>
+<p>Details additions to and deductions from Account 73, Additional Paid-in Capital, during the year. Reports each item, the contra account credited or debited for each transaction, and the dollar amount. Additional paid-in capital arises from capital contributions in excess of par value, gains on treasury stock transactions, donated capital, and other equity transactions not charged to retained income.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/additional_paid_in_capital_254_duration"><code>additional_paid_in_capital_254_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/additional_paid_in_capital_254_instant"><code>additional_paid_in_capital_254_instant</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/additional_paid_in_capital_additions_254_duration"><code>additional_paid_in_capital_additions_254_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/additional_paid_in_capital_deductions_254_duration"><code>additional_paid_in_capital_deductions_254_duration</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_paid_in_cap"><code>f6_paid_in_cap</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-73">73</a></p>
+</details>
+<h3 id="ferc6-schedule-300">Schedule 300: Operating Revenue<a class="headerlink" href="#ferc6-schedule-300" title="Permanent link">&para;</a></h3>
+<p>Reports the oil pipeline company's total pipeline operating revenues year-to-date, broken out by crude oil and products for each revenue sub-account: Gathering Revenues (200), Trunk Revenues (210), Delivery Revenues (220), Allowance Oil Revenue (230), Storage and Demurrage Revenue (240), Rental Revenue (250), and Incidental Revenue (260). This quarterly summary schedule covers only current-period throughput revenues; Schedule 301 provides the detailed annual Account 600 data with prior-year comparisons.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/operating_revenues_300_duration"><code>operating_revenues_300_duration</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_300_op_revenues"><code>f6_300_op_revenues</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-200">200</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-210">210</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-220">220</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-230">230</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-240">240</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-250">250</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-260">260</a></p>
+</details>
+<h3 id="ferc6-schedule-301">Schedule 301: Operating Revenue Accounts<a class="headerlink" href="#ferc6-schedule-301" title="Permanent link">&para;</a></h3>
+<p>Reports the respondent's annual pipeline operating revenues classified under Account 600 in accordance with the Uniform System of Accounts. Revenues are reported separately for crude oil and products across gathering, trunk, and delivery services. For revenue sub-accounts 200 (Gathering Revenues), 210 (Trunk Revenues), and 220 (Delivery Revenues), the amounts derived from interstate transportation and intrastate transportation of oil must be separately identified, with the two figures summing to the total for each sub-account.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/operating_revenue_accounts_account_600_301_duration"><code>operating_revenue_accounts_account_600_301_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/operating_revenue_accounts_account_600_interstate_301_duration"><code>operating_revenue_accounts_account_600_interstate_301_duration</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_op_rev_accts"><code>f6_op_rev_accts</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_op_rev_accts_a"><code>f6_op_rev_accts_a</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-200">200</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-210">210</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-220">220</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-230">230</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-240">240</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-250">250</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-260">260</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-600">600</a></p>
+</details>
+<h3 id="ferc6-schedule-302">Schedule 302: Operating Expense Accounts<a class="headerlink" href="#ferc6-schedule-302" title="Permanent link">&para;</a></h3>
+<p>States the pipeline operating expenses classified under Account 610 in accordance with the Uniform System of Accounts. Expenses are broken out separately for crude oil (gathering, trunk, and delivery) and products (trunk and delivery) pipelines, with grand totals. Expense categories include operations and maintenance (salaries and wages 300, materials and supplies 310, outside services 320, operating fuel and power 330), general and administrative categories (500-570 range), depreciation (540), amortization (541), pipeline taxes (580), and other operating expenses (590-592).</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/operating_expense_accounts_account_610_302_duration"><code>operating_expense_accounts_account_610_302_duration</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_op_exp_accts"><code>f6_op_exp_accts</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-300">300</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-310">310</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-320">320</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-330">330</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-340">340</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-350">350</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-390">390</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-500">500</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-510">510</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-520">520</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-530">530</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-540">540</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-541">541</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-550">550</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-560">560</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-570">570</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-580">580</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-590">590</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-591">591</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-592">592</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-610">610</a></p>
+</details>
+<h3 id="ferc6-schedule-305">Schedule 305: Pipeline Taxes<a class="headerlink" href="#ferc6-schedule-305" title="Permanent link">&para;</a></h3>
+<p>Details taxes accrued and charged to Account 580, Pipeline Taxes, in the respondent's income account for the year, exclusive of income taxes. Reports separately: (A) state, local, and other taxes listed by state name with dollar amounts; and (B) U.S. government taxes by kind of tax. If an important adjustment was made in Account 580 for taxes applicable to a prior year, the full particulars must be disclosed in a footnote.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/pipeline_taxes_other_than_income_taxes_305_duration"><code>pipeline_taxes_other_than_income_taxes_305_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/pipeline_taxes_other_than_income_taxes_other_us_taxes_305_duration"><code>pipeline_taxes_other_than_income_taxes_other_us_taxes_305_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/pipeline_taxes_other_than_income_taxes_us_government_taxes_305_duration"><code>pipeline_taxes_other_than_income_taxes_us_government_taxes_305_duration</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_pipeline_tax"><code>f6_pipeline_tax</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_pipeline_tax_a"><code>f6_pipeline_tax_a</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-580">580</a></p>
+</details>
+<h3 id="ferc6-schedule-335">Schedule 335: Income from Noncarrier Property<a class="headerlink" href="#ferc6-schedule-335" title="Permanent link">&para;</a></h3>
+<p>Reports revenues, expenses, and net income or loss from each class of noncarrier property included in Account 620, Income (net) from Noncarrier Property, during the year. For each property class, provides a general description, total revenues, total expenses, and net income. If income from a property relates to only part of the year, the particulars must be explained in a footnote. The underlying noncarrier property assets are inventoried in Schedule 220.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/income_from_noncarrier_property_335_duration"><code>income_from_noncarrier_property_335_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/income_from_noncarrier_property_totals_335_duration"><code>income_from_noncarrier_property_totals_335_duration</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_inc_noncarrier"><code>f6_inc_noncarrier</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-620">620</a></p>
+</details>
+<h3 id="ferc6-schedule-336">Schedule 336: Interest and Dividend Income<a class="headerlink" href="#ferc6-schedule-336" title="Permanent link">&para;</a></h3>
+<p>Details individual items of interest and dividend income from investments accounted for under the cost method, corresponding to Account 630 (Interest and Dividend Income) and Account 640 (Miscellaneous Income). For each item, reports dividend income and interest income amounts. This schedule supports the income statement for returns on cost-method investments, as distinguished from the equity method investment income reported in Schedule 204.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/interest_and_dividend_income_336_duration"><code>interest_and_dividend_income_336_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/interest_and_dividend_income_table_336_duration"><code>interest_and_dividend_income_table_336_duration</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_int_div_inc"><code>f6_int_div_inc</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-630">630</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-640">640</a></p>
+</details>
+<h3 id="ferc6-schedule-337">Schedule 337: Miscellaneous Items in Income and Retained Income Accounts for the Year<a class="headerlink" href="#ferc6-schedule-337" title="Permanent link">&para;</a></h3>
+<p>Itemizes non-routine items affecting income and retained income during the year, including: miscellaneous income items (Account 640), miscellaneous income charges (Account 660), extraordinary income credits and charges (Account 645), income taxes on extraordinary items, and other credits and debits to retained income. This schedule provides transparency for all items outside of normal operating income that affect the income statement and retained earnings, requiring account number and descriptive detail for each entry.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/miscellaneous_items_in_income_and_retained_income_accounts_for_the_year_337_duration"><code>miscellaneous_items_in_income_and_retained_income_accounts_for_the_year_337_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/miscellaneous_items_in_income_and_retained_income_accounts_for_the_year_income_taxes_on_extraordinary_items_337_duration"><code>miscellaneous_items_in_income_and_retained_income_accounts_for_the_year_income_taxes_on_extraordinary_items_337_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/miscellaneous_items_in_income_and_retained_income_accounts_for_the_year_miscellaneous_income_337_duration"><code>miscellaneous_items_in_income_and_retained_income_accounts_for_the_year_miscellaneous_income_337_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/miscellaneous_items_in_income_and_retained_income_accounts_for_the_year_miscellaneous_income_charges_337_duration"><code>miscellaneous_items_in_income_and_retained_income_accounts_for_the_year_miscellaneous_income_charges_337_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/miscellaneous_items_in_income_and_retained_income_accounts_for_the_year_miscellaneous_income_extraordinary_items_337_duration"><code>miscellaneous_items_in_income_and_retained_income_accounts_for_the_year_miscellaneous_income_extraordinary_items_337_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/miscellaneous_items_in_income_and_retained_income_accounts_for_the_year_other_credits_to_retained_income_337_duration"><code>miscellaneous_items_in_income_and_retained_income_accounts_for_the_year_other_credits_to_retained_income_337_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/miscellaneous_items_in_income_and_retained_income_accounts_for_the_year_other_debits_to_retained_income_337_duration"><code>miscellaneous_items_in_income_and_retained_income_accounts_for_the_year_other_debits_to_retained_income_337_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/miscellaneous_items_in_income_and_retained_income_accounts_for_the_year_totals_337_duration"><code>miscellaneous_items_in_income_and_retained_income_accounts_for_the_year_totals_337_duration</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_misc_ret_inc"><code>f6_misc_ret_inc</code></a></p>
+<p><strong>Accounts:</strong> <a href="ferc6_schedules_accounts.html#ferc6-account-640">640</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-645">645</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-660">660</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-680">680</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-695">695</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-710">710</a>, <a href="ferc6_schedules_accounts.html#ferc6-account-720">720</a></p>
+</details>
+<h3 id="ferc6-schedule-351">Schedule 351: Payments for Services Rendered by Other Than Employees<a class="headerlink" href="#ferc6-schedule-351" title="Permanent link">&para;</a></h3>
+<p>Lists payments made during the year to individuals or organizations other than employees in exchange for services rendered to the oil pipeline company. Reports the name of each recipient, the nature of the services provided, and the amount paid. This schedule provides transparency about significant contracted services, consulting arrangements, legal services, and other professional services.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/payments_for_services_rendered_by_other_than_employees_351_duration"><code>payments_for_services_rendered_by_other_than_employees_351_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/payments_for_services_rendered_by_other_than_employees_totals_351_duration"><code>payments_for_services_rendered_by_other_than_employees_totals_351_duration</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_pay_oth_emp"><code>f6_pay_oth_emp</code></a></p>
+</details>
+<h3 id="ferc6-schedule-600">Schedule 600: Statistics of Operations<a class="headerlink" href="#ferc6-schedule-600" title="Permanent link">&para;</a></h3>
+<p>Reports oil pipeline throughput statistics for pipeline owned and operated by the respondent, as well as for pipeline owned by the respondent but operated by others (Schedule 600a). Details barrels received and delivered, by state of origin for crude oil and by product type for refined products, categorized as received from connecting carriers, from gathering lines, and into trunk lines. Also reports total barrel-miles for crude oil and products on trunk lines on an annual basis only. Barrel-miles are calculated as the sum of barrels per segment multiplied by segment miles.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/statistics_of_operations_600_duration"><code>statistics_of_operations_600_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/statistics_of_operations_operator_600a_duration"><code>statistics_of_operations_operator_600a_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/statistics_of_operations_totals_600_duration"><code>statistics_of_operations_totals_600_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/statistics_of_operations_totals_operator_600a_duration"><code>statistics_of_operations_totals_operator_600a_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/statistics_of_operations_totals_operator_totals_600a_duration"><code>statistics_of_operations_totals_operator_totals_600a_duration</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_stats_oper"><code>f6_stats_oper</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_stats_oper_a"><code>f6_stats_oper_a</code></a></p>
+</details>
+<h3 id="ferc6-schedule-602">Schedule 602: Miles of Pipeline Operated at End of Year<a class="headerlink" href="#ferc6-schedule-602" title="Permanent link">&para;</a></h3>
+<p>Reports the miles of pipeline operated by the respondent at year end, categorized by four ownership and operating arrangements: (A) owned and operated by respondent, (B) owned in undivided joint interest and operated by respondent, (C) owned in undivided joint interest and operated by others, and (D) owned by others but operated by respondent. For each category, reports each pipeline by name and termini, with miles of gathering lines and trunk lines (crude and products separately) at beginning of year, increases, decreases, and end of year.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/miles_of_pipeline_operated_at_end_of_year_602_duration"><code>miles_of_pipeline_operated_at_end_of_year_602_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/miles_of_pipeline_operated_at_end_of_year_subtotal_602_duration"><code>miles_of_pipeline_operated_at_end_of_year_subtotal_602_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/miles_of_pipeline_operated_at_end_of_year_total_602_duration"><code>miles_of_pipeline_operated_at_end_of_year_total_602_duration</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_miles_pipe_a"><code>f6_miles_pipe_a</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_miles_pipe_b"><code>f6_miles_pipe_b</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_miles_pipe_c"><code>f6_miles_pipe_c</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_miles_pipe_d"><code>f6_miles_pipe_d</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_miles_pipeline"><code>f6_miles_pipeline</code></a></p>
+</details>
+<h3 id="ferc6-schedule-700">Schedule 700: Annual Cost of Service Based Analysis Schedule<a class="headerlink" href="#ferc6-schedule-700" title="Permanent link">&para;</a></h3>
+<p>Provides a cost-of-service based analysis for oil pipeline rate regulation under FERC Opinion No. 154-B et seq. methodology. Reports operating and maintenance expenses, depreciation expense, AFUDC depreciation, amortization of deferred earnings, rate base components (original cost, unamortized starting rate base write-up, accumulated net deferred earnings, and total trended original cost rate base), rate of return percentage, dollar return, income tax allowance, and total cost of service. Also reports total interstate operating revenues (from Schedule 301), interstate throughput in barrels, and interstate throughput in barrel-miles. Any material changes in application of the methodology must be described in a footnote with recalculated values.</p>
+<details class="note">
+<summary>Raw tables and accounts</summary>
+<p><strong>Raw XBRL tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_xbrl/annual_cost_of_service_based_analysis_schedule_700_duration"><code>annual_cost_of_service_based_analysis_schedule_700_duration</code></a>, <a href="https://data.catalyst.coop/preview/ferc6_xbrl/annual_cost_of_service_based_analysis_schedule_700_instant"><code>annual_cost_of_service_based_analysis_schedule_700_instant</code></a></p>
+<p><strong>Raw DBF tables:</strong> <a href="https://data.catalyst.coop/preview/ferc6_dbf/f6_annual_cost_serv"><code>f6_annual_cost_serv</code></a></p>
+</details>
+<h2 id="ferc6-accounts">Chart of accounts<a class="headerlink" href="#ferc6-accounts" title="Permanent link">&para;</a></h2>
+<p>The chart has 151 accounts, in the order of the regulation.
+Accounts the regulation implies but doesn't list on their own are included so that
+every sub-account has a parent.</p>
+<h3 id="balance-sheet">Balance sheet<a class="headerlink" href="#balance-sheet" title="Permanent link">&para;</a></h3>
+<p>Defined in <a href="https://www.ecfr.gov/current/title-18/part-352">18 CFR Part 352</a>.</p>
+<details class="note">
+<summary>Show the 58 accounts</summary>
+<table>
+<thead>
+<tr>
+<th>Account</th>
+<th>Description</th>
+<th>Section</th>
+<th>Group</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="ferc6-account-10"></a>10</td>
+<td>Cash</td>
+<td>Assets</td>
+<td>Current Assets</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-10-5"></a>10-5</td>
+<td>Special deposits</td>
+<td>Assets</td>
+<td>Current Assets</td>
+<td>Sub-account of <a href="ferc6_schedules_accounts.html#ferc6-account-10">10</a></td>
+</tr>
+<tr>
+<td><a id="ferc6-account-11"></a>11</td>
+<td>Temporary investments</td>
+<td>Assets</td>
+<td>Current Assets</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-12"></a>12</td>
+<td>Notes receivable</td>
+<td>Assets</td>
+<td>Current Assets</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-13"></a>13</td>
+<td>Receivables from affiliated companies</td>
+<td>Assets</td>
+<td>Current Assets</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-14"></a>14</td>
+<td>Accounts receivable</td>
+<td>Assets</td>
+<td>Current Assets</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-14-5"></a>14-5</td>
+<td>Accumulated provision for uncollectible accounts</td>
+<td>Assets</td>
+<td>Current Assets</td>
+<td>Sub-account of <a href="ferc6_schedules_accounts.html#ferc6-account-14">14</a></td>
+</tr>
+<tr>
+<td><a id="ferc6-account-15"></a>15</td>
+<td>Interest and dividends receivable</td>
+<td>Assets</td>
+<td>Current Assets</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-16"></a>16</td>
+<td>Oil inventory</td>
+<td>Assets</td>
+<td>Current Assets</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-17"></a>17</td>
+<td>Material and supplies</td>
+<td>Assets</td>
+<td>Current Assets</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-18"></a>18</td>
+<td>Prepayments</td>
+<td>Assets</td>
+<td>Current Assets</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-19"></a>19</td>
+<td>Other current assets</td>
+<td>Assets</td>
+<td>Current Assets</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-19-5"></a>19-5</td>
+<td>Deferred income tax assets</td>
+<td>Assets</td>
+<td>Current Assets</td>
+<td>Sub-account of <a href="ferc6_schedules_accounts.html#ferc6-account-19">19</a></td>
+</tr>
+<tr>
+<td><a id="ferc6-account-20"></a>20</td>
+<td>Investments in affiliated companies</td>
+<td>Assets</td>
+<td>Investments and Special Funds</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-21"></a>21</td>
+<td>Other investments</td>
+<td>Assets</td>
+<td>Investments and Special Funds</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-22"></a>22</td>
+<td>Sinking and other funds</td>
+<td>Assets</td>
+<td>Investments and Special Funds</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-23"></a>23</td>
+<td>Reductions in Security Values—Credit</td>
+<td>Assets</td>
+<td>Investments and Special Funds</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-24"></a>24</td>
+<td>Allowance for Net Unrealized Loss on Noncurrent Marketable Equity Securities—Credit</td>
+<td>Assets</td>
+<td>Investments and Special Funds</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-30"></a>30</td>
+<td>Carrier property</td>
+<td>Assets</td>
+<td>Tangible Property</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-31"></a>31</td>
+<td>Accrued depreciation—Carrier property</td>
+<td>Assets</td>
+<td>Tangible Property</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-32"></a>32</td>
+<td>Accrued amortization—Carrier property</td>
+<td>Assets</td>
+<td>Tangible Property</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-33"></a>33</td>
+<td>Operating oil supply</td>
+<td>Assets</td>
+<td>Tangible Property</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-34"></a>34</td>
+<td>Noncarrier property</td>
+<td>Assets</td>
+<td>Tangible Property</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-35"></a>35</td>
+<td>Accrued depreciation—Noncarrier property</td>
+<td>Assets</td>
+<td>Tangible Property</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-40"></a>40</td>
+<td>Organization costs and other intangibles</td>
+<td>Assets</td>
+<td>Other Assets and Deferred Charges</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-41"></a>41</td>
+<td>Accrued amortization of intangibles</td>
+<td>Assets</td>
+<td>Other Assets and Deferred Charges</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-43"></a>43</td>
+<td>Miscellaneous other assets</td>
+<td>Assets</td>
+<td>Other Assets and Deferred Charges</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-44"></a>44</td>
+<td>Other deferred charges</td>
+<td>Assets</td>
+<td>Other Assets and Deferred Charges</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-45"></a>45</td>
+<td>Accumulated deferred income tax assets</td>
+<td>Assets</td>
+<td>Other Assets and Deferred Charges</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-46"></a>46</td>
+<td>Derivative instrument assets</td>
+<td>Assets</td>
+<td>Other Assets and Deferred Charges</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-47"></a>47</td>
+<td>Derivative instrument assets-Hedges</td>
+<td>Assets</td>
+<td>Other Assets and Deferred Charges</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-50"></a>50</td>
+<td>Notes payable</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Current Liabilities</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-51"></a>51</td>
+<td>Payables to affiliated companies</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Current Liabilities</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-52"></a>52</td>
+<td>Accounts payable</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Current Liabilities</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-53"></a>53</td>
+<td>Salaries and wages payable</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Current Liabilities</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-54"></a>54</td>
+<td>Interest payable</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Current Liabilities</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-55"></a>55</td>
+<td>Dividends payable</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Current Liabilities</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-56"></a>56</td>
+<td>Taxes payable</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Current Liabilities</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-57"></a>57</td>
+<td>Long-term debt payable within one year</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Current Liabilities</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-58"></a>58</td>
+<td>Other current liabilities</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Current Liabilities</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-59"></a>59</td>
+<td>Deferred income tax liabilities</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Current Liabilities</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-60"></a>60</td>
+<td>Long-term debt payable after one year</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Noncurrent Liabilities</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-61"></a>61</td>
+<td>Unamortized premium on long-term debt</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Noncurrent Liabilities</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-62"></a>62</td>
+<td>Unamortized discount and interest on long-term debt</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Noncurrent Liabilities</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-63"></a>63</td>
+<td>Other noncurrent liabilities</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Noncurrent Liabilities</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-64"></a>64</td>
+<td>Accumulated deferred income tax liabilities</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Noncurrent Liabilities</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-65"></a>65</td>
+<td>Derivative instrument liabilities</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Noncurrent Liabilities</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-66"></a>66</td>
+<td>Derivative instrument liabilities-Hedges</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Noncurrent Liabilities</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-67"></a>67</td>
+<td>Asset retirement obligations</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Noncurrent Liabilities</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-70"></a>70</td>
+<td>Capital stock</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Stockholders' Equity</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-71"></a>71</td>
+<td>Premiums on capital stock</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Stockholders' Equity</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-72"></a>72</td>
+<td>Capital stock subscriptions</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Stockholders' Equity</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-73"></a>73</td>
+<td>Additional paid-in capital</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Stockholders' Equity</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-74"></a>74</td>
+<td>Appropriated retained income</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Stockholders' Equity</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-75"></a>75</td>
+<td>Unappropriated retained income</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Stockholders' Equity</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-75-5"></a>75-5</td>
+<td>Unrealized Loss on Noncarrier Marketable Equity Securities</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Stockholders' Equity</td>
+<td>Sub-account of <a href="ferc6_schedules_accounts.html#ferc6-account-75">75</a></td>
+</tr>
+<tr>
+<td><a id="ferc6-account-76"></a>76</td>
+<td>Treasury stock</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Stockholders' Equity</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-77"></a>77</td>
+<td>Accumulated other comprehensive income</td>
+<td>Liabilities and Stockholders' Equity</td>
+<td>Stockholders' Equity</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+</details>
+<h3 id="carrier-property">Carrier property<a class="headerlink" href="#carrier-property" title="Permanent link">&para;</a></h3>
+<p>Defined in <a href="https://www.ecfr.gov/current/title-18/part-352">18 CFR Part 352</a>.</p>
+<details class="note">
+<summary>Show the 43 accounts</summary>
+<table>
+<thead>
+<tr>
+<th>Account</th>
+<th>Description</th>
+<th>Section</th>
+<th>Group</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="ferc6-account-101"></a>101</td>
+<td>Land</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-102"></a>102</td>
+<td>Right of way</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-103"></a>103</td>
+<td>Line pipe</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-104"></a>104</td>
+<td>Line pipe fittings</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-105"></a>105</td>
+<td>Pipeline construction</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-106"></a>106</td>
+<td>Buildings</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-107"></a>107</td>
+<td>Boilers</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-108"></a>108</td>
+<td>Pumping equipment</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-109"></a>109</td>
+<td>Machine tools and machinery</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-110"></a>110</td>
+<td>Other station equipment</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-111"></a>111</td>
+<td>Oil tanks</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-112"></a>112</td>
+<td>Delivery facilities</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-113"></a>113</td>
+<td>Communication systems</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-114"></a>114</td>
+<td>Office furniture and equipment</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-115"></a>115</td>
+<td>Vehicles and other work equipment</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-116"></a>116</td>
+<td>Other property</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-117"></a>117</td>
+<td>Asset retirement costs</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-151"></a>151</td>
+<td>Land</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-152"></a>152</td>
+<td>Right of way</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-153"></a>153</td>
+<td>Line pipe</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-154"></a>154</td>
+<td>Line pipe fittings</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-155"></a>155</td>
+<td>Pipeline construction</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-156"></a>156</td>
+<td>Buildings</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-157"></a>157</td>
+<td>Boilers</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-158"></a>158</td>
+<td>Pumping equipment</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-159"></a>159</td>
+<td>Machine tools and machinery</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-160"></a>160</td>
+<td>Other station equipment</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-161"></a>161</td>
+<td>Oil tanks</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-162"></a>162</td>
+<td>Delivery facilities</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-163"></a>163</td>
+<td>Communication systems</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-164"></a>164</td>
+<td>Office furniture and equipment</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-165"></a>165</td>
+<td>Vehicles and other work equipment</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-166"></a>166</td>
+<td>Other property</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-167"></a>167</td>
+<td>Asset retirement costs</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-171"></a>171</td>
+<td>Land</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-176"></a>176</td>
+<td>Buildings</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-179"></a>179</td>
+<td>Machine tools and machinery</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-183"></a>183</td>
+<td>Communication systems</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-184"></a>184</td>
+<td>Office furniture and equipment</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-185"></a>185</td>
+<td>Vehicles and other work equipment</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-186"></a>186</td>
+<td>Other property</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-186-1"></a>186.1</td>
+<td>Asset retirement costs</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-187"></a>187</td>
+<td>Construction work in progress</td>
+<td>Carrier Property Accounts</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+</details>
+<h3 id="operating-revenue">Operating revenue<a class="headerlink" href="#operating-revenue" title="Permanent link">&para;</a></h3>
+<p>Defined in <a href="https://www.ecfr.gov/current/title-18/part-352">18 CFR Part 352</a>.</p>
+<details class="note">
+<summary>Show the 7 accounts</summary>
+<table>
+<thead>
+<tr>
+<th>Account</th>
+<th>Description</th>
+<th>Section</th>
+<th>Group</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="ferc6-account-200"></a>200</td>
+<td>Gathering revenues</td>
+<td>Operating Revenues</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-210"></a>210</td>
+<td>Trunk revenues</td>
+<td>Operating Revenues</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-220"></a>220</td>
+<td>Delivery revenues</td>
+<td>Operating Revenues</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-230"></a>230</td>
+<td>Allowance oil revenue</td>
+<td>Operating Revenues</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-240"></a>240</td>
+<td>Storage and demurrage revenue</td>
+<td>Operating Revenues</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-250"></a>250</td>
+<td>Rental revenue</td>
+<td>Operating Revenues</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-260"></a>260</td>
+<td>Incidental revenue</td>
+<td>Operating Revenues</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+</details>
+<h3 id="operating-expenses">Operating expenses<a class="headerlink" href="#operating-expenses" title="Permanent link">&para;</a></h3>
+<p>Defined in <a href="https://www.ecfr.gov/current/title-18/part-352">18 CFR Part 352</a>.</p>
+<details class="note">
+<summary>Show the 20 accounts</summary>
+<table>
+<thead>
+<tr>
+<th>Account</th>
+<th>Description</th>
+<th>Section</th>
+<th>Group</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="ferc6-account-300"></a>300</td>
+<td>Salaries and wages</td>
+<td>Operations and Maintenance</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-310"></a>310</td>
+<td>Materials and supplies</td>
+<td>Operations and Maintenance</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-320"></a>320</td>
+<td>Outside services</td>
+<td>Operations and Maintenance</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-330"></a>330</td>
+<td>Operating fuel and power</td>
+<td>Operations and Maintenance</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-340"></a>340</td>
+<td>Oil losses and shortages</td>
+<td>Operations and Maintenance</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-350"></a>350</td>
+<td>Rentals</td>
+<td>Operations and Maintenance</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-390"></a>390</td>
+<td>Other expenses</td>
+<td>Operations and Maintenance</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-500"></a>500</td>
+<td>Salaries and wages</td>
+<td>General</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-510"></a>510</td>
+<td>Materials and supplies</td>
+<td>General</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-520"></a>520</td>
+<td>Outside services</td>
+<td>General</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-530"></a>530</td>
+<td>Rentals</td>
+<td>General</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-540"></a>540</td>
+<td>Depreciation and amortization</td>
+<td>General</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-541"></a>541</td>
+<td>Depreciation expense for asset retirement costs</td>
+<td>General</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-550"></a>550</td>
+<td>Employee benefits</td>
+<td>General</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-560"></a>560</td>
+<td>Insurance</td>
+<td>General</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-570"></a>570</td>
+<td>Casualty and other losses</td>
+<td>General</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-580"></a>580</td>
+<td>Pipeline taxes</td>
+<td>General</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-590"></a>590</td>
+<td>Other expenses</td>
+<td>General</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-591"></a>591</td>
+<td>Accretion expense</td>
+<td>General</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-592"></a>592</td>
+<td>Gains or losses on asset retirement obligations</td>
+<td>General</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+</details>
+<h3 id="income">Income<a class="headerlink" href="#income" title="Permanent link">&para;</a></h3>
+<p>Defined in <a href="https://www.ecfr.gov/current/title-18/part-352">18 CFR Part 352</a>.</p>
+<details class="note">
+<summary>Show the 17 accounts</summary>
+<table>
+<thead>
+<tr>
+<th>Account</th>
+<th>Description</th>
+<th>Section</th>
+<th>Group</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="ferc6-account-600"></a>600</td>
+<td>Operating revenues</td>
+<td>Income Accounts</td>
+<td>Carrier Operating Income</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-610"></a>610</td>
+<td>Operating expenses</td>
+<td>Income Accounts</td>
+<td>Carrier Operating Income</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-620"></a>620</td>
+<td>Income (net) from noncarrier property</td>
+<td>Income Accounts</td>
+<td>Other Income and Deductions</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-630"></a>630</td>
+<td>Interest and dividend income</td>
+<td>Income Accounts</td>
+<td>Other Income and Deductions</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-640"></a>640</td>
+<td>Miscellaneous income</td>
+<td>Income Accounts</td>
+<td>Other Income and Deductions</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-645"></a>645</td>
+<td>Unusual or infrequent items (credit)</td>
+<td>Income Accounts</td>
+<td>Other Income and Deductions</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-650"></a>650</td>
+<td>Interest expense</td>
+<td>Income Accounts</td>
+<td>Other Income and Deductions</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-660"></a>660</td>
+<td>Miscellaneous income charges</td>
+<td>Income Accounts</td>
+<td>Other Income and Deductions</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-665"></a>665</td>
+<td>Unusual or infrequent items (debit)</td>
+<td>Income Accounts</td>
+<td>Other Income and Deductions</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-670"></a>670</td>
+<td>Income taxes on income from continuing operations</td>
+<td>Income Accounts</td>
+<td>Other Income and Deductions</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-671"></a>671</td>
+<td>Provision for deferred taxes</td>
+<td>Income Accounts</td>
+<td>Other Income and Deductions</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-675"></a>675</td>
+<td>Income (loss) from operations of discontinued segments</td>
+<td>Income Accounts</td>
+<td>Discontinued Operations</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-676"></a>676</td>
+<td>Gain (loss) on disposal of discontinued segments</td>
+<td>Income Accounts</td>
+<td>Discontinued Operations</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-680"></a>680</td>
+<td>Extraordinary items (net)</td>
+<td>Income Accounts</td>
+<td>Extraordinary Items and Accounting Changes</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-695"></a>695</td>
+<td>Income taxes on extraordinary items</td>
+<td>Income Accounts</td>
+<td>Extraordinary Items and Accounting Changes</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-696"></a>696</td>
+<td>Provision for deferred taxes—extraordinary items</td>
+<td>Income Accounts</td>
+<td>Extraordinary Items and Accounting Changes</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-697"></a>697</td>
+<td>Cumulative effect of changes in accounting principles</td>
+<td>Income Accounts</td>
+<td>Extraordinary Items and Accounting Changes</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+</details>
+<h3 id="retained-income">Retained income<a class="headerlink" href="#retained-income" title="Permanent link">&para;</a></h3>
+<p>Defined in <a href="https://www.ecfr.gov/current/title-18/part-352">18 CFR Part 352</a>.</p>
+<details class="note">
+<summary>Show the 6 accounts</summary>
+<table>
+<thead>
+<tr>
+<th>Account</th>
+<th>Description</th>
+<th>Section</th>
+<th>Group</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="ferc6-account-700"></a>700</td>
+<td>Net balance transferred from income</td>
+<td>Retained Income Accounts</td>
+<td>Unappropriated Retained Income Statement</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-705"></a>705</td>
+<td>Prior period adjustments to beginning retained income account</td>
+<td>Retained Income Accounts</td>
+<td>Unappropriated Retained Income Statement</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-710"></a>710</td>
+<td>Other credits to retained income</td>
+<td>Retained Income Accounts</td>
+<td>Unappropriated Retained Income Statement</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-720"></a>720</td>
+<td>Other debits to retained income</td>
+<td>Retained Income Accounts</td>
+<td>Unappropriated Retained Income Statement</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-740"></a>740</td>
+<td>Appropriations of retained income</td>
+<td>Retained Income Accounts</td>
+<td>Unappropriated Retained Income Statement</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a id="ferc6-account-750"></a>750</td>
+<td>Dividend appropriations of retained income</td>
+<td>Retained Income Accounts</td>
+<td>Unappropriated Retained Income Statement</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+</details>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="./ferc2_schedules_accounts.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: FERC Form 2 Schedules and Accounts">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                FERC Form 2 Schedules and Accounts
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="./ferc60_schedules_accounts.html" class="md-footer__link md-footer__link--next" aria-label="Next: FERC Form 60 Schedules and Accounts">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                FERC Form 60 Schedules and Accounts
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      &copy; 2016-2026 Catalyst Cooperative, CC-BY-4.0
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/catalyst-cooperative/pudl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+      
+    
+    
+    
+      
+      
+    
+    <a href="https://mastodon.energy/@CatalystCoop" target="_blank" rel="noopener me" title="mastodon.energy" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://bsky.app/profile/catalyst.coop" target="_blank" rel="noopener" title="bsky.app" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/catalyst-cooperative/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://opencollective.com/pudl" target="_blank" rel="noopener" title="Support us on Open Collective" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+          
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.code.annotate","content.code.copy","content.code.select","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.path","navigation.prune","navigation.tabs","navigation.top","navigation.tracking","search.highlight","toc.follow"],"redirect":"../redirect.json","search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+        <script src="../_static/version-switcher.js"></script>
+      
+        <script src="../_static/diagram-zoom.js"></script>
+      
+    
+  </body>
+</html>

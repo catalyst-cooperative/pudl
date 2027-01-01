@@ -1,0 +1,3711 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head><meta name="robots" content="noindex">
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The Public Utility Data Liberation Project (PUDL) cleans, integrates, and standardizes some of the most widely used public energy data in the US.">
+      
+      
+        <meta name="author" content="Catalyst Cooperative">
+      
+      
+        <link rel="canonical" href="https://docs.catalyst.coop/pudl/en/zensical-preview/autoapi/pudl/dagster/assets/index.html">
+      
+      
+      
+        <link rel="describedby" href="../../../../llms.txt">
+        
+          <link rel="alternate" type="text/markdown" href="./index.md">
+        
+      
+      
+        <link rel="prev" href="../asset_checks.html">
+      
+      
+        <link rel="next" href="./core/index.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../_static/favicon.ico">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>assets - PUDL</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../../../assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../_static/custom.css">
+    
+    <script>__md_scope=new URL("../../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../../../index.html" title="PUDL" class="md-header__button md-logo" aria-label="PUDL" data-md-component="logo">
+      
+  <img src="../../../../_static/catalyst_logo-200x200.png" alt="PUDL">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            PUDL
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              assets
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/catalyst-cooperative/pudl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+      
+    
+    
+    
+      
+      
+    
+    <a href="https://mastodon.energy/@CatalystCoop" target="_blank" rel="noopener me" title="mastodon.energy" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://bsky.app/profile/catalyst.coop" target="_blank" rel="noopener" title="bsky.app" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/catalyst-cooperative/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://opencollective.com/pudl" target="_blank" rel="noopener" title="Support us on Open Collective" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../../index.html" class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../data.html" class="md-tabs__link">
+          
+  
+  Data
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../code.html" class="md-tabs__link">
+          
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+      
+    
+    
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../index.html" class="md-tabs__link">
+          
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../../release_notes.html" class="md-tabs__link">
+        
+  
+  Release Notes
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../../index.html" title="PUDL" class="md-nav__button md-logo" aria-label="PUDL" data-md-component="logo">
+      
+  <img src="../../../../_static/catalyst_logo-200x200.png" alt="PUDL">
+
+    </a>
+    PUDL
+  </label>
+  
+    <div class="md-nav__source">
+      
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/catalyst-cooperative/pudl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+      
+    
+    
+    
+      
+      
+    
+    <a href="https://mastodon.energy/@CatalystCoop" target="_blank" rel="noopener me" title="mastodon.energy" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://bsky.app/profile/catalyst.coop" target="_blank" rel="noopener" title="bsky.app" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/catalyst-cooperative/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://opencollective.com/pudl" target="_blank" rel="noopener" title="Support us on Open Collective" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
+    </a>
+  
+</div>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../../../data.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../../../code.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API Reference
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  pudl
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4_1">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  pudl
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../analysis/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  analysis
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1_3" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  dagster
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1_3" id="__nav_4_1_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_1_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4_1_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  dagster
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asset_checks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  asset_checks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1_3_3" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link md-nav__link--active">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  assets
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link md-nav__link--active" for="__nav_4_1_3_3" id="__nav_4_1_3_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_4_1_3_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4_1_3_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  assets
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="./core/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  core
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="./deploy/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  deploy
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="./output/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  output
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="./raw/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  raw
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../build.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  build
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../config.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  config
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../io_managers.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  io_managers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../jobs.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  jobs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../partitions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  partitions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../provenance.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  provenance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../resources.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  resources
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sensors.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  sensors
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dbt_schema.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  dbt_schema
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../definitions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  definitions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../deploy/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  deploy
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../docs/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  docs
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../extract/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  extract
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../glue/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  glue
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../helpers.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  helpers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../logging_helpers.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  logging_helpers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../metadata/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  metadata
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../output/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  output
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../scripts/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  scripts
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../settings.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  settings
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../transform/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  transform
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../validate/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  validate
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../workspace/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  workspace
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../release_notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Release Notes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.dagster.assets._PARQUET_IO_MANAGER_KEYS" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        _PARQUET_IO_MANAGER_KEYS
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.dagster.assets._base_assets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        _base_assets
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.dagster.assets._ferceqr_table_names" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        _ferceqr_table_names
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.dagster.assets._sql_asset_keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        _sql_asset_keys
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.dagster.assets.all_asset_modules" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        all_asset_modules
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.dagster.assets.asset_keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        asset_keys
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.dagster.assets.core_module_groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        core_module_groups
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.dagster.assets.default_assets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        default_assets
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.dagster.assets.ferceqr_deployment_assets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ferceqr_deployment_assets
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.dagster.assets.out_module_groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        out_module_groups
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.dagster.assets.raw_module_groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        raw_module_groups
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.dagster.assets._find_parquet_asset_keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        _find_parquet_asset_keys
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.dagster.assets._find_sql_asset_keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        _find_sql_asset_keys
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.dagster.assets.get_keys_from_assets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        get_keys_from_assets
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../../../../index.html" class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+      
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../../index.html" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    API Reference
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../../index.html" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    pudl
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../index.html" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    dagster
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="index.html" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    assets
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h1 id="pudl.dagster.assets" class="doc doc-heading">
+            <code>pudl.dagster.assets</code>
+
+
+<a href="#pudl.dagster.assets" class="headerlink" title="Permanent link">&para;</a></h1>
+
+    <div class="doc doc-contents first">
+
+        <p>Dagster asset loading and grouping for PUDL.</p>
+<p>This module is responsible for collecting asset-definition modules into the grouped
+asset sets that the PUDL code location exposes. Define group registries, package-level
+asset lists, and helper utilities for working with loaded asset definitions here. Keep
+individual asset implementations in the submodules that own them so this file remains a
+thin registry and assembly layer.</p>
+<p>Submodules in this package should define only assets that don't fit well into the
+pre-existing categorization of assets that PUDL uses, mostly oriented around the
+layer of processing being applied in the ETL (raw, core, output) or the source dataset
+(e.g. eia860, ferc714). If an asset doesn't fit neatly into those categories, add it
+to this package.</p>
+<p>For the underlying Dagster concept, see <a href="https://docs.dagster.io/guides/build/assets">https://docs.dagster.io/guides/build/assets</a></p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="pudl.dagster.assets._PARQUET_IO_MANAGER_KEYS" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_PARQUET_IO_MANAGER_KEYS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s1">'parquet_io_manager'</span><span class="p">})</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#pudl.dagster.assets._PARQUET_IO_MANAGER_KEYS" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="pudl.dagster.assets._base_assets" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_base_assets</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">itertools</span><span class="o">.</span><span class="n">chain</span><span class="o">.</span><span class="n">from_iterable</span><span class="p">(</span><span class="n">dg</span><span class="o">.</span><span class="n">load_assets_from_modules</span><span class="p">(</span><span class="n">modules</span><span class="p">,</span> <span class="n">group_name</span><span class="o">=</span><span class="n">group_name</span><span class="p">,</span> <span class="n">include_specs</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">for</span> <span class="n">group_name</span><span class="p">,</span> <span class="n">modules</span> <span class="ow">in</span> <span class="n">all_asset_modules</span><span class="o">.</span><span class="n">items</span><span class="p">()))</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#pudl.dagster.assets._base_assets" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="pudl.dagster.assets._ferceqr_table_names" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_ferceqr_table_names</span> <span class="o">=</span> <span class="p">{</span><span class="n">resource</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">resource</span> <span class="ow">in</span> <span class="n">FERCEQR_PACKAGE</span><span class="o">.</span><span class="n">resources</span><span class="p">}</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#pudl.dagster.assets._ferceqr_table_names" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="pudl.dagster.assets._sql_asset_keys" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_sql_asset_keys</span> <span class="o">=</span> <span class="n">_find_sql_asset_keys</span><span class="p">(</span><span class="n">_base_assets</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#pudl.dagster.assets._sql_asset_keys" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="pudl.dagster.assets.all_asset_modules" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">all_asset_modules</span> <span class="o">=</span> <span class="n">raw_module_groups</span> <span class="o">|</span> <span class="n">core_module_groups</span> <span class="o">|</span> <span class="n">out_module_groups</span> <span class="o">|</span> <span class="n">ferceqr_deployment_assets</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#pudl.dagster.assets.all_asset_modules" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="pudl.dagster.assets.asset_keys" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">asset_keys</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">itertools</span><span class="o">.</span><span class="n">chain</span><span class="o">.</span><span class="n">from_iterable</span><span class="p">(</span><span class="n">get_keys_from_assets</span><span class="p">(</span><span class="n">asset_def</span><span class="p">)</span> <span class="k">for</span> <span class="n">asset_def</span> <span class="ow">in</span> <span class="n">default_assets</span><span class="p">))</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#pudl.dagster.assets.asset_keys" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="pudl.dagster.assets.core_module_groups" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">core_module_groups</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'core_assn'</span><span class="p">:</span> <span class="p">[</span><span class="n">glue</span><span class="p">],</span> <span class="s1">'core_unmapped_ids'</span><span class="p">:</span> <span class="p">[</span><span class="n">unmapped_ids</span><span class="p">],</span> <span class="s1">'core_censusdp1tract'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">extract</span><span class="o">.</span><span class="n">censusdp1tract</span><span class="p">,</span> <span class="n">pudl</span><span class="o">.</span><span class="n">output</span><span class="o">.</span><span class="n">censusdp1tract</span><span class="p">],</span> <span class="s1">'core_censuspep'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">censuspep</span><span class="p">],</span> <span class="s1">'core_codes'</span><span class="p">:</span> <span class="p">[</span><span class="n">static</span><span class="p">],</span> <span class="s1">'core_eia'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">eia</span><span class="p">],</span> <span class="s1">'core_eiaaeo'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">eiaaeo</span><span class="p">],</span> <span class="s1">'core_eiaapi_electricity'</span><span class="p">:</span> <span class="p">[</span><span class="n">eiaapi_electricity</span><span class="p">],</span> <span class="s1">'core_eia176'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">eia176</span><span class="p">],</span> <span class="s1">'core_eia191'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">eia191</span><span class="p">],</span> <span class="s1">'core_eia860'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">eia860</span><span class="p">,</span> <span class="n">pudl</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">eia860m</span><span class="p">],</span> <span class="s1">'core_eia861'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">eia861</span><span class="p">],</span> <span class="s1">'core_eia923'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">eia923</span><span class="p">],</span> <span class="s1">'core_eia930'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">eia930</span><span class="p">],</span> <span class="s1">'core_epacems'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">epacems</span><span class="p">],</span> <span class="s1">'core_epamats'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">epamats</span><span class="p">],</span> <span class="s1">'core_ferc1'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">ferc1</span><span class="p">],</span> <span class="s1">'core_ferc714'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">ferc714</span><span class="p">],</span> <span class="s1">'core_ferccid'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">ferccid</span><span class="p">],</span> <span class="s1">'core_ferceqr'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">ferceqr</span><span class="p">],</span> <span class="s1">'core_gridpathratoolkit'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">gridpathratoolkit</span><span class="p">],</span> <span class="s1">'core_sec10k'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">sec10k</span><span class="p">],</span> <span class="s1">'core_nrelatb'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">nrelatb</span><span class="p">],</span> <span class="s1">'core_vcerare'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">vcerare</span><span class="p">],</span> <span class="s1">'core_phmsagas'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">phmsagas</span><span class="p">],</span> <span class="s1">'core_rus7'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">rus7</span><span class="p">],</span> <span class="s1">'core_rus12'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">rus12</span><span class="p">]}</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#pudl.dagster.assets.core_module_groups" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="pudl.dagster.assets.default_assets" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">default_assets</span> <span class="o">=</span> <span class="n">_base_assets</span> <span class="o">+</span> <span class="p">[</span><span class="n">build_datapackage_asset</span><span class="p">(</span><span class="n">package</span><span class="o">=</span><span class="n">PUDL_PACKAGE</span><span class="p">,</span> <span class="n">parquet_asset_keys</span><span class="o">=</span><span class="n">_find_parquet_asset_keys</span><span class="p">(</span><span class="n">_base_assets</span><span class="p">),</span> <span class="n">asset_name</span><span class="o">=</span><span class="s1">'pudl_datapackage'</span><span class="p">),</span> <span class="n">build_datapackage_asset</span><span class="p">(</span><span class="n">package</span><span class="o">=</span><span class="n">FERCEQR_PACKAGE</span><span class="p">,</span> <span class="n">parquet_asset_keys</span><span class="o">=</span><span class="p">[</span><span class="n">spec</span><span class="o">.</span><span class="n">key</span> <span class="k">for</span> <span class="n">asset_def</span> <span class="ow">in</span> <span class="n">_base_assets</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">asset_def</span><span class="p">,</span> <span class="n">dg</span><span class="o">.</span><span class="n">AssetsDefinition</span><span class="p">)</span> <span class="k">for</span> <span class="n">spec</span> <span class="ow">in</span> <span class="n">asset_def</span><span class="o">.</span><span class="n">specs</span> <span class="k">if</span> <span class="n">spec</span><span class="o">.</span><span class="n">key</span><span class="o">.</span><span class="n">to_user_string</span><span class="p">()</span> <span class="ow">in</span> <span class="n">_ferceqr_table_names</span><span class="p">],</span> <span class="n">asset_name</span><span class="o">=</span><span class="s1">'ferceqr_datapackage'</span><span class="p">,</span> <span class="n">group_name</span><span class="o">=</span><span class="s1">'ferceqr_deployment'</span><span class="p">,</span> <span class="n">partitioned</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="n">build_pudl_sqlite_asset</span><span class="p">(</span><span class="n">_sql_asset_keys</span><span class="p">),</span> <span class="n">build_pudl_duckdb_asset</span><span class="p">(</span><span class="n">_sql_asset_keys</span><span class="p">)]</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#pudl.dagster.assets.default_assets" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="pudl.dagster.assets.ferceqr_deployment_assets" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">ferceqr_deployment_assets</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'ferceqr_deployment'</span><span class="p">:</span> <span class="p">[</span><span class="n">deploy_ferceqr</span><span class="p">]}</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#pudl.dagster.assets.ferceqr_deployment_assets" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="pudl.dagster.assets.out_module_groups" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">out_module_groups</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'eia_ferc1_record_linkage'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">plant_parts_eia</span><span class="p">,</span> <span class="n">pudl</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">record_linkage</span><span class="o">.</span><span class="n">eia_ferc1_record_linkage</span><span class="p">],</span> <span class="s1">'out_allocate_gen_fuel'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">allocate_gen_fuel</span><span class="p">],</span> <span class="s1">'out_derived_gen_attributes'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">mcoe</span><span class="p">],</span> <span class="s1">'out_eia'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">output</span><span class="o">.</span><span class="n">eia</span><span class="p">,</span> <span class="n">pudl</span><span class="o">.</span><span class="n">output</span><span class="o">.</span><span class="n">eia860</span><span class="p">,</span> <span class="n">pudl</span><span class="o">.</span><span class="n">output</span><span class="o">.</span><span class="n">eia923</span><span class="p">,</span> <span class="n">pudl</span><span class="o">.</span><span class="n">output</span><span class="o">.</span><span class="n">eia930</span><span class="p">,</span> <span class="n">pudl</span><span class="o">.</span><span class="n">output</span><span class="o">.</span><span class="n">eiaapi</span><span class="p">],</span> <span class="s1">'out_epacems'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">operational_characteristics</span><span class="p">],</span> <span class="s1">'out_ferc1'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">output</span><span class="o">.</span><span class="n">ferc1</span><span class="p">,</span> <span class="n">pudl</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">record_linkage</span><span class="o">.</span><span class="n">classify_plants_ferc1</span><span class="p">],</span> <span class="s1">'out_respondents_ferc714'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">output</span><span class="o">.</span><span class="n">ferc714</span><span class="p">],</span> <span class="s1">'out_rus'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">output</span><span class="o">.</span><span class="n">rus</span><span class="p">],</span> <span class="s1">'out_sec10k'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">output</span><span class="o">.</span><span class="n">sec10k</span><span class="p">],</span> <span class="s1">'out_service_territory_eia861'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">service_territory</span><span class="p">],</span> <span class="s1">'out_state_demand_ferc714'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">state_demand</span><span class="p">]}</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#pudl.dagster.assets.out_module_groups" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="pudl.dagster.assets.raw_module_groups" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">raw_module_groups</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'raw_ferc_to_sqlite'</span><span class="p">:</span> <span class="p">[</span><span class="n">ferc_to_sqlite</span><span class="p">],</span> <span class="s1">'raw_censuspep'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">extract</span><span class="o">.</span><span class="n">censuspep</span><span class="p">],</span> <span class="s1">'raw_eia176'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">extract</span><span class="o">.</span><span class="n">eia176</span><span class="p">],</span> <span class="s1">'raw_eia191'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">extract</span><span class="o">.</span><span class="n">eia191</span><span class="p">],</span> <span class="s1">'raw_eia757a'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">extract</span><span class="o">.</span><span class="n">eia757a</span><span class="p">],</span> <span class="s1">'raw_eia860'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">extract</span><span class="o">.</span><span class="n">eia860</span><span class="p">],</span> <span class="s1">'raw_eia860m'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">extract</span><span class="o">.</span><span class="n">eia860m</span><span class="p">],</span> <span class="s1">'raw_eia861'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">extract</span><span class="o">.</span><span class="n">eia861</span><span class="p">],</span> <span class="s1">'raw_eia923'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">extract</span><span class="o">.</span><span class="n">eia923</span><span class="p">],</span> <span class="s1">'raw_eia930'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">extract</span><span class="o">.</span><span class="n">eia930</span><span class="p">],</span> <span class="s1">'raw_eiaaeo'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">extract</span><span class="o">.</span><span class="n">eiaaeo</span><span class="p">],</span> <span class="s1">'raw_epamats'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">extract</span><span class="o">.</span><span class="n">epamats</span><span class="p">],</span> <span class="s1">'raw_ferc1'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">extract</span><span class="o">.</span><span class="n">ferc1</span><span class="p">],</span> <span class="s1">'raw_ferc714'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">extract</span><span class="o">.</span><span class="n">ferc714</span><span class="p">],</span> <span class="s1">'raw_ferccid'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">extract</span><span class="o">.</span><span class="n">ferccid</span><span class="p">],</span> <span class="s1">'raw_gridpathratoolkit'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">extract</span><span class="o">.</span><span class="n">gridpathratoolkit</span><span class="p">],</span> <span class="s1">'raw_nrelatb'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">extract</span><span class="o">.</span><span class="n">nrelatb</span><span class="p">],</span> <span class="s1">'raw_phmsagas'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">extract</span><span class="o">.</span><span class="n">phmsagas</span><span class="p">],</span> <span class="s1">'raw_rus7'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">extract</span><span class="o">.</span><span class="n">rus7</span><span class="p">],</span> <span class="s1">'raw_sec10k'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">extract</span><span class="o">.</span><span class="n">sec10k</span><span class="p">],</span> <span class="s1">'raw_vcerare'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">extract</span><span class="o">.</span><span class="n">vcerare</span><span class="p">],</span> <span class="s1">'raw_ferceqr'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">extract</span><span class="o">.</span><span class="n">ferceqr</span><span class="p">],</span> <span class="s1">'raw_rus12'</span><span class="p">:</span> <span class="p">[</span><span class="n">pudl</span><span class="o">.</span><span class="n">extract</span><span class="o">.</span><span class="n">rus12</span><span class="p">]}</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#pudl.dagster.assets.raw_module_groups" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="pudl.dagster.assets._find_parquet_asset_keys" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_find_parquet_asset_keys</span><span class="p">(</span><span class="n">assets</span><span class="p">)</span></code>
+
+<a href="#pudl.dagster.assets._find_parquet_asset_keys" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the keys of every asset that writes to a parquet-based IO manager.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/pudl/dagster/assets/__init__.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-146">146</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-147">147</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-148">148</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-149">149</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-150">150</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-151">151</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-152">152</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-153">153</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-154">154</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-155">155</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-156">156</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-157">157</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-158">158</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-159">159</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-160">160</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-161">161</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-162">162</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-163">163</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-164">164</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-165">165</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-166">166</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-167">167</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-168">168</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="pudl.dagster.assets._find_parquet_asset_keys--source--__span-0-146"><a id="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-146" name="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-146"></a><span class="k">def</span><span class="w"> </span><span class="nf">_find_parquet_asset_keys</span><span class="p">(</span><span class="n">assets</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">dg</span><span class="o">.</span><span class="n">AssetKey</span><span class="p">]:</span>
+</span><span id="pudl.dagster.assets._find_parquet_asset_keys--source--__span-0-147"><a id="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-147" name="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-147"></a><span class="w">    </span><span class="sd">"""Return the keys of every asset that writes to a parquet-based IO manager."""</span>
+</span><span id="pudl.dagster.assets._find_parquet_asset_keys--source--__span-0-148"><a id="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-148" name="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-148"></a>    <span class="n">keys</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">dg</span><span class="o">.</span><span class="n">AssetKey</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="pudl.dagster.assets._find_parquet_asset_keys--source--__span-0-149"><a id="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-149" name="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-149"></a>    <span class="k">for</span> <span class="n">asset_def</span> <span class="ow">in</span> <span class="n">assets</span><span class="p">:</span>
+</span><span id="pudl.dagster.assets._find_parquet_asset_keys--source--__span-0-150"><a id="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-150" name="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-150"></a>        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">asset_def</span><span class="p">,</span> <span class="n">dg</span><span class="o">.</span><span class="n">AssetsDefinition</span><span class="p">):</span>
+</span><span id="pudl.dagster.assets._find_parquet_asset_keys--source--__span-0-151"><a id="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-151" name="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-151"></a>            <span class="k">for</span> <span class="n">spec</span> <span class="ow">in</span> <span class="n">asset_def</span><span class="o">.</span><span class="n">specs</span><span class="p">:</span>
+</span><span id="pudl.dagster.assets._find_parquet_asset_keys--source--__span-0-152"><a id="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-152" name="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-152"></a>                <span class="k">if</span> <span class="p">(</span>
+</span><span id="pudl.dagster.assets._find_parquet_asset_keys--source--__span-0-153"><a id="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-153" name="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-153"></a>                    <span class="n">asset_def</span><span class="o">.</span><span class="n">get_io_manager_key_for_asset_key</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">key</span><span class="p">)</span>
+</span><span id="pudl.dagster.assets._find_parquet_asset_keys--source--__span-0-154"><a id="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-154" name="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-154"></a>                    <span class="ow">in</span> <span class="n">_PARQUET_IO_MANAGER_KEYS</span>
+</span><span id="pudl.dagster.assets._find_parquet_asset_keys--source--__span-0-155"><a id="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-155" name="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-155"></a>                <span class="p">):</span>
+</span><span id="pudl.dagster.assets._find_parquet_asset_keys--source--__span-0-156"><a id="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-156" name="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-156"></a>                    <span class="n">keys</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">key</span><span class="p">)</span>
+</span><span id="pudl.dagster.assets._find_parquet_asset_keys--source--__span-0-157"><a id="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-157" name="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-157"></a>        <span class="k">elif</span> <span class="p">(</span>
+</span><span id="pudl.dagster.assets._find_parquet_asset_keys--source--__span-0-158"><a id="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-158" name="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-158"></a>            <span class="nb">isinstance</span><span class="p">(</span><span class="n">asset_def</span><span class="p">,</span> <span class="n">dg</span><span class="o">.</span><span class="n">AssetSpec</span><span class="p">)</span>
+</span><span id="pudl.dagster.assets._find_parquet_asset_keys--source--__span-0-159"><a id="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-159" name="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-159"></a>            <span class="ow">and</span> <span class="n">asset_def</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"dagster/io_manager_key"</span><span class="p">)</span>
+</span><span id="pudl.dagster.assets._find_parquet_asset_keys--source--__span-0-160"><a id="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-160" name="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-160"></a>            <span class="ow">in</span> <span class="n">_PARQUET_IO_MANAGER_KEYS</span>
+</span><span id="pudl.dagster.assets._find_parquet_asset_keys--source--__span-0-161"><a id="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-161" name="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-161"></a>        <span class="p">):</span>
+</span><span id="pudl.dagster.assets._find_parquet_asset_keys--source--__span-0-162"><a id="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-162" name="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-162"></a>            <span class="c1"># Bare AssetSpec objects (e.g. raw FERC table reads backed by SQLite IO</span>
+</span><span id="pudl.dagster.assets._find_parquet_asset_keys--source--__span-0-163"><a id="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-163" name="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-163"></a>            <span class="c1"># managers) expose their IO manager key directly on the spec.  None of</span>
+</span><span id="pudl.dagster.assets._find_parquet_asset_keys--source--__span-0-164"><a id="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-164" name="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-164"></a>            <span class="c1"># them currently use parquet IO managers, so this branch is a no-op as</span>
+</span><span id="pudl.dagster.assets._find_parquet_asset_keys--source--__span-0-165"><a id="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-165" name="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-165"></a>            <span class="c1"># of May 2026, but handling them explicitly means we won't have to</span>
+</span><span id="pudl.dagster.assets._find_parquet_asset_keys--source--__span-0-166"><a id="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-166" name="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-166"></a>            <span class="c1"># remember to update this code should that ever change.</span>
+</span><span id="pudl.dagster.assets._find_parquet_asset_keys--source--__span-0-167"><a id="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-167" name="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-167"></a>            <span class="n">keys</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">asset_def</span><span class="o">.</span><span class="n">key</span><span class="p">)</span>
+</span><span id="pudl.dagster.assets._find_parquet_asset_keys--source--__span-0-168"><a id="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-168" name="pudl.dagster.assets._find_parquet_asset_keys--source--__codelineno-0-168"></a>    <span class="k">return</span> <span class="n">keys</span>
+</span></code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="pudl.dagster.assets._find_sql_asset_keys" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">_find_sql_asset_keys</span><span class="p">(</span><span class="n">assets</span><span class="p">)</span></code>
+
+<a href="#pudl.dagster.assets._find_sql_asset_keys" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the parquet asset keys for tables written to pudl.sqlite / pudl.duckdb.</p>
+<p>Keys are returned topologically sorted by foreign key dependency. That ordering only
+holds because <code>to_sql()</code> includes foreign keys by default. Every SQL table must
+also be materialized as a Parquet file, since the databases are built directly from
+the Parquet outputs. Otherwise this raises at import time.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/pudl/dagster/assets/__init__.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-171">171</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-172">172</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-173">173</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-174">174</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-175">175</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-176">176</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-177">177</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-178">178</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-179">179</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-180">180</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-181">181</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-182">182</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-183">183</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-184">184</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-185">185</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-186">186</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-187">187</a></span>
+<span class="normal"><a href="#pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-188">188</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="pudl.dagster.assets._find_sql_asset_keys--source--__span-0-171"><a id="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-171" name="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-171"></a><span class="k">def</span><span class="w"> </span><span class="nf">_find_sql_asset_keys</span><span class="p">(</span><span class="n">assets</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">dg</span><span class="o">.</span><span class="n">AssetKey</span><span class="p">]:</span>
+</span><span id="pudl.dagster.assets._find_sql_asset_keys--source--__span-0-172"><a id="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-172" name="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-172"></a><span class="w">    </span><span class="sd">"""Return the parquet asset keys for tables written to pudl.sqlite / pudl.duckdb.</span>
+</span><span id="pudl.dagster.assets._find_sql_asset_keys--source--__span-0-173"><a id="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-173" name="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-173"></a>
+</span><span id="pudl.dagster.assets._find_sql_asset_keys--source--__span-0-174"><a id="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-174" name="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-174"></a><span class="sd">    Keys are returned topologically sorted by foreign key dependency. That ordering only</span>
+</span><span id="pudl.dagster.assets._find_sql_asset_keys--source--__span-0-175"><a id="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-175" name="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-175"></a><span class="sd">    holds because `to_sql()` includes foreign keys by default. Every SQL table must</span>
+</span><span id="pudl.dagster.assets._find_sql_asset_keys--source--__span-0-176"><a id="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-176" name="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-176"></a><span class="sd">    also be materialized as a Parquet file, since the databases are built directly from</span>
+</span><span id="pudl.dagster.assets._find_sql_asset_keys--source--__span-0-177"><a id="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-177" name="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-177"></a><span class="sd">    the Parquet outputs. Otherwise this raises at import time.</span>
+</span><span id="pudl.dagster.assets._find_sql_asset_keys--source--__span-0-178"><a id="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-178" name="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-178"></a><span class="sd">    """</span>
+</span><span id="pudl.dagster.assets._find_sql_asset_keys--source--__span-0-179"><a id="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-179" name="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-179"></a>    <span class="n">parquet_key_by_table</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="pudl.dagster.assets._find_sql_asset_keys--source--__span-0-180"><a id="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-180" name="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-180"></a>        <span class="n">key</span><span class="o">.</span><span class="n">path</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span> <span class="n">key</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">_find_parquet_asset_keys</span><span class="p">(</span><span class="n">assets</span><span class="p">)</span>
+</span><span id="pudl.dagster.assets._find_sql_asset_keys--source--__span-0-181"><a id="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-181" name="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-181"></a>    <span class="p">}</span>
+</span><span id="pudl.dagster.assets._find_sql_asset_keys--source--__span-0-182"><a id="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-182" name="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-182"></a>    <span class="n">sql_tables</span> <span class="o">=</span> <span class="p">[</span><span class="n">table</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">table</span> <span class="ow">in</span> <span class="n">PUDL_PACKAGE</span><span class="o">.</span><span class="n">to_sql</span><span class="p">()</span><span class="o">.</span><span class="n">sorted_tables</span><span class="p">]</span>
+</span><span id="pudl.dagster.assets._find_sql_asset_keys--source--__span-0-183"><a id="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-183" name="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-183"></a>    <span class="k">if</span> <span class="n">missing</span> <span class="o">:=</span> <span class="nb">set</span><span class="p">(</span><span class="n">sql_tables</span><span class="p">)</span> <span class="o">-</span> <span class="n">parquet_key_by_table</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+</span><span id="pudl.dagster.assets._find_sql_asset_keys--source--__span-0-184"><a id="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-184" name="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-184"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span id="pudl.dagster.assets._find_sql_asset_keys--source--__span-0-185"><a id="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-185" name="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-185"></a>            <span class="s2">"Every table with create_database_schema=True must be written to a "</span>
+</span><span id="pudl.dagster.assets._find_sql_asset_keys--source--__span-0-186"><a id="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-186" name="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-186"></a>            <span class="sa">f</span><span class="s2">"Parquet file, but these have no Parquet-writing asset: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="pudl.dagster.assets._find_sql_asset_keys--source--__span-0-187"><a id="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-187" name="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-187"></a>        <span class="p">)</span>
+</span><span id="pudl.dagster.assets._find_sql_asset_keys--source--__span-0-188"><a id="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-188" name="pudl.dagster.assets._find_sql_asset_keys--source--__codelineno-0-188"></a>    <span class="k">return</span> <span class="p">[</span><span class="n">parquet_key_by_table</span><span class="p">[</span><span class="n">table</span><span class="p">]</span> <span class="k">for</span> <span class="n">table</span> <span class="ow">in</span> <span class="n">sql_tables</span><span class="p">]</span>
+</span></code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="pudl.dagster.assets.get_keys_from_assets" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">get_keys_from_assets</span><span class="p">(</span><span class="n">asset_def</span><span class="p">)</span></code>
+
+<a href="#pudl.dagster.assets.get_keys_from_assets" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Get a list of asset keys for an asset definition or spec.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/pudl/dagster/assets/__init__.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#pudl.dagster.assets.get_keys_from_assets--source--__codelineno-0-218">218</a></span>
+<span class="normal"><a href="#pudl.dagster.assets.get_keys_from_assets--source--__codelineno-0-219">219</a></span>
+<span class="normal"><a href="#pudl.dagster.assets.get_keys_from_assets--source--__codelineno-0-220">220</a></span>
+<span class="normal"><a href="#pudl.dagster.assets.get_keys_from_assets--source--__codelineno-0-221">221</a></span>
+<span class="normal"><a href="#pudl.dagster.assets.get_keys_from_assets--source--__codelineno-0-222">222</a></span>
+<span class="normal"><a href="#pudl.dagster.assets.get_keys_from_assets--source--__codelineno-0-223">223</a></span>
+<span class="normal"><a href="#pudl.dagster.assets.get_keys_from_assets--source--__codelineno-0-224">224</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="pudl.dagster.assets.get_keys_from_assets--source--__span-0-218"><a id="pudl.dagster.assets.get_keys_from_assets--source--__codelineno-0-218" name="pudl.dagster.assets.get_keys_from_assets--source--__codelineno-0-218"></a><span class="k">def</span><span class="w"> </span><span class="nf">get_keys_from_assets</span><span class="p">(</span><span class="n">asset_def</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">dg</span><span class="o">.</span><span class="n">AssetKey</span><span class="p">]:</span>
+</span><span id="pudl.dagster.assets.get_keys_from_assets--source--__span-0-219"><a id="pudl.dagster.assets.get_keys_from_assets--source--__codelineno-0-219" name="pudl.dagster.assets.get_keys_from_assets--source--__codelineno-0-219"></a><span class="w">    </span><span class="sd">"""Get a list of asset keys for an asset definition or spec."""</span>
+</span><span id="pudl.dagster.assets.get_keys_from_assets--source--__span-0-220"><a id="pudl.dagster.assets.get_keys_from_assets--source--__codelineno-0-220" name="pudl.dagster.assets.get_keys_from_assets--source--__codelineno-0-220"></a>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">asset_def</span><span class="p">,</span> <span class="n">dg</span><span class="o">.</span><span class="n">AssetsDefinition</span><span class="p">):</span>
+</span><span id="pudl.dagster.assets.get_keys_from_assets--source--__span-0-221"><a id="pudl.dagster.assets.get_keys_from_assets--source--__codelineno-0-221" name="pudl.dagster.assets.get_keys_from_assets--source--__codelineno-0-221"></a>        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">asset_def</span><span class="o">.</span><span class="n">keys</span><span class="p">)</span>
+</span><span id="pudl.dagster.assets.get_keys_from_assets--source--__span-0-222"><a id="pudl.dagster.assets.get_keys_from_assets--source--__codelineno-0-222" name="pudl.dagster.assets.get_keys_from_assets--source--__codelineno-0-222"></a>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">asset_def</span><span class="p">,</span> <span class="n">dg</span><span class="o">.</span><span class="n">AssetSpec</span><span class="p">):</span>
+</span><span id="pudl.dagster.assets.get_keys_from_assets--source--__span-0-223"><a id="pudl.dagster.assets.get_keys_from_assets--source--__codelineno-0-223" name="pudl.dagster.assets.get_keys_from_assets--source--__codelineno-0-223"></a>        <span class="k">return</span> <span class="p">[</span><span class="n">asset_def</span><span class="o">.</span><span class="n">key</span><span class="p">]</span>
+</span><span id="pudl.dagster.assets.get_keys_from_assets--source--__span-0-224"><a id="pudl.dagster.assets.get_keys_from_assets--source--__codelineno-0-224" name="pudl.dagster.assets.get_keys_from_assets--source--__codelineno-0-224"></a>    <span class="k">return</span> <span class="p">[]</span>
+</span></code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../asset_checks.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: asset_checks">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                asset_checks
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="./core/index.html" class="md-footer__link md-footer__link--next" aria-label="Next: core">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                core
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      &copy; 2016-2026 Catalyst Cooperative, CC-BY-4.0
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/catalyst-cooperative/pudl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+      
+    
+    
+    
+      
+      
+    
+    <a href="https://mastodon.energy/@CatalystCoop" target="_blank" rel="noopener me" title="mastodon.energy" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://bsky.app/profile/catalyst.coop" target="_blank" rel="noopener" title="bsky.app" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/catalyst-cooperative/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://opencollective.com/pudl" target="_blank" rel="noopener" title="Support us on Open Collective" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+          
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../../../..","features":["content.code.annotate","content.code.copy","content.code.select","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.path","navigation.prune","navigation.tabs","navigation.top","navigation.tracking","search.highlight","toc.follow"],"redirect":"../../../../redirect.json","search":"../../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../../../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+        <script src="../../../../_static/version-switcher.js"></script>
+      
+        <script src="../../../../_static/diagram-zoom.js"></script>
+      
+    
+  </body>
+</html>

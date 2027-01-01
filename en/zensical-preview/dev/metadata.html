@@ -1,0 +1,2738 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head><meta name="robots" content="noindex">
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The Public Utility Data Liberation Project (PUDL) cleans, integrates, and standardizes some of the most widely used public energy data in the US.">
+      
+      
+        <meta name="author" content="Catalyst Cooperative">
+      
+      
+        <link rel="canonical" href="https://docs.catalyst.coop/pudl/en/zensical-preview/dev/metadata.html">
+      
+      
+      
+        <link rel="describedby" href="../llms.txt">
+        
+          <link rel="alternate" type="text/markdown" href="./metadata.md">
+        
+      
+      
+        <link rel="prev" href="./data_validation_reference.html">
+      
+      
+        <link rel="next" href="./build_docs.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../_static/favicon.ico">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>Metadata editing guide - PUDL</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../_static/custom.css">
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="PUDL" class="md-header__button md-logo" aria-label="PUDL" data-md-component="logo">
+      
+  <img src="../_static/catalyst_logo-200x200.png" alt="PUDL">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            PUDL
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Metadata editing guide
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/catalyst-cooperative/pudl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+      
+    
+    
+    
+      
+      
+    
+    <a href="https://mastodon.energy/@CatalystCoop" target="_blank" rel="noopener me" title="mastodon.energy" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://bsky.app/profile/catalyst.coop" target="_blank" rel="noopener" title="bsky.app" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/catalyst-cooperative/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://opencollective.com/pudl" target="_blank" rel="noopener" title="Support us on Open Collective" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../index.html" class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../data.html" class="md-tabs__link">
+          
+  
+  Data
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../code.html" class="md-tabs__link">
+          
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+    
+    
+    
+    
+      
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../autoapi/pudl/index.html" class="md-tabs__link">
+          
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../release_notes.html" class="md-tabs__link">
+        
+  
+  Release Notes
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="PUDL" class="md-nav__button md-logo" aria-label="PUDL" data-md-component="logo">
+      
+  <img src="../_static/catalyst_logo-200x200.png" alt="PUDL">
+
+    </a>
+    PUDL
+  </label>
+  
+    <div class="md-nav__source">
+      
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/catalyst-cooperative/pudl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+      
+    
+    
+    
+      
+      
+    
+    <a href="https://mastodon.energy/@CatalystCoop" target="_blank" rel="noopener me" title="mastodon.energy" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://bsky.app/profile/catalyst.coop" target="_blank" rel="noopener" title="bsky.app" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/catalyst-cooperative/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://opencollective.com/pudl" target="_blank" rel="noopener" title="Support us on Open Collective" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
+    </a>
+  
+</div>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../data.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Development
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../code.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development Resources
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="./index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Developer Guide
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Developer Guide
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./dev_setup.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development Setup
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./run_the_etl.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Running the ETL Pipeline
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./troubleshooting_dagster.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Troubleshooting Dagster
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./project_management.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Project Management
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./testing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Testing PUDL
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./data_validation_quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data validation quickstart
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./data_validation_reference.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data validation reference
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Metadata editing guide
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="metadata.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Metadata editing guide
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#dataset-level-metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Dataset-level metadata
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Dataset-level metadata">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#defining-metadata-for-a-new-dataset" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Defining metadata for a new dataset
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#updating-metadata-for-an-existing-dataset" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Updating metadata for an existing dataset
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#table-level-metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Table-level metadata
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Table-level metadata">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#defining-metadata-for-a-new-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Defining metadata for a new table
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#updating-metadata-for-an-existing-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Updating metadata for an existing table
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#description-metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Description metadata
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bare-bones-preview-at-the-command-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bare-bones preview at the command line
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#detailed-preview-using-the-wizard" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Detailed preview using the wizard
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#field-metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Field metadata
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#machine-readable-units-with-pint" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Machine-readable units with pint
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ferc-charts-of-accounts-and-schedule-indexes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        FERC charts of accounts and schedule indexes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./build_docs.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Building the Documentation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./pudl_diff.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PUDL Diff
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./datastore.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Working with the Datastore
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./clone_ferc1.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converting raw FERC data to SQLite
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./existing_data_updates.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Existing Data Updates
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./run_a_release.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Run a Versioned Release
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./pudl_id_mapping.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PUDL ID Mapping
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./naming_conventions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Naming Conventions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./llm_best_practices.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Best practices for working with LLMs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./data_guidelines.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data and ETL Design Guidelines
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./nightly_data_builds.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Nightly Data Builds
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferceqr_data_builds.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FERC EQR Data Builds
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./infrastructure_as_code.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Infrastructure as Code
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./managing_external_contributions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Managing External Contributions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CONTRIBUTING.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contributing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../code_of_conduct.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Code of Conduct
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    
+  
+  
+  
+  
+    <a href="../autoapi/pudl/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API Reference
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release_notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Release Notes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#dataset-level-metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Dataset-level metadata
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Dataset-level metadata">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#defining-metadata-for-a-new-dataset" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Defining metadata for a new dataset
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#updating-metadata-for-an-existing-dataset" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Updating metadata for an existing dataset
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#table-level-metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Table-level metadata
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Table-level metadata">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#defining-metadata-for-a-new-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Defining metadata for a new table
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#updating-metadata-for-an-existing-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Updating metadata for an existing table
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#description-metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Description metadata
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bare-bones-preview-at-the-command-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bare-bones preview at the command line
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#detailed-preview-using-the-wizard" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Detailed preview using the wizard
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#field-metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Field metadata
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#machine-readable-units-with-pint" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Machine-readable units with pint
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ferc-charts-of-accounts-and-schedule-indexes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        FERC charts of accounts and schedule indexes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../index.html" class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../code.html" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Development
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="./index.html" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Developer Guide
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<p><a id="metadata"></a></p>
+<h1 id="metadata-editing-guide">Metadata editing guide<a class="headerlink" href="#metadata-editing-guide" title="Permanent link">&para;</a></h1>
+<h2 id="dataset-level-metadata">Dataset-level metadata<a class="headerlink" href="#dataset-level-metadata" title="Permanent link">&para;</a></h2>
+<p>In PUDL, a dataset is called a source. For each source we archive, we record information
+about the title, a description, who contributed to archiving the source, the segments
+into which the data files are partitioned, its license and keywords. This information is
+used downstream in several ways:</p>
+<ul>
+<li>Generating PUDL documentation for each source.</li>
+<li>Annotating long-term archives of the raw input data on Zenodo.</li>
+<li>Defining what data partitions can be processed using PUDL.</li>
+</ul>
+<h3 id="defining-metadata-for-a-new-dataset">Defining metadata for a new dataset<a class="headerlink" href="#defining-metadata-for-a-new-dataset" title="Permanent link">&para;</a></h3>
+<p>Metadata for each data source is stored in <a class="autorefs autorefs-internal" href="../autoapi/pudl/metadata/sources.html#pudl.metadata.sources.SOURCES"><code>pudl.metadata.sources.SOURCES</code></a>. For each
+new source, add the following fields to the dictionary:</p>
+<ul>
+<li><strong>A short code</strong>: Throughout the code, the source you choose will be referred to by
+    a shorthand code - e.g., <code>eia860</code> or <code>nrelatb</code>. The standard format we use for
+    naming sources is agency name + source name. E.g., Form 860 from EIA becomes
+    <code>eia860</code>. When the source is not a single agency form with a distinct name (e.g.,
+    MSHA's mine sources), we aim to choose a name that is as indicative as possible - in
+    this case, <code>mshamines</code>. If you're unsure which name to choose, ask early in the
+    development process as this will get encoded in many locations. This short code will
+    be the key to the entry containing the relevant metadata.</li>
+<li><code>title</code>: The title of your source should clearly contain the agency publishing the
+    data and a non-abbreviated title (e.g., EIA Form 860 -- Annual Electric Generator
+    Report, not EIA 860).</li>
+<li><code>path</code>: The link to the source's "homepage", where information about the source and
+    the path to download it can be found.</li>
+<li><code>description</code>: A short 1-3 sentence description of the source.</li>
+<li><code>working_partitions</code>: A dictionary where the key is the name of the partition (e.g.,
+    month, year, form), and the values are the actual available partitions that we
+    currently process in PUDL (e.g., 2002-2020). This should correspond to the
+    partitions in the datapackage of the source's raw archive.</li>
+<li><code>keywords</code>: Words that someone might use to search for this source. There are
+    collections of common keywords by theme (e.g., electricity, finance) in the
+    <code>pudl.metadata.sources.KEYWORDS</code> dictionary.</li>
+<li><code>license_raw</code>: We only archive data with an open source license (e.g., US Government
+    Works or a Creative Commons License), so make sure any data you're archiving is
+    licensed for re-distribution. See the <code>pudl.metadata.sources.LICENSES</code> dictionary
+    for licenses that should cover most use cases.</li>
+<li><code>license_pudl</code>: What license we're releasing the data under. This should always be
+    <code>LICENSES["cc-by-4.0"]</code>.</li>
+<li><code>contributors</code>: Who archived and processed this source? Typically this is
+    <code>CONTRIBUTORS["catalyst-cooperative"]</code>, but you can add additional contributors to
+    the <code>pudl.metadata.sources.CONTRIBUTORS</code> dictionary.</li>
+</ul>
+<p>Additional fields relating to the source data are tracked under a nested
+<code>source_file_dict</code> key:</p>
+<ul>
+<li><code>respondents</code>: If the source is a form with required respondents, who fills out this
+    form?</li>
+<li><code>source_format</code>: What is the file format of the original data? (e.g., JSON, CSV)?</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>If you are adding <strong>metadata</strong> for a new source, you may also wish to add
+<strong>documentation</strong> for the new source, so that it appears in the
+<a href="../data_sources/index.html#data-sources">Data Sources</a> list on our documentation
+site. To keep track of all the tasks involved in adding new source documentation,
+see the <a href="https://github.com/catalyst-cooperative/pudl/blob/main/.github/ISSUE_TEMPLATE/data_source_page.md">New Data Source Issue
+Template</a>.</p>
+</div>
+<p>If your source will be integrated directly into PUDL, you'll need to follow three steps
+to allow the archiving repository to find the metadata:</p>
+<ul>
+<li>Add your dataset's metadata as an entry into <a class="autorefs autorefs-internal" href="../autoapi/pudl/metadata/sources.html#pudl.metadata.sources.SOURCES"><code>pudl.metadata.sources.SOURCES</code></a>.</li>
+<li>Until the data is integrated into PUDL, add your metadata as an entry into the
+    <a class="autorefs autorefs-internal" href="../autoapi/pudl/metadata/classes.html#pudl.metadata.classes.PUDL_SOURCES_WITHOUT_TABLES"><code>pudl.metadata.classes.PUDL_SOURCES_WITHOUT_TABLES</code></a> listing.</li>
+<li>Re-generate the <code>pudl_datapackage</code> asset and inspect it to confirm that the source
+    is present with the expected metadata. The nightly <code>pudl_parquet_datapackage.json</code>
+    is generated from PUDL's main branch, so a source added in code <em>will not be
+    available to downstream consumers such as the pudl-archiver repository until any
+    changes are merged and there is a successful nightly build.</em></li>
+</ul>
+<h3 id="updating-metadata-for-an-existing-dataset">Updating metadata for an existing dataset<a class="headerlink" href="#updating-metadata-for-an-existing-dataset" title="Permanent link">&para;</a></h3>
+<p>Most updates to metadata at the source level occur when we update the
+<code>working_partitions</code> field to capture a new partition (e.g., year, month) of data. This
+process is described in the <a href="existing_data_updates.html">Existing Data Updates</a>
+documentation. Other fields are rarely updated.</p>
+<h2 id="table-level-metadata">Table-level metadata<a class="headerlink" href="#table-level-metadata" title="Permanent link">&para;</a></h2>
+<p>In PUDL, a table is called a resource. For each resource we publish, we record
+information about the content, the schema, the resource's data sources, and usage
+warnings. This information feeds several processes:</p>
+<ul>
+<li>Generating PUDL documentation for each resource (including descriptions, caveats
+    about the input data and our processing methods, and tips for users about which
+    table best suits their use case)</li>
+<li>Defining primary and foreign key relationships</li>
+<li>Defining the resource schema to be enforced by Pandera</li>
+</ul>
+<h3 id="defining-metadata-for-a-new-table">Defining metadata for a new table<a class="headerlink" href="#defining-metadata-for-a-new-table" title="Permanent link">&para;</a></h3>
+<p>Metadata for each resource is stored in separate files for each source, with a few
+additional files for association tables and imputed assets. If the table doesn't already
+have a source file, make a new file that mirrors the format of an existing source.
+Otherwise, find the file representing the primary source of the resource (e.g.,
+<a class="autorefs autorefs-internal" href="../autoapi/pudl/metadata/resources/eia860.html#pudl.metadata.resources.eia860"><code>pudl.metadata.resources.eia860</code></a>) and add a new entry into the <code>RESOURCE_METADATA</code>
+dictionary.</p>
+<p>Each resource entry should contain the following elements:</p>
+<ul>
+<li>
+<p><code>description</code>: A dictionary containing elements that will be compiled into a
+    resource description. See <a href="#resource-description">Description metadata</a> for more
+    detail.</p>
+</li>
+<li>
+<p><code>schema</code>: A dictionary defining the structure of this dataset. This should contain
+    the following:</p>
+<ul>
+<li><code>fields</code>: A list of all field names in the order you want them to appear in the
+    file on disk. These fields should each have their own metadata defined - see
+    <a href="#field-description">Field metadata</a></li>
+<li><code>primary_key</code>: The fields that together define a unique primary key for the
+    resource. These fields are required to be non-null, and will be tested for
+    uniqueness on writing to disk.</li>
+<li><code>foreign_key_rules</code> (optional): Any fields for which a foreign key rule should
+    be created for all other resources containing these fields. For every field(s)
+    defined, an error will be raised if other resources contain values not included
+    in this table. See <a class="autorefs autorefs-internal" href="../autoapi/pudl/metadata/helpers.html#pudl.metadata.helpers.build_foreign_keys"><code>pudl.metadata.helpers.build_foreign_keys</code></a>.</li>
+</ul>
+</li>
+<li>
+<p><code>field_namespace</code>: Used to override the field-level definitions for a given group.
+    This is typically <code>eia</code> for EIA-860, 860M, 861 and 923 data, and the same as the
+    source short-code for all other resources.</p>
+</li>
+<li>
+<p><code>sources</code>: A list containing the short codes of all sources that feed into this
+    table (e.g., for a harvested table combining EIA 860 and 923 data, this would be
+    <code>["eia860", "eia923"]</code>.)</p>
+</li>
+<li>
+<p><code>etl_group</code>: A legacy field indicating what ETL 'group' the resource belongs to. By
+    default, this should be the same as the source shortcode.</p>
+</li>
+</ul>
+<h3 id="updating-metadata-for-an-existing-table">Updating metadata for an existing table<a class="headerlink" href="#updating-metadata-for-an-existing-table" title="Permanent link">&para;</a></h3>
+<p>As we update data, we might typically modify resource-level metadata under one of the
+following circumstances:</p>
+<ul>
+<li>Schema changes: adding, removing, or renaming columns</li>
+<li>Description changes: adding a new usage warning, additional context, or details
+    about a new transformation or change.</li>
+<li>Foreign key changes: adding a foreign key relationship, or excluding additional
+    tables as needed.</li>
+</ul>
+<p><a id="resource-description"></a></p>
+<h3 id="description-metadata">Description metadata<a class="headerlink" href="#description-metadata" title="Permanent link">&para;</a></h3>
+<p>To make sense of hundreds of resources, structured resource-level metadata is critical.
+The following fields should be filled out for each new resource. You may wish to use
+<a href="#preview-methods">one of the preview methods</a> to guide your edits.</p>
+<p>All the <code>_text</code> fields below take Markdown formatting -- use whitespace accordingly. Put the
+names of other tables in backticks, and the documentation will link to them.</p>
+<ul>
+<li>
+<p><code>additional_summary_text</code>: A ~1 line brief description of the table's contents.
+    Based on the table type, this should be a fragment that completes the corresponding
+    phrase:</p>
+<ul>
+<li>assn - Association table providing connections between _</li>
+<li>changelog - Changelog table tracking changes in _</li>
+<li>codes - Code table containing descriptions of categorical codes for _</li>
+<li>entity - Entity table containing static information about _</li>
+<li>scd - Slowly changing dimension (SCD) table describing attributes of _</li>
+<li>timeseries - Time series of _</li>
+</ul>
+</li>
+<li>
+<p><code>additional_source_text</code>: Use as needed. A few word refinement on the source data
+    for this table, such as specifying what part of the form it refers to; usually as a
+    parenthetical (e.g., "(Schedule 8A)").</p>
+</li>
+<li>
+<p><code>usage_warnings</code>: Use as needed. A list of keys (for common warnings) or dicts (for
+    unique warnings) stating necessary precautions for using this table. Reserve this
+    field for severe and/or frequent problems an unfamiliar user may encounter, and list
+    lighter or edge-case problems in <code>additional_details_text</code>.</p>
+<ul>
+<li>A list of pre-defined usage warnings can be found in
+    <a class="autorefs autorefs-internal" href="../autoapi/pudl/metadata/warnings.html#pudl.metadata.warnings.USAGE_WARNINGS"><code>pudl.metadata.warnings.USAGE_WARNINGS</code></a>. The
+    <a href="../data_dictionaries/usage_warnings.html">PUDL Usage Warnings</a> page is generated
+    from the same list, so to change a warning's text edit it there. Give a new
+    warning a <code>title</code> to have it listed on that page, with any longer explanation in
+    <code>details</code>.</li>
+<li>Custom-defined usage warnings should be formatted as a dictionary with two keys:
+    <code>type</code>: a short code for the warning, which will only be used for internal
+    reference, and <code>description</code>: a 1-2 sentence summary of the warning. E.g.,
+    (<code>{"type": "&gt;50states", "description": "State column contains entries from both Mexico and the US."}</code>)</li>
+</ul>
+</li>
+<li>
+<p><code>additional_details_text</code>: All other information about the table's construction and
+    intended use, including guidelines and recommendations for best results. May also
+    include more-detailed explanations of listed usage warnings.</p>
+</li>
+</ul>
+<p>The following fields are uncommon, but may be used for tables that require additional
+clarification:</p>
+<ul>
+<li><code>additional_layer_text</code>: Usually not set. Use this to record unusual details about
+    this table's level of processing that doesn't fall into the normal definition of
+    raw/core/core/out/out, etc. This will be appended to the stock text for this layer.</li>
+<li><code>additional_primary_key_text</code>: Only set if this table has no natural primary key. In
+    that case, this should be used to describe what each row contains and why a primary
+    key doesn't make sense for this table.</li>
+<li><code>availability_text</code>: An optional field to override the default availability of a
+    source table. Only set for discontinued tables which do not have a temporal
+    partition in the row counts file. In such cases, this field is optional for tables
+    discontinued at the same time as their source, or which come from a monolithic
+    source (having no source partitions). This field <strong>must</strong> be set for tables
+    discontinued before their source, since otherwise they will be listed with the most
+    recent source partition, and that will not match the availability of the table. For
+    a table without temporal row counts partitions that lags its source but continues to
+    integrate new data each (year, quarter, month, etc), consider
+    <a class="autorefs autorefs-internal" href="../autoapi/pudl/metadata/classes.html#pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.availability_offset"><code>availability_offset</code></a>
+    instead.</li>
+</ul>
+<p>For a full reference on all available description fields, including fields that override
+automatic table classifications, see
+<a class="autorefs autorefs-internal" href="../autoapi/pudl/metadata/classes.html#pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents"><code>PudlDescriptionComponents</code></a>.</p>
+<p>For details on how structured description fields and fragments become a fully rendered
+description, see <code>ResourceDescriptionBuilder</code></p>
+<p>Because the description is not wholly legible in its structured state, we have developed
+a few tools to help editors see what they are doing.</p>
+<p><a id="preview-methods"></a></p>
+<h3 id="bare-bones-preview-at-the-command-line">Bare-bones preview at the command line<a class="headerlink" href="#bare-bones-preview-at-the-command-line" title="Permanent link">&para;</a></h3>
+<p>For small edits, <code>resource_description -n &lt;table_name&gt;</code> is usually sufficient. It does
+not render the description jinja template, but it will fully resolve each section and
+print out the results.</p>
+<p>Example:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>$ resource_description -n core_ferc714__hourly_planning_area_demand
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Table found:
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>core_ferc714__hourly_planning_area_demand
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>     Summary [timeseries[hourly]]: Hourly time series of electricity demand by planning area.
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>Availability [True]: 2024
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>       Layer [core]: Data has been cleaned and organized into well-modeled tables that serve as building blocks for downstream wide tables and analyses.
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>      Source [ferc714]: FERC Form 714 -- Annual Electric Balancing Authority Area and Planning Area Report (Part III, Schedule 2a)
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>          PK [True]: respondent_id_ferc714, datetime_utc
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    Warnings [2]:
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a> custom - The datetime_utc timestamps have been cleaned due to inconsistent datetime reporting. See below for additional details.
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a> ferc_is_hard - FERC data is notoriously difficult to extract cleanly, and often contains free-form strings, non-labeled total rows and lack of IDs. See `Notable Irregularities &lt;https://docs.catalyst.coop/pudl/en/latest/data_sources/ferc1.html#notable-irregularities&gt;`_ for details.
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>     Details [True]:
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>This table includes data from the pre-2021 CSV raw source as well as the
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>newer 2021 through present XBRL raw source.
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>This table includes three respondent ID columns: one from the CSV raw source,
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>one from the XBRL raw source and another that is PUDL-derived that links
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>those two source ID's together. This table has filled in source IDs for all
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>records so you can select the full timeseries for a given respondent from any
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>of these three IDs.
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>An important caveat to note is that there was some cleaning done to the
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>datetime_utc timestamps. The Form 714 includes sparse documentation for
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>respondents for how to interpret timestamps - the form asks respondents to
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>provide 24 instances of hourly demand for each day. The form is labeled with
+</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>hour 1-24. There is no indication if hour 1 begins at midnight.
+</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>
+</span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>The XBRL data contained several formats of timestamps. Most records
+</span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>corresponding to hour 1 of the Form have a timestamp with hour 1 as T1. About
+</span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>two thirds of the records in the hour 24 location of the form have a
+</span><span id="__span-0-32"><a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>timestamp with an hour reported as T24 while the remaining third report this
+</span><span id="__span-0-33"><a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>as T00 of the next day. T24 is not a valid format for the hour of a datetime,
+</span><span id="__span-0-34"><a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>so we convert these T24 hours into T00 of the next day. A smaller subset of
+</span><span id="__span-0-35"><a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>the respondents reports the 24th hour as the last second of the day - we also
+</span><span id="__span-0-36"><a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>convert these records to the T00 of the next day.
+</span></code></pre></div>
+<h3 id="detailed-preview-using-the-wizard">Detailed preview using the wizard<a class="headerlink" href="#detailed-preview-using-the-wizard" title="Permanent link">&para;</a></h3>
+<p>For significant edits, or writing a new description from scratch, it is better to use
+the <a href="https://github.com/catalyst-cooperative/pudl-metadata-wizard#">PUDL Metadata
+Wizard</a>. The wizard is a
+small webserver that looks at your source code and displays the structured metadata for
+the table you're working on, the resolved description sections, and the fully-rendered
+table description as it appears in our data dictionaries.</p>
+<p>What makes the wizard better for more extensive edits is that while the initial setup is
+annoying, refreshing the page is significantly faster than re-running the command line
+tool. If you're checking a single edit, use the command line, but if you need to iterate
+at all, use the wizard.</p>
+<p>Instructions for using the wizard can be found <a href="https://github.com/catalyst-cooperative/pudl-metadata-wizard/blob/main/README.md">in the wizard repo
+README</a>.</p>
+<p><a id="field-description"></a></p>
+<h2 id="field-metadata">Field metadata<a class="headerlink" href="#field-metadata" title="Permanent link">&para;</a></h2>
+<p>Metadata for each field is primarily stored in
+<a class="autorefs autorefs-internal" href="../autoapi/pudl/metadata/fields.html#pudl.metadata.fields.FIELD_METADATA"><code>pudl.metadata.fields.FIELD_METADATA</code></a>. This lets us ensure that fields with the same
+name share the same general definition, no matter where you find them.</p>
+<p>Field names should:</p>
+<ul>
+<li>Be written as snake case (e.g., <code>report_date</code>.)</li>
+<li>Include an intelligible units string as a suffix if applicable (e.g., <code>volume_mcf</code>)</li>
+<li>Follow our established <a href="naming_conventions.html">Naming Conventions</a>.</li>
+</ul>
+<p>To define metadata for a new field:</p>
+<ul>
+<li>
+<p>First, search to make sure it doesn't already exist. Often there's an almost
+    identical field from a different table. We don't want a proliferation of
+    semantically identical but textually slightly different fields.</p>
+</li>
+<li>
+<p>To define a new field, add an entry to the dictionary with the following keys:</p>
+<ul>
+<li><code>type</code>: The data type - integer, string, number, or boolean.</li>
+<li><code>description</code>: No more than a few sentences describing what the field contains.</li>
+<li><code>unit</code>: The unit of the column (when applicable). Unit strings must be parseable
+    by <a class="autorefs autorefs-internal" href="../autoapi/pudl/metadata/units.html#pudl.metadata.units.PUDL_UNIT_REGISTRY"><code>pudl.metadata.units.PUDL_UNIT_REGISTRY</code></a> — a <code>pint.UnitRegistry</code> that
+    extends Pint's defaults with esoteric US energy-industry units (<code>MMBtu</code>, <code>Mcf</code>,
+    <code>MMcf</code>, <code>MVAr</code>, etc.). See below for more on Pint.</li>
+<li><code>constraints</code>: Categorical columns should largely be encoded by coding tables,
+    but you can use this field to constrain a field to a short list of items using
+    the <code>enum</code> key, or a regex pattern using the <code>pattern</code> key.</li>
+</ul>
+</li>
+</ul>
+<p>There are times when a table or source needs a more specific field definition than the
+one already existing in fields.py. In those cases, we can override the field description
+for just one resource by adding the resource and the field definition into
+<a class="autorefs autorefs-internal" href="../autoapi/pudl/metadata/fields.html#pudl.metadata.fields.FIELD_METADATA_BY_RESOURCE"><code>pudl.metadata.fields.FIELD_METADATA_BY_RESOURCE</code></a>.</p>
+<p><a id="pint-units"></a></p>
+<h2 id="machine-readable-units-with-pint">Machine-readable units with pint<a class="headerlink" href="#machine-readable-units-with-pint" title="Permanent link">&para;</a></h2>
+<p>The <a href="https://pint.readthedocs.io/">Pint package</a> provides a syntax for parsing units and
+defining new units. We use it to ensure that the <code>unit</code> annotations on our fields are
+valid and parsable so that quantities with different units can be programmatically
+converted for comparison and analysis, and to help guard against inappropriate
+combinations, for example, summing values that are a mix of MWh (energy) and MW (power).</p>
+<p>Some guidelines:</p>
+<ul>
+<li>When defining compound units in field metadata, use slash-with-spaces — e.g.
+    <code>MMBtu / MWh</code>, <code>USD / MWh</code>, <code>gallon / minute</code>.</li>
+<li>Use Pint's built-in <code>count</code> unit for fields that enumerate discrete items
+    (customers, employees, meters, generators, etc.).</li>
+<li>Do <strong>not</strong> conflate "percent" with fractional values. In most cases data reported as
+    a percentage (value between 0 and 100) it should be converted to a fraction (value
+    between 0 and 1) when it is processed in PUDL. If a column truly is a percentage,
+    give it the unit <code>percent</code></li>
+</ul>
+<p>If you want to see the full repertoire of defined base unit strings Pint understands,
+you can do something like:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pudl.metadata.units</span><span class="w"> </span><span class="kn">import</span> <span class="n">PUDL_UNIT_REGISTRY</span> <span class="k">as</span> <span class="n">pudl_units</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">[</span><span class="n">unit</span> <span class="k">for</span> <span class="n">unit</span> <span class="ow">in</span> <span class="nb">dir</span><span class="p">(</span><span class="n">pudl_units</span><span class="p">)</span> <span class="k">if</span> <span class="ow">not</span> <span class="nb">str</span><span class="p">(</span><span class="n">unit</span><span class="p">)</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"_"</span><span class="p">)]</span>
+</span></code></pre></div>
+<p><a id="ferc-account-schedule-metadata"></a></p>
+<h2 id="ferc-charts-of-accounts-and-schedule-indexes">FERC charts of accounts and schedule indexes<a class="headerlink" href="#ferc-charts-of-accounts-and-schedule-indexes" title="Permanent link">&para;</a></h2>
+<p>Each FERC form PUDL covers has a chart of accounts defined in 18 C.F.R. and a list of
+schedules in its blank form. We compile two JSON files per form from those sources, in
+<code>src/pudl/package_data/ferc{N}/</code>:</p>
+<ul>
+<li><code>accounts.json</code> (Forms 1, 2, 6, 60): one record per account, compiled from the eCFR
+    text of Part 101, 201, 352 or 367 by <code>compile_ferc_accounts</code>.</li>
+<li><code>schedules.json</code> (Forms 1, 2, 6, 60, 714): one record per schedule, relating it to
+    the raw XBRL and DBF tables, PUDL tables, and accounts that can be traced to a
+    source, compiled by <code>compile_ferc_schedules</code>.</li>
+</ul>
+<p>Each file is an object with the records under <code>accounts</code> or <code>schedules</code>, and a
+<code>metadata</code> object that says what they were compiled from: the CFR part and eCFR date, or
+the blank forms and the Zenodo DOIs of the raw data. It has no compile time, so that
+recompiling from the same sources changes nothing. <code>accounts.json</code> is only rewritten if
+an account has changed, so its date can be older than the last time we checked.
+<code>format_version</code> increases when a change to the structure would break code that reads
+the files.</p>
+<p><a class="autorefs autorefs-internal" href="../autoapi/pudl/metadata/ferc/models.html#pudl.metadata.ferc.models"><code>pudl.metadata.ferc.models</code></a> defines the structure of the files and describes every
+field. The compilers validate their output against those Pydantic models, and
+<code>schedule_text.json</code> when they read it. The release process generates a JSON Schema from
+the models for each kind of file, <code>ferc_accounts.schema.json</code> and
+<code>ferc_schedules.schema.json</code>, and publishes them with the data.</p>
+<p>An account the CFR defines but doesn't list in a chart takes its place in the chart from
+a related account, and has <code>placement_inferred</code> set.</p>
+<p>FERC's regulations prescribe the forms but don't define their schedules, so the blank
+forms are the authority on what each schedule is called. Each record has both:</p>
+<ul>
+<li><code>schedule</code>: the form's own name for the schedule. Form 60 uses roman numerals (<code>II</code>)
+    and Form 714 uses parts (<code>Part II - Schedule 1</code>). Forms 1, 2 and 6 have only page
+    numbers, so <code>schedule</code> and <code>page</code> are the same (<code>204</code>).</li>
+<li><code>page</code>: the page number printed on the form where the schedule starts.</li>
+</ul>
+<p>A schedule that FERC has dropped has a <code>final_report_year</code>, which is null for the
+schedules on the current form. FERC reuses page numbers: Form 1's page 429 was Electric
+Distribution Meters and Line Transformers through 2001, and later became Transactions
+with Associated (Affiliated) Companies. A few respondents reported dropped schedules for
+a year longer.</p>
+<p><code>pudl_tables</code> holds the <code>core</code> and <code>out</code> tables with one schedule's data, and
+<code>derived_pudl_tables</code> the tables that combine it with other schedules.</p>
+<p>Two further files hold the hand-maintained inputs and review state. <code>schedule_text.json</code>
+has the titles and descriptions the blank forms don't provide, the tables whose names
+don't say which schedule they belong to (<code>extra_dbf_tables</code>, <code>extra_xbrl_tables</code> and
+<code>extra_pudl_tables</code>), <code>derived_pudl_tables</code>, and the <code>extra_accounts</code>,
+<code>exclude_accounts</code> and <code>other_form_accounts</code> corrections. It is keyed by page, or for
+Form 714 by the number in the XBRL table names (<code>02_1</code>). A dropped schedule's key ends
+in <code>_retired</code>.</p>
+<p><code>unconfirmed_accounts.json</code> is written by the compiler and lists the account references
+that no chart confirms, so that a person can decide whether the form or the CFR is the
+odd one out.</p>
+<p>The release process publishes <code>accounts.json</code> and <code>schedules.json</code> next to the raw FERC
+datapackages as <code>ferc{N}_accounts.json</code> and <code>ferc{N}_schedules.json</code>.</p>
+<p>To recompile after a change in the eCFR text, a new blank form, or new tables, compile
+the charts first and then the schedules:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pixi<span class="w"> </span>run<span class="w"> </span>compile_ferc_accounts<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">6</span><span class="w"> </span><span class="m">60</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>pixi<span class="w"> </span>run<span class="w"> </span>compile_ferc_schedules<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">6</span><span class="w"> </span><span class="m">60</span><span class="w"> </span><span class="m">714</span>
+</span></code></pre></div>
+<p><code>compile_ferc_accounts</code> needs network access to <code>www.ecfr.gov</code>. <code>compile_ferc_schedules</code>
+reads the blank forms in <code>docs/data_sources/</code>, and the <code>datapackage.json</code> in each
+directory of raw FERC Parquet files, such as <code>$PUDL_OUTPUT/ferc6_dbf/</code>. PUDL only writes
+those descriptors when it extracts the raw data, and not when it reuses a nightly build.
+The output depends only on those sources and <code>schedule_text.json</code>, never on the
+previously compiled files, so edit <code>schedule_text.json</code> and not <code>schedules.json</code>. Review
+the diff before committing. The compiler stops if a raw table is on no schedule, unless
+it is a DBF table in <code>UNSCHEDULED_DBF_TABLES</code>.</p>
+<p>The blank forms include the quarterly ones: Form 3-Q for Forms 1 and 2, and Form 6-Q for
+Form 6. Schedules that only the quarterly form has, such as Form 1's 208 and 324, are
+added to the index, and accounts are read from both forms.</p>
+<p>The latest edition of each form says what schedules there are. A schedule's accounts are
+cumulative, because older data uses accounts that FERC has since dropped: the compiler
+adds the ones that older HTML editions cite, and <code>extra_accounts</code> has the few that only
+FERC's row labels in the DBF data show. The compiler warns if a schedule is on the
+form's list but its page has no text.</p>
+<p>The metadata is updated about once a year. The workflow is defined by the
+<code>compile-ferc-metadata</code> skill in <code>skills/</code>, which is written for both maintainers and
+agents. Its <code>references</code> directory has a table of the sources, with when each was last
+checked, and a log of every update.</p>
+<p>The titles and descriptions in <code>schedule_text.json</code> are written by people and LLMs, so
+they are only edited when something they describe has changed. After recompiling,
+<code>pixi run ferc_schedule_worklist</code> lists the schedules whose blank form text, raw tables
+or accounts are different from <code>main</code>. On a branch that is stacked on another, compare
+with that one instead, using <code>--base</code>. When the edits are done,
+<code>pixi run ferc_schedule_worklist --check</code> fails if any other description was edited. To
+read the CFR text of one account, now or on an earlier date, use the
+<code>fetch_ferc_account.py</code> script in the <a href="https://github.com/catalyst-cooperative/agent-skills">pudl
+skill</a>.</p>
+<p>The offline checks are in <code>tests/unit/metadata/ferc_accounts_test.py</code> and
+<code>tests/unit/metadata/ferc_schedules_test.py</code>. They also trace every Form 1 and 714 table
+in PUDL through the asset graph to the schedules its data comes from, and fail if
+<code>pudl_tables</code> or <code>derived_pudl_tables</code> is out of date.</p>
+<p><code>tests/pipeline/metadata/ferc_schedules_test.py</code> checks the raw XBRL and DBF table names
+against the ETL outputs: all of the forms in the nightly builds, and only Forms 1 and
+714 in the merge queue, whose fast ETL omits the others. A raw table that is on no
+schedule fails the test for Forms 1 and 714, and is a warning for the other forms.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="./data_validation_reference.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Data validation reference">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Data validation reference
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="./build_docs.html" class="md-footer__link md-footer__link--next" aria-label="Next: Building the Documentation">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Building the Documentation
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      &copy; 2016-2026 Catalyst Cooperative, CC-BY-4.0
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/catalyst-cooperative/pudl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+      
+    
+    
+    
+      
+      
+    
+    <a href="https://mastodon.energy/@CatalystCoop" target="_blank" rel="noopener me" title="mastodon.energy" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://bsky.app/profile/catalyst.coop" target="_blank" rel="noopener" title="bsky.app" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/catalyst-cooperative/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://opencollective.com/pudl" target="_blank" rel="noopener" title="Support us on Open Collective" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+          
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.code.annotate","content.code.copy","content.code.select","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.path","navigation.prune","navigation.tabs","navigation.top","navigation.tracking","search.highlight","toc.follow"],"redirect":"../redirect.json","search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+        <script src="../_static/version-switcher.js"></script>
+      
+        <script src="../_static/diagram-zoom.js"></script>
+      
+    
+  </body>
+</html>

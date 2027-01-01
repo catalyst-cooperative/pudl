@@ -1,0 +1,4033 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head><meta name="robots" content="noindex">
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The Public Utility Data Liberation Project (PUDL) cleans, integrates, and standardizes some of the most widely used public energy data in the US.">
+      
+      
+        <meta name="author" content="Catalyst Cooperative">
+      
+      
+        <link rel="canonical" href="https://docs.catalyst.coop/pudl/en/zensical-preview/autoapi/pudl/scripts/pudl_null_cols.html">
+      
+      
+      
+        <link rel="describedby" href="../../../llms.txt">
+        
+          <link rel="alternate" type="text/markdown" href="./pudl_null_cols.md">
+        
+      
+      
+        <link rel="prev" href="./pudl_deploy.html">
+      
+      
+        <link rel="next" href="./pudl_service_territories.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../_static/favicon.ico">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>pudl_null_cols - PUDL</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../../assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../_static/custom.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../../index.html" title="PUDL" class="md-header__button md-logo" aria-label="PUDL" data-md-component="logo">
+      
+  <img src="../../../_static/catalyst_logo-200x200.png" alt="PUDL">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            PUDL
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              pudl_null_cols
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/catalyst-cooperative/pudl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+      
+    
+    
+    
+      
+      
+    
+    <a href="https://mastodon.energy/@CatalystCoop" target="_blank" rel="noopener me" title="mastodon.energy" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://bsky.app/profile/catalyst.coop" target="_blank" rel="noopener" title="bsky.app" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/catalyst-cooperative/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://opencollective.com/pudl" target="_blank" rel="noopener" title="Support us on Open Collective" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../index.html" class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../data.html" class="md-tabs__link">
+          
+  
+  Data
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../code.html" class="md-tabs__link">
+          
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+      
+    
+    
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../index.html" class="md-tabs__link">
+          
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../release_notes.html" class="md-tabs__link">
+        
+  
+  Release Notes
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../index.html" title="PUDL" class="md-nav__button md-logo" aria-label="PUDL" data-md-component="logo">
+      
+  <img src="../../../_static/catalyst_logo-200x200.png" alt="PUDL">
+
+    </a>
+    PUDL
+  </label>
+  
+    <div class="md-nav__source">
+      
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/catalyst-cooperative/pudl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+      
+    
+    
+    
+      
+      
+    
+    <a href="https://mastodon.energy/@CatalystCoop" target="_blank" rel="noopener me" title="mastodon.energy" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://bsky.app/profile/catalyst.coop" target="_blank" rel="noopener" title="bsky.app" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/catalyst-cooperative/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://opencollective.com/pudl" target="_blank" rel="noopener" title="Support us on Open Collective" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
+    </a>
+  
+</div>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../../data.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../../code.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API Reference
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  pudl
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4_1">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  pudl
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../analysis/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  analysis
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../dagster/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  dagster
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dbt_schema.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  dbt_schema
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../definitions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  definitions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../deploy/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  deploy
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../docs/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  docs
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../extract/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  extract
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../glue/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  glue
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../helpers.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  helpers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../logging_helpers.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  logging_helpers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../metadata/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  metadata
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../output/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  output
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1_14" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="./index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  scripts
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1_14" id="__nav_4_1_14_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_1_14_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4_1_14">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  scripts
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./auto_match_utilities.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  auto_match_utilities
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./batch_config.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  batch_config
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./check_path_permissions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  check_path_permissions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./compile_ferc_accounts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  compile_ferc_accounts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./compile_ferc_schedules.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  compile_ferc_schedules
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./dbt_helper.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  dbt_helper
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./dghome.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  dghome
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./ferc_schedule_worklist.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ferc_schedule_worklist
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./generate_ferc_provenance.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  generate_ferc_provenance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./generate_pudl_duckdb.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  generate_pudl_duckdb
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./pudl_check_for_build.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  pudl_check_for_build
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./pudl_datastore.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  pudl_datastore
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./pudl_deploy.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  pudl_deploy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  pudl_null_cols
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="pudl_null_cols.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  pudl_null_cols
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.scripts.pudl_null_cols.ALL_TABLES" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ALL_TABLES
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.scripts.pudl_null_cols.logger" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        logger
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.scripts.pudl_null_cols.compact_row_condition" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        compact_row_condition
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.scripts.pudl_null_cols.date_column_to_year_expr" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        date_column_to_year_expr
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.scripts.pudl_null_cols.get_available_years" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        get_available_years
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.scripts.pudl_null_cols.get_null_years" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        get_null_years
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.scripts.pudl_null_cols.infer_row_conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        infer_row_conditions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.scripts.pudl_null_cols.main" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        main
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.scripts.pudl_null_cols.max_eia860_year" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        max_eia860_year
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./pudl_service_territories.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  pudl_service_territories
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./pyrefly_diff_baseline.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  pyrefly_diff_baseline
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./pyrefly_status.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  pyrefly_status
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./resource_description.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  resource_description
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./update_zenodo_dois.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  update_zenodo_dois
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./zenodo_data_release.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  zenodo_data_release
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../settings.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  settings
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../transform/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  transform
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../validate/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  validate
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../workspace/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  workspace
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../release_notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Release Notes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.scripts.pudl_null_cols.ALL_TABLES" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ALL_TABLES
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.scripts.pudl_null_cols.logger" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        logger
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.scripts.pudl_null_cols.compact_row_condition" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        compact_row_condition
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.scripts.pudl_null_cols.date_column_to_year_expr" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        date_column_to_year_expr
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.scripts.pudl_null_cols.get_available_years" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        get_available_years
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.scripts.pudl_null_cols.get_null_years" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        get_null_years
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.scripts.pudl_null_cols.infer_row_conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        infer_row_conditions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.scripts.pudl_null_cols.main" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        main
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pudl.scripts.pudl_null_cols.max_eia860_year" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        max_eia860_year
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../../../index.html" class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+      
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../index.html" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    API Reference
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../index.html" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    pudl
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="./index.html" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    scripts
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h1 id="pudl.scripts.pudl_null_cols" class="doc doc-heading">
+            <code>pudl.scripts.pudl_null_cols</code>
+
+
+<a href="#pudl.scripts.pudl_null_cols" class="headerlink" title="Permanent link">&para;</a></h1>
+
+    <div class="doc doc-contents first">
+
+        <p>A CLI tool for generating expect_column_not_all_null dbt test conditions.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="pudl.scripts.pudl_null_cols.ALL_TABLES" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">ALL_TABLES</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">all_resources</span><span class="p">()]</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#pudl.scripts.pudl_null_cols.ALL_TABLES" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="pudl.scripts.pudl_null_cols.logger" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#pudl.scripts.pudl_null_cols.logger" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="pudl.scripts.pudl_null_cols.compact_row_condition" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">compact_row_condition</span><span class="p">(</span><span class="n">null_years</span><span class="p">,</span> <span class="n">available_years</span><span class="p">,</span> <span class="n">date_column</span><span class="p">)</span></code>
+
+<a href="#pudl.scripts.pudl_null_cols.compact_row_condition" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Generate a compact SQL condition that excludes entirely null years.</p>
+<p>This function generates conditions that are compatible with the
+expect_columns_not_all_null test, which automatically excludes recent years when
+ignore_eia860m_nulls=true. Any column that's entirely null across all available
+years will result in an error -- such columns need to be debugged, or explicitly
+excluded from the data test. They may also be a sign that you've run the script
+against incomplete output (e.g. the Fast ETL, not the Full ETL).</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>null_years</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#list">list</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>List of years where the column is entirely null</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>available_years</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#list">list</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>List of all years present in the dataset</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>date_column</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The date column to use for year extraction.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A compact SQL condition string that works with the dbt test's automatic year
+exclusion</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/pudl/scripts/pudl_null_cols.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-109">109</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-110">110</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-111">111</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-112">112</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-113">113</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-114">114</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-115">115</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-116">116</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-117">117</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-118">118</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-119">119</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-120">120</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-121">121</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-122">122</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-123">123</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-124">124</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-125">125</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-126">126</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-127">127</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-128">128</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-129">129</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-130">130</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-131">131</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-132">132</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-133">133</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-134">134</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-135">135</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-136">136</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-137">137</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-138">138</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-139">139</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-140">140</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-141">141</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-142">142</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-143">143</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-144">144</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-145">145</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-146">146</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-147">147</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-148">148</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-149">149</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-150">150</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-151">151</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-152">152</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-153">153</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-154">154</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-155">155</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-156">156</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-157">157</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-158">158</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-159">159</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-109"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-109" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-109"></a><span class="k">def</span><span class="w"> </span><span class="nf">compact_row_condition</span><span class="p">(</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-110"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-110" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-110"></a>    <span class="n">null_years</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-111"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-111" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-111"></a>    <span class="n">available_years</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-112"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-112" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-112"></a>    <span class="n">date_column</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-113"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-113" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-113"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-114"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-114" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-114"></a><span class="w">    </span><span class="sd">"""Generate a compact SQL condition that excludes entirely null years.</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-115"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-115" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-115"></a>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-116"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-116" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-116"></a><span class="sd">    This function generates conditions that are compatible with the</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-117"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-117" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-117"></a><span class="sd">    expect_columns_not_all_null test, which automatically excludes recent years when</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-118"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-118" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-118"></a><span class="sd">    ignore_eia860m_nulls=true. Any column that's entirely null across all available</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-119"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-119" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-119"></a><span class="sd">    years will result in an error -- such columns need to be debugged, or explicitly</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-120"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-120" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-120"></a><span class="sd">    excluded from the data test. They may also be a sign that you've run the script</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-121"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-121" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-121"></a><span class="sd">    against incomplete output (e.g. the Fast ETL, not the Full ETL).</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-122"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-122" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-122"></a>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-123"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-123" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-123"></a><span class="sd">    Args:</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-124"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-124" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-124"></a><span class="sd">        null_years: List of years where the column is entirely null</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-125"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-125" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-125"></a><span class="sd">        available_years: List of all years present in the dataset</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-126"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-126" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-126"></a><span class="sd">        date_column: The date column to use for year extraction.</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-127"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-127" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-127"></a>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-128"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-128" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-128"></a><span class="sd">    Returns:</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-129"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-129" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-129"></a><span class="sd">        A compact SQL condition string that works with the dbt test's automatic year</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-130"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-130" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-130"></a><span class="sd">        exclusion</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-131"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-131" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-131"></a>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-132"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-132" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-132"></a><span class="sd">    """</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-133"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-133" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-133"></a>    <span class="c1"># Get the years where data exists (inverse of null_years)</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-134"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-134" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-134"></a>    <span class="n">data_years</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">([</span><span class="n">year</span> <span class="k">for</span> <span class="n">year</span> <span class="ow">in</span> <span class="n">available_years</span> <span class="k">if</span> <span class="n">year</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">null_years</span><span class="p">])</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-135"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-135" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-135"></a>    <span class="n">year_expr</span> <span class="o">=</span> <span class="n">date_column_to_year_expr</span><span class="p">(</span><span class="n">date_column</span><span class="p">)</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-136"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-136" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-136"></a>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-137"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-137" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-137"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">data_years</span><span class="p">:</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-138"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-138" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-138"></a>        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"No data found! Column should be excluded or debugged."</span><span class="p">)</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-139"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-139" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-139"></a>        <span class="k">return</span> <span class="s2">"ERROR -- Column has no data. Debug the issue or exclude the column."</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-140"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-140" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-140"></a>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-141"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-141" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-141"></a>    <span class="c1"># Check if data years form a contiguous range, allowing for compact row_conditions</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-142"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-142" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-142"></a>    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">data_years</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="n">data_years</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">data_years</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-143"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-143" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-143"></a>        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">data_years</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-144"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-144" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-144"></a>            <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">year_expr</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">data_years</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-145"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-145" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-145"></a>        <span class="k">if</span> <span class="n">data_years</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="nb">min</span><span class="p">(</span><span class="n">available_years</span><span class="p">):</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-146"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-146" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-146"></a>            <span class="c1"># Data starts at beginning - prefer &lt;= for compatibility</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-147"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-147" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-147"></a>            <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">year_expr</span><span class="si">}</span><span class="s2"> &lt;= </span><span class="si">{</span><span class="n">data_years</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-148"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-148" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-148"></a>        <span class="k">if</span> <span class="n">data_years</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="nb">max</span><span class="p">(</span><span class="n">available_years</span><span class="p">):</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-149"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-149" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-149"></a>            <span class="c1"># Data goes to the end of our filtered range - use &gt;=</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-150"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-150" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-150"></a>            <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">year_expr</span><span class="si">}</span><span class="s2"> &gt;= </span><span class="si">{</span><span class="n">data_years</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-151"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-151" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-151"></a>        <span class="c1"># Data is in a finite middle range - use BETWEEN</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-152"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-152" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-152"></a>        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">year_expr</span><span class="si">}</span><span class="s2"> BETWEEN </span><span class="si">{</span><span class="n">data_years</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> AND </span><span class="si">{</span><span class="n">data_years</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-153"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-153" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-153"></a>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-154"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-154" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-154"></a>    <span class="c1"># If we don't have a contiguous range, use the more compact of IN or NOT IN:</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-155"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-155" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-155"></a>    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">data_years</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">null_years</span><span class="p">):</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-156"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-156" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-156"></a>        <span class="c1"># Fewer data years than null years - use IN</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-157"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-157" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-157"></a>        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">year_expr</span><span class="si">}</span><span class="s2"> IN (</span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span><span class="w"> </span><span class="n">data_years</span><span class="p">))</span><span class="si">}</span><span class="s2">)"</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-158"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-158" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-158"></a>    <span class="c1"># More data years than null years - use NOT IN</span>
+</span><span id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__span-0-159"><a id="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-159" name="pudl.scripts.pudl_null_cols.compact_row_condition--source--__codelineno-0-159"></a>    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">year_expr</span><span class="si">}</span><span class="s2"> NOT IN (</span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span><span class="w"> </span><span class="n">null_years</span><span class="p">))</span><span class="si">}</span><span class="s2">)"</span>
+</span></code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="pudl.scripts.pudl_null_cols.date_column_to_year_expr" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">date_column_to_year_expr</span><span class="p">(</span><span class="n">date_column</span><span class="p">)</span></code>
+
+<a href="#pudl.scripts.pudl_null_cols.date_column_to_year_expr" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Convert a date column to a year extraction expression.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/pudl/scripts/pudl_null_cols.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#pudl.scripts.pudl_null_cols.date_column_to_year_expr--source--__codelineno-0-29">29</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.date_column_to_year_expr--source--__codelineno-0-30">30</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.date_column_to_year_expr--source--__codelineno-0-31">31</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.date_column_to_year_expr--source--__codelineno-0-32">32</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.date_column_to_year_expr--source--__codelineno-0-33">33</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="pudl.scripts.pudl_null_cols.date_column_to_year_expr--source--__span-0-29"><a id="pudl.scripts.pudl_null_cols.date_column_to_year_expr--source--__codelineno-0-29" name="pudl.scripts.pudl_null_cols.date_column_to_year_expr--source--__codelineno-0-29"></a><span class="k">def</span><span class="w"> </span><span class="nf">date_column_to_year_expr</span><span class="p">(</span><span class="n">date_column</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="pudl.scripts.pudl_null_cols.date_column_to_year_expr--source--__span-0-30"><a id="pudl.scripts.pudl_null_cols.date_column_to_year_expr--source--__codelineno-0-30" name="pudl.scripts.pudl_null_cols.date_column_to_year_expr--source--__codelineno-0-30"></a><span class="w">    </span><span class="sd">"""Convert a date column to a year extraction expression."""</span>
+</span><span id="pudl.scripts.pudl_null_cols.date_column_to_year_expr--source--__span-0-31"><a id="pudl.scripts.pudl_null_cols.date_column_to_year_expr--source--__codelineno-0-31" name="pudl.scripts.pudl_null_cols.date_column_to_year_expr--source--__codelineno-0-31"></a>    <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="s2">".*year.*"</span><span class="p">,</span> <span class="n">date_column</span><span class="p">):</span>
+</span><span id="pudl.scripts.pudl_null_cols.date_column_to_year_expr--source--__span-0-32"><a id="pudl.scripts.pudl_null_cols.date_column_to_year_expr--source--__codelineno-0-32" name="pudl.scripts.pudl_null_cols.date_column_to_year_expr--source--__codelineno-0-32"></a>        <span class="k">return</span> <span class="n">date_column</span>
+</span><span id="pudl.scripts.pudl_null_cols.date_column_to_year_expr--source--__span-0-33"><a id="pudl.scripts.pudl_null_cols.date_column_to_year_expr--source--__codelineno-0-33" name="pudl.scripts.pudl_null_cols.date_column_to_year_expr--source--__codelineno-0-33"></a>    <span class="k">return</span> <span class="sa">f</span><span class="s2">"EXTRACT(year FROM </span><span class="si">{</span><span class="n">date_column</span><span class="si">}</span><span class="s2">)"</span>
+</span></code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="pudl.scripts.pudl_null_cols.get_available_years" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">get_available_years</span><span class="p">(</span><span class="n">table_name</span><span class="p">,</span> <span class="n">date_column</span><span class="p">,</span> <span class="n">max_year</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#pudl.scripts.pudl_null_cols.get_available_years" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Generate a list of all years present in the named table.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/pudl/scripts/pudl_null_cols.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-59">59</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-60">60</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-61">61</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-62">62</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-63">63</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-64">64</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-65">65</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-66">66</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-67">67</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-68">68</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-69">69</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-70">70</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-71">71</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-72">72</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-73">73</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-74">74</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-75">75</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-76">76</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="pudl.scripts.pudl_null_cols.get_available_years--source--__span-0-59"><a id="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-59" name="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-59"></a><span class="k">def</span><span class="w"> </span><span class="nf">get_available_years</span><span class="p">(</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_available_years--source--__span-0-60"><a id="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-60" name="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-60"></a>    <span class="n">table_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_available_years--source--__span-0-61"><a id="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-61" name="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-61"></a>    <span class="n">date_column</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_available_years--source--__span-0-62"><a id="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-62" name="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-62"></a>    <span class="n">max_year</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_available_years--source--__span-0-63"><a id="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-63" name="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-63"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_available_years--source--__span-0-64"><a id="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-64" name="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-64"></a><span class="w">    </span><span class="sd">"""Generate a list of all years present in the named table."""</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_available_years--source--__span-0-65"><a id="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-65" name="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-65"></a>    <span class="n">pq_path</span> <span class="o">=</span> <span class="n">PudlPaths</span><span class="p">()</span><span class="o">.</span><span class="n">parquet_path</span><span class="p">(</span><span class="n">table_name</span><span class="p">)</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_available_years--source--__span-0-66"><a id="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-66" name="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-66"></a>    <span class="n">year_expr</span> <span class="o">=</span> <span class="n">date_column_to_year_expr</span><span class="p">(</span><span class="n">date_column</span><span class="p">)</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_available_years--source--__span-0-67"><a id="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-67" name="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-67"></a>    <span class="n">where_clause</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"WHERE </span><span class="si">{</span><span class="n">year_expr</span><span class="si">}</span><span class="s2"> &lt;= </span><span class="si">{</span><span class="n">max_year</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">max_year</span> <span class="k">else</span> <span class="s2">""</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_available_years--source--__span-0-68"><a id="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-68" name="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-68"></a>    <span class="n">sql</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"""</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_available_years--source--__span-0-69"><a id="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-69" name="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-69"></a><span class="s2">    SELECT DISTINCT CAST(</span><span class="si">{</span><span class="n">year_expr</span><span class="si">}</span><span class="s2"> AS INTEGER) AS year</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_available_years--source--__span-0-70"><a id="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-70" name="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-70"></a><span class="s2">    FROM '</span><span class="si">{</span><span class="n">pq_path</span><span class="si">}</span><span class="s2">'</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_available_years--source--__span-0-71"><a id="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-71" name="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-71"></a><span class="s2">    </span><span class="si">{</span><span class="n">where_clause</span><span class="si">}</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_available_years--source--__span-0-72"><a id="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-72" name="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-72"></a><span class="s2">    ORDER BY year</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_available_years--source--__span-0-73"><a id="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-73" name="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-73"></a><span class="s2">    """</span>  <span class="c1"># noqa: S608</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_available_years--source--__span-0-74"><a id="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-74" name="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-74"></a>    <span class="k">with</span> <span class="n">duckdb</span><span class="o">.</span><span class="n">connect</span><span class="p">()</span> <span class="k">as</span> <span class="n">conn</span><span class="p">:</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_available_years--source--__span-0-75"><a id="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-75" name="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-75"></a>        <span class="n">avail_years</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">sql</span><span class="p">)</span><span class="o">.</span><span class="n">df</span><span class="p">()[</span><span class="s2">"year"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_available_years--source--__span-0-76"><a id="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-76" name="pudl.scripts.pudl_null_cols.get_available_years--source--__codelineno-0-76"></a>    <span class="k">return</span> <span class="n">avail_years</span>
+</span></code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="pudl.scripts.pudl_null_cols.get_null_years" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">get_null_years</span><span class="p">(</span><span class="n">table_name</span><span class="p">,</span> <span class="n">column</span><span class="p">,</span> <span class="n">date_column</span><span class="p">,</span> <span class="n">max_year</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#pudl.scripts.pudl_null_cols.get_null_years" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Find years where a specific column is entirely null.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/pudl/scripts/pudl_null_cols.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-36">36</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-37">37</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-38">38</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-39">39</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-40">40</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-41">41</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-42">42</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-43">43</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-44">44</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-45">45</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-46">46</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-47">47</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-48">48</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-49">49</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-50">50</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-51">51</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-52">52</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-53">53</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-54">54</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-55">55</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-56">56</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="pudl.scripts.pudl_null_cols.get_null_years--source--__span-0-36"><a id="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-36" name="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-36"></a><span class="k">def</span><span class="w"> </span><span class="nf">get_null_years</span><span class="p">(</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_null_years--source--__span-0-37"><a id="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-37" name="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-37"></a>    <span class="n">table_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_null_years--source--__span-0-38"><a id="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-38" name="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-38"></a>    <span class="n">column</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_null_years--source--__span-0-39"><a id="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-39" name="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-39"></a>    <span class="n">date_column</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_null_years--source--__span-0-40"><a id="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-40" name="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-40"></a>    <span class="n">max_year</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_null_years--source--__span-0-41"><a id="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-41" name="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-41"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_null_years--source--__span-0-42"><a id="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-42" name="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-42"></a><span class="w">    </span><span class="sd">"""Find years where a specific column is entirely null."""</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_null_years--source--__span-0-43"><a id="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-43" name="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-43"></a>    <span class="n">pq_path</span> <span class="o">=</span> <span class="n">PudlPaths</span><span class="p">()</span><span class="o">.</span><span class="n">parquet_path</span><span class="p">(</span><span class="n">table_name</span><span class="p">)</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_null_years--source--__span-0-44"><a id="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-44" name="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-44"></a>    <span class="n">year_expr</span> <span class="o">=</span> <span class="n">date_column_to_year_expr</span><span class="p">(</span><span class="n">date_column</span><span class="p">)</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_null_years--source--__span-0-45"><a id="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-45" name="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-45"></a>    <span class="n">where_clause</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"WHERE </span><span class="si">{</span><span class="n">year_expr</span><span class="si">}</span><span class="s2"> &lt;= </span><span class="si">{</span><span class="n">max_year</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">max_year</span> <span class="k">else</span> <span class="s2">""</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_null_years--source--__span-0-46"><a id="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-46" name="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-46"></a>    <span class="n">sql</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"""</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_null_years--source--__span-0-47"><a id="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-47" name="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-47"></a><span class="s2">    SELECT CAST(</span><span class="si">{</span><span class="n">year_expr</span><span class="si">}</span><span class="s2"> AS INTEGER) AS year</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_null_years--source--__span-0-48"><a id="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-48" name="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-48"></a><span class="s2">    FROM '</span><span class="si">{</span><span class="n">pq_path</span><span class="si">}</span><span class="s2">'</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_null_years--source--__span-0-49"><a id="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-49" name="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-49"></a><span class="s2">    </span><span class="si">{</span><span class="n">where_clause</span><span class="si">}</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_null_years--source--__span-0-50"><a id="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-50" name="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-50"></a><span class="s2">    GROUP BY </span><span class="si">{</span><span class="n">year_expr</span><span class="si">}</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_null_years--source--__span-0-51"><a id="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-51" name="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-51"></a><span class="s2">    HAVING COUNT(</span><span class="si">{</span><span class="n">column</span><span class="si">}</span><span class="s2">) = 0</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_null_years--source--__span-0-52"><a id="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-52" name="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-52"></a><span class="s2">    ORDER BY year</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_null_years--source--__span-0-53"><a id="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-53" name="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-53"></a><span class="s2">    """</span>  <span class="c1"># noqa: S608</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_null_years--source--__span-0-54"><a id="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-54" name="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-54"></a>    <span class="k">with</span> <span class="n">duckdb</span><span class="o">.</span><span class="n">connect</span><span class="p">()</span> <span class="k">as</span> <span class="n">conn</span><span class="p">:</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_null_years--source--__span-0-55"><a id="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-55" name="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-55"></a>        <span class="n">null_years</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">sql</span><span class="p">)</span><span class="o">.</span><span class="n">df</span><span class="p">()[</span><span class="s2">"year"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+</span><span id="pudl.scripts.pudl_null_cols.get_null_years--source--__span-0-56"><a id="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-56" name="pudl.scripts.pudl_null_cols.get_null_years--source--__codelineno-0-56"></a>    <span class="k">return</span> <span class="n">null_years</span>
+</span></code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="pudl.scripts.pudl_null_cols.infer_row_conditions" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">infer_row_conditions</span><span class="p">(</span><span class="n">table_name</span><span class="p">,</span> <span class="n">date_column</span><span class="p">,</span> <span class="n">max_year</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#pudl.scripts.pudl_null_cols.infer_row_conditions" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Analyze a single table for null columns and generate conditions.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/pudl/scripts/pudl_null_cols.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-79"> 79</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-80"> 80</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-81"> 81</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-82"> 82</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-83"> 83</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-84"> 84</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-85"> 85</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-86"> 86</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-87"> 87</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-88"> 88</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-89"> 89</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-90"> 90</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-91"> 91</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-92"> 92</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-93"> 93</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-94"> 94</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-95"> 95</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-96"> 96</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-97"> 97</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-98"> 98</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-99"> 99</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-100">100</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-101">101</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-102">102</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-103">103</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-104">104</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-105">105</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-106">106</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-79"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-79" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-79"></a><span class="k">def</span><span class="w"> </span><span class="nf">infer_row_conditions</span><span class="p">(</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-80"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-80" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-80"></a>    <span class="n">table_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-81"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-81" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-81"></a>    <span class="n">date_column</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-82"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-82" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-82"></a>    <span class="n">max_year</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-83"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-83" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-83"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-84"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-84" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-84"></a><span class="w">    </span><span class="sd">"""Analyze a single table for null columns and generate conditions."""</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-85"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-85" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-85"></a>    <span class="n">pq_path</span> <span class="o">=</span> <span class="n">PudlPaths</span><span class="p">()</span><span class="o">.</span><span class="n">parquet_path</span><span class="p">(</span><span class="n">table_name</span><span class="p">)</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-86"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-86" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-86"></a>    <span class="n">column_names</span> <span class="o">=</span> <span class="p">[</span><span class="n">col</span> <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">pq</span><span class="o">.</span><span class="n">read_schema</span><span class="p">(</span><span class="n">pq_path</span><span class="p">)</span><span class="o">.</span><span class="n">names</span> <span class="k">if</span> <span class="n">col</span> <span class="o">!=</span> <span class="n">date_column</span><span class="p">]</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-87"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-87" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-87"></a>    <span class="n">available_years</span> <span class="o">=</span> <span class="n">get_available_years</span><span class="p">(</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-88"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-88" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-88"></a>        <span class="n">table_name</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-89"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-89" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-89"></a>        <span class="n">date_column</span><span class="o">=</span><span class="n">date_column</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-90"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-90" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-90"></a>        <span class="n">max_year</span><span class="o">=</span><span class="n">max_year</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-91"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-91" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-91"></a>    <span class="p">)</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-92"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-92" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-92"></a>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-93"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-93" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-93"></a>    <span class="n">row_conditions</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-94"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-94" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-94"></a>    <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">column_names</span><span class="p">:</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-95"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-95" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-95"></a>        <span class="n">null_years</span> <span class="o">=</span> <span class="n">get_null_years</span><span class="p">(</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-96"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-96" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-96"></a>            <span class="n">table_name</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-97"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-97" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-97"></a>            <span class="n">column</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-98"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-98" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-98"></a>            <span class="n">date_column</span><span class="o">=</span><span class="n">date_column</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-99"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-99" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-99"></a>            <span class="n">max_year</span><span class="o">=</span><span class="n">max_year</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-100"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-100" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-100"></a>        <span class="p">)</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-101"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-101" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-101"></a>        <span class="k">if</span> <span class="n">null_years</span><span class="p">:</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-102"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-102" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-102"></a>            <span class="n">row_conditions</span><span class="p">[</span><span class="n">column</span><span class="p">]</span> <span class="o">=</span> <span class="n">compact_row_condition</span><span class="p">(</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-103"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-103" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-103"></a>                <span class="n">null_years</span><span class="p">,</span> <span class="n">available_years</span><span class="p">,</span> <span class="n">date_column</span><span class="o">=</span><span class="n">date_column</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-104"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-104" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-104"></a>            <span class="p">)</span>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-105"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-105" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-105"></a>
+</span><span id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__span-0-106"><a id="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-106" name="pudl.scripts.pudl_null_cols.infer_row_conditions--source--__codelineno-0-106"></a>    <span class="k">return</span> <span class="n">row_conditions</span>
+</span></code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="pudl.scripts.pudl_null_cols.main" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">main</span><span class="p">(</span><span class="n">table_name</span><span class="p">,</span> <span class="n">ignore_eia860m</span><span class="p">,</span> <span class="n">date_column</span><span class="p">,</span> <span class="n">max_year</span><span class="p">)</span></code>
+
+<a href="#pudl.scripts.pudl_null_cols.main" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Generate row_conditions for use with the expect_columns_not_all_null dbt test.</p>
+<p>While these row conditions will work out of the box in many cases, they need to be
+reviewed and potentially adjusted to ensure they are appropriate for the
+specific table and its data.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/pudl/scripts/pudl_null_cols.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-162">162</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-163">163</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-164">164</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-165">165</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-166">166</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-167">167</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-168">168</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-169">169</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-170">170</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-171">171</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-172">172</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-173">173</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-174">174</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-175">175</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-176">176</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-177">177</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-178">178</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-179">179</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-180">180</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-181">181</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-182">182</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-183">183</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-184">184</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-185">185</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-186">186</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-187">187</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-188">188</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-189">189</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-190">190</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-191">191</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-192">192</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-193">193</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-194">194</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-195">195</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-196">196</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-197">197</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-198">198</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-199">199</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-200">200</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-201">201</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-202">202</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-203">203</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-204">204</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-205">205</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-206">206</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-207">207</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-208">208</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-209">209</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-210">210</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-211">211</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-212">212</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-213">213</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-214">214</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-215">215</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-216">216</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-217">217</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-218">218</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-219">219</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-220">220</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-221">221</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-222">222</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-223">223</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-224">224</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-225">225</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-226">226</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-227">227</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-228">228</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.main--source--__codelineno-0-229">229</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-162"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-162" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-162"></a><span class="nd">@click</span><span class="o">.</span><span class="n">command</span><span class="p">(</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-163"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-163" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-163"></a>    <span class="n">context_settings</span><span class="o">=</span><span class="p">{</span><span class="s2">"help_option_names"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"-h"</span><span class="p">,</span> <span class="s2">"--help"</span><span class="p">]},</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-164"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-164" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-164"></a><span class="p">)</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-165"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-165" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-165"></a><span class="nd">@click</span><span class="o">.</span><span class="n">argument</span><span class="p">(</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-166"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-166" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-166"></a>    <span class="s2">"table_name"</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-167"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-167" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-167"></a>    <span class="n">nargs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-168"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-168" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-168"></a>    <span class="nb">type</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-169"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-169" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-169"></a><span class="p">)</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-170"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-170" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-170"></a><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-171"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-171" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-171"></a>    <span class="s2">"--date-column"</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-172"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-172" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-172"></a>    <span class="nb">type</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-173"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-173" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-173"></a>    <span class="n">default</span><span class="o">=</span><span class="s2">"report_date"</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-174"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-174" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-174"></a>    <span class="n">show_default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-175"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-175" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-175"></a>    <span class="n">help</span><span class="o">=</span><span class="s2">"The date column to use for year extraction. Defaults to 'report_date'."</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-176"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-176" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-176"></a><span class="p">)</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-177"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-177" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-177"></a><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-178"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-178" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-178"></a>    <span class="s2">"--max-year"</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-179"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-179" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-179"></a>    <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-180"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-180" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-180"></a>    <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-181"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-181" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-181"></a>    <span class="n">help</span><span class="o">=</span><span class="s2">"Maximum year to consider for analysis. If not provided, all years in the "</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-182"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-182" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-182"></a>    <span class="s2">"table will be used. Cannot be used with --ignore-eia860m."</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-183"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-183" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-183"></a><span class="p">)</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-184"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-184" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-184"></a><span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-185"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-185" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-185"></a>    <span class="s2">"--ignore-eia860m"</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-186"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-186" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-186"></a>    <span class="n">is_flag</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-187"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-187" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-187"></a>    <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-188"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-188" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-188"></a>    <span class="n">help</span><span class="o">=</span><span class="s2">"Generate conditions assuming ignore_eia860m_nulls=true will be used in the "</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-189"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-189" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-189"></a>    <span class="s2">"dbt test. This dynamically sets max_year to be whatever the most recent EIA-860 "</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-190"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-190" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-190"></a>    <span class="s2">"data is from. Cannot be used with --max-year."</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-191"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-191" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-191"></a><span class="p">)</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-192"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-192" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-192"></a><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-193"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-193" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-193"></a>    <span class="n">table_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-194"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-194" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-194"></a>    <span class="n">ignore_eia860m</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-195"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-195" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-195"></a>    <span class="n">date_column</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-196"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-196" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-196"></a>    <span class="n">max_year</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-197"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-197" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-197"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-198"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-198" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-198"></a><span class="w">    </span><span class="sd">"""Generate row_conditions for use with the expect_columns_not_all_null dbt test.</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-199"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-199" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-199"></a>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-200"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-200" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-200"></a><span class="sd">    While these row conditions will work out of the box in many cases, they need to be</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-201"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-201" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-201"></a><span class="sd">    reviewed and potentially adjusted to ensure they are appropriate for the</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-202"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-202" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-202"></a><span class="sd">    specific table and its data.</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-203"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-203" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-203"></a><span class="sd">    """</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-204"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-204" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-204"></a>    <span class="k">if</span> <span class="n">table_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ALL_TABLES</span><span class="p">:</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-205"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-205" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-205"></a>        <span class="k">raise</span> <span class="n">click</span><span class="o">.</span><span class="n">BadParameter</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid table name: </span><span class="si">{</span><span class="n">table_name</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-206"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-206" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-206"></a>    <span class="k">if</span> <span class="n">ignore_eia860m</span> <span class="ow">and</span> <span class="n">max_year</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-207"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-207" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-207"></a>        <span class="k">raise</span> <span class="n">click</span><span class="o">.</span><span class="n">BadParameter</span><span class="p">(</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-208"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-208" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-208"></a>            <span class="s2">"--ignore-eia860m and --max-year are mutually exclusive"</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-209"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-209" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-209"></a>        <span class="p">)</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-210"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-210" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-210"></a>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-211"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-211" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-211"></a>    <span class="k">if</span> <span class="n">ignore_eia860m</span><span class="p">:</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-212"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-212" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-212"></a>        <span class="n">max_year</span> <span class="o">=</span> <span class="n">max_eia860_year</span><span class="p">()</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-213"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-213" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-213"></a>        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Using max EIA-860 year: </span><span class="si">{</span><span class="n">max_year</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-214"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-214" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-214"></a>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-215"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-215" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-215"></a>    <span class="n">row_conditions</span> <span class="o">=</span> <span class="n">infer_row_conditions</span><span class="p">(</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-216"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-216" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-216"></a>        <span class="n">table_name</span><span class="o">=</span><span class="n">table_name</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-217"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-217" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-217"></a>        <span class="n">date_column</span><span class="o">=</span><span class="n">date_column</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-218"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-218" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-218"></a>        <span class="n">max_year</span><span class="o">=</span><span class="n">max_year</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-219"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-219" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-219"></a>    <span class="p">)</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-220"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-220" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-220"></a>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-221"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-221" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-221"></a>    <span class="n">output_data</span> <span class="o">=</span> <span class="n">yaml</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-222"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-222" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-222"></a>        <span class="n">row_conditions</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-223"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-223" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-223"></a>        <span class="n">width</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-224"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-224" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-224"></a>        <span class="n">default_flow_style</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-225"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-225" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-225"></a>        <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-226"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-226" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-226"></a>    <span class="p">)</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-227"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-227" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-227"></a>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-228"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-228" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-228"></a>    <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="n">output_data</span><span class="p">)</span>
+</span><span id="pudl.scripts.pudl_null_cols.main--source--__span-0-229"><a id="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-229" name="pudl.scripts.pudl_null_cols.main--source--__codelineno-0-229"></a>    <span class="k">return</span> <span class="mi">0</span>
+</span></code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="pudl.scripts.pudl_null_cols.max_eia860_year" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">max_eia860_year</span><span class="p">()</span></code>
+
+<a href="#pudl.scripts.pudl_null_cols.max_eia860_year" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Get the maximum year available in the EIA-860 dataset.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/pudl/scripts/pudl_null_cols.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#pudl.scripts.pudl_null_cols.max_eia860_year--source--__codelineno-0-21">21</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.max_eia860_year--source--__codelineno-0-22">22</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.max_eia860_year--source--__codelineno-0-23">23</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.max_eia860_year--source--__codelineno-0-24">24</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.max_eia860_year--source--__codelineno-0-25">25</a></span>
+<span class="normal"><a href="#pudl.scripts.pudl_null_cols.max_eia860_year--source--__codelineno-0-26">26</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="pudl.scripts.pudl_null_cols.max_eia860_year--source--__span-0-21"><a id="pudl.scripts.pudl_null_cols.max_eia860_year--source--__codelineno-0-21" name="pudl.scripts.pudl_null_cols.max_eia860_year--source--__codelineno-0-21"></a><span class="k">def</span><span class="w"> </span><span class="nf">max_eia860_year</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+</span><span id="pudl.scripts.pudl_null_cols.max_eia860_year--source--__span-0-22"><a id="pudl.scripts.pudl_null_cols.max_eia860_year--source--__codelineno-0-22" name="pudl.scripts.pudl_null_cols.max_eia860_year--source--__codelineno-0-22"></a><span class="w">    </span><span class="sd">"""Get the maximum year available in the EIA-860 dataset."""</span>
+</span><span id="pudl.scripts.pudl_null_cols.max_eia860_year--source--__span-0-23"><a id="pudl.scripts.pudl_null_cols.max_eia860_year--source--__codelineno-0-23" name="pudl.scripts.pudl_null_cols.max_eia860_year--source--__codelineno-0-23"></a>    <span class="k">return</span> <span class="n">get_parquet_table</span><span class="p">(</span>
+</span><span id="pudl.scripts.pudl_null_cols.max_eia860_year--source--__span-0-24"><a id="pudl.scripts.pudl_null_cols.max_eia860_year--source--__codelineno-0-24" name="pudl.scripts.pudl_null_cols.max_eia860_year--source--__codelineno-0-24"></a>        <span class="s2">"core_eia860__scd_ownership"</span><span class="p">,</span>
+</span><span id="pudl.scripts.pudl_null_cols.max_eia860_year--source--__span-0-25"><a id="pudl.scripts.pudl_null_cols.max_eia860_year--source--__codelineno-0-25" name="pudl.scripts.pudl_null_cols.max_eia860_year--source--__codelineno-0-25"></a>        <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"report_date"</span><span class="p">],</span>
+</span><span id="pudl.scripts.pudl_null_cols.max_eia860_year--source--__span-0-26"><a id="pudl.scripts.pudl_null_cols.max_eia860_year--source--__codelineno-0-26" name="pudl.scripts.pudl_null_cols.max_eia860_year--source--__codelineno-0-26"></a>    <span class="p">)[</span><span class="s2">"report_date"</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">year</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+</span></code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="./pudl_deploy.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: pudl_deploy">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                pudl_deploy
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="./pudl_service_territories.html" class="md-footer__link md-footer__link--next" aria-label="Next: pudl_service_territories">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                pudl_service_territories
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      &copy; 2016-2026 Catalyst Cooperative, CC-BY-4.0
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/catalyst-cooperative/pudl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+      
+    
+    
+    
+      
+      
+    
+    <a href="https://mastodon.energy/@CatalystCoop" target="_blank" rel="noopener me" title="mastodon.energy" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://bsky.app/profile/catalyst.coop" target="_blank" rel="noopener" title="bsky.app" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/company/catalyst-cooperative/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://opencollective.com/pudl" target="_blank" rel="noopener" title="Support us on Open Collective" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+          
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../../..","features":["content.code.annotate","content.code.copy","content.code.select","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.path","navigation.prune","navigation.tabs","navigation.top","navigation.tracking","search.highlight","toc.follow"],"redirect":"../../../redirect.json","search":"../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+        <script src="../../../_static/version-switcher.js"></script>
+      
+        <script src="../../../_static/diagram-zoom.js"></script>
+      
+    
+  </body>
+</html>
