@@ -14,7 +14,7 @@ pixi run -e dev pytest --no-cov -n 4 devtools/dbt-distribution-ui/tests
 | ----- | -------------- | -------------- |
 | `notebook_helpers_test.py`, `explorer_server_test.py` | The Python modules | |
 | `static_checks_test.py` | Mistakes that marimo and ruff can find | |
-| `editor_notebook_test.py`, `explorer_notebook_test.py` | Every cell of each notebook | |
+| `editor_notebook_test.py`, `explorer_notebook_test.py` | Every cell of each notebook, and the functions that agents call | |
 | `quantile-charts.test.js`, which `javascript_test.py` runs | The calculations in the editable charts | Node |
 | `chart_widget_test.py` | Using the editable charts with a mouse and keyboard | Chrome |
 | `editor_browser_test.py`, `explorer_browser_test.py` | Using the whole notebooks, and what they save | Chrome |

@@ -17,6 +17,7 @@ app = marimo.App(
 def imports():
     import difflib
     import html
+    import uuid
 
     import duckdb
     import marimo as mo
@@ -25,7 +26,7 @@ def imports():
     import yaml
     from pydantic import ValidationError
 
-    return ValidationError, difflib, duckdb, html, mo, np, pl, yaml
+    return ValidationError, difflib, duckdb, html, mo, np, pl, uuid, yaml
 
 
 @app.cell(column=0, hide_code=True)
@@ -37,11 +38,12 @@ def import_pudl():
     from pudl.validate import quantile_tests as qt
     from pudl.validate import quantile_drafts as qd
     from pudl.validate import quantile_generation as qg
+    from pudl.validate import quantile_review as qr
     from pudl.validate import table_context as tc
     from pudl.viz.theme import COLORS
     from pudl.workspace.setup import PudlPaths
 
-    return COLORS, PUDL_DBT_PATH, PudlPaths, dist, qd, qg, qt, tc
+    return COLORS, PUDL_DBT_PATH, PudlPaths, dist, qd, qg, qr, qt, tc
 
 
 @app.cell(column=0, hide_code=True)
@@ -144,6 +146,7 @@ def ui_memory(mo):
     drafts = {}  # Unsaved changes to each test
     zooms = {}  # The part of the x-axis to show in each chart that's zoomed in
     outcomes = {}  # Whether each test that we've checked passes
+    requests = {}  # What we've asked agents to do, and what happened
 
     get_version, set_version = mo.state(0)  # Changes when a test is saved.
     get_rows_version, set_rows_version = mo.state(0)  # Changes when a constraint does.
@@ -154,6 +157,8 @@ def ui_memory(mo):
     get_page_version, set_page_version = mo.state(
         0
     )  # Changes to make all controls again.
+    # Changes when a request does. The cells with buttons that change it have to run again too.
+    get_requests_version, set_requests_version = mo.state(0, allow_self_loops=True)
     get_message, set_message = mo.state(None)  # The outcome of the last save.
 
     # Which test is shown. This can have a table, column, group_by, and test. If any are missing,
@@ -208,6 +213,7 @@ def ui_memory(mo):
         get_location,
         get_message,
         get_page_version,
+        get_requests_version,
         get_rows_version,
         get_table_version,
         get_version,
@@ -217,12 +223,14 @@ def ui_memory(mo):
         outcomes,
         remember,
         remember_draft,
+        requests,
         set_edits_version,
         set_is_saving,
         set_is_warning,
         set_location,
         set_message,
         set_page_version,
+        set_requests_version,
         set_rows_version,
         set_table_version,
         set_version,
@@ -236,6 +244,7 @@ def make_widgets(hide_widgets, mo):
     # Import these here, instead of using the imports above. notebook_widgets.py explains why.
     from chart_widget import QuantileCharts as _QuantileCharts
     from notebook_widgets import ColumnDivider as _ColumnDivider
+    from notebook_widgets import CopyPrompt as _CopyPrompt
     from notebook_widgets import PageLoad as _PageLoad
     from notebook_widgets import WindowFocus as _WindowFocus
 
@@ -243,18 +252,30 @@ def make_widgets(hide_widgets, mo):
     window_focus = mo.ui.anywidget(_WindowFocus())
     # Another cell fills this, so that dragging a limit updates the charts instead of replacing them.
     chart_widget = mo.ui.anywidget(_QuantileCharts())
+    copy_widget = mo.ui.anywidget(_CopyPrompt())
     # The cell that shows the charts uses this, so that it doesn't run again after every edit.
     charts_view = mo.Html(chart_widget.text)
     # Likewise, cells that use the widget itself run again after every edit. This is for the ones
     # that shouldn't, because they read data.
     clear_charts = chart_widget.widget.clear
+    copy_view = mo.Html(copy_widget.text)
+    set_prompt = copy_widget.widget.set_prompt
     hide_widgets(
         page_load,
         window_focus,
         mo.ui.anywidget(_ColumnDivider()),
         stylesheet="editor.css",
     )
-    return chart_widget, charts_view, clear_charts, page_load, window_focus
+    return (
+        chart_widget,
+        charts_view,
+        clear_charts,
+        copy_view,
+        copy_widget,
+        page_load,
+        set_prompt,
+        window_focus,
+    )
 
 
 @app.cell(column=0, hide_code=True)
@@ -988,11 +1009,15 @@ def store_constraints(
             if step["description"] is not None:
                 draft["description"] = step["description"]
             set_page_version(lambda version: version + 1)
+        if "settings" in step:  # An agent chose these.
+            draft.update(step["settings"])
+            set_page_version(lambda version: version + 1)
         set_rows(step["rows"], steps, category_metadata=step["category_metadata"])
 
     return (
         MANY_CHARTS,
         ROW_SCHEMA,
+        find_saved_test,
         get_category_metadata,
         get_rows,
         get_undo_steps,
@@ -1127,7 +1152,12 @@ def choose_scope(choices, get_page_version, mo, remember):
             "All charts shown" if replace else "Charts without any"
         ),
     )
-    return (scope_picker,)
+    settings_switch = mo.ui.switch(
+        value=choices.get("agent_settings", True),
+        label="Let agents choose the weights and row filter if they're blank",
+        on_change=remember("agent_settings"),
+    )
+    return scope_picker, settings_switch
 
 
 @app.cell(column=0, hide_code=True)
@@ -1140,7 +1170,7 @@ def choose_targets(
     qg,
     scope_picker,
 ):
-    # The categories that the button below would write constraints for, and why there aren't any
+    # The categories that the buttons below would write constraints for, and why there aren't any
     _shown = category_filter.value if group_by else [None]
     _constrained = qg.group_rows(constraint_table)
     _chosen = [c for c in _shown if scope_picker.value or c not in _constrained]
@@ -1202,6 +1232,356 @@ def suggest_button(
         else explain_disabled(suggest_button, no_targets_reason)
     )
     return (suggest_button_view,)
+
+
+@app.cell(column=0, hide_code=True)
+def connect_agents(mo):
+    # Keep track of which agents are connected. This part of marimo isn't a public API yet, so if it
+    # changes, users can still copy a prompt.
+    get_agents, set_agents = mo.state((), allow_self_loops=True)
+    agent_messages = None
+    try:
+        from marimo import _agents as agent_messages
+
+        agent_messages.subscribe_connections(set_agents)
+        set_agents(agent_messages.list())
+    except ImportError, AttributeError, RuntimeError:
+        # It isn't available in a script, or the list isn't ready. Then we'll get it later.
+        pass
+    return agent_messages, get_agents
+
+
+@app.cell(column=0, hide_code=True)
+def choose_agent(choices, get_agents, get_page_version, mo, remember):
+    get_page_version()
+    _agents = {f"{agent.name} ({agent.id[:6]})": agent for agent in get_agents()}
+    _last = choices.get("agent")
+    agent_picker = mo.ui.dropdown(
+        {label: agent.id for label, agent in _agents.items()},
+        value=next(
+            (label for label, agent in _agents.items() if agent.id == _last),
+            next(iter(_agents), None),
+        ),
+        allow_select_none=not _agents,
+        label="Agent",
+        on_change=remember("agent"),
+    )
+    agent_names = {agent.id: agent.name for agent in _agents.values()}
+    return agent_names, agent_picker
+
+
+@app.cell(column=0, hide_code=True)
+def make_request(
+    NEW_TEST,
+    PUDL_DBT_PATH,
+    PudlPaths,
+    column,
+    constraint_table,
+    group_by,
+    mo,
+    no_targets_reason,
+    qg,
+    row_condition,
+    scope_picker,
+    set_prompt,
+    settings_switch,
+    table,
+    targets,
+    test_name,
+    uuid,
+    weight_column,
+):
+    # Null lets the agent choose a setting, and false doesn't. Changing one would also affect any
+    # constraints that it isn't replacing.
+    _keeps_some = not set(qg.group_rows(constraint_table)) <= set(targets)
+    _blank = None if settings_switch.value and not _keeps_some else False
+    # Everything that an agent needs to know to write the constraints
+    request = qg.QuantileTestRequest(
+        table=table,
+        column=column,
+        group_by=group_by or False,
+        weight_column=weight_column or _blank,
+        row_condition=row_condition or _blank,
+        categories=targets if group_by else None,
+        test=None if test_name == NEW_TEST else test_name,
+        replace=scope_picker.value,
+        output="notebook",
+        # Starts with a letter, because YAML would read one with only digits as a number.
+        request_id=f"r{uuid.uuid4().hex[:7]}",
+        notebook=str(mo.notebook_dir() / "dbt-distribution-ui.py"),
+        checkout=str(PUDL_DBT_PATH.parent),
+        parquet_path=str(PudlPaths().parquet_path()),
+    )
+    set_prompt("" if no_targets_reason else request.to_prompt())
+    return (request,)
+
+
+@app.cell(column=0, hide_code=True)
+def track_requests(
+    PUDL_DBT_PATH,
+    draft_key,
+    get_category_metadata,
+    get_rows,
+    qg,
+    request,
+    requests,
+    set_requests_version,
+):
+    def remember_request(agent_name):
+        """Remember what we asked for, and what the constraints were like at the time."""
+        requests[request.request_id] = {
+            "request": request,
+            "key": draft_key,
+            "agent": agent_name,
+            "status": "sent",
+            "rows": get_rows(),
+            "category_metadata": get_category_metadata(),
+            "skill_version": qg.get_skill_version(PUDL_DBT_PATH.parent),
+        }
+        set_requests_version(lambda version: version + 1)
+
+    def update_request(request_id, **changes):
+        """Change what we know about a request."""
+        requests[request_id].update(changes)
+        set_requests_version(lambda version: version + 1)
+
+    return remember_request, update_request
+
+
+@app.cell(column=0, hide_code=True)
+def generate_button(
+    agent_messages,
+    agent_names,
+    agent_picker,
+    draft_key,
+    explain_disabled,
+    get_requests_version,
+    mo,
+    no_targets_reason,
+    remember_request,
+    request,
+    requests,
+):
+    get_requests_version()
+    _is_waiting = any(
+        r["key"] == draft_key and r["status"] in ("sent", "working")
+        for r in requests.values()
+    )
+
+    def _generate(_):
+        agent_messages.send(
+            request.to_prompt(), to=agent_picker.value, sender="quantile constraints"
+        )
+        remember_request(agent_names[agent_picker.value])
+
+    if no_targets_reason:
+        _reason = no_targets_reason
+    elif _is_waiting:
+        _reason = "An agent is already working on this test."
+    elif not agent_names:
+        _reason = (
+            "No agent is connected to this notebook. Ask one to join it using the "
+            "marimo-pair skill, or copy a prompt instead."
+        )
+    else:
+        _reason = None
+    generate_button = mo.ui.button(
+        label="🤖 Generate",
+        on_change=_generate,
+        disabled=bool(_reason),
+        full_width=True,
+    )
+    generate_button_view = (
+        explain_disabled(generate_button, _reason)
+        if _reason
+        else mo.Html(
+            "<div data-tooltip='Ask your agent to research the data, and to explain the "
+            f"limits it chooses. This can take several minutes.'>{generate_button}</div>"
+        )
+    )
+    return (generate_button_view,)
+
+
+@app.cell(column=0, hide_code=True)
+def remember_copied_prompt(copy_widget, remember_request, request, requests):
+    # Copying a prompt is also a request, so that the notebook accepts what the agent sends.
+    _copied = copy_widget.value["copied"]
+    if _copied == request.to_prompt() and request.request_id not in requests:
+        remember_request("your agent")
+
+
+@app.cell(column=0, hide_code=True)
+def receive_proposals(
+    MANY_CHARTS,
+    PUDL_DBT_PATH,
+    describe_results,
+    dist,
+    draft_key,
+    drafts,
+    find_saved_test,
+    get_category_metadata,
+    get_failures,
+    get_rows,
+    get_undo_steps,
+    list_edits,
+    make_undo_step,
+    qg,
+    qr,
+    qt,
+    requests,
+    set_page_version,
+    set_rows,
+    store_draft,
+    update_request,
+    yaml,
+):
+    # Agents call these functions. The generate-quantile-constraints skill explains how.
+    def _find_request(request_id):
+        if request_id not in requests:
+            raise ValueError(f"There's no request {request_id}. Check the request_id.")
+        if requests[request_id]["status"] == "cancelled":
+            raise ValueError("The user cancelled this request, so stop working on it.")
+        return requests[request_id]
+
+    def start_request(request_id):
+        """Tell the user that you've started working on a request."""
+        _find_request(request_id)
+        update_request(request_id, status="working")
+        return "The user can see that you've started."
+
+    def submit_proposal(contents, overwrite=False):
+        """Show the user the constraints that you wrote. They can edit, save or undo them.
+
+        Args:
+            contents: The YAML of a QuantileTestProposal.
+            overwrite: Replace changes that the user made while you were working. Ask
+                them before using this.
+        """
+        proposal = qg.QuantileTestProposal.model_validate(yaml.safe_load(contents))
+        sent = _find_request(proposal.request_id)
+        request, key = sent["request"], sent["key"]
+        old_rows, saved = get_rows(key), find_saved_test(key)
+        draft = drafts.get(key, {})
+
+        # Don't lose any changes that the user made in the meantime.
+        before, now = qg.group_rows(sent["rows"]), qg.group_rows(old_rows)
+        categories = request.categories if request.group_by else [None]
+        changes = [
+            f"the constraints on {category or 'the column'}"
+            for category in categories
+            if before.get(category) != now.get(category)
+        ]
+        old_settings = {
+            "weight_column": draft.get(
+                "weight_column", getattr(saved, "weight_column", None)
+            ),
+            "row_condition": draft.get(
+                "row_condition", getattr(saved, "row_condition", None)
+            ),
+        }
+        old_settings = {
+            name: None if value in ("", "(none)") else value
+            for name, value in old_settings.items()
+        }
+        changes += [
+            f"the {name}"
+            for name, value in old_settings.items()
+            if value != (getattr(request, name) or None)
+        ]
+        if changes and not overwrite:
+            raise ValueError(
+                f"The user changed {', '.join(changes)} since they asked for this. Ask them "
+                "whether to replace that. If so, submit this again with overwrite=True."
+            )
+
+        request = qg.choose_settings(old_rows, request, proposal)
+        settings = {name: getattr(request, name) or None for name in old_settings}
+        rows, metadata = qg.apply_proposal(
+            old_rows,
+            get_category_metadata(key),
+            request,
+            proposal,
+            sent["skill_version"],
+        )
+
+        def make_test(constraints, **other):
+            return qt.QuantileTest(
+                table=request.table,
+                column=request.column,
+                group_by=request.group_by or None,
+                constraints=constraints,
+                **settings,
+                **other,
+            )
+
+        new_constraints, _ = proposal.parse()
+        warnings = []
+        if new_constraints:
+            mistakes, warnings = qr.check_new_test(
+                make_test(new_constraints), PUDL_DBT_PATH
+            )
+            if mistakes:
+                raise ValueError("\n".join(mistakes))
+
+        undo_step = make_undo_step(MANY_CHARTS, key)
+        if settings != old_settings:
+            undo_step["settings"] = old_settings
+            drafts.setdefault(key, {}).update(settings)
+            set_page_version(lambda version: version + 1)
+        undo_steps = [*get_undo_steps(key), undo_step]
+        if proposal.description:
+            drafts.setdefault(key, {})["description"] = proposal.description
+            set_page_version(lambda version: version + 1)
+        set_rows(rows, undo_steps, category_metadata=metadata, key=key)
+
+        passes, outcome = True, "There are no constraints."
+        failures = []
+        constraints = {}
+        if rows:
+            for row in rows:
+                limits = {k: v for k, v in row.items() if k != "category"}
+                constraints.setdefault(row.get("category"), []).append(
+                    qt.QuantileConstraint(**limits)
+                )
+            results = dist.check_quantile_test(make_test(constraints), PUDL_DBT_PATH)
+            (passes, outcome), failures = (
+                describe_results(results),
+                get_failures(results),
+            )
+        if key != draft_key:  # The cells that usually do this only know about one test.
+            name = draft.get("name") or getattr(saved, "name", None) or key[-1]
+            list_edits(key, {"name": name, "passes": passes, "outcome": outcome})
+            _description = drafts[key].get(
+                "description", getattr(saved, "description", None)
+            )
+            test = constraints and make_test(
+                constraints,
+                name=name,
+                description=_description or None,
+                category_metadata={
+                    c: metadata[c] for c in constraints if metadata.get(c) and c
+                },
+            )
+            store_draft(key, test or None)
+        update_request(
+            proposal.request_id,
+            status="done",
+            proposal=proposal,
+            warnings=warnings,
+            chosen={
+                name: value
+                for name, value in settings.items()
+                if value and value != old_settings[name]
+            },
+        )
+        return " ".join(
+            [
+                "The user can see this now.",
+                f"{outcome}.",
+                ", ".join(failures),
+                *warnings,
+            ]
+        )
 
 
 @app.cell(column=0, hide_code=True)
@@ -1290,15 +1670,22 @@ def chart_legend(COLORS, html, mo):
 @app.cell(column=0, hide_code=True)
 def show_status(
     COLORS,
+    agent_names,
+    agent_picker,
+    copy_view,
     describe_results,
+    generate_button_view,
     get_failures,
     html,
     mo,
     problems,
     results,
+    row_condition,
     scope_picker,
+    settings_switch,
     step_heading,
     suggest_button_view,
+    weight_column,
 ):
     _hint = "The problems are listed in step 3." if problems else ""
     _failures = get_failures(results)
@@ -1318,17 +1705,82 @@ def show_status(
                 f"<div>{html.escape(', '.join(_failures) or _hint)}</div>"
             ),
             scope_picker,
-            suggest_button_view,
+            # There's nothing to choose if they aren't blank.
+            *([] if weight_column and row_condition else [settings_switch]),
+            mo.hstack([suggest_button_view, generate_button_view], widths="equal"),
+            # There's nothing to choose if there's only one agent.
+            *([agent_picker] if len(agent_names) > 1 else []),
+            copy_view,
         ],
         gap=0.75,
     )
 
 
 @app.cell(column=0, hide_code=True)
-def show_undo(MANY_CHARTS, mo, undo_last, undo_steps):
+def show_request(
+    MANY_CHARTS,
+    draft_key,
+    get_requests_version,
+    html,
+    mo,
+    requests,
+    undo_last,
+    undo_steps,
+    update_request,
+):
+    get_requests_version()
+    _current = [
+        (request_id, r)
+        for request_id, r in requests.items()
+        if r["key"] == draft_key and r["status"] not in ("cancelled", "dismissed")
+    ]
+    _items = []
+    # Marimo forgets about buttons that aren't global variables.
+    request_button = None
+    if _current:
+        _id, _request = _current[-1]
+        _agent = html.escape(_request["agent"])
+        _changes = {
+            "sent": f"🤖 Waiting for {_agent} to start…",
+            "working": f"🤖 {_agent[:1].upper()}{_agent[1:]} is working on this…",
+            "done": f"🤖 {_agent[:1].upper()}{_agent[1:]} is done",
+        }
+        _body = f"<b>{_changes[_request['status']]}</b>"
+        if _request["status"] == "done":
+            _proposal = _request["proposal"]
+            if _proposal.notes:
+                _body += f"<p>{html.escape(_proposal.notes)}</p>"
+            _labels = {"weight_column": "Weight by", "row_condition": "Only include"}
+            for _name, _value in _request["chosen"].items():
+                _body += f"<p>{_labels[_name]}: <code>{html.escape(_value)}</code></p>"
+            for _warning in _request["warnings"]:
+                _body += f"<p>⚠️ {html.escape(_warning)}</p>"
+            if _proposal.removed:
+                _removed = "".join(
+                    f"<li>{html.escape(f'{category}: {reason}')}</li>"
+                    for category, reason in _proposal.removed.items()
+                )
+                _body += f"<p>Removed the constraints on:</p><ul>{_removed}</ul>"
+        elif _request["status"] == "sent":
+            _body += (
+                "<p>If nothing happens, check whether it's asking you something.</p>"
+            )
+        _is_done = _request["status"] == "done"
+        request_button = mo.ui.button(
+            label="Dismiss" if _is_done else "Cancel",
+            on_change=lambda _: update_request(
+                _id, status="dismissed" if _is_done else "cancelled"
+            ),
+        )
+        _items.append(
+            mo.Html(
+                f"<div class='agent-request'><div>{_body}</div>{request_button}</div>"
+            )
+        )
     undo_button = mo.ui.button(label="↩ Undo the last change", on_change=undo_last)
-    # A chart has its own button for undoing changes that were made there.
-    undo_button if undo_steps and undo_steps[-1]["category"] == MANY_CHARTS else None
+    if undo_steps and undo_steps[-1]["category"] == MANY_CHARTS:
+        _items.append(undo_button)
+    mo.vstack(_items) if _items else None
 
 
 @app.cell(column=0, hide_code=True)
@@ -1390,6 +1842,25 @@ def explain_editing(mo):
                 - **Use the keyboard:** click a limit or a dotted line, or select it with Tab.
                   Then move it with the arrow keys (ten times as far with Shift), or type a new number.
                   Press Delete to remove a limit. Enter presses the selected button. Ctrl+Z or ⌘Z undoes the last change.
+                """
+            ),
+            "How constraints are generated": mo.md(
+                """
+                The **Generate** button asks a coding agent, like Claude Code, to follow the
+                `generate-quantile-constraints` skill in `skills/`. It uses the table, column,
+                weights and row filter that are chosen here. If the weights or row filter are
+                blank, it can choose them, unless you turn that off.
+
+                1. Connect an agent, by asking it to join this notebook with the `marimo-pair`
+                   skill. If the button is still gray, use **Copy a prompt instead**.
+                2. The agent looks at the data, chooses limits, and checks which errors they'd
+                   catch. It explains anything unusual below each chart, and can decide that a
+                   category shouldn't be tested.
+                3. Its constraints appear in the charts, and you can edit, save or undo them.
+
+                Below each chart, you can see where its constraints came from. That's saved
+                in the test too, with the ID of the model. **Check what an agent writes**, especially
+                if you're using a small model.
                 """
             ),
             "How constraints are suggested": mo.md(

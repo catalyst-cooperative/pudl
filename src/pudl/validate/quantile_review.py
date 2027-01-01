@@ -424,3 +424,32 @@ def format_review(sections: list[Section]) -> str:
                 rounded = rounded.drop("category")
             parts.append(f"## {title}\n\n{note}\n\n{rounded if len(data) else 'None.'}")
     return "\n\n".join(parts)
+
+
+def check_new_test(
+    test: QuantileTest, dbt_root: Path, parquet_path: Path | None = None
+) -> tuple[list[str], list[str]]:
+    """Check whether the limits in a test would work, before anyone uses them.
+
+    Returns:
+        Explanations of any problems that have to be fixed, and of any that might be OK.
+    """
+    relation = dbt_relation(test.table, dbt_root, parquet_path)
+    distribution = weighted_distribution(
+        relation,
+        test.column,
+        test.weight_column,
+        test.group_by,
+        test.row_condition,
+        split_by="'all'",
+        significant_digits=choose_digits(relation),
+    )
+    warnings = [
+        f"If {error}, the row condition would include {then:,} records instead of {now:,}. "
+        "That could hide the error."
+        for error, now, then in find_hidden_errors(
+            test, relation, test.constraints
+        ).rows()
+    ]
+    limits = describe_limits(distribution, test.constraints)
+    return find_bad_limits(limits), warnings

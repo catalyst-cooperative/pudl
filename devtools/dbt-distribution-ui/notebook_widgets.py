@@ -59,3 +59,44 @@ class WindowFocus(AnyWidget):
     export default { render };
     """
     time = traitlets.Float(0).tag(sync=True)
+
+
+class CopyPrompt(AnyWidget):
+    """A button that copies a prompt, for agents that the notebook can't talk to."""
+
+    _esm = """
+    function render({ model, el }) {
+      const button = document.createElement("button");
+      button.className = "copy-prompt";
+      const draw = () => {
+        button.disabled = !model.get("prompt");
+        button.textContent = "📋 Copy a prompt instead";
+      };
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(model.get("prompt"));
+        } catch {
+          button.textContent = "📋 Your browser didn't let us copy it";
+          return;
+        }
+        button.textContent = "📋 Copied. Paste it into your agent.";
+        model.set("copied", model.get("prompt"));
+        model.save_changes();
+      });
+      model.on("change:prompt", draw);
+      draw();
+      el.replaceChildren(button);
+    }
+    export default { render };
+    """
+    _css = """
+    .copy-prompt { color: var(--viz-data); font: 14px "PT Sans", sans-serif; }
+    .copy-prompt:hover { text-decoration: underline; }
+    .copy-prompt:disabled { color: var(--viz-muted); cursor: not-allowed; text-decoration: none; }
+    """
+    prompt = traitlets.Unicode("").tag(sync=True)
+    copied = traitlets.Unicode("").tag(sync=True)
+
+    def set_prompt(self, prompt):
+        """Change what the button copies."""
+        self.prompt = prompt
