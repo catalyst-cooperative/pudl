@@ -194,7 +194,7 @@ $ pixi run dg dev
     exits.
 
 This will launch the Dagster UI on [localhost:3000](http://localhost:3000/). See the
-[Dagster UI docs](https://docs.dagster.io/guides/operate/webserver)\` for all the
+[Dagster UI docs](https://docs.dagster.io/guides/operate/webserver) for all the
 details on how to use the UI.
 
 ### Cloning the FERC databases

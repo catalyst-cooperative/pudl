@@ -42,7 +42,7 @@ class CsvExtractor(GenericExtractor[GenericMetadata]):
         """Produce the source CSV file name as it will appear in the archive.
 
         This method assumes the CSV files within each partition are structured as
-        the: f"{self._dataset_name}_{partition_selection}.csv"
+        the: `f"{self._dataset_name}_{partition_selection}.csv"`
 
         If you have a dataset with multiple pages within each partition you'll need
         to use a filemap.csv like we use in the excel extractor. For an example of

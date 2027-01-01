@@ -88,17 +88,13 @@ information.
 Examples:
     * Rendered summary: "Association table"
 
-        * resource name: [layer]_[source]__assn_[slug]
-      *
-        [`additional_summary_text`][pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.additional_summary_text]:
-        not specified
+        * resource name: `[layer]_[source]__assn_[slug]`
+        * [`additional_summary_text`][pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.additional_summary_text]: not specified
 
     * Rendered summary: "Association table providing connections between cats and Catalysters."
 
-        * resource name: [layer]_[source]__assn_[slug]
-      *
-        [`additional_summary_text`][pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.additional_summary_text]:
-        "cats and Catalysters."
+        * resource name: `[layer]_[source]__assn_[slug]`
+        * [`additional_summary_text`][pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.additional_summary_text]: "cats and Catalysters."
 """
 NONE_TABLETYPE_FRAGMENTS = TableTypeFragments(None, None)
 

@@ -11,7 +11,7 @@ PUDL fork of the EPA camd-eia-crosswalk Github repo:
 https://github.com/catalyst-cooperative/camd-eia-crosswalk-latest.
 
 The camd-eia-crosswalk README and our Data Source documentation page on
-[Hourly Continuous Emission Monitoring System
+[EPA Hourly Continuous Emission Monitoring System
 (CEMS)](https://docs.catalyst.coop/pudl/en/latest/data_sources/epacems.html) depict the
 complicated relationship between EIA and EPA data, specifically the nature of EPA vs. EIA "units" and the level of granularity that
 one can connect the two sources.
