@@ -45,7 +45,7 @@ def define_causes():
     # Kind, name and explanation of each cause that prepare_data.py assigns.
     CAUSES = {
         "shadowed": ("worse", "Links to a different object", "The link works, but goes to something nearby with the same name. Most are names of tables. They led to the data dictionary, and now lead to the Python function that makes the table, or even back to the docstring they're in."),
-        "lost_link": ("worse", "Links that are now plain code", "Seven names from Dagster and nine mentions of `build_foreign_keys`. Zensical looked for them in the wrong place, so they were written without a link."),
+        "lost_link": ("worse", "Links that are now plain code", "Zensical couldn't find these names, so they were written without a link."),
         "inherited": ("better", "Values instead of a repeated sentence", "Sphinx repeated a parent class's docstring on every subclass, such as 27 copies of \"Name of the PUDL database table that this table transformer produces\". Zensical shows what the subclass sets it to, such as `table_id = TableIdFerc1.STEAM_PLANTS`, and describes it once, on the parent."),
         "pydantic": ("better", "Pydantic's own docs are gone", "Sphinx copied text about Pydantic into our API reference, with Markdown in it that it couldn't render, such as `[ConfigDict][pydantic.config.ConfigDict]`."),
         "markup": ("better", "Broken RST that readers could see", "Mistakes such as `:ref:` or stray backticks, which Sphinx showed as text, and parameter lists it didn't recognize."),
@@ -108,9 +108,17 @@ def count_differences(CAUSES, Counter, KINDS, data, defaultdict):
 def title(CAUSES, Counter, data, main_causes, mo):
     _by_kind = Counter(CAUSES[c][0] for c in main_causes.values())
     _lost = len([p for p in data["missing_pages"] if "_version" not in p])
+    _headings = sum(
+        len(ids)
+        for p, ids in data["lost_anchors"].items()
+        if not p.endswith("_schedules_accounts.html")
+    )
     _tiles = [
         (_lost, f"pages of content lost, out of {len(data['compared'])}"),
-        (_by_kind["worse"], "pages or docstrings got worse, all because of links"),
+        (
+            _by_kind["worse"],
+            f"pages or docstrings got worse, but old links to {_headings} headings no longer scroll to them",
+        ),
         (_by_kind["better"], "pages or docstrings got better"),
         ("42 s", "to build the whole site, instead of 3 min 14 s"),
     ]
@@ -254,14 +262,17 @@ def causes_chart(CAUSES, Counter, KINDS, html, main_causes, mo, squares):
 
     _body = ""
     for _kind, _label in KINDS.items():
+        if not _by_kind[_kind]:
+            continue
         _rows = "".join(
             _row(c, _kind) for c, _ in _counts.most_common() if CAUSES[c][0] == _kind
         )
         _body += f'<section><h3><i class="is-{_kind}"></i>{_label} <b>{_by_kind[_kind]}</b></h3>{_rows}</section>'
+    _worse = _by_kind["worse"] or "none"
     mo.Html(
         f"""
         <div class="units">
-        <h2>Of the {len(main_causes)} that differ, {_by_kind["worse"]} got worse, and {_by_kind["better"]} got better</h2>
+        <h2>Of the {len(main_causes)} that differ, {_worse} got worse, and {_by_kind["better"]} got better</h2>
         <p>The same marks as above, sorted by why they differ. Each is counted once: as worse if any part of it is, or else as better if any part of it is.
         What counts as better or worse is our own judgment. There are examples of each cause below.</p>
         {_body}
@@ -301,7 +312,7 @@ def how_it_was_done(mo):
     | Hand-written pages | A script, using Pandoc to read the RST and Sphinx's own records to find where each link went. Oddly formatted passages were fixed by hand. |
     | Docstrings, comments, and table and column descriptions | A second script. A comparison of the parsed code in all 221 changed files showed that only text changed. |
     | Data dictionary, data source and FERC pages | The code and page layouts that generate them were rewritten by hand, and are now together in `pudl.docs`. |
-    | Links between pages, tables and Python code | Converted by the scripts. The build now fails if any of them is broken. |
+    | Links between pages, tables and Python code | Converted by the scripts, with the full name of each Python object. The build now fails if any link is broken. |
     | Pixi tasks, CI, deployment and Zenodo releases | Changed by hand to use Zensical. **The deployment and release workflows haven't run yet.** |
 
     The commits are meant to be read in order. The first one only renames files, so that `git log --follow`
@@ -310,7 +321,8 @@ def how_it_was_done(mo):
 
     **We can run it again.** This is the second conversion, made after more PRs changed the RST docs. The
     scripts reapply the corrections from the first one, and list whatever they can't settle. This time that was
-    eight small items, plus three files with merge conflicts. How it works is described in the README in
+    eight small items, plus three files with merge conflicts. We then
+    ran it once more, to write the full names of Python objects in links, and it left nothing to settle. How it works is described in the README in
     `devtools/sphinx-to-zensical/`.
 
     ## What worked well
@@ -413,6 +425,8 @@ def differences_by_cause(
             (c for c in CAUSES if CAUSES[c][0] == _kind and affected[c]),
             key=lambda c: -affected[c],
         )
+        if not _causes:
+            continue
         _parts.append(mo.md(f"### {_label}"))
         _parts.append(
             mo.Html(
@@ -484,7 +498,7 @@ def missing_things(Counter, data, details, html, mo, plural):
                 + details(
                     "Links to headings",
                     f"{plural(sum(map(len, _public.values())), 'heading')} on {plural(len(_public), 'page')}",
-                    "<p>A link to one of these opens the right page, but doesn't scroll to the heading.</p>"
+                    "<p>A link to one of these opens the right page, but doesn't scroll to the heading. They're the sponsor levels on the home page. That text comes from the README, where GitHub would show a heading's ID, so we've left them.</p>"
                     + "".join(
                         f"<p>{html.escape(p)}: "
                         + ", ".join(f"<code>#{html.escape(i)}</code>" for i in a)
