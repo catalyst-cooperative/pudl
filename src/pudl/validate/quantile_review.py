@@ -35,8 +35,6 @@ from pudl.validate.quantile_checks import (
     describe_limits,
     find_bad_limits,
     leave_one_out,
-    measure_sensitivity,
-    project_forward,
 )
 from pudl.validate.quantile_suggestions import (
     DEFAULT_MARGIN,
@@ -327,10 +325,6 @@ def _review_constraints(data: ReviewData) -> list[Section]:
     """Check how well some limits would work."""
     if not data.constraints:
         return _review_halves(data)
-    fails = ~pl.col("passes")
-    robustness = [leave_one_out(data.by_year, data.constraints)]
-    if data.by_entity is not None:
-        robustness.append(leave_one_out(data.by_entity, data.constraints, n_parts=10))
     limits = describe_limits(data.by_year, data.constraints)
     sections = [
         (
@@ -347,28 +341,18 @@ def _review_constraints(data: ReviewData) -> list[Section]:
             "years.",
             limits.drop("passes"),
         ),
-        (
-            "After three more years like the last three",
-            "If something fails here, the test could fail soon without a real problem.",
-            evaluate_quantile_constraints(
-                project_forward(data.by_year), data.constraints
-            ),
-        ),
         *_review_halves(data),
-        (
-            "Constraints that fail if one part of the data is missing",
-            "Leaves out each year"
-            + (f", and each of the 10 largest {data.entity}." if data.entity else "."),
-            pl.concat(robustness).filter(fails),
-        ),
-        (
-            "Smallest errors that would be caught",
-            "all_* are factors that every value is wrong by. share_* are how much of "
-            "the data is 10x too big or small. *_missed are how many single years "
-            "could be entirely wrong without being noticed.",
-            measure_sensitivity(data.by_year, data.constraints, limits),
-        ),
     ]
+    if data.by_entity is not None:
+        sections.append(
+            (
+                "Constraints that fail if a large part of the data is missing",
+                f"Leaves out each of the 10 largest {data.entity}, one at a time.",
+                leave_one_out(data.by_entity, data.constraints, n_parts=10).filter(
+                    ~pl.col("passes")
+                ),
+            )
+        )
     if problems := find_bad_limits(limits):
         sections.append(
             (

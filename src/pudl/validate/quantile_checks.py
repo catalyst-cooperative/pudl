@@ -14,7 +14,6 @@ another one, so they can be combined.
 
 from collections.abc import Mapping
 from functools import partial
-from typing import Any
 
 import numpy as np
 import polars as pl
@@ -30,8 +29,6 @@ Constraints = dict[str | None, list[QuantileConstraint]]
 
 SCALE_FACTORS = (1.05, 1.1, 1.25, 1.5, 2, 3, 5, 10, 100, 1000)
 """How much too big or too small to make all of the values."""
-ERROR_SHARES = (0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1)
-"""How much of the data to make 10 times too big or too small."""
 N_DRAWS = 100
 """How many random selections of years to try."""
 
@@ -176,39 +173,6 @@ def leave_one_out(
     )
 
 
-def recent_full_years(by_year: pl.DataFrame, n_years: int = 3) -> list[str]:
-    """Find the most recent years, without the last one if it isn't complete.
-
-    The last year counts as incomplete if it has less than 80% as many records as the
-    year before it.
-    """
-    records = by_year.group_by("part").agg(pl.col("records").sum()).drop_nulls("part")
-    years = dict(records.sort("part").rows())
-    names = list(years)
-    if len(names) > 1 and years[names[-1]] < 0.8 * years[names[-2]]:
-        names.pop()
-    return names[-n_years:]
-
-
-def project_forward(
-    by_year: pl.DataFrame, n_years: int = 3, n_recent: int = 3
-) -> pl.DataFrame:
-    """Add more years that are like the most recent ones.
-
-    If the constraints don't pass for the result, then the test may start failing soon even
-    if nothing is wrong. We don't look far ahead, because real changes are hard to predict,
-    and it's fine to update a test every few years.
-
-    Args:
-        by_year: A distribution whose parts are years.
-        n_years: How many years to add.
-        n_recent: How many of the most recent full years they should resemble.
-    """
-    recent = recent_full_years(by_year, n_recent)
-    n_copies = n_years / max(len(recent), 1)
-    return reweight_parts(by_year, dict.fromkeys(recent, 1 + n_copies))
-
-
 def split_constraint(constraint: QuantileConstraint) -> dict[str, QuantileConstraint]:
     """Separate a constraint into one with only a minimum, and one with only a maximum."""
     return {
@@ -219,13 +183,10 @@ def split_constraint(constraint: QuantileConstraint) -> dict[str, QuantileConstr
 
 
 def _fails(
-    distribution: pl.DataFrame,
-    constraints: Constraints,
-    factors: float | Mapping[str | None, float] = 1,
-    share: float = 1,
+    distribution: pl.DataFrame, constraints: Constraints, factor: float = 1
 ) -> bool:
-    """Check whether any limits fail with some errors. See :func:`simulate_errors`."""
-    wrong = simulate_errors(distribution, factors, share)
+    """Check whether any limits fail if every value is multiplied by a factor."""
+    wrong = simulate_errors(distribution, factor)
     return not evaluate_quantile_constraints(wrong, constraints)["passes"].all()
 
 
@@ -321,67 +282,3 @@ def find_bad_limits(limits: pl.DataFrame) -> list[str]:
                 "quantile where the value isn't 0."
             )
     return problems
-
-
-def measure_sensitivity(
-    by_year: pl.DataFrame, constraints: Constraints, limits: pl.DataFrame
-) -> pl.DataFrame:
-    """Find the smallest errors that the constraints on each category would catch.
-
-    Args:
-        by_year: A distribution whose parts are years.
-        constraints: The constraints on each category.
-        limits: The output of :func:`describe_limits` for the same data and constraints.
-
-    Returns:
-        A dataframe with one row per category. Everything is null if its constraints
-        already fail. It has these columns:
-
-        - ``all_too_big`` and ``all_too_small``: The smallest of :data:`SCALE_FACTORS` that's
-          caught if every value is multiplied or divided by it. Null if none are.
-        - ``share_10x_too_big`` and ``share_10x_too_small``: The smallest of
-          :data:`ERROR_SHARES` that's caught if that much of the data is wrong. Null if
-          none are.
-        - ``years``: The number of years of data.
-        - ``years_10x_too_big_missed`` and ``years_10x_too_small_missed``: The number of
-          years which could be entirely wrong without being noticed.
-    """
-    rows: list[dict[str, Any]] = []
-    for category, category_constraints in constraints.items():
-        data = select_category(by_year, category)
-        its_limits = select_category(limits, category)
-        if data.is_empty() or not its_limits["passes"].all():
-            rows.append({"category": category})
-            continue
-        fails = partial(_fails, data, {category: category_constraints})
-        years = data["part"].drop_nulls().unique().to_list()
-        rows.append(
-            {
-                "category": category,
-                # The constraints catch an error if any one of their limits does.
-                "all_too_big": its_limits["too_big"].min(),
-                "all_too_small": its_limits["too_small"].min(),
-                "share_10x_too_big": next(
-                    (s for s in ERROR_SHARES if fails(10, s)), None
-                ),
-                "share_10x_too_small": next(
-                    (s for s in ERROR_SHARES if fails(0.1, s)), None
-                ),
-                "years": len(years),
-                "years_10x_too_big_missed": sum(not fails({y: 10}) for y in years),
-                "years_10x_too_small_missed": sum(not fails({y: 0.1}) for y in years),
-            }
-        )
-    return pl.DataFrame(
-        rows,
-        schema={
-            "category": pl.String,
-            "all_too_big": pl.Float64,
-            "all_too_small": pl.Float64,
-            "share_10x_too_big": pl.Float64,
-            "share_10x_too_small": pl.Float64,
-            "years": pl.Int64,
-            "years_10x_too_big_missed": pl.Int64,
-            "years_10x_too_small_missed": pl.Int64,
-        },
-    )

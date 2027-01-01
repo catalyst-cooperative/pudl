@@ -158,30 +158,6 @@ def test_leave_one_out():
     assert qc.leave_one_out(data, {}).is_empty()
 
 
-@pytest.mark.parametrize("n_last,expected", [(1, "2023"), (10, "2024")])
-def test_recent_full_years(n_last, expected):
-    """Skip the last year if it's incomplete."""
-    rows = [("a", year, v, 1) for year in range(2020, 2024) for v in range(10)]
-    rows += [("a", 2024, v, 1) for v in range(n_last)]
-    years = qc.recent_full_years(make_distribution(rows))
-    assert len(years) == 3
-    assert years[-1] == expected
-
-
-def test_project_forward(by_year):
-    """A trend moves the quantiles, but nothing else does."""
-    # Adding a multiple of 3 years avoids rounding errors in the weights.
-    future = qc.project_forward(by_year, n_years=9)
-    weights = future.group_by("category").agg(pl.col("weight").sum())
-    assert dict(weights.rows()) == pytest.approx({"a": 190, "b": 19})
-    for category, now, later in [("a", 5, 5), ("b", 5, 8)]:
-        medians = [
-            dist.distribution_quantile(dist.select_category(data, category), 0.5)
-            for data in (by_year, future)
-        ]
-        assert medians == [now, later]
-
-
 def test_describe_limits(by_year):
     """Test each limit separately, to find out which errors make it fail."""
     described = qc.describe_limits(by_year, {"a": limits((0.5, 4, 9), (0.05, 2, None))})
@@ -221,25 +197,3 @@ def test_limits_without_data(by_year):
     assert qc.find_bad_limits(described) == [
         "z: the min_value of 1 on quantile 0.5 has no data to check."
     ]
-
-
-def test_measure_sensitivity(by_year):
-    """Find the smallest errors that are caught."""
-    constraints: qc.Constraints = {
-        "a": limits((0.05, 0.8, None), (0.95, None, 18)),
-        "b": limits((0.5, None, 1)),  # This already fails.
-    }
-    described = qc.describe_limits(by_year, constraints)
-    sensitivity = qc.measure_sensitivity(by_year, constraints, described)
-    a, b = sensitivity.rows(named=True)
-    assert a == {
-        "category": "a",
-        "all_too_big": 2,
-        "all_too_small": 1.5,
-        "share_10x_too_big": 0.1,
-        "share_10x_too_small": 0.1,
-        "years": 10,
-        "years_10x_too_big_missed": 0,
-        "years_10x_too_small_missed": 0,
-    }
-    assert set(b.values()) == {"b", None}

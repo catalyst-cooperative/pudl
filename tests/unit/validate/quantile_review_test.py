@@ -17,7 +17,7 @@ def review_inputs(tmp_path, mocker):
                 for start in range(2020, 2030, 2)
                 for year in [start] * 2 + [start + 1] * 2
             ],
-            "plant_id_eia": [1, 2, 1, 2] * 5,
+            "plant_id_eia": [1, 2, 3, 2] * 5,
             "fuel": ["gas", "coal", "gas", None] * 5,
             "heat": [1.0, 20.0, 1.1, 0.0] * 5,
         }
@@ -50,7 +50,7 @@ def test_review_quantiles_command(review_inputs):
         "If each category only had half of its years",
         "leave room for 70% of that range",
         "| gas      | 0.5      | 1.0            | 0.9       | 1.05      | true   |",
-        "| gas      | 0.5      | 1.1            | 0.9       | 1.05      | false  | 2020",
+        "| gas      | 0.5      | 1.1            | 0.9       | 1.05      | false  | 1 ",
     ):
         assert expected in result.output
 
