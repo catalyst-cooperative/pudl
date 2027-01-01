@@ -173,6 +173,20 @@ def leave_one_out(
     )
 
 
+def recent_full_years(by_year: pl.DataFrame, n_years: int = 3) -> list[str]:
+    """Find the most recent years, without the last one if it isn't complete.
+
+    The last year counts as incomplete if it has less than 80% as many records as the
+    year before it.
+    """
+    records = by_year.group_by("part").agg(pl.col("records").sum()).drop_nulls("part")
+    years = dict(records.sort("part").rows())
+    names = list(years)
+    if len(names) > 1 and years[names[-1]] < 0.8 * years[names[-2]]:
+        names.pop()
+    return names[-n_years:]
+
+
 def split_constraint(constraint: QuantileConstraint) -> dict[str, QuantileConstraint]:
     """Separate a constraint into one with only a minimum, and one with only a maximum."""
     return {

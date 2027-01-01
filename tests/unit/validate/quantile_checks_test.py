@@ -158,6 +158,16 @@ def test_leave_one_out():
     assert qc.leave_one_out(data, {}).is_empty()
 
 
+@pytest.mark.parametrize("n_last,expected", [(1, "2023"), (10, "2024")])
+def test_recent_full_years(n_last, expected):
+    """Skip the last year if it's incomplete."""
+    rows = [("a", year, v, 1) for year in range(2020, 2024) for v in range(10)]
+    rows += [("a", 2024, v, 1) for v in range(n_last)]
+    years = qc.recent_full_years(make_distribution(rows))
+    assert len(years) == 3
+    assert years[-1] == expected
+
+
 def test_describe_limits(by_year):
     """Test each limit separately, to find out which errors make it fail."""
     described = qc.describe_limits(by_year, {"a": limits((0.5, 4, 9), (0.05, 2, None))})
