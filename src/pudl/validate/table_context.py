@@ -159,6 +159,24 @@ def describe_codes(
     return meanings.select(name for name in meanings.columns if meanings[name].count())
 
 
+def get_code_names(table: str, column: str | None) -> dict[str, dict[str, str]]:
+    """Get the ``label`` and ``description`` of each code that a column can have.
+
+    Returns:
+        An empty dictionary if the column doesn't refer to one of our tables of codes.
+    """
+    if (codes := _find_codes(find_metadata(table), column)) is None:
+        return {}
+    # Some tables of codes only have descriptions.
+    labels = codes.get("label", codes["description"]).fillna(codes["description"])
+    return {
+        code: {"label": str(label).replace("_", " "), "description": str(description)}
+        for code, label, description in zip(
+            codes["code"], labels, codes["description"], strict=True
+        )
+    }
+
+
 def count_unusual_values(
     relation: str, column: str, weight_column: str | None, group_by: str | None
 ) -> pl.DataFrame:
