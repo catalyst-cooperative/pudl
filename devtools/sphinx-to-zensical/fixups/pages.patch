@@ -213,7 +213,7 @@ index e221f68472..b0b586a1a8 100644
      Review [PRs merged since the last
      release](https://github.com/catalyst-cooperative/pudl/pulls?q=is%3Apr+is%3Amerged+merged%3A%3E2025-12-15),
 diff --git a/docs/dev/run_the_etl.md b/docs/dev/run_the_etl.md
-index 35a9c6f2d2..1d6f16f171 100644
+index 35a9c6f2d2..5157788a95 100644
 --- a/docs/dev/run_the_etl.md
 +++ b/docs/dev/run_the_etl.md
 @@ -28,7 +28,7 @@ Dagster's excellent documentation:
@@ -225,6 +225,15 @@ index 35a9c6f2d2..1d6f16f171 100644
  - [AI Driven Data
      Engineering](https://courses.dagster.io/courses/ai-driven-data-engineering) (Dagster
      Course)
+@@ -194,7 +194,7 @@ $ pixi run dg dev
+     exits.
+
+ This will launch the Dagster UI on [localhost:3000](http://localhost:3000/). See the
+-[Dagster UI docs](https://docs.dagster.io/guides/operate/webserver)\` for all the
++[Dagster UI docs](https://docs.dagster.io/guides/operate/webserver) for all the
+ details on how to use the UI.
+
+ ### Cloning the FERC databases
 @@ -424,7 +424,7 @@ $ pixi run dg launch --job pudl --config the/path/to/your/custom_dg_config.yml
 
  ### Logging

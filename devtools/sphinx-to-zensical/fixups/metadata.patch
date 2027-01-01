@@ -1,3 +1,29 @@
+diff --git a/src/pudl/metadata/descriptions.py b/src/pudl/metadata/descriptions.py
+index 8597c78f11..9e4e553780 100644
+--- a/src/pudl/metadata/descriptions.py
++++ b/src/pudl/metadata/descriptions.py
+@@ -88,17 +88,13 @@ information.
+ Examples:
+     * Rendered summary: "Association table"
+
+-        * resource name: [layer]_[source]__assn_[slug]
+-      *
+-        [`additional_summary_text`][pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.additional_summary_text]:
+-        not specified
++        * resource name: `[layer]_[source]__assn_[slug]`
++        * [`additional_summary_text`][pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.additional_summary_text]: not specified
+
+     * Rendered summary: "Association table providing connections between cats and Catalysters."
+
+-        * resource name: [layer]_[source]__assn_[slug]
+-      *
+-        [`additional_summary_text`][pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.additional_summary_text]:
+-        "cats and Catalysters."
++        * resource name: `[layer]_[source]__assn_[slug]`
++        * [`additional_summary_text`][pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.additional_summary_text]: "cats and Catalysters."
+ """
+ NONE_TABLETYPE_FRAGMENTS = TableTypeFragments(None, None)
+
 diff --git a/src/pudl/metadata/fields.py b/src/pudl/metadata/fields.py
 index 07583cd03f..f289cfd2aa 100644
 --- a/src/pudl/metadata/fields.py
@@ -245,7 +271,7 @@ index 6f12baea4c..1c83533246 100644
  `foreign_key_rules`.
  """
 diff --git a/src/pudl/metadata/resources/glue.py b/src/pudl/metadata/resources/glue.py
-index 8ba265c99c..ca9da113b9 100644
+index 8ba265c99c..c8f5bf01a2 100644
 --- a/src/pudl/metadata/resources/glue.py
 +++ b/src/pudl/metadata/resources/glue.py
 @@ -11,8 +11,9 @@ PUDL fork of the EPA camd-eia-crosswalk Github repo:
@@ -254,7 +280,7 @@ index 8ba265c99c..ca9da113b9 100644
  The camd-eia-crosswalk README and our Data Source documentation page on
 -:doc:`../data_sources/epacems` depict the complicated relationship between EIA and EPA
 -data, specifically the nature of EPA vs. EIA "units" and the level of granularity that
-+[Hourly Continuous Emission Monitoring System
++[EPA Hourly Continuous Emission Monitoring System
 +(CEMS)](https://docs.catalyst.coop/pudl/en/latest/data_sources/epacems.html) depict the
 +complicated relationship between EIA and EPA data, specifically the nature of EPA vs. EIA "units" and the level of granularity that
  one can connect the two sources.
