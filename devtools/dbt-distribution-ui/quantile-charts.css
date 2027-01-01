@@ -1,0 +1,340 @@
+/* The colors, like --data, come from COLORS in the notebook. */
+.quantile-charts {
+  display: grid;
+  row-gap: 28px;
+  color: var(--text);
+  font: 15px "PT Sans", sans-serif;
+}
+.quantile-charts .chart {
+  position: relative;
+  min-width: 0;
+}
+.quantile-charts .title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 19px;
+  white-space: nowrap;
+}
+.quantile-charts .name {
+  font-weight: bold;
+}
+.quantile-charts .label {
+  margin-left: -4px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 15px;
+  text-overflow: ellipsis;
+}
+.quantile-charts .label:empty {
+  display: none;
+}
+.quantile-charts .status,
+.quantile-charts .subtitle {
+  color: var(--muted);
+}
+.quantile-charts .status.pass {
+  color: var(--pass);
+}
+.quantile-charts .status.fail {
+  color: var(--fail);
+}
+.quantile-charts .link {
+  margin-left: 10px;
+  color: var(--data);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.quantile-charts .add-another {
+  display: block;
+  margin: 0 0 4px 98px; /* Line up with the left edge of the plot. */
+  font-size: 14px;
+}
+.quantile-charts [hidden] {
+  display: none;
+}
+
+.quantile-charts svg {
+  display: block;
+  overflow: visible;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.quantile-charts svg.distribution {
+  overflow: hidden;
+}
+.quantile-charts text {
+  fill: var(--text);
+}
+.quantile-charts .axis-title {
+  fill: var(--muted);
+  font-size: 14px;
+}
+.quantile-charts .no-data {
+  fill: var(--fail);
+}
+.quantile-charts .mark.pass {
+  fill: var(--pass);
+}
+.quantile-charts .mark.fail {
+  fill: var(--fail);
+}
+.quantile-charts .gridline {
+  stroke: var(--grid);
+}
+.quantile-charts .curve {
+  fill: none;
+  stroke: var(--data);
+  stroke-width: 1.5;
+}
+.quantile-charts .area {
+  fill: var(--data);
+  opacity: 0.3;
+}
+
+/* The quantiles and their limits */
+.quantile-charts .allowed,
+.quantile-charts .arrow {
+  fill: var(--allowed);
+}
+.quantile-charts .grip {
+  fill: var(--text);
+  stroke: var(--background);
+  stroke-width: 2;
+  paint-order: stroke;
+}
+.quantile-charts .end {
+  outline: none;
+}
+.quantile-charts .end.active .grip,
+.quantile-charts .end.active .arrow {
+  fill: var(--bright);
+}
+.quantile-charts .end:focus-visible .grip,
+.quantile-charts .end:focus-visible .arrow {
+  stroke: var(--data);
+  stroke-width: 5;
+  paint-order: stroke;
+}
+.quantile-charts .limit,
+.quantile-charts .value {
+  stroke: var(--background);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.quantile-charts .limit {
+  fill: var(--muted);
+  font-size: 14px;
+}
+.quantile-charts .limit.active {
+  fill: var(--bright);
+  font-weight: bold;
+  font-size: 15px;
+}
+.quantile-charts .limit-line {
+  stroke: var(--bright);
+  stroke-width: 1.5;
+}
+.quantile-charts .actual-handle {
+  --status: var(--pass);
+  outline: none;
+}
+.quantile-charts .actual-handle.fail {
+  --status: var(--fail);
+}
+.quantile-charts .actual-line {
+  stroke: var(--status);
+  stroke-width: 2;
+  stroke-dasharray: 2 4;
+}
+.quantile-charts .actual,
+.quantile-charts .actual-grip {
+  fill: var(--status);
+  stroke: var(--background);
+  stroke-width: 2;
+  paint-order: stroke;
+}
+.quantile-charts .actual.cross {
+  fill: none;
+  stroke: var(--status);
+  stroke-width: 4;
+}
+.quantile-charts .actual-handle.active .actual-line {
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+.quantile-charts .actual-handle:focus-visible .actual:not(.cross),
+.quantile-charts .actual-handle:focus-visible .actual-grip {
+  stroke: var(--data);
+  stroke-width: 5;
+}
+/* The outline of a cross is what makes it red. */
+.quantile-charts .actual-handle:focus-visible .cross {
+  filter: drop-shadow(0 0 2px var(--data)) drop-shadow(0 0 2px var(--data));
+}
+.quantile-charts .actual-handle .value.name {
+  fill: var(--bright);
+  font-weight: bold;
+  font-size: 16px;
+}
+
+/* Numbers to click on, and buttons */
+.quantile-charts .editable,
+.quantile-charts .add,
+.quantile-charts .remove {
+  outline: none;
+  cursor: pointer;
+}
+.quantile-charts .editable {
+  cursor: text;
+}
+.quantile-charts .button {
+  fill: transparent;
+}
+.quantile-charts .underline {
+  stroke: var(--muted);
+  stroke-dasharray: 1 3;
+}
+.quantile-charts .editable:hover .button,
+.quantile-charts .remove:hover .button {
+  fill: var(--grid);
+}
+.quantile-charts .editable:hover text {
+  fill: var(--bright);
+  stroke: none;
+}
+.quantile-charts .editable:focus-visible .button,
+.quantile-charts .remove:focus-visible .button {
+  stroke: var(--data);
+  stroke-width: 2;
+}
+.quantile-charts .cover {
+  fill: var(--background);
+}
+.quantile-charts .remove {
+  opacity: 0;
+}
+.quantile-charts .highlighted .remove {
+  opacity: 1;
+}
+.quantile-charts .trash {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.quantile-charts .remove:hover .trash,
+.quantile-charts .remove:focus-visible .trash {
+  stroke: var(--bright);
+}
+.quantile-charts .number {
+  position: absolute;
+  z-index: 1;
+  width: 90px;
+  padding: 3px 6px;
+  border: 1px solid var(--data);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--bright);
+  font: inherit;
+  outline: none;
+}
+
+/* Explanation. Line up its text with the left edge of the plot. */
+.quantile-charts .explanation {
+  padding: 0 48px 4px 98px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.quantile-charts textarea {
+  display: block;
+  width: 100%;
+  margin-left: -9px;
+  box-sizing: border-box;
+  max-width: 80ch;
+  padding: 3px 8px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  resize: none;
+  outline: none;
+}
+.quantile-charts textarea:hover {
+  border-color: var(--grid);
+}
+.quantile-charts textarea:focus {
+  border-color: var(--data);
+  background: var(--panel);
+}
+
+.quantile-charts .explanation .link {
+  margin-left: 0;
+}
+
+/* Where the constraints came from */
+.quantile-charts .source {
+  padding: 0 48px 4px 98px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Constraints that can be added */
+.quantile-charts .add .tick {
+  fill: var(--muted);
+}
+.quantile-charts .add .plus {
+  fill: var(--data);
+  font-size: 20px;
+  font-weight: bold;
+}
+.quantile-charts .add.active .button {
+  fill: var(--grid);
+}
+.quantile-charts .add.active .tick {
+  fill: var(--bright);
+}
+.quantile-charts .add:focus-visible .button {
+  stroke: var(--data);
+  stroke-width: 2;
+}
+.quantile-charts .preview {
+  fill: var(--allowed);
+  fill-opacity: 0.25;
+  stroke: var(--allowed);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+/* What's shown under the mouse */
+.quantile-charts .overlay,
+.quantile-charts .tooltip {
+  pointer-events: none;
+}
+.quantile-charts .crosshair {
+  stroke: var(--text);
+  opacity: 0.6;
+}
+.quantile-charts .selection {
+  fill: var(--text);
+  fill-opacity: 0.12;
+  stroke: var(--text);
+}
+.quantile-charts .crosshair-dot {
+  fill: var(--data);
+}
+.quantile-charts .tooltip {
+  position: absolute;
+  z-index: 1;
+  padding: 5px 9px;
+  border: 1px solid var(--grid);
+  border-radius: 4px;
+  background: var(--panel);
+  font-size: 14px;
+  white-space: nowrap;
+}
