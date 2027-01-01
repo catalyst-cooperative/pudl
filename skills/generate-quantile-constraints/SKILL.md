@@ -10,7 +10,8 @@ description: >
 license: MIT
 compatibility: >
   Run from a PUDL checkout with the pixi environment installed, and $PUDL_OUTPUT
-  pointing at the Parquet outputs of a full ETL run.
+  pointing at the Parquet outputs of a full ETL run. Working in the live notebook also
+  needs the marimo-pair skill.
 metadata:
   author: Catalyst Cooperative
   email: hello@catalyst.coop
@@ -22,7 +23,8 @@ Write dbt `expect_quantile_constraints` tests for a column of a PUDL table, or f
 columns that need them.
 
 Read the "Quantile constraints" section of `docs/dev/data_validation_reference.rst`
-first. It explains how the tests are written.
+first. It explains how the tests are written. The notebook for viewing and editing them
+is `devtools/dbt-distribution-ui/dbt-distribution-ui.py`.
 
 PUDL has many kinds of data: power plants, fuels, utility finances, reliability, gas
 pipelines, electricity demand, energy efficiency programs, and more. Here, a **category**
@@ -42,9 +44,28 @@ data to look like them.
 | `categories` | No | Consider all values of `group_by` |
 | `test` | No | Write a new test |
 | `replace` | No | `false` |
+| `output` | No | `schema` |
+
+A request can also be written like this. The notebook always sends it this way:
+
+```yaml
+table: core_eia861__yearly_energy_efficiency
+column: weighted_average_life_years
+group_by: customer_class
+weight_column: null
+row_condition: false
+categories: [residential, commercial]
+test: null
+replace: false
+output: notebook
+request_id: a1b2c3d4
+notebook: /path/to/pudl/devtools/dbt-distribution-ui/dbt-distribution-ui.py
+checkout: /path/to/pudl
+parquet_path: /path/to/pudl-output/parquet
+```
 
 - **Null or missing** means that it's up to you. If the user can answer, suggest the best
-  options. If they can't, pick the best one and say why.
+  options. If they can't, or the output is `notebook`, pick the best one and say why.
 - **`false`** means that the user doesn't want a `group_by`, `weight_column` or
   `row_condition`. Don't add one.
 - **If the user's choices can't work, don't write any constraints.** For example, if they
@@ -53,6 +74,10 @@ data to look like them.
 - `test` is the name of a test to change.
 - With `replace: false`, only write constraints for categories that don't have any. With
   `replace: true`, also reconsider the existing constraints on those categories.
+- `output` is where the constraints go: `schema` for the table's `schema.human.yml`, or
+  `notebook` for an unsaved draft in the running notebook.
+- `checkout` is the PUDL checkout to work in. It may not be the one you started in.
+- `parquet_path` is where the data is.
 
 **Before you start, find your exact model ID**, like `claude-opus-5-6`. It's saved with the
 constraints. It's usually in your system prompt, so look there first. If it isn't, ask
@@ -157,7 +182,8 @@ distributions, and aren't tested.
 ## LOOK AT THE DATA FIRST
 
 This command does nearly all of the analysis that you need, so use it before writing your
-own queries:
+own queries. Run it from the checkout, outside of the notebook, so that the notebook
+doesn't freeze:
 
 ```bash
 pixi run dbt_helper review-quantiles core_eia861__yearly_energy_efficiency \
@@ -176,8 +202,8 @@ It shows:
 - What a row condition leaves out, and whether it could hide errors.
 - How much each quantile normally varies, and suggested limits that allow for it.
 
-It uses the full ETL outputs in `$PUDL_OUTPUT/parquet`. To use other files, add
-`--parquet-base-path`.
+It uses the full ETL outputs in `$PUDL_OUTPUT/parquet`. If the request has a different
+`parquet_path`, add `--parquet-base-path`.
 
 ### Find out what's behind anything unusual
 
@@ -296,6 +322,7 @@ residential:
   that's never negative. "What each limit does by itself" shows which errors make each one
   fail. Those are factors like 1.5x and 10x. For percentages, temperatures, or values that
   can be negative, also think about errors like 0-1 vs. 0-100, °C vs. °F, or the wrong sign.
+  The notebook rejects limits that already fail, or never could.
 - It's OK if losing one of the largest entities would cause a failure, if the description
   says so.
 
@@ -348,6 +375,8 @@ they're right.
 
 ## WRITING TO THE SCHEMA FILE
 
+Use this if the output is `schema`.
+
 - Name tests `{table}__{column}__{group_by or weight_column}__quantiles`.
 - Edit only the `schema.human.yml` of the table being tested. Then regenerate that
   table's `schema.yml`, which is in the matching directory under `dbt/models/`, with
@@ -371,10 +400,64 @@ residential:
 - Run the new tests with `pixi run dbt_helper validate --select <test_name>`, and
   report any that fail.
 
+## SENDING CONSTRAINTS TO THE NOTEBOOK
+
+Use this if the output is `notebook`. Call these functions in the running notebook, as
+the marimo-pair skill explains. Find its ID with `marimo pair list`, by looking for the
+path in `notebook`. Don't edit the notebook's file or its cells.
+
+1. When you start, tell the user that you're working on it:
+
+   ```bash
+   marimo pair execute --notebook <id> --code 'print(start_request("a1b2c3d4"))'
+   ```
+
+2. Do your analysis outside of the notebook.
+3. Send everything at once:
+
+   ```bash
+   marimo pair execute --notebook <id> --file - <<'PYTHON'
+   print(submit_proposal("""
+   request_id: a1b2c3d4
+   model: claude-opus-5-6
+   weight_column: incremental_life_cycle_energy_savings_mwh
+   constraints:
+     residential:
+       description: Why it looks like this.
+       quantiles:
+         - {quantile: 0.05, min_value: 3}
+         - {quantile: 0.95, max_value: 25}
+   removed:
+     transportation: It has 14 records, and one utility has 99% of the weight.
+   description: What applies to the whole test.
+   notes: What the user should know that doesn't belong in the test.
+   """))
+   PYTHON
+   ```
+
+- The provenance is recorded for you.
+- If `group_by`, `weight_column` or `row_condition` was null in the request, send the one
+  that you chose, and explain it in `notes`. If you didn't choose one, leave it out. You
+  can't change the ones that the user chose, or that they don't want.
+- If there's no `group_by`, `constraints` is a list.
+- `removed` is only for categories that have constraints now, and only with
+  `replace: true`. Existing constraints that you don't mention stay the same.
+- Leave out `description` to keep the test's old description. Otherwise it's replaced,
+  so include anything from the old one that's still true.
+- Put suspected data problems, and errors that wouldn't be caught, in `notes`. Keep it
+  to a few sentences.
+- If you decide not to test anything, only send `notes`. If a different weight, group or
+  row condition would make a test possible, recommend it there.
+- If there's an error, fix the problem that it describes and send it again. If it says
+  that the user changed something, ask them what to do.
+- If it returns a warning, decide whether it's a real problem. If it is, tell the user.
+
+The user will review the constraints in the notebook, and decide whether to save them.
+
 ## WHEN YOU'RE DONE
 
 Summarize the constraints in a short table by category with the reasoning for each. Then
 list any departures from the default or the suggested limits, categories that you didn't
 test, errors that wouldn't be caught, and suspected data problems.
 
-Don't commit or push unless the user asks.
+Don't save notebook drafts, commit or push unless the user asks.
