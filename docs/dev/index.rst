@@ -14,6 +14,7 @@ Developer Guide
   data_validation_reference
   metadata
   build_docs
+  pudl_diff
   datastore
   clone_ferc1
   existing_data_updates

@@ -39,7 +39,7 @@ sources:
           - name: loan_recipient
           - name: loan_balance
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
                   config:
@@ -47,7 +47,7 @@ sources:
           - name: loan_maturity_date
           - name: loan_original_amount
             data_tests:
-              - dbt_expectations.expect_column_min_to_be_between:
+              - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
                     min_value: 0.0
                   config:

@@ -410,6 +410,8 @@ def _core_rus7__yearly_service_interruptions(
         match_names=["service_interruption_cause", "observation_period", "data_cols"],
         unstack_level=["service_interruption_cause", "observation_period"],
     )
+    # Part G reported hours per consumer in 2006 and 2007.
+    df.loc[df.report_date.dt.year.isin([2006, 2007]), "saidi_minutes"] *= 60
     df["is_total"] = df.service_interruption_cause == "total"
     return df
 
