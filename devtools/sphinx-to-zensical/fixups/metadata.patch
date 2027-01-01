@@ -1,0 +1,361 @@
+diff --git a/src/pudl/metadata/fields.py b/src/pudl/metadata/fields.py
+index 07583cd03f..f289cfd2aa 100644
+--- a/src/pudl/metadata/fields.py
++++ b/src/pudl/metadata/fields.py
+@@ -6917,7 +6917,7 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
+     "record_id": {
+         "type": "string",
+         "description": (
+-            "Identifier indicating original FERC Form 1 source record. format: {table_name}_{report_year}_{report_prd}_{respondent_id}_{spplmnt_num}_{row_number}. Unique within FERC Form 1 DB tables which are not row-mapped."
++            "Identifier indicating original FERC Form 1 source record. format: `{table_name}_{report_year}_{report_prd}_{respondent_id}_{spplmnt_num}_{row_number}`. Unique within FERC Form 1 DB tables which are not row-mapped."
+         ),
+     },
+     "ramp_down_rate_per_min": {
+@@ -6949,7 +6949,7 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
+     "record_id_ferc1": {
+         "type": "string",
+         "description": (
+-            "Identifier indicating original FERC Form 1 source record. format: {table_name}_{report_year}_{report_prd}_{respondent_id}_{spplmnt_num}_{row_number}. Unique within FERC Form 1 DB tables which are not row-mapped."
++            "Identifier indicating original FERC Form 1 source record. format: `{table_name}_{report_year}_{report_prd}_{respondent_id}_{spplmnt_num}_{row_number}`. Unique within FERC Form 1 DB tables which are not row-mapped."
+         ),
+     },
+     "region": {
+@@ -9308,7 +9308,7 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
+             "NREL's financial assumption cases. There are two cases which effect project financial "
+             "assumptions: R&D Only Case and Market + Policies Case. R&D Only includes only projected "
+             "R&D improvements while Market + Policy case includes policy and tax incentives. "
+-            "https://atb.nrel.gov/electricity/2024/financial_cases_&_methods. In 2025, NREL added "
++            "https://atb.nlr.gov/electricity/2024/financial_cases_&_methods. In 2025, NREL added "
+             "three new cases: R&D + TC, Exp, and Exp + TC. TC stands for tax credit and Exp stands "
+             "for expanded cost drivers such as changing market and supply chain conditions. "
+             "The expanded cost drivers cases is presented as a limited pilot in the 2025 ATB and "
+@@ -9322,7 +9322,7 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
+         "description": (
+             "NREL's tax credit assumption cases. There are two types of tax credits: "
+             "production tax credit (PTC) and investment tax credit (ITC). For more detail, see: "
+-            "https://atb.nrel.gov/electricity/2024/financial_cases_&_methods"
++            "https://atb.nlr.gov/electricity/2024/financial_cases_&_methods"
+         ),
+         "constraints": {"enum": ["ITC", "PTC + ITC", "PTC"]},
+     },
+@@ -9339,7 +9339,7 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
+     "scenario_atb": {
+         "type": "string",
+         "description": (
+-            "Technology innovation scenarios. https://atb.nrel.gov/electricity/2023/definitions#scenarios"
++            "Technology innovation scenarios. https://atb.nlr.gov/electricity/2023/definitions#scenarios"
+         ),
+         "constraints": {"enum": ["Advanced", "Moderate", "Conservative"]},
+     },
+diff --git a/src/pudl/metadata/helpers.py b/src/pudl/metadata/helpers.py
+index a16cde8c8f..c27d96aa8c 100644
+--- a/src/pudl/metadata/helpers.py
++++ b/src/pudl/metadata/helpers.py
+@@ -64,7 +64,7 @@ def _parse_foreign_key_rule(rule: dict, name: str, key: list[str]) -> list[dict]
+     """Parse foreign key rule from resource descriptor.
+
+     Args:
+-        meta: Resource descriptor.
++        rule: Foreign key rule from the resource descriptor.
+         name: Resource name.
+         key: Resource primary key.
+
+@@ -434,16 +434,16 @@ def groupby_apply(
+         by: Columns names to use to group rows (see [`pandas.DataFrame.groupby`][]).
+         aggfuncs: Aggregation functions for columns not in `by`.
+         raised: Whether [`AggregationError`][] errors are raised or
+-          replaced with [`np.nan`][numpy.nan] and returned in an error report.
++            replaced with `np.nan` and returned in an error report.
+         error: A function with signature `f(x, e) -> Tuple[Any, Any]`,
+-          where `x` is the original input and `e` is the original error,
+-          used when `raised=False`.
+-          The first and second value of the returned tuple are used as the
+-          index and values, respectively,
+-          of the [`pandas.Series`][] returned for each column.
+-          By default, the first value is `x.name`
+-          (the values of columns `by` for that row group),
+-          and the second is the original error.
++            where `x` is the original input and `e` is the original error,
++            used when `raised=False`.
++            The first and second value of the returned tuple are used as the
++            index and values, respectively,
++            of the [`pandas.Series`][] returned for each column.
++            By default, the first value is `x.name`
++            (the values of columns `by` for that row group),
++            and the second is the original error.
+
+     Returns:
+         Aggregated dataframe with `by` columns set as the index and
+@@ -526,7 +526,7 @@ def groupby_aggregate(
+         by: Columns names to use to group rows (see [`pandas.DataFrame.groupby`][]).
+         aggfuncs: Aggregation functions for columns not in `by`.
+         raised: Whether [`AggregationError`][] errors are raised or
+-          replaced with [`np.nan`][numpy.nan] and returned in an error report.
++            replaced with `np.nan` and returned in an error report.
+         error: A function with signature `f(x, e) -> Any`,
+             where `x` is the original input and `e` is the original error,
+             used when `raised=False`.
+diff --git a/src/pudl/metadata/resource_helpers.py b/src/pudl/metadata/resource_helpers.py
+index 4cf011cbd6..59fe8834ae 100644
+--- a/src/pudl/metadata/resource_helpers.py
++++ b/src/pudl/metadata/resource_helpers.py
+@@ -114,7 +114,7 @@ def canonical_harvested_details(entities: str, is_static: bool) -> str:
+     """
+     return f"""This is one of two tables where canonical
+ values for {entities} are set. It contains values which are expected to {"remain fixed" if is_static else "vary slowly"}, while
+-:ref:`core_eia{"860" if is_static else ""}__{"scd" if is_static else "entity"}_{entities}` contains those {"which may vary from year to year" if is_static else "expected to remain fixed"}.
++`core_eia{"860" if is_static else ""}__{"scd" if is_static else "entity"}_{entities}` contains those {"which may vary from year to year" if is_static else "expected to remain fixed"}.
+ {HARVESTING_DETAIL_TEXT_EIA}
+ All tables downstream of this one inherit the canonical values established here."""
+
+diff --git a/src/pudl/metadata/resources/__init__.py b/src/pudl/metadata/resources/__init__.py
+index 43ac9e37b2..de672fa496 100644
+--- a/src/pudl/metadata/resources/__init__.py
++++ b/src/pudl/metadata/resources/__init__.py
+@@ -16,7 +16,7 @@ for module_info in pkgutil.iter_modules(__path__):
+ FOREIGN_KEYS: dict[str, list[dict]] = build_foreign_keys(RESOURCE_METADATA)
+ """Generated foreign key constraints by resource name.
+
+-See [`pudl.metadata.helpers.build_foreign_keys`][].
++See `pudl.metadata.helpers.build_foreign_keys`.
+ """
+
+
+diff --git a/src/pudl/metadata/resources/allocate_gen_fuel.py b/src/pudl/metadata/resources/allocate_gen_fuel.py
+index 96e87e71a1..21bcf4cff5 100644
+--- a/src/pudl/metadata/resources/allocate_gen_fuel.py
++++ b/src/pudl/metadata/resources/allocate_gen_fuel.py
+@@ -123,8 +123,8 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = (
+                     f"{UPSTREAM_ALLOCATION_CONTEXT}\n\n"
+                     "In this table, PUDL aggregates the net generation and fuel consumption "
+                     "that has been allocated to the `generator_id`/"
+-                    "`energy_source_code`/`prime_mover_code` level in the"
+-                    f":ref:`out_eia923__{freq}_generation_fuel_by_generator_energy_source` "
++                    "`energy_source_code`/`prime_mover_code` level in the "
++                    f"`out_eia923__{freq}_generation_fuel_by_generator_energy_source` "
+                     "to the generator level."
+                     f"{KNOWN_DRAWBACKS_DESCRIPTION}"
+                     f"\n\n{inherits_harvested_values_details('generators, plants, and utilities')}"
+diff --git a/src/pudl/metadata/resources/eia.py b/src/pudl/metadata/resources/eia.py
+index df3c69949f..9fc94e4dc3 100644
+--- a/src/pudl/metadata/resources/eia.py
++++ b/src/pudl/metadata/resources/eia.py
+@@ -1417,7 +1417,7 @@ you are most interested in.
+ The calculations of capacity factor, heat rate, fuel cost per MMBTU and fuel cost per MWh
+ are based on the allocation of net generation reported on the basis of plant, prime mover
+ and energy source to individual generators - which comes from this table:
+-:ref:`out_eia923__{freq}_generation_fuel_by_generator`.
++`out_eia923__{freq}_generation_fuel_by_generator`.
+
+ Heat rates by generator-{freq} are estimated by using
+ allocated estimates for per-generator net generation and fuel consumption as well as the
+@@ -1575,6 +1575,6 @@ estimates.
+ }
+ """Generic EIA resource attributes organized by PUDL identifier (`resource.name`).
+
+-See [`pudl.metadata.helpers.build_foreign_keys`][] for the expected format of
++See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
+ `foreign_key_rules`.
+ """
+diff --git a/src/pudl/metadata/resources/eia860.py b/src/pudl/metadata/resources/eia860.py
+index 999b2f80de..501cebed07 100644
+--- a/src/pudl/metadata/resources/eia860.py
++++ b/src/pudl/metadata/resources/eia860.py
+@@ -729,7 +729,7 @@ generators.
+ This table has been cleaned, but not tidied/normalized with other EIA 923 or 860
+ data. The same variables present in this table may show up in other
+ tables and/or in other years. Once this table has been harvested, it will be converted
+-into a`core` table.""",
++into a `core` table.""",
+         },
+         "schema": {
+             "fields": [
+@@ -1071,6 +1071,6 @@ into a`core` table.""",
+
+ Keys are in alphabetical order.
+
+-See [`pudl.metadata.helpers.build_foreign_keys`][] for the expected format of
++See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
+ `foreign_key_rules`.
+ """
+diff --git a/src/pudl/metadata/resources/eia923.py b/src/pudl/metadata/resources/eia923.py
+index d97840681b..cfee8bfdeb 100644
+--- a/src/pudl/metadata/resources/eia923.py
++++ b/src/pudl/metadata/resources/eia923.py
+@@ -1382,6 +1382,6 @@ is for those supplies."""
+
+ Keys are in alphabetical order.
+
+-See [`pudl.metadata.helpers.build_foreign_keys`][] for the expected format of
++See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
+ `foreign_key_rules`.
+ """
+diff --git a/src/pudl/metadata/resources/eia930.py b/src/pudl/metadata/resources/eia930.py
+index 796e409d44..26eb579177 100644
+--- a/src/pudl/metadata/resources/eia930.py
++++ b/src/pudl/metadata/resources/eia930.py
+@@ -198,7 +198,12 @@ explaining why values have been imputed can be found in the
+     "out_eia930__hourly_subregion_demand": {
+         "description": {
+             "additional_summary_text": "balancing authority subregion demand with imputed demand.",
+-            "additional_details_text": """This table is based on `core_eia930__hourly_subregion_demand`, but adds imputed demand where the original data was missing or anomalous. Codes explaining why values have been imputed can be found in the `core_pudl__codes_imputation_reasons` table.""",
++            "additional_details_text": """This table is based on
++                                       `core_eia930__hourly_subregion_demand`, but adds
++                                       imputed demand where the original data was
++                                       missing or anomalous. Codes explaining why values
++                                       have been imputed can be found in the
++                                       `core_pudl__codes_imputation_reasons` table.""",
+             "usage_warnings": ["imputed_values", "experimental_wip"],
+         },
+         "schema": {
+diff --git a/src/pudl/metadata/resources/epacems.py b/src/pudl/metadata/resources/epacems.py
+index af66af1804..f7b16ff609 100644
+--- a/src/pudl/metadata/resources/epacems.py
++++ b/src/pudl/metadata/resources/epacems.py
+@@ -111,6 +111,6 @@ Characteristics](https://docs.catalyst.coop/pudl/en/latest/methodology/operation
+
+ Keys are in alphabetical order.
+
+-See [`pudl.metadata.helpers.build_foreign_keys`][] for the expected format of
++See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
+ `foreign_key_rules`.
+ """
+diff --git a/src/pudl/metadata/resources/ferc1.py b/src/pudl/metadata/resources/ferc1.py
+index 2e196a81f7..4073b2f08f 100644
+--- a/src/pudl/metadata/resources/ferc1.py
++++ b/src/pudl/metadata/resources/ferc1.py
+@@ -2331,6 +2331,6 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
+
+ Keys are in alphabetical order.
+
+-See [`pudl.metadata.helpers.build_foreign_keys`][] for the expected format of
++See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
+ `foreign_key_rules`.
+ """
+diff --git a/src/pudl/metadata/resources/ferc714.py b/src/pudl/metadata/resources/ferc714.py
+index 6f12baea4c..1c83533246 100644
+--- a/src/pudl/metadata/resources/ferc714.py
++++ b/src/pudl/metadata/resources/ferc714.py
+@@ -307,6 +307,6 @@ been assumed in determining the service territory from EIA-861 data.""",
+ }
+ """FERC Form 714 resource attributes by PUDL identifier (`resource.name`).
+
+-See [`pudl.metadata.helpers.build_foreign_keys`][] for the expected format of
++See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
+ `foreign_key_rules`.
+ """
+diff --git a/src/pudl/metadata/resources/glue.py b/src/pudl/metadata/resources/glue.py
+index 8ba265c99c..ca9da113b9 100644
+--- a/src/pudl/metadata/resources/glue.py
++++ b/src/pudl/metadata/resources/glue.py
+@@ -11,8 +11,9 @@ PUDL fork of the EPA camd-eia-crosswalk Github repo:
+ https://github.com/catalyst-cooperative/camd-eia-crosswalk-latest.
+
+ The camd-eia-crosswalk README and our Data Source documentation page on
+-:doc:`../data_sources/epacems` depict the complicated relationship between EIA and EPA
+-data, specifically the nature of EPA vs. EIA "units" and the level of granularity that
++[Hourly Continuous Emission Monitoring System
++(CEMS)](https://docs.catalyst.coop/pudl/en/latest/data_sources/epacems.html) depict the
++complicated relationship between EIA and EPA data, specifically the nature of EPA vs. EIA "units" and the level of granularity that
+ one can connect the two sources.
+
+ The original EPA crosswalk runs on 2018 EIA data. We adapted the crosswalk code to run on
+@@ -20,8 +21,7 @@ each new year of EIA data, capturing changes in plant information over time.
+
+ Our version of the crosswalk clarifies some of the column names and removes unmatched
+ rows. The `pudl.dagster.assets.core.glue.core_epa__assn_eia_epacamd` function doc
+-strings explain
+-what changes are made from the EPA's version.""",
++strings explain what changes are made from the EPA's version.""",
+         },
+         "schema": {
+             "fields": [
+@@ -93,6 +93,6 @@ These are the smallest coherent units of aggregation.""",
+
+ Keys are in alphabetical order.
+
+-See [`pudl.metadata.helpers.build_foreign_keys`][] for the expected format of
++See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
+ `foreign_key_rules`.
+ """
+diff --git a/src/pudl/metadata/resources/pudl.py b/src/pudl/metadata/resources/pudl.py
+index ca1daba858..ff79416963 100644
+--- a/src/pudl/metadata/resources/pudl.py
++++ b/src/pudl/metadata/resources/pudl.py
+@@ -154,6 +154,6 @@ additional information about FIPS state codes.
+
+ Keys are in alphabetical order.
+
+-See [`pudl.metadata.helpers.build_foreign_keys`][] for the expected format of
++See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
+ `foreign_key_rules`.
+ """
+diff --git a/src/pudl/metadata/resources/rus12.py b/src/pudl/metadata/resources/rus12.py
+index 621344ab81..f85bd2292c 100644
+--- a/src/pudl/metadata/resources/rus12.py
++++ b/src/pudl/metadata/resources/rus12.py
+@@ -575,7 +575,7 @@ RESOURCE_METADATA_BASE = {
+             ),
+             "additional_details_text": (
+                 f"{PLANT_OPERATIONS_DETAIL}.\n\n"
+-                "Plant-level data can be matched to the :ref:core_rus12__yearly_plant_labor` and forthcoming "
++                "Plant-level data can be matched to the `core_rus12__yearly_plant_labor` and forthcoming "
+                 "core_rus12__yearly_plant_factors_and_maximum_demand, which report Section B and C data for "
+                 "all plants. The RUS instructions note that:\n\n"
+                 "you should use caution when using total plant data since there are cases where more than one "
+diff --git a/src/pudl/metadata/sources.py b/src/pudl/metadata/sources.py
+index 5a466ff463..f5e216a359 100644
+--- a/src/pudl/metadata/sources.py
++++ b/src/pudl/metadata/sources.py
+@@ -917,7 +917,7 @@ SOURCES: dict[str, Any] = {
+     },
+     "nrelatb": {
+         "title": "NREL Annual Technology Baseline (ATB) for Electricity",
+-        "path": "https://atb.nrel.gov/",
++        "path": "https://atb.nlr.gov/",
+         "description": (
+             "The NREL Annual Technology Baseline (ATB) for Electricity publishes "
+             "annual projections of operational and capital expenditures (by technology "
+@@ -1100,7 +1100,7 @@ SOURCES: dict[str, Any] = {
+     },
+     "vcerare": {
+         "title": "Vibrant Clean Energy Resource Adequacy Renewable Energy (RARE) Power Dataset",
+-        "path": "https://vibrantcleanenergy.com/products/datasets/",
++        "path": "https://doi.org/10.5281/zenodo.13937522",
+         "description": (
+             "This dataset was produced by Vibrant Clean Energy and is licensed to "
+             "the public under the Creative Commons Attribution 4.0 International "
+diff --git a/src/pudl/metadata/warnings.py b/src/pudl/metadata/warnings.py
+index 9b36acc7f3..be4a38d9ac 100644
+--- a/src/pudl/metadata/warnings.py
++++ b/src/pudl/metadata/warnings.py
+@@ -2,7 +2,7 @@
+
+ This is the single source of truth for the warnings. The short `description` is
+ embedded in the descriptions of the tables a warning applies to, and
+-[`pudl.docs.data_dictionary.usage_warnings_to_rst`][] renders every warning that
++[`pudl.docs.data_dictionary.usage_warnings_to_md`][] renders every warning that
+ has a `title` into the "PUDL Usage Warnings" documentation page.
+ """
+
+@@ -14,7 +14,7 @@ class UsageWarning:
+     """A standard usage warning that can be attached to a table."""
+
+     description: str
+-    """One or two sentences, in RST, embedded in the description of every table the
++    """One or two sentences, in Markdown, embedded in the description of every table the
+     warning applies to."""
+
+     title: str | None = None
+@@ -22,9 +22,9 @@ class UsageWarning:
+     title are not listed on that page."""
+
+     details: str = ""
+-    """Additional RST, shown on the "PUDL Usage Warnings" page below the description.
++    """Additional Markdown, shown on the "PUDL Usage Warnings" page below the description.
+     It isn't included in table descriptions. Write it as a self-contained block
+-    starting at column zero. It is indented when rendered."""
++    starting at column zero."""
+
+
+ USAGE_WARNINGS: dict[str, UsageWarning] = {

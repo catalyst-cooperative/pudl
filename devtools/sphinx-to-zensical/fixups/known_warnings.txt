@@ -1,0 +1,198 @@
+RST | builds/ferceqr_cleanup_staging.py | :class:`~upath.UPath` for both local paths and cloud URIs (``gs://``, ``s3://``).
+RST | docs/dev/metadata.md | ferc_is_hard - FERC data is notoriously difficult to extract cleanly, and often contains free-form strings, non-labeled total rows and lack of IDs. See `Notable
+converter | docs/dev/existing_data_updates.md | unresolved const pudl/extract.ferc1.TABLE_NAME_MAP_FERC1
+converter | docs/dev/metadata.md | unresolved class pudl.metadata.classes.description.ResourceDescriptionBuilder
+converter | docs/dev/metadata.md | unresolved const pudl.metadata.sources.CONTRIBUTORS
+converter | docs/dev/metadata.md | unresolved const pudl.metadata.sources.KEYWORDS
+converter | docs/dev/metadata.md | unresolved const pudl.metadata.sources.LICENSES
+converter | docs/dev/naming_conventions.md | unresolved class Date
+converter | docs/dev/naming_conventions.md | unresolved class Datetime
+converter | docs/dev/naming_conventions.md | unresolved class integer
+converter | docs/dev/run_the_etl.md | unresolved func pudl.dagster.build_defs
+converter | docs/release_notes.md | unresolved class pudl.dagster.io_managers.PudlGeoParquetIOManager
+converter | docs/release_notes.md | unresolved class pudl.io_managers.FercDbfSqliteIOManager
+converter | docs/release_notes.md | unresolved class pudl.io_managers.FercXbrlSqliteIOManager
+converter | docs/release_notes.md | unresolved class pudl.io_managers.PudlMixedFormatIOManager
+converter | docs/release_notes.md | unresolved class pudl.output.pudltabl.PudlTabl
+converter | docs/release_notes.md | unresolved class pudl.output.pudltabl.PudlTabl
+converter | docs/release_notes.md | unresolved class pudl.output.pudltabl.PudlTabl
+converter | docs/release_notes.md | unresolved class pudl.output.pudltabl.PudlTabl
+converter | docs/release_notes.md | unresolved class pudl.output.pudltabl.PudlTabl
+converter | docs/release_notes.md | unresolved class pudl.resources.PudlEtlSettingsResource
+converter | docs/release_notes.md | unresolved class pudl.settings.EtlSettings
+converter | docs/release_notes.md | unresolved class pudl.settings.EtlSettings
+converter | docs/release_notes.md | unresolved class pudl.workspace.datastore.DatastoreResource
+converter | docs/release_notes.md | unresolved class pudl.workspace.datastore.ZenodoDoiSettingsResource
+converter | docs/release_notes.md | unresolved class upath.UPath
+converter | docs/release_notes.md | unresolved const pudl.extract.ferc1.TABLE_NAME_MAP
+converter | docs/release_notes.md | unresolved func pudl.analysis.service_territory.pudl_service_territories
+converter | docs/release_notes.md | unresolved func pudl.extract.ferc1.xbrl_metadata_json
+converter | docs/release_notes.md | unresolved func pudl.settings.GenericDatasetSettings
+converter | docs/release_notes.md | unresolved func pudl.transform.epacems.transform
+converter | docs/release_notes.md | unresolved meth dask.dataframe.read_parquet
+converter | docs/release_notes.md | unresolved meth pudl.output.pudltabl.PudlTabl.gf_eia923
+converter | docs/release_notes.md | unresolved mod dagster
+converter | docs/release_notes.md | unresolved mod devtools/debug-column-mapping.ipynb
+converter | docs/release_notes.md | unresolved mod devtools/splink-ferc1-eia-match.ipynb
+converter | docs/release_notes.md | unresolved mod docs.dev.existing_data_updates
+converter | docs/release_notes.md | unresolved mod geopandas
+converter | docs/release_notes.md | unresolved mod pandera
+converter | docs/release_notes.md | unresolved mod pudl.analysis.eia_ferc1_record_linkage
+converter | docs/release_notes.md | unresolved mod pudl.analysis.mcoe_generators
+converter | docs/release_notes.md | unresolved mod pudl.convert.censusdp1tract_to_sqlite
+converter | docs/release_notes.md | unresolved mod pudl.etl
+converter | docs/release_notes.md | unresolved mod pudl.etl
+converter | docs/release_notes.md | unresolved mod pudl.etl
+converter | docs/release_notes.md | unresolved mod pudl.etl.cli
+converter | docs/release_notes.md | unresolved mod pudl.extract.ferc1.dbf2sqlite()
+converter | docs/release_notes.md | unresolved mod pudl.extract.xbrl.xbrl2sqlite()
+converter | docs/release_notes.md | unresolved mod pudl.ferc_sqlite_provenance
+converter | docs/release_notes.md | unresolved mod pudl.ferc_to_sqlite.defs
+converter | docs/release_notes.md | unresolved mod pudl.io_manager.pudl_sqlite_io_manager
+converter | docs/release_notes.md | unresolved mod pudl.load.csv
+converter | docs/release_notes.md | unresolved mod pudl.load.metadata
+converter | docs/release_notes.md | unresolved mod pudl.load.parquet
+converter | docs/release_notes.md | unresolved mod pudl.load.sqlite
+converter | docs/release_notes.md | unresolved mod pudl.output.pudltabl.PudlTabl
+converter | docs/release_notes.md | unresolved mod pudl.settings.FercToSqliteSettings
+converter | docs/templates/eia861_child.md.jinja | data_sources/eia861: pandoc: [WARNING] Reference not found for 'short_form' at line 67 column 1
+converter | docs/templates/eia930_child.md.jinja | data_sources/eia930: LineBlock inside a table cell
+converter | docs/templates/eia930_child.md.jinja | data_sources/eia930: LineBlock inside a table cell
+converter | docs/templates/eia930_child.md.jinja | data_sources/eia930: LineBlock inside a table cell
+converter | docs/templates/epacems_child.md.jinja | data_sources/epacems: unresolved mod polars
+converter | docs/templates/ferc714_child.md.jinja | data_sources/ferc714: unresolved class pudl.output.ferc714.Respondent
+converter | src/pudl/analysis/allocate_gen_fuel.py | unresolved func _allocate_unassociated_bf_records
+converter | src/pudl/analysis/allocate_gen_fuel.py | unresolved func _allocate_unassociated_records
+converter | src/pudl/analysis/allocate_gen_fuel.py | unresolved func aggregate_gen_fuel_by_generator
+converter | src/pudl/analysis/allocate_gen_fuel.py | unresolved func aggregate_gen_fuel_by_generator
+converter | src/pudl/analysis/mcoe.py | skipped string '":ref:`core_eia860__scd_generators` table, rather than just the generators "'
+converter | src/pudl/analysis/ml_tools/models.py | guessed pudl.dagster.config.get_ml_models_config -> pudl.analysis.ml_tools.get_ml_models_config
+converter | src/pudl/analysis/plant_parts_eia.py | unresolved attr part_name
+converter | src/pudl/analysis/plant_parts_eia.py | unresolved const PRIORITY_ATTRIBUTES
+converter | src/pudl/analysis/plant_parts_eia.py | unresolved const PRIORITY_ATTRIBUTES
+converter | src/pudl/analysis/timeseries_cleaning.py | unresolved func _prepare_timeseries_matrix
+converter | src/pudl/analysis/timeseries_cleaning.py | unresolved func _prepare_timeseries_matrix
+converter | src/pudl/analysis/timeseries_cleaning.py | unresolved meth iqr_of_diff_of_relative_mean_prediction
+converter | src/pudl/dagster/asset_checks.py | unresolved class polars.LazyFrame
+converter | src/pudl/dagster/asset_checks.py | unresolved func frictionless.Package.metadata_validate
+converter | src/pudl/dagster/asset_checks.py | unresolved mod duckdb
+converter | src/pudl/dagster/asset_checks.py | unresolved mod pandera
+converter | src/pudl/dagster/assets/deploy/ferceqr.py | unresolved class upath.UPath
+converter | src/pudl/dagster/provenance.py | unresolved func assert_ferc_sqlite_compatible
+converter | src/pudl/dagster/resources.py | unresolved class upath.UPath
+converter | src/pudl/dagster/resources.py | unresolved class upath.UPath
+converter | src/pudl/dagster/resources.py | unresolved class upath.UPath
+converter | src/pudl/deploy/s3_transfer.py | unresolved mod boto3
+converter | src/pudl/extract/eiaaeo.py | skipped string '"from. Usually contains many fields separated by `` : ``."'
+converter | src/pudl/extract/eiaaeo.py | skipped string '"from. Usually contains many fields separated by ``.`` and ``_``."'
+converter | src/pudl/extract/extractor.py | unresolved class DynamicOutput
+converter | src/pudl/extract/ferc1.py | unresolved mod sqlalchemy
+converter | src/pudl/helpers.py | unresolved const pudl.transform.ferc1.FUEL_UNIT_STRINGS
+converter | src/pudl/helpers.py | unresolved meth pandas.to_excel
+converter | src/pudl/helpers.py | unresolved mod pandas.tseries.offsets
+converter | src/pudl/metadata/descriptions.py | unresolved data table_type_fragments
+converter | src/pudl/metadata/dtypes.py | unresolved class SQLITE_DATETIME
+converter | src/pudl/metadata/resources/glue.py | left role :doc:`../data_sources/epacems`
+converter | src/pudl/output/eia.py | unresolved meth pd.fillna
+converter | src/pudl/output/eia923.py | left role :ref:`generation_fuel_combined_eia923`
+converter | src/pudl/output/ferc1.py | guessed pudl.analysis.record_linkage.classify_plants_ferc1.fuel_by_plant_ferc1 -> pudl.analysis.fuel_by_plant.fuel_by_plant_ferc1
+converter | src/pudl/output/ferc1.py | unresolved attr self.exploded_calcs
+converter | src/pudl/output/ferc1.py | unresolved attr self.off_by_facts
+converter | src/pudl/output/ferc1.py | unresolved attr self.off_by_facts
+converter | src/pudl/output/ferc1.py | unresolved attr self.off_by_facts
+converter | src/pudl/output/ferc1.py | unresolved class AssetsDefinitions
+converter | src/pudl/output/ferc1.py | unresolved class NamedTuple
+converter | src/pudl/output/ferc1.py | unresolved func get_tag_col_ratio
+converter | src/pudl/output/ferc1.py | unresolved mod networkx
+converter | src/pudl/output/ferc1.py | unresolved mod networkx
+converter | src/pudl/output/ferc1.py | unresolved mod networkx
+converter | src/pudl/output/ferc714.py | skipped string '"FERC 714 respondents. Must be either ``utility`` or "'
+converter | src/pudl/output/ferc714.py | skipped string '"``balancing_authority.`` The default is ``balancing_authority``."'
+converter | src/pudl/scripts/check_path_permissions.py | unresolved class upath.UPath
+converter | src/pudl/transform/__init__.py | unresolved mod pudl.load
+converter | src/pudl/transform/classes.py | guessed pudl.transform.ferc1.TRANSFORM_PARAMS -> pudl.transform.params.ferc1.TRANSFORM_PARAMS
+converter | src/pudl/transform/classes.py | skipped string '"You must specify at most one argument to :meth:`pd.filter` and "'
+converter | src/pudl/transform/classes.py | unresolved class Protocol
+converter | src/pudl/transform/classes.py | unresolved class Protocol
+converter | src/pudl/transform/classes.py | unresolved class UnitConversions
+converter | src/pudl/transform/classes.py | unresolved class pudl.transform.ferc1.SteamPlantsFerc1TableTransformer
+converter | src/pudl/transform/classes.py | unresolved func pd.Series.extract
+converter | src/pudl/transform/classes.py | unresolved meth pd.filter
+converter | src/pudl/transform/classes.py | unresolved meth pd.filter
+converter | src/pudl/transform/classes.py | unresolved meth pd.filter
+converter | src/pudl/transform/classes.py | unresolved meth pd.filter
+converter | src/pudl/transform/classes.py | unresolved meth pd.filter
+converter | src/pudl/transform/classes.py | unresolved mod pydantic
+converter | src/pudl/transform/classes.py | unresolved mod pydantic
+converter | src/pudl/transform/eia.py | unresolved func harvested_entity
+converter | src/pudl/transform/eia861.py | unresolved meth pd.groupby
+converter | src/pudl/transform/eia923.py | unresolved func drop_invalid_rows
+converter | src/pudl/transform/ferc1.py | unresolved class ConvertUnits
+converter | src/pudl/transform/ferc1.py | unresolved func _label_row_type
+converter | src/pudl/transform/ferc1.py | unresolved func extract_xbrl_concat
+converter | src/pudl/transform/ferc1.py | unresolved func pudl.transform.params.categorize_strings
+converter | src/pudl/transform/ferc1.py | unresolved func wide_to_tidy_xbrl
+converter | src/pudl/transform/ferc1.py | unresolved meth pd.rename
+converter | src/pudl/transform/ferc1.py | unresolved meth process_dbf
+converter | src/pudl/transform/ferc1.py | unresolved meth process_duration_xbrl
+converter | src/pudl/transform/ferc1.py | unresolved meth process_instant_xbrl
+converter | src/pudl/transform/ferc1.py | unresolved meth select_annual_rows_dbf
+converter | src/pudl/transform/nrelatb.py | skipped string '"Found different parameters in the NREL ``core_metric_parameter`` column "'
+converter | src/pudl/transform/nrelatb.py | unresolved func pandas.unstack
+converter | src/pudl/transform/nrelatb.py | unresolved func pandas.unstack
+converter | src/pudl/transform/params/__init__.py | unresolved class Protocol
+converter | src/pudl/transform/params/ferc1.py | unresolved mod pydantic
+converter | tests/unit/metadata/ferc_skill_test.py | skipped string 'r"```json\\n(.*?)\\n```"'
+converter | tests/unit/scripts/scripts_conventions_test.py | skipped string '\'CLI scripts missing ``if __name__ == "__main__": main()``:\\n\''
+converter | tests/unit/transform/eia_test.py | left role :ref:`entity_resolution`
+docstring | src/pudl/analysis/plant_parts_eia.py | section name: Arguments:
+docstring | src/pudl/analysis/plant_parts_eia.py | section name: Arguments:
+docstring | src/pudl/analysis/record_linkage/eia_ferc1_inputs.py | section name: Arguments:
+docstring | src/pudl/analysis/record_linkage/name_cleaner.py | section name: Arguments:
+docstring | src/pudl/analysis/record_linkage/name_cleaner.py | section name: Arguments:
+docstring | src/pudl/analysis/record_linkage/name_cleaner.py | section name: Arguments:
+docstring | src/pudl/analysis/record_linkage/name_cleaner.py | section name: Arguments:
+docstring | src/pudl/helpers.py | section name: Arguments:
+docstring | src/pudl/metadata/ferc/schedules.py | section name: Inputs:
+docstring | src/pudl/output/eia.py | section name: Arguments:
+docstring | src/pudl/scripts/dbt_helper.py | stray star: $ dbt_helper validate --asset-select "+key:out_eia__yearly_generators" --exclude "*check_row_counts*"
+docstring | src/pudl/transform/eia923.py | section name: Params:
+docstring | src/pudl/transform/ferc1.py | section name: Params:
+docstring | src/pudl/transform/ferc1.py | section name: Params:
+docstring | src/pudl/transform/ferc1.py | section name: Params:
+docstring | src/pudl/transform/ferc1.py | section name: Params:
+docstring | src/pudl/transform/ferc1.py | section name: Params:
+docstring | src/pudl/transform/ferc1.py | section name: Params:
+docstring | src/pudl/transform/ferc1.py | section name: Params:
+docstring | src/pudl/transform/ferc1.py | section name: Params:
+docstring | src/pudl/transform/ferc1.py | section name: Params:
+docstring | src/pudl/transform/ferc1.py | section name: Params:
+docstring | src/pudl/transform/ferc1.py | section name: Params:
+docstring | src/pudl/transform/ferc1.py | section name: Params:
+docstring | src/pudl/transform/ferc1.py | section name: Params:
+docstring | src/pudl/transform/ferc1.py | section name: Params:
+docstring | src/pudl/transform/ferc1.py | section name: Params:
+docstring | src/pudl/transform/ferc1.py | section name: Params:
+docstring | src/pudl/transform/sec10k.py | section name: Arguments:
+mention | AGENTS.md | Never use reStructuredText roles or directives. Comments aren't rendered, so they don't
+mention | CLAUDE.md | Never use reStructuredText roles or directives. Comments aren't rendered, so they don't
+mention | docs/citations_media/how_to_cite_pudl.md | copyright. This is found in the `license.rst` file distributed with the code.
+mention | docs/dev/build_docs.md | Addresses that changed when we stopped using Sphinx are handled separately, by
+mention | docs/release_notes.md | - Added a fast `docs-check` Pixi task for validation-only Sphinx runs and updated the
+mention | docs/release_notes.md | - Added environment variable controls for Sphinx docs builds:
+mention | docs/release_notes.md | - Converted all of the documentation from reStructuredText to Markdown, including the
+mention | docs/release_notes.md | - Set up the [sphinx_llm](https://github.com/NVIDIA/sphinx-llm) Sphinx extension to
+mention | docs/release_notes.md | It no longer depends on Sphinx, has unit tests, and tracks the files it generates in
+mention | docs/release_notes.md | `package_data` subdirectories importable, which incidentally stops Sphinx from
+mention | docs/release_notes.md | debugging, and `PUDL_DOCS_DISABLE_INTERSPHINX` disables intersphinx lookups when
+mention | docs/release_notes.md | docstrings and the table and column descriptions, and switched from Sphinx to
+mention | docs/release_notes.md | one place for cleanup. Removed the unused `metadata_to_rst` script. See PR !5684.
+mention | docs/release_notes.md | own GitHub Pages site, we needed to switch our Sphinx theme from Furo to PyData, in
+mention | docs/release_notes.md | rather than reStructuredText. See
+mention | src/pudl/docs/legacy_urls.py | """Add redirects and copies to a built site at the addresses that Sphinx used.
+mention | src/pudl/docs/legacy_urls.py | """Keep addresses from the time when our docs were built with Sphinx working.
+mention | src/pudl/docs/markdown.py | These are the IDs that Sphinx derived from the same labels when it built our docs,
+mention | src/pudl/metadata/resources/rus12.py | "  `_OR_PowerSupply Plant File Documentation.rst` documentation file in the rus12 "
+mention | src/pudl/transform/rus12.py | `_OR_PowerSupply Plant File Documentation.rst` documentation file in the rus12
+mention | tests/unit/docs/legacy_urls_test.py | """Tests for keeping the addresses of the old Sphinx docs working."""
+mention | tests/unit/transform/classes_test.py | "sphinx",

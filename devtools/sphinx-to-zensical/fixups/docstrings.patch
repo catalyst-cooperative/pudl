@@ -1,0 +1,2216 @@
+diff --git a/src/pudl/__init__.py b/src/pudl/__init__.py
+index bd5c035e7b..07acfe97ed 100644
+--- a/src/pudl/__init__.py
++++ b/src/pudl/__init__.py
+@@ -97,7 +97,7 @@ try:
+ except ImportError:
+     __version__ = "0.0.0.dev0"
+
+-__docformat__ = "restructuredtext en"
++__docformat__ = "markdown en"
+ __description__ = "Tools for liberating public US electric utility data."
+ __long_description__ = """
+ This Public Utility Data Liberation (PUDL) project is a collection of tools
+diff --git a/src/pudl/analysis/allocate_gen_fuel.py b/src/pudl/analysis/allocate_gen_fuel.py
+index a4d85497c6..64ed30f421 100644
+--- a/src/pudl/analysis/allocate_gen_fuel.py
++++ b/src/pudl/analysis/allocate_gen_fuel.py
+@@ -28,9 +28,9 @@ on more granular data reported in the [`core_eia923__monthly_generation`][] and
+ [`core_eia923__monthly_generation_fuel`][] with generators. It also uses as the
+ associations between boilers and generators found in the
+ [`core_eia860__assn_boiler_generator`][] table to aggregate data
+-[`core_eia923__monthly_boiler_fuel`][] tables. The main coordinating functions hereare
++[`core_eia923__monthly_boiler_fuel`][] tables. The main coordinating functions here are
+ [`allocate_gen_fuel_by_generator_energy_source`][] and
+-`aggregate_gen_fuel_by_generator`.
++[`agg_by_generator`][].
+
+ Some definitions:
+
+@@ -68,7 +68,7 @@ There are six main stages of the allocation process in this module:
+    models.
+ 6. **Aggregate outputs**: Aggregate the allocated net generation and fuel consumption to
+    the generator level, going from having primary keys of [`IDX_GENS_PM_ESC`][] to
+-   [`IDX_GENS`][] (see `aggregate_gen_fuel_by_generator`).
++   [`IDX_GENS`][] (see [`agg_by_generator`][]).
+
+ **High-level description about the allocation step**:
+
+@@ -571,7 +571,7 @@ def scale_allocated_net_gen_fuel_by_ownership(
+         net_gen_fuel_alloc: table of allocated generation and fuel consumption
+             at the generator, prime mover, and energy source.
+             From [`allocate_gen_fuel_by_generator_energy_source`][]
+-        gens: `core_eia860__scd_generators` table with cols: :const:`IDX_GENS`,
++        gens: `core_eia860__scd_generators` table with cols: [`IDX_GENS`][],
+             `capacity_mw` and `utility_id_eia`
+         own_eia860: `core_eia860__scd_ownership` table.
+     """
+@@ -688,7 +688,7 @@ def associate_generator_tables(
+     reshape the generators table such that each generator has a separate record
+     corresponding to each of its reported energy_source_codes, so it can be merged with
+     the [`core_eia923__monthly_generation_fuel`][] table. We do this using
+-    :func:`stack_generators` employing [`pd.DataFrame.stack`][pandas.DataFrame.stack].
++    [`stack_generators`][] employing [`pd.DataFrame.stack`][pandas.DataFrame.stack].
+
+     The stacked generators table has a primary key of
+     `["plant_id_eia", "generator_id", "report_date", "energy_source_code"]`. The table
+@@ -707,13 +707,13 @@ def associate_generator_tables(
+     generation or fuel to those generators. See [`remove_inactive_generators`][] for
+     more details.
+
+-    There are some records in the data tables that have either `prime_mover_code` s  or
+-    `energy_source_code` s that do no appear in the [`core_eia860__scd_generators`][]
+-    table. We employ `_allocate_unassociated_bf_records` to make sure those records are
++    There are some records in the data tables that have either `prime_mover_code`s or
++    `energy_source_code`s that do no appear in the [`core_eia860__scd_generators`][]
++    table. We employ [`_allocate_unassociated_pm_records`][] to make sure those records are
+     associated.
+
+     Args:
+-        gens: [`core_eia860__scd_generators`][] table with cols: [`IDX_GENS`][] and all
++        gens_at_freq: [`core_eia860__scd_generators`][] table with cols: [`IDX_GENS`][] and all
+             of the `energy_source_code` columns and expanded to the same frequency.
+         gf: [`core_eia923__monthly_generation_fuel`][] table with columns:
+             [`IDX_PM_ESC`][] and `net_generation_mwh` and `fuel_consumed_mmbtu`.
+@@ -872,7 +872,7 @@ def remove_inactive_generators(gen_assoc: pd.DataFrame) -> pd.DataFrame:
+     the retiring/newly-operating generator, we can identify it at the generator level.
+
+     We also want to keep unassociated plants that have no `generator_id` which will
+-    be associated via `_allocate_unassociated_records`.
++    be associated via [`_allocate_unassociated_pm_records`][].
+
+     Args:
+         gen_assoc: table of generators with stacked energy sources and broadcasted net
+@@ -1534,7 +1534,7 @@ def allocate_gen_fuel_by_gen_esc(gen_pm_fuel: pd.DataFrame) -> pd.DataFrame:
+     the `net_generation_mwh_gf_tbl`.
+
+     Args:
+-        gen_pm_fuel: output of :func:`prep_allocation_fraction()`.
++        gen_pm_fuel: output of [`prep_allocation_fraction`][].
+     """
+     # break out the table into these four different generator types and assign a category
+     all_mask = gen_pm_fuel.in_g_tbl_all | gen_pm_fuel.more_mwh_in_g_than_gf_tbl_any
+diff --git a/src/pudl/analysis/mcoe.py b/src/pudl/analysis/mcoe.py
+index 30046127cf..a1af73aa1e 100644
+--- a/src/pudl/analysis/mcoe.py
++++ b/src/pudl/analysis/mcoe.py
+@@ -199,7 +199,7 @@ def mcoe_asset_factory(
+                 default_value=True,
+                 description=(
+                     "If True, include attributes of all generators in the "
+-                    ":ref:`core_eia860__scd_generators` table, rather than just the generators "
++                    "`core_eia860__scd_generators` table, rather than just the generators "
+                     "which have records in the derived MCOE values. True by default."
+                 ),
+             ),
+@@ -662,6 +662,8 @@ def mcoe(
+     the MCOE of individual generating units.
+
+     Args:
++        fuel_cost: per-generator fuel costs and heat rates.
++        capacity_factor: per-generator capacity factors and net generation.
+         min_heat_rate: lowest plausible heat rate, in mmBTU/MWh. Any
+             MCOE records with lower heat rates are presumed to be invalid, and
+             are discarded before returning.
+@@ -669,10 +671,11 @@ def mcoe(
+             is required for a generator record to be considered valid. For some
+             reason there are now a large number of $0 fuel cost records, which
+             previously would have been NaN.
+-        min_cap_fact, max_cap_fact: minimum & maximum generator capacity
+-            factor. Generator records with a lower capacity factor will be
+-            filtered out before returning. This allows the user to exclude
+-            generators that aren't being used enough to have valid.
++        min_cap_fact: minimum generator capacity factor. Lower capacity factors are
++            replaced with null values before returning. This allows the user to exclude
++            generators that aren't being used enough to have valid values.
++        max_cap_fact: maximum generator capacity factor. Higher capacity factors are
++            replaced with null values before returning.
+
+     Returns:
+         A dataframe organized by date and generator, with lots of juicy information
+diff --git a/src/pudl/analysis/ml_tools/experiment_tracking.py b/src/pudl/analysis/ml_tools/experiment_tracking.py
+index 4cf55f7945..a3c86145c0 100644
+--- a/src/pudl/analysis/ml_tools/experiment_tracking.py
++++ b/src/pudl/analysis/ml_tools/experiment_tracking.py
+@@ -68,8 +68,8 @@ class ExperimentTrackerConfig(Config):
+     tracking_uri: str = f"sqlite:///{Path('./').absolute()}/experiments.sqlite"
+     tracking_enabled: bool = False
+     run_context: str = "production"
+-    #: Location to store artifacts. Artifact storage not currently used.
+     artifact_location: str = str(Path("./").absolute())
++    """Location to store artifacts. Artifact storage not currently used."""
+
+
+ class ExperimentTracker(BaseModel):
+diff --git a/src/pudl/analysis/ml_tools/models.py b/src/pudl/analysis/ml_tools/models.py
+index f76739c2f3..e8c7b8e4fa 100644
+--- a/src/pudl/analysis/ml_tools/models.py
++++ b/src/pudl/analysis/ml_tools/models.py
+@@ -11,14 +11,14 @@ pollute the asset catalog with tables that have no meaning outside the model.
+ with internal steps that nevertheless produces a single named asset visible in the
+ catalog. Do not refactor these to chains of `@asset`.
+
+-The `@pudl_model` decorator
+-------------------------------
++## The `@pudl_model` decorator
++
+ [`pudl_model`][] is a decorator factory that wraps a Dagster `@graph` and
+ converts it into a `graph_asset`. Applying it to a `@graph` function does
+ three things:
+
+ 1. **Collects configuration.** It walks the graph's op tree, harvesting default
+-   config values from each op's [`Config`][dagster.Config] subclass. If
++   config values from each op's `Config` subclass. If
+    `config_from_yaml=True`, it also merges overrides from
+    `src/pudl/package_data/settings/pudl_models.yml`. The merged config is stored
+    in the module-level `MODEL_CONFIGURATION` dict, which
+diff --git a/src/pudl/analysis/operational_characteristics.py b/src/pudl/analysis/operational_characteristics.py
+index 8d8e41cab6..b9b7eed811 100644
+--- a/src/pudl/analysis/operational_characteristics.py
++++ b/src/pudl/analysis/operational_characteristics.py
+@@ -254,7 +254,7 @@ def assign_groupwise_load_factor_bins(
+     """Fully vectorized, per-unit equal-width load-factor binning.
+
+     This uses polars but is replicating the `pandas.cut` methodology. This results
+-    in a ``load_factor_bin` `column with 10 unique values with a two dimensional
++    in a `load_factor_bin` column with 10 unique values with a two dimensional
+     structure as a datatype. The left value of the structure is the lower bound of the
+     load factors within that bin and the right value it the higher bound. Using the
+     `load_factor_bin` we also assign `load_factor_bin_rank` which is the lower
+diff --git a/src/pudl/analysis/plant_parts_eia.py b/src/pudl/analysis/plant_parts_eia.py
+index ee0f821682..0f1c945cc6 100644
+--- a/src/pudl/analysis/plant_parts_eia.py
++++ b/src/pudl/analysis/plant_parts_eia.py
+@@ -36,8 +36,8 @@ comes first as the unique granularity.
+
+ [`PLANT_PARTS`][] is the main recipe book for how each of the plant-parts need to
+ be compiled. These plant-parts represent ways to group generators based on widely
+-reported values in EIA. All of these are logical ways to group collections of generators
+-- in most cases - but some groupings of generators are more prevalent or relevant than
++reported values in EIA. All of these are logical ways to group collections of
++generators - in most cases - but some groupings of generators are more prevalent or relevant than
+ others for certain types of plants.
+
+ The canonical example here is the `plant_unit`. A unit is a collection of generators
+@@ -45,6 +45,7 @@ that operate together - most notably the combined-cycle natural gas plants.
+ Combined-cycle units generally consist of a number of gas turbines which feed excess
+ steam to a number of steam turbines.
+
++```pycon
+ >>> df_gens = pd.DataFrame({
+ ...     'plant_id_eia': [1, 1, 1],
+ ...     'generator_id': ['a', 'b', 'c'],
+@@ -58,11 +59,14 @@ steam to a number of steam turbines.
+ 1              1               b               1                  CT             50
+ 2              1               c               1                  CA            100
+
++```
++
+ A good example of a plant-part that isn't really logical also comes from a
+ combined-cycle unit. Grouping this example plant by the `prime_mover_code`
+ would generate two records that would basically never show up in FERC1.
+ This stems from the inseparability of the generators.
+
++```pycon
+ >>> df_plant_prime_mover = pd.DataFrame({
+ ...     'plant_id_eia': [1, 1],
+ ...     'plant_part': ['plant_prime_mover', 'plant_prime_mover'],
+@@ -74,8 +78,11 @@ This stems from the inseparability of the generators.
+ 0              1  plant_prime_mover                  CT            100
+ 1              1  plant_prime_mover                  CA            100
+
++```
++
+ In this case the unit is more relevant:
+
++```pycon
+ >>> df_plant_unit = pd.DataFrame({
+ ...     'plant_id_eia': [1],
+ ...     'plant_part': ['plant_unit'],
+@@ -86,11 +93,14 @@ In this case the unit is more relevant:
+     plant_id_eia    plant_part    unit_id_pudl    capacity_mw
+ 0              1    plant_unit               1            200
+
++```
++
+ But if this same plant had both this combined-cycle unit and two more
+ generators that were self contained "GT" or gas combustion turbine, a logical
+ way to group these generators is to have different recprds for the
+ combined-cycle unit and the gas-turbine.
+
++```pycon
+ >>> df_gens = pd.DataFrame({
+ ...     'plant_id_eia': [1, 1, 1, 1, 1],
+ ...     'generator_id': ['a', 'b', 'c', 'd', 'e'],
+@@ -106,6 +116,9 @@ combined-cycle unit and the gas-turbine.
+ 3              1               d               2                  GT             75
+ 4              1               e               3                  GT             75
+
++```
++
++```pycon
+ >>> df_plant_part = pd.DataFrame({
+ ...     'plant_id_eia': [1, 1],
+ ...     'plant_part': ['plant_unit', 'plant_prime_mover'],
+@@ -118,10 +131,12 @@ combined-cycle unit and the gas-turbine.
+ 0              1           plant_unit               1                 NaN            200
+ 1              1    plant_prime_mover            <NA>                  GT            150
+
++```
++
+ In this case, the `plant_unit` record would have a null
+ `prime_mover_code` because the unit contains more than one
+ `prime_mover_code`. Same goes for the `unit_id_pudl` of the
+-`plant_prime_mover` record. This is handled in the :class:`AddConsistentAttributes`.
++`plant_prime_mover` record. This is handled in the [`AddConsistentAttributes`][].
+
+ **Overview of flow for generating the plant-part table:**
+
+@@ -150,17 +165,17 @@ The two main classes which enable the generation of the plant-part table are:
+ For debugging and development purposes, you can build the plant parts using the classes
+ from this module directly in a notebook or script like this:
+
+-.. code-block:: python
+-
+-    gens_mega = MakeMegaGenTbl().execute(
+-        mcoe=out_eia__yearly_generators,
+-        own_eia860=out_eia860__yearly_ownership,
+-    )
+-    plant_parts_eia = MakePlantParts().execute(
+-        gens_mega=out_eia__yearly_generators_by_ownership,
+-        plants_eia860=out_eia__yearly_plants,
+-        utils_eia860=out_eia__yearly_utilities,
+-    )
++```python
++gens_mega = MakeMegaGenTbl().execute(
++    mcoe=out_eia__yearly_generators,
++    own_eia860=out_eia860__yearly_ownership,
++)
++plant_parts_eia = MakePlantParts().execute(
++    gens_mega=out_eia__yearly_generators_by_ownership,
++    plants_eia860=out_eia__yearly_plants,
++    utils_eia860=out_eia__yearly_utilities,
++)
++```
+ """
+
+ from collections import OrderedDict
+@@ -416,13 +431,14 @@ def out_eia__yearly_plant_parts(
+ class MakeMegaGenTbl:
+     """Compiler for a MEGA generator table with ownership integrated.
+
+-    Examples:
+-    ---------
++    Here is how the table is compiled, step by step.
++
+     **Input Tables**
+
+     Here is an example of one plant with three generators. We will use
+     `capacity_mw` as the data column.
+
++    ```pycon
+     >>> mcoe = pd.DataFrame({
+     ...     'plant_id_eia': [1, 1, 1],
+     ...     'report_date': ['2020-01-01', '2020-01-01','2020-01-01'],
+@@ -446,9 +462,12 @@ class MakeMegaGenTbl:
+     1 	           1     2020-01-01 	           b              111 	           1 	              CT    Natural Gas Fired Combined Cycle             existing               NaT 	         50
+     2 	           1     2020-01-01 	           c              111 	           1 	              CA    Natural Gas Fired Combined Cycle             existing               NaT 	        100
+
++    ```
++
+     The ownership table from EIA 860 includes one record for every owner of
+     each generator. In this example generator `c` has two owners.
+
++    ```pycon
+     >>> df_own_eia860 = pd.DataFrame({
+     ...     'plant_id_eia': [1, 1, 1, 1],
+     ...     'report_date': ['2020-01-01', '2020-01-01','2020-01-01', '2020-01-01'],
+@@ -464,6 +483,8 @@ class MakeMegaGenTbl:
+     2 	           1 	 2020-01-01 	         c 	           111 	                 111 	        0.75
+     3 	           1 	 2020-01-01 	         c 	           111 	                 888 	        0.25
+
++    ```
++
+     **Output Mega Generators Table**
+
+     `MakeMegaGenTbl().execute(mcoe, df_own_eia860, slice_cols=['capacity_mw'])`
+@@ -498,7 +519,7 @@ class MakeMegaGenTbl:
+             mcoe: generator-based mcoe table with DEFAULT_GENS_COLS generator attributes
+                 from [`out_eia__yearly_generators`][]
+             own_eia860: ownership table from [`out_eia__yearly_generators`][]
+-            scale_cols: list of columns to slice by ownership fraction in
++            slice_cols: list of columns to slice by ownership fraction in
+                 [`pudl.helpers.scale_by_ownership`][]. Default is [`SUM_COLS`][]
+             validate_own_merge: how the merge between `mcoe` and `own_eia860`
+                 is to be validated via `pd.merge`. If there should be one
+@@ -912,6 +933,7 @@ class PlantPart:
+     operates: [`PlantPart.ag_part_by_own_slice`][]. If we have a plant with
+     four generators that looks like this:
+
++    ```pycon
+     >>> gens_mega = pd.DataFrame({
+     ...     'plant_id_eia': [1, 1, 1, 1],
+     ...     'report_date': ['2020-01-01', '2020-01-01', '2020-01-01', '2020-01-01',],
+@@ -932,6 +954,8 @@ class PlantPart:
+     2 	           1    2020-01-01 	           111 	           c 	              CT 	                  NG 	                total 	              operating 	        125
+     3 	           1    2020-01-01 	           111 	           d 	              CA 	                  NG 	                total 	              operating 	         75
+
++    ```
++
+     This `gens_mega` table can then be aggregated by `plant`, `plant_prime_fuel`,
+     `plant_prime_mover`, or `plant_gen`.
+     """
+@@ -1150,7 +1174,7 @@ class PlantPart:
+ class TrueGranLabeler:
+     """Label the plant-part table records with their true granularity.
+
+-    The coordinating function here is :meth`execute`.
++    The coordinating function here is `execute`.
+     """
+
+     def execute(self, ppe: pd.DataFrame) -> pd.DataFrame:
+@@ -1356,10 +1380,10 @@ class AddConsistentAttributes(AddAttribute):
+
+
+ class AddPriorityAttribute(AddAttribute):
+-    """Add Attributes based on a priority sorting from `PRIORITY_ATTRIBUTES`.
++    """Add Attributes based on a priority sorting from [`PRIORITY_ATTRIBUTES_DICT`][].
+
+     This object associates one attribute from the generators that make up a plant-part
+-    based on a sorted list within `PRIORITY_ATTRIBUTES`. For example, for
++    based on a sorted list within [`PRIORITY_ATTRIBUTES_DICT`][]. For example, for
+     "operational_status" we will grab the highest level of operational status that is
+     associated with each records' component generators. The order of operational status
+     is defined within the method as: 'existing', 'proposed', then 'retired'. For example
+diff --git a/src/pudl/analysis/record_linkage/classify_plants_ferc1.py b/src/pudl/analysis/record_linkage/classify_plants_ferc1.py
+index 69792d2c45..17a6908a31 100644
+--- a/src/pudl/analysis/record_linkage/classify_plants_ferc1.py
++++ b/src/pudl/analysis/record_linkage/classify_plants_ferc1.py
+@@ -80,14 +80,14 @@ ferc_dataframe_embedder = embed_dataframe.dataframe_embedder_factory(
+ )
+
+
+-#: Columns that put FERC 1 steam records in a canonical order. `record_id` is the
+-#: primary key, so it makes the order total and the resulting IDs reproducible.
+ _CANONICAL_RECORD_ORDER = [
+     "report_year",
+     "utility_id_ferc1",
+     "plant_name_ferc1",
+     "record_id",
+ ]
++"""Columns that put FERC 1 steam records in a canonical order. `record_id` is the
++primary key, so it makes the order total and the resulting IDs reproducible."""
+
+
+ def _canonicalize_plant_ids(labeled_df: pd.DataFrame) -> pd.Series:
+diff --git a/src/pudl/analysis/record_linkage/eia_ferc1_inputs.py b/src/pudl/analysis/record_linkage/eia_ferc1_inputs.py
+index dc0eefb420..a71f2606b7 100644
+--- a/src/pudl/analysis/record_linkage/eia_ferc1_inputs.py
++++ b/src/pudl/analysis/record_linkage/eia_ferc1_inputs.py
+@@ -231,7 +231,7 @@ def restrict_train_connections_on_date_range(
+     The training data is only the record IDs, which contain the report year inside them.
+     This function compiles a regex using the date range to grab only training records
+     which contain the years in the date range followed by and preceded by `_` - in
+-    the format of `record_id_eia`and `record_id_ferc1`. We use that extracted year
++    the format of `record_id_eia` and `record_id_ferc1`. We use that extracted year
+     to determine
+     """
+     # filter training data by year range
+diff --git a/src/pudl/analysis/record_linkage/eia_ferc1_record_linkage.py b/src/pudl/analysis/record_linkage/eia_ferc1_record_linkage.py
+index c499abf0f7..f7bb5af718 100644
+--- a/src/pudl/analysis/record_linkage/eia_ferc1_record_linkage.py
++++ b/src/pudl/analysis/record_linkage/eia_ferc1_record_linkage.py
+@@ -54,9 +54,9 @@ from pudl.metadata.classes import DataSource, Resource
+
+ logger = pudl.logging_helpers.get_logger(__name__)
+
+-#: Seed for the random sampling of record pairs used to estimate the `u`
+-#: probabilities of the splink model.
+ U_ESTIMATION_SEED = 20260919
++"""Seed for the random sampling of record pairs used to estimate the `u`
++probabilities of the splink model."""
+
+ MATCHING_COLS = [
+     "plant_name",
+diff --git a/src/pudl/analysis/record_linkage/embed_dataframe.py b/src/pudl/analysis/record_linkage/embed_dataframe.py
+index 49009e42c2..2ef3404fdc 100644
+--- a/src/pudl/analysis/record_linkage/embed_dataframe.py
++++ b/src/pudl/analysis/record_linkage/embed_dataframe.py
+@@ -204,8 +204,8 @@ class TextVectorizer(TransformStep):
+
+     name: str = "tfidf_vectorizer"
+
+-    #: See sklearn documentation for all options
+     options: dict = {"analyzer": "char", "ngram_range": (2, 10)}
++    """See sklearn documentation for all options"""
+
+     def as_transformer(self):
+         """Return configured TfidfVectorizer."""
+@@ -463,34 +463,37 @@ class NumericSimilarityScorer(TransformStep):
+     disagreement it is 0. The implementation is adapted from the recordlinkage
+     Python package Numeric comparison library and is similar with numeric
+     comparing in ElasticSearch, a full-text search tool.
+-
+-    Arguments:
+-        name: The name of the transformation step. Default is numeric_sim.
+-        col1: The name of the first column to compare. Must be a numeric column.
+-        col2: The name of the second column to compare. Must be a numeric column.
+-        output_name: The name of the output Series of compared values.
+-        method: The metric used. Options are "exponential", "linear", "exact".
+-        scale : The rate of decay, how quickly the score should drop the further
+-            from the origin that a value lies. Default is 1.0.
+-        offset: Setting a nonzero offset expands the central point to cover a
+-            range of values instead of just the single point specified by the
+-            origin. Default is 0.
+-        origin : The central point, or the best possible value for the difference
+-            between records. Differences that fall at the origin will get a
+-            similarity score of 1.0. The default is 0.
+-        missing_value: The value if one or both records have a missing value on the
+-            compared field. Default 0.
+     """
+
+     name: str = "numeric_sim"
++    """The name of the transformation step."""
++
+     col1: str
++    """The name of the first column to compare. Must be a numeric column."""
++
+     col2: str
++    """The name of the second column to compare. Must be a numeric column."""
++
+     output_name: str
++    """The name of the output Series of compared values."""
++
+     method: str = "linear"
++    """The metric used. Options are "exponential", "linear", "exact"."""
++
+     scale: float = 1.0
++    """The rate of decay, how quickly the score should drop the further from the origin
++    that a value lies."""
++
+     offset: float = 0.0
++    """Setting a nonzero offset expands the central point to cover a range of values
++    instead of just the single point specified by the origin."""
++
+     origin: float = 0.0
++    """The central point, or the best possible value for the difference between records.
++    Differences that fall at the origin will get a similarity score of 1.0."""
++
+     missing_value: float = 0.0
++    """The value if one or both records have a missing value on the compared field."""
+
+     def as_transformer(self):
+         """Return configured exponential similarity function."""
+diff --git a/src/pudl/analysis/record_linkage/link_cross_year.py b/src/pudl/analysis/record_linkage/link_cross_year.py
+index ec255406a3..1929438b83 100644
+--- a/src/pudl/analysis/record_linkage/link_cross_year.py
++++ b/src/pudl/analysis/record_linkage/link_cross_year.py
+@@ -149,8 +149,8 @@ def compute_distance_with_year_penalty(
+ class DBSCANConfig(Config):
+     """Configuration for DBSCAN step."""
+
+-    #: See `sklearn.cluster.DBSCAN` for details.
+     eps: float = 0.5
++    """See [`sklearn.cluster.DBSCAN`][] for details."""
+     min_samples: int = 1
+
+
+@@ -190,8 +190,8 @@ def cluster_records_dbscan(
+ class SplitClustersConfig(Config):
+     """Configuration for AgglomerativeClustering used to split overmerged clusters."""
+
+-    #: See `sklearn.cluster.AgglomerativeClustering` for details.
+     distance_threshold: float = 0.5
++    """See [`sklearn.cluster.AgglomerativeClustering`][] for details."""
+
+
+ @op
+@@ -261,8 +261,8 @@ def split_clusters(
+ class MatchOrphanedRecordsConfig(Config):
+     """Configuration for [`match_orphaned_records`][] op."""
+
+-    #: See `sklearn.cluster.AgglomerativeClustering` for details.
+     distance_threshold: float = 0.5
++    """See [`sklearn.cluster.AgglomerativeClustering`][] for details."""
+
+
+ @op(tags={"memory-use": "high"})
+diff --git a/src/pudl/analysis/service_territory.py b/src/pudl/analysis/service_territory.py
+index 0c619e0648..ab90b2b6bf 100644
+--- a/src/pudl/analysis/service_territory.py
++++ b/src/pudl/analysis/service_territory.py
+@@ -79,7 +79,7 @@ def get_territory_fips(
+     Args:
+         ids: A collection of EIA utility or balancing authority IDs.
+         assn: Association table, relating `report_date`,
+-        `state`, and `utility_id_eia` to each other, as well as the
++            `state`, and `utility_id_eia` to each other, as well as the
+             column indicated by `assn_col` -- if it's not `utility_id_eia`.
+         assn_col: Label of the dataframe column in `assn` that contains
+             the ID of the entities of interest. Should probably be either
+@@ -211,7 +211,7 @@ def get_territory_geometries(
+     Args:
+         ids: A collection of EIA balancing authority IDs.
+         assn: Association table, relating `report_date`,
+-        `state`, and `utility_id_eia` to each other, as well as the
++            `state`, and `utility_id_eia` to each other, as well as the
+             column indicated by `assn_col` -- if it's not `utility_id_eia`.
+         assn_col: Label of the dataframe column in `assn` that contains
+             the ID of the entities of interest. Should probably be either
+diff --git a/src/pudl/analysis/state_demand.py b/src/pudl/analysis/state_demand.py
+index 3f9eb09201..9cf8ba0802 100644
+--- a/src/pudl/analysis/state_demand.py
++++ b/src/pudl/analysis/state_demand.py
+@@ -44,7 +44,7 @@ def lookup_state(state: str | int) -> dict:
+
+     Args:
+         state: State name, two-letter abbreviation, or FIPS code.
+-          String matching is case-insensitive.
++            String matching is case-insensitive.
+
+     Returns:
+         State identifiers.
+diff --git a/src/pudl/analysis/timeseries_cleaning.py b/src/pudl/analysis/timeseries_cleaning.py
+index 7de8a3d832..8d54029a8e 100644
+--- a/src/pudl/analysis/timeseries_cleaning.py
++++ b/src/pudl/analysis/timeseries_cleaning.py
+@@ -418,7 +418,7 @@ def insert_run_length(  # noqa: C901
+     Returns:
+         Copy of array `x` with values inserted.
+
+-    Example:
++    Examples:
+         >>> x = [0, 0, 0, 0]
+         >>> mask = [True, False, True, True]
+         >>> insert_run_length(x, values=[1, 2], lengths=[1, 2], mask=mask)
+@@ -1187,7 +1187,7 @@ def flag_single_delta(
+     differ by less than a multiplier times the rolling interquartile range (IQR)
+     of the difference -
+     `multiplier` times [`rolling_iqr_of_diff`][] and
+-    `rel_multiplier` times `iqr_of_diff_of_relative_mean_prediction`,
++    `rel_multiplier` times [`iqr_of_diff_of_relative_median_prediction`][],
+     respectively.
+
+     Args:
+@@ -1306,7 +1306,7 @@ def flag_bad_years(
+         ts: Timeseries matrix as described in [`FlaggedTimeseries`][].
+         min_data: Minimum number of non-null hours in a year.
+         min_data_fraction: Minimum fraction of non-null hours between the first and last
+-          non-null hour in a year.
++            non-null hour in a year.
+     """
+     # Identify respondent-years where data coverage is below thresholds
+     df, flags = ts.to_dataframes()
+@@ -1364,7 +1364,7 @@ def flag_ruggles(
+     * code: https://github.com/truggles/EIA_Cleaned_Hourly_Electricity_Demand_Code
+
+     Args:
+-        ts: Aligned timeseries matrix for imputation.
++        timeseries_matrix: Aligned timeseries matrix for imputation.
+         min_data: Minimum number of non-null hours in a year.
+         min_data_fraction: Minimum fraction of non-null hours between the first and last
+
+@@ -1445,7 +1445,7 @@ def simulate_nulls(
+     Args:
+         x: Timeseries matrix as described in `_prepare_timeseries_matrix`
+             defined within [`impute_timeseries_asset_factory`][].
+-        length: Length of null runs to simulate for each series.
++        lengths: Length of null runs to simulate for each series.
+             By default, uses the run lengths of null values in each series.
+         padding: Minimum number of non-null values between simulated null runs
+             and between simulated and existing null runs.
+@@ -1506,6 +1506,7 @@ def fold_tensor(x: np.ndarray, periods: int = 24) -> np.ndarray:
+         periods: Number of consecutive values in each series to fold into a group.
+
+     Returns:
++        ```pycon
+         >>> x = np.column_stack([[1, 2, 3, 4, 5, 6], [10, 20, 30, 40, 50, 60]])
+         >>> tensor = fold_tensor(x, periods=3)
+         >>> tensor[0]
+@@ -1513,6 +1514,8 @@ def fold_tensor(x: np.ndarray, periods: int = 24) -> np.ndarray:
+                [4, 5, 6]])
+         >>> np.all(x == unfold_tensor(tensor, x.shape))
+         np.True_
++
++        ```
+     """
+     tensor_shape = x.shape[1], x.shape[0] // periods, periods
+     return x.T.reshape(tensor_shape)
+@@ -1537,9 +1540,9 @@ def impute(
+ ) -> DataFrame[TimeseriesMatrix]:
+     """Impute null values.
+
+-    .. note::
+-       The imputation method requires that nulls be replaced by zeros,
+-       so the series cannot already contain zeros.
++    Note:
++        The imputation method requires that nulls be replaced by zeros,
++        so the series cannot already contain zeros.
+
+     Args:
+         mask: Boolean mask of values to impute in addition to
+@@ -1597,11 +1600,10 @@ def summarize_imputed(
+     * `mape`: Mean absolute percent error, `abs(mpe)`.
+
+     Args:
+-        imputed: Series of same shape as
+-            [`x`][pudl.analysis.timeseries_cleaning.FlaggedTimeseries.x] with imputed
++        matrix: Timeseries matrix of actual values.
++        imputed_matrix: Timeseries matrix of the same shape as `matrix` with imputed
+             values. See [`impute`][].
+-        mask: Boolean mask of imputed values that were not null in
+-            [`x`][pudl.analysis.timeseries_cleaning.FlaggedTimeseries.x]. See
++        mask: Boolean mask of imputed values that were not null in `matrix`. See
+             [`simulate_nulls`][].
+
+     Returns:
+@@ -1640,10 +1642,10 @@ def impute_flagged_values(
+     Imputation is performed separately for each year, with only the respondents
+     reporting data in that year.
+
+-    .. note::
+-       The imputation is parallelized internally, and by default will use all available
+-       CPU cores. If you want to limit the number of cores used, you can set the
+-       `OMP_NUM_THREADS` environment variable to the desired number of threads.
++    Note:
++        The imputation is parallelized internally, and by default will use all available
++        CPU cores. If you want to limit the number of cores used, you can set the
++        `OMP_NUM_THREADS` environment variable to the desired number of threads.
+
+     Args:
+         df: Timeseries matrix as described in `_prepare_timeseries_matrix`
+@@ -2274,7 +2276,7 @@ def impute_timeseries_asset_factory(  # noqa: C901
+         matrix: pd.DataFrame,
+         flags: pd.DataFrame,
+     ) -> pd.DataFrame:
+-        """Perform imputation on asset with simulated flags and return :class:TimeseriesMatrix with imputed values."""
++        """Perform imputation on asset with simulated flags and return [`TimeseriesMatrix`][] with imputed values."""
+         # Impute flagged/missing values
+         years = years_from_context(context)
+         method = _resolve_imputation_methods(years, settings)
+diff --git a/src/pudl/dagster/assets/core/datapackage.py b/src/pudl/dagster/assets/core/datapackage.py
+index 41e48205ea..a59e84d092 100644
+--- a/src/pudl/dagster/assets/core/datapackage.py
++++ b/src/pudl/dagster/assets/core/datapackage.py
+@@ -109,7 +109,7 @@ def _collect_git_provenance() -> dict:
+
+
+ def _docs_version_slug(version: str | None = None) -> str:
+-    """Return the Sphinx documentation version slug for a PUDL version string.
++    """Return the documentation version slug for a PUDL version string.
+
+     All non-release versions should have a .devN suffix (e.g. `v2026.5.1.dev6`) in
+     which case we point at the nightly docs. Otherwise we check that the version matches
+@@ -374,7 +374,7 @@ def build_datapackage_asset(
+         asset_name: Name of the generated Dagster asset.
+         group_name: Dagster asset group the generated asset belongs to.
+         partitioned: Whether the upstream parquet assets are partitioned. When
+-            `True`, each dependency uses a [`dagster.AllPartitionMapping`][]
++            `True`, each dependency uses a `dagster.AllPartitionMapping`
+             so the descriptor is only written once all partitions of every
+             upstream asset have been materialised.
+     """
+diff --git a/src/pudl/dagster/assets/core/glue.py b/src/pudl/dagster/assets/core/glue.py
+index f8830b4a56..db55dde869 100644
+--- a/src/pudl/dagster/assets/core/glue.py
++++ b/src/pudl/dagster/assets/core/glue.py
+@@ -38,8 +38,6 @@ def create_glue_tables(context):
+
+     Args:
+         context: dagster keyword that provides access to resources and config.
+-        core_eia__entity_generators: Static generator attributes compiled from across the EIA-860 and EIA-923 data.
+-        core_eia__entity_boilers: core_eia__entity_boilers.
+
+     Returns:
+         A dictionary of DataFrames whose keys are the names of the corresponding
+diff --git a/src/pudl/dagster/assets/deploy/ferceqr.py b/src/pudl/dagster/assets/deploy/ferceqr.py
+index e1204390d6..7a72db8c56 100644
+--- a/src/pudl/dagster/assets/deploy/ferceqr.py
++++ b/src/pudl/dagster/assets/deploy/ferceqr.py
+@@ -78,7 +78,7 @@ FERCEQR_DBT_SOURCE = "ferceqr"
+
+
+ class ValidationStage(NamedTuple):
+-    """The [`BuildResult`][pudl.validate.dbt.BuildResult] of one named dbt validation stage."""
++    """The [`BuildResult`][] of one named dbt validation stage."""
+
+     name: str
+     result: BuildResult
+diff --git a/src/pudl/dagster/assets/output/databases.py b/src/pudl/dagster/assets/output/databases.py
+index 1018cf7256..f0bf0a605d 100644
+--- a/src/pudl/dagster/assets/output/databases.py
++++ b/src/pudl/dagster/assets/output/databases.py
+@@ -355,7 +355,7 @@ def build_pudl_db_asset(
+             both as the asset's deps and as the ordered list of tables to insert.
+
+     Returns:
+-        A Dagster [`AssetsDefinition`][dagster.AssetsDefinition] for the database asset.
++        A Dagster `AssetsDefinition` for the database asset.
+     """
+
+     @dg.asset(
+diff --git a/src/pudl/dagster/io_managers.py b/src/pudl/dagster/io_managers.py
+index 9b44fa8239..b4d5736b17 100644
+--- a/src/pudl/dagster/io_managers.py
++++ b/src/pudl/dagster/io_managers.py
+@@ -3,7 +3,7 @@
+ This module defines the IO-manager implementations that translate between Dagster asset
+ execution and PUDL's storage formats, including Parquet (with native GeoParquet support
+ for assets that return a [`geopandas.GeoDataFrame`][]) and the FERC prerequisite
+-SQLite databases. Put [`dagster.IOManager`][] and [`dagster.ConfigurableIOManager`][]
++SQLite databases. Put `dagster.IOManager` and `dagster.ConfigurableIOManager`
+ classes here, along with configured singleton instances that the default code location
+ reuses. Keep data-processing logic out of this module; it should focus on persistence,
+ loading, and storage-compatibility concerns.
+diff --git a/src/pudl/dagster/provenance.py b/src/pudl/dagster/provenance.py
+index d6e3faa51d..4a66f7f597 100644
+--- a/src/pudl/dagster/provenance.py
++++ b/src/pudl/dagster/provenance.py
+@@ -38,7 +38,7 @@ class FercSqliteProvenance:
+
+     Computed from `data_config` and `zenodo_dois` to describe what a
+     compatible FERC SQLite prerequisite must contain. Used by
+-    `assert_ferc_sqlite_compatible` to compare against the stored
++    [`ferc_sqlite_provenance_is_compatible`][] to compare against the stored
+     [`FercSqliteProvenanceRecord`][] that was written when the DB was built.
+     """
+
+diff --git a/src/pudl/dagster/resources.py b/src/pudl/dagster/resources.py
+index d7c87e5c9c..1ec4688192 100644
+--- a/src/pudl/dagster/resources.py
++++ b/src/pudl/dagster/resources.py
+@@ -3,7 +3,7 @@
+ This module defines the configurable resources that PUDL assets depend on at runtime,
+ such as data configuration, datastore access, and other run-scoped helpers, along with
+ the default resource mapping used by the assembled code location. Add
+-[`dagster.ConfigurableResource`][] classes and configured singleton instances here
++`dagster.ConfigurableResource` classes and configured singleton instances here
+ when they provide external services or shared runtime context to assets and jobs. Keep
+ asset logic out of this module; it should focus on dependency injection and default
+ resource wiring.
+diff --git a/src/pudl/dbt_schema.py b/src/pudl/dbt_schema.py
+index 5c8bff2788..86b2370dd0 100644
+--- a/src/pudl/dbt_schema.py
++++ b/src/pudl/dbt_schema.py
+@@ -126,17 +126,21 @@ def _prettier_yaml_dumps(yaml_contents: dict[str, Any]) -> str:
+     class PrettierCompatibleDumper(yaml.Dumper):
+         """Custom Dumper that indents lists like prettier does.
+
+-        Default dumper behavior::
++        Default dumper behavior:
+
+-            foo:
+-            - name: a
+-            - name: b
++        ```yaml
++        foo:
++        - name: a
++        - name: b
++        ```
+
+-        prettier behavior::
++        prettier behavior:
+
+-            foo:
+-              - name: a
+-              - name: b
++        ```yaml
++        foo:
++          - name: a
++          - name: b
++        ```
+
+         NOTE (2025-07-10): this code was generated by LLM and Does The
+         Right Thing. It appears to do so by forcing the `indentless` parameter to
+diff --git a/src/pudl/extract/csv.py b/src/pudl/extract/csv.py
+index c5690b6558..a2e41a2968 100644
+--- a/src/pudl/extract/csv.py
++++ b/src/pudl/extract/csv.py
+@@ -52,8 +52,8 @@ class CsvExtractor(GenericExtractor[GenericMetadata]):
+             page: pudl name for the dataset contents, eg "boiler_generator_assn" or
+                 "data"
+             partition: partition to load. Examples:
+-                {'year': 2009}
+-                {'year_month': '2020-08'}
++                `{'year': 2009}`
++                `{'year_month': '2020-08'}`
+
+         Returns:
+             string name of the CSV file
+@@ -68,8 +68,8 @@ class CsvExtractor(GenericExtractor[GenericMetadata]):
+             page: pudl name for the dataset contents, eg "boiler_generator_assn" or
+                 "data"
+             partition: partition to load. Examples:
+-                {'year': 2009}
+-                {'year_month': '2020-08'}
++                `{'year': 2009}`
++                `{'year_month': '2020-08'}`
+
+         Returns:
+             pd.DataFrame instance containing CSV data
+diff --git a/src/pudl/extract/dbf.py b/src/pudl/extract/dbf.py
+index 09793e11c3..0099237714 100644
+--- a/src/pudl/extract/dbf.py
++++ b/src/pudl/extract/dbf.py
+@@ -748,7 +748,7 @@ def convert_and_validate_datapackage_sqlite_to_parquet(datapackage_path: Path) -
+
+
+ def write_datapackage(datapackage: dict, output_dir: Path):
+-    """Write a datapackage to <output_dir>/datapackage.json.
++    """Write a datapackage to `<output_dir>/datapackage.json`.
+
+     output_dir must exist.
+
+diff --git a/src/pudl/extract/eia176.py b/src/pudl/extract/eia176.py
+index 203e579dbe..65ca06e9ce 100644
+--- a/src/pudl/extract/eia176.py
++++ b/src/pudl/extract/eia176.py
+@@ -33,7 +33,7 @@ class Extractor(CsvExtractor):
+                 this is the descriptive portion of the name of one of the CSV files in
+                 the ZIP archive, e.g. "natural_gas_deliveries".
+             partition: a dictionary uniquely identifying a partition to extract, e.g.
+-                {"year": "2019", "format": "by_report"}
++                `{"year": "2019", "format": "by_report"}`
+
+         Returns:
+             Full name of the CSV file within the ZIP archive as a string.
+diff --git a/src/pudl/extract/eia860m.py b/src/pudl/extract/eia860m.py
+index 6ee7a62168..8f3408db28 100644
+--- a/src/pudl/extract/eia860m.py
++++ b/src/pudl/extract/eia860m.py
+@@ -72,7 +72,7 @@ def append_eia860m(
+             [`pudl.extract.eia860.Extractor.extract`][]
+         eia860m_raw_dfs: EIA 860M raw tables. Result of [`Extractor.extract`][]
+
+-    Return:
++    Returns:
+         Augmented version of eia860_raw_dfs. Each raw page stored in eia860m_raw_dfs
+         appended to its eia860_raw_dfs counterpart.
+
+diff --git a/src/pudl/extract/eiaaeo.py b/src/pudl/extract/eiaaeo.py
+index 9679ac23a1..22b1236e5f 100644
+--- a/src/pudl/extract/eiaaeo.py
++++ b/src/pudl/extract/eiaaeo.py
+@@ -63,12 +63,12 @@ class AEOTable(DataFrameModel):
+     series_name: str = Field(
+         coerce=True,
+         description="A human-readable name for the series that this value came "
+-        "from. Usually contains many fields separated by `` : ``.",
++        "from. Usually contains many fields separated by `:`.",
+     )
+     series_id: str = Field(
+         coerce=True,
+         description="A machine-readable ID for the series that this value came "
+-        "from. Usually contains many fields separated by ``.`` and ``_``.",
++        "from. Usually contains many fields separated by `.` and `_`.",
+     )
+     category_name: str = Field(
+         coerce=True,
+diff --git a/src/pudl/extract/excel.py b/src/pudl/extract/excel.py
+index 1e7962a8a5..0a87bebb51 100644
+--- a/src/pudl/extract/excel.py
++++ b/src/pudl/extract/excel.py
+@@ -219,8 +219,8 @@ class ExcelExtractor(GenericExtractor[ExcelMetadata]):
+             page: pudl name for the dataset contents, eg "boiler_generator_assn" or
+                 "coal_stocks",
+             partition: partition to load. Examples:
+-                {'year': 2009}
+-                {'year_month': '2020-08'}
++                `{'year': 2009}`
++                `{'year_month': '2020-08'}`
+
+         Returns:
+             pd.DataFrame instance with the parsed Excel spreadsheet frame
+@@ -272,8 +272,8 @@ class ExcelExtractor(GenericExtractor[ExcelMetadata]):
+             page: pudl name for the dataset contents, eg "boiler_generator_assn" or
+                 "coal_stocks"
+             partition: partition to load. Examples:
+-                {'year': 2009}
+-                {'year_month': '2020-08'}
++                `{'year': 2009}`
++                `{'year_month': '2020-08'}`
+
+         Returns:
+             string name of the xlsx file
+diff --git a/src/pudl/extract/extractor.py b/src/pudl/extract/extractor.py
+index a01e9aaf28..7f29a88c5a 100644
+--- a/src/pudl/extract/extractor.py
++++ b/src/pudl/extract/extractor.py
+@@ -301,8 +301,8 @@ class GenericExtractor[MetadataT: GenericMetadata](ABC):
+             page: pudl name for the dataset contents, eg "boiler_generator_assn" or
+                 "coal_stocks"
+             partition: partition to load. Examples:
+-                {'year': 2009}
+-                {'year_month': '2020-08'}
++                `{'year': 2009}`
++                `{'year_month': '2020-08'}`
+
+         Returns:
+             string name of the source file
+@@ -317,8 +317,8 @@ class GenericExtractor[MetadataT: GenericMetadata](ABC):
+             page: pudl name for the dataset contents, eg
+                 "boiler_generator_assn" or "coal_stocks"
+             partition: partition to load. Examples:
+-                {'year': 2009}
+-                {'year_month': '2020-08'}
++                `{'year': 2009}`
++                `{'year_month': '2020-08'}`
+
+         Returns:
+             pd.DataFrame instance with the source data
+@@ -394,9 +394,9 @@ class GenericExtractor[MetadataT: GenericMetadata](ABC):
+         Args:
+             partitions: keyword argument dictionary specifying how the source is partitioned and which
+                 particular partitions to extract. Examples:
+-                {'years': [2009, 2010]}
+-                {'year_month': '2020-08'}
+-                {'form': 'gas_distribution', 'year'='2020'}
++                `{'years': [2009, 2010]}`
++                `{'year_month': '2020-08'}`
++                `{'form': 'gas_distribution', 'year'='2020'}`
+         """
+         all_page_dfs = {}
+         if not partitions:
+diff --git a/src/pudl/extract/ferc1.py b/src/pudl/extract/ferc1.py
+index 56cd85a140..b077023f88 100644
+--- a/src/pudl/extract/ferc1.py
++++ b/src/pudl/extract/ferc1.py
+@@ -62,8 +62,7 @@ with those respondent IDs.
+
+ This SQLite compilation of the original FERC Form 1 databases accommodates all
+ 116 tables from all the published years of DBF data (1994-2020) and takes up about 1GB
+-of space on disk. You can interact with the most recent development version of this
+-database online [here](https://data.catalyst.coop/ferc1_dbf/).
++of space on disk.
+
+ """
+
+@@ -377,7 +376,7 @@ class Ferc1DbfExtractor(FercDbfExtractor):
+ def create_raw_ferc1_assets() -> list[AssetSpec]:
+     """Create AssetSpecs for raw ferc1 tables.
+
+-    An [`dagster.AssetSpec`][] allows you to access assets that are generated
++    An `dagster.AssetSpec` allows you to access assets that are generated
+     elsewhere.  In our case, the xbrl and dbf database are created in a separate dagster
+     Definition.
+
+diff --git a/src/pudl/extract/rus12.py b/src/pudl/extract/rus12.py
+index fb8ac990fc..5a04e55579 100644
+--- a/src/pudl/extract/rus12.py
++++ b/src/pudl/extract/rus12.py
+@@ -46,8 +46,8 @@ class Extractor(CsvExtractor):
+             page: pudl name for the dataset contents, eg "boiler_generator_assn" or
+                 "data"
+             partition: partition to load. Examples:
+-                {'year': 2009}
+-                {'year_month': '2020-08'}
++                `{'year': 2009}`
++                `{'year_month': '2020-08'}`
+
+         Returns:
+             pd.DataFrame instance containing CSV data
+diff --git a/src/pudl/extract/sec10k.py b/src/pudl/extract/sec10k.py
+index 52ccc0e3f8..4e23cc4a19 100644
+--- a/src/pudl/extract/sec10k.py
++++ b/src/pudl/extract/sec10k.py
+@@ -4,9 +4,8 @@ These "raw" tables are generated by the SEC 10-K data extraction pipeline which
+ found in this repository: https://github.com/catalyst-cooperative/mozilla-sec-eia
+
+ Upstream data is not partitioned by year, but we want to be able to extract a subset of
+-the data for testing, so the [`Sec10kDataConfig`][pudl.settings.Sec10kDataConfig] allow
+-specification of which years to extract, and those are used to filter the extracted data
+-before returning it.
++the data for testing, so the [`Sec10kDataConfig`][] allow specification of which years
++to extract, and those are used to filter the extracted data before returning it.
+ """
+
+ from io import BytesIO
+diff --git a/src/pudl/glue/ferc1_eia.py b/src/pudl/glue/ferc1_eia.py
+index 81c7738e7d..f6604fc694 100644
+--- a/src/pudl/glue/ferc1_eia.py
++++ b/src/pudl/glue/ferc1_eia.py
+@@ -210,7 +210,7 @@ class GenericPlantFerc1TableTransformer(Ferc1AbstractTableTransformer):
+         raw_dbf_dfs: dict[str, pd.DataFrame],
+         raw_xbrl_dfs: dict[str, pd.DataFrame],
+     ) -> pd.DataFrame:
+-        """Only apply the generic :meth:`transform_start`."""
++        """Only apply the generic `transform_start`."""
+         return self.transform_start(raw_dbf_dfs, raw_xbrl_dfs).pipe(self.transform_main)
+
+     def transform_main(self, df: pd.DataFrame) -> pd.DataFrame:
+@@ -324,7 +324,7 @@ def get_missing_ids(
+         ids_right: table which contains `id_cols` to be used as left table in join.
+         id_cols: list of ID column(s)
+
+-    Return:
++    Returns:
+         index of unique values in `id_cols` that exist in `ids_right` but not
+         `ids_left`.
+     """
+diff --git a/src/pudl/helpers.py b/src/pudl/helpers.py
+index 5aba0809be..08b6203665 100644
+--- a/src/pudl/helpers.py
++++ b/src/pudl/helpers.py
+@@ -242,7 +242,7 @@ def find_new_ferc1_strings(
+         table: Name of the FERC Form 1 DB to search.
+         field: Name of the column in that table to search.
+         strdict: A string cleaning dictionary. See
+-            e.g. `pudl.transform.ferc1.FUEL_UNIT_STRINGS`
++            e.g. [`pudl.transform.params.ferc1.FUEL_UNIT_CATEGORIES`][]
+         ferc1_engine: SQL Alchemy DB connection engine for the FERC Form 1 DB.
+
+     Returns:
+@@ -1121,7 +1121,7 @@ def month_year_to_date(df: pd.DataFrame) -> pd.DataFrame:
+         * Do the Right Thing when invalid or NA values are encountered.
+
+     Args:
+-        The DataFrame in which to convert year/months fields to Date fields.
++        df: The DataFrame in which to convert year/months fields to Date fields.
+
+     Returns:
+         A DataFrame in which the year/month fields have been converted into Date fields.
+@@ -1642,9 +1642,13 @@ def zero_pad_numeric_string(col: pd.Series, n_digits: int) -> pd.Series:
+ def iterate_multivalue_dict(**kwargs):
+     """Make dicts from dict with main dict key and one value of main dict.
+
+-    If kwargs is {'form;: 'gas_distribution', 'years': [2019, 2020]}, it will yield these results:
+-        {'form': 'gas_distribution', 'years': 2019}
+-        {'form': 'gas_distribution', 'years': 2020}
++    For example, `iterate_multivalue_dict(form="gas_distribution", years=[2019, 2020])`
++    yields:
++
++    ```python
++    {"form": "gas_distribution", "years": 2019}
++    {"form": "gas_distribution", "years": 2020}
++    ```
+     """
+     single_valued = {
+         k: v for k, v in kwargs.items() if not (isinstance(v, list | tuple))
+@@ -1894,7 +1898,7 @@ def sum_and_weighted_average_agg(
+     different aggregation methods. This function combines two of our most common
+     aggregation methods (summing and applying a weighted average) into one function.
+     Because pandas does not have a built-in weighted average method for groupby we use
+-    :func:`weighted_average`.
++    [`weighted_average`][].
+
+     Args:
+         df_in: input table to aggregate. Must have columns in `id_cols`, `sum_cols`
+@@ -1903,7 +1907,7 @@ def sum_and_weighted_average_agg(
+             argument into grouby as `by` arg.
+         sum_cols: columns to sum.
+         wtavg_dict: dictionary of columns to average (keys) and columns to weight by
+-           (values).
++            (values).
+
+     Returns:
+         table with join of columns from `by`, `sum_cols` and keys of `wtavg_dict`.
+@@ -1961,7 +1965,7 @@ def convert_df_to_excel_file(df: pd.DataFrame, **kwargs) -> pd.ExcelFile:
+
+     Args:
+         df: The DataFrame to convert.
+-        kwargs: Additional arguments to pass into `pandas.to_excel`.
++        kwargs: Additional arguments to pass into [`pandas.DataFrame.to_excel`][].
+
+     Returns:
+         The contents of the input DataFrame, represented as an ExcelFile.
+@@ -2005,7 +2009,7 @@ def get_asset_group_keys(
+         asset_group: the name of the asset group.
+         all_assets: the collection of assets to select the group from.
+
+-    Return:
++    Returns:
+         A list of asset names in the asset_group.
+     """
+     asset_keys = AssetSelection.groups(asset_group).resolve(all_assets)
+@@ -2151,6 +2155,7 @@ def scale_by_ownership(
+             fraction
+         validate: how to validate merging the ownership table onto the
+             generators table
++
+     Returns:
+         Table of generator records with `scale_cols` sliced by ownership fraction
+         such that there is a "total" and "owned" record for each generator owner.
+@@ -2357,8 +2362,8 @@ def get_parquet_table_polars(
+         table_name: Name of the table to read.
+         partitions: Optional dictionary of partitions to filter the data. See
+             [`ParquetData`][] definition for details.
+-        paths: optional [`PudlPaths`][pudl.workspace.setup.PudlPaths]. By default, the
+-            default [`PudlPaths`][pudl.workspace.setup.PudlPaths] will be used.
++        paths: optional [`PudlPaths`][]. By default, the default
++            [`PudlPaths`][] will be used.
+
+     Returns:
+         A polars LazyFrame representing the table.
+diff --git a/src/pudl/output/eia.py b/src/pudl/output/eia.py
+index 6425ac3940..8b2639d6a2 100644
+--- a/src/pudl/output/eia.py
++++ b/src/pudl/output/eia.py
+@@ -469,11 +469,10 @@ def _out_eia__plants_utilities(
+ def add_consistent_ba_code_column(plants: pd.DataFrame) -> pd.DataFrame:
+     """Make a column containing each plant's most consistently reported BA code.
+
+-    Employ the harvesting function
+-    [`occurrence_consistency`][pudl.transform.eia.occurrence_consistency] which
+-    determines how consistent the values in a table are across all records within each
+-    plant. This function grabs only the values determined to be at least 70% consistent
+-    and merges them onto the plants table as a new column:
++    Employ the harvesting function [`occurrence_consistency`][] which determines how
++    consistent the values in a table are across all records within each plant. This
++    function grabs only the values determined to be at least 70% consistent and merges
++    them onto the plants table as a new column:
+     `balancing_authority_code_eia_consistent`
+     """
+     ba_code_consistent = occurrence_consistency(
+@@ -519,11 +518,10 @@ def fill_in_missing_ba_codes(plants: pd.DataFrame) -> pd.DataFrame:
+     * Backfilling with the most frequently reported BA code for each plant.
+
+     We add a column to represent each of these two methodologies via
+-    [`add_backfilled_ba_code_column`][pudl.transform.eia861.add_backfilled_ba_code_column]
+-    and [`add_consistent_ba_code_column`][].
++    [`add_backfilled_ba_code_column`][] and [`add_consistent_ba_code_column`][].
+
+     We know that the BA codes do change over time and are incorrectly reported at times.
+-    This means we can't simply `pd.fillna` using either the oldest or most
++    This means we can't simply use [`pandas.DataFrame.fillna`][] with either the oldest or most
+     consistently reported values. This function employs several filling methods based
+     on our investigation of the data:
+
+diff --git a/src/pudl/output/eia923.py b/src/pudl/output/eia923.py
+index 96f5c8f79b..787adb5a3f 100644
+--- a/src/pudl/output/eia923.py
++++ b/src/pudl/output/eia923.py
+@@ -500,7 +500,7 @@ def time_aggregated_eia923_asset_factory(
+         out_eia923__generation_fuel_combined: pd.DataFrame,
+         _out_eia__plants_utilities: pd.DataFrame,
+     ) -> pd.DataFrame:
+-        """Aggregate :ref:`generation_fuel_combined_eia923` monthly or annually."""
++        """Aggregate `generation_fuel_combined_eia923` monthly or annually."""
+         gf_both = (
+             # Create a date index for temporal resampling:
+             out_eia923__generation_fuel_combined.set_index(
+diff --git a/src/pudl/output/ferc1.py b/src/pudl/output/ferc1.py
+index 57f3d67008..2d0058d19a 100644
+--- a/src/pudl/output/ferc1.py
++++ b/src/pudl/output/ferc1.py
+@@ -635,7 +635,7 @@ def out_ferc1__yearly_steam_plants_fuel_by_plant_sched402(
+     """Summarize FERC fuel data by plant for output.
+
+     This is mostly a wrapper around
+-    [`pudl.analysis.record_linkage.classify_plants_ferc1.fuel_by_plant_ferc1`][pudl.analysis.fuel_by_plant.fuel_by_plant_ferc1]
++    [`pudl.analysis.fuel_by_plant.fuel_by_plant_ferc1`][]
+     which calculates some summary values on a per-plant basis (as indicated
+     by `utility_id_ferc1` and `plant_name_ferc1`) related to fuel
+     consumption.
+@@ -847,8 +847,8 @@ def add_mean_cap_additions(steam_df):
+ class NodeId(NamedTuple):
+     """The primary keys which identify a node in a calculation tree.
+
+-    Since NodeId is just a `NamedTuple` a list of NodeId instances can also be
+-    used to index into a :class:pandas.DataFrame` that uses these fields as its index.
++    Since NodeId is just a [`NamedTuple`][typing.NamedTuple] a list of NodeId instances can also be
++    used to index into a [`pandas.DataFrame`][] that uses these fields as its index.
+     This is convenient since many `networkx` functions and methods return iterable
+     containers of graph nodes, which can be turned into lists and used directly to index
+     into dataframes.
+@@ -1206,7 +1206,7 @@ def create_exploded_table_assets() -> list[AssetsDefinition]:
+     """Create a list of exploded FERC Form 1 assets.
+
+     Returns:
+-        A list of `AssetsDefinitions` where each asset is an exploded FERC Form 1
++        A list of `AssetsDefinition` objects where each asset is an exploded FERC Form 1
+         table.
+     """
+     return [exploded_table_asset_factory(**kwargs) for kwargs in EXPLOSION_ARGS]
+@@ -1548,16 +1548,12 @@ class Exploder:
+
+         There are seven main stages of this process:
+
+-        1. Prep all of the individual tables for explosion (via
+-           [`prep_table_to_explode`][]).
+-        2. Concatenate all of the tables together (via
+-           [`initial_explosion_concatenation`][]).
+-        3. Manage specific calculated values when a sizable minority of utilities report
+-           in a non-standard way (via [`add_sizable_minority_corrections`][]).
+-        4. Reconcile the inter-table calculations (via
+-           [`reconcile_intertable_calculations`][])
+-        5. Annotate the data with additional metadata
+-           (via[`XbrlCalculationForestFerc1.annotated_forest`][]).
++        1. Prep all of the individual tables for explosion (via [`prep_table_to_explode`][]).
++        2. Concatenate all of the tables together (via [`initial_explosion_concatenation`][]).
++        3. Manage specific calculated values when a sizable minority of utilities report in a
++           non-standard way (via [`add_sizable_minority_corrections`][]).
++        4. Reconcile the inter-table calculations (via [`reconcile_intertable_calculations`][])
++        5. Annotate the data with additional metadata (via [`XbrlCalculationForestFerc1.annotated_forest`][]).
+         6. Identify the most granular `xbrl_factoids` (via
+            [`XbrlCalculationForestFerc1.leafy_meta`][]).
+         7. Reconcile a calculation of least granular records using the most granular
+@@ -1655,7 +1651,7 @@ class Exploder:
+         We noticed that there are a sizable minority of utilities that report some
+         calculated values with a different set of child subcomponents. Our tooling for
+         these calculation expects all utilities to report in the same manner. So we have
+-        identified the handful of worst calculable `xbrl_factoid` offenders
++        identified the handful of worst calculable `xbrl_factoid` offenders in
+         `self.off_by_facts`. This method identifies data corrections for those
+         `self.off_by_facts` and adds them into the exploded data table.
+
+@@ -3083,7 +3079,7 @@ def disaggregate_null_or_total_tag(
+     null or total values does not convey a level of detail we want for the
+     rate base table. This is done in two steps:
+
+-    * `get_tag_col_ratio` : for each `report_year` and `utility_id_ferc1`,
++    * [`get_column_value_ratio`][]: for each `report_year` and `utility_id_ferc1`,
+       get a ratio of all of the `ending_balance` for all of the non-null and
+       non-total tags.
+     * use this ratio to disaggregate the `ending_balance` from records with total
+diff --git a/src/pudl/output/ferc714.py b/src/pudl/output/ferc714.py
+index 6e06a70d72..9f0e5296d4 100644
+--- a/src/pudl/output/ferc714.py
++++ b/src/pudl/output/ferc714.py
+@@ -302,12 +302,12 @@ def categorize_eia_code(
+     Args:
+         eia_codes: A collection of IDs which may be either
+             associated with EIA balancing authorities or utilities, to be categorized.
+-        ba_ids_eia: A collection of IDs which should be
++        ba_ids: A collection of IDs which should be
+             interpreted as belonging to EIA Balancing Authorities.
+-        util_ids_eia: A collection of IDs which should be
++        util_ids: A collection of IDs which should be
+             interpreted as belonging to EIA Utilities.
+         priority: Which respondent_type to give priority to if the eia_code shows
+-            up in both util_ids_eia and ba_ids_eia. Must be one of "utility" or
++            up in both util_ids and ba_ids. Must be one of "utility" or
+             "balancing_authority". The default is "balancing_authority".
+
+     Returns:
+@@ -682,8 +682,8 @@ def _out_ferc714__annualized_respondents(
+             default_value="balancing_authority",
+             description=(
+                 "Which type of entity should take priority in the categorization of "
+-                "FERC 714 respondents. Must be either ``utility`` or "
+-                "``balancing_authority.`` The default is ``balancing_authority``."
++                "FERC 714 respondents. Must be either `utility` or "
++                "`balancing_authority.` The default is `balancing_authority`."
+             ),
+         ),
+     },
+diff --git a/src/pudl/scripts/__init__.py b/src/pudl/scripts/__init__.py
+index 905a6771c2..38b031042b 100644
+--- a/src/pudl/scripts/__init__.py
++++ b/src/pudl/scripts/__init__.py
+@@ -22,9 +22,9 @@ Guidelines for contributors and agents
+   line under `[project.scripts]` in `pyproject.toml`, following the
+   pattern:
+
+-  .. code-block:: toml
+-
+-      my_command = "pudl.scripts.my_command:main"
++    ```toml
++    my_command = "pudl.scripts.my_command:main"
++    ```
+
+ - **CLI-only helpers are fine here**: small helpers that exist solely to support
+   the CLI (e.g. Click callbacks, output-formatting utilities) may live in the
+@@ -34,10 +34,10 @@ Guidelines for contributors and agents
+   modules (e.g. tests), keep the existing name as an alias after defining
+   `main`:
+
+-  .. code-block:: python
+-
+-      main = <click-decorated function>
+-      legacy_name = main  # imported by some_other_module
++    ```python
++    main = <click-decorated function>
++    legacy_name = main  # imported by some_other_module
++    ```
+
+ - **Always support** `-h` **and** `--help`: every Click command must set
+   `context_settings={"help_option_names": ["-h", "--help"]}` so users can
+@@ -48,8 +48,7 @@ Guidelines for contributors and agents
+   for non-zero exits. Keep the module launcher as `if __name__ ==
+   "__main__": main()`.
+
+-Keeping `--help` fast: defer heavy imports inside `main()`
+---------------------------------------------------------------
++## Keeping `--help` fast: defer heavy imports inside `main()`
+
+ `pudl/__init__.py` eagerly imports the entire `pudl` package tree (analysis,
+ extract, metadata, transform, …), which adds roughly 7-8 seconds to any
+@@ -63,8 +62,7 @@ the full package tree at startup (tracked as a separate task).
+
+ Pattern to follow:
+
+-.. code-block:: python
+-
++```python
+     import click                          # lightweight — module level is fine
+
+     @click.command(context_settings={"help_option_names": ["-h", "--help"]})
+@@ -83,4 +81,5 @@ If a module-level constant *must* be computed from a pudl import (e.g. for a
+ constructing full objects. For example, use `sorted(SomeSettings.model_fields)`
+ rather than `SomeClass().get_known_values()` to avoid triggering I/O or
+ heavyweight initialisation at decoration time.
++```
+ """
+diff --git a/src/pudl/scripts/dbt_helper.py b/src/pudl/scripts/dbt_helper.py
+index 8d6ea86a04..687569899f 100644
+--- a/src/pudl/scripts/dbt_helper.py
++++ b/src/pudl/scripts/dbt_helper.py
+@@ -35,7 +35,7 @@ ALL_TABLES = [r.name for r in all_resources()]
+ def insert_data_source(parent_dir: Path, table_name: str) -> Path:
+     """Convert parent_dir and table_name to parent_dir/data_source/table_name.
+
+-    Table name must have <layer>_<source>__<...> format.
++    Table name must have `<layer>_<source>__<...>` format.
+     """
+     # 2026-05 TODO: consider using pudl.metadata.description machinery here instead of a regex
+     match = re.match(r"_?([a-zA-Z0-9]+)_([a-zA-Z0-9]+)__", table_name)
+diff --git a/src/pudl/scripts/dghome.py b/src/pudl/scripts/dghome.py
+index f511d18d2f..9aebb077cd 100644
+--- a/src/pudl/scripts/dghome.py
++++ b/src/pudl/scripts/dghome.py
+@@ -38,7 +38,7 @@ def _parse_date(date_str: str, now: datetime | None = None) -> datetime:
+     """Parse a cutoff datetime from one of several formats.
+
+     Accepts any absolute time string that dateutil can handle, plus relative
+-    time strings like "<N>d/w/m" (for days/weeks/months).
++    time strings like `<N>d/w/m` (for days/weeks/months).
+     """
+     if now is None:
+         now = datetime.now()
+diff --git a/src/pudl/settings.py b/src/pudl/settings.py
+index 85863eb8f2..af799cc5ea 100644
+--- a/src/pudl/settings.py
++++ b/src/pudl/settings.py
+@@ -549,10 +549,10 @@ class EiaDataConfig(FrozenBaseModel):
+         * eia923 requires eia860 for harvesting purposes.
+
+         Args:
+-            values (Dict[str, BaseModel]): dataset data configuration.
++            data: dataset data configuration.
+
+         Returns:
+-            values (Dict[str, BaseModel]): dataset data configuration.
++            The updated dataset data configuration.
+         """
+         if not data.get("eia923") and data.get("eia860"):
+             data["eia923"] = Eia923DataConfig(years=data["eia860"].years)
+@@ -672,10 +672,10 @@ class PudlDataConfig(FrozenBaseModel):
+         """Add glue data configuration if ferc1 and eia data are both requested.
+
+         Args:
+-            values (Dict[str, BaseModel]): PUDL data configuration.
++            data: PUDL data configuration.
+
+         Returns:
+-            values (Dict[str, BaseModel]): PUDL data configuration.
++            The updated PUDL data configuration.
+         """
+         ferc1 = bool(data.get("ferc1"))
+         eia = bool(data.get("eia"))
+diff --git a/src/pudl/transform/__init__.py b/src/pudl/transform/__init__.py
+index f154145038..5271384afb 100644
+--- a/src/pudl/transform/__init__.py
++++ b/src/pudl/transform/__init__.py
+@@ -6,8 +6,8 @@ Sources](https://docs.catalyst.coop/pudl/en/latest/data_sources/index.html#data-
+ This process begins with a dictionary of "raw" [`pandas.DataFrame`][] objects produced
+ by the corresponding data source specific routines from the [`pudl.extract`][]
+ subpackage, and ends with a dictionary of [`pandas.DataFrame`][] objects that are fully
+-normalized, cleaned, and ready to be loaded into external databases and Parquet files by
+-the `pudl.load` subpackage.
++normalized, cleaned, and ready to be written to Parquet files by the IO managers in
++[`pudl.dagster.io_managers`][].
+
+ Inputs to the transform functions are a dictionary of dataframes, each of which
+ represents a concatenation of records with common column names from across some set of
+diff --git a/src/pudl/transform/classes.py b/src/pudl/transform/classes.py
+index fea0925309..c894eb79b4 100644
+--- a/src/pudl/transform/classes.py
++++ b/src/pudl/transform/classes.py
+@@ -27,9 +27,9 @@ class. They are wrapped by methods within the class definitions which handle log
+ and intermediate dataframe caching.
+
+   * Transform functions that operate on individual columns should implement the
+-    [`ColumnTransformFunc`][] `Protocol`.
++    [`ColumnTransformFunc`][] [`Protocol`][typing.Protocol].
+   * Transform functions that need to operate on whole tables should implement the
+-    [`TableTransformFunc`][] `Protocol`.
++    [`TableTransformFunc`][] [`Protocol`][typing.Protocol].
+   * To iteratively apply a [`ColumnTransformFunc`][] to several columns in a table,
+     use [`multicol_transform_factory`][] to construct a
+     [`MultiColumnTransformFunc`][]
+@@ -49,7 +49,7 @@ Currently there are 3 levels of abstraction in the TableTransformer classes:
+     [`pudl.transform.ferc1.Ferc1AbstractTableTransformer`][] class).
+   * Table-specific concrete classes that inherit from both of the higher levels, and
+     contain any bespoke transformations or parameters that only pertain to that table.
+-    (e.g. the `pudl.transform.ferc1.SteamPlantsFerc1TableTransformer` class).
++    (e.g. the [`pudl.transform.ferc1.SteamPlantsTableTransformer`][] class).
+
+ The [`TransformParams`][] classes are immutable `pydantic` models that store and
+ the parameters which are passed to the transform functions / methods described above.
+@@ -117,7 +117,7 @@ the [`MultiColumnTransformFunc`][] callables which are constructed by
+ The keys are column names, values must all be the same type of [`TransformParams`][]
+ object. For examples, see e.g. the `categorize_strings` or `convert_units` elements
+ within
+-[`pudl.transform.ferc1.TRANSFORM_PARAMS`][pudl.transform.params.ferc1.TRANSFORM_PARAMS].
++[`pudl.transform.params.ferc1.TRANSFORM_PARAMS`][].
+ """
+
+
+@@ -394,7 +394,7 @@ def strip_non_numeric_values(
+ ) -> pd.Series:
+     """Strip a column of any non numeric values.
+
+-    Using the following options in `pd.Series.extract` :
++    Using the following options in [`pandas.Series.str.extract`][]:
+
+     * an optional `+` or `-` followed by at least one digit followed by an optional
+       decimal place followed by any number of digits (including zero)
+@@ -437,17 +437,19 @@ class StringCategories(TransformParams):
+
+     When specifying StringCategories in dictionary format, you may store either
+     a dict or a [`pathlib.Path`][] at this key. If a Path, it must point to a
+-    YAML file which encodes the dictionary like so::
++    YAML file which encodes the dictionary like so:
+
+-        categories: dict[str, set[str]] = {...}
+-        with open("categoryfile.yml", "w") as f:
+-            yaml.dump(
+-                {
+-                    cat: sorted(val)
+-                    for cat, val in categories.items()
+-                },
+-                f
+-            )
++    ```python
++    categories: dict[str, set[str]] = {...}
++    with open("categoryfile.yml", "w") as f:
++        yaml.dump(
++            {
++                cat: sorted(val)
++                for cat, val in categories.items()
++            },
++            f
++        )
++    ```
+
+     We recommend putting any YAML files within a dataset directory in
+     `src/pudl/package_data`.
+@@ -535,22 +537,26 @@ class UnitConversion(TransformParams):
+
+     Allows simple linear conversions of the form y(x) = a*x + b. Note that the default
+     values result in no alteration of the column.
+-
+-    Args:
+-        multiplier: A multiplicative coefficient; "a" in the equation above. Set to 1.0
+-            by default.
+-        adder: An additive constant; "b" in the equation above. Set to 0.0 by default.
+-        from_unit: A string that will be replaced in the input series name. If None or
+-            the empty string, the series is not renamed.
+-        to_unit: The string from_unit is replaced with. If None or the empty string,
+-            the series is not renamed. Note that either both or neither of `from_unit`
+-            and `to_unit` can be left unset, but not just one of them.
+     """
+
+     multiplier: float = 1.0  # By default, multiply by 1 (no change)
++    """A multiplicative coefficient; "a" in the equation above."""
++
+     adder: float = 0.0  # By default, add 0 (no change)
+-    from_unit: str = ""  # If it's the empty string, no renaming will happen.
+-    to_unit: str = ""  # If it's the empty string, no renaming will happen.
++    """An additive constant; "b" in the equation above."""
++
++    from_unit: str = ""
++    """A string that will be replaced in the input series name.
++
++    If it's the empty string, the series is not renamed.
++    """
++
++    to_unit: str = ""
++    """The string from_unit is replaced with.
++
++    If it's the empty string, the series is not renamed. Note that either both or
++    neither of `from_unit` and `to_unit` can be left unset, but not just one of them.
++    """
+
+     @model_validator(mode="after")
+     def both_or_neither_units_are_none(self: Self):
+@@ -568,7 +574,7 @@ class UnitConversion(TransformParams):
+         """Construct a [`UnitConversion`][] that is the inverse of self.
+
+         Allows a unit conversion to be undone. This is currently used in the context of
+-        validating the combination of `UnitConversions` that are used in the
++        validating the combination of [`UnitConversion`][] objects that are used in the
+         [`UnitCorrections`][] parameter model.
+         """
+         return UnitConversion(
+@@ -795,20 +801,20 @@ class InvalidRows(TransformParams):
+     """Whether null values in the selected columns are also considered invalid."""
+
+     required_valid_cols: list[str] | None = None
+-    """List of columns passed into `pd.filter` as the `items` argument."""
++    """List of columns passed into [`pandas.DataFrame.filter`][] as the `items` argument."""
+
+     allowed_invalid_cols: list[str] | None = None
+     """List of columns *not* to search for valid values to preserve.
+
+-    Used to construct an `items` argument for `pd.filter`. This option is useful
++    Used to construct an `items` argument for [`pandas.DataFrame.filter`][]. This option is useful
+     when a table is wide, and specifying all `required_valid_cols` would be tedious.
+     """
+
+     like: str | None = None
+-    """A string to use as the `like` argument to `pd.filter`"""
++    """A string to use as the `like` argument to [`pandas.DataFrame.filter`][]."""
+
+     regex: str | None = None
+-    """A regular expression to use as the `regex` argument to `pd.filter`."""
++    """A regular expression to use as the `regex` argument to [`pandas.DataFrame.filter`][]."""
+
+     @model_validator(mode="after")
+     def no_null_invalid_values(self: Self):
+@@ -823,7 +829,7 @@ class InvalidRows(TransformParams):
+
+     @model_validator(mode="after")
+     def one_filter_argument(self: Self):
+-        """Validate that only one argument is specified for `pd.filter`."""
++        """Validate that only one argument is specified for [`pandas.DataFrame.filter`][]."""
+         num_args = sum(
+             int(bool(val))
+             for val in [
+@@ -835,7 +841,7 @@ class InvalidRows(TransformParams):
+         )
+         if num_args > 1:
+             raise AssertionError(
+-                "You must specify at most one argument to :meth:`pd.filter` and "
++                "You must specify at most one argument to `pd.filter` and "
+                 f"{num_args} were found."
+             )
+
+diff --git a/src/pudl/transform/eia.py b/src/pudl/transform/eia.py
+index 459cfde3f1..1024024018 100644
+--- a/src/pudl/transform/eia.py
++++ b/src/pudl/transform/eia.py
+@@ -831,7 +831,7 @@ def harvest_entity_tables(  # noqa: C901
+
+     Raises:
+         AssertionError: If the consistency of any record value is <90% (when
+-        debug=False)
++            debug=False)
+
+     Todo:
+         * Return to role of debug.
+diff --git a/src/pudl/transform/eia860.py b/src/pudl/transform/eia860.py
+index d3e21fd408..c547975121 100644
+--- a/src/pudl/transform/eia860.py
++++ b/src/pudl/transform/eia860.py
+@@ -1247,10 +1247,6 @@ def _core_eia860__boiler_emissions_control_equipment_assn(
+             association table.
+         raw_eia860__boiler_particulate: Raw EIA 860 boiler to particulate emission
+             control equipment association table.
+-        raw_eia860__boiler_cooling: Raw EIA 860 boiler to cooling equipment association
+-            table.
+-        raw_eia860__boiler_stack_flue: Raw EIA 860 boiler to stack flue equipment
+-            association table.
+
+     Returns:
+         A combination of all the emission control equipment association tables.
+diff --git a/src/pudl/transform/eia861.py b/src/pudl/transform/eia861.py
+index add8a720c5..2a0818a8b3 100644
+--- a/src/pudl/transform/eia861.py
++++ b/src/pudl/transform/eia861.py
+@@ -346,7 +346,7 @@ def add_backfilled_ba_code_column(df, by_cols: list[str]) -> pd.DataFrame:
+     Args:
+         df: table with columns: `balancing_authority_code_eia`, `report_date` and
+             all `by_cols`
+-        by_cols: list of columns to use as `by` argument in `pd.groupby`
++        by_cols: list of columns to use as `by` argument in [`pandas.DataFrame.groupby`][]
+
+
+     Returns:
+diff --git a/src/pudl/transform/eia923.py b/src/pudl/transform/eia923.py
+index 16a0a2f21d..3b59461918 100644
+--- a/src/pudl/transform/eia923.py
++++ b/src/pudl/transform/eia923.py
+@@ -824,6 +824,7 @@ def _map_prime_mover_sets(prime_mover_set: np.ndarray) -> str:
+     (ST)             60
+     (CA)             17
+     (CS, ST, CT)      2
++
+     Args:
+         prime_mover_set (np.ndarray): unique combinations of prime_mover_code
+
+@@ -993,7 +994,7 @@ def remove_duplicate_pks_boiler_fuel_eia923(bf: pd.DataFrame) -> pd.DataFrame:
+     Note: There are 4 boilers in 2021 that are being dropped entirely during this
+     cleaning. They have BOTH duplicate pks and only have zeros or nulls in the
+     non-primary key columns. We could choose to preserve all instances of the pks even
+-    after `drop_invalid_rows` or only dropping one when there are two. We chose to
++    after [`drop_invalid_rows`][pudl.transform.classes.drop_invalid_rows] or only dropping one when there are two. We chose to
+     leave this be because it was minor and these boilers show up in other years.
+     See
+     [comment](https://github.com/catalyst-cooperative/pudl/pull/2362#issuecomment-1470012538)
+@@ -1949,7 +1950,7 @@ def _core_eia923__yearly_byproduct_disposition(
+
+     Args:
+         raw_eia923__byproduct_disposition: The raw `raw_eia923__byproduct_disposition`
+-        dataframe.
++            dataframe.
+
+     Returns:
+         Cleaned `core_eia923__byproduct_disposition` dataframe ready for harvesting.
+@@ -2035,7 +2036,7 @@ def _core_eia923__yearly_byproduct_expenses_and_revenues(
+
+     Args:
+         raw_eia923__byproduct_expenses_and_revenues: The raw
+-          `raw_eia923__byproduct_expenses_and_revenues` dataframe.
++            `raw_eia923__byproduct_expenses_and_revenues` dataframe.
+
+     Returns:
+         Cleaned `_core_eia923__yearly_byproduct_expenses_and_revenues` dataframe ready
+@@ -2076,7 +2077,7 @@ def _core_eia923__yearly_emissions_control(
+
+     Args:
+         raw_eia923__emissions_control: The raw `raw_eia923__emissions_control`
+-        dataframe.
++            dataframe.
+
+     Returns:
+         Cleaned `_core_eia923__yearly_emissions_control` dataframe ready for
+diff --git a/src/pudl/transform/epacems.py b/src/pudl/transform/epacems.py
+index 671001c6fc..be911c76d6 100644
+--- a/src/pudl/transform/epacems.py
++++ b/src/pudl/transform/epacems.py
+@@ -160,7 +160,7 @@ def _validate_crosswalk_uniqueness(crosswalk_df: pl.DataFrame) -> None:
+
+     Raises:
+         AssertionError: If crosswalk has multiple plant_id_eia values for a single EPA
+-        identifier.
++            identifier.
+     """
+     logger.debug("Validating crosswalk uniqueness")
+
+@@ -192,7 +192,7 @@ def transform_epacems(
+     Args:
+         raw_lf: LazyFrame pointing to raw EPA CEMS data.
+         core_epa__assn_eia_epacamd: EPA-EIA crosswalk DataFrame.
+-        core_eia__entity_plants: EIA plants DataFrame.
++        plant_utc_offset: UTC offset of each plant. See [`_load_plant_utc_offset`][].
+
+     Returns:
+         A single year_quarter of EPA CEMS data
+diff --git a/src/pudl/transform/ferc1.py b/src/pudl/transform/ferc1.py
+index 50964a11a8..ec1b627bbc 100644
+--- a/src/pudl/transform/ferc1.py
++++ b/src/pudl/transform/ferc1.py
+@@ -250,7 +250,7 @@ class RenameColumnsFerc1(TransformParams):
+     This is FERC 1 specific, because we need to store both DBF and XBRL rename
+     dictionaries separately. Note that this parameter model does not have its own unique
+     transform function. Like the generic [`pudl.transform.classes.RenameColumns`][]
+-    it depends on the build in `pd.rename` method, which is called with the values
++    it depends on the built in [`pandas.DataFrame.rename`][] method, which is called with the values
+     DBF or XBRL parameters depending on the context.
+
+     Potential parameters validations that could be implemented
+@@ -296,13 +296,15 @@ class WideToTidy(TransformParams):
+     pattern of "{to-be stacked category}_{value_type}", rename the columns using a
+     `rename_columns.duration_xbrl`, `rename_columns.instant_xbrl` or
+     `rename_columns.dbf` parameter which will be employed in
+-    `process_duration_xbrl`, `process_instant_xbrl` or `process_dbf`.
++    [`Ferc1AbstractTableTransformer.process_duration_xbrl`][],
++    [`Ferc1AbstractTableTransformer.process_instant_xbrl`][] or
++    [`Ferc1AbstractTableTransformer.process_dbf`][].
+     """
+
+     expected_drop_cols: int = 0
+     """The number of columns that are expected to be dropped.
+
+-    `wide_to_tidy_xbrl` will generate a regex pattern assuming the `value_types`
++    [`wide_to_tidy`][pudl.transform.ferc1.wide_to_tidy] will generate a regex pattern assuming the `value_types`
+     are the column name's suffixes. If a column does not conform to that pattern, it
+     will be filtered out. This is helpful for us to not include a bunch of columns from
+     the input dataframe incorrectly included in the stacking process. We could enumerate
+@@ -744,9 +746,8 @@ def combine_axis_columns_xbrl(
+     Called in [`Ferc1AbstractTableTransformer.process_xbrl`][].
+
+     There are instances (ex: sales_by_rate_schedule_ferc1) where the DBF table is equal
+-    to several concatenated XBRL tables. These XBRL tables are extracted together with
+-    the function `extract_xbrl_concat`. Once combined, we need to deal with their
+-    axis columns.
++    to several concatenated XBRL tables. Once these XBRL tables are combined, we need to
++    deal with their axis columns.
+
+     We use the axis columns (the primary key for the raw XBRL tables) in the creation
+     of `record_id`s for each of the rows. If each of the concatenated XBRL tables has
+@@ -816,7 +817,8 @@ def assign_quarterly_data_to_yearly_dbf(
+
+     For some reason in the dbf data for this table reported all of the
+     balance data as quarterly data between specific years. We already choose
+-    the end of the year in `select_annual_rows_dbf`. This ensures that
++    the end of the year in
++    [`Ferc1AbstractTableTransformer.select_annual_rows_dbf`][]. This ensures that
+     by this point, any quarterly data remaining in the input dataframe pertains
+     to the 4th quarter.
+     """
+@@ -1664,7 +1666,8 @@ def add_corrections(
+         calculated_df: DataFrame containing the data to correct. Must already have
+             `abs_diff` column that was added by [`check_calculation_metrics`][]
+         value_col: Label of the column whose values are being calculated.
+-        calculation_tolerance: Data structure containing various calculation tolerances.
++        is_close_tolerance: How close the calculated and reported values have to be for
++            a record not to need a correction.
+         table_name: Name of the table whose data we are working with. For logging.
+         is_subdimension: Indicator of whether or not the correction to add is a total to
+             subdimension calculated value.
+@@ -1902,7 +1905,7 @@ def read_dbf_to_xbrl_map(dbf_table_names: list[str]) -> pd.DataFrame:
+     """Read the manually compiled DBF row to XBRL column mapping for a given table.
+
+     Args:
+-        dbf_table_name: The original name of the table in the FERC Form 1 DBF database
++        dbf_table_names: The original names of the tables in the FERC Form 1 DBF database
+             whose mapping to the XBRL data you want to extract. for example
+             `f1_plant_in_srvce`.
+
+@@ -2310,7 +2313,7 @@ class Ferc1AbstractTableTransformer(
+
+         Default is to do nothing besides check for duplicate values because almost all
+         tables have no deduping. Deduplication needs to be applied before the
+-        [`apply_xbrl_calculation_fixes`][] inside of [`process_xbrl_metadata`][].
++        [`apply_xbrl_calculation_fixes`][Ferc1AbstractTableTransformer.apply_xbrl_calculation_fixes] inside of [`process_xbrl_metadata`][Ferc1AbstractTableTransformer.process_xbrl_metadata].
+         """
+         if tbl_meta.duplicated(subset=["xbrl_factoid"]).any() & (
+             self.params.merge_xbrl_metadata.on is not None
+@@ -2332,7 +2335,7 @@ class Ferc1AbstractTableTransformer(
+         * [`RenameColumnsFerc1`][]
+         * [`WideToTidySourceFerc1`][]
+         * [`UnstackBalancesToReportYearInstantXbrl`][]
+-        * `ConvertUnits`
++        * [`UnitConversion`][pudl.transform.classes.UnitConversion]
+
+         This method attempts to use the table params to translate a column name.
+
+@@ -2439,10 +2442,10 @@ class Ferc1AbstractTableTransformer(
+         """Add correction components and parent-only factoids to calculation metadata.
+
+         Args:
+-            tbl_meta: Partially transformed table metadata in dataframe form.
++            calc_components: Table of calculation components for this table.
+
+         Returns:
+-            An updated version of the table metadata containing calculation definitions
++            An updated version of the calculation components containing calculation definitions
+             that include a correction component.
+         """
+         # If we haven't provided calculation check parameters, then we can't identify
+@@ -2585,13 +2588,13 @@ class Ferc1AbstractTableTransformer(
+         """Convert xbrl metadata calculations into a table of calculation components.
+
+         This method extracts the calculations from the `xbrl_metadata_converted`
+-        that are stored as json embedded within the `calculations`column and convert
++        that are stored as json embedded within the `calculations` column and convert
+         those into calculation component records. The resulting table includes columns
+         pertaining to both the calculation components and the parent factoid that the
+         components pertain to. The parental columns had suffixes of `_parent`.
+
+         This method also adds fixes to the calculations via
+-        [`apply_xbrl_calculation_fixes`][], adds corrections records via
++        [`apply_xbrl_calculation_fixes`][Ferc1AbstractTableTransformer.apply_xbrl_calculation_fixes], adds corrections records via
+         [`add_calculation_corrections`][] and adds the column
+         `is_within_table_calc`.
+
+@@ -2982,7 +2985,7 @@ class Ferc1AbstractTableTransformer(
+         sure there are no unique instant df index values. If that passes, we merge the
+         instant table into the duration table, and the row order is preserved.
+
+-        Note: This should always be applied before :meth:`rename_columns`
++        Note: This should always be applied before [`rename_columns`][]
+
+         Args:
+             raw_xbrl_instant: table representing XBRL instant facts.
+@@ -4425,8 +4428,8 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
+
+         Params:
+             df: Pre-processed, concatenated XBRL and DBF data that has been run through
+-            the [`_find_possible_header_or_note_rows`][] function and contains the
+-            column `possible_header_or_note`.
++                the [`_find_possible_header_or_note_rows`][] function and contains the
++                column `possible_header_or_note`.
+
+         Returns:
+             The same input DataFrame but with likely headers rows containing the string
+@@ -4585,8 +4588,8 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
+
+         Params:
+             df: Pre-processed, concatenated XBRL and DBF data that has been run through
+-            the [`_find_possible_header_or_note_rows`][] function and contains the
+-            column `possible_header_or_note`.
++                the [`_find_possible_header_or_note_rows`][] function and contains the
++                column `possible_header_or_note`.
+
+         Returns:
+             The same input DataFrame but with likely note rows containing the string
+@@ -4674,8 +4677,8 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
+
+         Params:
+             df: Pre-processed, concatenated XBRL and DBF data that has been run through
+-            the [`_find_possible_header_or_note_rows`][] function and contains the
+-            column `possible_header_or_note`.
++                the [`_find_possible_header_or_note_rows`][] function and contains the
++                column `possible_header_or_note`.
+
+         Returns:
+             The same input DataFrame but with a column called `row_type` containing the
+@@ -4768,7 +4771,7 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
+
+         Params:
+             df: Pre-processed, concatenated XBRL and DBF data that has been run through
+-            `_label_row_type` and contains the columns `row_type`.
++                [`label_row_types`][] and contains the columns `row_type`.
+
+         Returns:
+             The same input DataFrame but with new columns `plant_type_from_header`
+@@ -4804,7 +4807,7 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
+         """Fill `pd.NA` and `other` plant and fuel types with cleaned headers.
+
+         [`prep_header_fuel_and_plant_types`][] extracted and forward filled the header
+-        values; `pudl.transform.params.categorize_strings` cleaned them according
++        values; [`pudl.transform.classes.categorize_strings`][] cleaned them according
+         to both the fuel and plant type parameters. This function combines the
+         `fuel_type_from_header` with `fuel_type` and `plant_type_from_header` with
+         `plant_type` when the reported, cleaned values are `pd.NA` or `other`.
+@@ -4814,8 +4817,8 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
+
+         Params:
+             df: Pre-processed, concatenated XBRL and DBF data that has been run through
+-            [`prep_header_fuel_and_plant_types`][] and contains the columns
+-            `fuel_type_from_header` and `plant_type_from_header`.
++                [`prep_header_fuel_and_plant_types`][] and contains the columns
++                `fuel_type_from_header` and `plant_type_from_header`.
+
+         Returns:
+             The same input DataFrame but with rows with `pd.NA` or `other` in the
+@@ -4946,7 +4949,7 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
+
+         Params:
+             df: Pre-processed, concatenated XBRL and DBF data that has been run through
+-            [`label_row_types`][] and contains the column `row_type`.
++                [`label_row_types`][] and contains the column `row_type`.
+
+         Returns:
+             The same input DataFrame but with a column called `notes` that contains
+@@ -5093,7 +5096,7 @@ class EnergySourcesTableTransformer(Ferc1AbstractTableTransformer):
+         """Perform default xbrl metadata processing plus adding 1 new xbrl_factoid.
+
+         Note: we should probably parameterize this and add it into the standard
+-        [`process_xbrl_metadata`][].
++        [`process_xbrl_metadata`][Ferc1AbstractTableTransformer.process_xbrl_metadata].
+         """
+         tbl_meta = super().convert_xbrl_metadata_json_to_df(xbrl_metadata_json)
+         facts_to_add = [
+@@ -5199,8 +5202,8 @@ class UtilityPlantSummaryTableTransformer(Ferc1AbstractTableTransformer):
+         manner between this table and the
+         [`core_ferc1__yearly_plant_in_service_sched204`][].
+
+-        We'll also add this factoid into the metadata via [`process_xbrl_metadata`][]
+-        and add the linking calculation via [`apply_xbrl_calculation_fixes`][].
++        We'll also add this factoid into the metadata via [`process_xbrl_metadata`][Ferc1AbstractTableTransformer.process_xbrl_metadata]
++        and add the linking calculation via [`apply_xbrl_calculation_fixes`][Ferc1AbstractTableTransformer.apply_xbrl_calculation_fixes].
+         """
+         # these guys could be params
+         factoids_to_agg = [
+@@ -5419,7 +5422,7 @@ class BalanceSheetLiabilitiesTableTransformer(Ferc1AbstractTableTransformer):
+         calculations and need to be distinguishable from each other.
+
+         Note: we should probably parameterize this and add it into the standard
+-        [`process_xbrl_metadata`][].
++        [`process_xbrl_metadata`][Ferc1AbstractTableTransformer.process_xbrl_metadata].
+         """
+         tbl_meta = super().convert_xbrl_metadata_json_to_df(xbrl_metadata_json)
+         facts_to_duplicate = [
+@@ -5492,7 +5495,7 @@ class BalanceSheetAssetsTableTransformer(Ferc1AbstractTableTransformer):
+         calculations and need to be distinguishable from each other.
+
+         Note: we should probably parameterize this and add it into the standard
+-        [`process_xbrl_metadata`][].
++        [`process_xbrl_metadata`][Ferc1AbstractTableTransformer.process_xbrl_metadata].
+         """
+         tbl_meta = super().convert_xbrl_metadata_json_to_df(xbrl_metadata_json)
+
+@@ -5541,7 +5544,7 @@ class IncomeStatementsTableTransformer(Ferc1AbstractTableTransformer):
+         """Perform default xbrl metadata processing plus adding a new xbrl_factoid.
+
+         Note: we should probably parameterize this and add it into the standard
+-        [`process_xbrl_metadata`][].
++        [`process_xbrl_metadata`][Ferc1AbstractTableTransformer.process_xbrl_metadata].
+         """
+         tbl_meta = super().convert_xbrl_metadata_json_to_df(xbrl_metadata_json)
+         facts_to_add = {
+@@ -6369,7 +6372,7 @@ class OperatingExpensesTableTransformer(Ferc1AbstractTableTransformer):
+         """Default XBRL metadata processing and add a DBF-only xblr factoid.
+
+         Note: we should probably parameterize this and add it into the standard
+-        [`process_xbrl_metadata`][].
++        [`process_xbrl_metadata`][Ferc1AbstractTableTransformer.process_xbrl_metadata].
+         """
+         tbl_meta = super().convert_xbrl_metadata_json_to_df(xbrl_metadata_json)
+
+@@ -6501,8 +6504,9 @@ class CashFlowsTableTransformer(Ferc1AbstractTableTransformer):
+     def targeted_drop_duplicates(self, df):
+         """Drop one duplicate record from 2020, utility_id_ferc1 2037.
+
+-        Note: This step could be avoided if we employed a [`drop_invalid_rows`][]
+-        transform step with `required_valid_cols = ["amount"]`
++        Note: This step could be avoided if we employed a
++        [`drop_invalid_rows`][pudl.transform.classes.drop_invalid_rows] transform step
++        with `required_valid_cols = ["amount"]`
+         """
+         dupe_mask = (
+             (df.utility_id_ferc1 == 237)
+@@ -6743,7 +6747,7 @@ def ferc1_transform_asset_factory(
+             upstream dependencies match `table_name` but whose asset key must not
+             collide with the real `table_name` asset.
+
+-    Return:
++    Returns:
+         An asset for the clean table.
+     """
+     ins: Mapping[str, AssetIn] = {}
+@@ -7331,8 +7335,9 @@ def make_xbrl_factoid_dimensions_explicit(
+     remain null.
+
+     Args:
+-        calculation_components: a table of calculation component records which have had
+-            some manual calculation fixes applied.
++        df_w_xbrl_factoid: a table with `table_name` and `xbrl_factoid` columns whose
++            dimensions should be filled in. Typically calculation component records which
++            have had some manual calculation fixes applied.
+         table_dimensions_ferc1: table with all observed values of
+             [`other_dimensions`][] for each `table_name` and `xbrl_factoid`
+         dimensions: list of dimension columns to check.
+diff --git a/src/pudl/transform/ferc714.py b/src/pudl/transform/ferc714.py
+index ab06f54dc9..cd648fbe3b 100644
+--- a/src/pudl/transform/ferc714.py
++++ b/src/pudl/transform/ferc714.py
+@@ -390,7 +390,7 @@ def _assign_respondent_id_ferc714(
+     Args:
+         df: the input table with the native respondent ID column.
+         source: the lower-case string name of the source of the FERC714 data. Either csv
+-        or xbrl.
++            or xbrl.
+
+     Returns:
+         an augmented version of the input `df` with a new column that replaces
+@@ -913,7 +913,8 @@ class HourlyPlanningAreaDemand:
+
+         Args:
+             instant_xbrl: table representing XBRL instant facts.
+-            raw_xbrl_duration: table representing XBRL duration facts.
++            duration_xbrl: table representing XBRL duration facts.
++            table_name: name of the table being transformed. Not currently used.
+
+         Returns:
+             A unified table combining the XBRL duration and instant facts, if both types
+diff --git a/src/pudl/transform/ferceqr.py b/src/pudl/transform/ferceqr.py
+index 9e62f1c667..6ffc6bbc0b 100644
+--- a/src/pudl/transform/ferceqr.py
++++ b/src/pudl/transform/ferceqr.py
+@@ -638,7 +638,7 @@ def ferceqr_pipeline_diagnostics(
+     other schema check failures).
+
+     Depending on *all* partitions of several partitioned upstream assets via
+-    [`dagster.AllPartitionMapping`][] means materializing this asset re-scans
++    `dagster.AllPartitionMapping` means materializing this asset re-scans
+     the full history already recorded in this Dagster instance's event log each
+     time -- cheap, since it only reads metadata, never the underlying Parquet
+     data.
+diff --git a/src/pudl/transform/nrelatb.py b/src/pudl/transform/nrelatb.py
+index b50943322a..ca74f53d2e 100644
+--- a/src/pudl/transform/nrelatb.py
++++ b/src/pudl/transform/nrelatb.py
+@@ -119,11 +119,11 @@ def transform_unstack(
+ ) -> pd.DataFrame:
+     """Generic unstacking function to convert ATB data from a skinny to wider format.
+
+-    This function applies `pandas.unstack` to a subset of values
++    This function applies [`pandas.DataFrame.unstack`][] to a subset of values
+     for `core_metric_parameter` (via [`TableUnstacker.core_metric_parameters`][])
+     with different primary keys (via [`TableUnstacker.idx`][]). If the set of given
+     `core_metric_parameters` result in non-unique values for the primary keys,
+-    `pandas.unstack` will raise an error.
++    [`pandas.DataFrame.unstack`][] will raise an error.
+
+     """
+     nrelatb_unstacked = (
+@@ -390,7 +390,7 @@ def _core_nrelatb__transform_start(raw_nrelatb__data):
+     for params in [params_rename, params_unstacker]:
+         if param_differences := params_found.symmetric_difference(params):
+             raise AssertionError(
+-                "Found different parameters in the NREL ``core_metric_parameter`` column "
++                "Found different parameters in the NREL `core_metric_parameter` column "
+                 "compared to the params in the TableUnstackers or core_metric_parameters_rename:\n"
+                 f"{param_differences=}"
+             )
+diff --git a/src/pudl/transform/params/__init__.py b/src/pudl/transform/params/__init__.py
+index c89cde77fb..bc3257bee4 100644
+--- a/src/pudl/transform/params/__init__.py
++++ b/src/pudl/transform/params/__init__.py
+@@ -9,7 +9,7 @@ This dictionary is a nested data structure with 2 or 3 levels of keys:
+ * The second level has keys that are the names of transform functions (e.g.
+   `convert_units`).
+ * In the case of transform functions that operate on a single column and implement the
+-  [`pudl.transform.classes.ColumnTransformFunc`][] `Protocol` the third level
++  [`pudl.transform.classes.ColumnTransformFunc`][] [`Protocol`][typing.Protocol] the third level
+   of keys is the name of the column the transform should be applied to.
+
+ The leaves of this tree structure are dictionaries of keyword arguments used to
+diff --git a/src/pudl/transform/phmsagas.py b/src/pudl/transform/phmsagas.py
+index bbbb895127..7b82b07ddb 100644
+--- a/src/pudl/transform/phmsagas.py
++++ b/src/pudl/transform/phmsagas.py
+@@ -454,8 +454,8 @@ def core_phmsagas__yearly_distribution_operators(
+     * Standardize phone and fax numbers.
+
+     Args:
+-        raw_phmsagas__yearly_distribution: The raw `raw_phmsagas__yearly_distribution`
+-            dataframe.
++        _core_phmsagas__yearly_distribution: The cleaned distribution data that this
++            table is derived from.
+
+     Returns:
+         Transformed `core_phmsagas__yearly_distribution_operators` dataframe.
+diff --git a/src/pudl/validate/__init__.py b/src/pudl/validate/__init__.py
+index 14e72ce20a..786b38c073 100644
+--- a/src/pudl/validate/__init__.py
++++ b/src/pudl/validate/__init__.py
+@@ -6,8 +6,10 @@ validation framework and approach:
+ * [`pudl.validate.dbt`][] -- wrappers around dbt invocations for custom behavior
+ * [`pudl.validate.quality`][] -- bespoke data quality checking utilities
+
+-Submodules are exported here so callers can use the namespace-qualified idiom::
++Submodules are exported here so callers can use the namespace-qualified idiom:
+
+-    from pudl.validate import quality as pv
+-    pv.no_null_rows(df)
++```python
++from pudl.validate import quality as pv
++pv.no_null_rows(df)
++```
+ """
+diff --git a/src/pudl/validate/quality.py b/src/pudl/validate/quality.py
+index 808f70f58c..4fc5423e31 100644
+--- a/src/pudl/validate/quality.py
++++ b/src/pudl/validate/quality.py
+@@ -46,7 +46,7 @@ def no_null_rows(
+
+     Raises:
+         ExcessiveNullRowsError: If the fraction of NA values in any row is greater than
+-        `max_null_fraction`.
++            `max_null_fraction`.
+     """
+     if cols == "all":
+         cols = list(df.columns)
+diff --git a/src/pudl/workspace/datastore.py b/src/pudl/workspace/datastore.py
+index 795869ae92..3d9cbffba1 100644
+--- a/src/pudl/workspace/datastore.py
++++ b/src/pudl/workspace/datastore.py
+@@ -408,17 +408,15 @@ class Datastore:
+         Requires at least one of local_cache_path or cloud_cache_path to be provided.
+
+         Args:
+-            local_cache_path: if provided,
+-                [`UPathCache`][pudl.workspace.resource_cache.UPathCache] pointed at
+-                Zenodo archives stored in this directory will be used with this
+-                Datastore. Can
++            local_cache_path: if provided, [`UPathCache`][] pointed at Zenodo
++                archives stored in this directory will be used with this Datastore. Can
+                 be: a local Path object, a string describing a local path, a file://
+                 URL, or a UPath object with file:// scheme.
+             cloud_cache_path: if provided, retrieve data from cloud object storage
+-                using [`UPathCache`][pudl.workspace.resource_cache.UPathCache] with the
+-                provided storage path. Can be: a string describing a s3:// or gs:// URL
+-                or a UPath object with s3 or gs scheme. The path is expected to have the
+-                format: {gs,s3}://bucket[/path_prefix]
++                using [`UPathCache`][] with the provided storage path. Can be: a
++                string describing a s3:// or gs:// URL or a UPath object with s3 or gs
++                scheme. The path is expected to have the format:
++                {gs,s3}://bucket[/path_prefix]
+             timeout: connection timeouts (in seconds) to use when connecting to Zenodo
+                 servers.
+             zenodo_dois: canonical DOI settings to use when resolving dataset
+diff --git a/tests/pipeline/ferceqr_test.py b/tests/pipeline/ferceqr_test.py
+index dffab77373..aab765cf7c 100644
+--- a/tests/pipeline/ferceqr_test.py
++++ b/tests/pipeline/ferceqr_test.py
+@@ -7,10 +7,11 @@ from `$PUDL_FERCEQR_ARCHIVE_PATH` (required to be a local directory, for testing
+ are not gated behind `--live-pudl-output` — the point is to produce and validate the
+ outputs from scratch.
+
+-Run explicitly::
+-
+-    pixi run pytest --no-cov -s tests/pipeline/ferceqr_test.py -v
++Run explicitly:
+
++```bash
++pixi run pytest --no-cov -s tests/pipeline/ferceqr_test.py -v
++```
+ """
+
+ import json
+diff --git a/tests/unit/dagster/asset_checks_test.py b/tests/unit/dagster/asset_checks_test.py
+index 52f7e05881..50ad1c79f5 100644
+--- a/tests/unit/dagster/asset_checks_test.py
++++ b/tests/unit/dagster/asset_checks_test.py
+@@ -14,11 +14,13 @@ The factory stores this in a local variable (`asset_type`) and uses it directly
+ the annotation, which requires a `# type: ignore[valid-type]` comment to silence the
+ static type checker.
+
+-The tempting "cleanup" is to replace that computed annotation with a tidy static union::
++The tempting "cleanup" is to replace that computed annotation with a tidy static union:
+
+-    def pandera_schema_check(
+-        asset_value: pl.LazyFrame | gpd.GeoDataFrame | ParquetData,  # looks fine!
+-    ) -> dg.AssetCheckResult:
++```python
++def pandera_schema_check(
++    asset_value: pl.LazyFrame | gpd.GeoDataFrame | ParquetData,  # looks fine!
++) -> dg.AssetCheckResult:
++```
+
+ This satisfies the type checker and removes the `type: ignore`, but it silently breaks
+ every generated check: Dagster sees the union and can no longer determine the correct IO
+diff --git a/tests/unit/scripts/scripts_conventions_test.py b/tests/unit/scripts/scripts_conventions_test.py
+index 08e0427780..7d48b0c80b 100644
+--- a/tests/unit/scripts/scripts_conventions_test.py
++++ b/tests/unit/scripts/scripts_conventions_test.py
+@@ -51,6 +51,6 @@ def test_scripts_call_main_in_module_launcher():
+         path for path in _script_files() if not _MAIN_BLOCK.search(path.read_text())
+     ]
+     assert not violations, (
+-        'CLI scripts missing ``if __name__ == "__main__": main()``:\n'
++        'CLI scripts missing `if __name__ == "__main__": main()`:\n'
+         + "\n".join(f"  {v.relative_to(_SRC_PUDL.parent.parent)}" for v in violations)
+     )
+diff --git a/tests/unit/transform/classes_test.py b/tests/unit/transform/classes_test.py
+index d917c0aeba..f180cb52eb 100644
+--- a/tests/unit/transform/classes_test.py
++++ b/tests/unit/transform/classes_test.py
+@@ -1407,7 +1407,7 @@ def test_strip_non_numeric():
+
+
+ def test_null_strip_non_numeric_values():
+-    """Test whether :func:`strip_non_numeric_values` nulls non-numeric values."""
++    """Test whether `strip_non_numeric_values` nulls non-numeric values."""
+     col = pd.Series([" FERC Lic. Proj. No.", "N/A", pd.NA, np.nan, "BAD"])
+     out_col = strip_non_numeric_values(col)
+     if not out_col.isnull().all():
+diff --git a/tests/unit/transform/eia_test.py b/tests/unit/transform/eia_test.py
+index 9f4b9b8bc5..d1aeb74ab6 100644
+--- a/tests/unit/transform/eia_test.py
++++ b/tests/unit/transform/eia_test.py
+@@ -141,7 +141,7 @@ def test_occurrence_consistency_tiebreak_is_alphabetical():
+     plant_id_eia=50973/generator_id="GN27" reported `prime_mover_code` as "CA" in one
+     source table and "ST" in another for report_date 2011-01-01, tied 1-1.
+     `occurrence_consistency` should always resolve such ties to the alphabetically
+-    first value, per :ref:`entity_resolution`.
++    first value, per the entity resolution methodology docs.
+
+     To prove the winner tracks the *value* rather than some incidental artifact of row
+     order, we run the same tied entities twice: once with the original codes, and once

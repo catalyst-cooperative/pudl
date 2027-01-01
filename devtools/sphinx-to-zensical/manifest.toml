@@ -1,0 +1,48 @@
+# What the conversion starts from, and which files were written by hand.
+
+# The last commit before the conversion, where the docs are still RST.
+base = "8ef54045cd36" # pragma: allowlist secret
+# The commit to take hand-written files from. They have to include everything that changed in
+# `base`: either a conversion of it, or the commit made after `convert --merge-only`.
+design = "38f052666926" # pragma: allowlist secret
+
+# Hand-written files. If the source hasn't changed one since `base`, it's copied from `design`.
+# Otherwise the two sets of changes are merged. Everything that isn't listed here is converted
+# by the scripts, and then corrected by the patches in fixups/. A path ending in "/" is a folder.
+hand_written = [
+    ".env.example",
+    ".gitattributes",
+    ".gitignore",
+    ".github/",
+    ".markdownlint.yaml",
+    ".pre-commit-config.yaml",
+    ".taplo.toml",
+    "AGENTS.md",
+    "docs/.gitignore",
+    "docs/_static/",
+    "docs/_templates/",
+    "docs/conf.py",
+    "docs/overrides/",
+    "pixi.lock",
+    "pyproject.toml",
+    "zensical.toml",
+    # The code that generates pages, and the layout of those pages
+    "docs/templates/citations_media_page.md.jinja",
+    "docs/templates/codemetadata.md.jinja",
+    "docs/templates/data_source_parent.md.jinja",
+    "docs/templates/download_links.md.jinja",
+    "docs/templates/ferc_schedules_accounts.md.jinja",
+    "docs/templates/package.md.jinja",
+    "docs/templates/resource.md.jinja",
+    "docs/templates/usage_warnings.md.jinja",
+    "src/pudl/docs/",
+    "src/pudl/metadata/templates/",
+    "tests/unit/deploy/",
+    "tests/unit/docs/",
+    # Other code that had to change
+    "src/pudl/deploy/zenodo_metadata.py",
+    "src/pudl/metadata/classes.py",
+    "src/pudl/scripts/zenodo_data_release.py",
+    # The instructions for working on the docs were rewritten.
+    "docs/dev/build_docs.md",
+]

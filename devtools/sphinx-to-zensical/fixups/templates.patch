@@ -1,0 +1,110 @@
+diff --git a/docs/templates/censusdp1tract_child.md.jinja b/docs/templates/censusdp1tract_child.md.jinja
+index 00284f4668..9a427b573f 100644
+--- a/docs/templates/censusdp1tract_child.md.jinja
++++ b/docs/templates/censusdp1tract_child.md.jinja
+@@ -38,7 +38,7 @@ for the 2010 data. As a result we have not updated this dataset since its initia
+ integration into PUDL in 2020.
+
+ For more extensive and up-to-date US Census data, check out the list of available
+-[Census APIs](https: //www.census.gov/data/developers/data-sets.html).
++[Census APIs](https://www.census.gov/data/developers/data-sets.html).
+
+ {% endblock %}
+
+@@ -65,3 +65,5 @@ GeoDatabase](https://en.wikipedia.org/wiki/Geodatabase_(Esri)).
+     and demographics, you should go directly to canonical US Census data sources.
+
+ {% endblock %}
++
++{% block transform_module %}pudl.output.censusdp1tract{% endblock %}
+diff --git a/docs/templates/eia861_child.md.jinja b/docs/templates/eia861_child.md.jinja
+index 0f6d51cbc8..78ebd71d04 100644
+--- a/docs/templates/eia861_child.md.jinja
++++ b/docs/templates/eia861_child.md.jinja
+@@ -31,7 +31,7 @@ details, see the [official EIA-861 page]({{ source.path }}).
+ {% block availability %}
+
+ PUDL incorporates annual EIA-861 data starting from 2001 onward. There is also a less
+-detailed monthly [Form EIA-861M](https: //www.eia.gov/electricity/data/eia861m /) that
++detailed monthly [Form EIA-861M](https://www.eia.gov/electricity/data/eia861m/) that
+ is not incorporated into PUDL.
+
+ {% endblock %}
+@@ -120,7 +120,7 @@ constraints enabled on the EIA-861 tables.
+ ### 2019 short form { #short-form }
+
+ In 2019 the data collected from the short form was incorporated into the other published
+-tables rather than as a standalone [Short_Form]()####.xlsx (where #### is the year) as
++tables rather than as a standalone `Short_Form_####.xlsx` (where #### is the year) as
+ in other years. We haven't addressed this discrepancy yet; see details in issue #3654.
+
+ {% endblock %}
+diff --git a/docs/templates/epacamd_eia_child.md.jinja b/docs/templates/epacamd_eia_child.md.jinja
+index b094785f52..1c1ac28ea9 100644
+--- a/docs/templates/epacamd_eia_child.md.jinja
++++ b/docs/templates/epacamd_eia_child.md.jinja
+@@ -145,3 +145,5 @@ performed first. The CAMD copy of the file has seen no updates since October 202
+ Catalyst has made no additions to our forked copy of the file.
+
+ {% endblock %}
++
++{% block transform_module %}pudl.dagster.assets.core.glue{% endblock %}
+diff --git a/docs/templates/ferc714_child.md.jinja b/docs/templates/ferc714_child.md.jinja
+index 466631dab5..32c1070e7e 100644
+--- a/docs/templates/ferc714_child.md.jinja
++++ b/docs/templates/ferc714_child.md.jinja
+@@ -108,7 +108,7 @@ to compare the reported data across time, we've also compiled historical service
+ territory maps for the respondents based on data reported in
+ [EIA Form 861 – Annual Electric Power Industry Report](eia861.md). However, it's not
+ always easy to identify which EIA utility or balancing authority corresponds to a
+-FERC-714 respondent. See the `pudl.output.ferc714.Respondent` class for some tooling
++FERC-714 respondent. See the `Respondent` class in `pudl.output.ferc714` for some tooling
+ that we've built to address this issue. Other code that underlies this work can be found
+ in [`pudl.analysis.service_territory`][] and [`pudl.analysis.spatial`][].
+
+diff --git a/docs/templates/nrelatb_child.md.jinja b/docs/templates/nrelatb_child.md.jinja
+index 7e349d5317..6bc8cd250e 100644
+--- a/docs/templates/nrelatb_child.md.jinja
++++ b/docs/templates/nrelatb_child.md.jinja
+@@ -51,7 +51,7 @@ documentation about how they've developed the ATB projections.
+ NREL has been publishing ATB in several formats: excel workbooks, CSV files, Tableau
+ workbooks as well and parquet files. PUDL processes and republishes the parquet files,
+ but if you'd like to explore any of the other formats they are easy to access on the
+-[ATB site](https://atb.nrel.gov). You can also access all of the formats on our [Zenodo
++[ATB site](https://atb.nlr.gov). You can also access all of the formats on our [Zenodo
+ archive of raw NREL ATB data](https://zenodo.org/records/15772175).
+
+ The workbooks are formatted well for exploring the data manually. The CSV and parquet
+@@ -61,7 +61,7 @@ string which indicates what type of data is being reported in the `value` column
+ reformats this skinny table into four wider tables.
+
+ NREL also publishes extensive
+-[documentation](https://atb.nrel.gov/electricity/2024/about). If there are any questions
++[documentation](https://atb.nlr.gov/electricity/2024/about). If there are any questions
+ about their methodology or terms or variables, their documentation is a great place to
+ start.
+
+diff --git a/docs/templates/phmsagas_child.md.jinja b/docs/templates/phmsagas_child.md.jinja
+index 52d7823cfb..ca53416e83 100644
+--- a/docs/templates/phmsagas_child.md.jinja
++++ b/docs/templates/phmsagas_child.md.jinja
+@@ -19,17 +19,13 @@ more details, see the [official PHMSA data page]({{ source.path }}).
+ Documentation for the gas distribution form:
+
+ {% for filename in download_paths if ('Distribution' in filename.stem.title()) %}
+-
+-- [{{ filename.stem.title()}} (PDF/TXT)]({{ filename }})
+-
++- [{{ filename.stem.title() }} (PDF/TXT)]({{ filename | string | urlencode }})
+ {% endfor %}
+
+ Documentation for the gas transmission and gathering form:
+
+ {% for filename in download_paths if ('Transmission' in filename.stem.title()) %}
+-
+-- [{{ filename.stem.title()}} (PDF/TXT)]({{ filename }})
+-
++- [{{ filename.stem.title() }} (PDF/TXT)]({{ filename | string | urlencode }})
+ {% endfor %}
+
+ {% endblock %}

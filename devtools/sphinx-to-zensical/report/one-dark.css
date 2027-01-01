@@ -1,0 +1,128 @@
+/* The darkest One Dark colors on top of marimo's dark theme, from dbt-distribution-ui. */
+.dark, .dark body, [data-theme="dark"] {
+  --background: #0e1013;
+  --foreground: #c5cbd6;
+  --card: #181b20;
+  --card-foreground: #c5cbd6;
+  --popover: #181b20;
+  --popover-foreground: #c5cbd6;
+  --muted: #181b20;
+  --muted-foreground: #8b929f;
+  --border: #282c34;
+  --input: #3b424e;
+  --primary: #4fa6ed;
+  --primary-foreground: #0e1013;
+  --secondary: #1f2329;
+  --secondary-foreground: #c5cbd6;
+  --accent: #282c34;
+  --accent-foreground: #eceff4;
+  --ring: #4fa6ed;
+}
+:root {
+  --marimo-heading-font: "PT Sans", sans-serif;
+  /* What a difference means. These match the charts. */
+  --gap: #d9662a;
+  --fixed: #6d9e4d;
+  --edited: #3b8fd9;
+  --form: #6f7888;
+}
+.markdown { overflow-wrap: anywhere; }
+.markdown h2 {
+  margin-top: 2em;
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid var(--border);
+}
+.markdown a { color: var(--primary); }
+
+/* Headline numbers */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+.tile {
+  padding: 14px 18px;
+  border-radius: 8px;
+  background: var(--card);
+}
+.tile b {
+  display: block;
+  color: var(--accent-foreground);
+  font-size: 30px;
+  line-height: 1.25;
+}
+.tile span { color: var(--muted-foreground); font-size: 14px; }
+
+/* Sections that open */
+.report details {
+  margin: 6px 0;
+  border-left: 3px solid var(--border);
+  border-radius: 4px;
+  background: var(--card);
+}
+.report details details { background: #14171b; }
+.report details details details { background: #101216; }
+.report summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 8px 14px;
+  color: var(--accent-foreground);
+  font-weight: 600;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.report summary::before { content: "▸"; color: var(--muted-foreground); }
+.report details[open] > summary::before { content: "▾"; }
+.report summary:hover { background: var(--accent); }
+.report summary small { color: var(--muted-foreground); font-weight: 400; }
+.report .body { padding: 2px 14px 12px; }
+.report .body > p { margin: 6px 0; }
+.report .gap { border-left-color: var(--gap); }
+.report .fixed { border-left-color: var(--fixed); }
+.report .edited { border-left-color: var(--edited); }
+.report .form { border-left-color: var(--form); }
+
+.tag {
+  padding: 1px 8px;
+  border: 1px solid var(--tag, var(--form));
+  border-radius: 10px;
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.tag.gap { --tag: var(--gap); }
+.tag.fixed { --tag: var(--fixed); }
+.tag.edited { --tag: var(--edited); }
+
+/* Old and new text side by side */
+.report .diff {
+  width: 100%;
+  margin: 8px 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.report .diff th {
+  padding: 4px 8px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  text-align: left;
+}
+.report .diff td {
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  font: 12px/1.5 ui-monospace, "Fira Mono", monospace;
+  vertical-align: top;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.report .diff td > div { max-height: 320px; overflow: auto; }
+.report del { background: #4c2329; color: #f3b4b9; text-decoration: none; }
+.report ins { background: #26402a; color: #b9e0a5; text-decoration: none; }
+.report code { overflow-wrap: anywhere; }
+
+/* Tables in Markdown */
+.markdown table :is(th, td) { text-align: left !important; vertical-align: top; }
+.markdown table tr { background: transparent !important; }

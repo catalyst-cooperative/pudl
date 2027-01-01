@@ -1,0 +1,132 @@
+# What the move to Zensical left to do. The report shows these, and each could become an issue.
+# stage: "merge" (before merging), "decide" (needs an answer from someone), "later" (technical debt)
+
+[[item]]
+stage = "merge"
+title = "Bring the branch up to date with the PRs it was built on"
+why = """`sphinx-to-zensical` starts from a snapshot of the FERC metadata PRs taken on December 24, plus the draft `docs-subpackage` PR (#5684). \
+Since then `agent-skill-sync`, `data-source-table-groups`, `ferc-metadata` and `ferc-metadata-skill` have gained commits that edit the docs in RST. \
+Five other branches have docs edits that are staged but not committed."""
+done = "Those PRs are merged, this branch is rebased on them, and their docs edits are converted. Rerunning the conversion does most of it. See the README in `devtools/sphinx-to-zensical/`."
+
+[[item]]
+stage = "merge"
+title = "Run the changed GitHub workflows"
+why = "The docs deployment and the Zenodo data release were changed, but neither has run. The deploy workflow has a manual preview option that publishes to `/pudl/en/zensical-preview/` without touching the live docs. It needs the branch to be on GitHub."
+done = "A preview has been deployed and checked, and the Zenodo release notes have been generated from the new HTML in a sandbox release."
+
+[[item]]
+stage = "merge"
+title = "Try the version picker with real versions"
+why = "It has only ever run against a local build. Versions published earlier keep their Sphinx pages and Sphinx's own picker."
+done = "Switching between `latest`, `stable` and an older release works in both directions on the deployed site."
+
+[[item]]
+stage = "merge"
+title = "Check Markdown descriptions everywhere they're shown"
+why = "Table and column descriptions used to contain RST and now contain Markdown. They're also published in Parquet metadata and `datapackage.json`, and shown by the PUDL data viewer."
+done = "The data viewer shows them properly, or has an issue to do so."
+
+[[item]]
+stage = "merge"
+title = "Update the PUDL agent skill"
+why = "One of its links is to a hashed `_downloads/` address, which no longer exists. It also describes the old layout of table descriptions (\"Usage Warnings\", \"Additional Details\", \"Primary key:\")."
+done = "The skill in `agent-skills` matches the new site and is released along with it."
+
+[[item]]
+stage = "merge"
+title = "Fix two small mistakes in the text"
+why = """`docs/dev/run_the_etl.md` has a stray backtick where a link to the Dagster UI docs should be. The link was already broken in RST. \
+The description of the EPA CAMD to EIA crosswalk lost the "EPA" in "EPA Hourly Continuous Emission Monitoring System"."""
+done = "Both are corrected."
+
+[[item]]
+stage = "merge"
+title = "Finish the housekeeping"
+why = "The commits are unsigned, the release note has no PR number, and the pipeline and data validation tests haven't run on this branch. Those need a full ETL, which the merge queue does."
+done = "The commits are signed, the PR number is in the release note, and the merge queue passes."
+
+[[item]]
+stage = "decide"
+title = "Make `pudl-metadata-wizard` public, or say that it's internal"
+why = "The metadata guide links to it twice. The repo is private, so contributors outside Catalyst get a 404."
+done = "The repo is public, or the guide says it's for Catalyst members."
+
+[[item]]
+stage = "decide"
+title = "Check the link to the Community Contributions board"
+why = "`managing_external_contributions.md` links to GitHub project 19. The link checker gets a 404, which may only mean that it's private."
+done = "Someone with access has confirmed that the intended readers can open it."
+
+[[item]]
+stage = "decide"
+title = "Replace the address for Vibrant Clean Energy"
+why = "`vibrantcleanenergy.com` was down on December 27, and we still list it as that contributor's home page in `src/pudl/metadata/constants.py`."
+done = "The contributor has an address that works, or none."
+
+[[item]]
+stage = "later"
+title = "Show inherited docstrings on subclasses"
+why = "Sphinx repeated a parent class's docstring on every subclass. Zensical leaves it out, mostly for attributes such as `table_id` and `data_source`. The text is still on the parent class."
+done = "An extension for mkdocstrings restores them, or we've decided we don't need them."
+
+[[item]]
+stage = "later"
+title = "Fix docstring links that resolve to the wrong place"
+why = """With `scoped_crossrefs`, a name in a docstring is looked up near the docstring first. Table names in `pudl.transform` now lead to the Python function of the same name, instead of the data dictionary. \
+Names such as `dagster.IOManager` are looked for in `pudl.dagster`, so those links are plain code for now, along with nine to `build_foreign_keys`."""
+done = "Table names link to the data dictionary, and the 16 lost links are back. That could mean turning off `scoped_crossrefs` and writing longer names."
+
+[[item]]
+stage = "later"
+title = "Reduce how much we depend on the theme's internals"
+why = "Four customizations rely on class names and markup that Zensical could change: the colors and layout (`custom.css`, 150 lines), the version picker (57 lines), the button that enlarges diagrams (122 lines), and the icons in the header. Nothing tests them automatically."
+done = "Each is replaced by a built-in feature where one exists, and a simple browser test covers the rest."
+
+[[item]]
+stage = "later"
+title = "Stop reading Zenodo release notes from the site's HTML"
+why = "`pudl.deploy.zenodo_metadata` extracts them from the built `release_notes.html`. That was also true with Sphinx, but a theme update could now break a data release."
+done = "The release notes are rendered from Markdown directly, or a test fails when the page's structure changes."
+
+[[item]]
+stage = "later"
+title = "Keep up with Zensical while it's in beta"
+why = "We build with 0.1.7 and allow any later version, so a weekly lockfile update can bring changes to the site. Versioning, BibTeX and plugins that generate pages are missing today, and a new Markdown parser is planned."
+done = "Someone reads the changelog when the version changes, and we revisit our workarounds once those features arrive."
+
+[[item]]
+stage = "later"
+title = "Move our page generators into Zensical"
+why = "The data dictionary, data source and FERC pages are written to `docs/` by `pudl.docs.build` before Zensical runs, because it has no way to generate pages yet. Its live preview therefore doesn't notice metadata changes until they're generated again."
+done = "The generators are a Zensical module. This depends on its planned module system."
+
+[[item]]
+stage = "later"
+title = "Check metadata for text that Markdown would misread"
+why = "Stray underscores, asterisks, braces and angle brackets in a description can disappear or change the formatting. A line that starts with a year and a period turns into a numbered list. The strict build doesn't catch these."
+done = "A unit test checks all table and column descriptions. `devtools/sphinx-to-zensical/check/` has scanners to start from."
+
+[[item]]
+stage = "later"
+title = "Remove the redirects for old addresses"
+why = "`pudl.docs.legacy_urls` adds a redirect for every old API page and a second copy of every Markdown page. It only exists to keep addresses from the Sphinx site working."
+done = "The old addresses are rarely used, and the module is deleted."
+
+[[item]]
+stage = "later"
+title = "Find out whether the docs build without a network"
+why = "The strict build downloads the link inventories of 16 other projects. Sphinx had a setting to skip that (`PUDL_DOCS_DISABLE_INTERSPHINX`), for sandboxed agents. The new build has none, and what happens offline hasn't been confirmed."
+done = "The build works offline, or `AGENTS.md` says that it needs a network."
+
+[[item]]
+stage = "later"
+title = "Add `mdformat` to the Pixi environment"
+why = "The version of `mdformat-mkdocs` we need wasn't on conda-forge in December 2026, so it only runs as a pre-commit hook, and editors can't use it."
+done = "`mdformat` and its plugins are Pixi dependencies."
+
+[[item]]
+stage = "later"
+title = "Remove old versions from the published site"
+why = "This isn't caused by the conversion, but the GitHub Pages site is 3.6 GB. GitHub's documented limit is 1 GB. Deployments take up to 6 of the 10 minutes they're allowed, and each version adds about 0.2 GB."
+done = "Old versions are removed or archived, and there's a rule for how many to keep."

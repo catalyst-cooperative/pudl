@@ -1,0 +1,5 @@
+# These scripts will be deleted after the conversion, so only check for real errors.
+extend = "../../pyproject.toml"
+
+[lint]
+select = ["E9", "F", "I"]

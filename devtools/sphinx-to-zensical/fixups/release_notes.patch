@@ -1,0 +1,162 @@
+diff --git a/docs/release_notes.md b/docs/release_notes.md
+index d352846c05..8a38b4d409 100644
+--- a/docs/release_notes.md
++++ b/docs/release_notes.md
+@@ -38,6 +38,16 @@
+
+ ### Documentation
+
++- Converted all of the documentation from reStructuredText to Markdown, including the
++    docstrings and the table and column descriptions, and switched from Sphinx to
++    [Zensical](https://zensical.org) for building it. A full build now takes under a
++    minute instead of more than three. Page addresses and links to individual tables
++    haven't changed. Every page is also published as Markdown, with an `.md` extension
++    in place of `.html`, and listed in `llms.txt`. The descriptions in the
++    `datapackage.json` descriptors and the Parquet file metadata now contain Markdown
++    rather than reStructuredText. See
++    [Building the documentation](dev/build_docs.md) and issue
++    [agent-skills#92](https://github.com/catalyst-cooperative/agent-skills/issues/92).
+ - Pointed the table links in the
+     [FERC Form 1 data dictionary](data_dictionaries/ferc1_db.md) at the current PUDL
+     Data Viewer table previews, and removed the note saying they were not working. See
+@@ -355,9 +365,8 @@ See below for details.
+
+ #### EIA API Bulk Electricity Data
+
+-- Updated the [EIA API](data_sources/eiaapi.md) bulk electricity data through August
+-
+-    2026.ee issue #5742 and PR !5743.
++- Updated the [EIA API](data_sources/eiaapi.md) bulk electricity data through
++    August 2026. See issue #5742 and PR !5743.
+
+ #### EPA CEMS
+
+@@ -1082,6 +1091,8 @@ story.
+     extension, so tests query both build outputs through one API as PUDL moves toward
+     DuckDB. See PR !5538.
+
++<!-- markdownlint-disable MD024 -->
++
+ ### New Data Tests & Validations
+
+ - Add validation tests for `core_rus12__yearly_sources_and_distribution` and
+@@ -2383,7 +2394,7 @@ sub-issues listed in issue #4693 to track our progress.
+ #### NREL ATB for Electricity
+
+ Sadly, no update to [NREL's Annual Technology Baseline for
+-Electricity](https://atb.nrel.gov/electricity/2024/index) has been published for 2025.
++Electricity](https://atb.nlr.gov/electricity/2024/index) has been published for 2025.
+ Historically this dataset has been updated in the summer, and would be integrated into
+ PUDL's Q3 release. It seems as if it may have been quietly discontinued or at least
+ deprioritized. We will continue to check for updates and integrate them if they become
+@@ -3405,7 +3416,7 @@ datasets, whose final release will not happen until the fall.
+     Simultaneously, updated the `docs.dev.existing_data_updates` documentation to make
+     it easier to add future years of data. See #3706 and !3719.
+ - Updated NREL ATB data to include [error corrections in the 2024
+-    data](https://atb.nrel.gov/electricity/2024/errata). See #3777 and PR !3778.
++    data](https://atb.nlr.gov/electricity/2024/errata). See #3777 and PR !3778.
+
+ ### Data Cleaning
+
+@@ -3827,9 +3838,10 @@ and PR !2818.
+ - Fix metadata structures and pyarrow schema generation process so that all tables can
+     now be output as Parquet files. See issue #3102 and PR !3222.
+ - Made a description field mandatory for all instances of `Field` and `Resource`.
+-    Updated the [`pudl.metadata.fields.FIELD_METADATA`][] and :py:const:\`pudl.metadata.resources.RESOURCE_METADATA
+-    so that all of them have a description. This primarily affected :doc:\`data_sources/eia861
+-    tables. See #3224, !3283.
++    Updated the [`pudl.metadata.fields.FIELD_METADATA`][] and
++    [`pudl.metadata.resources.RESOURCE_METADATA`][] so that all of them have a
++    description. This primarily affected [EIA Form 861 -- Annual Electric Power Industry
++    Report](data_sources/eia861.md) tables. See #3224, !3283.
+ - Removed fields that are not used in any tables and removed the xfail from the
+     `test_defined_fields_are_used` test. #3224, !3283.
+
+@@ -4059,18 +4071,18 @@ directly from `pudl.sqlite`.
+         reports). See issues #1984, #2642 and PRs !2536, !2564, !2652. We haven't yet
+         done any integration of the Form 2 into the cleaned and normalized PUDL DB, but
+         the converted [FERC Form 2 is available on
+-        Datasette](https://data.catalyst.coop/ferc2) covering 1996-2020. Earlier years
++        Datasette](https://data.catalyst.coop) covering 1996-2020. Earlier years
+         (1991-1995) were distributed using a different binary format and we don't
+         currently have plans to extract them. From 2021 onward we are extracting the
+-        [FERC 2 from XBRL](https://data.catalyst.coop/ferc2_xbrl).
++        [FERC 2 from XBRL](https://data.catalyst.coop).
+     - Similarly !2595 converts the earlier years of FERC Form 6 (2000-2020) from DBF
+         to SQLite, describing the finances of oil pipeline companies. When the nightly
+         builds succeed, [FERC Form 6 will be available on
+-        Datasette](https://data.catalyst.coop/ferc6) as well.
++        Datasette](https://data.catalyst.coop) as well.
+     - !2734 converts the earlier years of FERC Form 60 (2006-2020) from DBF to SQLite.
+         Form 60 is a comprehensive financial and operating report submitted for
+         centralized service companies. [FERC Form 60 will also be available on
+-        Datasette](https://data.catalyst.coop/ferc6).
++        Datasette](https://data.catalyst.coop).
+
+ ### Data Cleaning
+
+@@ -4211,7 +4223,7 @@ directly from `pudl.sqlite`.
+     Zenodo](https://zenodo.org/record/7067367) but most of the work happened in the
+     [pudl-scrapers](https://github.com/catalyst-cooperative/pudl-scrapers) and
+     [pudl-zenodo-storage](https://github.com/catalyst-cooperative/pudl-zenodo-storage)
+-    repositories. See issue #catalyst-cooperative/pudl-zenodo-storage#29.
++    repositories. See issue catalyst-cooperative/pudl-zenodo-storage#29.
+
+ - Incorporated 2021 data from the
+     [EPA Hourly Continuous Emission Monitoring System (CEMS)](data_sources/epacems.md)
+@@ -4243,11 +4255,11 @@ directly from `pudl.sqlite`.
+
+ - Added the [EPACAMD-EIA Crosswalk](https://github.com/USEPA/camd-eia-crosswalk) to
+     the database. Previously, the crosswalk was a csv stored in `package_data/glue`, but
+-    now it has its own scraper catalyst-cooperative/pudl-scrapers!20, archiver,
+-    catalyst-cooperative/pudl-zenodo-storage!20 and place in the PUDL db. For now
+-    there's a `epacamd_eia` output table you can use to merge CEMS and EIA data yourself !1692.
+-    Eventually we'll work these crosswalk values into an output table combining CEMS and
+-    EIA.
++    now it has its own scraper catalyst-cooperative/pudl-scrapers!20,
++    archiver, catalyst-cooperative/pudl-zenodo-storage!20 and
++    place in the PUDL db. For now there's a `epacamd_eia` output table you can use to
++    merge CEMS and EIA data yourself !1692. Eventually we'll work these crosswalk values
++    into an output table combining CEMS and EIA.
+
+ - Integrated 2021 from the
+     [FERC Form 1 – Annual Report of Major Electric Utilities](data_sources/ferc1.md)
+@@ -4269,13 +4281,14 @@ directly from `pudl.sqlite`.
+     - Add `plant_in_service_ferc1` table !2025 & !2058
+
+ - Added all of the SQLite databases which we build from FERC's raw XBRL filings to our
+-    Datasette deployment. See !2095 & #2080. Browse the published data here:
++    Datasette deployment. See !2095 & #2080. Browse the published data
++    [here](https://data.catalyst.coop):
+
+-    - [FERC Form 1](https://data.catalyst.coop/ferc1_xbrl)
+-    - [FERC Form 2](https://data.catalyst.coop/ferc2_xbrl)
+-    - [FERC Form 6](https://data.catalyst.coop/ferc6_xbrl)
+-    - [FERC Form 60](https://data.catalyst.coop/ferc60_xbrl)
+-    - [FERC Form 714](https://data.catalyst.coop/ferc714_xbrl)
++    - FERC Form 1
++    - FERC Form 2
++    - FERC Form 6
++    - FERC Form 60
++    - FERC Form 714
+
+ ### Data Analysis
+
+@@ -4758,7 +4771,7 @@ methods of directly accessing already processed data:
+     required software environment for working with the data.
+ - [A repository of PUDL example
+     notebooks](https://github.com/catalyst-cooperative/pudl-examples)
+-- [A JupyterHub instance](https://catalyst-cooperative.pilot.2i2c.cloud/) hosted in
++- A JupyterHub instance hosted in
+     collaboration with [2i2c](https://2i2c.org)
+ - Browsable database access via [Datasette](https://datasette.io) at
+     <https://data.catalyst.coop>
+@@ -4778,8 +4791,7 @@ Users who still want to run the ETL themselves will need to set up the
+ ### Hourly Electricity Demand and Historical Utility Territories
+
+ With support from [GridLab](https://gridlab.org) and in collaboration with researchers
+-at Berkeley's [Center for Environmental Public
+-Policy](https://gspp.berkeley.edu/faculty-and-impact/centers/cepp), we did a bunch of
++at Berkeley's Center for Environmental Public Policy, we did a bunch of
+ work on spatially attributing hourly historical electricity demand. This work was
+ largely done by @ezwelty and @yashkumar1803 and included:

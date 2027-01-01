@@ -1,0 +1,270 @@
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index 050f8bdb8b..0740ead227 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -5,7 +5,7 @@ help making PUDL data as complete as possible.
+
+ <!-- --8<-- [start:after-intro] -->
+
+-> Already have a dataset in mind?
++> **Already have a dataset in mind?**
+ >
+ > If you **need data that's not in PUDL**, [open an
+ > issue](https://github.com/catalyst-cooperative/pudl/issues/new?assignees=&labels=new-data&projects=&template=new_dataset.md&title=)
+@@ -25,27 +25,27 @@ help making PUDL data as complete as possible.
+
+ 1. **All PRs, internal and external, will be reviewed by a human.**
+
+-- 🏃 We don’t want the code to grow faster than we can understand it.
+-- 🧹 This is particularly important for data cleaning and subtle domain-informed
+-    decision making.
++    - 🏃 We don’t want the code to grow faster than we can understand it.
++    - 🧹 This is particularly important for data cleaning and subtle domain-informed
++        decision making.
+
+-That means we need to optimize work for ease of human review:
++    That means we need to optimize work for ease of human review:
+
+-- 💞 Reviewers are humans - respect their time.
+-- Review is the bottleneck, so let's keep it going as smoothly as possible.
++    - 💞 Reviewers are humans - respect their time.
++    - Review is the bottleneck, so let's keep it going as smoothly as possible.
+
+ 2. **When reviewing and self-reviewing, make a human synthesis of the work - what
+     changed? Why? What did you learn?**
+
+-- 🏃 We need to make sure we understand what's going into the codebase.
+-- 🧹 We need to make sure domain-specific changes are well-considered.
++    - 🏃 We need to make sure we understand what's going into the codebase.
++    - 🧹 We need to make sure domain-specific changes are well-considered.
+
+ 3. **When making a PR with some LLM-generated content, briefly describe the usage of
+     LLMs so we know what to expect.** Examples:
+
+-- "I used an LLM to generate these tests, and cleaned them up by hand."
+-- "I talked through my plan with an LLM, revised it, and then had it implement the
+-    plan."
++    - "I used an LLM to generate these tests, and cleaned them up by hand."
++    - "I talked through my plan with an LLM, revised it, and then had it implement the
++        plan."
+
+ 4. **🗽In order to avoid vendor lock-in, we will reject additions to Catalyst LLM
+     tooling that require the use of one particular model or harness.** We will actively
+diff --git a/README.md b/README.md
+index 7dcdb60195..a064acb5f6 100644
+--- a/README.md
++++ b/README.md
+@@ -184,7 +184,7 @@ PUDL currently integrates data from:
+
+ - **NREL Annual Technology Baseline (ATB) for Electricity**:
+
+-    - [Source Docs](https://atb.nrel.gov/electricity/2024/data)
++    - [Source Docs](https://atb.nlr.gov/electricity/2024/data)
+     - [PUDL
+         Docs](https://docs.catalyst.coop/pudl/en/nightly/data_sources/nrelatb.html)
+
+@@ -196,7 +196,6 @@ PUDL currently integrates data from:
+
+ - **Vibrant Clean Energy Resource Adequacy Renewable Energy**:
+
+-    - [Source Docs](https://vibrantcleanenergy.com/products/datasets/)
+     - [PUDL
+         Docs](https://docs.catalyst.coop/pudl/en/nightly/data_sources/vcerare.html)
+
+@@ -367,7 +366,7 @@ for any purpose, so long as you give us credit for the work we've done.
+     [@CatalystCoop@mastodon.energy](https://mastodon.energy/@CatalystCoop)
+ - Follow us on BlueSky: [@catalyst.coop](https://bsky.app/profile/catalyst.coop)
+ - [Follow us on LinkedIn](https://www.linkedin.com/company/catalyst-cooperative/)
+-- [Follow us on HuggingFace](https://huggingface.co/catalystcooperative)
++- [Follow us on HuggingFace](https://huggingface.co/catalyst-cooperative)
+ - [Follow us on Kaggle](https://www.kaggle.com/catalystcooperative/)
+ - [Follow us on YouTube](https://youtube.com/@CatalystCooperative)
+ - [Join our
+diff --git a/docs/code_of_conduct.md b/docs/code_of_conduct.md
+index eb4b8fb6e5..0edb3edeb5 100644
+--- a/docs/code_of_conduct.md
++++ b/docs/code_of_conduct.md
+@@ -55,7 +55,7 @@ project may be further defined and clarified by project maintainers.
+ ## Enforcement
+
+ Instances of abusive, harassing, or otherwise unacceptable behavior may be
+-reported by contacting the project team at pudl@catalyst.coop. The project team
++reported by contacting the project team at <pudl@catalyst.coop>. The project team
+ will review and investigate all complaints, and will respond in a way that it
+ deems appropriate to the circumstances. The project team is obligated to
+ maintain confidentiality with regard to the reporter of an incident. Further
+@@ -68,4 +68,4 @@ members of the project's leadership.
+ ## Attribution
+
+ This Code of Conduct is adapted from the Contributor Covenant, version 1.4,
+-available at https://www.contributor-covenant.org/version/1/4/code-of-conduct/
++available at <https://www.contributor-covenant.org/version/1/4/code-of-conduct/>
+diff --git a/docs/data_dictionaries/ferc1_db.md b/docs/data_dictionaries/ferc1_db.md
+index b018227326..e7ebb0d241 100644
+--- a/docs/data_dictionaries/ferc1_db.md
++++ b/docs/data_dictionaries/ferc1_db.md
+@@ -12,4 +12,4 @@ tables and provided a short description of the contents of each table here.
+     - The "Freq" column indicates the reporting frequency -- A for Annual; Q for
+         Quarterly. A/Q if the data is reported both annually and quarterly.
+
+-{{ read_csv('ferc1_db.csv') }}
++{{ read_csv('ferc1_db.csv', keep_default_na=False) }}
+diff --git a/docs/dev/dev_setup.md b/docs/dev/dev_setup.md
+index 1c0885f30f..be914dac65 100644
+--- a/docs/dev/dev_setup.md
++++ b/docs/dev/dev_setup.md
+@@ -288,10 +288,10 @@ written in Rust.
+ - We also use [ruff to format our code](https://docs.astral.sh/ruff/formatter/). It
+     serves as a much faster drop-in replacement for longtime crowd favorite
+     [black](https://black.readthedocs.io/en/stable/)
+-- [doc8](https://github.com/PyCQA/doc8) , lints our documentation files, which are
+-    written in the reStructuredText format and built by
+-    [Sphinx](https://www.sphinx-doc.org/en/master/). This is the de-facto standard for
+-    Python documentation. The `doc8` tool checks for syntax errors and other formatting
++- [mdformat](https://mdformat.readthedocs.io/) and
++    [markdownlint](https://github.com/DavidAnson/markdownlint-cli2) format and lint our
++    documentation files, which are written in Markdown and built by
++    [Zensical](https://zensical.org). They check for syntax errors and other formatting
+     issues in the documentation source files under the `docs/` directory.
+ - [typos](https://github.com/crate-ci/typos) checks for typos in the committed files.
+     If you get an error, run `typos path/to/file`. Review all proposed corrections
+diff --git a/docs/dev/existing_data_updates.md b/docs/dev/existing_data_updates.md
+index 8267eeb512..3a09c60139 100644
+--- a/docs/dev/existing_data_updates.md
++++ b/docs/dev/existing_data_updates.md
+@@ -159,7 +159,7 @@ individual, problematic assets rather than the whole suite of tables from a sour
+
+     If you've created or removed any assets, you'll need to refresh the code location in
+     Dagster before materializing any assets. You can do this by clicking on the circular
+-    arrow in the upper left hand corner next to the text "Job in \<NAME OF JOB>".
++    arrow in the upper left hand corner next to the text `Job in <NAME OF JOB>`.
+
+ ### B. FERC Form 1
+
+@@ -205,7 +205,7 @@ rematerialize the assets until they load successfully.
+
+     As with the extract phase, if new Dagster assets are added to the pipeline, you'll
+     need to refresh the code location in Dagster by clicking on the circular arrow in
+-    the upper left hand corner next to the text "Job in \<NAME OF JOB>" before
++    the upper left hand corner next to the text `Job in <NAME OF JOB>` before
+     materializing the new assets.
+
+ ### B. FERC Form 1
+diff --git a/docs/dev/metadata.md b/docs/dev/metadata.md
+index acf3651d23..1424e3a83e 100644
+--- a/docs/dev/metadata.md
++++ b/docs/dev/metadata.md
+@@ -155,7 +155,8 @@ To make sense of hundreds of resources, structured resource-level metadata is cr
+ The following fields should be filled out for each new resource. You may wish to use
+ [one of the preview methods](#preview-methods) to guide your edits.
+
+-All the `_text` fields below take RST formatting -- use whitespace accordingly.
++All the `_text` fields below take Markdown formatting -- use whitespace accordingly. Put the
++names of other tables in backticks, and the documentation will link to them.
+
+ - `additional_summary_text`: A ~1 line brief description of the table's contents.
+     Based on the table type, this should be a fragment that completes the corresponding
+@@ -427,7 +428,7 @@ pixi run compile_ferc_accounts 1 2 6 60
+ pixi run compile_ferc_schedules 1 2 6 60 714
+ ```
+
+-`compile_ferc_accounts` needs network access to www.ecfr.gov. `compile_ferc_schedules`
++`compile_ferc_accounts` needs network access to `www.ecfr.gov`. `compile_ferc_schedules`
+ reads the blank forms in `docs/data_sources/`, and the `datapackage.json` in each
+ directory of raw FERC Parquet files, such as `$PUDL_OUTPUT/ferc6_dbf/`. PUDL only writes
+ those descriptors when it extracts the raw data, and not when it reuses a nightly build.
+diff --git a/docs/dev/naming_conventions.md b/docs/dev/naming_conventions.md
+index 707e6206d3..2b690e5237 100644
+--- a/docs/dev/naming_conventions.md
++++ b/docs/dev/naming_conventions.md
+@@ -186,7 +186,7 @@ quantities are actually different.
+     If you clean it up, define a data validation in `dbt` that continues to work as
+     expected.
+ - Columns that contain dimensionless fractional values should end in `_fraction`.
+-- Financial values are assumed to be in nominal US dollars (i.e., the suffix usd is
++- Financial values are assumed to be in nominal US dollars (i.e., the suffix `_usd` is
+     implied.)If they are not reported in USD, convert them to USD. If they must be kept
+     in their original form for some reason, append a suffix that lets the user know they
+     are not USD.
+diff --git a/docs/dev/project_management.md b/docs/dev/project_management.md
+index 61613fc3a5..8b1464bc93 100644
+--- a/docs/dev/project_management.md
++++ b/docs/dev/project_management.md
+@@ -42,7 +42,7 @@ project. Try to make sure that issues have informative tags so we can find them
+ - Please don't decrease the overall test coverage -- if you introduce new code, it
+     also needs to be exercised by the tests. See [Testing PUDL](testing.md) for details.
+ - Write good docstrings using the [Google
+-    format](https://www.sphinx-doc.org/en/master/usage/extensions/example_google.html#example-google)
++    format](https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings)
+ - Pull Requests should update the documentation to reflect changes to the code,
+     especially if they change something user-facing, like how one of the command line
+     scripts works.
+diff --git a/docs/dev/run_a_release.md b/docs/dev/run_a_release.md
+index e221f68472..b0b586a1a8 100644
+--- a/docs/dev/run_a_release.md
++++ b/docs/dev/run_a_release.md
+@@ -21,7 +21,7 @@ out into the world. By the end of this, we'd like for:
+     Checklist](https://github.com/catalyst-cooperative/pudl/issues/new/choose) issue to
+     track your progress.
+
+-2. Update the release notes in `docs/release_notes.rst`: Add a paragraph or two
++2. Update the release notes in `docs/release_notes.md`: Add a paragraph or two
+     explaining what this new release is, and attach a specific date to the release.
+     Review [PRs merged since the last
+     release](https://github.com/catalyst-cooperative/pudl/pulls?q=is%3Apr+is%3Amerged+merged%3A%3E2025-12-15),
+diff --git a/docs/dev/run_the_etl.md b/docs/dev/run_the_etl.md
+index 35a9c6f2d2..1d6f16f171 100644
+--- a/docs/dev/run_the_etl.md
++++ b/docs/dev/run_the_etl.md
+@@ -28,7 +28,7 @@ Dagster's excellent documentation:
+ If you use coding agents, you may also want to check out [the Dagster agent
+ skills](https://github.com/dagster-io/skills):
+
+-- [dagster-expert](https://github.com/dagster-io/skills/blob/master/skills/dagster-expert/skills/dagster-expert/SKILL.md)
++- [dagster-expert](https://github.com/dagster-io/skills/blob/master/plugins/dagster/skills/dagster-expert/SKILL.md)
+ - [AI Driven Data
+     Engineering](https://courses.dagster.io/courses/ai-driven-data-engineering) (Dagster
+     Course)
+@@ -424,7 +424,7 @@ $ pixi run dg launch --job pudl --config the/path/to/your/custom_dg_config.yml
+
+ ### Logging
+
+-The commands above should result in a bunch of Python [`logging`][] output describing
++The commands above should result in a bunch of Python [`logging`](https://docs.python.org/3/library/logging.html) output describing
+ what Dagster is doing, and file outputs in the directory you specified via the
+ `$PUDL_OUTPUT` environment variable. When the ETL is complete, you should see new files
+ at e.g. `$PUDL_OUTPUT/ferc1_dbf.sqlite` or
+diff --git a/docs/pudl_citations.bib b/docs/pudl_citations.bib
+index 23e60dec67..aaa2ea70d7 100644
+--- a/docs/pudl_citations.bib
++++ b/docs/pudl_citations.bib
+@@ -836,7 +836,6 @@ Published: GitHub repository archived on Zenodo},
+ @article{peskoe_is_2021,
+ 	title = {Is the {Utility} {Transmission} {Syndicate} {Forever}?},
+ 	volume = {42},
+-	url = {https://www.eba-net.org/assets/1/6/5_-_%5BPeskoe%5D%5B1-66%5D.pdf},
+ 	doi = {10.2139/ssrn.3770740},
+ 	number = {1},
+ 	journal = {Energy Law Journal},
+diff --git a/skills/compile-ferc-metadata/SKILL.md b/skills/compile-ferc-metadata/SKILL.md
+index 215e579155..101895f454 100644
+--- a/skills/compile-ferc-metadata/SKILL.md
++++ b/skills/compile-ferc-metadata/SKILL.md
+@@ -28,7 +28,7 @@ PUDL publishes two machine-readable indexes for each FERC form it covers:
+ They live in `src/pudl/package_data/ferc{N}/`, appear on the data dictionary pages in the docs, and are published beside the raw FERC datapackages as `ferc{N}_accounts.json` and `ferc{N}_schedules.json`.
+ Agents and people use them to answer "where is the data for Schedule 204?" and "which schedules cite Account 182.3?", so a wrong entry is worse than a missing one.
+
+-Read the "FERC charts of accounts and schedule indexes" section of `docs/dev/metadata.rst` first.
++Read the "FERC charts of accounts and schedule indexes" section of `docs/dev/metadata.md` first.
+ This skill covers the work that needs judgement, and how to check it.
+
+ ## The annual update
+@@ -175,7 +175,7 @@ The four parts have different shapes, so each has its own parser in `accounts.py
+ - Part 352 (Form 6): accounts are `<HD5>` headings plus one property table.
+ - Part 367 (Form 60): one eCFR section per account.
+
+-A form that is not in the list needs a new parser, new tests in `tests/unit/metadata/ferc_accounts_test.py`, and an entry in the form lists in `docs/dev/metadata.rst`.
++A form that is not in the list needs a new parser, new tests in `tests/unit/metadata/ferc_accounts_test.py`, and an entry in the form lists in `docs/dev/metadata.md`.
+ Form 714 has no chart of accounts; its regulation is 18 CFR § 141.51.
+
+ ## Stage 2: schedule text
