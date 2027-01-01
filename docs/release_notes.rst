@@ -53,6 +53,10 @@ New Data Tests & Validations
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
+* Corrected operating and design voltages reported in volts instead of kilovolts
+  in :ref:`core_ferc1__yearly_transmission_lines_sched422` and
+  :ref:`out_ferc1__yearly_transmission_lines_sched422`. Set the 5,000,000 entries
+  to null. See :issue:`5957`.
 * Converted RUS Form 7 service interruption durations from hours to minutes for
   2006 and 2007 in :ref:`core_rus7__yearly_service_interruptions` and
   :ref:`out_rus7__yearly_service_interruptions`. See :issue:`5924`.

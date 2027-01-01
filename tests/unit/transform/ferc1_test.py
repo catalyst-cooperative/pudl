@@ -24,6 +24,7 @@ from pudl.transform.ferc1 import (
     MetricTolerances,
     ReconcileTableCalculations,
     TableIdFerc1,
+    TransmissionLinesTableTransformer,
     UnstackBalancesToReportYearInstantXbrl,
     WideToTidy,
     add_columns_with_uniform_values,
@@ -1436,3 +1437,32 @@ def test_convert_pnynmndtnhnmns_to_years():
             (3 / 12 + 15 / 365),
         ]
     )
+
+
+@pytest.mark.parametrize(
+    "reported,expected",
+    [
+        ([34_500, 138_000, 5_000_000], [34.5, 138, None]),
+        ([None, 0, 138, 1000, 1100, 55_555], [None, 0, 138, 1000, 1100, 55_555]),
+    ],
+    ids=["volts-and-outlier", "unchanged"],
+)
+def test_transmission_line_voltages(
+    reported: list[float | None], expected: list[float | None]
+) -> None:
+    """Correct operating and design voltages independently without dropping rows."""
+    df = pd.DataFrame(
+        {
+            "num_transmission_circuits": 1,
+            "operating_voltage_kv": reported,
+            "designed_voltage_kv": reported[::-1],
+        },
+        dtype="Float64",
+    )
+    transformer = TransmissionLinesTableTransformer(params=Ferc1TableTransformParams())
+    result = transformer.transform_main(df)
+    expected_kv = pd.DataFrame(
+        {"operating_voltage_kv": expected, "designed_voltage_kv": expected[::-1]},
+        dtype="Float64",
+    )
+    pd.testing.assert_frame_equal(result[expected_kv.columns], expected_kv)

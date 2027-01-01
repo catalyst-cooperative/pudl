@@ -5130,7 +5130,14 @@ class TransmissionLinesTableTransformer(Ferc1AbstractTableTransformer):
     def transform_main(self: Self, df: pd.DataFrame) -> pd.DataFrame:
         """Do some string-to-numeric ninja moves."""
         df["num_transmission_circuits"] = pd.to_numeric(df["num_transmission_circuits"])
-        return super().transform_main(df)
+        df = super().transform_main(df)
+        # Only convert exact matches in volts, leaving possible 1,000 kV lines intact.
+        standard_kv = [34.5, 46, 69, 115, 138, 161, 230, 345, 500, 765]
+        volts_to_kv = {kv * 1000: kv for kv in standard_kv}
+        for col in ["operating_voltage_kv", "designed_voltage_kv"]:
+            voltage = df[col].astype("Float64")
+            df[col] = voltage.mask(voltage > 2_000_000).replace(volts_to_kv)
+        return df
 
 
 class EnergySourcesTableTransformer(Ferc1AbstractTableTransformer):
