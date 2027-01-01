@@ -1362,8 +1362,17 @@ def _core_eia923__fuel_receipts_costs(
 
     # Remove known to be invalid mercury content values. Almost all of these
     # occur in the 2012 data. Real values should be <0.25ppm.
-    bad_hg_idx = frc_df.mercury_content_ppm >= 7.0
+    bad_hg_idx = frc_df.mercury_content_ppm >= 1.0
     frc_df.loc[bad_hg_idx, "mercury_content_ppm"] = np.nan
+    # Null heat content values that are impossible for the fuel (often unit or
+    # decimal errors, e.g. Btu/cf reported instead of MMBtu/Mcf).
+    mmbtu = frc_df.fuel_mmbtu_per_unit
+    bad_mmbtu_idx = (
+        (mmbtu <= 0)
+        | ((frc_df.energy_source_code == "NG") & ~mmbtu.between(0.5, 2.0))
+        | ((frc_df.energy_source_code == "WC") & (mmbtu < 5.0))
+    ) & mmbtu.notna()
+    frc_df.loc[bad_mmbtu_idx, "fuel_mmbtu_per_unit"] = np.nan
     # There are a couple of invalid records with no specified fuel.
     frc_df = frc_df.dropna(subset=["energy_source_code"])
 
