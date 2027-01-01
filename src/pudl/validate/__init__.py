@@ -9,6 +9,7 @@ validation framework and approach:
 * :mod:`pudl.validate.quality` -- bespoke data quality checking utilities
 * :mod:`pudl.validate.quantile_checks` -- whether limits on some quantiles would work well
 * :mod:`pudl.validate.quantile_tests` -- how quantile tests are defined in our dbt schemas
+* :mod:`pudl.validate.table_context` -- which columns of a table matter, and what they mean
 
 Submodules are exported here so callers can use the namespace-qualified idiom::
 
