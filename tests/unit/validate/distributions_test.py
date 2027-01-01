@@ -1,11 +1,17 @@
 """Unit tests for pudl.validate.distributions."""
 
 from pathlib import Path
+from types import SimpleNamespace
 
+import duckdb
+import jinja2
 import numpy as np
 import pandas as pd
+import polars as pl
 import pytest
+from polars.testing import assert_frame_equal
 
+from pudl import PUDL_DBT_PATH
 from pudl.validate import distributions as dist
 from pudl.validate import quantile_tests as qt
 
@@ -67,6 +73,108 @@ def test_dbt_relation(tmp_path, fuel_parquet):
     assert dist.weighted_distribution(relation, "double_heat")["value"].min() == 34.0
     with pytest.raises(FileNotFoundError, match="missing_table"):
         dist.dbt_relation("missing_table", tmp_path / "dbt", fuel_parquet)
+
+
+def quantile_constraint_results(relation: str, **kwargs) -> pl.DataFrame:
+    """Run the SQL of the dbt macro that our quantile tests use, without needing dbt."""
+    macro = (PUDL_DBT_PATH / "macros/quantile_constraint_results.sql").read_text()
+    call = "{{ quantile_constraint_results(relation, **kwargs) }}"
+    env = jinja2.Environment(extensions=["jinja2.ext.do"])  # noqa: S701
+    query = env.from_string(macro + call).render(
+        relation=relation,
+        kwargs=kwargs,
+        # Simple versions of the only two dbt functions that the macro calls.
+        dbt=SimpleNamespace(
+            string_literal=lambda text: f"'{text}'",
+            escape_single_quotes=lambda text: text.replace("'", "''"),
+        ),
+    )
+    with duckdb.connect() as con:
+        return con.sql(query).pl()
+
+
+@pytest.mark.parametrize("weight_column", ["weight", None])
+@pytest.mark.parametrize("group_by", ["category", None])
+# The unusable records match the second part of the condition.
+@pytest.mark.parametrize("row_condition", ["value = 12 OR value < 9", None])
+def test_sql_and_python_quantiles_agree(
+    tmp_path, weight_column, group_by, row_condition
+):
+    """The dbt tests and our Python tools need to give the same results.
+
+    If this fails, then the ``quantile_constraint_results`` dbt macro doesn't match
+    :func:`pudl.validate.distributions.weighted_distribution`,
+    :func:`pudl.validate.distributions.distribution_quantile` or
+    :func:`pudl.validate.distributions.evaluate_quantile_constraints`.
+    """
+    rng = np.random.default_rng(seed=0)
+    n_random = 500
+    records = [
+        # The cumulative weight is exactly 0.25, 0.5, 0.75 and 1 of the total.
+        *[("exact", value, 1.0) for value in (1.0, 2.0, 3.0, 4.0)],
+        # Most of the weight is in a tie at the smallest value.
+        *[("tied", value, weight) for value, weight in [(5, 48), (5, 48), (6, 4)]],
+        # The quotes need to be escaped in SQL.
+        ("o'ne", 7.0, 3.0),
+        # Some of these have weights that aren't positive.
+        *zip(
+            ["random"] * n_random,
+            rng.integers(0, 15, n_random),
+            rng.random(n_random) - 0.1,
+            strict=True,
+        ),
+        # None of these are usable, and "bad" has no other records.
+        *[
+            (category, value, weight)
+            for category in ("exact", "bad")
+            for value, weight in [
+                (0, 0),
+                (0, -1),
+                (0, None),
+                (0, np.nan),
+                (0, np.inf),
+                (None, 1),
+                (np.nan, 1),
+                (np.inf, 1),
+                (-np.inf, 1),
+            ]
+        ],
+    ]
+    pl.DataFrame(
+        records,
+        schema={"category": pl.String, "value": pl.Float64, "weight": pl.Float64},
+        orient="row",
+    ).write_parquet(tmp_path / "records.parquet")
+    relation = dist.dbt_relation("records", Path(), tmp_path)
+
+    quantiles = [0, 0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.96, 0.99, 1]
+    limits = [
+        *[{"quantile": q, "min_value": 3} for q in quantiles],
+        *[{"quantile": q, "max_value": 5} for q in quantiles],
+        *[{"quantile": q, "min_value": 4, "max_value": 7} for q in quantiles],
+    ]
+    categories = ["exact", "tied", "o'ne", "random", "bad", "missing"]
+    from_sql = quantile_constraint_results(
+        relation,
+        column_name="value",
+        constraints=dict.fromkeys(categories, limits) if group_by else limits,
+        weight_column=weight_column,
+        row_condition=row_condition,
+        group_by=group_by,
+    )
+    from_python = dist.evaluate_quantile_constraints(
+        dist.weighted_distribution(
+            relation, "value", weight_column, group_by, row_condition
+        ),
+        dict.fromkeys(
+            categories if group_by else [None],
+            [qt.QuantileConstraint(**limit) for limit in limits],
+        ),
+    )
+    assert len(from_python) == len(limits) * (len(categories) if group_by else 1)
+    assert_frame_equal(
+        from_sql.cast(from_python.schema), from_python, check_row_order=False
+    )
 
 
 def test_distribution_quantiles(fuel_parquet):

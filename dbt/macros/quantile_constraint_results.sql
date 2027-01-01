@@ -6,7 +6,8 @@
    and whether it passes.
 
    A weighted quantile is the smallest value for which at least that fraction of the
-   total weight is at or below it.
+   total weight is at or below it. pudl.validate.distributions.distribution_quantile()
+   uses the same definition in Python, and a unit test checks that their results agree.
 
    This doesn't check that the constraints make sense. Our Python unit tests do that.
 #}
