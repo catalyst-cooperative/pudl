@@ -94,7 +94,7 @@ def simulate_errors(
 def sample_parts(
     distribution: pl.DataFrame,
     constraints: Constraints,
-    n_parts: int,
+    n_parts: int | None = None,
     n_draws: int = N_DRAWS,
     seed: int = 0,
 ) -> pl.DataFrame:
@@ -106,7 +106,9 @@ def sample_parts(
     Args:
         distribution: A distribution that's split into parts.
         constraints: The constraints on each category.
-        n_parts: How many different parts to include in each selection.
+        n_parts: How many different parts to include in each selection. By default, it's
+            half of the parts that the category has, because some categories have a much
+            shorter history than the rest of the table.
         n_draws: How many selections to make.
         seed: Always make the same selections for the same seed.
 
@@ -123,8 +125,9 @@ def sample_parts(
     for category, limits in constraints.items():
         data = select_category(distribution, category)
         parts = data["part"].unique().sort().to_list()
+        n_drawn = min(n_parts or max(len(parts) // 2, 1), len(parts))
         for draw in range(n_draws if parts else 0):
-            chosen = rng.choice(len(parts), min(n_parts, len(parts)), replace=False)
+            chosen = rng.choice(len(parts), n_drawn, replace=False)
             drawn = [parts[i] for i in sorted(chosen)]
             is_drawn = pl.col("part").is_in(drawn, nulls_equal=True)
             results.append(

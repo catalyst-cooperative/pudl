@@ -117,6 +117,21 @@ def test_sample_parts(by_year):
     assert not result.equals(qc.sample_parts(by_year, constraints, 3, 50, seed=1))
 
 
+def test_sample_half_of_each_category(by_year):
+    """A short history isn't compared with the number of years in the whole table."""
+    short = make_distribution(
+        [("c", year, year - 2019, 1) for year in range(2020, 2024)]
+    )
+    data = pl.concat([by_year, short])
+    constraints: qc.Constraints = {c: limits((0.5, 1, None)) for c in "bc"}
+    result = qc.sample_parts(data, constraints)
+    n_drawn = result.group_by("category").agg(pl.col("drawn").list.len().unique())
+    assert dict(n_drawn.rows()) == {"b": [5], "c": [2]}
+    # Choosing 5 of the 4 years would always give the same answer.
+    values = result.filter(pl.col("category") == "c")["quantile_value"]
+    assert set(values) == {1, 2, 3}
+
+
 def test_sample_everything(by_year):
     """There's only one way to choose all of the parts, or more than there are."""
     constraints: qc.Constraints = {"b": limits((0.5, 1, None))}

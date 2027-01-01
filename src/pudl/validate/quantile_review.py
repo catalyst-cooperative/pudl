@@ -284,7 +284,6 @@ def _review_constraints(data: ReviewData) -> list[Section]:
     if data.by_entity is not None:
         robustness.append(leave_one_out(data.by_entity, data.constraints, n_parts=10))
     limits = describe_limits(data.by_year, data.constraints)
-    n_drawn = max(data.by_year["part"].n_unique() // 2, 1)
     value = pl.col("quantile_value")
     sections = [
         (
@@ -309,11 +308,11 @@ def _review_constraints(data: ReviewData) -> list[Section]:
             ),
         ),
         (
-            "If the table only had half of its years",
-            f"Picks {n_drawn} different years at random, tests only those, and repeats that "
-            f"{N_DRAWS} times. lowest to highest is the range of the quantile's values, and "
+            "If each category only had half of its years",
+            "Picks half of each category's years at random, tests only those, and repeats "
+            f"that {N_DRAWS} times. lowest to highest is the range of the quantile's values, and "
             "passes is the share of the tries where the constraint passes.",
-            sample_parts(data.by_year, data.constraints, n_drawn, N_DRAWS)
+            sample_parts(data.by_year, data.constraints)
             .group_by("category", "quantile", "min_value", "max_value")
             .agg(
                 lowest=value.min(),
