@@ -4,6 +4,7 @@ This also tests the functions that agents call to propose constraints.
 """
 
 import json
+from uuid import UUID
 
 import pytest
 from conftest import COLUMN, EDITOR, TABLE, run_notebook
@@ -77,6 +78,14 @@ def test_requests_describe_what_to_do(notebook, project):
     assert request.checkout == str(project.root)
     assert request.parquet_path == str(project.output / "parquet")
     assert request.request_id in request.to_prompt()
+
+
+def test_request_id_is_never_a_number(mocker, request):
+    """Agents copy the ID into YAML, where one with only digits would be a number."""
+    mocker.patch("uuid.uuid4", return_value=UUID(int=int("86157356" * 4, 16)))
+    notebook = request.getfixturevalue("notebook")
+    reply = answer(notebook, ask_agent(notebook))
+    assert reply.startswith("The user can see this now.")
 
 
 def test_unknown_request(notebook):

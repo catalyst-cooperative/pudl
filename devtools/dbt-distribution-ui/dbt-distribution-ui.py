@@ -1306,7 +1306,8 @@ def make_request(
         test=None if test_name == NEW_TEST else test_name,
         replace=scope_picker.value,
         output="notebook",
-        request_id=uuid.uuid4().hex[:8],
+        # Starts with a letter, because YAML would read one with only digits as a number.
+        request_id=f"r{uuid.uuid4().hex[:7]}",
         notebook=str(mo.notebook_dir() / "dbt-distribution-ui.py"),
         checkout=str(PUDL_DBT_PATH.parent),
         parquet_path=str(PudlPaths().parquet_path()),
