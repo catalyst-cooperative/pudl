@@ -1847,7 +1847,8 @@ def calc_capacity_factor(
         df.merge(dates_to_hours, on=["report_date"])
         # actually calculate capacity factor wooo!
         .assign(
-            capacity_factor=lambda x: x.net_generation_mwh / (x.capacity_mw * x.hours)
+            capacity_factor=lambda x: x.net_generation_mwh
+            / (x.capacity_mw.where(x.capacity_mw != 0) * x.hours)
         )
         # Replace unrealistic capacity factors with NaN
         .pipe(oob_to_nan, ["capacity_factor"], lb=min_cap_fact, ub=max_cap_fact)
