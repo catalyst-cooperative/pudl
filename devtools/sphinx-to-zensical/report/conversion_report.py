@@ -54,10 +54,10 @@ def define_causes():
         "restored": ("fixed", "Text only the new site shows", "Mostly descriptions of attributes that Sphinx left out."),
         "new_link": ("fixed", "New links", "Names of tables, functions and issues that weren't links before."),
         "docs": ("edited", "Pages about the docs themselves", "The instructions for writing and building docs, and the code that generates pages."),
-        "edited": ("edited", "Corrected docstrings", "Docstrings that referred to code that no longer exists, or described the wrong parameters."),
+        "edited": ("edited", "Corrected docstrings", "Docstrings that referred to code that no longer exists, described the wrong parameters, or explained how we read the Sphinx site."),
         "links": ("edited", "Dead links to other sites", "Addresses that no longer worked, which we updated or removed."),
         "retargeted": ("edited", "Links with a new address", "Mostly Dagster's documentation, which has moved, and malformed links to issues."),
-        "other": ("edited", "Small one-off changes", "Changes that no rule recognized. Each one was read. Two are mistakes, which are listed under what's left to do."),
+        "other": ("edited", "Small one-off changes", "Changes that no rule recognized. Each one was read, and the mistakes among them were fixed."),
         "sponsors": ("form", "GitHub user names", "They link to the person's profile, instead of their sponsorship page."),
         "types": ("form", "Types in docstrings", "The types of return values and attributes appear in a different place."),
         "urls": ("form", "GitHub addresses", "Sphinx shortened some of them, for example to `catalyst-cooperative/pudl`."),
@@ -127,7 +127,7 @@ def title(compared, data, differing, mo):
                 build the site with [Zensical](https://zensical.org) instead of Sphinx. This report covers
                 what changed, what worked well, how the two sites still differ, and what's left to do.
 
-                The work is on the local `sphinx-to-zensical` branch. It hasn't been pushed or deployed yet.
+                The work is on the local `sphinx-to-zensical-v2` branch, and includes `docs-subpackage` as of December 31, 2026. It hasn't been pushed or deployed yet.
                 """
             ),
             mo.Html(
@@ -344,7 +344,13 @@ def how_it_was_done(mo):
     | Pixi tasks, CI, deployment and Zenodo releases | Changed by hand to use Zensical. **The deployment and release workflows haven't run yet.** |
 
     The commits are meant to be read in order. The first one only renames files, so that `git log --follow`
-    still works. The docs don't build at the commits partway through.
+    still works. The second has the code and configuration that were written by hand, and the third has
+    everything that the scripts converted. The docs don't build until then.
+
+    **We can run it again.** This is the second conversion, made after more PRs changed the RST docs. The
+    scripts reapply the corrections from the first one, and list whatever they can't settle. This time that was
+    eight small items, plus three files with merge conflicts. How it works is described in the README in
+    `devtools/sphinx-to-zensical/`.
 
     ## What worked well
 
@@ -672,8 +678,8 @@ def method(mo):
     tables, code, images and links. Docstrings are compared one by one, because the two tools lay out the API
     reference differently. It compares everything, so the same input always gives the same result.
 
-    The Sphinx site is the last build before the conversion, from December 26. The Zensical site was built from
-    the `sphinx-to-zensical` branch on December 30.
+    The Sphinx site was built from the `docs-subpackage` branch on December 31, 2026. The Zensical site was built
+    from the `sphinx-to-zensical-v2` branch, which converts that same version of the docs.
 
     **It ignores** line wrapping, curly quotes and dashes, navigation, headers and footers, generated lists of
     subpages, the order of tabs, and types and signatures in the API reference. **It doesn't check** how pages

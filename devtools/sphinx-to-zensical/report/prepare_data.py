@@ -19,12 +19,12 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
-# The commit that converted the docstrings. Docstrings that changed after it were edited.
-CONVERTED = "a9070326f4"  # pragma: allowlist secret
 TOKEN = r"\w+|[^\w\s]"
 ROLE = re.compile(
     r":(?:py:)?(?:ref|func|class|meth|const|mod|attr|obj|doc|data|exc|issue|pr|user):|:meth\b|`"
 )
+# Code that reads the built site, and was rewritten by hand along with its docstrings.
+ADAPTED = ("pudl.deploy.zenodo_metadata", "pudl.scripts.zenodo_data_release")
 # Pages about the docs themselves, or whose text had to change with them.
 REWRITTEN = {
     "dev/build_docs.html",
@@ -65,6 +65,13 @@ def edited_docstrings(repo: Path) -> tuple[set[str], set[str]]:
             ["git", "-C", repo, *a], capture_output=True, text=True, check=True
         ).stdout
     )  # noqa: E731
+    # What the scripts wrote, before any corrections. Docstrings that differ were edited.
+    state = Path(
+        git("rev-parse", "--absolute-git-dir").strip(), "sphinx-to-zensical.json"
+    )
+    if not state.exists():
+        sys.exit(f"{repo} wasn't converted by run.py, so edits can't be told apart.")
+    converted = json.loads(state.read_text())["before_fixups"]
     name = lambda f: (
         f.removeprefix("src/")
         .removesuffix(".py")
@@ -76,7 +83,7 @@ def edited_docstrings(repo: Path) -> tuple[set[str], set[str]]:
             "diff",
             "--name-only",
             "--diff-filter=M",
-            CONVERTED,
+            converted,
             "HEAD",
             "--",
             "src/pudl/*.py",
@@ -87,7 +94,7 @@ def edited_docstrings(repo: Path) -> tuple[set[str], set[str]]:
         new = docstrings((repo / f).read_text(), name(f))
         documented |= new.keys()
         if f in changed:
-            old = docstrings(git("show", f"{CONVERTED}:{f}"), name(f))
+            old = docstrings(git("show", f"{converted}:{f}"), name(f))
             edited |= {
                 k
                 for k in new
@@ -107,7 +114,7 @@ def cause(
         return "pydantic"
     if key and not b:
         return "inherited" if key not in DOCUMENTED else "other"
-    if key in EDITED:
+    if key in EDITED or key.startswith(ADAPTED):
         return "edited"
     if "Usage Documentation" in old and "Models" in old:
         return "pydantic"
