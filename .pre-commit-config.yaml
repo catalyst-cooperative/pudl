@@ -128,6 +128,19 @@ repos:
   #####################################################################################
   # Our own pre-commit hooks, which don't come from the pre-commit project
   #####################################################################################
+  # Check the maintainer skills against the Agent Skills spec: structure,
+  # frontmatter, internal links, unreferenced files, token counts, and content.
+  # Links are skipped because pre-commit.ci has no network. Exit code 2 means
+  # warnings only; they do not fail the hook, and the skill-validator workflow
+  # shows them on pull requests.
+  - repo: https://github.com/agent-ecosystem/skill-validator
+    rev: v1.8.0
+    hooks:
+      - id: skill-validator
+        entry: bash -c 'skill-validator "$@" || [ $? -eq 2 ]' --
+        args: [check, --skip=links, skills/]
+        files: ^skills/
+
   - repo: local
     hooks:
       - id: sort-zenodo-dois

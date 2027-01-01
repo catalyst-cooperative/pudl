@@ -254,6 +254,10 @@ Skills are defined in `skills-lock.json`. If not already installed, run
 - **`datapackage`** -- Explains how to work with the Frictionless Datapackage
   metadata standard, which uses a `datapackage.json` descriptor to annotate a
   collection of data resources, including tabular data.
+- **`generate-quantile-constraints`** -- How to choose, write and check dbt
+  `expect_quantile_constraints` tests. Use when looking for columns that need quantile
+  tests, or when adding or changing quantile constraints. Authored in this repository,
+  in `skills/`.
 - **`pudl`** -- PUDL data and metadata reference, which extends the Frictionless
   Datapackage standard. Explains how to interpret PUDL metadata and how to
   query and safely use PUDL data, both local and remote.
