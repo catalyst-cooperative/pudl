@@ -32,9 +32,10 @@ class QuantileConstraint(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    quantile: float = Field(ge=0, le=1)
-    min_value: float | None = None
-    max_value: float | None = None
+    # These are strict because the SQL ignores limits that are quoted in the YAML.
+    quantile: float = Field(ge=0, le=1, strict=True)
+    min_value: float | None = Field(default=None, strict=True)
+    max_value: float | None = Field(default=None, strict=True)
 
     @model_validator(mode="after")
     def check_bounds(self):

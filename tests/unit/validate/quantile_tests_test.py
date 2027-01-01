@@ -15,6 +15,9 @@ CONSTRAINT = {"quantile": 0.5, "min_value": 1}
         ({"quantile": 95, "max_value": 1}, "less than or equal to 1"),
         ({"quantile": 0.5, "min_value": 2, "max_value": 1}, "greater than"),
         ({"quantile": 0.5, "min": 2}, "Extra inputs"),
+        ({"quantile": "0.5", "min_value": 2}, "valid number"),
+        ({"quantile": 0.5, "min_value": "2"}, "valid number"),
+        ({"quantile": 0.5, "max_value": "2"}, "valid number"),
     ],
 )
 def test_bad_quantile_constraints(constraint, match):
