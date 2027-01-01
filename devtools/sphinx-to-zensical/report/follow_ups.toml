@@ -58,16 +58,10 @@ done = "The contributor has an address that works, or none."
 
 [[item]]
 stage = "later"
-title = "Show inherited docstrings on subclasses"
-why = "Sphinx repeated a parent class's docstring on every subclass. Zensical leaves it out, mostly for attributes such as `table_id` and `data_source`. The text is still on the parent class."
-done = "An extension for mkdocstrings restores them, or we've decided we don't need them."
-
-[[item]]
-stage = "later"
 title = "Fix docstring links that resolve to the wrong place"
-why = """With `scoped_crossrefs`, a name in a docstring is looked up near the docstring first. Table names in `pudl.transform` now lead to the Python function of the same name, instead of the data dictionary. \
-Names such as `dagster.IOManager` are looked for in `pudl.dagster`, so those links are plain code for now, along with nine to `build_foreign_keys`."""
-done = "Table names link to the data dictionary, and the 16 lost links are back. That could mean turning off `scoped_crossrefs` and writing longer names."
+why = """This is the only thing we know of that got worse for readers: 28 links go to the wrong object, and 16 became plain code. \
+With `scoped_crossrefs`, Zensical looks up a name near the docstring first, so a table name can lead to the Python function that makes the table, and `dagster.IOManager` is looked for in `pudl.dagster`."""
+done = "`scoped_crossrefs` is off, and the conversion writes the full name of every Python object it links to. In a test without it, 23 of the 28 links went to the right place again. The other 5 need full names, and so do 316 short names that work today."
 
 [[item]]
 stage = "later"

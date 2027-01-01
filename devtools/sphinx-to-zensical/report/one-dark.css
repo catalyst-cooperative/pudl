@@ -20,9 +20,10 @@
 }
 :root {
   --marimo-heading-font: "PT Sans", sans-serif;
-  /* What a difference means. These match the charts. */
-  --gap: #d9662a;
-  --fixed: #6d9e4d;
+  /* What a difference means, in the same colors as the charts. Marimo includes Tailwind, whose
+     class names (like "fixed") would also apply here, so ours start with "is-". */
+  --worse: #d9662a;
+  --better: #6d9e4d;
   --edited: #3b8fd9;
   --form: #6f7888;
 }
@@ -79,10 +80,10 @@
 .report summary small { color: var(--muted-foreground); font-weight: 400; }
 .report .body { padding: 2px 14px 12px; }
 .report .body > p { margin: 6px 0; }
-.report .gap { border-left-color: var(--gap); }
-.report .fixed { border-left-color: var(--fixed); }
-.report .edited { border-left-color: var(--edited); }
-.report .form { border-left-color: var(--form); }
+.report .is-worse { border-left-color: var(--worse); }
+.report .is-better { border-left-color: var(--better); }
+.report .is-edited { border-left-color: var(--edited); }
+.report .is-form { border-left-color: var(--form); }
 
 .tag {
   padding: 1px 8px;
@@ -93,9 +94,9 @@
   font-weight: 400;
   white-space: nowrap;
 }
-.tag.gap { --tag: var(--gap); }
-.tag.fixed { --tag: var(--fixed); }
-.tag.edited { --tag: var(--edited); }
+.tag.is-worse { --tag: var(--worse); }
+.tag.is-better { --tag: var(--better); }
+.tag.is-edited { --tag: var(--edited); }
 
 /* Old and new text side by side */
 .report .diff {

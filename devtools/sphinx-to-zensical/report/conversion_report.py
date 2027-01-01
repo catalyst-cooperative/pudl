@@ -38,26 +38,27 @@ def load_data(json, mo, tomllib):
 @app.cell(hide_code=True)
 def define_causes():
     KINDS = {
-        "gap": ("Worse in the new site", "#d9662a"),
-        "fixed": ("Better in the new site", "#6d9e4d"),
+        "worse": ("Worse in the new site", "#d9662a"),
+        "better": ("Better in the new site", "#6d9e4d"),
         "edited": ("We changed the content", "#3b8fd9"),
         "form": ("Same content, shown differently", "#6f7888"),
     }
     # Kind, name and explanation of each cause that prepare_data.py assigns.
     CAUSES = {
-        "inherited": ("gap", "Inherited docstrings", "Sphinx repeated a parent class's docstring on its subclasses. Zensical shows it only on the parent."),
-        "pydantic": ("gap", "Pydantic's own docs", "Boilerplate that Sphinx copied from Pydantic into our API reference, such as the description of `model_config`. We don't miss it."),
-        "shadowed": ("gap", "Links to a different object", "The link still works, but goes to something nearby with the same name. Most are table names that used to lead to the data dictionary, and now lead to a Python function."),
-        "lost_link": ("gap", "Links that are now plain code", "Seven names from Dagster and nine mentions of `build_foreign_keys` that Zensical looked up in the wrong place."),
-        "markup": ("fixed", "Broken RST that readers could see", "Mistakes such as `:ref:` or stray backticks, which Sphinx showed as text, and parameter lists it didn't recognize."),
-        "numbering": ("fixed", "Numbers that Sphinx dropped", 'Mostly the numbers in FERC account groups, such as the "1." in "1. Intangible Plant". Sphinx took them for lists.'),
-        "restored": ("fixed", "Text only the new site shows", "Mostly descriptions of attributes that Sphinx left out."),
-        "new_link": ("fixed", "New links", "Names of tables, functions and issues that weren't links before."),
-        "docs": ("edited", "Pages about the docs themselves", "The instructions for writing and building docs, and the code that generates pages."),
+        "shadowed": ("worse", "Links to a different object", "The link works, but goes to something nearby with the same name. Most are names of tables. They led to the data dictionary, and now lead to the Python function that makes the table, or even back to the docstring they're in."),
+        "lost_link": ("worse", "Links that are now plain code", "Seven names from Dagster and nine mentions of `build_foreign_keys`. Zensical looked for them in the wrong place, so they were written without a link."),
+        "inherited": ("better", "Values instead of a repeated sentence", "Sphinx repeated a parent class's docstring on every subclass, such as 27 copies of \"Name of the PUDL database table that this table transformer produces\". Zensical shows what the subclass sets it to, such as `table_id = TableIdFerc1.STEAM_PLANTS`, and describes it once, on the parent."),
+        "pydantic": ("better", "Pydantic's own docs are gone", "Sphinx copied text about Pydantic into our API reference, with Markdown in it that it couldn't render, such as `[ConfigDict][pydantic.config.ConfigDict]`."),
+        "markup": ("better", "Broken RST that readers could see", "Mistakes such as `:ref:` or stray backticks, which Sphinx showed as text, and parameter lists it didn't recognize."),
+        "numbering": ("better", "Numbers that Sphinx dropped", 'Mostly the numbers in FERC account groups, such as the "1." in "1. Intangible Plant". Sphinx took them for lists.'),
+        "restored": ("better", "Text only the new site shows", "Mostly descriptions of attributes that Sphinx left out."),
+        "new_link": ("better", "New links", "Names of tables, functions and issues that weren't links before."),
+        "docs": ("edited", "Docs about the docs", "The instructions for writing and building docs, and the code that generates pages."),
         "edited": ("edited", "Corrected docstrings", "Docstrings that referred to code that no longer exists, described the wrong parameters, or explained how we read the Sphinx site."),
         "links": ("edited", "Dead links to other sites", "Addresses that no longer worked, which we updated or removed."),
         "retargeted": ("edited", "Links with a new address", "Mostly Dagster's documentation, which has moved, and malformed links to issues."),
         "other": ("edited", "Small one-off changes", "Changes that no rule recognized. Each one was read, and the mistakes among them were fixed."),
+        "constants": ("form", "Values of long constants", "Sphinx hid them in a box that opens. Zensical shows them next to the name."),
         "sponsors": ("form", "GitHub user names", "They link to the person's profile, instead of their sponsorship page."),
         "types": ("form", "Types in docstrings", "The types of return values and attributes appear in a different place."),
         "urls": ("form", "GitHub addresses", "Sphinx shortened some of them, for example to `catalyst-cooperative/pudl`."),
@@ -377,7 +378,7 @@ def diff_markup(CAUSES, KINDS, html, re):
 
     def tag(cause):
         kind, name, _ = CAUSES[cause]
-        return f'<span class="tag {kind}" title="{KINDS[kind][0]}">{name}</span>'
+        return f'<span class="tag is-{kind}" title="{KINDS[kind][0]}">{name}</span>'
 
     def details(label, note, body, css="", tags=()):
         return (
@@ -463,7 +464,7 @@ def differences_by_cause(
                         if affected[c] > 1
                         else "1 page or docstring",
                         f"<p>{code(CAUSES[c][2])}</p>{_examples(c)}",
-                        _kind,
+                        f"is-{_kind}",
                     )
                     for c in _causes
                 )
@@ -518,7 +519,7 @@ def missing_things(Counter, data, details, html, mo, plural):
                     + _names(sorted(Counter(o.rsplit(".", 1)[-1] for o in _special)))
                     + f"<p><b>{len(_generators)} in <code>pudl.docs</code></b>, which we rewrote:</p>{_names(_generators)}"
                     + f"<p><b>{len(_rest)} others:</b></p>{_names(_rest)}",
-                    "gap",
+                    "is-form",
                 )
                 + details(
                     "Links to headings",
@@ -530,8 +531,8 @@ def missing_things(Counter, data, details, html, mo, plural):
                         + "</p>"
                         for p, a in _public.items()
                     )
-                    + f"<p>Another {sum(map(len, _ferc.values()))} are on the FERC schedule and account pages, which haven't been published yet.</p>",
-                    "gap",
+                    + f"<p>Another {sum(map(len, _ferc.values()))} are on the FERC schedule and account pages. Those haven't been published yet, and the link targets that the pages describe all work.</p>",
+                    "is-worse",
                 )
                 + "</div>"
             ),
@@ -635,11 +636,11 @@ def every_difference(
 @app.cell(hide_code=True)
 def whats_left(code, details, follow_ups, mo):
     _stages = {
-        "merge": ("Before merging", "edited", ""),
-        "decide": ("Questions for the team", "gap", ""),
+        "merge": ("Before merging", "is-edited", ""),
+        "decide": ("Questions for the team", "is-worse", ""),
         "later": (
             "Technical debt",
-            "form",
+            "is-form",
             "None of these block the merge. Each could become an issue.",
         ),
     }

@@ -112,8 +112,10 @@ def cause(
         return "docs"
     if key.endswith(".model_config"):
         return "pydantic"
-    if key and not b:
-        return "inherited" if key not in DOCUMENTED else "other"
+    if key and not b and key not in DOCUMENTED:
+        if old.startswith("Show Value"):
+            return "constants"
+        return "pydantic" if "Usage Documentation" in old else "inherited"
     if key in EDITED or key.startswith(ADAPTED):
         return "edited"
     if "Usage Documentation" in old and "Models" in old:
