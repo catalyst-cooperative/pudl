@@ -8,7 +8,12 @@ import pytest
 import sqlalchemy as sa
 from dbfread import FieldParser
 
-from pudl.extract.dbf import DBF_TYPES, UNSUPPORTED_DBF_TYPES, FercDbfArchive
+from pudl.extract.dbf import (
+    DBF_TYPES,
+    UNSUPPORTED_DBF_TYPES,
+    FercDbfArchive,
+    FercFieldParser,
+)
 
 
 def _archive_with_field(mocker, field_type: str) -> FercDbfArchive:
@@ -49,3 +54,23 @@ def test_table_schema_rejects_unsupported_field_types(mocker, field_type):
     archive = _archive_with_field(mocker, field_type)
     with pytest.raises(NotImplementedError, match="f1_test is not supported"):
         archive.get_table_schema("f1_test")
+
+
+@pytest.mark.parametrize(
+    "data, expected",
+    [
+        (b"0", 0),
+        (b"  *000\x00 ", 0),
+        (b"   ", None),
+        (b"*\x00*", None),
+        (b".", 0),
+        (b"0.00", 0.0),
+        (b"000.25", 0.25),
+        (b"00120", 120),
+        (b"-10", -10),
+    ],
+)
+def test_parse_numeric_field(mocker, data: bytes, expected: int | float | None):
+    """Distinguish reported zeros from empty DBF numeric fields."""
+    parser = FercFieldParser(mocker.Mock())
+    assert parser.parseN(None, data) == expected

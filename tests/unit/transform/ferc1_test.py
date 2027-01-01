@@ -16,11 +16,14 @@ from pudl.settings import Ferc1DataConfig
 from pudl.transform.ferc1 import (
     AddColumnsWithUniformValues,
     AddColumnWithUniformValue,
+    BalanceSheetAssetsTableTransformer,
+    CashFlowsTableTransformer,
     DropDuplicateRowsDbf,
     Ferc1AbstractTableTransformer,
     Ferc1TableTransformParams,
     GroupMetricChecks,
     GroupMetricTolerances,
+    HydroelectricPlantsTableTransformer,
     MetricTolerances,
     ReconcileTableCalculations,
     TableIdFerc1,
@@ -1436,3 +1439,63 @@ def test_convert_pnynmndtnhnmns_to_years():
             (3 / 12 + 15 / 365),
         ]
     )
+
+
+def test_cash_flow_dividend_duplicate():
+    """Only the duplicate dividend zero should be dropped."""
+    df = pd.DataFrame(
+        {
+            "report_year": 2020,
+            "utility_id_ferc1": [237, 237, 238],
+            "amount_type": "dividends_on_common_stock",
+            "amount": [0, -70_000_000, 0],
+        }
+    )
+    result = CashFlowsTableTransformer().targeted_drop_duplicates(df)
+    pd.testing.assert_frame_equal(result, df.iloc[1:])
+
+
+@pytest.mark.parametrize("capex_per_mw", [pd.NA, 0])
+def test_marmet_duplicate(capex_per_mw):
+    """Keep the Marmet record with itemized capital costs."""
+    df = pd.DataFrame(
+        {
+            "report_year": 2019,
+            "utility_id_ferc1": 200,
+            "plant_name_ferc1": "marmet",
+            "capex_land": [21_043, 0],
+            "capex_structures": [616_623, 0],
+            "capex_facilities": [1_377_081, 0],
+            "capex_equipment": [7_801_015, 0],
+            "capex_roads": [48_853, 0],
+            "asset_retirement_cost": [93_690, 0],
+            "capex_total": [9_958_305, 0],
+            "capex_per_mw": capex_per_mw,
+        }
+    )
+    result = HydroelectricPlantsTableTransformer().targeted_drop_duplicates(df)
+    pd.testing.assert_frame_equal(result, df.iloc[:1])
+
+
+@pytest.mark.parametrize(
+    "balances, drop_zero",
+    [([0, 91_412_359], True), ([0, 123], False), ([0, 91_412_359, 123], False)],
+)
+def test_balance_sheet_assets_duplicate(mocker, balances: list[int], drop_zero: bool):
+    """Pass unexpected conflicts through to the generic duplicate checks."""
+    mocker.patch.object(
+        Ferc1AbstractTableTransformer, "process_dbf", side_effect=lambda df: df
+    )
+    df = pd.DataFrame(
+        {
+            "report_year": 1999,
+            "respondent_id": 165,
+            "report_prd": 12,
+            "row_number": 69,
+            "begin_yr_balance": 87_451_377,
+            "end_yr_balance": balances,
+        }
+    )
+    result = BalanceSheetAssetsTableTransformer().process_dbf(df)
+    expected = df.iloc[1:] if drop_zero else df
+    pd.testing.assert_frame_equal(result, expected)

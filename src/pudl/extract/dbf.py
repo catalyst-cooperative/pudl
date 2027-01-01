@@ -236,19 +236,23 @@ class FercFieldParser(FieldParser):
         """Augments the Numeric DBF parser to account for bad FERC data.
 
         There are a small number of bad entries in the backlog of FERC Form 1
-        data. They take the form of leading/trailing zeroes or null characters
+        data. They take the form of leading zeroes or stray null characters
         in supposedly numeric fields, and occasionally a naked '.'
 
-        Accordingly, this custom parser strips leading and trailing zeros and
-        null characters, and replaces a bare '.' character with zero, allowing
-        all these fields to be cast to numeric values.
+        Accordingly, this custom parser strips padding and leading zeros
+        while preserving reported zeros. It also replaces a bare '.' with zero.
 
         Args:
             field: The DBF field being parsed.
             data: Binary data (bytes) read from the DBF file.
         """
-        # Strip whitespace, null characters, and zeroes
-        data = data.strip().strip(b"*\x00").lstrip(b"0")
+        # Strip whitespace, asterisks, and null characters before checking for data.
+        # Some FERC numeric fields use leading zeros as padding. Strip them, but
+        # keep one zero if the field contains only zeros. Otherwise dbfread would
+        # treat a reported zero as an empty field and return None (SQL NULL).
+        data = data.strip().strip(b"*\x00")
+        if data:
+            data = data.lstrip(b"0") or b"0"
         # Replace bare periods (which are non-numeric) with zero.
         if data == b".":
             data = b"0"
