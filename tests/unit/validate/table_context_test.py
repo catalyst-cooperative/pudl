@@ -65,6 +65,17 @@ def test_describe_meanings():
     assert tc.describe_columns(None, ["x"]).is_empty()
 
 
+def test_get_code_names():
+    """Codes have names if the column refers to a table of codes."""
+    table = "out_eia923__fuel_receipts_costs"
+    names = tc.get_code_names(table, "energy_source_code")
+    assert names["WO"]["label"] == "waste oil"
+    assert names["WO"]["description"]
+    for other in ("plant_id_eia", "not_a_column", None):
+        assert tc.get_code_names(table, other) == {}
+    assert tc.get_code_names("not_a_table", "energy_source_code") == {}
+
+
 def test_count_unusual_values(outages, tmp_path):
     """Count what the tests ignore, and what might not be real."""
     path = f"'{tmp_path / 'outages.parquet'}'"

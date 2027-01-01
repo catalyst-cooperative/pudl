@@ -203,6 +203,100 @@ def evaluate_quantile_constraints(
     )
 
 
+def _rounding_step(distribution: pl.DataFrame, max_step: float) -> float | None:
+    """Find the largest power of 10 that most of the values are multiples of.
+
+    Zeros are ignored, because they're a multiple of everything. Returns None if the
+    values don't seem to be rounded.
+    """
+    nonzero = distribution.filter(pl.col("value") != 0)
+    if nonzero.is_empty():
+        return None
+    values = nonzero["value"].to_numpy()
+    records = nonzero["records"].to_numpy()
+    largest = int(np.floor(np.log10(max_step)))
+    for exponent in range(largest, largest - 6, -1):
+        multiples = values / 10.0**exponent
+        is_rounded = np.isclose(multiples, np.round(multiples), rtol=0, atol=1e-6)
+        if records[is_rounded].sum() >= records.sum() / 2:
+            return 10.0**exponent
+    return None
+
+
+def get_x_range(
+    distribution: pl.DataFrame,
+    results: pl.DataFrame,
+    log_scale: bool = False,
+    padding: float = 0.06,
+) -> tuple[float, float]:
+    """Show nearly all of the data, and all of the limits, but not extreme outliers.
+
+    Args:
+        distribution: A single category from :func:`weighted_distribution`.
+        results: The results for that category from :func:`evaluate_quantile_constraints`.
+        log_scale: Whether the x-axis has a log scale.
+        padding: How much space to add on both sides, as a fraction of the range.
+    """
+    values = [distribution_quantile(distribution, q) for q in (0.005, 0.995)]
+    for name in ("quantile_value", "min_value", "max_value"):
+        values += results[name].drop_nulls().to_list()
+    values = [v for v in values if v is not None and (v > 0 or not log_scale)]
+    if not values:
+        return (0.1, 1) if log_scale else (0, 1)
+    low, high = min(values), max(values)
+    if log_scale:
+        margin = (high / low) ** padding if high > low else 1.5
+        return low / margin, high * margin
+    margin = padding * (high - low) or abs(high) * 0.1 or 1
+    return low - margin, high + margin
+
+
+def histogram_bin_edges(
+    distribution: pl.DataFrame, low: float, high: float, log_scale: bool = False
+) -> np.ndarray:
+    """Choose histogram bins that suit the amount of data and how it was rounded.
+
+    The number of bins across the bulk of the data (quantiles 0.005 to 0.995) comes from
+    the Rice rule, and is limited to 10-80, so that small categories don't look noisy.
+
+    If bins are narrower than the precision of rounded data, or not a multiple of it,
+    some bins contain more of the possible values than others. This creates gaps and
+    spikes that aren't really in the data. To avoid this, bins on a linear scale are a
+    multiple of the rounding step wide, with edges halfway between the possible values.
+
+    Args:
+        distribution: A single category from :func:`weighted_distribution`.
+        low: The lowest value to include. Must be positive if using a log scale.
+        high: The highest value to include.
+        log_scale: Whether to space the bins evenly on a log scale.
+
+    Returns:
+        Increasing bin edges, which cover at least the range from low to high.
+    """
+    n_records = distribution["records"].to_numpy().sum()
+    n_bins = np.clip(2 * np.cbrt(n_records), 10, 80)
+    bulk = [
+        value
+        for value in (distribution_quantile(distribution, q) for q in (0.005, 0.995))
+        if value is not None and (value > 0 or not log_scale)
+    ]
+    if log_scale:
+        bulk_width = np.log(bulk[1] / bulk[0]) if len(bulk) == 2 else 0
+        width = max(bulk_width / n_bins, np.log(high / low) / 100)
+        return np.geomspace(low, high, int(np.ceil(np.log(high / low) / width)) + 1)
+
+    bulk_width = bulk[1] - bulk[0] if len(bulk) == 2 else 0
+    width = max(bulk_width / n_bins, (high - low) / 100)
+    offset = 0.0
+    if step := _rounding_step(distribution, max_step=(high - low) / 20):
+        # Allow for floating point error, so that exact multiples aren't rounded up.
+        width = step * np.ceil(width / step - 1e-9)
+        offset = step / 2
+    first = np.floor((low + offset) / width)
+    last = np.ceil((high + offset) / width)
+    return np.arange(first, last + 1) * width - offset
+
+
 def weighted_histogram(
     distribution: pl.DataFrame, bin_edges: Sequence[float] | np.ndarray
 ) -> np.ndarray:
