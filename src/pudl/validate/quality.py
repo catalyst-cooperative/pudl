@@ -6,7 +6,6 @@ context. Add validation functions here when they are meant to be reused across m
 asset checks, or when they don't cleanly apply to an individual asset.
 """
 
-import numpy as np
 import pandas as pd
 
 import pudl.logging_helpers
@@ -62,52 +61,3 @@ def no_null_rows(
         )
 
     return df
-
-
-def weighted_quantile(data: pd.Series, weights: pd.Series, quantile: float) -> float:
-    """Calculate the weighted quantile of a Series or DataFrame column.
-
-    This function allows us to take two columns from a :class:`pandas.DataFrame` one of
-    which contains an observed value (data) like heat content per unit of fuel, and the
-    other of which (weights) contains a quantity like quantity of fuel delivered which
-    should be used to scale the importance of the observed value in an overall
-    distribution, and calculate the values that the scaled distribution will have at
-    various quantiles.
-
-    Args:
-        data: A series containing numeric data.
-        weights: Weights to use in scaling the data. Must have the same length as data.
-        quantile: A number between 0 and 1, representing the quantile at which we want
-            to find the value of the weighted data.
-
-    Returns:
-        The value in the weighted data corresponding to the given quantile. If there are
-        no values in the data, return :mod:`numpy.nan`.
-    """
-    if (quantile < 0) or (quantile > 1):
-        raise ValueError("quantile must have a value between 0 and 1.")
-    if len(data) != len(weights):
-        raise ValueError("data and weights must have the same length")
-    df = (
-        pd.DataFrame({"data": data, "weights": weights})
-        .replace([np.inf, -np.inf], np.nan)
-        .dropna()
-        # dbt weighted quantiles detour: the following group/sum operation is necessary to
-        # match our weighted quantile definition in dbt, which treats repeated data values
-        # as an n-way tie and pools the weights. see "Migrate vs_bounds" issue on github
-        # for details:
-        # https://github.com/catalyst-cooperative/pudl/issues/4106#issuecomment-2810774598
-        .groupby("data")
-        .sum()
-        .reset_index()
-        # /end dbt weighted quantiles detour
-        .sort_values(by="data")
-    )
-    Sn = df.weights.cumsum()  # noqa: N806
-    # This conditional is necessary because sometimes new columns get
-    # added to the EIA data, and so they won't show up in prior years.
-    if len(Sn) > 0:
-        Pn = (Sn - 0.5 * df.weights) / Sn.iloc[-1]  # noqa: N806
-        return np.interp(quantile, Pn, df.data)
-
-    return np.nan

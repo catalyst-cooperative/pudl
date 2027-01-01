@@ -50,6 +50,9 @@ New Data Tests & Validations
   ``expect_column_values_to_be_between`` in 353 tests that check every value of a
   column. The minimum test returns at most one row, so the ``error_if`` row limits set
   on 92 of them could never be exceeded. See PR :pr:`5949`.
+* Fixed the weighted quantile calculation in our dbt tests, which mishandled tied values
+  and let constraints pass when there was no data to check. Quantile tests now only run
+  on the full ETL outputs. See issues :issue:`4195,4197` and PR :pr:`5912`.
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -89,6 +92,10 @@ Developer Experience
   CLI tool as a part of the nightly builds to support rapid and detailed
   comparison of per-table changes as a result of code development. See issue
   :issue:`5691` and PR :pr:`5860`.
+* A single ``expect_quantile_constraints`` dbt test can now cover several categories,
+  each with its own constraints and metadata. Failures are easier to read, and unit
+  tests check that the constraints are valid and that test names are unique. See
+  :ref:`quantile_constraints` and PR :pr:`5912`.
 
 .. _release-v2026.12.0:
 
