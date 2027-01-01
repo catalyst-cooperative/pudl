@@ -15,6 +15,7 @@
   * [Data validation reference](dev/data_validation_reference.html.md)
   * [Metadata editing guide](dev/metadata.html.md)
   * [Building the Documentation](dev/build_docs.html.md)
+  * [PUDL Diff](dev/pudl_diff.html.md)
   * [Working with the Datastore](dev/datastore.html.md)
   * [Converting raw FERC data to SQLite](dev/clone_ferc1.html.md)
   * [Existing Data Updates](dev/existing_data_updates.html.md)

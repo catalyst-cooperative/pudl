@@ -19,7 +19,7 @@
 <link rel="alternate" type="text/markdown" title="Markdown version of this page" href="release_notes.html.md" />
 <link rel="alternate" type="text/markdown" href="release_notes.html.md">
 <link rel="describedby" href="llms.txt">
-    <title>PUDL Release Notes &#8212; PUDL 2026.12.1.dev20 documentation</title>
+    <title>PUDL Release Notes &#8212; PUDL 2026.12.1.dev29 documentation</title>
   
   
   
@@ -52,7 +52,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=e0a9cc3c"></script>
+    <script src="_static/documentation_options.js?v=03bd08ad"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
@@ -143,8 +143,8 @@
       
     
     
-    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev20 documentation - Home"/>
-    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev20 documentation - Home"/>
+    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-light" alt="PUDL 2026.12.1.dev29 documentation - Home"/>
+    <img src="_static/catalyst_logo-200x200.png" class="logo__image only-dark pst-js-only" alt="PUDL 2026.12.1.dev29 documentation - Home"/>
   
   
 </a></div>
@@ -540,6 +540,8 @@ See issue <a class="reference external" href="https://github.com/catalyst-cooper
 <ul class="simple">
 <li><p>Pointed the table links in the <a class="reference internal" href="data_dictionaries/ferc1_db.html"><span class="doc">FERC Form 1 data dictionary</span></a> at the current PUDL Data Viewer table previews, and
 removed the note saying they were not working. See PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5870">#5870</a>.</p></li>
+<li><p>Added description of EPA plants in <a class="reference internal" href="data_dictionaries/pudl_db.html#core-eia-entity-plants"><span class="std std-ref">core_eia__entity_plants</span></a> table
+description. See <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5791">#5791</a> and <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5943">#5943</a>.</p></li>
 </ul>
 </section>
 <section id="new-data-tests-validations">
@@ -554,11 +556,24 @@ liabilities (49), total current &amp; accrued liabilities (58) and total liabili
 and other credits (61). Lines 34d and 46 subtract some of their inputs, so they
 use <code class="docutils literal notranslate"><span class="pre">negative_subcomponents_list</span></code>. All six pass with no exceptions. See issue
 <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5717">#5717</a> and PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5725">#5725</a>.</p></li>
+<li><p>Validated that ratios and fractions are between 0 and 1 across all PUDL tables.
+See PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5899">#5899</a>.</p></li>
+<li><p>Added 0-100 bounds tests for percentage columns in PUDL tables. See PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5902">#5902</a>.</p></li>
+<li><p>Replaced <code class="docutils literal notranslate"><span class="pre">expect_column_min_to_be_between</span></code> with
+<code class="docutils literal notranslate"><span class="pre">expect_column_values_to_be_between</span></code> in 353 tests that check every value of a
+column. The minimum test returns at most one row, so the <code class="docutils literal notranslate"><span class="pre">error_if</span></code> row limits set
+on 92 of them could never be exceeded. See PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5949">#5949</a>.</p></li>
 </ul>
 </section>
 <section id="bug-fixes-data-cleaning">
 <h3>Bug Fixes &amp; Data Cleaning<a class="headerlink" href="#bug-fixes-data-cleaning" title="Link to this heading">#</a></h3>
 <ul class="simple">
+<li><p>Converted RUS Form 7 service interruption durations from hours to minutes for
+2006 and 2007 in <a class="reference internal" href="data_dictionaries/pudl_db.html#core-rus7-yearly-service-interruptions"><span class="std std-ref">core_rus7__yearly_service_interruptions</span></a> and
+<a class="reference internal" href="data_dictionaries/pudl_db.html#out-rus7-yearly-service-interruptions"><span class="std std-ref">out_rus7__yearly_service_interruptions</span></a>. See <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5924">#5924</a>.</p></li>
+<li><p>Fixed incorrect and missing utility states in <a class="reference internal" href="data_dictionaries/pudl_db.html#core-eia860-scd-utilities"><span class="std std-ref">core_eia860__scd_utilities</span></a>
+and <a class="reference internal" href="data_dictionaries/pudl_db.html#out-eia-yearly-utilities"><span class="std std-ref">out_eia__yearly_utilities</span></a> from 2009 onward. Previously, the plant state
+on each EIA-860 ownership record counted as the operator’s state. See <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5917">#5917</a>.</p></li>
 <li><p>Fixed an off-by-one error in <code class="docutils literal notranslate"><span class="pre">auto_match_utilities</span></code> that incorrectly combined a new
 <code class="docutils literal notranslate"><span class="pre">utility_id_pudl</span></code> with the largest existing one. Split two utility IDs that had been
 unintentionally combined previously (4C Acquisition and Kelso Community Solar II). See
@@ -575,6 +590,9 @@ generator-level output tables. See <a class="reference external" href="https://g
 <li><p>Reverted EIA-860 2025’s apparent split of Elwood Energy (<code class="docutils literal notranslate"><span class="pre">plant_id_eia</span></code> 55199)
 into a new plant, MPH Elwood (69979), since EPA CEMS, EIA-923, and EIA-860M
 still report all nine turbines under 55199. See <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5877">#5877</a> and <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5878">#5878</a>.</p></li>
+<li><p>Corrected ten historical steam plant capacities in FERC Form 1 Schedule 402,
+including eight apparent unit errors and two apparent transcription errors.
+See issue <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5913">#5913</a> and PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5938">#5938</a>.</p></li>
 </ul>
 </section>
 <section id="performance-improvements">
@@ -582,6 +600,12 @@ still report all nine turbines under 55199. See <a class="reference external" hr
 </section>
 <section id="developer-experience">
 <h3>Developer Experience<a class="headerlink" href="#developer-experience" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Added the <a class="reference external" href="https://www.github.com/catalyst-cooperative/pudl-diff">pudl-diff</a>
+CLI tool as a part of the nightly builds to support rapid and detailed
+comparison of per-table changes as a result of code development. See issue
+<a class="reference external" href="https://github.com/catalyst-cooperative/pudl/issues/5691">#5691</a> and PR <a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/5860">#5860</a>.</p></li>
+</ul>
 </section>
 </section>
 <section id="v2026-12-0-2026-12-08">
@@ -6717,7 +6741,7 @@ there are users relying on this setup who need access to a well defined release.
 
   <p class="copyright">
     
-      © Copyright 2016-2026, Catalyst Cooperative, CC-BY-4.0.
+      © Copyright 2016-2027, Catalyst Cooperative, CC-BY-4.0.
       <br/>
     
   </p>
