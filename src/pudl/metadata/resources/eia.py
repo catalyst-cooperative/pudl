@@ -758,7 +758,7 @@ before EIA coverage begins or because they don't report to EIA. We use this tabl
 as the canonical source for all EIA plant IDs - including those which are reported in
 EPA CEMS tables. The names, states, and coordinates for these extra plants were compiled
 manually (mostly from EPA CAMD) for this purpose and their other attribute columns are
-left null. These plants have no records in :ref:`core_eia860__scd_plants`.""",
+left null. These plants have no records in `core_eia860__scd_plants`.""",
             "usage_warnings": ["harvested"],
         },
         "schema": {
@@ -1417,16 +1417,16 @@ you are most interested in.
 The calculations of capacity factor, heat rate, fuel cost per MMBTU and fuel cost per MWh
 are based on the allocation of net generation reported on the basis of plant, prime mover
 and energy source to individual generators - which comes from this table:
-:ref:`out_eia923__{freq}_generation_fuel_by_generator`.
+`out_eia923__{freq}_generation_fuel_by_generator`.
 
 Heat rates by generator-{freq} are estimated by using
 allocated estimates for per-generator net generation and fuel consumption as well as the
-:ref:`core_eia923__monthly_boiler_fuel` table, which reports fuel consumed by boiler.
+`core_eia923__monthly_boiler_fuel` table, which reports fuel consumed by boiler.
 Heat rates are necessary to estimate the amount of fuel consumed by a generation unit,
 and thus the fuel cost per MWh generated.
 
 Plant specific fuel prices are taken from the
-:ref:`core_eia923__fuel_receipts_costs` table, which only has ~70% coverage,
+`core_eia923__fuel_receipts_costs` table, which only has ~70% coverage,
 leading to some generators with heat rate estimates still lacking fuel cost
 estimates.
 
@@ -1573,8 +1573,8 @@ estimates.
     }
     for freq in AGG_FREQS
 }
-"""Generic EIA resource attributes organized by PUDL identifier (``resource.name``).
+"""Generic EIA resource attributes organized by PUDL identifier (`resource.name`).
 
-See :func:`pudl.metadata.helpers.build_foreign_keys` for the expected format of
-``foreign_key_rules``.
+See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
+`foreign_key_rules`.
 """

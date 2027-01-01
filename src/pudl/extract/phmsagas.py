@@ -31,12 +31,12 @@ class Extractor(excel.ExcelExtractor):
         There are a ton of identical column names in the raw dataset for 1984.
         Typically these get processed in load_source via pd.read_excel which adds
         a period and then an auto-incremented number as a suffix. Then this
-        data gets run through :func:`pudl.helpers.simplify_columns` which converts
+        data gets run through [`pudl.helpers.simplify_columns`][] which converts
         all non-alphanumeric (aka periods) into spaces and then condenses any multiple
         spaces into one space. This would all be fine and good except for the fact that
         there are 22 column names that are identical expect for trailing spaces in the
         raw source. These trailing spaces effectively get removed in
-        :func:`pudl.helpers.simplify_columns` and then we have duplicate column names.
+        [`pudl.helpers.simplify_columns`][] and then we have duplicate column names.
         This method runs the parent adds _n#'s to these trailing space column names.
         """
         df = super().load_source(page, **partition)

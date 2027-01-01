@@ -1,4 +1,4 @@
-"""Tests for :mod:`pudl.scripts.batch_config`."""
+"""Tests for `pudl.scripts.batch_config`."""
 
 import json
 from pathlib import Path
@@ -11,7 +11,7 @@ from pudl.scripts import batch_config
 
 
 class _BatchConfigKwargs(TypedDict):
-    """Mirrors the keyword-only parameters of :func:`batch_config.to_config`."""
+    """Mirrors the keyword-only parameters of `batch_config.to_config`."""
 
     container_image: str
     container_env: tuple[str, ...]
@@ -27,10 +27,10 @@ class _BatchConfigKwargs(TypedDict):
 
 
 class TestParseContainerEnv:
-    """Tests for :func:`batch_config._parse_container_env`."""
+    """Tests for `batch_config._parse_container_env`."""
 
     def test_value_may_contain_equals(self):
-        """Only the first ``=`` splits the pair; later ones stay in the value."""
+        """Only the first `=` splits the pair; later ones stay in the value."""
         result = batch_config._parse_container_env(("URL=https://x/?a=b&c=d",))
         assert result == {"URL": "https://x/?a=b&c=d"}
 
@@ -58,14 +58,14 @@ DEFAULT_BATCH_CONFIG: _BatchConfigKwargs = {
     "batch_job_id": "nightly-2026-09-02-abc123",
     "pipeline": "build-pudl",
 }
-"""Valid ``to_config`` arguments; copy and override per-test at the call site."""
+"""Valid `to_config` arguments; copy and override per-test at the call site."""
 
 
 class TestToConfigValidation:
-    """The argument guards in :func:`batch_config.to_config` that we own.
+    """The argument guards in `batch_config.to_config` that we own.
 
     The generated dict's shape is dictated by the external Batch API and isn't
-    asserted here; :class:`TestMain` exercises it end to end instead.
+    asserted here; `TestMain` exercises it end to end instead.
     """
 
     def test_missing_container_image_raises(self):
@@ -82,12 +82,12 @@ class TestToConfigValidation:
 
 
 class TestMain:
-    """End-to-end tests for the ``batch_config`` CLI."""
+    """End-to-end tests for the `batch_config` CLI."""
 
     def test_writes_usable_config_file(self, mocker, tmp_path: Path):
         """A full invocation writes JSON carrying the values we're responsible for.
 
-        ``_lookup_machine_spec`` shells out to ``gcloud`` so it's stubbed; the
+        `_lookup_machine_spec` shells out to `gcloud` so it's stubbed; the
         rest runs for real.
         """
         mocker.patch.object(

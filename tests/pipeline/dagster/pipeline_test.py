@@ -50,7 +50,7 @@ def test_pudl_sqlite_connection(pudl_sqlite_connection: duckdb.DuckDBPyConnectio
 def test_pudl_duckdb_connection(pudl_duckdb_connection: duckdb.DuckDBPyConnection):
     """Verify that key PUDL tables exist, are populated, and are documented.
 
-    DuckDB (unlike SQLite) actually persists the table/column ``comment``s that
+    DuckDB (unlike SQLite) actually persists the table/column `comment`s that
     Resource.to_sql()/Field.to_sql() attach -- see pudl.metadata.classes -- so this
     also checks that those descriptions really landed in the built database.
     """

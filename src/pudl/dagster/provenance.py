@@ -36,10 +36,10 @@ def _get_ferc_to_sqlite_asset_key(dataset: str, data_format: str) -> dg.AssetKey
 class FercSqliteProvenance:
     """The provenance requirements derived from the current run's data config.
 
-    Computed from ``data_config`` and ``zenodo_dois`` to describe what a
+    Computed from `data_config` and `zenodo_dois` to describe what a
     compatible FERC SQLite prerequisite must contain. Used by
-    :func:`assert_ferc_sqlite_compatible` to compare against the stored
-    :class:`FercSqliteProvenanceRecord` that was written when the DB was built.
+    [`ferc_sqlite_provenance_is_compatible`][] to compare against the stored
+    [`FercSqliteProvenanceRecord`][] that was written when the DB was built.
     """
 
     dataset: str
@@ -109,9 +109,10 @@ class FercSqliteProvenanceRecord(BaseModel):
     ) -> FercSqliteProvenanceRecord | None:
         """Read SQLite provenance metadata from datapackage JSON file.
 
-        Note that this method accepts ``datapackage_path`` as a ``UPath`` as we read
-        provenance metadata directly from nightly builds (or a local ``Path``), but ``to_datapackage`` only
-        accepts a regular ``Path``, as we should never try to write directly to s3.
+        Note that this method accepts `datapackage_path` as a `UPath` as we read
+        provenance metadata directly from nightly builds (or a local `Path`), but
+        `to_datapackage` only accepts a regular `Path`, as we should never try to write
+        directly to s3.
         """
         if datapackage_path.exists():
             json_dict = json.loads(datapackage_path.read_text())
@@ -129,7 +130,7 @@ class FercSqliteProvenanceRecord(BaseModel):
 
 
 def get_xbrl_extractor_version() -> str:
-    """Return the installed version of ``catalystcoop.ferc_xbrl_extractor``."""
+    """Return the installed version of `catalystcoop.ferc_xbrl_extractor`."""
     return version("catalystcoop.ferc_xbrl_extractor")
 
 
@@ -143,12 +144,12 @@ def ferc_sqlite_provenance_is_compatible(
     Compatibility requires three conditions to hold:
 
     1. The Zenodo DOI recorded when the FERC SQLite DB was built must match the
-       current :class:`~pudl.workspace.datastore.ZenodoDoiSettings`. A mismatch
-       means the raw archive has changed version and the DB must be rebuilt.
+       current [`ZenodoDoiSettings`][pudl.workspace.datastore.ZenodoDoiSettings]. A
+       mismatch means the raw archive has changed version and the DB must be rebuilt.
     2. The years stored in the FERC SQLite DB must be a *superset* of the years
        needed by the current downstream data config. This allows a "full" FERC SQLite DB
        to serve a "fast" downstream run without an expensive rebuild.
-    3. The version of ``ferc_xbrl_extractor`` is the same for XBRL derived data.
+    3. The version of `ferc_xbrl_extractor` is the same for XBRL derived data.
     """
     if observed_provenance is None:
         logger.warning(

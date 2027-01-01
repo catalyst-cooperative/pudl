@@ -70,9 +70,9 @@ def _deploy_outputs(
 
     Every decision about what to do -- which paths to upload to, whether to
     redeploy Eel Hole, update git branches, trigger a Zenodo release, or set a GCS
-    temporary hold -- comes from ``plan`` rather than being re-derived here.
+    temporary hold -- comes from `plan` rather than being re-derived here.
 
-    ``stage_results`` records the status and duration of each stage for Zulip
+    `stage_results` records the status and duration of each stage for Zulip
     reporting; "Upload outputs" is a hard prerequisite for the rest (a failure
     there raises and aborts the remaining stages, leaving them recorded as
     skipped), while the remaining stages are independent of one another.

@@ -24,9 +24,9 @@ def _schema_from_yaml(schema_yaml: str) -> DbtSchema:
 def _make_resource(
     name: str, field_names: list[str], foreign_keys: list[dict] | None = None
 ) -> Resource:
-    """Build a minimal, self-contained :class:`Resource` for FK-generation tests.
+    """Build a minimal, self-contained `Resource` for FK-generation tests.
 
-    Using hand-built resources (rather than real PUDL tables from ``PUDL_PACKAGE``)
+    Using hand-built resources (rather than real PUDL tables from `PUDL_PACKAGE`)
     keeps these tests from breaking whenever a real table's schema or FK
     relationships change for unrelated reasons.
     """
@@ -274,10 +274,10 @@ def test_validate_humanity_invalid(schema_yaml, match):
 
 
 def test_deprecated_tests_key_raises():
-    """Reject the deprecated ``tests:`` key instead of silently dropping it.
+    """Reject the deprecated `tests:` key instead of silently dropping it.
 
-    Pydantic's default ``extra="ignore"`` behavior would otherwise let a
-    stray ``tests:`` (instead of ``data_tests:``) parse successfully while
+    Pydantic's default `extra="ignore"` behavior would otherwise let a
+    stray `tests:` (instead of `data_tests:`) parse successfully while
     quietly discarding the tests it contains -- exactly the failure mode
     that let real dbt tests vanish from generated schema.yml files.
     """
@@ -374,12 +374,12 @@ def test_deprecated_tests_key_raises():
 def test_description_whitespace_is_normalized(schema_yaml):
     """Every valid way of hand-wrapping a description parses to the same string.
 
-    Contributors write ``description:`` fields with whatever line-wrapping they
+    Contributors write `description:` fields with whatever line-wrapping they
     like, and there's no formatter enforcing a single on-disk style. The merge
     and round-trip machinery need to treat all of these as identical, rather
     than failing tedious diffs over incidental line-break placement -- both
-    for a table's own ``description`` field and for one nested inside an
-    arbitrary ``data_tests`` entry, which pydantic doesn't otherwise model.
+    for a table's own `description` field and for one nested inside an
+    arbitrary `data_tests` entry, which pydantic doesn't otherwise model.
     """
     expected = "One flowing line, no wrapping at all."
     # sources/tables/data_tests are Optional in the pydantic model, but the
@@ -390,11 +390,11 @@ def test_description_whitespace_is_normalized(schema_yaml):
 
 
 def test_foreign_key_data_tests_covers_simple_and_composite_keys():
-    """Each declared FK becomes one ``foreign_key`` data test, in declaration order.
+    """Each declared FK becomes one `foreign_key` data test, in declaration order.
 
     The fixture resource has a mix of a simple (single-column) FK, a
     composite (multi-column) FK, and a FK whose child column name
-    (``owner_id``) differs from its parent column name (``id``) -- exercising
+    (`owner_id`) differs from its parent column name (`id`) -- exercising
     all three cases the generic test macro needs to support.
     """
     resource = _make_resource(
@@ -449,18 +449,18 @@ def test_foreign_key_data_tests_covers_simple_and_composite_keys():
 
 
 def test_foreign_key_data_tests_returns_none_when_no_fks():
-    """A resource with no foreign keys generates no ``data_tests`` at all.
+    """A resource with no foreign keys generates no `data_tests` at all.
 
-    ``None`` (rather than an empty list) matters here since ``DbtTable``
-    excludes ``None`` fields when dumped to YAML, so tables without FKs don't
-    pick up a spurious empty ``data_tests: []`` key.
+    `None` (rather than an empty list) matters here since `DbtTable`
+    excludes `None` fields when dumped to YAML, so tables without FKs don't
+    pick up a spurious empty `data_tests: []` key.
     """
     resource = _make_resource("no_fk_table", ["a", "b"])
     assert _foreign_key_data_tests(resource) is None
 
 
 def test_from_table_name_includes_foreign_key_data_tests(mocker):
-    """``DbtTable.from_table_name`` wires FK data tests onto the generated table."""
+    """`DbtTable.from_table_name` wires FK data tests onto the generated table."""
     resource = _make_resource(
         "child",
         ["id", "fk_id"],

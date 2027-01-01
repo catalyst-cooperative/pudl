@@ -47,7 +47,7 @@ def write_form(repo: Path, pages: dict[str, str], date: str, revision: str) -> N
 
 
 def edit(repo: Path, kind: str, change) -> None:
-    """Apply ``change`` to one of Form 1's JSON files."""
+    """Apply `change` to one of Form 1's JSON files."""
     path = repo / "src/pudl/package_data/ferc1" / f"{kind}.json"
     data = json.loads(path.read_text())
     change(data)
@@ -56,7 +56,7 @@ def edit(repo: Path, kind: str, change) -> None:
 
 @pytest.fixture
 def repo(tmp_path: Path) -> Path:
-    """Make a repository whose ``main`` branch has a compiled Form 1."""
+    """Make a repository whose `main` branch has a compiled Form 1."""
     data = tmp_path / "src/pudl/package_data/ferc1"
     data.mkdir(parents=True)
     schedules = [
@@ -198,7 +198,7 @@ def test_account_changes_shortens_long_lists() -> None:
     ],
 )
 def test_text_key(form, schedule, page, final_report_year, key) -> None:
-    """Compiled records map back to their keys in ``schedule_text.json``."""
+    """Compiled records map back to their keys in `schedule_text.json`."""
     record = {
         "schedule": schedule,
         "page": page,

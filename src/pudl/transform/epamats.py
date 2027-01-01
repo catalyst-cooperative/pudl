@@ -3,7 +3,7 @@
 Several transformation steps are identical to those used for EPA CEMS data
 (crosswalk-based plant ID harmonization, UTC conversion, plant UTC offset
 loading, and crosswalk validation), so they are imported directly from
-``pudl.transform.epacems`` rather than duplicated here.
+`pudl.transform.epacems` rather than duplicated here.
 """
 
 import dagster as dg
@@ -28,9 +28,9 @@ MATS_MEASUREMENT_CODES: dict[str, str] = {
 }
 """Mapping from raw MATS measurement codes to canonical values.
 
-RAW values seen in the data: ``Measured``, ``Startup or Shutdown``,
-``Unavailable``, ``Manually Calculated``, ``MEASURE``, ``UNAVAIL``,
-``UPDOWN``, or empty string.
+RAW values seen in the data: `Measured`, `Startup or Shutdown`,
+`Unavailable`, `Manually Calculated`, `MEASURE`, `UNAVAIL`,
+`UPDOWN`, or empty string.
 """
 
 MEASUREMENT_CODE_COLS: list[str] = [
@@ -49,14 +49,14 @@ HF_COLUMNS: list[str] = [
 
 MATS does not require reporting of hydrogen fluoride (HF) emissions, so these
 columns are expected to be entirely null. They are dropped from the core table;
-see :func:`_validate_and_drop_hf_columns`.
+see [`_validate_and_drop_hf_columns`][].
 """
 
 
 def _map_measurement_codes(lf: pl.LazyFrame) -> pl.LazyFrame:
     """Map non-canonical measurement codes to canonical values.
 
-    Codes not in the mapping (e.g. ``Measured``, ``Manually Calculated``) are
+    Codes not in the mapping (e.g. `Measured`, `Manually Calculated`) are
     left unchanged. Empty strings are set to null.
 
     Args:

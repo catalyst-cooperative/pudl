@@ -30,10 +30,10 @@ def _core_eia860__ownership(raw_eia860__ownership: pd.DataFrame) -> pd.DataFrame
       reporting.
 
     Args:
-        raw_eia860__ownership: The raw ``raw_eia860__ownership`` dataframe.
+        raw_eia860__ownership: The raw `raw_eia860__ownership` dataframe.
 
     Returns:
-        Cleaned ``_core_eia860__ownership`` dataframe ready for harvesting.
+        Cleaned `_core_eia860__ownership` dataframe ready for harvesting.
     """
     # Preliminary clean and get rid of unnecessary 'year' column
     own_df = (
@@ -181,13 +181,13 @@ def _core_eia860__generators(
     There are three tabs that the generator records come from (proposed, existing,
     retired). Pre 2009, the existing and retired data are lumped together under a single
     generator file with one tab. We pull each tab into one dataframe and include an
-    ``operational_status`` to indicate which tab the record came from. We use
-    ``operational_status`` to parse the pre 2009 files as well.
+    `operational_status` to indicate which tab the record came from. We use
+    `operational_status` to parse the pre 2009 files as well.
 
     Transformations include:
 
     * Replace . values with NA.
-    * Update ``operational_status_code`` to reflect plant status as either proposed,
+    * Update `operational_status_code` to reflect plant status as either proposed,
       existing or retired.
     * Drop values with NA for plant and generator id.
     * Replace 0 values with NA where appropriate.
@@ -198,13 +198,16 @@ def _core_eia860__generators(
       clean, distinguishable categories.
 
     Args:
-        raw_eia860__generator_proposed: The raw ``raw_eia860__generator_proposed`` dataframe.
-        raw_eia860__generator_existing: The raw ``raw_eia860__generator_existing`` dataframe.
-        raw_eia860__generator_retired: The raw ``raw_eia860__generator_retired`` dataframe.
-        raw_eia860__generator: The raw ``raw_eia860__generator`` dataframe.
+        raw_eia860__generator_proposed: The raw `raw_eia860__generator_proposed`
+            dataframe.
+        raw_eia860__generator_existing: The raw `raw_eia860__generator_existing`
+            dataframe.
+        raw_eia860__generator_retired: The raw `raw_eia860__generator_retired`
+            dataframe.
+        raw_eia860__generator: The raw `raw_eia860__generator` dataframe.
 
     Returns:
-        Cleaned ``_core_eia860__generators`` dataframe ready for harvesting.
+        Cleaned `_core_eia860__generators` dataframe ready for harvesting.
     """
     # There are three sets of generator data reported in the EIA860 table,
     # planned, existing, and retired generators. We're going to concatenate
@@ -440,7 +443,7 @@ def _core_eia860__generators_solar(
 
     Notes for possible future cleaning:
 
-    * Both the ``tilt_angle`` and ``azimuth_angle`` columns have a small number of
+    * Both the `tilt_angle` and `azimuth_angle` columns have a small number of
       negative values (both under 40 records). This seems off, but not impossible?
     * A lot of the boolean columns in this table are mostly null. It is probably
       that a lot of the nulls should correspond to False's, but there is no sure way
@@ -581,7 +584,8 @@ def _core_eia860__generators_wind(
 
     * technology_description: this field didn't exist in 2013. We could try to backfill.
       this is an annual scd so it'll get slurped up there and backfilling does happen
-      in the output layer via :func:`pudl.output.eia.fill_generator_technology_description`
+      in the output layer via
+      [`pudl.output.eia.fill_generator_technology_description`][]
     * turbines_num: this field doesn't show up in this table for 2013 and 2014, but it does
       exist in the 2001-2012 generators tab. This is an annual generator scd.
 
@@ -717,10 +721,10 @@ def _core_eia860__plants(raw_eia860__plant: pd.DataFrame) -> pd.DataFrame:
     * Convert Y/N/X values to boolean True/False.
 
     Args:
-        raw_eia860__plant: The raw ``raw_eia860__plant`` dataframe.
+        raw_eia860__plant: The raw `raw_eia860__plant` dataframe.
 
     Returns:
-        Cleaned ``_core_eia860__plants`` dataframe ready for harvesting.
+        Cleaned `_core_eia860__plants` dataframe ready for harvesting.
     """
     # Populating the '_core_eia860__plants' table
     p_df = (
@@ -797,7 +801,7 @@ def _core_eia860__boiler_generator_assn(
             spreadsheets they distribute.
 
     Returns:
-        Cleaned ``_core_eia860__boiler_generator_assn`` dataframe ready for harvesting.
+        Cleaned `_core_eia860__boiler_generator_assn` dataframe ready for harvesting.
     """
     # Populating the 'core_eia860__scd_generators' table
     b_g_df = (
@@ -824,10 +828,10 @@ def _core_eia860__utilities(raw_eia860__utility: pd.DataFrame) -> pd.DataFrame:
     * Map full spelling onto code values.
 
     Args:
-        raw_eia860__utility: The raw ``raw_eia860__utility`` dataframe.
+        raw_eia860__utility: The raw `raw_eia860__utility` dataframe.
 
     Returns:
-        Cleaned ``_core_eia860__utilities`` dataframe ready for harvesting.
+        Cleaned `_core_eia860__utilities` dataframe ready for harvesting.
     """
     # Populating the '_core_eia860__utilities' table
     u_df = raw_eia860__utility
@@ -1243,10 +1247,6 @@ def _core_eia860__boiler_emissions_control_equipment_assn(
             association table.
         raw_eia860__boiler_particulate: Raw EIA 860 boiler to particulate emission
             control equipment association table.
-        raw_eia860__boiler_cooling: Raw EIA 860 boiler to cooling equipment association
-            table.
-        raw_eia860__boiler_stack_flue: Raw EIA 860 boiler to stack flue equipment
-            association table.
 
     Returns:
         A combination of all the emission control equipment association tables.
@@ -1390,13 +1390,13 @@ def _core_eia860__cooling_equipment(
     years indicates that the value should be in MW, and KWh isn't even a power
     measurement.
 
-    In 2009, we have two incorrectly entered ``cooling_type`` values of ``HR``,
+    In 2009, we have two incorrectly entered `cooling_type` values of `HR`,
     for utility ID 14328, plant IDs 56532/56476, and cooling ID ACC1. This
     corresponds to the Colusa and Gateway generating stations run by PG&E. In
-    all later years, these cooling facilities are marked as ``DC``, or "dry
-    cooling"; however, ``HR`` looks like the codes for hybrid systems (the
-    others are ``HRC``, ``HRF``, ``HRI``). As such we drop the ``HR`` code
-    completely in ``pudl.metadata.codes``.
+    all later years, these cooling facilities are marked as `DC`, or "dry
+    cooling"; however, `HR` looks like the codes for hybrid systems (the
+    others are `HRC`, `HRF`, `HRI`). As such we drop the `HR` code
+    completely in `pudl.metadata.codes`.
     """
     ce_df = raw_eia860__cooling_equipment
 
@@ -1491,6 +1491,7 @@ def _core_eia860__fgd_equipment(
     """Transform the EIA 860 FGD equipment table.
 
     Transformations include:
+
     - convert string booleans to boolean dtypes, and mixed strings/numbers to numbers
     - convert kilodollars to normal dollars
     - handle mixed reporting of percentages

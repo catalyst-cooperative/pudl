@@ -1,17 +1,17 @@
 """Check that the hand-compiled metadata files of each dataset agree with each other.
 
-The files in ``src/pudl/package_data/${dataset}`` describe the structure of the raw
-inputs of a dataset: which file holds each page in each partition (``file_map.csv``),
-which sheet, how many rows to skip (``page_map.csv``, ``skiprows.csv`` and
-``skipfooter.csv``) and how the columns are named (``column_maps/${page}.csv``). They
+The files in `src/pudl/package_data/${dataset}` describe the structure of the raw
+inputs of a dataset: which file holds each page in each partition (`file_map.csv`),
+which sheet, how many rows to skip (`page_map.csv`, `skiprows.csv` and
+`skipfooter.csv`) and how the columns are named (`column_maps/${page}.csv`). They
 are compiled by hand, so it is easy for them to disagree about, for example, which
 pages or partitions exist. The checks here do not look at the raw data, only at
 whether the files are consistent with each other. Mistakes in the structure of the
 raw data are found when it is extracted, and the extracted columns are compared with
 the column maps.
 
-``file_map.csv`` is the source of truth for whether a page exists in a partition: a
-file name of ``-1`` means that it does not. Every other file uses ``-1`` in the same
+`file_map.csv` is the source of truth for whether a page exists in a partition: a
+file name of `-1` means that it does not. Every other file uses `-1` in the same
 cases, and for columns of a column map that do not exist.
 
 Only working partitions are checked against the file map. Partitions that are only
@@ -19,11 +19,11 @@ mapped are never extracted, so these checks skip them, though the rows written f
 them are still checked for mistakes like a raw column that is mapped twice. A working
 partition must not be filled in from a row of a partition that is not working (F1).
 
-Known violations are listed in :data:`KNOWN_VIOLATIONS` with how many there are, so
+Known violations are listed in `KNOWN_VIOLATIONS` with how many there are, so
 that new ones are noticed, as are old ones that have been fixed. Each is either an
-``error``, which is wrong and should be fixed, or ``unfinished``, which is correct but
+`error`, which is wrong and should be fixed, or `unfinished`, which is correct but
 not yet completely mapped. Mapping all of the data in the spreadsheets and CSV files
-is a goal, so the ``unfinished`` ones are a list of the mapping work that is left.
+is a goal, so the `unfinished` ones are a list of the mapping work that is left.
 """
 
 import csv
@@ -76,7 +76,7 @@ def _repeated_raw_columns(values: list[str]) -> list[str]:
     """Sort the raw columns that are mapped more than once in a row of a column map.
 
     Args:
-        values: the cells of the row, in which :data:`ABSENT` means no raw column.
+        values: the cells of the row, in which `ABSENT` means no raw column.
     """
     counts = Counter(value for value in values if value != ABSENT)
     return sorted(value for value, count in counts.items() if count > 1)
@@ -103,7 +103,7 @@ class MetadataView:
     def of_fake_dataset(cls, path: Path) -> MetadataView:
         """Load the metadata of a dataset made to test the checks.
 
-        The dataset must be the one that the ``fake_package_data`` fixture made.
+        The dataset must be the one that the `fake_package_data` fixture made.
         """
         metadata = ExcelMetadata(path.name)
         return cls(path.name, path, metadata, working_time_partitions(path.name))
@@ -576,9 +576,9 @@ def test_known_violations_are_of_checks_that_apply():
 
 
 def _write_fake_dataset(path: Path, **changes: str) -> None:
-    """Write a dataset that is consistent, except for the files in ``changes``.
+    """Write a dataset that is consistent, except for the files in `changes`.
 
-    The dataset has pages ``a``, which has a file in every partition, and ``b``, which
+    The dataset has pages `a`, which has a file in every partition, and `b`, which
     has one from 2011.
     """
     files = {

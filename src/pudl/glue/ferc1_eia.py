@@ -3,8 +3,8 @@
 FERC1 and EIA report on many of the same plants and utilities, but have no embedded
 connection. We have combed through the FERC and EIA plants and utilities to generate
 id's which can connect these datasets. The resulting fields in the PUDL tables are
-``plant_id_pudl`` and ``utility_id_pudl``, respectively. This was done by hand in a
-spreadsheet which is in the ``package_data/glue`` directory. When mapping plants, we
+`plant_id_pudl` and `utility_id_pudl`, respectively. This was done by hand in a
+spreadsheet which is in the `package_data/glue` directory. When mapping plants, we
 considered a plant a co-located collection of electricity generation equipment. If a
 coal plant was converted to a natural gas unit, our aim was to consider this the same
 plant.  This module simply reads in the mapping spreadsheet and converts it to a
@@ -12,12 +12,12 @@ dictionary of dataframes.
 
 Because these mappings were done by hand and for every one of FERC Form 1's thousands of
 reported plants, we know there are probably some incorrect or incomplete mappings. If
-you see a ``plant_id_pudl`` or ``utility_id_pudl`` mapping that you think is incorrect,
+you see a `plant_id_pudl` or `utility_id_pudl` mapping that you think is incorrect,
 please open an issue on our Github!
 
 Note that the PUDL IDs may change over time. They are not guaranteed to be stable. If
 you need to find a particular plant or utility reliably, you should use its
-``plant_id_eia``, ``utility_id_eia``, or ``utility_id_ferc1``.
+`plant_id_eia`, `utility_id_eia`, or `utility_id_ferc1`.
 
 Another note about these id's: these id's map our definition of plants, which is not the
 most granular level of plant unit. The generators are typically the smaller, more
@@ -210,7 +210,7 @@ class GenericPlantFerc1TableTransformer(Ferc1AbstractTableTransformer):
         raw_dbf_dfs: dict[str, pd.DataFrame],
         raw_xbrl_dfs: dict[str, pd.DataFrame],
     ) -> pd.DataFrame:
-        """Only apply the generic :meth:``transform_start``."""
+        """Only apply the generic `transform_start`."""
         return self.transform_start(raw_dbf_dfs, raw_xbrl_dfs).pipe(self.transform_main)
 
     def transform_main(self, df: pd.DataFrame) -> pd.DataFrame:
@@ -227,7 +227,7 @@ class GenericPlantFerc1TableTransformer(Ferc1AbstractTableTransformer):
         """Add required valid columns before running standard drop_invalid_rows.
 
         This parent classes' method drops the whole df if all of the
-        ``require_valid_columns`` don't exist in the df. For the glue tests only, we add
+        `require_valid_columns` don't exist in the df. For the glue tests only, we add
         in empty required columns because we know that the real ETL adds columns during
         the full transform step.
         """
@@ -261,9 +261,9 @@ GENERIC_FERC1_PLANT_TABLES: tuple[str, ...] = (
 )
 """FERC1 tables used to compile the full raw list of FERC1 plants for ID mapping.
 
-Transformed using :class:`GenericPlantFerc1TableTransformer` rather than the real
+Transformed using [`GenericPlantFerc1TableTransformer`][] rather than the real
 per-table transformers, since plants that haven't been manually assigned a
-``plant_id_pudl`` yet would otherwise fail the real transformers' FK/validity checks.
+`plant_id_pudl` yet would otherwise fail the real transformers' FK/validity checks.
 """
 
 
@@ -271,8 +271,8 @@ def compile_plants_ferc1_raw(plant_dfs: list[pd.DataFrame]) -> pd.DataFrame:
     """Compile a full list of raw FERC1 plants for manual ID mapping.
 
     Args:
-        plant_dfs: one dataframe per table in :data:`GENERIC_FERC1_PLANT_TABLES`,
-            each produced by :class:`GenericPlantFerc1TableTransformer`.
+        plant_dfs: one dataframe per table in [`GENERIC_FERC1_PLANT_TABLES`][],
+            each produced by [`GenericPlantFerc1TableTransformer`][].
     """
     all_plants = pd.concat(plant_dfs)
     # add the utility_name_ferc1
@@ -320,13 +320,13 @@ def get_missing_ids(
     """Identify IDs that are missing from the left df but show up in the right df.
 
     Args:
-        ids_left: table which contains ``id_cols`` to be used as left table in join.
-        ids_right: table which contains ``id_cols`` to be used as left table in join.
+        ids_left: table which contains `id_cols` to be used as left table in join.
+        ids_right: table which contains `id_cols` to be used as left table in join.
         id_cols: list of ID column(s)
 
-    Return:
-        index of unique values in ``id_cols`` that exist in ``ids_right`` but not
-        ``ids_left``.
+    Returns:
+        index of unique values in `id_cols` that exist in `ids_right` but not
+        `ids_left`.
     """
     ids_left = ids_left.set_index(id_cols)
     ids_right = ids_right.set_index(id_cols)
@@ -439,7 +439,7 @@ def get_core_eia923_plant_ids(eia923_dfs: dict[str, pd.DataFrame]) -> set:
 
     Args:
         eia923_dfs: mapping of table name to DataFrame for every table named by
-            :func:`get_core_eia923_plant_id_tables`.
+            [`get_core_eia923_plant_id_tables`][].
     """
     all_plant_ids = set()
     for df in eia923_dfs.values():
@@ -469,9 +469,9 @@ def get_util_ids_eia_unmapped(
         out_eia__yearly_generators: the output EIA generators table.
         utilities_eia_mapped: the core_pudl__assn_eia_pudl_utilities glue table.
         eia923_plant_ids: set of all plant_id_eia values that appear in the core
-            EIA-923 tables, from :func:`get_core_eia923_plant_ids`.
+            EIA-923 tables, from [`get_core_eia923_plant_ids`][].
         util_recent_cap: total generation capacity by utility in the most recent
-            reported year, from :func:`get_utility_most_recent_capacity`.
+            reported year, from [`get_utility_most_recent_capacity`][].
     """
     utilities_eia_db = out_eia__yearly_utilities[
         ["utility_id_eia", "utility_name_eia"]

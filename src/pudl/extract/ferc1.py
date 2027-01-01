@@ -12,10 +12,11 @@ provide users access to all of the original tables, since we've only been able t
 clean up a small subset of them.
 
 The conversion from both DBF and XBRL to SQLite is coordinated by the
-:mod:`pudl.dagster.assets.raw.ferc_to_sqlite` asset module. The code for the XBRL to
+[`pudl.dagster.assets.raw.ferc_to_sqlite`][] asset module. The code for the XBRL to
 SQLite conversion is used across all the modern FERC forms, and is contained in a
 standalone
-`ferc-xbrl-extractor package <https://github.com/catalyst-cooperative/ferc-xbrl-extractor>`__.
+[ferc-xbrl-extractor
+package](https://github.com/catalyst-cooperative/ferc-xbrl-extractor).
 
 The code for converting the older FERC 1 DBF files into an SQLite DB is contained in
 this module.
@@ -32,37 +33,36 @@ PUDL uses the most recently released year of DBF data (2020) as a template for t
 database schema, since it is capable of containing all the= fields and tables found in
 the other years.  The structure of the database is also informed by other documentation
 we have been able to compile over the years from the FERC website and other sources.
-Copies of these resources are included in the :doc:`FERC Form 1 data source
-documentation </data_sources/ferc1>`
+Copies of these resources are included in the [FERC Form 1 data source
+documentation](https://docs.catalyst.coop/pudl/en/latest/data_sources/ferc1.html)
 
 Using this inferred structure PUDL creates an SQLite database mirroring the FERC
-database using :mod:`sqlalchemy`. Then we use a python package called `dbfread
-<https://dbfread.readthedocs.io/en/latest/>`__ to extract the data from the DBF tables,
-and insert it virtually unchanged into the SQLite database.
+database using `sqlalchemy`. Then we use a python package called
+[dbfread](https://dbfread.readthedocs.io/en/latest/) to extract the data from the DBF
+tables, and insert it virtually unchanged into the SQLite database.
 
 Note that many quantities in the Visual FoxPro databases are tied not just to a
 particular table and column, but to a row number within an individual filing, and
 those row numbers have changed slowly over the years for some tables as rows have been
-added or removed from the form. The ``f1_row_lit_tbl`` table contains a record of these
+added or removed from the form. The `f1_row_lit_tbl` table contains a record of these
 changes, and can be used to align reported quantities across time.
 
 The one significant change we make to the raw input data is to ensure that there's a
 master table of the all the respondent IDs and respondent names. All the other tables
-refer to this table. Unlike the other tables the ``f1_respondent_id`` table has no
-``report_year`` and so it represents a merge of all the years of data. In the event that
+refer to this table. Unlike the other tables the `f1_respondent_id` table has no
+`report_year` and so it represents a merge of all the years of data. In the event that
 the name associated with a given respondent ID has changed over time, we retain the most
 recently reported name.
 
 Note that there are a small number of respondent IDs that **do not** appear in any year
-of the ``f1_respondent_id`` table, but that **do** appear in the data tables. We add
-these observed but not directly reported IDs to the ``f1_respondent_id`` table and have
+of the `f1_respondent_id` table, but that **do** appear in the data tables. We add
+these observed but not directly reported IDs to the `f1_respondent_id` table and have
 done our best to identify what utility they correspond to based on the assets associated
 with those respondent IDs.
 
 This SQLite compilation of the original FERC Form 1 databases accommodates all
 116 tables from all the published years of DBF data (1994-2020) and takes up about 1GB
-of space on disk. You can interact with the most recent development version of this
-database online `here <https://data.catalyst.coop/ferc1_dbf/>`__.
+of space on disk.
 
 """
 
@@ -376,7 +376,7 @@ class Ferc1DbfExtractor(FercDbfExtractor):
 def create_raw_ferc1_assets() -> list[AssetSpec]:
     """Create AssetSpecs for raw ferc1 tables.
 
-    An :class:`dagster.AssetSpec` allows you to access assets that are generated
+    An `dagster.AssetSpec` allows you to access assets that are generated
     elsewhere.  In our case, the xbrl and dbf database are created in a separate dagster
     Definition.
 

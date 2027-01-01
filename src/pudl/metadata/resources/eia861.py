@@ -10,7 +10,8 @@ and convert capacity reported in DC units to AC units."""
 EIA861_88888 = """Respondents are required to report this information to the EIA, but are not required
 to disclose utility-level data to the public. When a respondent chooses to keep its
 utility-level data proprietary, it files using EIA utility id 88888. For more details,
-see :ref:`EIA-861 Notable Irregularities <eia861-notable-irregularities>`."""
+see [EIA-861 Notable
+Irregularities](https://docs.catalyst.coop/pudl/en/latest/data_sources/eia861.html#eia861-notable-irregularities)."""
 
 RESOURCE_METADATA: dict[str, dict[str, Any]] = {
     "core_eia861__yearly_advanced_metering_infrastructure": {
@@ -271,7 +272,7 @@ representative from EIA.""",
             ],
             "additional_details_text": f"""From 2016 on, there's no great match for the data found in this table.
 You may be able to compute an analog for fuel percents using the capacity and tech class
-figures in :ref:`core_eia861__yearly_non_net_metering_customer_fuel_class`, but no
+figures in `core_eia861__yearly_non_net_metering_customer_fuel_class`, but no
 corresponding consumption or generation information is available in the new format.
 
 {DISTRIBUTED_GENERATION_NON_NET_METERING_TRANSITION}""",
@@ -299,7 +300,7 @@ corresponding consumption or generation information is available in the new form
                 "discontinued_data",
             ],
             "additional_details_text": f"""From 2016 on, data similar to that found in this table can be found in
-:ref:`core_eia861__yearly_non_net_metering_misc`.
+`core_eia861__yearly_non_net_metering_misc`.
 
 {DISTRIBUTED_GENERATION_NON_NET_METERING_TRANSITION}""",
         },
@@ -329,7 +330,7 @@ corresponding consumption or generation information is available in the new form
                 "discontinued_data",
             ],
             "additional_details_text": f"""From 2016 on, data similar to that found in this table can be found in
-:ref:`core_eia861__yearly_non_net_metering_customer_fuel_class`.
+`core_eia861__yearly_non_net_metering_customer_fuel_class`.
 
 {DISTRIBUTED_GENERATION_NON_NET_METERING_TRANSITION}""",
         },
@@ -535,7 +536,7 @@ are broken down by sector and technology type.""",
         "description": {
             "additional_summary_text": "non-net metered distributed generation by sector and technology type.",
             "additional_details_text": f"""This table's data starts in 2016. For 2015 and earlier, data similar to that found in this table can be found in
-:ref:`core_eia861__yearly_distributed_generation_tech`.
+`core_eia861__yearly_distributed_generation_tech`.
 
 {DISTRIBUTED_GENERATION_NON_NET_METERING_TRANSITION}""",
         },
@@ -561,7 +562,7 @@ are broken down by sector and technology type.""",
         "description": {
             "additional_summary_text": "non-net metered distributed generation generators, pv current flow type, backup capacity and utility owned capacity.",
             "additional_details_text": f"""This table's data starts in 2016. For 2015 and earlier, data similar to that found in this table can be found in
-:ref:`core_eia861__yearly_distributed_generation_misc`.
+`core_eia861__yearly_distributed_generation_misc`.
 
 {DISTRIBUTED_GENERATION_NON_NET_METERING_TRANSITION}""",
         },
@@ -590,7 +591,7 @@ are broken down by sector and technology type.""",
             "additional_details_text": (
                 f"""{EIA861_88888}
 
-Rows where ``data_observed`` is False were labeled as imputed in the raw EIA data.
+Rows where `data_observed` is False were labeled as imputed in the raw EIA data.
 The EIA documentation does not specify what imputation applies to operational data,
 only net metering and non net-metering distributed data. Less than 1% of rows are
 labeled as imputed, all of which occur in 2004 or 2005. Imputed rows make up no
@@ -678,7 +679,7 @@ electric operating revenue.
         "description": {
             "additional_summary_text": "electricity system reliability and outage impacts.",
             "additional_source_text": "(Schedules 3B and 3C)",
-            "additional_primary_key_text": "\n\n  Note: ``standard`` is included because while respondents are asked to only fill out one of parts B or C, sometimes they fill out both.",
+            "additional_primary_key_text": "\n\n  Note: `standard` is included because while respondents are asked to only fill out one of parts B or C, sometimes they fill out both.",
             "additional_details_text": """Contains information on non-momentary electrical interruptions.
 Includes the system average interruption duration index (SAIDI), system average
 interruption frequency index (SAIFI), and customer average interruption duration index
@@ -700,7 +701,8 @@ If one of these IEEE standards is used, respondents fill out part B and are requ
 
 SAIDI and SAIFI major event days minus loss of supply excludes events where the reliability event resulted
 from an event on the distribution system, not from the high-voltage system. The voltage that distinguishes
-the distribution system from the supply system is given in ``highest_distribution_voltage_kv``.
+the distribution system from the supply system is given in
+`highest_distribution_voltage_kv`.
 
 If a method other than these IEEE standards is used for calculating SAIDI and SAIFI indexes, respondents
 fill out part C and are required to specify:
@@ -708,8 +710,8 @@ fill out part C and are required to specify:
 * whether inactive accounts are included
 * how they define a momentary interruption (less than 1 minute, less than or equal to 5 minutes, or other)
 
-In this table, column ``standard`` is "ieee_standard" for respondents who have filled out part B, and
-"other_standard" for respondents who have filled out part C.
+In this table, column `standard` is "ieee_standard" for respondents who have filled out
+part B, and "other_standard" for respondents who have filled out part C.
 """,
         },
         "schema": {

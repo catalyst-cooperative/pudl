@@ -48,11 +48,11 @@ def _clean_column_name(col: str) -> str:
 
 
 def _vcerare_column_types(year: int) -> Callable[[list[str]], dict[str, str]]:
-    """Build a DuckDB ``columns`` schema from a raw VCE RARE CSV header row.
+    """Build a DuckDB `columns` schema from a raw VCE RARE CSV header row.
 
-    Every column is a per-county/subregion capacity factor (``DOUBLE``) except the
-    first, unnamed column, which is always ``hour_of_year`` and whose type depends
-    on the report year (see ``DATETIME_HOUR_OF_YEAR_START_YEAR``). The set of
+    Every column is a per-county/subregion capacity factor (`DOUBLE`) except the
+    first, unnamed column, which is always `hour_of_year` and whose type depends
+    on the report year (see `DATETIME_HOUR_OF_YEAR_START_YEAR`). The set of
     county/subregion columns is not stable across vintages, so it's always derived
     from the actual header row rather than hardcoded.
     """

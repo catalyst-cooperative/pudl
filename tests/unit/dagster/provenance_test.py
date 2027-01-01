@@ -46,7 +46,7 @@ def test_ferc_sqlite_provenance_record_round_trip() -> None:
 
 
 def test_ferc_sqlite_provenance_record_round_trip_datapackage(tmp_path):
-    """Test ``FercSqliteProvenanceRecord`` to sqlite and back again."""
+    """Test `FercSqliteProvenanceRecord` to sqlite and back again."""
     data_config = FercToSqliteDataConfig()
     datapackage_path = tmp_path / "test_datapackage.json"
     datapackage_path.write_text("{}")
@@ -102,13 +102,13 @@ def test_ferc_sqlite_provenance_record_minimal_round_trip() -> None:
 
 @pytest.fixture
 def warning_log(mocker):
-    """Mock ``logger.warning`` to check for expected warning messages."""
+    """Mock `logger.warning` to check for expected warning messages."""
     # TODO: Using caplog would probably be better, but it's failing in CI
     return mocker.patch("pudl.dagster.provenance.logger.warning")
 
 
 def assert_warning_message(log_mock, message: str):
-    """Assert that ``logger.warning`` was called with expected message."""
+    """Assert that `logger.warning` was called with expected message."""
     assert any(message in call_args.args[0] for call_args in log_mock.call_args_list)
 
 

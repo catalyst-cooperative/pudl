@@ -13,10 +13,10 @@ def _core_censuspep__yearly_geocodes(raw_censuspep__geocodes):
 
     There are three stages of amendments done to the raw table:
 
-    * we add in a ``state`` column with the state abbreviation, coming from
+    * we add in a `state` column with the state abbreviation, coming from
       the PUDL-compiled POLITICAL_SUBDIVISIONS.
-    * we squish the raw two digit ``state_id_fips`` with the raw three digit
-      ``county_id_fips`` to get the full 5 digit code (these codes are all
+    * we squish the raw two digit `state_id_fips` with the raw three digit
+      `county_id_fips` to get the full 5 digit code (these codes are all
       codes of integers but there are meaningful leading zeros so they have
       nullable string dtypes).
     * we add in territories that are missing from Census PEP FIPS codes.

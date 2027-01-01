@@ -39,8 +39,8 @@ can't round much more coarsely than this without turning real differences into t
 class PenalizeReportYearDistanceConfig(Config):
     """Compute distance between records and add penalty to records from same year.
 
-    The metric can be any string accepted by :func:`scipy.spatial.distance.pdist`, e.g.
-    ``cosine`` or ``euclidean``.
+    The metric can be any string accepted by [`scipy.spatial.distance.pdist`][], e.g.
+    `cosine` or `euclidean`.
     """
 
     distance_penalty: float = 10000.0
@@ -149,8 +149,8 @@ def compute_distance_with_year_penalty(
 class DBSCANConfig(Config):
     """Configuration for DBSCAN step."""
 
-    #: See :class:`sklearn.cluster.DBSCAN` for details.
     eps: float = 0.5
+    """See [`sklearn.cluster.DBSCAN`][] for details."""
     min_samples: int = 1
 
 
@@ -190,8 +190,8 @@ def cluster_records_dbscan(
 class SplitClustersConfig(Config):
     """Configuration for AgglomerativeClustering used to split overmerged clusters."""
 
-    #: See :class:`sklearn.cluster.AgglomerativeClustering` for details.
     distance_threshold: float = 0.5
+    """See [`sklearn.cluster.AgglomerativeClustering`][] for details."""
 
 
 @op
@@ -259,10 +259,10 @@ def split_clusters(
 
 
 class MatchOrphanedRecordsConfig(Config):
-    """Configuration for :func:`match_orphaned_records` op."""
+    """Configuration for [`match_orphaned_records`][] op."""
 
-    #: See :class:`sklearn.cluster.AgglomerativeClustering` for details.
     distance_threshold: float = 0.5
+    """See [`sklearn.cluster.AgglomerativeClustering`][] for details."""
 
 
 @op(tags={"memory-use": "high"})
@@ -323,10 +323,10 @@ def sort_records_for_clustering(
     """Put records in a canonical order and give the feature matrix a matching one.
 
     Clustering results depend on the order of the input rows, and the other ops in
-    this graph assume ``df`` and ``feature_matrix.matrix`` share a fresh RangeIndex
+    this graph assume `df` and `feature_matrix.matrix` share a fresh RangeIndex
     in the same row order. Rather than relying on every caller to have already
-    sorted ``df`` before embedding it (easy to forget, and silently wrong if
-    missed), sort here and use ``feature_matrix.index`` to reorder its rows to
+    sorted `df` before embedding it (easy to forget, and silently wrong if
+    missed), sort here and use `feature_matrix.index` to reorder its rows to
     match, regardless of what order they arrive in.
     """
     sorted_df = df.sort_values("record_id", kind="stable")

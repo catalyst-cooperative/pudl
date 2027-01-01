@@ -35,7 +35,7 @@ ALL_TABLES = [r.name for r in all_resources()]
 def insert_data_source(parent_dir: Path, table_name: str) -> Path:
     """Convert parent_dir and table_name to parent_dir/data_source/table_name.
 
-    Table name must have <layer>_<source>__<...> format.
+    Table name must have `<layer>_<source>__<...>` format.
     """
     # 2026-05 TODO: consider using pudl.metadata.description machinery here instead of a regex
     match = re.match(r"_?([a-zA-Z0-9]+)_([a-zA-Z0-9]+)__", table_name)
@@ -238,8 +238,8 @@ def _log_update_result(result: UpdateResult):
 def _extract_row_count_partitions(table: DbtTable) -> list[str | None]:
     """Extract partition columns from check_row_counts_per_partition tests in a DbtTable.
 
-    A bare ``check_row_counts_per_partition`` string entry (no ``arguments:``) relies
-    on the test's default ``partition_expr`` of ``None``, so it counts as a row-counts
+    A bare `check_row_counts_per_partition` string entry (no `arguments:`) relies
+    on the test's default `partition_expr` of `None`, so it counts as a row-counts
     test with no partition expression.
     """
     partitions: list[str | None] = []
@@ -299,10 +299,10 @@ def update_tables(
 ):
     """Add or update dbt schema configs and row count expectations for PUDL tables.
 
-    The ``tables`` argument can be a single table name, a list of table names, or
+    The `tables` argument can be a single table name, a list of table names, or
     'all'. If 'all' the script will update configurations for for all PUDL tables.
 
-    If ``--clobber`` is set, existing configurations for tables will be overwritten.
+    If `--clobber` is set, existing configurations for tables will be overwritten.
     if this does not result in deletions.
     """
     args = TableUpdateArgs(
@@ -339,10 +339,10 @@ def update_tables(
 
 
 def _source_selection(source: str | None) -> str:
-    """Translate a ``--source`` choice into a dbt node selection.
+    """Translate a `--source` choice into a dbt node selection.
 
-    ``None`` means the default source, ``pudl``. ``"*"`` selects every node. The
-    ``pudl`` selection also includes the unit tests of our dbt macros, which don't
+    `None` means the default source, `pudl`. `"*"` selects every node. The
+    `pudl` selection also includes the unit tests of our dbt macros, which don't
     depend on any source and so would otherwise never be run.
     """
     if source == ALL_DBT_SOURCES:
@@ -423,14 +423,14 @@ def validate(
 ) -> None:
     """Validate a selection of dbt nodes.
 
-    Wraps the ``dbt build`` command line so we can annotate the result with the
+    Wraps the `dbt build` command line so we can annotate the result with the
     actual data that was returned from the test query.
 
     Understands how to translate Dagster asset selection syntax into dbt node
     selections via the --asset-select flag.
 
     Default behavior if you do not pass `--asset-select`, `--select` or `--source` is
-    to validate the ``pudl`` source. The FERC EQR tables are only validated if you ask
+    to validate the `pudl` source. The FERC EQR tables are only validated if you ask
     for them with `--source ferceqr`, and everything is validated with `--source "*"`.
 
     Usage examples:
@@ -513,14 +513,14 @@ def main() -> int:
     This CLI currently provides the following sub-commands:
 
     update-tables: which can update or create a dbt table (model) schema.yml file under
-    the ``dbt/models`` repo. These configuration files tell dbt about the structure of
+    the `dbt/models` repo. These configuration files tell dbt about the structure of
     the table and what data tests are specified for it. The script can also generate or
     update the expected row counts for existing tables, assuming they have been
     materialized to parquet files and are sitting in your $PUDL_OUTPUT directory.
 
     validate: run validation tests for a selection of dbt nodes.
 
-    Run ``dbt_helper {command} --help`` for detailed usage on each command.
+    Run `dbt_helper {command} --help` for detailed usage on each command.
     """
     return 0
 

@@ -43,7 +43,7 @@ def utility_ids_all_eia(
         core_eia861__yearly_service_territory: Normalized EIA 861 Service Territory table.
 
     Returns:
-        A DataFrame having 2 columns ``utility_id_eia`` and ``utility_name_eia``.
+        A DataFrame having 2 columns `utility_id_eia` and `utility_name_eia`.
     """
     return (
         pd.concat(
@@ -78,12 +78,12 @@ def get_territory_fips(
 
     Args:
         ids: A collection of EIA utility or balancing authority IDs.
-        assn: Association table, relating ``report_date``,
-        ``state``, and ``utility_id_eia`` to each other, as well as the
-            column indicated by ``assn_col`` -- if it's not ``utility_id_eia``.
-        assn_col: Label of the dataframe column in ``assn`` that contains
+        assn: Association table, relating `report_date`,
+            `state`, and `utility_id_eia` to each other, as well as the
+            column indicated by `assn_col` -- if it's not `utility_id_eia`.
+        assn_col: Label of the dataframe column in `assn` that contains
             the ID of the entities of interest. Should probably be either
-            ``balancing_authority_id_eia`` or ``utility_id_eia``.
+            `balancing_authority_id_eia` or `utility_id_eia`.
         core_eia861__yearly_service_territory: The EIA 861 Service Territory table.
         limit_by_state: Whether to require that the counties associated
             with the balancing authority are inside a state that has also been
@@ -195,9 +195,9 @@ def get_territory_geometries(
 ) -> gpd.GeoDataFrame:
     """Compile service territory geometries based on county_id_fips.
 
-    Calls ``get_territory_fips`` to generate the list of counties associated with
-    each entity identified by ``ids``, and then merges in the corresponding county
-    geometries from the US Census DP1 data passed in via ``census_gdf``.
+    Calls `get_territory_fips` to generate the list of counties associated with
+    each entity identified by `ids`, and then merges in the corresponding county
+    geometries from the US Census DP1 data passed in via `census_gdf`.
 
     Optionally dissolve all of the county level geometries into a single geometry for
     each combination of entity and year.
@@ -210,12 +210,12 @@ def get_territory_geometries(
 
     Args:
         ids: A collection of EIA balancing authority IDs.
-        assn: Association table, relating ``report_date``,
-        ``state``, and ``utility_id_eia`` to each other, as well as the
-            column indicated by ``assn_col`` -- if it's not ``utility_id_eia``.
-        assn_col: Label of the dataframe column in ``assn`` that contains
+        assn: Association table, relating `report_date`,
+            `state`, and `utility_id_eia` to each other, as well as the
+            column indicated by `assn_col` -- if it's not `utility_id_eia`.
+        assn_col: Label of the dataframe column in `assn` that contains
             the ID of the entities of interest. Should probably be either
-            ``balancing_authority_id_eia`` or ``utility_id_eia``.
+            `balancing_authority_id_eia` or `utility_id_eia`.
         core_eia861__yearly_service_territory: The EIA 861 Service Territory table.
         census_gdf: The US Census DP1 county-level geometries.
         limit_by_state: Whether to require that the counties associated
@@ -478,8 +478,8 @@ def plot_historical_territory(
             geometry for each combination of report_date and the column being used to
             select planning areas (see below).
         id_col: The label of a column in gdf that identifies the planning area to be
-            visualized, like ``utility_id_eia``, ``balancing_authority_id_eia``, or
-            ``balancing_authority_code_eia``.
+            visualized, like `utility_id_eia`, `balancing_authority_id_eia`, or
+            `balancing_authority_code_eia`.
         id_val: The ID of the entity whose territory should be plotted.
     """
     if id_col not in gdf.columns:
@@ -535,7 +535,7 @@ def plot_all_territories(
 
     Args:
         gdf: GeoDataFrame containing planning area geometries, organized by
-            ``respondent_id_ferc714`` and ``report_date``.
+            `respondent_id_ferc714` and `report_date`.
         report_date: A string representing a datetime that indicates what year's
             planning areas should be displayed.
         respondent_type: Type of respondent whose planning

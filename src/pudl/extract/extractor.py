@@ -43,13 +43,13 @@ TIME_PARTITION_KEYS = (
 def working_time_partitions(dataset_name: str) -> list[str]:
     """Return the sorted time partitions that a data source is processed for.
 
-    These are the values of the time-like keys (see :data:`TIME_PARTITION_KEYS`) of the
-    ``working_partitions`` of the data source in :data:`pudl.metadata.sources.SOURCES`.
+    These are the values of the time-like keys (see [`TIME_PARTITION_KEYS`][]) of the
+    `working_partitions` of the data source in [`pudl.metadata.sources.SOURCES`][].
     Datasets that are not data sources, such as the test datasets, have none.
 
     Raises:
         AssertionError: If the data source has working partitions of more than one
-            temporal resolution (e.g. both ``years`` and ``year_months``), since the
+            temporal resolution (e.g. both `years` and `year_months`), since the
             partitions of different resolutions can't be meaningfully ordered or
             carried forward together.
     """
@@ -69,7 +69,7 @@ def working_time_partitions(dataset_name: str) -> list[str]:
 def expand_partitions(df: pd.DataFrame, partitions: Iterable[str]) -> pd.DataFrame:
     """Expand a change log of partitions into a record of every partition.
 
-    The rows of ``df`` are indexed by partition, and only need to include the
+    The rows of `df` are indexed by partition, and only need to include the
     partitions in which the description of the data differs from the one in the
     partition before it. Data is forward filled for the entire row to fill the gaps
     between mapped partitions.
@@ -82,7 +82,7 @@ def expand_partitions(df: pd.DataFrame, partitions: Iterable[str]) -> pd.DataFra
         df: The rows of the partitions that have a different description than the
             partition before them, in ascending order of partition.
         partitions: Every partition to describe, including those without a row. The
-            partitions in the index of ``df`` are always described.
+            partitions in the index of `df` are always described.
 
     Raises:
         AssertionError: If the partitions in the index are not unique and in ascending
@@ -122,11 +122,11 @@ class GenericMetadata:
     need a row for the partitions in which that structure is different from the
     partition before it, like a change log. When they are loaded, each row is carried
     forward to the later working partitions of the data source that do not have a row
-    (see :func:`expand_partitions`). Only working partitions are filled in, and only
+    (see [`expand_partitions`][]). Only working partitions are filled in, and only
     from rows of working partitions: nothing extracts the others, so nothing would
     check what they were filled in with.
 
-    ``file_map.csv`` is never filled in. It needs a row for every partition that has
+    `file_map.csv` is never filled in. It needs a row for every partition that has
     been mapped, including any that are not working partitions, and is the
     authoritative record of what has been mapped.
     """
@@ -160,7 +160,7 @@ class GenericMetadata:
         """Returns file name of given partition and page.
 
         Raises:
-            FileNotFoundError: If the dataset has no ``file_map.csv``.
+            FileNotFoundError: If the dataset has no `file_map.csv`.
         """
         if self._file_map is None:
             raise FileNotFoundError(
@@ -202,7 +202,7 @@ class GenericMetadata:
     def _load_file_map(self) -> pd.DataFrame:
         """Load the map from partitions (rows) and pages (columns) to source file names.
 
-        Every cell must be a string: either the name of the source file, or ``-1`` if
+        Every cell must be a string: either the name of the source file, or `-1` if
         there is no file for that page and partition. This file is never filled in.
         """
         return self._load_csv(self._path, "file_map.csv", dtype=str)
@@ -273,9 +273,9 @@ class GenericExtractor[MetadataT: GenericMetadata](ABC):
     extractors for datasets with more specialized metadata, such as Excel files, can
     use its methods with type checking.
 
-    ``MetadataT`` is the conventional name for a type variable (the ``T`` stands for
-    "Type"): a placeholder, limited here to :class:`GenericMetadata`, that each
-    subclass fills in, e.g. ``GenericExtractor[ExcelMetadata]``.
+    `MetadataT` is the conventional name for a type variable (the `T` stands for
+    "Type"): a placeholder, limited here to [`GenericMetadata`][], that each
+    subclass fills in, e.g. `GenericExtractor[ExcelMetadata]`.
     """
 
     BLACKLISTED_PAGES = []
@@ -301,8 +301,8 @@ class GenericExtractor[MetadataT: GenericMetadata](ABC):
             page: pudl name for the dataset contents, eg "boiler_generator_assn" or
                 "coal_stocks"
             partition: partition to load. Examples:
-                {'year': 2009}
-                {'year_month': '2020-08'}
+                `{'year': 2009}`
+                `{'year_month': '2020-08'}`
 
         Returns:
             string name of the source file
@@ -317,8 +317,8 @@ class GenericExtractor[MetadataT: GenericMetadata](ABC):
             page: pudl name for the dataset contents, eg
                 "boiler_generator_assn" or "coal_stocks"
             partition: partition to load. Examples:
-                {'year': 2009}
-                {'year_month': '2020-08'}
+                `{'year': 2009}`
+                `{'year_month': '2020-08'}`
 
         Returns:
             pd.DataFrame instance with the source data
@@ -394,9 +394,9 @@ class GenericExtractor[MetadataT: GenericMetadata](ABC):
         Args:
             partitions: keyword argument dictionary specifying how the source is partitioned and which
                 particular partitions to extract. Examples:
-                {'years': [2009, 2010]}
-                {'year_month': '2020-08'}
-                {'form': 'gas_distribution', 'year'='2020'}
+                `{'years': [2009, 2010]}`
+                `{'year_month': '2020-08'}`
+                `{'form': 'gas_distribution', 'year'='2020'}`
         """
         all_page_dfs = {}
         if not partitions:
@@ -547,7 +547,7 @@ def partitions_from_data_config_factory(name: str) -> OpDefinition:
         parallel.
 
         Yields:
-            A Dagster :class:`DynamicOutput` object representing the partition to be
+            A Dagster `DynamicOutput` object representing the partition to be
             extracted. See the Dagster API documentation for more details:
             https://docs.dagster.io/_apidocs/dynamic#dagster.DynamicOut
         """
@@ -589,7 +589,7 @@ def raw_df_factory(
 
     Args:
         extractor_cls: The dataset-specific CSV or Excel extractor used to extract the
-            data. Must correspond to the dataset identified by ``name``.
+            data. Must correspond to the dataset identified by `name`.
         name: Name of a CSV or Excel based dataset (e.g. "eia860" or "eia930").
     """
     # Build a Dagster op that can extract a single year/half-year of data

@@ -80,14 +80,14 @@ ferc_dataframe_embedder = embed_dataframe.dataframe_embedder_factory(
 )
 
 
-#: Columns that put FERC 1 steam records in a canonical order. ``record_id`` is the
-#: primary key, so it makes the order total and the resulting IDs reproducible.
 _CANONICAL_RECORD_ORDER = [
     "report_year",
     "utility_id_ferc1",
     "plant_name_ferc1",
     "record_id",
 ]
+"""Columns that put FERC 1 steam records in a canonical order. `record_id` is the
+primary key, so it makes the order total and the resulting IDs reproducible."""
 
 
 def _canonicalize_plant_ids(labeled_df: pd.DataFrame) -> pd.Series:
@@ -96,18 +96,18 @@ def _canonicalize_plant_ids(labeled_df: pd.DataFrame) -> pd.Series:
     The labels assigned by the clustering models are numbered by the internals of the
     algorithm, so they get permuted by tiny changes in the inputs even when the plants
     they describe are identical. Instead, give every cluster the position of its
-    earliest record when all records are sorted by :data:`_CANONICAL_RECORD_ORDER`.
+    earliest record when all records are sorted by [`_CANONICAL_RECORD_ORDER`][].
     Because that only depends on the members of a cluster, splitting, merging, or adding
     a plant does not change the IDs of unrelated plants, and diffs between runs
     highlight real changes to the clusters.
 
     Args:
         labeled_df: The records that were clustered, with their cluster label in a
-            ``record_label`` column. Must also contain the columns in
-            :data:`_CANONICAL_RECORD_ORDER`.
+            `record_label` column. Must also contain the columns in
+            [`_CANONICAL_RECORD_ORDER`][].
 
     Returns:
-        A series of plant IDs, indexed like ``labeled_df``.
+        A series of plant IDs, indexed like `labeled_df`.
     """
     ordered = labeled_df[[*_CANONICAL_RECORD_ORDER, "record_label"]].sort_values(
         _CANONICAL_RECORD_ORDER, kind="stable"
@@ -122,15 +122,15 @@ def assign_plant_ids(
     ferc1_steam_df: pd.DataFrame,
     labeled_df: pd.DataFrame,
 ) -> pd.DataFrame:
-    """Add canonical ``plant_id_ferc1`` values to the steam table.
+    """Add canonical `plant_id_ferc1` values to the steam table.
 
     Args:
         ferc1_steam_df: A DataFrame of the data from the FERC 1 Steam table.
-        labeled_df: The records that were clustered, with a ``record_label`` column
+        labeled_df: The records that were clustered, with a `record_label` column
             giving each record's assigned cluster.
 
     Returns:
-        The steam dataframe with a ``plant_id_ferc1`` column added.
+        The steam dataframe with a `plant_id_ferc1` column added.
     """
     plant_ids = _canonicalize_plant_ids(labeled_df)
     plant_ids.index = labeled_df["record_id"]

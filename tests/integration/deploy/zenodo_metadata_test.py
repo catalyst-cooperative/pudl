@@ -1,9 +1,9 @@
-"""Integration tests for ``verify_git_tag_checked_out``.
+"""Integration tests for `verify_git_tag_checked_out`.
 
-These exercise real ``git`` commands (via ``run_git``) against a throwaway repo
+These exercise real `git` commands (via `run_git`) against a throwaway repo
 rather than mocking, so they actually test git's own tag resolution
-(``rev-parse <tag>^{commit}``). They're fast, but conceptually belong here rather
-than in ``tests/unit`` because they shell out to git and build a real repo.
+(`rev-parse <tag>^{commit}`). They're fast, but conceptually belong here rather
+than in `tests/unit` because they shell out to git and build a real repo.
 """
 
 from pathlib import Path
@@ -16,17 +16,17 @@ from pudl.helpers import run_git
 
 @pytest.fixture
 def git_repo(tmp_path, monkeypatch) -> Path:
-    """A throwaway git repo with one commit, isolated under pytest's ``tmp_path``.
+    """A throwaway git repo with one commit, isolated under pytest's `tmp_path`.
 
-    Real ``git`` commands (via ``run_git``), not mocks, so these tests actually
-    exercise git's own tag resolution (``rev-parse <tag>^{commit}``) rather than
-    just the string-comparison logic downstream of it. ``tmp_path`` living outside
+    Real `git` commands (via `run_git`), not mocks, so these tests actually
+    exercise git's own tag resolution (`rev-parse <tag>^{commit}`) rather than
+    just the string-comparison logic downstream of it. `tmp_path` living outside
     this repo's own working tree isn't enough to isolate these commands on its own.
 
     We need to unset some git env vars and redirect git's global/system config to empty
     files so that the throwaway repo's local config is the only config in effect.
     Leaving the global / system env vars unset results in git falling back to the
-    default locations for those configs (``~/.gitconfig`` and ``/etc/gitconfig``) which
+    default locations for those configs (`~/.gitconfig` and `/etc/gitconfig`) which
     may well exist.
     """
     for var in (

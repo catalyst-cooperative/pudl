@@ -288,7 +288,7 @@ EIA_CODE_FIXES: dict[Literal["combined", "csv", "xbrl"], dict[int | str, int]] =
 }
 """Overrides of FERC 714 respondent IDs with wrong or missing EIA Codes.
 
-This is used in :meth:`RespondentId.spot_fix_eia_codes`. The dictionary
+This is used in [`RespondentId.spot_fix_eia_codes`][]. The dictionary
 is organized by "source" keys ("combined", "csv", or "xbrl"). Each source's
 value is a secondary dictionary which contains source respondent ID's as keys
 and fixes for EIA codes as values.
@@ -297,7 +297,7 @@ We separated these fixes by either coming directly from the CSV data, the XBRL
 data, or the combined data. We use the corresponding source or PUDL-derived
 respondent ID to identify the EIA code to overwrite. We could have combined
 these fixes all into one set of combined fixes identified by the PUDL-derived
-``respondent_id_ferc714``, but this way we can do more targeted source-based
+`respondent_id_ferc714`, but this way we can do more targeted source-based
 cleaning and test each source's EIA codes before the sources are concatenated
 together.
 """
@@ -385,15 +385,15 @@ def _assign_respondent_id_ferc714(
     We need to replace the natively reported respondent ID from each of the two FERC714
     sources with a PUDL-assigned respondent ID. The mapping between the native ID's and
     these PUDL-assigned ID's can be accessed in the database tables
-    ``respondents_csv_ferc714`` and ``respondents_xbrl_ferc714``.
+    `respondents_csv_ferc714` and `respondents_xbrl_ferc714`.
 
     Args:
         df: the input table with the native respondent ID column.
         source: the lower-case string name of the source of the FERC714 data. Either csv
-        or xbrl.
+            or xbrl.
 
     Returns:
-        an augmented version of the input ``df`` with a new column that replaces
+        an augmented version of the input `df` with a new column that replaces
         the natively reported respondent ID with the PUDL-assigned respondent ID.
     """
     respondent_map_ferc714 = pd.read_csv(
@@ -441,10 +441,10 @@ def _fillna_respondent_id_ferc714_source(
     """Fill missing CSV or XBRL respondent id.
 
     The source (CSV or XBRL) tables get assigned a PUDL-derived
-    ``respondent_id_ferc714`` ID column (via :func:`_assign_respondent_id_ferc714`).
+    `respondent_id_ferc714` ID column (via [`_assign_respondent_id_ferc714`][]).
     After we concatenate the source tables, we sometimes backfill and
-    forward-fill the source IDs (``respondent_id_ferc714_csv`` and
-    ``respondent_id_ferc714_xbrl``). This way the older records from the CSV years
+    forward-fill the source IDs (`respondent_id_ferc714_csv` and
+    `respondent_id_ferc714_xbrl`). This way the older records from the CSV years
     will also have the XBRL ID's and vice versa. This will enable users to find
     the full timeseries of a respondent that given either source ID (instead of
     using the source ID to find the PUDL-derived ID and then finding the records).
@@ -472,7 +472,7 @@ def assign_report_day(df: pd.DataFrame, date_col: str) -> pd.DataFrame:
 
 
 class RespondentId:
-    """Class for building the :ref:`core_ferc714__respondent_id` asset.
+    """Class for building the [`core_ferc714__respondent_id`][] asset.
 
     Most of the methods in this class as staticmethods. The purpose of using a class
     in this instance is mostly for organizing the table specific transforms under the
@@ -486,7 +486,7 @@ class RespondentId:
         raw_xbrl_duration: pd.DataFrame,
         pudl_paths: PudlPaths,
     ) -> pd.DataFrame:
-        """Build the table for the :ref:`core_ferc714__respondent_id` asset.
+        """Build the table for the [`core_ferc714__respondent_id`][] asset.
 
         Process and combine the CSV and XBRL based data.
 
@@ -499,11 +499,11 @@ class RespondentId:
           years that we have. There are a small number of eia_code's we needed to clean
           up, but besides that it was static. We then convert the XBRL data into a static
           table, then we concat-ed the tables and checked the static-ness again via
-          :meth:`ensure_eia_code_uniqueness`.
+          [`ensure_eia_code_uniqueness`][].
         * eia_code cleaning: Clean up FERC-714 respondent names and manually assign EIA
           utility IDs to a few FERC Form 714 respondents that report planning area demand,
           but which don't have their corresponding EIA utility IDs provided by FERC for
-          some reason (including PacifiCorp). Done all via :meth:`spot_fix_eia_codes` &
+          some reason (including PacifiCorp). Done all via [`spot_fix_eia_codes`][] &
           EIA_CODE_FIXES.
 
         """
@@ -560,8 +560,8 @@ class RespondentId:
     ) -> pd.DataFrame:
         """Spot fix the eia_codes.
 
-        Using the manually compiled fixes to the ``eia_code`` column stored in
-        :py:const:`EIA_CODE_FIXES`, replace the reported values by respondent.
+        Using the manually compiled fixes to the `eia_code` column stored in
+        [`EIA_CODE_FIXES`][], replace the reported values by respondent.
         """
         df.loc[df.eia_code == 0, "eia_code"] = pd.NA
         suffix = "" if source == "combined" else f"_{source}"
@@ -668,9 +668,9 @@ class RespondentId:
         We know that the names are different in the CSV vs the XBRL source.
         We are going to grab the XBRL names because they are more recent.
 
-        NOTE: We could have merged the data in :meth:`run` instead of concatenating
+        NOTE: We could have merged the data in [`run`][] instead of concatenating
         along the index. We would have had to develop different methods for
-        :meth:`ensure_eia_code_uniqueness`.
+        [`ensure_eia_code_uniqueness`][].
         """
         return df.sort_values(["source"], ascending=False).drop_duplicates(
             subset=["respondent_id_ferc714", "eia_code"], keep="first"
@@ -703,7 +703,7 @@ def core_ferc714__respondent_id(
 ) -> pd.DataFrame:
     """Transform the FERC 714 respondent IDs, names, and EIA utility IDs.
 
-    This is a light wrapper around :class:`RespondentId` because you need to
+    This is a light wrapper around [`RespondentId`][] because you need to
     build an asset from a function - not a staticmethod of a class.
 
     Args:
@@ -720,9 +720,9 @@ def core_ferc714__respondent_id(
 
 
 class HourlyPlanningAreaDemand:
-    """Class for building the :ref:`core_ferc714__hourly_planning_area_demand` asset.
+    """Class for building the [`core_ferc714__hourly_planning_area_demand`][] asset.
 
-    The :ref:`core_ferc714__hourly_planning_area_demand` table is an hourly time
+    The [`core_ferc714__hourly_planning_area_demand`][] table is an hourly time
     series of demand by Planning Area.
 
     Most of the methods in this class as staticmethods. The purpose of using a class
@@ -738,7 +738,7 @@ class HourlyPlanningAreaDemand:
         raw_xbrl_instant: pd.DataFrame,
         pudl_paths: PudlPaths,
     ) -> pd.DataFrame:
-        """Build the :ref:`core_ferc714__hourly_planning_area_demand` asset.
+        """Build the [`core_ferc714__hourly_planning_area_demand`][] asset.
 
         To transform this table we have to process the instant and duration xbrl
         tables so we can merge them together and process the XBRL data. We also
@@ -854,8 +854,8 @@ class HourlyPlanningAreaDemand:
     def parse_date_strings_csv(csv):
         """Convert report_date into pandas Datetime types.
 
-        Make the report_date column from the daily string ``report_date`` and
-        the integer ``hour`` column.
+        Make the report_date column from the daily string `report_date` and
+        the integer `hour` column.
         """
         # Parse date strings
         hour_timedeltas = {i: pd.to_timedelta(i, unit="h") for i in range(24)}
@@ -908,12 +908,13 @@ class HourlyPlanningAreaDemand:
         """Merge XBRL instant and duration tables, reshaping instant as needed.
 
         FERC714 XBRL instant period signifies that it is true as of the reported date,
-        while a duration fact pertains to the specified time period. The ``date`` column
-        for an instant fact corresponds to the ``end_date`` column of a duration fact.
+        while a duration fact pertains to the specified time period. The `date` column
+        for an instant fact corresponds to the `end_date` column of a duration fact.
 
         Args:
             instant_xbrl: table representing XBRL instant facts.
-            raw_xbrl_duration: table representing XBRL duration facts.
+            duration_xbrl: table representing XBRL duration facts.
+            table_name: name of the table being transformed. Not currently used.
 
         Returns:
             A unified table combining the XBRL duration and instant facts, if both types
@@ -950,7 +951,7 @@ class HourlyPlanningAreaDemand:
         have time-like string associated with each of the facts. They include both a the
         year-month-day portion (formatted as %Y-%m-%d) as well as an hour-minute-second
         component (semi-formatted as T%H:%M:%S). Attempting to simply convert this
-        timestamp information to a datetime using the format ``"%Y-%m-%dT%H:%M:%S"``
+        timestamp information to a datetime using the format `"%Y-%m-%dT%H:%M:%S"`
         fails because about a third of the records include hour 24 - which is not an
         accepted hour in standard datetime formats.
 
@@ -961,7 +962,7 @@ class HourlyPlanningAreaDemand:
         decent assumption.
 
         So, this step converts all of the hour 24 records to be hour 00 of the next day,
-        and converts the ``report_date`` strings to datetimes.
+        and converts the `report_date` strings to datetimes.
         """
         # Parse hour 24 as hour 00 of the same day, then move those records forward a day.
         is_hour_24 = xbrl["report_date"].str.contains("T24:")
@@ -979,7 +980,7 @@ class HourlyPlanningAreaDemand:
 
         There are a small amount of records which report the last "hour" of the day
         as last second of the day, as opposed to T24 cleaned in
-        :meth:`convert_dates_to_zero_offset_hours_xbrl` or T00 which is standard for a
+        [`convert_dates_to_zero_offset_hours_xbrl`][] or T00 which is standard for a
         datetime. This function finds these records and adds one second to them and
         then ensures all of the records has 0's for seconds.
         """
@@ -1166,9 +1167,9 @@ def core_ferc714__hourly_planning_area_demand(
     raw_xbrl_duration: pd.DataFrame,
     raw_xbrl_instant: pd.DataFrame,
 ) -> pd.DataFrame:
-    """Build the :ref:`core_ferc714__hourly_planning_area_demand`.
+    """Build the [`core_ferc714__hourly_planning_area_demand`][].
 
-    This is a light wrapper around :class:`HourlyPlanningAreaDemand` because
+    This is a light wrapper around [`HourlyPlanningAreaDemand`][] because
     it seems you need to build an asset from a function - not a staticmethod of
     a class.
     """
@@ -1181,10 +1182,10 @@ def core_ferc714__hourly_planning_area_demand(
 
 
 class YearlyPlanningAreaDemandForecast:
-    """Class for building the :ref:`core_ferc714__yearly_planning_area_demand_forecast` asset.
+    """Class for building the [`core_ferc714__yearly_planning_area_demand_forecast`][] asset.
 
-    The :ref:`core_ferc714__yearly_planning_area_demand_forecast` table is an annual, forecasted
-    time series of demand by Planning Area.
+    The [`core_ferc714__yearly_planning_area_demand_forecast`][] table is an annual,
+    forecasted time series of demand by Planning Area.
 
     Most of the methods in this class as staticmethods. The purpose of using a class
     in this instance is mostly for organizing the table specific transforms under the
@@ -1198,14 +1199,14 @@ class YearlyPlanningAreaDemandForecast:
         raw_xbrl_duration: pd.DataFrame,
         pudl_paths: PudlPaths,
     ) -> pd.DataFrame:
-        """Build the :ref:`core_ferc714__yearly_planning_area_demand_forecast` asset.
+        """Build the [`core_ferc714__yearly_planning_area_demand_forecast`][] asset.
 
         To transform this table we have to process the CSV data and the XBRL duration data
         (this data has no instant table), merge together the XBRL and CSV data, and
         process the combined datasets.
 
         The main transforms include spot-fixing forecast years with
-        :meth:`spot_fix_forecast_years_xbrl` and averaging out duplicate forecast values
+        [`spot_fix_forecast_years_xbrl`][] and averaging out duplicate forecast values
         for duplicate primary key rows in the CSV table.
 
         """
@@ -1400,9 +1401,9 @@ def core_ferc714__yearly_planning_area_demand_forecast(
     raw_csv: pd.DataFrame,
     raw_xbrl_duration: pd.DataFrame,
 ) -> pd.DataFrame:
-    """Build the :ref:`core_ferc714__yearly_planning_area_demand_forecast`.
+    """Build the [`core_ferc714__yearly_planning_area_demand_forecast`][].
 
-    This is a light wrapper around :class:`YearlyPlanningAreaDemandForecast` because
+    This is a light wrapper around [`YearlyPlanningAreaDemandForecast`][] because
     it seems you need to build an asset from a function - not a staticmethod of
     a class.
     """

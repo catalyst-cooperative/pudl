@@ -42,7 +42,7 @@ def _preserve_logging_propagation():
     """Restore logging propagation settings after a dbt invocation.
 
     Invoking dbt via dbtRunner triggers Dagster's logging initialization, which
-    resets ``logging.getLogger("dagster").propagate`` to ``False``. This context
+    resets `logging.getLogger("dagster").propagate` to `False`. This context
     manager saves and restores the setting so callers don't experience unexpected
     side effects on the global logging configuration.
     """
@@ -71,7 +71,7 @@ class BuildResult(NamedTuple):
     success: bool
     failure_contexts: list[NodeContext]
     status_counts: dict[str, int]
-    """Number of dbt nodes (tests and seeds) with each result status, e.g. ``pass``."""
+    """Number of dbt nodes (tests and seeds) with each result status, e.g. `pass`."""
 
     def format_failure_contexts(self) -> str:
         """Nice legible output for logs."""
@@ -113,7 +113,7 @@ def __get_quantile_contexts(
     * parse stdout to get the context
 
     Also, if a node has multiple parents, we don't know which table to pass into
-    ``debug_quantile_constraints`` so we just skip it.
+    `debug_quantile_constraints` so we just skip it.
     """
     contexts = []
     for node in nodes:
@@ -124,8 +124,8 @@ def __get_quantile_contexts(
             )
             continue
 
-        # Parent IDs look like ``source.<project>.<source_name>.<table>``. The macro
-        # defaults to the ``pudl`` source, which doesn't contain e.g. FERC EQR tables.
+        # Parent IDs look like `source.<project>.<source_name>.<table>`. The macro
+        # defaults to the `pudl` source, which doesn't contain e.g. FERC EQR tables.
         *_, source_name, table_name = parents[0].split(".")
         cmd = [
             "run-operation",
@@ -234,7 +234,7 @@ def dagster_to_dbt_selection(
 
     We use the dbt manifest to determine which sources are defined in dbt so
     that we can map them to dagster assets. So, we need to generate a fresh dbt
-    manifest via ``dbt parse`` whenever we run this function.
+    manifest via `dbt parse` whenever we run this function.
 
     * turn asset selection into asset keys
     * turn asset keys into node names

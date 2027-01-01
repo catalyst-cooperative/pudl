@@ -39,9 +39,9 @@ BASE_HOUR = datetime(2024, 1, 1, 0, 0)
 def _hourly_cems_rows(
     unit: str, loads: list[float], state: str = "CO", start_hour: int = 0
 ) -> list[dict]:
-    """Build one hour of synthetic hourly CEMS data per entry in ``loads``.
+    """Build one hour of synthetic hourly CEMS data per entry in `loads`.
 
-    ``heat_content_mmbtu`` is fixed at 10x the load so heat rate math stays
+    `heat_content_mmbtu` is fixed at 10x the load so heat rate math stays
     simple and predictable (10.0 MMBtu/MWh) in tests that don't care about it.
     """
     return [
@@ -102,12 +102,12 @@ def test_year_quarter_ordinal_round_trip_across_year_boundary():
 def test_missing_required_quarters_finds_gaps():
     """Raise-worthy gaps in a trailing window must be listed exactly.
 
-    ``EpaCemsDataConfig`` (see ``pudl.settings``) only validates that each
+    `EpaCemsDataConfig` (see `pudl.settings`) only validates that each
     configured year-quarter is a real partition and that there are no
     duplicates -- it does not require the list to be contiguous. So a config
     like the one below, with a gap from 2023q1 through 2023q3, is legal as
     far as Pydantic is concerned. Nothing downstream would notice that gap on
-    its own: ``filter_cems_for_heat_rate_analysis`` filters hourly CEMS data
+    its own: `filter_cems_for_heat_rate_analysis` filters hourly CEMS data
     purely by timestamp range, with no visibility into which quarters were
     actually requested.
     """
@@ -134,7 +134,7 @@ def test_select_target_year_quarters_multi_year_production_shape():
     """Every calendar year with a full trailing window should be returned.
 
     Even though EPA CEMS data technically starts in 1995, 1995-1997 are
-    excluded as unusable (see ``EARLIEST_USABLE_YEAR_QUARTER``), so with a
+    excluded as unusable (see `EARLIEST_USABLE_YEAR_QUARTER`), so with a
     3-year (12-quarter) trailing window, 2000 is the earliest calendar year
     with enough *usable* history behind it -- 1998 and 1999 must be silently
     excluded too, with no special-casing beyond the usability floor, because
@@ -193,9 +193,9 @@ def test_select_target_year_quarters_excludes_only_the_year_with_a_gap():
 def test_select_target_year_quarters_fast_etl_fallback():
     """A single non-q4 quarter falls back to one candidate, not an error.
 
-    This is exactly the fast ETL / CI shape (e.g. ``year_quarters: ["2024q1"]``
-    in ``etl_fast.yml``), which used to crash outright (empty sequence passed
-    to ``max()``) before this fallback existed.
+    This is exactly the fast ETL / CI shape (e.g. `year_quarters: ["2024q1"]`
+    in `etl_fast.yml`), which used to crash outright (empty sequence passed
+    to `max()`) before this fallback existed.
     """
     assert _select_target_year_quarters(["2024q1"], num_quarters=1) == ["2024q1"]
 
@@ -203,7 +203,7 @@ def test_select_target_year_quarters_fast_etl_fallback():
 def test_select_target_year_quarters_raises_when_nothing_is_feasible():
     """Raise rather than silently return an empty table when nothing works.
 
-    If ``num_quarters`` is configured larger than the available EPA CEMS
+    If `num_quarters` is configured larger than the available EPA CEMS
     history, no calendar year -- not even the most recent one -- can satisfy
     the trailing window, so this should fail loudly rather than materialize
     an empty result that would be easy to miss.
@@ -306,11 +306,11 @@ def test_filter_cems_silently_returns_partial_data_when_a_quarter_is_missing():
 
     It only knows the timestamp range it was asked for; it can't tell whether
     every quarter in that range was actually loaded into
-    ``core_epacems__hourly_emissions``. Here the input is missing all of
+    `core_epacems__hourly_emissions`. Here the input is missing all of
     2023q2 (nominally the middle of a 4-quarter window), and the filter just
     returns the surrounding quarters with a hole in the middle, no error.
 
-    This is why :func:`_select_target_year_quarters` checks coverage
+    This is why `_select_target_year_quarters` checks coverage
     separately, at the config level: it's the thing that's actually supposed
     to catch a discontinuous or too-short EPA CEMS configuration, not this
     function, which by design only understands raw timestamps.
@@ -349,7 +349,7 @@ def test_filter_cems_silently_returns_partial_data_when_a_quarter_is_missing():
 def test_add_run_id_expr_breaks_on_gap_state_change_and_bin_change():
     """A run must break on an hour gap, a state change, or a bin change.
 
-    ``_add_run_id_expr`` is the shared basis for both the stable-bin run
+    `_add_run_id_expr` is the shared basis for both the stable-bin run
     detection and the min up/down-time run detection, so a bug here would
     silently corrupt several output columns at once via seemingly-unrelated
     downstream functions.
@@ -387,19 +387,19 @@ def test_add_run_id_expr_breaks_on_gap_state_change_and_bin_change():
     ],
 )
 def test_assign_groupwise_load_factor_bins_matches_pandas_cut(load_factors):
-    """Polars bin edges/ranks must exactly match ``pandas.cut`` for the same data.
+    """Polars bin edges/ranks must exactly match `pandas.cut` for the same data.
 
-    ``assign_groupwise_load_factor_bins`` is a hand-vectorized reimplementation
-    of ``pandas.cut(bins=10, right=True, include_lowest=False)`` (per unit),
+    `assign_groupwise_load_factor_bins` is a hand-vectorized reimplementation
+    of `pandas.cut(bins=10, right=True, include_lowest=False)` (per unit),
     including a documented float-precision workaround for values that land
     exactly on a bin edge. This is the most complex, most bug-prone function
     in the module, so it's checked directly against the real pandas
     implementation rather than against hand-derived expected numbers.
 
-    Comparing against ``retbins=True``'s raw bin edges (not against the
-    ``.cat.categories`` interval labels) matters here: pandas.cut assigns
+    Comparing against `retbins=True`'s raw bin edges (not against the
+    `.cat.categories` interval labels) matters here: pandas.cut assigns
     values to bins using the raw, unrounded edges, but then cosmetically
-    rounds the *displayed* interval labels to ``precision=3`` significant
+    rounds the *displayed* interval labels to `precision=3` significant
     digits by default. Comparing against the rounded labels would fail on
     real edge values while telling us nothing about an actual bug.
     """
@@ -428,8 +428,8 @@ def test_assign_groupwise_load_factor_bins_matches_pandas_cut(load_factors):
 def test_assign_groupwise_load_factor_bins_constant_load_is_all_null():
     """A unit with only one distinct load factor can't be binned at all.
 
-    ``pandas.cut`` can't build 10 meaningful bins from a single repeated
-    value, so this function should recognize that (via ``load_factor_nunique``)
+    `pandas.cut` can't build 10 meaningful bins from a single repeated
+    value, so this function should recognize that (via `load_factor_nunique`)
     and leave the bin columns null rather than degenerate-binning everything
     into one bucket.
     """
@@ -445,16 +445,16 @@ def test_assign_groupwise_load_factor_bins_are_independent_per_unit():
     """Each unit's bins must come from its own load factors, not the whole batch.
 
     This isn't a test of "can polars group by a column" -- it's a check that
-    *this* function's several ``.over(unit_cols)`` window calls (for the
+    *this* function's several `.over(unit_cols)` window calls (for the
     per-unit min/max and rank) are all actually scoped to the unit, everywhere
     they need to be. Dropping just one of them would silently mix units
-    together: e.g. computing ``lo``/``hi`` globally instead of per-unit would
+    together: e.g. computing `lo`/`hi` globally instead of per-unit would
     stretch unit A's narrow low-load-factor range out across unit B's much
     higher range, producing bin edges that don't match either unit's own
-    ``pandas.cut`` result.
+    `pandas.cut` result.
 
     Deliberately reuses the same pandas.cut-based expected-value technique as
-    ``test_assign_groupwise_load_factor_bins_matches_pandas_cut``, but applied
+    `test_assign_groupwise_load_factor_bins_matches_pandas_cut`, but applied
     to two units at once: this is exactly what would fail if per-unit scoping
     were broken, and exactly what a looser "is roughly in the right range"
     assertion would miss, since two well-separated units' bins can still look
@@ -498,8 +498,8 @@ def test_assign_groupwise_load_factor_bins_are_independent_per_unit():
 def test_assign_groupwise_load_factor_bins_handles_mixed_constant_and_varying_units():
     """A constant-load unit must not affect, or be affected by, a varying one.
 
-    Guards against the eligibility check (``load_factor_nunique > 1``) leaking
-    across units -- e.g. a missing ``.over(unit_cols)`` on ``n_unique`` could
+    Guards against the eligibility check (`load_factor_nunique > 1`) leaking
+    across units -- e.g. a missing `.over(unit_cols)` on `n_unique` could
     let unit B's real variation "unlock" binning for unit A even though A
     never varies, or vice versa null out B because A looks constant.
     """
@@ -521,7 +521,7 @@ def test_assign_groupwise_load_factor_bins_handles_mixed_constant_and_varying_un
 
 
 def _steady_ramp_rows(unit: str, n_points: int) -> list[dict]:
-    """``n_points`` hourly rows with generation increasing by 1 MWh/hr."""
+    """`n_points` hourly rows with generation increasing by 1 MWh/hr."""
     return [
         {
             "unit": unit,
@@ -535,7 +535,7 @@ def _steady_ramp_rows(unit: str, n_points: int) -> list[dict]:
 def test_summarize_ramp_rates_requires_at_least_20_observations():
     """Units with fewer than 20 valid ramp-rate observations are dropped entirely.
 
-    ``.having(pl.len() >= 20)`` enforces a minimum sample size for the ramp
+    `.having(pl.len() >= 20)` enforces a minimum sample size for the ramp
     statistics to be meaningful. This pins down the exact boundary (19 diffs
     dropped, 20 kept) so a future refactor can't accidentally shift it by one.
     """
@@ -782,7 +782,7 @@ def test_heat_rate_summary_takes_median_of_target_bin_only(compute_fn, extra_arg
 def test_filter_for_min_stable_bin_keeps_bin_at_or_above_minimum():
     """A record exactly at the minimum stable bin must be kept, not excluded.
 
-    ``filter_for_min_stable_bin`` is used to define "up" time -- getting the
+    `filter_for_min_stable_bin` is used to define "up" time -- getting the
     boundary condition (>=, not >) wrong would misclassify every hour spent
     exactly at the minimum stable operating level as "down" time instead.
     """

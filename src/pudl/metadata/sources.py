@@ -8,7 +8,7 @@ from pudl.metadata.constants import CONTRIBUTORS, KEYWORDS, LICENSES
 
 
 def _year_quarter_range(start_quarter: str, end_quarter: str) -> list[str]:
-    """Return a range of year-quarters formatted as ``YYYYqQ``."""
+    """Return a range of year-quarters formatted as `YYYYqQ`."""
     return [
         str(q).lower()
         for q in pd.period_range(start=start_quarter, end=end_quarter, freq="Q")
@@ -917,7 +917,7 @@ SOURCES: dict[str, Any] = {
     },
     "nrelatb": {
         "title": "NREL Annual Technology Baseline (ATB) for Electricity",
-        "path": "https://atb.nrel.gov/",
+        "path": "https://atb.nlr.gov/",
         "description": (
             "The NREL Annual Technology Baseline (ATB) for Electricity publishes "
             "annual projections of operational and capital expenditures (by technology "
@@ -1100,7 +1100,7 @@ SOURCES: dict[str, Any] = {
     },
     "vcerare": {
         "title": "Vibrant Clean Energy Resource Adequacy Renewable Energy (RARE) Power Dataset",
-        "path": "https://vibrantcleanenergy.com/products/datasets/",
+        "path": "https://doi.org/10.5281/zenodo.13937522",
         "description": (
             "This dataset was produced by Vibrant Clean Energy and is licensed to "
             "the public under the Creative Commons Attribution 4.0 International "

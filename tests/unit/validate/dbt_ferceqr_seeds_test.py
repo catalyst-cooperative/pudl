@@ -1,9 +1,9 @@
 """Check that the dbt seeds describing FERC EQR products and units match the metadata.
 
-The ``ferceqr_unit_classes`` and ``ferceqr_product_unit_classes`` dbt seeds say which units each
-FERC EQR product may be priced or measured in (see the ``ferceqr_allowed_unit_pairs`` dbt
-macro). They repeat the lists of valid units and products in
-:mod:`pudl.metadata.enums`, so these tests keep the two in step.
+The `ferceqr_unit_classes` and `ferceqr_product_unit_classes` dbt seeds say which units
+each FERC EQR product may be priced or measured in (see the `ferceqr_allowed_unit_pairs`
+dbt macro). They repeat the lists of valid units and products in `pudl.metadata.enums`,
+so these tests keep the two in step.
 """
 
 import pandas as pd
@@ -57,9 +57,9 @@ def test_products_cover_enums() -> None:
 
 
 def test_allowed_classes_exist() -> None:
-    """The classes products may use are classes that some unit has, or ``any``.
+    """The classes products may use are classes that some unit has, or `any`.
 
-    ``any`` can't be combined with other classes for the same product and column.
+    `any` can't be combined with other classes for the same product and column.
     """
     classes = set(UNIT_CLASSES["unit_class"]) | {"any"}
     assert set(PRODUCT_UNIT_CLASSES["allowed_unit_class"]) <= classes

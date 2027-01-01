@@ -195,7 +195,7 @@ D,13,130,1300
 
 
 def test_wide_to_tidy():
-    """Test :func:`wide_to_tidy_xbrl`."""
+    """Test `wide_to_tidy_xbrl`."""
     params = WideToTidy(
         idx_cols=["idx"],
         value_types=["test_value"],
@@ -226,7 +226,7 @@ D,z,1300
 
 
 def test_wide_to_tidy_fail():
-    """Test the :func:`wide_to_tidy_xbrl` fails with a bad rename."""
+    """Test the `wide_to_tidy_xbrl` fails with a bad rename."""
     params = WideToTidy(
         idx_cols=["idx"],
         value_types=["test_value"],
@@ -238,7 +238,7 @@ def test_wide_to_tidy_fail():
 
 
 def test_wide_to_tidy_rename():
-    """Test the updated ``expected_drop_cols`` params for :func:`wide_to_tidy_xbrl`."""
+    """Test the updated `expected_drop_cols` params for `wide_to_tidy_xbrl`."""
     params_renamed = WideToTidy(
         idx_cols=["idx"],
         value_types=["test_value"],
@@ -267,7 +267,7 @@ D,y,130
 
 
 def test_select_current_year_annual_records_duration_xbrl():
-    """Test :func:`select_current_year_annual_records_duration_xbrl` date selection."""
+    """Test `select_current_year_annual_records_duration_xbrl` date selection."""
     df = pd.read_csv(
         StringIO(
             """
@@ -292,7 +292,7 @@ report_year,start_date,end_date,values
 
 
 def test_drop_duplicate_rows_dbf():
-    """Tests :func:`drop_duplicate_rows_dbf` outputs and fails as expected."""
+    """Tests `drop_duplicate_rows_dbf` outputs and fails as expected."""
     df = pd.read_csv(
         StringIO(
             """
@@ -367,7 +367,7 @@ report_year,utility_id_ferc1,asset_type,data_col1,data_col2
 
 
 def test_unstack_balances_to_report_year_instant_xbrl():
-    """Test :func:`unstack_balances_to_report_year_instant_xbrl`."""
+    """Test `unstack_balances_to_report_year_instant_xbrl`."""
     df = pd.read_csv(
         StringIO(
             """
@@ -432,7 +432,7 @@ entity_id,report_year,sched_table_name,idx_ending_balance,idx_starting_balance,t
 
 
 def test_add_columns_with_uniform_values():
-    """Test :func:`add_columns_with_uniform_values`."""
+    """Test `add_columns_with_uniform_values`."""
     df = pd.DataFrame(index=[0, 1, 2])
     params = AddColumnsWithUniformValues(
         columns_to_add={
@@ -458,16 +458,16 @@ def test_add_columns_with_uniform_values():
 
 
 def test_dimension_columns():
-    """Test the :meth:`Ferc1TableTransformParams.dimension_columns`.
+    """Test the `Ferc1TableTransformParams.dimension_columns`.
 
-    Can ``dimension_columns`` grab a column from :class:`AddColumnsWithUniformValues` and ignore
-    a column labled as ``is_dimension=False``?
+    Can `dimension_columns` grab a column from `AddColumnsWithUniformValues` and ignore
+    a column labled as `is_dimension=False`?
 
-    Can ``dimension_columns`` also grab a different ``subdimension_column``
-    from :class:`ReconcileTableCalculations`?
+    Can `dimension_columns` also grab a different `subdimension_column`
+    from `ReconcileTableCalculations`?
 
-    Will ``dimension_columns`` return only one column if the dimension column from
-    :class:`AddColumnsWithUniformValues` and :class:`ReconcileTableCalculations` are the same?
+    Will `dimension_columns` return only one column if the dimension column from
+    `AddColumnsWithUniformValues` and `ReconcileTableCalculations` are the same?
     """
     add_columns_with_uniform_values = AddColumnsWithUniformValues(
         columns_to_add={
@@ -503,7 +503,7 @@ def test_dimension_columns():
 
 
 def test_calculate_values_from_components():
-    """Test :func:`calculate_values_from_components`."""
+    """Test `calculate_values_from_components`."""
     # drawing inspo from kim stanley robinson books
     calculation_components_ksr = pd.read_csv(
         StringIO(
@@ -575,13 +575,13 @@ def _sample_multi_subdimension_calculation_componets(
     fact_name: str = FACT_NAME,
     table_name: str = TABLE_NAME,
 ) -> pd.DataFrame:
-    """Build a sample calculation componet table with :func:`infer_intra_factoid_totals`.
+    """Build a sample calculation componet table with `infer_intra_factoid_totals`.
     This will build a calculation component table with one fact's total to sub-total
-    dimension calculations with the given ``dimension_values``.
+    dimension calculations with the given `dimension_values`.
 
     Args:
         dimension_values: dictionary of dimension column names (keys) to dimension values.
-        fact_name: name of ``xbrl_factoid``.
+        fact_name: name of `xbrl_factoid`.
         table_name: name of table.
     """
     dimension_pairs = list(itertools.product(*dimension_values.values()))
@@ -654,7 +654,7 @@ def test_multi_subdimension_corrections_when_only_double_has_data():
     """Test several iterations of reconciling calculations with two dimensions with subtotals.
 
     The total to subdimension calculcations are constructed in
-    :func:`infer_intra_factoid_totals` never includes any "total" dimension in
+    `infer_intra_factoid_totals` never includes any "total" dimension in
     the child calculcation component.
 
     This is reasonable because that means there is never any double counting
@@ -663,7 +663,7 @@ def test_multi_subdimension_corrections_when_only_double_has_data():
     It makes thinking about the total to subdimension calculations challenging in some
     ways (it feels intuative to be able to calculate a parent w/ a total & total dimensions
     from the total & subdims *as well as* the sumdims & total). But that would be duplicative
-    and that's not how :func:`infer_intra_factoid_totals` works. We calculate a parent
+    and that's not how `infer_intra_factoid_totals` works. We calculate a parent
     total & total calculation from the subdims & subdims. Fully skipping over the intermideary
     mixed total/subdim calculations.
 
@@ -845,7 +845,7 @@ total,in_service
 
 
 def test_apply_xbrl_calculation_fixes():
-    """Test :meth:`Ferc1AbstractTableTransformer.apply_xbrl_calculation_fixes`."""
+    """Test `Ferc1AbstractTableTransformer.apply_xbrl_calculation_fixes`."""
     calc_comps_fix_test = pd.read_csv(
         StringIO(
             """
@@ -905,8 +905,8 @@ def test_process_xbrl_metadata_calculations(calculations, expected_n_components)
     """Calculation JSON strings parse into components, even if all are empty.
 
     With pyarrow-backed strings (the pandas 3 default) parsing a column where every
-    calculation is an empty list used to produce an Arrow ``list<null>`` column that
-    ``explode`` couldn't handle.
+    calculation is an empty list used to produce an Arrow `list<null>` column that
+    `explode` couldn't handle.
     """
     xbrl_metadata_converted = pd.DataFrame(
         {
@@ -932,7 +932,7 @@ def test_process_xbrl_metadata_calculations(calculations, expected_n_components)
 
 
 def test_make_xbrl_factoid_dimensions_explicit():
-    """Test :func:`make_xbrl_factoid_dimensions_explicit`"""
+    """Test `make_xbrl_factoid_dimensions_explicit`"""
     calc_comp_idx = [
         "table_name_parent",
         "xbrl_factoid_parent",
@@ -1028,7 +1028,7 @@ table_a,fact_2,table_b,fact_8,next_gen,futile
 
 
 def test_adding_parent_dimensions():
-    """Test :func:`assign_parent_dimensions` & :func:`infer_intra_factoid_totals`.
+    """Test `assign_parent_dimensions` & `infer_intra_factoid_totals`.
 
     These two parent dimension steps are related so we test them in the same process.
     """

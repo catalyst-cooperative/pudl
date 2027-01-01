@@ -1,8 +1,8 @@
 """Check that the partitions that we process and map are in the raw archives.
 
-The working partitions of a data source and the partitions in the ``file_map.csv`` of
+The working partitions of a data source and the partitions in the `file_map.csv` of
 its dataset must all be partitions of the archive on Zenodo that the dataset is pinned
-to in ``zenodo_dois.yml``, as described by its ``datapackage.json``. The archive can
+to in `zenodo_dois.yml`, as described by its `datapackage.json`. The archive can
 have more partitions than these, which we have not mapped or processed yet.
 """
 
@@ -18,9 +18,9 @@ from pudl.workspace.datastore import Datastore
 
 
 def _time_key(dataset: str) -> str:
-    """Name the time partition of a dataset's archive, like ``year`` or ``year_month``.
+    """Name the time partition of a dataset's archive, like `year` or `year_month`.
 
-    The working partitions of a data source are named in the plural (``years``), and
+    The working partitions of a data source are named in the plural (`years`), and
     the partitions of an archive in the singular.
     """
     working_partitions = SOURCES[dataset]["working_partitions"]
@@ -29,7 +29,7 @@ def _time_key(dataset: str) -> str:
 
 
 def _mapped_partitions(dataset: str) -> set[str]:
-    """List the partitions in the ``file_map.csv`` of a dataset, if it has one."""
+    """List the partitions in the `file_map.csv` of a dataset, if it has one."""
     path = PUDL_PACKAGE_DATA_PATH / dataset / "file_map.csv"
     if not path.exists():
         return set()

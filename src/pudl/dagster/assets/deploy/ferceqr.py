@@ -55,7 +55,7 @@ FERCEQR_TRANSFORM_ASSETS = [
 FERCEQR_DATAPACKAGE_ASSET_KEY = dg.AssetKey("ferceqr_datapackage")
 
 # Name of the descriptor in the deployed FERC EQR prefix, which holds nothing but
-# this dataset. ``datapackage.json`` is the only filename the Data Package spec
+# this dataset. `datapackage.json` is the only filename the Data Package spec
 # accepts for a descriptor.
 DEPLOYED_DATAPACKAGE_FILENAME = "datapackage.json"
 
@@ -78,7 +78,7 @@ FERCEQR_DBT_SOURCE = "ferceqr"
 
 
 class ValidationStage(NamedTuple):
-    """The :class:`BuildResult` of one named dbt validation stage."""
+    """The [`BuildResult`][] of one named dbt validation stage."""
 
     name: str
     result: BuildResult
@@ -88,7 +88,7 @@ def _run_ferceqr_validation() -> list[ValidationStage]:
     """Run the dbt data validations for the FERC EQR tables.
 
     Selects every dbt node downstream of the FERC EQR source. Mirrors the pytest
-    validation in ``tests/validate/data_test.py``.
+    validation in `tests/validate/data_test.py`.
     """
     logger.info("Running dbt data validations for FERC EQR outputs.")
     data_validation = build_with_context(
@@ -135,8 +135,8 @@ def _write_status_file(
     """Notify build script that job is complete by creating a status file.
 
     Flush logging handlers before writing the sentinel. The bash script that
-    launched the Dagster daemon uses ``inotifywait`` to watch for this sentinel
-    and runs ``killall dagster-daemon`` as soon as it appears. Any buffered log
+    launched the Dagster daemon uses `inotifywait` to watch for this sentinel
+    and runs `killall dagster-daemon` as soon as it appears. Any buffered log
     output written before the sentinel but not yet flushed will be lost when the
     daemon process is killed, making errors invisible in the log.
     """
@@ -156,8 +156,8 @@ def _clear_status_files(pudl_paths: PudlPaths) -> None:
 class _DeploymentTarget:
     """One resolved deployment destination plus the scratch prefixes beside it.
 
-    ``final``/``staging``/``previous`` are :class:`~upath.UPath` objects on local
-    disk or cloud storage (``gs://…``, ``s3://…``).
+    `final`/`staging`/`previous` are `UPath` objects on local
+    disk or cloud storage (`gs://…`, `s3://…`).
     """
 
     final: UPath
@@ -185,7 +185,7 @@ class _DeploymentTarget:
 
 
 def _deployment_targets(resolved_targets: list[UPath]) -> list[_DeploymentTarget]:
-    """Turn resolved deployment UPaths into :class:`_DeploymentTarget` records.
+    """Turn resolved deployment UPaths into [`_DeploymentTarget`][] records.
 
     The staging and previous-build prefixes are siblings of the final target so
     their key namespaces never overlap it. The staging suffix ties the scratch
@@ -198,9 +198,9 @@ def _deployment_targets(resolved_targets: list[UPath]) -> list[_DeploymentTarget
     ]
 
 
-# Production FERC EQR targets are exactly ``{gs,s3}://pudl.catalyst.coop/ferceqr``
+# Production FERC EQR targets are exactly `{gs,s3}://pudl.catalyst.coop/ferceqr`
 # (optionally with a sub-path). The path component must match whole, so scratch
-# prefixes like ``ferceqr_test`` do not count.
+# prefixes like `ferceqr_test` do not count.
 _PRODUCTION_TARGET_RE = re.compile(r"^(gs|s3)://pudl\.catalyst\.coop/ferceqr(/.*)?$")
 
 
@@ -222,9 +222,9 @@ def _redeploy_eel_hole_if_production(
     published by this point, so failures here are logged rather than raised.
 
     Returns:
-        What happened: ``TRIGGERED`` if the redeployment workflow was dispatched,
-        ``NOT_PRODUCTION`` if no target was a production target, ``NO_TOKEN`` if
-        ``PUDL_BOT_PAT`` was unset, or ``FAILED`` if the dispatch raised.
+        What happened: `TRIGGERED` if the redeployment workflow was dispatched,
+        `NOT_PRODUCTION` if no target was a production target, `NO_TOKEN` if
+        `PUDL_BOT_PAT` was unset, or `FAILED` if the dispatch raised.
     """
     if not any(_is_production_target(t.final) for t in targets):
         logger.info("No production FERC EQR targets; skipping Eel Hole redeployment.")
@@ -257,7 +257,7 @@ EEL_HOLE_NOTIFICATION_LINES: dict[str, str] = {
 def _source_parquet_files(source_partitions: list[str]) -> dict[str, list[Path]]:
     """Map each transform asset to its local Parquet files for *source_partitions*.
 
-    Raises :class:`FileNotFoundError` if any expected partition file is missing so
+    Raises [`FileNotFoundError`][] if any expected partition file is missing so
     an incomplete build never gets partially deployed.
     """
     table_files: dict[str, list[Path]] = {}
@@ -279,7 +279,7 @@ def _source_parquet_files(source_partitions: list[str]) -> dict[str, list[Path]]
 def _expected_object_sizes(
     table_files: dict[str, list[Path]], datapackage_path: Path
 ) -> dict[str, int]:
-    """Return ``{staging_relative_path: size_bytes}`` for everything to be uploaded."""
+    """Return `{staging_relative_path: size_bytes}` for everything to be uploaded."""
     expected = {
         f"{STAGING_DATA_SUBDIR}/{table}/{parquet_file.name}": parquet_file.stat().st_size
         for table, files in table_files.items()
@@ -327,7 +327,7 @@ def _relative_objects(root: UPath) -> dict[str, int]:
 
 
 def _verify_staged(target: _DeploymentTarget, expected: dict[str, int]) -> None:
-    """Raise :class:`RuntimeError` unless staging holds exactly the *expected* objects.
+    """Raise [`RuntimeError`][] unless staging holds exactly the *expected* objects.
 
     The failure that matters is a transfer that died partway, so names and byte
     sizes are compared; bit-level integrity is enforced by the transfer clients.
@@ -377,7 +377,7 @@ def _stage_target(
 ) -> None:
     """Upload all outputs to *target*'s staging prefix and verify they arrived.
 
-    Raises :class:`RuntimeError` if the staged object set does not exactly match
+    Raises [`RuntimeError`][] if the staged object set does not exactly match
     the local outputs by name and byte size. The final target is untouched.
     """
     logger.info(f"Staging FERC EQR outputs to {target.staging}")
@@ -445,13 +445,13 @@ def _remove_all_staging(targets: list[_DeploymentTarget]) -> None:
 
 
 def _parse_step_key(step_key: str, source_partition: str | None) -> tuple[str, str]:
-    """Extract asset and partition from a step key like ``asset_name[partition]``.
+    """Extract asset and partition from a step key like `asset_name[partition]`.
 
-    FERC EQR transform steps always follow the ``asset_name[partition]`` format, so the
+    FERC EQR transform steps always follow the `asset_name[partition]` format, so the
     regex match is expected to succeed for all relevant steps. The fallback path is a
     safety net for unexpected non-bracketed step keys (e.g. system steps). In that case,
     the raw step key is used as the asset label so the status table remains
-    comprehensible, and ``source_partition or "UNKNOWN"`` avoids ``None`` as a dict key.
+    comprehensible, and `source_partition or "UNKNOWN"` avoids `None` as a dict key.
     """
     step_key_pattern = re.compile(r"^(.+)\[([^\]]+)\]$")
     if m := step_key_pattern.match(step_key):
@@ -463,7 +463,7 @@ def _validate_partitions(raw: str | None) -> list[str]:
     """Validate and parse the source partitions JSON from run tags.
 
     Also verifies that each partition is one of the allowed working partitions
-    defined for the ``ferceqr`` data source in ``pudl.metadata.sources``.
+    defined for the `ferceqr` data source in `pudl.metadata.sources`.
     """
     if raw is None:
         return []
@@ -545,9 +545,9 @@ def _gather_step_statuses(
 ) -> tuple[StepStatusTable, str | None]:
     """Collect step statuses and total elapsed time across all source runs.
 
-    The elapsed time is computed from the earliest ``start_time`` to the latest
-    ``end_time`` across all source runs (backfill or single). Returns
-    ``(statuses, formatted_duration)``.
+    The elapsed time is computed from the earliest `start_time` to the latest
+    `end_time` across all source runs (backfill or single). Returns
+    `(statuses, formatted_duration)`.
     """
     asset_partition_statuses: StepStatusTable = {}
 
@@ -644,7 +644,7 @@ def build_ferceqr_notification(
 
     Extracts all relevant information (source partitions, run ID, duration,
     step statuses, distribution paths, build ID) from the Dagster execution
-    context and returns a formatted Markdown message ready for Zulip. ``eel_hole``
+    context and returns a formatted Markdown message ready for Zulip. `eel_hole`
     is the outcome of the Eel Hole redeployment, if one was attempted.
     """
     build_id = os.getenv("BUILD_ID", "no-build-id")
@@ -766,10 +766,10 @@ def deployment_status_asset(
 
 
 def _datapackage_path(context: dg.AssetExecutionContext) -> Path:
-    """Return the descriptor path recorded by the ``ferceqr_datapackage`` asset.
+    """Return the descriptor path recorded by the `ferceqr_datapackage` asset.
 
     The descriptor is written by the datapackage asset, which records its output
-    location in materialization metadata under ``path``. Reading it back from the
+    location in materialization metadata under `path`. Reading it back from the
     event log keeps a single source of truth for where the file lives.
     """
     event = context.instance.get_latest_materialization_event(
@@ -925,19 +925,19 @@ def deploy_ferceqr(context: dg.AssetExecutionContext):
     """Publish EQR outputs to configured deployment targets.
 
     Each target is handled with a staging-then-promote pattern. S3 targets move
-    bytes through :mod:`pudl.deploy.s3_transfer` (much faster than ``s3fs``); all
-    other targets, and all listing and deletion, use ``fsspec``:
+    bytes through [`pudl.deploy.s3_transfer`][] (much faster than `s3fs`); all
+    other targets, and all listing and deletion, use `fsspec`:
 
     1. Upload every built Parquet file and the datapackage JSON into a per-build
-       ``._staging_{BUILD_ID}`` prefix beside the target.
+       `._staging_{BUILD_ID}` prefix beside the target.
     2. Verify the staged object set matches the local outputs by name and size.
-    3. Copy the current live tree into ``._ferceqr_previous`` for rollback.
+    3. Copy the current live tree into `._ferceqr_previous` for rollback.
     4. Server-side merge staging into the final prefix (data first, datapackage
        last) and delete the staging prefix. Staged files overwrite live files of the
        same name; other live files are left in place.
 
     A failure in steps 1-2 leaves the target untouched. A failure in steps 3-4
-    may leave the target with a mix of old and new files; ``._ferceqr_previous``
+    may leave the target with a mix of old and new files; `._ferceqr_previous`
     holds the prior build for a manual rollback. Targets are processed
     concurrently.
     """

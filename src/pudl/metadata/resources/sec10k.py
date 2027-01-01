@@ -32,7 +32,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "to an EIA utility if their names are identical. Only subsidiaries that "
                 "don't file SEC 10-K themselves are included in this table. SEC 10-K filers "
                 "have much more information available and are matched to EIA utilities using "
-                "probabilistic record linkage in :ref:`core_sec10k__assn_sec10k_filers_and_eia_utilities`."
+                "probabilistic record linkage in `core_sec10k__assn_sec10k_filers_and_eia_utilities`."
             ),
         },
         "schema": {
@@ -60,7 +60,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
             "additional_details_text": """SEC central index keys are matched to EIA
 utility IDs using probabilistic record linkage based on associated company information
 like company name, business and mailing addresses, and state of incorporation.
-The match between ``central_index_key`` and ``utility_id_eia`` is one to one and is not
+The match between `central_index_key` and `utility_id_eia` is one to one and is not
 allowed to change over time. In cases where there were multiple candidate matches,
 the match with the highest probability is selected.""",
         },
@@ -177,7 +177,7 @@ While the SEC 10-K filings are submitted by a single company, they often contain
 references to many other related companies. Information about these companies and the
 filing itself are contained in text headers at the beginning of the filing. This table
 contains data extracted from those headers. Each record in this table represents a
-single observation of a company in a single filing. The ``filer_count`` indicates which
+single observation of a company in a single filing. The `filer_count` indicates which
 referenced company within a filing header the record corresponds to.
 
 Because the same company may be referenced in a number of different filings submitted in
@@ -186,7 +186,7 @@ duplicative records about many companies, that may be distinguished only by the 
 associated with the filing they appeared in and their filer count. Note that all
 references to a particular company may not be perfectly consistent across all filings in
 which they appear. The various company names, addresses, and other information
-associated with the company's unique and permanent ``central_index_key`` are later used
+associated with the company's unique and permanent `central_index_key` are later used
 as inputs into the probabilistic record linkage process.""",
         },
         "schema": {
@@ -232,7 +232,7 @@ as inputs into the probabilistic record linkage process.""",
             "usage_warnings": ["discontinued_pudl"],
             "additional_details_text": """
 This table is extracted from the same SEC 10-K filing header information as
-:ref:`core_sec10k__quarterly_company_information`. Each filing reports the full history of
+`core_sec10k__quarterly_company_information`. Each filing reports the full history of
 name change associated with a company up to the date of that filing. Because individual
 companies may appear in multiple filings in the same year, and the same historical name
 changes will be reported in multiple years, the raw input data contains many duplicate
@@ -240,7 +240,7 @@ entries, which are deduplicated to create this table. The original name change d
 contains the former name and the date of the change.
 
 Roughly 2% of all records describe multiple name changes happening on the same date
-(they are duplicates on the basis of ``central_index_key`` and ``name_change_date``).
+(they are duplicates on the basis of `central_index_key` and `name_change_date`).
 This may be due to company name reporting inconsistencies or reporting errors in which
 the old and new company names have been swapped.""",
         },
@@ -263,7 +263,7 @@ the old and new company names have been swapped.""",
             "usage_warnings": ["discontinued_pudl"],
             "additional_details_text": """
 We use the company name reported in association with each name change block in the
-company information table to fill in the most recent value of ``company_name_new``.
+company information table to fill in the most recent value of `company_name_new`.
 Roughly 1,000 reported "name changes" in which the old and new names were identical
 have been dropped.""",
         },
@@ -285,8 +285,8 @@ have been dropped.""",
             "usage_warnings": ["discontinued_pudl"],
             "additional_details_text": (
                 "In addition to the information provided by the "
-                ":ref:`core_sec10k__quarterly_company_information` table, this output table merges in the "
-                "associated ``utility_id_eia`` (and utility name) if it is available, as well as the "
+                "`core_sec10k__quarterly_company_information` table, this output table merges in the "
+                "associated `utility_id_eia` (and utility name) if it is available, as well as the "
                 "report and filing dates associated with the filing each record was extracted from, as "
                 "well as providing a link to the source URL for the filing."
             ),

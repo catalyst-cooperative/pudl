@@ -9,12 +9,12 @@ data tests out of this module so it remains focused on Dagster-native asset vali
 
 For the underlying Dagster concept see https://docs.dagster.io/guides/test/asset-checks
 
-For data validation we almost entirely rely on :mod:`dbt` data tests defined using SQL
-and executed across our Parquet outputs using :mod:`duckdb`.
+For data validation we almost entirely rely on [`dbt`][pudl.validate.dbt] data tests
+defined using SQL and executed across our Parquet outputs using `duckdb`.
 
 We primarily use Dagster asset checks to validate the schemas of PUDL tables throughout
-the pipeline. We use :mod:`pandera` to programmatically define dataframe schemas based
-on the PUDL metadata with the asset check factory :func:`asset_check_from_schema`
+the pipeline. We use `pandera` to programmatically define dataframe schemas based
+on the PUDL metadata with the asset check factory [`asset_check_from_schema`][]
 defined below. A handful of asset checks that were particularly difficult to translate
 to SQL/dbt data tests are also defined here, but in general all data validation tests
 should go in dbt.
@@ -106,27 +106,28 @@ def _collect_dtype_metadata(
 
     Args:
         asset_value: Asset output to introspect. Supported types are
-            :class:`pandas.DataFrame` and :class:`polars.LazyFrame`.
+            [`pandas.DataFrame`][] and `polars.LazyFrame`.
         resource: PUDL metadata resource whose schema fields define expected columns and
             dtypes.
 
     Returns:
         A metadata dictionary with:
-        - ``field_details``: per-column expected/actual dtype details, declared
+
+        - `field_details`: per-column expected/actual dtype details, declared
           constraints, and whether the column is content-checked (see
-          :meth:`~pudl.metadata.classes.FieldConstraints.requires_content_validation`).
-        - ``column_comparison``: expected/actual column counts and optional missing
+          [`requires_content_validation`][pudl.metadata.classes.FieldConstraints.requires_content_validation]).
+        - `column_comparison`: expected/actual column counts and optional missing
           or extra column lists.
-        - ``type_mismatches``: only present when common columns have differing dtype
+        - `type_mismatches`: only present when common columns have differing dtype
           strings.
 
     Raises:
-        ValueError: If ``asset_value`` is not a supported dataframe type.
+        ValueError: If `asset_value` is not a supported dataframe type.
 
     Notes:
-        Expected dtypes are captured as strings from ``field.to_pandera_column()``.
+        Expected dtypes are captured as strings from `field.to_pandera_column()`.
         Any errors while computing expected dtypes are recorded inline as
-        ``"Error: ..."`` values rather than raised.
+        `"Error: ..."` values rather than raised.
     """
     dtype_errors: dict[str, str] = {}
     actual_columns, actual_dtypes, use_pandas_backend = (
@@ -216,9 +217,9 @@ def _collect_primary_key_metadata(
     """Describe the primary-key check that will run for this resource, if any.
 
     Whether a composite-uniqueness check is chunked (see
-    :attr:`~pudl.metadata.classes.Schema.pk_check_chunk_field`) is a cheap attribute lookup,
-    not a re-run of the (potentially expensive, for our largest tables) chunking
-    logic itself.
+    [`pk_check_chunk_field`][pudl.metadata.classes.Schema.pk_check_chunk_field]) is a
+    cheap attribute lookup, not a re-run of the (potentially expensive, for our largest
+    tables) chunking logic itself.
     """
     primary_key = resource.schema.primary_key
     if not primary_key:
@@ -239,19 +240,19 @@ def _collect_primary_key_metadata(
 def _failure_cases_sample(
     failure_cases: Any, max_failure_samples: int = 20
 ) -> tuple[int | None, Any]:
-    """Return ``(total_count, bounded_json_safe_sample)`` for an error's failure cases.
+    """Return `(total_count, bounded_json_safe_sample)` for an error's failure cases.
 
     Structured (list of records) rather than a stringified table dump: the latter embeds
     Polars' box-drawing-character table rendering as a giant escaped-newline blob,
     unreadable once JSON-encoded for Dagster's UI. Falls back to a plain string only for
     failure-case types we don't specifically recognize.
 
-    ``total_count`` always reflects the true total; max_failure_samples just bounds how
+    `total_count` always reflects the true total; max_failure_samples just bounds how
     much actual data gets rendered inline, so a violation affecting millions of rows
     doesn't balloon the check's metadata payload.
 
     Args:
-        failure_cases: The ``failure_cases`` attribute of a Pandera ``SchemaError``.
+        failure_cases: The `failure_cases` attribute of a Pandera `SchemaError`.
             Can be a Polars or Pandas dataframe, a Pandas series, a list, or None.
         max_failure_samples: Maximum number of rows to include in the returned sample.
     """
@@ -283,8 +284,8 @@ def _process_schema_errors(schema_errors: SchemaErrors) -> dict[str, Any]:
     Each error is reduced to its essentials -- a one-line message, the reason
     and check that triggered it, which column/table it came from, and a
     bounded sample of the actual offending rows -- rather than several
-    overlapping stringified dumps of the same underlying data (as ``args``,
-    ``data``, and a table-formatted ``failure_cases`` all tend to be).
+    overlapping stringified dumps of the same underlying data (as `args`,
+    `data`, and a table-formatted `failure_cases` all tend to be).
     """
     detailed_errors = []
 
@@ -319,10 +320,10 @@ def _process_schema_errors(schema_errors: SchemaErrors) -> dict[str, Any]:
 def summarize_check_failures(evaluation: dg.AssetCheckEvaluation) -> str:
     """Return a short human-readable summary of a failed check, or "" if it passed.
 
-    Reads the ``detailed_errors`` metadata that :func:`_process_schema_errors`
-    attaches to a ``pandera_schema_check`` evaluation, so this only produces a
+    Reads the `detailed_errors` metadata that [`_process_schema_errors`][]
+    attaches to a `pandera_schema_check` evaluation, so this only produces a
     useful summary for that check -- other asset checks that don't populate
-    ``detailed_errors`` in this shape fall back to a generic failure message.
+    `detailed_errors` in this shape fall back to a generic failure message.
     """
     if evaluation.passed:
         return ""
@@ -346,7 +347,7 @@ def group_mean_continuity_check(
 ) -> dg.AssetCheckResult:
     """Check that certain variables don't vary too much on average between groups.
 
-    Groups and sorts the data by ``groupby_col``, then takes the mean across
+    Groups and sorts the data by `groupby_col`, then takes the mean across
     each group. Useful for saying something like "the average water usage of
     cooling systems didn't jump by 10x from 2012-2013."
 
@@ -386,20 +387,20 @@ def _validate_polars_content(
 ) -> tuple[list[SchemaError], dict[str, float]]:
     """Validate per-column value constraints and primary-key uniqueness.
 
-    Returns the combined error list alongside a ``{"content_check_seconds": ...,
-    "pk_check_seconds": ...}`` timing breakdown, so slow phases are visible in
+    Returns the combined error list alongside a `{"content_check_seconds": ...,
+    "pk_check_seconds": ...}` timing breakdown, so slow phases are visible in
     asset-check metadata without needing to reproduce the check locally.
 
     Pandera's Polars backend only runs Check/nullable/unique validation
     (as opposed to just column presence and dtype validation) when the
-    validation depth is explicitly forced to ``SCHEMA_AND_DATA``, and even
+    validation depth is explicitly forced to `SCHEMA_AND_DATA`, and even
     then it does so by repeatedly collecting the *entire* dataframe passed to
     it -- once per check. For PUDL's largest tables (hundreds of millions to
     billions of rows) collecting the full table is not tractable, even though
     only a handful of columns actually carry constraints worth checking.
 
     Instead, this validates one narrow slice at a time: for each field with an
-    actual constraint, ``.select()`` just that column before collecting.
+    actual constraint, `.select()` just that column before collecting.
     Columns with no constraints at all are never read. This scales uniformly
     regardless of table size, since a single narrow column is always small
     enough to collect, even when the full table is not -- measured at ~1.2GB
@@ -407,14 +408,14 @@ def _validate_polars_content(
     Composite primary-key uniqueness is handled separately -- see
     `_validate_primary_key_uniqueness`.
 
-    Columns that are entirely missing from ``asset_value`` are skipped here
-    rather than selected: ``.select()`` on a genuinely absent column raises
-    immediately (a raw ``pl.exceptions.ColumnNotFoundError``, not a pandera
-    ``SchemaError``), and a missing column is already reported separately by
-    the schema-level check in ``pandera_schema_check``.
+    Columns that are entirely missing from `asset_value` are skipped here
+    rather than selected: `.select()` on a genuinely absent column raises
+    immediately (a raw `pl.exceptions.ColumnNotFoundError`, not a pandera
+    `SchemaError`), and a missing column is already reported separately by
+    the schema-level check in `pandera_schema_check`.
 
     Composite primary-key uniqueness is handled separately -- see
-    :meth:`Resource.check_primary_key`.
+    [`Resource.check_primary_key`][pudl.metadata.classes.Resource.check_primary_key].
     """
     errors: list[SchemaError] = []
     timings: dict[str, float] = {}
@@ -448,8 +449,8 @@ def _validate_polars_content(
 SCHEMA_CHECK_NAME = "pandera_schema_check"
 """Name of the schema check attached to every asset that has a defined schema.
 
-Other code reads these check results by name (see ``pudl.transform.ferceqr``), and
-:func:`asset_check_from_schema` sets it explicitly so it can't change by accident when
+Other code reads these check results by name (see `pudl.transform.ferceqr`), and
+[`asset_check_from_schema`][] sets it explicitly so it can't change by accident when
 the underlying function is renamed.
 """
 
@@ -463,7 +464,7 @@ def asset_check_from_packages(
 
     A resource can appear in more than one package, but an asset can only have one
     check with a given name, so the first package containing the resource wins.
-    Returns ``None`` if none of the *packages* contains the resource.
+    Returns `None` if none of the *packages* contains the resource.
     """
     for package in packages:
         check = asset_check_from_schema(asset_key, package, duckdb_asset=duckdb_asset)
@@ -480,12 +481,12 @@ def asset_check_from_schema(  # noqa: C901
     """Create a Dagster asset check based on the resource schema, if defined.
 
     The vast majority of assets will be loaded as Polars LazyFrames directly using
-    the ``PudlParquetIOManager`` and validated with Pandera's Polars backend, but
+    the `PudlParquetIOManager` and validated with Pandera's Polars backend, but
     there are two exceptions to this. The first exception are assets which contain
     a geometry data type. These assets will all be loaded as geopandas GeoDataFrames
     and use Pandera's Pandas backend as Polars does not support geometry data types.
     The second exception are assets produced entirely using DuckDB. These assets
-    return ``ParquetData`` objects, which are handled by the default io-manager. In
+    return `ParquetData` objects, which are handled by the default io-manager. In
     this case, the resulting parquet file(s) will be scanned with Polars to produce
     a LazyFrame, then handled exactly the same as a typical asset.
     """
@@ -626,9 +627,9 @@ def _datapackage_v2_validator() -> jsonschema.Draft7Validator:
 def _validate_datapackage_sources(descriptor: dict) -> list[str]:
     """Check that every resource's sources are listed at the package level.
 
-    A resource lists each data source it draws on by short ``name`` (``ferc1``) and
-    ``title``. The full provenance record is written once, in the package-level
-    ``sources``, so the name must be found there and the title must agree with it.
+    A resource lists each data source it draws on by short `name` (`ferc1`) and
+    `title`. The full provenance record is written once, in the package-level
+    `sources`, so the name must be found there and the title must agree with it.
     """
     package_sources = {s.get("name"): s for s in descriptor.get("sources", [])}
     errors = []
@@ -656,15 +657,15 @@ def _validate_datapackage_descriptor(descriptor: dict) -> list[str]:
     * The vendored Data Package v2 JSON Schema. It inlines the Data Resource, Table
       Schema, and Table Dialect profiles, so it validates every resource, schema,
       field, and key in the package. This is the authority on the published
-      standard. ``frictionless`` doesn't enforce it: its own bundled profiles are more
-      permissive (e.g. they accept ``"primaryKey": []``).
-    * ``frictionless.Package.metadata_validate``, which also catches problems the JSON
+      standard. `frictionless` doesn't enforce it: its own bundled profiles are more
+      permissive (e.g. they accept `"primaryKey": []`).
+    * `frictionless.Package.metadata_validate`, which also catches problems the JSON
       Schema can't express. For certain structural errors (e.g. an unrecognised field
-      type) it raises ``FrictionlessException`` rather than yielding; this wrapper
+      type) it raises `FrictionlessException` rather than yielding; this wrapper
       ensures list[str] output whether an error occurs or not.
 
-    The resources' sources are also checked against the package-level ``sources``; see
-    :func:`_validate_datapackage_sources`.
+    The resources' sources are also checked against the package-level `sources`; see
+    [`_validate_datapackage_sources`][].
     """
     errors = [
         f"/{'/'.join(str(part) for part in error.absolute_path)}: {error.message}"
@@ -699,12 +700,12 @@ def _validate_datapackage_parquet_columns(
     resources not materialized in this run) are counted but not treated as errors.
 
     Args:
-        descriptor: Datapackage descriptor, with a ``schema`` for each resource.
+        descriptor: Datapackage descriptor, with a `schema` for each resource.
         parquet_path: Directory that the resource paths are relative to.
 
     Returns:
         A list of error messages, one for each distinct mismatch in each resource, and
-        a dictionary with the number of Parquet files ``checked`` and ``missing`` from
+        a dictionary with the number of Parquet files `checked` and `missing` from
         disk.
     """
     errors: list[str] = []
@@ -747,10 +748,10 @@ def valid_datapackage_check(
 ) -> dg.AssetChecksDefinition:
     """Return a Dagster asset check that validates a frictionless datapackage descriptor.
 
-    The check reads ``$PUDL_OUTPUT/parquet/datapackage.json`` from the injected
-    ``pudl_paths`` Dagster resource at run time and validates it recursively through
+    The check reads `$PUDL_OUTPUT/parquet/datapackage.json` from the injected
+    `pudl_paths` Dagster resource at run time and validates it recursively through
     resources, schemas, and fields against the frictionless spec using
-    :func:`frictionless.Package.metadata_validate`. It also checks that the columns of
+    `frictionless.Package.metadata_validate`. It also checks that the columns of
     every Parquet file on disk match the fields declared for its resource, using only
     the Parquet footer metadata.
 
@@ -758,7 +759,7 @@ def valid_datapackage_check(
         asset_key: Key of the asset that produces the datapackage descriptor.
         description: Human-readable description attached to the check in the
             Dagster UI.
-        blocking: Whether the check is blocking (default ``True``).
+        blocking: Whether the check is blocking (default `True`).
     """
 
     @dg.asset_check(
@@ -798,14 +799,14 @@ def unmapped_ids_check(
 ) -> dg.AssetChecksDefinition:
     """Return a check that fails if an unmapped FERC1/EIA ID asset has any rows.
 
-    Attach to assets from :mod:`pudl.dagster.assets.core.unmapped_ids`, which
+    Attach to assets from [`pudl.dagster.assets.core.unmapped_ids`][], which
     identify FERC1 or EIA plant/utility IDs missing from the manual PUDL ID mapping
-    spreadsheet (see :mod:`pudl.glue.ferc1_eia`). We expect these assets to always be
+    spreadsheet (see [`pudl.glue.ferc1_eia`][]). We expect these assets to always be
     empty; any rows indicate IDs that need to be added to the mapping spreadsheet.
 
     Args:
         asset_key: Key of the unmapped-IDs asset to check.
-        blocking: Whether the check is blocking (default ``True``).
+        blocking: Whether the check is blocking (default `True`).
     """
 
     @dg.asset_check(asset=asset_key, blocking=blocking)
@@ -856,10 +857,10 @@ default_asset_checks += [
 
 
 def _build_registry_from_descriptor(descriptor: dict) -> pint.UnitRegistry:
-    """Build a Pint registry from the ``unit_registry`` embedded in a datapackage descriptor.
+    """Build a Pint registry from the `unit_registry` embedded in a datapackage descriptor.
 
-    Raises ``KeyError`` if the descriptor has no ``unit_registry`` field, or
-    ``ValueError`` if the field is missing the expected ``definitions`` list.
+    Raises `KeyError` if the descriptor has no `unit_registry` field, or
+    `ValueError` if the field is missing the expected `definitions` list.
     """
     unit_registry_meta = descriptor["unit_registry"]
     definitions = unit_registry_meta["definitions"]
@@ -870,10 +871,10 @@ def _build_registry_from_descriptor(descriptor: dict) -> pint.UnitRegistry:
 
 
 def _validate_datapackage_unit_strings(descriptor: dict) -> list[str]:
-    """Walk descriptor fields and parse each ``unit`` value; return error strings.
+    """Walk descriptor fields and parse each `unit` value; return error strings.
 
-    Builds a Pint registry from the ``unit_registry`` field embedded in
-    ``descriptor`` and uses it to parse every ``unit`` value found in resource
+    Builds a Pint registry from the `unit_registry` field embedded in
+    `descriptor` and uses it to parse every `unit` value found in resource
     field schemas.  Returns one error string per unparsable unit.
     """
     errors = []
@@ -904,9 +905,9 @@ def valid_datapackage_unit_strings_check(
 ) -> dg.AssetChecksDefinition:
     """Return a Dagster asset check that validates unit strings in a datapackage descriptor.
 
-    Reads the descriptor from ``$PUDL_OUTPUT/parquet/datapackage.json``, builds a
-    Pint unit registry from the ``unit_registry`` field embedded in the descriptor,
-    and attempts to parse every ``unit`` field value with that registry.  All
+    Reads the descriptor from `$PUDL_OUTPUT/parquet/datapackage.json`, builds a
+    Pint unit registry from the `unit_registry` field embedded in the descriptor,
+    and attempts to parse every `unit` field value with that registry.  All
     failures are collected before the check reports so a single run surfaces every
     bad unit string.
 
@@ -914,7 +915,7 @@ def valid_datapackage_unit_strings_check(
         asset_key: Key of the asset that produces the datapackage descriptor.
         description: Human-readable description attached to the check in the
             Dagster UI.
-        blocking: Whether the check is blocking (default ``True``).
+        blocking: Whether the check is blocking (default `True`).
     """
 
     @dg.asset_check(

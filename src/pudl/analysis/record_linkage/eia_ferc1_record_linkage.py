@@ -7,24 +7,24 @@ Form 1 are heterogeneous, which complicates using the two data sets together.
 
 The EIA plant data is much cleaner and more uniformly structured. The are generators
 with ids and plants with ids reported in *separate* tables. Several generator IDs are
-typically grouped under a single plant ID. In :mod:`pudl.analysis.plant_parts_eia`,
+typically grouped under a single plant ID. In [`pudl.analysis.plant_parts_eia`][],
 we create a large number of synthetic aggregated records representing many possible
 slices of a power plant which could in theory be what is actually reported in the FERC
 Form 1.
 
-In this module we infer which of the many ``plant_parts_eia`` records is most likely to
+In this module we infer which of the many `plant_parts_eia` records is most likely to
 correspond to an actually reported FERC Form 1 plant record. This is done with
-``splink``, a Python package that implements Fellegi-Sunter's model of record linkage.
+`splink`, a Python package that implements Fellegi-Sunter's model of record linkage.
 
-We train the parameters of the ``splink`` model using manually labeled training data
+We train the parameters of the `splink` model using manually labeled training data
 that links together several thousand EIA and FERC plant records. This trained model is
-used to predict matches on the full dataset (see :func:`get_model_predictions`) using a
+used to predict matches on the full dataset (see [`get_model_predictions`][]) using a
 threshold match probability to predict if records are a match or not.
 
 The model can return multiple EIA match options for each FERC1 record, so we rank the
 matches and choose the one with the highest score. Any matches identified by the model
 which are in conflict with our training data are overwritten with the manually
-assigned associations (see :func:`override_bad_predictions`). The final match results
+assigned associations (see [`override_bad_predictions`][]). The final match results
 are the connections we keep as the matches between FERC1 plant records and EIA
 plant-parts.
 """
@@ -54,9 +54,9 @@ from pudl.metadata.classes import DataSource, Resource
 
 logger = pudl.logging_helpers.get_logger(__name__)
 
-#: Seed for the random sampling of record pairs used to estimate the ``u``
-#: probabilities of the splink model.
 U_ESTIMATION_SEED = 20260919
+"""Seed for the random sampling of record pairs used to estimate the `u`
+probabilities of the splink model."""
 
 MATCHING_COLS = [
     "plant_name",
@@ -139,7 +139,7 @@ col_cleaner = embed_dataframe.dataframe_cleaner_factory(
 
 @op(tags={"dagster/priority": 10})
 def get_compiled_input_manager(plants_all_ferc1, fbp_ferc1, plant_parts_eia):
-    """Get :class:`InputManager` object with compiled inputs for model."""
+    """Get [`InputManager`][pudl.analysis.record_linkage.eia_ferc1_inputs.InputManager] object with compiled inputs for model."""
     inputs = InputManager(plants_all_ferc1, fbp_ferc1, plant_parts_eia)
     # compile/cache inputs upfront. Hopefully we can catch any errors in inputs early.
     inputs.execute()
@@ -232,7 +232,7 @@ def get_model_predictions(eia_df, ferc_df, train_df, experiment_tracker):
         retain_intermediate_calculation_columns=True,
         probability_two_random_records_match=(1.0 / len(eia_df)),
     )
-    # The display names become the values of the ``source_dataset`` column, which the
+    # The display names become the values of the `source_dataset` column, which the
     # training labels refer to.
     db_api = DuckDBAPI()
     eia_sdf = db_api.register(eia_df, dataset_display_name="eia_df")
@@ -532,8 +532,8 @@ def check_match_consistency(
     Args:
         connects_ferc1_eia: Matches of FERC1 to EIA.
         train_df: training data.
-        match_set: either ``all`` - to check all of the matches - or ``overrides`` - to
-            check just the overrides. Default is ``all``. The overrides are less
+        match_set: either `all` - to check all of the matches - or `overrides` - to
+            check just the overrides. Default is `all`. The overrides are less
             consistent than all of the data, so this argument changes the consistency
             threshold for this check.
     """

@@ -1,7 +1,7 @@
 """Structure and meaning of the compiled FERC metadata files.
 
-These models are the definition of ``accounts.json``, ``schedules.json`` and the
-hand-written ``schedule_text.json``. The compilers validate against them, and the JSON
+These models are the definition of `accounts.json`, `schedules.json` and the
+hand-written `schedule_text.json`. The compilers validate against them, and the JSON
 Schemas published with the compiled files are generated from them, so a field's
 description here is its documentation everywhere.
 """
@@ -13,7 +13,7 @@ from typing import Annotated, Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, RootModel, model_validator
 
 RETIRED = "_retired"
-"""Ending of the ``schedule_text.json`` key of a schedule FERC has dropped.
+"""Ending of the `schedule_text.json` key of a schedule FERC has dropped.
 
 The rest of the key is its page, which a current schedule may have too.
 """
@@ -322,7 +322,7 @@ class ScheduleText(FercModel):
 
 
 class ScheduleTextFile(RootModel[dict[str, ScheduleText]]):
-    """A form's ``schedule_text.json``: a schedule's key to the text about it."""
+    """A form's `schedule_text.json`: a schedule's key to the text about it."""
 
     @model_validator(mode="after")
     def check_dropped(self: Self) -> Self:

@@ -5,9 +5,11 @@ for every plant-unit, a single trailing-window snapshot of: minimum stable load,
 minimum up/down time, heat rate at maximum and minimum stable load, and ramp-up/-down
 rate. These are derived by combining several independent per-unit calculations --
 load-factor binning, run-length detection, and ramp-rate summarization -- into one
-output row per unit via :func:`estimate_operational_characteristics_by_unit`.
+output row per unit via [`estimate_operational_characteristics_by_unit`][].
 
-See :doc:`/methodology/operational_characteristics` for a longer prose explanation.
+See [Generator Operational
+Characteristics](https://docs.catalyst.coop/pudl/en/latest/methodology/operational_characteristics.html)
+for a longer prose explanation.
 """
 
 from typing import Literal
@@ -33,7 +35,7 @@ EPA CEMS's first few years of reporting (1995-1997) are known to have poor and
 inconsistent unit coverage, making them unsuitable for estimating these
 operational characteristics. Quarters before this are treated as unavailable
 for this analysis regardless of what's actually present in the EPA CEMS data
-config, so the earliest feasible ``report_year`` in production (a 3-year /
+config, so the earliest feasible `report_year` in production (a 3-year /
 12-quarter trailing window) is 2000, not 1997.
 """
 
@@ -51,7 +53,7 @@ def _get_heat_rate_analysis_config(
 
 
 def _year_quarter_to_ordinal(year_quarter: str) -> int:
-    """Convert a ``YYYYqN`` string into a zero-based quarter ordinal."""
+    """Convert a `YYYYqN` string into a zero-based quarter ordinal."""
     year, quarter = int(year_quarter[:4]), int(year_quarter[5])
     return year * 4 + (quarter - 1)
 
@@ -59,15 +61,15 @@ def _year_quarter_to_ordinal(year_quarter: str) -> int:
 def _ordinal_to_quarter_start(ordinal: int) -> pd.Timestamp:
     """Convert a zero-based quarter ordinal into its first UTC timestamp.
 
-    ``operating_datetime_utc`` is stored as a timezone-naive timestamp (already in
-    UTC), so this deliberately returns a naive ``Timestamp`` to compare against it.
+    `operating_datetime_utc` is stored as a timezone-naive timestamp (already in
+    UTC), so this deliberately returns a naive `Timestamp` to compare against it.
     """
     year, quarter = divmod(ordinal, 4)
     return pd.Timestamp(year=year, month=quarter * 3 + 1, day=1)
 
 
 def _ordinal_to_year_quarter(ordinal: int) -> str:
-    """Convert a zero-based quarter ordinal into its ``YYYYqN`` string."""
+    """Convert a zero-based quarter ordinal into its `YYYYqN` string."""
     year, quarter = divmod(ordinal, 4)
     return f"{year}q{quarter + 1}"
 
@@ -75,10 +77,10 @@ def _ordinal_to_year_quarter(ordinal: int) -> str:
 def _missing_required_quarters(
     year_quarters: list[str], target_year_quarter: str, num_quarters: int
 ) -> list[str]:
-    """List quarters in the trailing window ending at ``target_year_quarter``.
+    """List quarters in the trailing window ending at `target_year_quarter`.
 
     Specifically, the quarters in that window that are absent from
-    ``year_quarters``. ``EpaCemsDataConfig`` only validates that each
+    `year_quarters`. `EpaCemsDataConfig` only validates that each
     configured year-quarter is a real partition and that there are no
     duplicates -- it does not require the list to be contiguous, so a
     trailing window can have gaps even in a config that otherwise looks
@@ -99,43 +101,43 @@ def _select_target_year_quarters(
     """Choose the EPA CEMS year-quarters that each end a full analysis window.
 
     The analysis produces one set of operational characteristics per calendar
-    year, computed from a trailing window of ``num_quarters`` quarters ending
+    year, computed from a trailing window of `num_quarters` quarters ending
     in that year's Q4. This returns the end-of-window year-quarter for every
     calendar year that both:
 
-    - has its Q4 present in ``year_quarters`` (considering only quarters at or
-      after :data:`EARLIEST_USABLE_YEAR_QUARTER` as available at all), and
-    - has all ``num_quarters`` quarters of its trailing window available.
+    - has its Q4 present in `year_quarters` (considering only quarters at or
+      after [`EARLIEST_USABLE_YEAR_QUARTER`][] as available at all), and
+    - has all `num_quarters` quarters of its trailing window available.
 
     In production, with a 12-quarter window and EPA CEMS data reaching back to
-    the late 1990s, this yields one ``YYYYq4`` value per year from 2000 through
+    the late 1990s, this yields one `YYYYq4` value per year from 2000 through
     the most recent complete year.
 
     The fast ETL and pytest configs load only a single EPA CEMS quarter and
-    set ``num_quarters`` to 1, so no Q4-ending window exists. In that case the
-    single latest usable year-quarter (e.g. ``"2022q1"``) is returned as its
+    set `num_quarters` to 1, so no Q4-ending window exists. In that case the
+    single latest usable year-quarter (e.g. `"2022q1"`) is returned as its
     own one-quarter window, and the caller treats its calendar year as the
     report year. This fallback quarter is returned as-is rather than coerced
     to Q4, because the loaded data only covers that specific quarter.
 
     Args:
-        year_quarters: Every EPA CEMS ``YYYYqN`` partition available to the
+        year_quarters: Every EPA CEMS `YYYYqN` partition available to the
             run, as configured in the Dagster settings. Need not be sorted or
             contiguous.
         num_quarters: Length of the trailing window, in quarters, that each
             returned year-quarter must have fully available.
 
     Returns:
-        Sorted list of ``YYYYqN`` year-quarters, one per analyzable calendar
-        year, each usable as the ``final_year_quarter`` of a
-        ``num_quarters``-long window. Normally every entry ends in ``q4``; in
+        Sorted list of `YYYYqN` year-quarters, one per analyzable calendar
+        year, each usable as the `final_year_quarter` of a
+        `num_quarters`-long window. Normally every entry ends in `q4`; in
         the single-quarter fast-ETL case the one entry is the loaded quarter.
 
     Raises:
         ValueError: if no configured year-quarter is at or after
-            :data:`EARLIEST_USABLE_YEAR_QUARTER`, or if no candidate
+            [`EARLIEST_USABLE_YEAR_QUARTER`][], or if no candidate
             year-quarter has its full trailing window available -- e.g.
-            ``num_quarters`` is larger than the usable EPA CEMS history.
+            `num_quarters` is larger than the usable EPA CEMS history.
     """
     usable_year_quarters = [
         year_quarter
@@ -183,10 +185,10 @@ def filter_cems_for_heat_rate_analysis(
 
     Args:
         core_epacems__hourly_emissions: Hourly CEMS emissions and gross load data.
-        final_year_quarter: Final EPA CEMS year-quarter (e.g. ``"2024q1"``) to
+        final_year_quarter: Final EPA CEMS year-quarter (e.g. `"2024q1"`) to
             include in the analysis.
         num_quarters: Number of historical quarters to include, counting backward
-            from ``final_year_quarter``.
+            from `final_year_quarter`.
         states: Optional list of two-letter state abbreviations to include.
             Default is None, which will grab all states.
 
@@ -224,8 +226,8 @@ def _add_run_id_expr(
 ) -> pl.Expr:
     """Build an expression assigning run IDs to consecutive hourly observations.
 
-    Assumes the frame is already sorted by ``unit_cols`` (and, implicitly,
-    ``operating_datetime_utc``), since it relies on ``.shift()`` to compare each row
+    Assumes the frame is already sorted by `unit_cols` (and, implicitly,
+    `operating_datetime_utc`), since it relies on `.shift()` to compare each row
     to its immediate predecessor.
     """
     same_unit_and_bin = pl.all_horizontal(
@@ -251,21 +253,21 @@ def assign_groupwise_load_factor_bins(
 ) -> pl.DataFrame:
     """Fully vectorized, per-unit equal-width load-factor binning.
 
-    This uses polars but is replicating the ``pandas.cut`` methodology. This results
-    in a ``load_factor_bin` `column with 10 unique values with a two dimensional
+    This uses polars but is replicating the `pandas.cut` methodology. This results
+    in a `load_factor_bin` column with 10 unique values with a two dimensional
     structure as a datatype. The left value of the structure is the lower bound of the
     load factors within that bin and the right value it the higher bound. Using the
-    ``load_factor_bin`` we also assign ``load_factor_bin_rank`` which is the lower
-    bound of the lowest ``load_factor_bin``.
+    `load_factor_bin` we also assign `load_factor_bin_rank` which is the lower
+    bound of the lowest `load_factor_bin`.
 
     This function uses polars but is attempting to directly reproduce
-    ``pandas.cut(bins=10, right=True, include_lowest=False)`` within each unit group.
+    `pandas.cut(bins=10, right=True, include_lowest=False)` within each unit group.
     The pandas methodology computes 10 equal-width bins spanning that unit's own
-    observed min/max ``load_factor_col`` (``width = (max - min) / 10``), except that
+    observed min/max `load_factor_col` (`width = (max - min) / 10`), except that
     only the *lowest* bin's left edge is padded by 0.1% of the range (or by 0.001 when
     the range is zero) so that the unit's minimum observation falls inside the
     first (right-closed) bin rather than outside every bin -- matching pandas'
-    ``_bins_to_cuts`` behavior of shifting only ``bins[0]``, not redistributing
+    `_bins_to_cuts` behavior of shifting only `bins[0]`, not redistributing
     the padding across all ten bins.
     """
     # compute group load factor
@@ -338,10 +340,10 @@ def summarize_ramp_rates(
 ) -> pl.DataFrame:
     """Summarize per-unit ramp rates using the steepest 5% of observed ramp-up/down.
 
-    This bins on ``ramp_rate`` (change in ``load_factor``), not ``load_factor`` itself
+    This bins on `ramp_rate` (change in `load_factor`), not `load_factor` itself
     and uses 20 equal-count (quantile) bins. Only the bottom and top bins (the steepest
     5% of downward and upward ramps, respectively) are actually used, via
-    ``head``/``tail`` on the sorted values rather than an explicit bin column.
+    `head`/`tail` on the sorted values rather than an explicit bin column.
     """
     ramp_input = (
         # TODO: (Later) add in this line to remove startup time.
@@ -494,12 +496,12 @@ def compute_minimum_stable_bin(
 
     For every record above the first load_factor_bin (aka when a unit is effectively
     off), first calculate how long any given "run" is. A "run" here is defined as
-    a set of consecutive hours that are within the same ``load_factor_bin`` within a
+    a set of consecutive hours that are within the same `load_factor_bin` within a
     given unit.
 
     Once we know how long all the runs are, we find all of the runs that are longer
-    than ``min_stable_consecutive_hours`` and we find the ``load_factor_bin`` which
-    corresponds to the lowest ``load_factor_bin`` to get the minimum stable bin.
+    than `min_stable_consecutive_hours` and we find the `load_factor_bin` which
+    corresponds to the lowest `load_factor_bin` to get the minimum stable bin.
     """
     stable_runs = (
         binned_cems.filter(pl.col("load_factor_bin_rank") > 1)
@@ -603,8 +605,8 @@ def calculate_min_up_or_down_times(
 ) -> pl.DataFrame:
     """Calculate minimum up or down times.
 
-    Hourly data points are considered "up" when the ``load_factor_bin`` is greater than
-    the ``min_stable_bin`` (calculated in :func:`compute_minimum_stable_bin`). Runs are
+    Hourly data points are considered "up" when the `load_factor_bin` is greater than
+    the `min_stable_bin` (calculated in [`compute_minimum_stable_bin`][]). Runs are
     considered "down" when there is no load_factor_bin (which is equivalent to having no
     load during that hour).
     """
@@ -641,10 +643,10 @@ def estimate_operational_characteristics_by_unit(
     """Estimate operational characteristics for every EPA CEMS plant-unit pair.
 
     Everything through the initial load-factor binning step is lazily evaluated
-    (see :func:`assign_groupwise_load_factor_bins`). Everything after that operates
-    on the resulting eager ``DataFrame``, in a fully vectorized manner across every
+    (see [`assign_groupwise_load_factor_bins`][]). Everything after that operates
+    on the resulting eager `DataFrame`, in a fully vectorized manner across every
     unit at once -- there's no per-unit or per-batch Python looping, and no
-    ``pandas`` fallback.
+    `pandas` fallback.
     """
     # Filter and pre-process CEMS based on adjustment boolean
     unit_cols = ["plant_id_epa", "emissions_unit_id_epa"]
@@ -782,8 +784,8 @@ def out_epacems__yearly_operational_characteristics(
 
     Computes one set of characteristics per state per calendar year that has a
     full trailing window of EPA CEMS data available (see
-    :func:`_select_target_year_quarters`), looping over states within each year.
-    Each ``(year, state)`` pair's hourly CEMS data is filtered, reduced down to a
+    [`_select_target_year_quarters`][]), looping over states within each year.
+    Each `(year, state)` pair's hourly CEMS data is filtered, reduced down to a
     handful of per-unit summary rows, and immediately discarded, so peak memory
     stays bounded by a single state's window (observed ~16 GB for CA or TX) no
     matter how many years get processed. All of the resulting per-unit summary

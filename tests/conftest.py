@@ -123,11 +123,11 @@ def pytest_configure(config: pytest.Config) -> None:
 def pytest_collection_finish(session) -> None:
     """Abort if unit and integration tests are collected together with --live-pudl-output.
 
-    When both suites run in a single pytest process with ``--live-pudl-output``, the
-    unit-scoped ``pudl_test_paths`` override in ``tests/unit/conftest.py`` would
-    overwrite ``os.environ["PUDL_OUTPUT"]`` to a temporary directory *after* the
+    When both suites run in a single pytest process with `--live-pudl-output`, the
+    unit-scoped `pudl_test_paths` override in `tests/unit/conftest.py` would
+    overwrite `os.environ["PUDL_OUTPUT"]` to a temporary directory *after* the
     top-level fixture has set it to the live path.  Integration tests that construct
-    ``PudlPaths()`` directly (rather than via the fixture) would then silently resolve
+    `PudlPaths()` directly (rather than via the fixture) would then silently resolve
     to the wrong directory.  Run unit and integration tests in separate invocations.
     """
     # Under pytest-xdist, this hook runs once on the controller process and again,
@@ -166,11 +166,11 @@ _FERCEQR_TEST_PATH = "tests/pipeline/ferceqr_test.py"
 def _slow_tests_in_fast_tiers(items) -> list[str]:
     """Return nodeids of ETL-dependent tests hiding in a supposedly fast tier.
 
-    Every fixture that actually runs the Dagster pipeline (``pudl_sqlite_connection``,
-    ``pudl_duckdb_connection``, ``ferc1_engine_dbf``, ``ferc1_engine_xbrl``,
-    ``ferc714_engine_xbrl``, ``asset_value_loader``, and the FERC IO-manager/taxonomy-
+    Every fixture that actually runs the Dagster pipeline (`pudl_sqlite_connection`,
+    `pudl_duckdb_connection`, `ferc1_engine_dbf`, `ferc1_engine_xbrl`,
+    `ferc714_engine_xbrl`, `asset_value_loader`, and the FERC IO-manager/taxonomy-
     metadata fixtures built on top of them) depends, directly or transitively, on
-    ``prebuilt_outputs``. Checking for that one fixture in each item's full
+    `prebuilt_outputs`. Checking for that one fixture in each item's full
     (transitive) fixture closure is therefore sufficient to catch all of them, without
     having to enumerate every fixture name by hand.
 
@@ -188,8 +188,8 @@ def _slow_tests_in_fast_tiers(items) -> list[str]:
 def _fast_tests_in_slow_tiers(items) -> list[str]:
     """Return nodeids of tests/pipeline/ or tests/validate/ tests that don't need the ETL.
 
-    The reverse of ``_slow_tests_in_fast_tiers``: a test living in the slow tier that
-    doesn't actually depend on ``prebuilt_outputs`` should just run in
+    The reverse of `_slow_tests_in_fast_tiers`: a test living in the slow tier that
+    doesn't actually depend on `prebuilt_outputs` should just run in
     tests/integration/ instead, where it's collected far more often.
     """
     return [
@@ -205,9 +205,9 @@ def pytest_collection_modifyitems(session: pytest.Session, items: list) -> None:
     """Enforce that tests/pipeline/ and tests/validate/ line up with ETL dependence.
 
     tests/unit/ and tests/integration/ are meant to run without a full ETL build. A test
-    that sneaks a ``prebuilt_outputs`` dependency into either directory would silently
+    that sneaks a `prebuilt_outputs` dependency into either directory would silently
     make those tests very slow. Conversely, a test placed under tests/pipeline/ or
-    tests/validate/ that doesn't need ``prebuilt_outputs`` is just running less often
+    tests/validate/ that doesn't need `prebuilt_outputs` is just running less often
     than it could.
     """
     # Under pytest-xdist, this hook runs once on the controller process and again,
@@ -296,8 +296,8 @@ def _pudl_etl(
 ) -> None:
     """Run a dg launch job for pudl_with_ferc_to_sqlite including coverage collection.
 
-    Uses the dg executable path directly since ``dg`` is a console script and not a
-    Python module importable via ``python -m dg``.
+    Uses the dg executable path directly since `dg` is a console script and not a
+    Python module importable via `python -m dg`.
     """
     dg_path = shutil.which("dg")
     if dg_path is None:
@@ -460,8 +460,8 @@ def asset_value_loader(
 ) -> Generator[AssetValueLoader]:
     """Fixture that initializes an asset value loader.
 
-    Use this as ``asset_value_loader.load_asset_value`` instead of
-    ``defs.load_asset_value`` to not reinitialize the asset value loader over and over
+    Use this as `asset_value_loader.load_asset_value` instead of
+    `defs.load_asset_value` to not reinitialize the asset value loader over and over
     again.
     """
     configured_defs = build_interactive_defs(
@@ -595,8 +595,8 @@ def ferc1_engine_dbf(
     Disposes the engine at session teardown so its pooled sqlite3 connections are
     closed explicitly, rather than left for the interpreter to garbage collect at
     shutdown -- by then pytest's warnings-catching context has already exited, so
-    the ``ignore:unclosed database`` filter in ``pyproject.toml`` no longer
-    applies, and the resulting ``ResourceWarning`` prints raw to stderr.
+    the `ignore:unclosed database` filter in `pyproject.toml` no longer
+    applies, and the resulting `ResourceWarning` prints raw to stderr.
     """
     engine = _initialize_ferc_engine(
         ferc1_dbf_io_manager,
@@ -618,8 +618,8 @@ def prebuilt_outputs(
 ):
     """Prebuild fast integration databases in pytest-managed output directories.
 
-    When ``--live-pudl-output`` is not set, ``pudl_test_paths`` should have already
-    set ``PUDL_OUTPUT`` to point at a temporary pytest session directory.
+    When `--live-pudl-output` is not set, `pudl_test_paths` should have already
+    set `PUDL_OUTPUT` to point at a temporary pytest session directory.
     """
     if request.config.getoption("--live-pudl-output"):
         logger.info("Using live PUDL_OUTPUT; skipping fixture-managed prebuild.")
@@ -640,7 +640,7 @@ def ferc1_engine_xbrl(
 ) -> Generator[sa.Engine]:
     """Return the SQLAlchemy engine for the prebuilt FERC Form 1 XBRL database.
 
-    Disposes the engine at session teardown -- see ``ferc1_engine_dbf`` for why.
+    Disposes the engine at session teardown -- see `ferc1_engine_dbf` for why.
     """
     engine = _initialize_ferc_engine(
         ferc1_xbrl_io_manager,
@@ -660,7 +660,7 @@ def ferc1_xbrl_taxonomy_metadata(
 ):
     """Read the FERC 1 XBRL taxonomy metadata from JSON.
 
-    ``ferc1_engine_xbrl`` is an ordering-only dependency that ensures the FERC 1 XBRL
+    `ferc1_engine_xbrl` is an ordering-only dependency that ensures the FERC 1 XBRL
     database is prebuilt before this fixture runs. Its return value is not used here.
     """
     result = materialize_to_memory(
@@ -679,7 +679,7 @@ def ferc714_engine_xbrl(
 ) -> Generator[sa.Engine]:
     """Return the SQLAlchemy engine for the prebuilt FERC Form 714 XBRL database.
 
-    Disposes the engine at session teardown -- see ``ferc1_engine_dbf`` for why.
+    Disposes the engine at session teardown -- see `ferc1_engine_dbf` for why.
     """
     engine = _initialize_ferc_engine(
         ferc714_xbrl_io_manager,
@@ -699,7 +699,7 @@ def ferc714_xbrl_taxonomy_metadata(
 ):
     """Read the FERC 714 XBRL taxonomy metadata from JSON.
 
-    ``ferc714_engine_xbrl`` is an ordering-only dependency that ensures the FERC 714
+    `ferc714_engine_xbrl` is an ordering-only dependency that ensures the FERC 714
     XBRL database is prebuilt before this fixture runs. Its return value is not used
     here.
     """
@@ -718,10 +718,10 @@ def pudl_sqlite_connection(
 ) -> Generator[duckdb.DuckDBPyConnection]:
     """Return a DuckDB connection with the prepared PUDL SQLite database attached.
 
-    Uses DuckDB's ``sqlite`` extension to read ``pudl.sqlite`` rather than
+    Uses DuckDB's `sqlite` extension to read `pudl.sqlite` rather than
     SQLAlchemy, so tests can query the SQLite and DuckDB build outputs through one
     identical API as PUDL moves toward DuckDB. The attached database is set as the
-    default schema via ``USE``, so tables can be referenced unqualified. Attached
+    default schema via `USE`, so tables can be referenced unqualified. Attached
     read-only since tests should never mutate the shared build output.
     """
     conn = duckdb.connect()
@@ -743,7 +743,7 @@ def pudl_duckdb_connection(
 
     Uses DuckDB's native Python API directly rather than SQLAlchemy: pudl.duckdb is
     meant to be opened this way by downstream users, and it's how the rest of the
-    codebase treats DuckDB (see ``pudl.dagster.assets.output.databases``, where
+    codebase treats DuckDB (see `pudl.dagster.assets.output.databases`, where
     SQLAlchemy is used only to create the empty schema, never to read or write rows).
     Opened read-only since tests should never mutate the shared build output.
     """
@@ -763,22 +763,22 @@ def pudl_test_paths(tmp_path_factory, request) -> PudlPaths:
     PUDL_INPUT is read from the environment.
     PUDL_OUTPUT is set to a temporary path, to avoid clobbering existing outputs.
 
-    Set ``--temp-pudl-input`` to force PUDL_INPUT to a temporary directory, causing
+    Set `--temp-pudl-input` to force PUDL_INPUT to a temporary directory, causing
     re-downloads of all raw inputs.
 
-    Set ``--live-pudl-output`` to force PUDL_OUTPUT to *NOT* be a temporary directory
+    Set `--live-pudl-output` to force PUDL_OUTPUT to *NOT* be a temporary directory
     and instead inherit from environment.
 
-    Note: ``tests/unit/conftest.py`` defines ``unit_pudl_test_paths`` which overrides
-    this fixture for the unit test subtree. It ignores ``--live-pudl-output`` and always
-    forces a temporary ``PUDL_OUTPUT`` so unit tests can never write to the live output
+    Note: `tests/unit/conftest.py` defines `unit_pudl_test_paths` which overrides
+    this fixture for the unit test subtree. It ignores `--live-pudl-output` and always
+    forces a temporary `PUDL_OUTPUT` so unit tests can never write to the live output
     directory.
 
-    Warning: running unit and integration tests *together* with ``--live-pudl-output``
+    Warning: running unit and integration tests *together* with `--live-pudl-output`
     in the same pytest session is not supported. The unit fixture would overwrite
-    ``os.environ["PUDL_OUTPUT"]`` after this fixture has set it to the live path,
-    silently misdirecting any integration-test code that constructs ``PudlPaths()``
-    directly. A ``pytest_collection_finish`` hook in this file prevents that combination.
+    `os.environ["PUDL_OUTPUT"]` after this fixture has set it to the live path,
+    silently misdirecting any integration-test code that constructs `PudlPaths()`
+    directly. A `pytest_collection_finish` hook in this file prevents that combination.
     """
     # Just in case we need this later...
     pudl_tmpdir = tmp_path_factory.mktemp("pudl")
@@ -878,5 +878,5 @@ def zenodo_datastore(
 
 @pytest.fixture
 def dbt_source(request):
-    """Expose ``dbt-source`` command line option to validation tests."""
+    """Expose `dbt-source` command line option to validation tests."""
     return request.config.getoption("--dbt-source")

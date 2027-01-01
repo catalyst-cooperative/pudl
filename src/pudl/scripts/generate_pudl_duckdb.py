@@ -1,10 +1,10 @@
 """Generate a DuckDB database of views onto Parquet files for each datapackage.
 
 Each registered datapackage gets its own standalone database, named
-``<package>_views.duckdb`` (e.g. ``pudl_views.duckdb``). The ``_views`` suffix
-distinguishes these from databases that hold the data itself, like ``pudl.duckdb``. Every
+`<package>_views.duckdb` (e.g. `pudl_views.duckdb`). The `_views` suffix
+distinguishes these from databases that hold the data itself, like `pudl.duckdb`. Every
 table is exposed as a view reading the Parquet files directly, in a schema named for
-where the files live (``local``, ``nightly``, ``stable``, ``published``). Nothing is
+where the files live (`local`, `nightly`, `stable`, `published`). Nothing is
 copied.
 """
 
@@ -30,15 +30,15 @@ REMOTE_BASE_PATHS: dict[str, dict[str, str]] = {
 }
 """Remote locations of each package's Parquet files, keyed by package then schema.
 
-A ``local`` schema pointing at ``$PUDL_OUTPUT/parquet`` is always added. A package with
-no entry here only gets the ``local`` schema.
+A `local` schema pointing at `$PUDL_OUTPUT/parquet` is always added. A package with
+no entry here only gets the `local` schema.
 """
 
 
 def _view_location(resource: Resource, base_path: str) -> tuple[str, str]:
     """Return what a resource's view should read, and the path to check for existence.
 
-    The layout comes from the resource's own declared ``path``, not from the package it
+    The layout comes from the resource's own declared `path`, not from the package it
     belongs to. A path with a directory component is a directory of partition files
     and is read with a glob; a bare file name is a single Parquet file.
 
@@ -66,7 +66,7 @@ def create_views(
         base_paths: Where the package's Parquet files live, keyed by schema name.
 
     Returns:
-        The ``schema.table`` name of every view created. A resource whose files don't
+        The `schema.table` name of every view created. A resource whose files don't
         exist at a location is skipped there, since local outputs are often incomplete.
     """
     # Deferred to keep --help fast; see pudl/scripts/__init__.py for rationale.

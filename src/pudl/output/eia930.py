@@ -1,7 +1,8 @@
 """Functions for compiling derived aspects of the EIA 930 data.
 
 For a narrative overview of the timeseries imputation process, see the documentation
-at :doc:`/methodology/timeseries_imputation`
+at [Timeseries
+Imputation](https://docs.catalyst.coop/pudl/en/latest/methodology/timeseries_imputation.html)
 """
 
 import pandas as pd
@@ -197,7 +198,7 @@ def out_eia930__hourly_aggregated_demand(
         "interconnect": "interconnect_code_eia",
     }
 
-    # Merge with ``core_eia__codes_balancing_authorities`` to get mapping between
+    # Merge with `core_eia__codes_balancing_authorities` to get mapping between
     # Balancing authorities and regions/interconnects
     other = core_eia__codes_balancing_authorities[
         [

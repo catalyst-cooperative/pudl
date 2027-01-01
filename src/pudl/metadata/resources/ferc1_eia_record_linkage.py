@@ -28,8 +28,8 @@ connect specific slices of EIA plants to other datasets.
 Because generators are often owned by multiple utilities, another dimension of
 this plant part table involves generating two records for each owner: one for the
 portion of the plant part they own and one for the plant part as a whole. The
-portion records are labeled in the ``ownership_record_type`` column as ``owned``
-and the total records are labeled as ``total``.
+portion records are labeled in the `ownership_record_type` column as `owned`
+and the total records are labeled as `total`.
 
 This table includes A LOT of duplicative information about EIA plants. It is primarily
 meant for use as an input into the record linkage between FERC1 plants and EIA.
@@ -100,22 +100,22 @@ meant for use as an input into the record linkage between FERC1 plants and EIA.
             "additional_summary_text": "all EIA generators with ownership integrated.",
             "additional_details_text": f"""Generators that report to EIA can have
 multiple utility owners. EIA reports the ownership fraction for each of the owners
-of generators (see :ref:`core_eia860__scd_ownership`). This table includes two records
+of generators (see `core_eia860__scd_ownership`). This table includes two records
 for each generator's owner: one record represents a total ownership stake and the
-other record represents a proportional ownership stake (the ``ownership_record_type``
+other record represents a proportional ownership stake (the `ownership_record_type`
 column labeled as "total" and "owned" respectively). All of the values reported for
 these generator-owner records are scaled to the ownership stake (represented by
-``fraction_owned``).
+`fraction_owned`).
 
 This table was created to represent every possible version of ownership slices of the
-EIA generators. It is primarily used as an input to :ref:`out_eia__yearly_plant_parts`.
+EIA generators. It is primarily used as an input to `out_eia__yearly_plant_parts`.
 
-The ``utility_id_eia``, ``utility_id_pudl`` and ``utility_name_eia`` columns describe
+The `utility_id_eia`, `utility_id_pudl` and `utility_name_eia` columns describe
 the *owner* of each generator slice. Jointly owned generators are typically run by a
 single utility on behalf of all of their owners, and that operator is identified
-separately by the ``operator_utility_id_eia``, ``operator_utility_id_pudl`` and
-``operator_utility_name_eia`` columns.
-For generators that are absent from :ref:`core_eia860__scd_ownership` the owner and the
+separately by the `operator_utility_id_eia`, `operator_utility_id_pudl` and
+`operator_utility_name_eia` columns.
+For generators that are absent from `core_eia860__scd_ownership` the owner and the
 operator are the same utility.
 
 {inherits_harvested_values_details("generators, plants, and utilities")}""",
@@ -172,7 +172,7 @@ operator are the same utility.
     },
     "out_eia__yearly_assn_plant_parts_plant_gen": {
         "description": {
-            "additional_summary_text": "plant parts (identified as ``record_id_eia``) and  'plant_gen' records (identified as ``record_id_eia_plant_gen``) from the :ref:`out_eia__yearly_plant_parts` table.",
+            "additional_summary_text": "plant parts (identified as `record_id_eia`) and  'plant_gen' records (identified as `record_id_eia_plant_gen`) from the `out_eia__yearly_plant_parts` table.",
             "layer_code": "out_narrow",
             "usage_warnings": ["aggregation_hazard"],
             "additional_details_text": """
@@ -180,10 +180,10 @@ The purpose of this table is to help determine what generator records are associ
 with every plant part record. The plant part records have a one to many relationship
 to the associated 'plant_gen' records. The 'plant_gen' records are also included in
 the plant part records, so for these records there is a one to one relationship and
-the ``record_id_eia`` and the ``record_id_eia_plant_gen`` are the same.
+the `record_id_eia` and the `record_id_eia_plant_gen` are the same.
 
 All of the columns in this table that have a suffix of '_plant_gen' are attributes of
-the ``record_id_eia_plant_gen`` record.""",
+the `record_id_eia_plant_gen` record.""",
         },
         "schema": {
             "fields": [
@@ -225,7 +225,7 @@ share of any of those categories (or other categories). Furthermore, the same ut
 may report the same plant in different ways in different years.
 
 The EIA data associated with each FERC plant record comes from our Plant Parts EIA
-table, :ref:`out_eia__yearly_plant_parts`.
+table, `out_eia__yearly_plant_parts`.
 The EIA data in each record represents an aggregation of several slices of an EIA
 plant, across both physical characteristics and utility ownership.
 

@@ -59,8 +59,8 @@ def test_resource_description(script_runner, resource_id: str, expected_success:
 def test_zenodo_data_release(script_runner, tmp_path: Path, mocker):
     """Round-trip upload a tiny release directory to the Zenodo sandbox.
 
-    The CLI accepts any fsspec-compatible path. Using ``Path.as_uri()`` yields a
-    ``file://`` prefix so the integration test exercises that codepath while
+    The CLI accepts any fsspec-compatible path. Using `Path.as_uri()` yields a
+    `file://` prefix so the integration test exercises that codepath while
     keeping all artifacts confined to pytest's temporary directory management.
 
     Mock out the Zulip notification the script sends on completion: it fires

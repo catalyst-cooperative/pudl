@@ -2,8 +2,8 @@
 
 This module defines the IO-manager implementations that translate between Dagster asset
 execution and PUDL's storage formats, including Parquet (with native GeoParquet support
-for assets that return a :class:`geopandas.GeoDataFrame`) and the FERC prerequisite
-SQLite databases. Put :class:`dagster.IOManager` and :class:`dagster.ConfigurableIOManager`
+for assets that return a [`geopandas.GeoDataFrame`][]) and the FERC prerequisite
+SQLite databases. Put `dagster.IOManager` and `dagster.ConfigurableIOManager`
 classes here, along with configured singleton instances that the default code location
 reuses. Keep data-processing logic out of this module; it should focus on persistence,
 loading, and storage-compatibility concerns.
@@ -51,12 +51,12 @@ def _get_dagster_instance_if_available(
 ) -> dg.DagsterInstance | None:
     """Return the Dagster instance from an input context if one was provided.
 
-    Returns ``None`` in two cases where provenance checks should be skipped:
+    Returns `None` in two cases where provenance checks should be skipped:
 
-    * The context has no attached instance (e.g. ad hoc ``InputContext`` objects built
+    * The context has no attached instance (e.g. ad hoc `InputContext` objects built
       by notebook or integration-test helpers).
-    * The instance is ephemeral (created by ``execute_in_process()`` without an explicit
-      ``instance=`` argument). An ephemeral instance has an empty event log, so
+    * The instance is ephemeral (created by `execute_in_process()` without an explicit
+      `instance=` argument). An ephemeral instance has an empty event log, so
       provenance checks against it would always raise rather than meaningfully validate.
     """
     try:
@@ -87,7 +87,7 @@ class PudlParquetIOManager(dg.ConfigurableIOManager):
     ) -> None:
         """Attach file size and SHA-256 hash to the Dagster output metadata.
 
-        This metadata is later retrieved by the ``pudl_datapackage`` asset to
+        This metadata is later retrieved by the `pudl_datapackage` asset to
         populate the frictionless datapackage descriptor without re-reading the
         parquet files.
         """
@@ -323,7 +323,7 @@ class FercSqliteIOManagerBase(dg.ConfigurableIOManager):
 class FercDbfSqliteIOManager(FercSqliteIOManagerBase):
     """IO manager for reading tables from FERC DBF SQLite databases.
 
-    Instantiate with ``dataset`` (``ferc1``, ``ferc714``, etc.)
+    Instantiate with `dataset` (`ferc1`, `ferc714`, etc.)
     """
 
     data_format: ClassVar[Literal["dbf", "xbrl"]] = "dbf"
@@ -346,7 +346,7 @@ class FercDbfSqliteIOManager(FercSqliteIOManagerBase):
 class FercXbrlSqliteIOManager(FercSqliteIOManagerBase):
     """IO manager for reading tables from a FERC XBRL SQLite database.
 
-    Instantiate with ``dataset`` (``ferc1``, ``ferc714``, etc.).
+    Instantiate with `dataset` (`ferc1`, `ferc714`, etc.).
     """
 
     data_format: ClassVar[Literal["dbf", "xbrl"]] = "xbrl"
@@ -395,10 +395,10 @@ class FercXbrlSqliteIOManager(FercSqliteIOManagerBase):
         """Execute the full-table read against the FERC XBRL SQLite database.
 
         Args:
-            table_name: Name of the table to query (without the ``raw_<db_name>__``
+            table_name: Name of the table to query (without the `raw_<db_name>__`
                 prefix).
             years: Years to include in the result set (passed to
-                :meth:`refine_report_year`).
+                [`refine_report_year`][]).
         """
         # TODO (bendnorman): Figure out a better way to handle tables that
         # don't have duration and instant variants.

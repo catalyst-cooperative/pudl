@@ -21,9 +21,9 @@ PART_TO_FORM = {part: form for form, part in FORM_TO_PART.items()}
 def _get(url: str) -> str:
     """GET a URL from the eCFR API and return its text.
 
-    ``requests`` sends the ``Accept-Encoding: gzip`` header the API requires and
+    `requests` sends the `Accept-Encoding: gzip` header the API requires and
     decompresses the response. The body is always UTF-8, so it is decoded explicitly:
-    ``response.text`` would guess Latin-1 and garble ``§`` if the response didn't say so.
+    `response.text` would guess Latin-1 and garble `§` if the response didn't say so.
     """
     response = requests.get(url, timeout=180)
     response.raise_for_status()

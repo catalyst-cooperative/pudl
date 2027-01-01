@@ -2,7 +2,7 @@
 
 These dictionaries are used to create Encoder instances. Each key is a table name with
 a sub dictionary that includes additional detail. The table names must end with the
-data_source as a suffix (for EIA 860, 861 or 923 tables include ``_eia``).
+data_source as a suffix (for EIA 860, 861 or 923 tables include `_eia`).
 
 The table-specific dictionaries contain the following keys:
 

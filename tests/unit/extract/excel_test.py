@@ -7,7 +7,7 @@ from pudl import PUDL_ROOT_PATH
 from pudl.extract import excel
 
 FAKE_PACKAGE_DATA_PATH = PUDL_ROOT_PATH / "tests/data/extract"
-"""Directory of the fake dataset ``test`` that the Excel tests use as package data."""
+"""Directory of the fake dataset `test` that the Excel tests use as package data."""
 
 
 class TestMetadata:
@@ -108,7 +108,7 @@ class TestExtractor:
 
     @pytest.fixture(autouse=True)
     def fake_dataset(self, fake_package_data):
-        """Load the metadata of the fake dataset ``test`` in the extractors."""
+        """Load the metadata of the fake dataset `test` in the extractors."""
         fake_package_data("test", root=FAKE_PACKAGE_DATA_PATH)
 
     def test_extract(self):

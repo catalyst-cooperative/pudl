@@ -40,13 +40,13 @@ def unformatted_resources(prettier_bin: str, tmp_path_factory) -> set[str]:
     """Resource names whose freshly generated schema.yml isn't Prettier-formatted.
 
     Writes every resource's merged schema.yml to its own subdirectory of a temp
-    dir, then runs a single batched ``prettier --check`` over all of them --
+    dir, then runs a single batched `prettier --check` over all of them --
     much faster than shelling out once per resource. This verifies that
-    ``_prettier_yaml_dumps`` (our hand-rolled emulation of Prettier's YAML
-    formatting in ``pudl.dbt_schema``) hasn't drifted from what Prettier itself
+    `_prettier_yaml_dumps` (our hand-rolled emulation of Prettier's YAML
+    formatting in `pudl.dbt_schema`) hasn't drifted from what Prettier itself
     would produce, which would otherwise show up as a spurious quoting/line-wrap
-    diff the moment someone runs ``prek run prettier`` after regenerating
-    schemas with ``dbt_helper update-tables --schema``.
+    diff the moment someone runs `prek run prettier` after regenerating
+    schemas with `dbt_helper update-tables --schema`.
     """
     root = tmp_path_factory.mktemp("dbt_schema_prettier_check")
     for resource in PUDL_PACKAGE.resources:
@@ -77,8 +77,8 @@ def test_merged_schema_matches_prettier_formatting(
 ):
     """Regenerated schema.yml content should already satisfy Prettier's formatting.
 
-    If this fails, ``_prettier_yaml_dumps`` has drifted from Prettier's actual
+    If this fails, `_prettier_yaml_dumps` has drifted from Prettier's actual
     output: regenerating schemas would produce a spurious formatting-only diff
-    on top of any real content changes, on the next ``prek run prettier``.
+    on top of any real content changes, on the next `prek run prettier`.
     """
     assert resource_name not in unformatted_resources

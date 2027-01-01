@@ -45,8 +45,8 @@ PUDL_EEL_HOLE_BASE_PATH: UPath = UPath("s3://pudl.catalyst.coop/eel-hole/", anon
 """Base path to eel-hole s3 outputs."""
 
 # How PUDL writes Parquet files. Every writer reads these when it writes, so this is the
-# one place to change the codec or level. Refer to them as ``pudl.PARQUET_COMPRESSION``
-# and so on, not with ``from pudl import ...``, so that overriding them takes effect
+# one place to change the codec or level. Refer to them as `pudl.PARQUET_COMPRESSION`
+# and so on, not with `from pudl import ...`, so that overriding them takes effect
 # everywhere.
 PARQUET_COMPRESSION: Literal[
     "brotli",
@@ -63,7 +63,7 @@ and read time is independent of compression level. This list only includes codes
 are supported by all of Pandas, Polars, DuckDB, and PyArrow.
 """
 PARQUET_COMPRESSION_LEVEL: int = 3
-"""The compression level for :data:`PARQUET_COMPRESSION`, for most Parquet outputs.
+"""The compression level for [`PARQUET_COMPRESSION`][], for most Parquet outputs.
 
 Higher levels will typically write more slowly, and use more memory. Depending on the
 algorithm, higher compression levels may also impact the time and resources required to
@@ -97,7 +97,7 @@ try:
 except ImportError:
     __version__ = "0.0.0.dev0"
 
-__docformat__ = "restructuredtext en"
+__docformat__ = "markdown en"
 __description__ = "Tools for liberating public US electric utility data."
 __long_description__ = """
 This Public Utility Data Liberation (PUDL) project is a collection of tools

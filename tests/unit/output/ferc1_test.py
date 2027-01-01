@@ -77,7 +77,7 @@ class TestForestSetup:
             edges: list of tuples
             tags: dataframe of tags
             seeds: list of seed nodes. Default is None and will assume seed node is
-                ``parent``.
+                `parent`.
         """
         simple_forest = self.build_forest(edges, tags, seeds)
         annotated_forest = simple_forest.annotated_forest
@@ -442,7 +442,7 @@ def test_get_core_ferc1_asset_description():
 
 
 def test_disaggregate_null_or_total_tag_standard():
-    """Test basic functionality of :func:`disaggregate_null_or_total_tag`."""
+    """Test basic functionality of `disaggregate_null_or_total_tag`."""
     coolest = 10
     cooler = 25
     total = 70
@@ -476,7 +476,7 @@ report_year,utility_id_ferc1,xbrl_factoid,cool_tag_col,ending_balance,is_disaggr
 def test_disaggregate_null_or_total_tag_with_no_non_null_tags():
     """What happens when there are no non-null or non-total tag values?
 
-    The output should have the same ``ending_balance`` value but the
+    The output should have the same `ending_balance` value but the
     value for the tag column will be null.
     """
     total = 1000

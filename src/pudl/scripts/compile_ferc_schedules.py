@@ -24,11 +24,11 @@ import click
     ),
 )
 def main(forms: tuple[str, ...], out_dir: Path | None, accounts_dir: Path | None):
-    """Compile ``fercN/schedules.json`` for the given FERC FORMS.
+    """Compile `fercN/schedules.json` for the given FERC FORMS.
 
     Relates each schedule of a form to the XBRL, DBF, and PUDL tables and the FERC
     accounts that can be traced to a source.
-    Compile the charts of accounts first (``compile_ferc_accounts 1 2 6 60``).
+    Compile the charts of accounts first (`compile_ferc_accounts 1 2 6 60`).
     Reads the datapackages of the raw FERC data in $PUDL_OUTPUT, and the blank forms in
     docs/data_sources/. Stops if a raw table is on no schedule.
     """

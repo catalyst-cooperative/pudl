@@ -41,7 +41,7 @@ def build_defs(
     job_overrides: Sequence[Any] | None = None,
     sensor_overrides: Sequence[dg.SensorDefinition] | None = None,
 ) -> dg.Definitions:
-    """Build a fresh PUDL ``Definitions`` object with optional overrides.
+    """Build a fresh PUDL `Definitions` object with optional overrides.
 
     Note that resource_overrides are used to update the default resources, while all
     other overrides replace the defaults entirely.

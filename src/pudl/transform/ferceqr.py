@@ -6,20 +6,20 @@ into clean, typed core tables that are written back out as Parquet.
 
 The module is structured in two layers:
 
-Reusable DuckDB transformation helpers operate on :class:`duckdb.DuckDBPyRelation`
+Reusable DuckDB transformation helpers operate on [`duckdb.DuckDBPyRelation`][]
 objects and are composed together inside each Dagster asset definition.
 
 Private expression factory functions that accept a column name (and optional parameters)
-and return a :class:`duckdb.Expression` suitable for use inside
-:func:`apply_column_transforms`.
+and return a [`duckdb.Expression`][] suitable for use inside
+[`apply_column_transforms`][].
 
 Dagster assets apply these helpers to produce four core FERC EQR tables, each of which
-is partitioned by ``year_quarter``:
+is partitioned by `year_quarter`:
 
-- :ref:`core_ferceqr__quarterly_identity`
-- :ref:`core_ferceqr__transactions`
-- :ref:`core_ferceqr__contracts`
-- :ref:`core_ferceqr__quarterly_index_pub`
+- [`core_ferceqr__quarterly_identity`][]
+- [`core_ferceqr__transactions`][]
+- [`core_ferceqr__contracts`][]
+- [`core_ferceqr__quarterly_index_pub`][]
 """
 
 from collections.abc import Callable
@@ -42,7 +42,7 @@ logger = get_logger(__name__)
 _EXTRACTION_STATS_ASSET_KEY = dg.AssetKey(["raw_ferceqr__extract_errors"])
 _EXTRACTION_STATS_FETCH_LIMIT = 500
 """Comfortably more than the number of ferceqr quarters, even with some
-re-materialized more than once -- ``fetch_materializations`` returns
+re-materialized more than once -- `fetch_materializations` returns
 most-recent-first, so the first record seen for each partition is already the
 one we want."""
 
@@ -63,8 +63,8 @@ def apply_duckdb_dtypes(
 ):
     """Cast each column to the dtype declared in the PUDL metadata schema for the table.
 
-    Column types are looked up from the :class:`pudl.metadata.classes.Resource` for
-    ``table_name``. Any custom enum types required by the schema are created in ``conn``
+    Column types are looked up from the [`pudl.metadata.classes.Resource`][] for
+    `table_name`. Any custom enum types required by the schema are created in `conn`
     before the cast is applied.
 
     Args:
@@ -105,7 +105,7 @@ def rename_duckdb_columns(
 def drop_duckdb_columns(
     table_data: duckdb.DuckDBPyRelation, columns: list[str]
 ) -> duckdb.DuckDBPyRelation:
-    """Drop whichever of ``columns`` are present in a DuckDB relation.
+    """Drop whichever of `columns` are present in a DuckDB relation.
 
     Columns that are not in the relation are ignored rather than raising an error, so
     a column that is only reported in some raw filings can be dropped unconditionally.
@@ -127,13 +127,13 @@ def apply_column_transforms(
 ) -> duckdb.DuckDBPyRelation:
     """Apply a DuckDB expression factory to a set of columns, replacing each in place.
 
-    The ``transform`` callable is invoked once per column name and must return a
-    :class:`duckdb.Expression` whose result will be aliased back to the original column
+    The `transform` callable is invoked once per column name and must return a
+    [`duckdb.Expression`][] whose result will be aliased back to the original column
     name. All columns not listed in *columns* are passed through unchanged.
 
     Args:
         table_data: DuckDB relation containing the columns to transform.
-        columns: Names of the columns to which ``transform`` will be applied.
+        columns: Names of the columns to which `transform` will be applied.
         transform: Callable that accepts a column name and returns a DuckDB Expression
             defining the transformation for that column.
     """
@@ -144,10 +144,10 @@ def apply_column_transforms(
 
 
 def _yn_to_bool(col: str) -> duckdb.Expression:
-    """Return a DuckDB expression that converts ``'Y'``/``'N'`` strings to booleans.
+    """Return a DuckDB expression that converts `'Y'`/`'N'` strings to booleans.
 
-    The comparison is case-insensitive. Any value other than ``'Y'`` or ``'N'`` is
-    mapped to ``NULL``.
+    The comparison is case-insensitive. Any value other than `'Y'` or `'N'` is
+    mapped to `NULL`.
     """
     return duckdb.SQLExpression(f"""
 CASE
@@ -158,7 +158,7 @@ END""")
 
 
 def _na_to_null(col_name: str) -> duckdb.Expression:
-    """Return a DuckDB expression that converts ``'N/A'`` or ``'NA'`` strings to NULL.
+    """Return a DuckDB expression that converts `'N/A'` or `'NA'` strings to NULL.
 
     The comparison is case-insensitive. All other values are uppercased and returned
     unchanged.
@@ -169,9 +169,9 @@ def _na_to_null(col_name: str) -> duckdb.Expression:
 
 
 def _parse_datetimes(col_name: str, fmt: str) -> duckdb.Expression:
-    """Return a DuckDB expression that parses a datetime string column using ``fmt``.
+    """Return a DuckDB expression that parses a datetime string column using `fmt`.
 
-    Uses DuckDB's ``TRY_STRPTIME``, so values that cannot be parsed return ``NULL``
+    Uses DuckDB's `TRY_STRPTIME`, so values that cannot be parsed return `NULL`
     rather than raising an error.
     """
     return duckdb.SQLExpression(f"TRY_STRPTIME({col_name}, '{fmt}')")
@@ -182,9 +182,9 @@ def _recode_categoricals(
 ) -> duckdb.Expression:
     """Return a DuckDB expression that replaces exact categorical values in a column.
 
-    Generates a ``CASE WHEN`` expression with one equality branch per entry in
-    ``replace_mapping``. Keys not in the mapping are passed through unchanged via the
-    ``ELSE`` clause.
+    Generates a `CASE WHEN` expression with one equality branch per entry in
+    `replace_mapping`. Keys not in the mapping are passed through unchanged via the
+    `ELSE` clause.
 
     Args:
         col_name: Name of the DuckDB column whose values will be recoded.
@@ -437,11 +437,12 @@ def core_ferceqr__quarterly_index_pub(context, raw_ferceqr__index_pub: ParquetDa
 def _latest_extraction_stats_by_quarter(
     instance: dg.DagsterInstance,
 ) -> dict[str, dict[str, Any]]:
-    """Return ``{year_quarter: extraction_stats}`` from each partition's latest run.
+    """Return `{year_quarter: extraction_stats}` from each partition's latest run.
 
-    Reads the ``extraction_stats`` JSON metadata that :func:`pudl.extract.ferceqr.
-    extract_ferceqr` attaches to ``raw_ferceqr__extract_errors``, directly from this
-    Dagster instance's event log -- no Parquet data is read.
+    Reads the `extraction_stats` JSON metadata that
+    [`pudl.extract.ferceqr.extract_ferceqr`][] attaches to
+    `raw_ferceqr__extract_errors`, directly from this Dagster instance's event log -- no
+    Parquet data is read.
     """
     result = instance.fetch_materializations(
         _EXTRACTION_STATS_ASSET_KEY, limit=_EXTRACTION_STATS_FETCH_LIMIT
@@ -465,18 +466,18 @@ def _latest_extraction_stats_by_quarter(
 def _latest_check_evaluations_by_quarter(
     instance: dg.DagsterInstance,
 ) -> dict[str, dict[str, dg.AssetCheckEvaluation]]:
-    """Return ``{year_quarter: {table_label: evaluation}}`` from each check's latest run.
+    """Return `{year_quarter: {table_label: evaluation}}` from each check's latest run.
 
-    Reads ``pandera_schema_check`` asset check evaluations for the four
-    ``core_ferceqr__*`` tables directly from this Dagster instance's event log --
+    Reads `pandera_schema_check` asset check evaluations for the four
+    `core_ferceqr__*` tables directly from this Dagster instance's event log --
     no Parquet data is read.
 
     Unlike asset materializations, check evaluation events don't carry a
-    ``partition_key`` field on the record itself -- the partition instead lives
-    on the ``AssetCheckEvaluation`` payload, so this reads events generically
+    `partition_key` field on the record itself -- the partition instead lives
+    on the `AssetCheckEvaluation` payload, so this reads events generically
     (across *all* assets and checks in the instance, hence the high
-    ``_CHECK_EVALUATION_FETCH_LIMIT``) and filters down to the four
-    ``core_ferceqr__*`` tables' ``pandera_schema_check`` results itself, rather
+    `_CHECK_EVALUATION_FETCH_LIMIT`) and filters down to the four
+    `core_ferceqr__*` tables' `pandera_schema_check` results itself, rather
     than being able to ask the instance for exactly those upfront.
     """
     records = instance.event_log_storage.get_event_records(
@@ -519,13 +520,13 @@ def _build_ferceqr_diagnostics_rows(
 ) -> list[dict[str, Any]]:
     """Flatten per-quarter extraction stats and check results into one wide table.
 
-    Each input dict is keyed by ``year_quarter`` but has a different, and
+    Each input dict is keyed by `year_quarter` but has a different, and
     possibly incomplete, set of keys underneath (e.g. a quarter can have
     extraction stats but no check evaluations yet, or vice versa). This
     produces one row per quarter seen in *either* input, with a fixed,
     predictable set of columns -- computed upfront from the *union* of
     per-quarter table/reject-reason keys actually observed -- so every row has
-    the same shape and missing values show up as ``0``/``None`` rather than
+    the same shape and missing values show up as `0`/`None` rather than
     a missing column.
     """
     # Deferred to break a circular import: pudl.dagster.asset_checks imports
@@ -575,7 +576,7 @@ def _build_ferceqr_diagnostics_rows(
 
         # Schema-check columns: one row count and one failure summary per core
         # table, collected across all four tables into a single
-        # semicolon-delimited ``check_failures`` column so a failing quarter
+        # semicolon-delimited `check_failures` column so a failing quarter
         # is visible without inspecting each table individually.
         evaluations = check_evaluations_by_quarter.get(year_quarter, {})
         failure_summaries = []
@@ -630,14 +631,14 @@ def ferceqr_pipeline_diagnostics(
     This asset produces no data of its own -- it exists purely to compile
     diagnostics that other ferceqr assets already record, into a single table
     visible in the Dagster UI without opening each quarter's materialization one
-    at a time: the per-quarter ``extraction_stats`` metadata attached to
-    ``raw_ferceqr__extract_errors`` (filing counts, corrupt archives, rejected
-    records by reason), and the ``pandera_schema_check`` asset check results for
-    the four ``core_ferceqr__*`` tables (row counts, primary-key violations, and
+    at a time: the per-quarter `extraction_stats` metadata attached to
+    `raw_ferceqr__extract_errors` (filing counts, corrupt archives, rejected
+    records by reason), and the `pandera_schema_check` asset check results for
+    the four `core_ferceqr__*` tables (row counts, primary-key violations, and
     other schema check failures).
 
     Depending on *all* partitions of several partitioned upstream assets via
-    :class:`dagster.AllPartitionMapping` means materializing this asset re-scans
+    `dagster.AllPartitionMapping` means materializing this asset re-scans
     the full history already recorded in this Dagster instance's event log each
     time -- cheap, since it only reads metadata, never the underlying Parquet
     data.

@@ -38,7 +38,7 @@ def _parse_date(date_str: str, now: datetime | None = None) -> datetime:
     """Parse a cutoff datetime from one of several formats.
 
     Accepts any absolute time string that dateutil can handle, plus relative
-    time strings like "<N>d/w/m" (for days/weeks/months).
+    time strings like `<N>d/w/m` (for days/weeks/months).
     """
     if now is None:
         now = datetime.now()

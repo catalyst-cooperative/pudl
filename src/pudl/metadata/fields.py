@@ -3747,7 +3747,7 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
         "description": (
             "Average fuel cost per MMBTU of heat content in real USD, "
             "standardized to the value of a USD in the year defined by "
-            "``real_cost_basis_year``."
+            "`real_cost_basis_year`."
         ),
         "unit": "USD / MMBtu",
     },
@@ -6917,7 +6917,7 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
     "record_id": {
         "type": "string",
         "description": (
-            "Identifier indicating original FERC Form 1 source record. format: {table_name}_{report_year}_{report_prd}_{respondent_id}_{spplmnt_num}_{row_number}. Unique within FERC Form 1 DB tables which are not row-mapped."
+            "Identifier indicating original FERC Form 1 source record. format: `{table_name}_{report_year}_{report_prd}_{respondent_id}_{spplmnt_num}_{row_number}`. Unique within FERC Form 1 DB tables which are not row-mapped."
         ),
     },
     "ramp_down_rate_per_min": {
@@ -6949,7 +6949,7 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
     "record_id_ferc1": {
         "type": "string",
         "description": (
-            "Identifier indicating original FERC Form 1 source record. format: {table_name}_{report_year}_{report_prd}_{respondent_id}_{spplmnt_num}_{row_number}. Unique within FERC Form 1 DB tables which are not row-mapped."
+            "Identifier indicating original FERC Form 1 source record. format: `{table_name}_{report_year}_{report_prd}_{respondent_id}_{spplmnt_num}_{row_number}`. Unique within FERC Form 1 DB tables which are not row-mapped."
         ),
     },
     "region": {
@@ -9308,7 +9308,7 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
             "NREL's financial assumption cases. There are two cases which effect project financial "
             "assumptions: R&D Only Case and Market + Policies Case. R&D Only includes only projected "
             "R&D improvements while Market + Policy case includes policy and tax incentives. "
-            "https://atb.nrel.gov/electricity/2024/financial_cases_&_methods. In 2025, NREL added "
+            "https://atb.nlr.gov/electricity/2024/financial_cases_&_methods. In 2025, NREL added "
             "three new cases: R&D + TC, Exp, and Exp + TC. TC stands for tax credit and Exp stands "
             "for expanded cost drivers such as changing market and supply chain conditions. "
             "The expanded cost drivers cases is presented as a limited pilot in the 2025 ATB and "
@@ -9322,7 +9322,7 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
         "description": (
             "NREL's tax credit assumption cases. There are two types of tax credits: "
             "production tax credit (PTC) and investment tax credit (ITC). For more detail, see: "
-            "https://atb.nrel.gov/electricity/2024/financial_cases_&_methods"
+            "https://atb.nlr.gov/electricity/2024/financial_cases_&_methods"
         ),
         "constraints": {"enum": ["ITC", "PTC + ITC", "PTC"]},
     },
@@ -9339,7 +9339,7 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
     "scenario_atb": {
         "type": "string",
         "description": (
-            "Technology innovation scenarios. https://atb.nrel.gov/electricity/2023/definitions#scenarios"
+            "Technology innovation scenarios. https://atb.nlr.gov/electricity/2023/definitions#scenarios"
         ),
         "constraints": {"enum": ["Advanced", "Moderate", "Conservative"]},
     },
@@ -10408,7 +10408,7 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
         "type": "string",
         "description": (
             "High level section from the statement of operations table. Most of these "
-            "types have subcomponents broken out in the ``opex_type`` column."
+            "types have subcomponents broken out in the `opex_type` column."
         ),
     },
     "opex_type": {
@@ -10849,7 +10849,7 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
     "record_occurrences": {
         "type": "integer",
         "description": (
-            "The number of times this particular ``record_value`` occurs across the pre-entity resolution "
+            "The number of times this particular `record_value` occurs across the pre-entity resolution "
             "tables in association with this particular entity."
         ),
         "unit": "count",
@@ -10857,15 +10857,15 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
     "consistent_rate": {
         "type": "number",
         "description": (
-            "What portion of the entity's records were reported with this particular ``record_value``. "
-            "This is calculated by dividing the ``record_occurrences`` by the ``entity_occurrences``."
+            "What portion of the entity's records were reported with this particular `record_value`. "
+            "This is calculated by dividing the `record_occurrences` by the `entity_occurrences`."
         ),
     },
     "is_candidate": {
         "type": "boolean",
         "description": (
             "Is this record a candidate for being the canonical value? This is based on "
-            "``consistent_rate``. By "
+            "`consistent_rate`. By "
             "default PUDL requires values to be at least 70 percent consistent to pass this "
             "consistency check. There are exceptions to the default 70 percent consistency check "
             "for columns like plant or utility names when we always want a value - for those "
@@ -10973,7 +10973,7 @@ FIELD_METADATA_BY_NAMESPACE: dict[str, dict[str, Any]] = {
 }
 """Field attributes by resource group (`resource.group`) and PUDL identifier.
 
-If a field exists in more than one data group (e.g. both ``eia`` and ``ferc1``) and has
+If a field exists in more than one data group (e.g. both `eia` and `ferc1`) and has
 distinct metadata in those groups, this is the place to specify the override. Only those
 elements which should be overridden need to be specified.
 """
@@ -12079,7 +12079,7 @@ FIELD_METADATA_BY_RESOURCE: dict[str, dict[str, Any]] = {
     "out_eia__yearly_assn_plant_parts_plant_gen": {
         "generators_number": {
             "description": (
-                "The number of generators associated with each ``record_id_eia``."
+                "The number of generators associated with each `record_id_eia`."
             )
         }
     },
@@ -12154,7 +12154,7 @@ FIELD_METADATA_BY_RESOURCE: dict[str, dict[str, Any]] = {
         "product_name": {
             "description": (
                 "Description of product being offered. Note that allowed values"
-                " differ slightly from those in :ref:`core_ferceqr__transactions`."
+                " differ slightly from those in `core_ferceqr__transactions`."
                 " BLACK START SERVICE: Service available after a system-wide blackout where a generator participates in system restoration activities without the availability of an outside electric supply (Ancillary Service)."
                 " CAPACITY: A quantity of demand that is charged on a $/KW or $/MW basis."
                 " CUSTOMER CHARGE: Fixed contractual charges assessed on a per customer basis that could include billing service."
@@ -12201,7 +12201,7 @@ FIELD_METADATA_BY_RESOURCE: dict[str, dict[str, Any]] = {
         "product_name": {
             "description": (
                 "Description of product being offered. Note that allowed values"
-                " differ slightly from those in :ref:`core_ferceqr__contracts`."
+                " differ slightly from those in `core_ferceqr__contracts`."
                 " BLACK START SERVICE: Service available after a system-wide blackout where a generator participates in system restoration activities without the availability of an outside electric supply (Ancillary Service)."
                 " BOOKED OUT POWER: Energy or capacity contractually committed bilaterally for delivery but not actually delivered due to some offsetting or countervailing trade (Transaction only)."
                 " CAPACITY: A quantity of demand that is charged on a $/KW or $/MW basis."

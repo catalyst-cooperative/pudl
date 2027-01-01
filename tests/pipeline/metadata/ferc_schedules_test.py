@@ -1,8 +1,8 @@
 """Check the compiled FERC schedule indexes against the raw FERC databases.
 
-The table names in ``package_data/fercN/schedules.json`` come from the raw FERC XBRL
+The table names in `package_data/fercN/schedules.json` come from the raw FERC XBRL
 and DBF datapackages.
-(The PUDL table names are checked in ``tests/unit/metadata/ferc_schedules_test.py``.)
+(The PUDL table names are checked in `tests/unit/metadata/ferc_schedules_test.py`.)
 The fast ETL extracts only Forms 1 and 714, so the other forms are checked only in the
 nightly builds.
 """

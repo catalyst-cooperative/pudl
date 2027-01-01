@@ -1,7 +1,8 @@
 """Functions & classes for compiling derived aspects of the FERC Form 714 data.
 
 For a narrative overview of the timeseries imputation process, see the documentation
-at :doc:`/methodology/timeseries_imputation`
+at [Timeseries
+Imputation](https://docs.catalyst.coop/pudl/en/latest/methodology/timeseries_imputation.html)
 """
 
 from collections.abc import Hashable
@@ -28,10 +29,10 @@ logger = pudl.logging_helpers.get_logger(__name__)
 class BaFix(BaseModel):
     """A single BA data repair entry for one target year.
 
-    * ``id``: EIA balancing authority identifier (``balancing_authority_id_eia``).
-    * ``source_year``: The year whose data is used as a template for the repair.
-    * ``exclude_states``: Optional list of two-letter state codes. Utility associations
-      for utilities in these states are omitted when copying from ``source_year``.
+    * `id`: EIA balancing authority identifier (`balancing_authority_id_eia`).
+    * `source_year`: The year whose data is used as a template for the repair.
+    * `exclude_states`: Optional list of two-letter state codes. Utility associations
+      for utilities in these states are omitted when copying from `source_year`.
     """
 
     model_config = {"frozen": True, "extra": "forbid"}
@@ -42,13 +43,13 @@ class BaFix(BaseModel):
 
 
 class BaFixMap(RootModel[dict[int, list[BaFix]]]):
-    """Validated mapping of target years to lists of :class:`BaFix` repair entries.
+    """Validated mapping of target years to lists of [`BaFix`][] repair entries.
 
-    Raises ``pydantic.ValidationError`` for malformed entries (wrong types,
-    unknown keys) and ``ValueError`` for cross-entry constraint violations:
+    Raises `pydantic.ValidationError` for malformed entries (wrong types,
+    unknown keys) and `ValueError` for cross-entry constraint violations:
     duplicate BA IDs within the same target year, and self-referential fixes
-    where ``source_year == target_year``.  Instantiated once at module load as
-    the :data:`BA_FIXES` constant.
+    where `source_year == target_year`.  Instantiated once at module load as
+    the [`BA_FIXES`][] constant.
     """
 
     @model_validator(mode="after")
@@ -203,34 +204,34 @@ BA_FIXES = BaFixMap.model_validate(
 """Explicit year-to-year repair instructions for EIA-861 balancing authority data.
 
 Each key is a target year that requires a manual repair for one or more balancing
-authorities. Each value is a list of :class:`BaFix` entries describing which BA to
-repair and which single ``source_year`` should be treated as the authoritative template
+authorities. Each value is a list of [`BaFix`][] entries describing which BA to
+repair and which single `source_year` should be treated as the authoritative template
 for that specific target year.
 
 The fixes are consumed by three functions:
-:func:`filled_core_eia861__yearly_balancing_authority`,
-:func:`filled_core_eia861__assn_balancing_authority`, and
-:func:`filled_core_eia861__yearly_service_territory`. They all use the same explicit
-``source_year -> target_year`` mappings, but apply them differently:
+[`filled_core_eia861__yearly_balancing_authority`][],
+[`filled_core_eia861__assn_balancing_authority`][], and
+[`filled_core_eia861__yearly_service_territory`][]. They all use the same explicit
+`source_year -> target_year` mappings, but apply them differently:
 
-* ``filled_core_eia861__yearly_balancing_authority`` fills missing BA id rows for a
+* `filled_core_eia861__yearly_balancing_authority` fills missing BA id rows for a
   target year without overwriting any existing target rows.
-* ``filled_core_eia861__assn_balancing_authority`` replaces the target-year
-    BA-utility association rows with rows copied from ``source_year``.
-* ``filled_core_eia861__yearly_service_territory`` limits itself to the utility-state-year
+* `filled_core_eia861__assn_balancing_authority` replaces the target-year
+    BA-utility association rows with rows copied from `source_year`.
+* `filled_core_eia861__yearly_service_territory` limits itself to the utility-state-year
     combinations implicated by those explicit fixes and copies county coverage
     from the nearest available relevant year when needed.
 
 This is not a forward-fill or backward-fill across all years. Data from one year is only
-applied to another year when a ``source_year -> target_year`` pair is listed here.
+applied to another year when a `source_year -> target_year` pair is listed here.
 
 All three functions silently skip a target year that is not present in the available
-EIA-861 data, and log a warning when the target year is present but the ``source_year``
+EIA-861 data, and log a warning when the target year is present but the `source_year`
 required for the repair is not.
 
 To add a new fix: identify the target year(s), the affected BA's
-``balancing_authority_id_eia``, and a ``source_year`` whose data is correct. If certain
-states should be excluded from the copy, add ``exclude_states``.
+`balancing_authority_id_eia`, and a `source_year` whose data is correct. If certain
+states should be excluded from the copy, add `exclude_states`.
 """
 
 UTILITIES: list[dict[str, Any]] = [
@@ -249,14 +250,14 @@ UTILITIES: list[dict[str, Any]] = [
 
 The changes are applied locally to EIA 861 tables.
 
-* ``id`` (int): EIA balancing authority (BA) identifier (``balancing_authority_id_eia``).
-  Rows for ``id`` are removed from ``core_eia861__yearly_balancing_authority``.
-* ``reassign`` (Optional[bool]): Whether to reassign utilities to parent BAs.
-  Rows for ``id`` as BA in ``core_eia861__assn_balancing_authority`` are removed.
-  Utilities assigned to ``id`` for a given year are reassigned
-  to the BAs for which ``id`` is an associated utility.
-* ``replace`` (Optional[bool]): Whether to remove rows where ``id`` is a utility in
-  ``core_eia861__assn_balancing_authority``. Applies only if ``reassign=True``.
+* `id` (int): EIA balancing authority (BA) identifier (`balancing_authority_id_eia`).
+  Rows for `id` are removed from `core_eia861__yearly_balancing_authority`.
+* `reassign` (Optional[bool]): Whether to reassign utilities to parent BAs.
+  Rows for `id` as BA in `core_eia861__assn_balancing_authority` are removed.
+  Utilities assigned to `id` for a given year are reassigned
+  to the BAs for which `id` is an associated utility.
+* `replace` (Optional[bool]): Whether to remove rows where `id` is a utility in
+  `core_eia861__assn_balancing_authority`. Applies only if `reassign=True`.
 """
 
 ################################################################################
@@ -270,47 +271,47 @@ def categorize_eia_code(
     util_ids: pd.Series,
     priority: str = "balancing_authority",
 ) -> pd.DataFrame:
-    """Categorize FERC 714 ``eia_codes`` as either balancing authority or utility IDs.
+    """Categorize FERC 714 `eia_codes` as either balancing authority or utility IDs.
 
-    Most FERC 714 respondent IDs are associated with an ``eia_code`` which refers to
-    either a ``balancing_authority_id_eia`` or a ``utility_id_eia`` but no indication
+    Most FERC 714 respondent IDs are associated with an `eia_code` which refers to
+    either a `balancing_authority_id_eia` or a `utility_id_eia` but no indication
     as to which type of ID each one is. This is further complicated by the fact
     that EIA uses the same numerical ID to refer to the same entity in most but not all
     cases, when that entity acts as both a utility and as a balancing authority.
 
-    This function associates a ``respondent_type`` of ``utility``,
-    ``balancing_authority`` or ``pandas.NA`` with each input ``eia_code`` using the
+    This function associates a `respondent_type` of `utility`,
+    `balancing_authority` or `pandas.NA` with each input `eia_code` using the
     following rules:
 
-    * If a ``eia_code`` appears only in ``util_ids`` the ``respondent_type`` will be
-      ``utility``.
-    * If ``eia_code`` appears only in ``ba_ids`` the ``respondent_type`` will be
-      assigned ``balancing_authority``.
-    * If ``eia_code`` appears in neither set of IDs, ``respondent_type`` will be
-      assigned ``pandas.NA``.
-    * If ``eia_code`` appears in both sets of IDs, then whichever ``respondent_type``
-      has been selected with the ``priority`` flag will be assigned.
+    * If a `eia_code` appears only in `util_ids` the `respondent_type` will be
+      `utility`.
+    * If `eia_code` appears only in `ba_ids` the `respondent_type` will be
+      assigned `balancing_authority`.
+    * If `eia_code` appears in neither set of IDs, `respondent_type` will be
+      assigned `pandas.NA`.
+    * If `eia_code` appears in both sets of IDs, then whichever `respondent_type`
+      has been selected with the `priority` flag will be assigned.
 
-    Note that the vast majority of ``balancing_authority_id_eia`` values also show up
-    as ``utility_id_eia`` values, but only a small subset of the ``utility_id_eia``
+    Note that the vast majority of `balancing_authority_id_eia` values also show up
+    as `utility_id_eia` values, but only a small subset of the `utility_id_eia`
     values are associated with balancing authorities. If you use
-    ``priority="utility"`` you should probably also be specifically compiling the list
+    `priority="utility"` you should probably also be specifically compiling the list
     of Utility IDs because you know they should take precedence. If you use utility
     priority with all utility IDs
 
     Args:
         eia_codes: A collection of IDs which may be either
             associated with EIA balancing authorities or utilities, to be categorized.
-        ba_ids_eia: A collection of IDs which should be
+        ba_ids: A collection of IDs which should be
             interpreted as belonging to EIA Balancing Authorities.
-        util_ids_eia: A collection of IDs which should be
+        util_ids: A collection of IDs which should be
             interpreted as belonging to EIA Utilities.
         priority: Which respondent_type to give priority to if the eia_code shows
-            up in both util_ids_eia and ba_ids_eia. Must be one of "utility" or
+            up in both util_ids and ba_ids. Must be one of "utility" or
             "balancing_authority". The default is "balancing_authority".
 
     Returns:
-        A DataFrame containing 2 columns: ``eia_code`` and ``respondent_type``.
+        A DataFrame containing 2 columns: `eia_code` and `respondent_type`.
     """
     if priority == "balancing_authority":
         primary = "balancing_authority"
@@ -380,11 +381,11 @@ def filled_core_eia861__yearly_balancing_authority(
 ) -> pd.DataFrame:
     """Modified core_eia861__yearly_balancing_authority table.
 
-    Applies the explicit year-to-year repairs described in :data:`BA_FIXES` to the
+    Applies the explicit year-to-year repairs described in [`BA_FIXES`][] to the
     BA identity table.
 
-    Each entry in :data:`BA_FIXES` names one ``source_year`` and one
-    ``target_year`` for a given balancing authority. If that BA already has a
+    Each entry in [`BA_FIXES`][] names one `source_year` and one
+    `target_year` for a given balancing authority. If that BA already has a
     row for the target year, nothing changes. Otherwise, its source-year row
     is copied and relabeled with the target year's date. No other years are
     affected, and no values are interpolated or extrapolated.
@@ -392,7 +393,7 @@ def filled_core_eia861__yearly_balancing_authority(
     Silently skips any target year absent from the data. Logs a warning and
     skips if the target year is present but the source year, or the specific
     BA row within that source year, is not. Also removes balancing authorities
-    that are manually categorised as utilities via :data:`UTILITIES`.
+    that are manually categorised as utilities via [`UTILITIES`][].
     """
     df = core_eia861__yearly_balancing_authority
     index = ["balancing_authority_id_eia", "report_date"]
@@ -448,12 +449,12 @@ def filled_core_eia861__assn_balancing_authority(  # noqa: C901
 ) -> pd.DataFrame:
     """Modified core_eia861__assn_balancing_authority table.
 
-    Applies the explicit year-to-year repairs described in :data:`BA_FIXES` to the
+    Applies the explicit year-to-year repairs described in [`BA_FIXES`][] to the
     BA-utility association table.
 
-    For each ``source_year -> target_year`` mapping, replaces all existing rows
-    for the ``(BA, target_year)`` pair with rows copied from the source year,
-    optionally filtered by :attr:`BaFix.exclude_states`. This is an explicit
+    For each `source_year -> target_year` mapping, replaces all existing rows
+    for the `(BA, target_year)` pair with rows copied from the source year,
+    optionally filtered by [`BaFix.exclude_states`][]. This is an explicit
     year-to-year rewrite of known-bad associations, not a general forward-fill
     or backward-fill across a range of years.
 
@@ -461,8 +462,8 @@ def filled_core_eia861__assn_balancing_authority(  # noqa: C901
     target year is present but the source year is not, or when that BA has no
     source-year rows to copy. In those cases the target-year rows are left
     unchanged because the repair cannot be applied correctly. Also removes
-    balancing authorities listed in :data:`UTILITIES` and, when
-    ``reassign=True``, re-parents their child utilities to the grandparent BAs.
+    balancing authorities listed in [`UTILITIES`][] and, when
+    `reassign=True`, re-parents their child utilities to the grandparent BAs.
     """
     df = core_eia861__assn_balancing_authority
     if (eia861_years := set(df["report_date"].dt.year)) == set():
@@ -570,10 +571,10 @@ def filled_core_eia861__yearly_service_territory(
 ) -> pd.DataFrame:
     """Modified core_eia861__yearly_service_territory table.
 
-    Applies county-level service territory repairs implied by :data:`BA_FIXES`.
+    Applies county-level service territory repairs implied by [`BA_FIXES`][].
 
     Selects utility-state-year combinations that are relevant to the explicit
-    ``source_year -> target_year`` BA repairs in :data:`BA_FIXES`, covering
+    `source_year -> target_year` BA repairs in [`BA_FIXES`][], covering
     both the listed target years and the source years used to repair them. It
     then merges those rows with the service territory to obtain county FIPS
     data, drops utility-state pairs that have no county data in *any*
@@ -583,13 +584,13 @@ def filled_core_eia861__yearly_service_territory(
 
     This is not a traditional forward-fill or backward-fill across all years in
     the dataset. County rows are only copied between years when those years are
-    explicitly implicated by the ``source_year -> target_year`` mappings in
-    :data:`BA_FIXES`, and the copy is only used to support those explicit
+    explicitly implicated by the `source_year -> target_year` mappings in
+    [`BA_FIXES`][], and the copy is only used to support those explicit
     repairs.
 
     Args:
         filled_assn: The already-repaired BA-utility association table, as
-            returned by :func:`filled_core_eia861__assn_balancing_authority`.
+            returned by [`filled_core_eia861__assn_balancing_authority`][].
         core_eia861__yearly_service_territory: The raw service territory table.
     """
     index = ["utility_id_eia", "state", "report_date"]
@@ -681,8 +682,8 @@ def _out_ferc714__annualized_respondents(
             default_value="balancing_authority",
             description=(
                 "Which type of entity should take priority in the categorization of "
-                "FERC 714 respondents. Must be either ``utility`` or "
-                "``balancing_authority.`` The default is ``balancing_authority``."
+                "FERC 714 respondents. Must be either `utility` or "
+                "`balancing_authority.` The default is `balancing_authority`."
             ),
         ),
     },
@@ -696,12 +697,12 @@ def _out_ferc714__categorized_respondents(
     core_eia861__yearly_balancing_authority: pd.DataFrame,
     _out_ferc714__annualized_respondents: pd.DataFrame,
 ) -> pd.DataFrame:
-    """Annualized respondents with ``respondent_type`` assigned if possible.
+    """Annualized respondents with `respondent_type` assigned if possible.
 
-    Categorize each respondent as either a ``utility`` or a ``balancing_authority``
+    Categorize each respondent as either a `utility` or a `balancing_authority`
     using the parameters stored in the instance of the class. While categorization
     can also be done without annualizing, this function annualizes as well, since we
-    are adding the ``respondent_type`` in order to be able to compile service
+    are adding the `respondent_type` in order to be able to compile service
     territories for the respondent, which vary annually.
     """
     priority = context.op_config["priority"]
@@ -810,16 +811,16 @@ def out_ferc714__respondents_with_fips(
 ) -> pd.DataFrame:
     """Annual respondents with the county FIPS IDs for their service territories.
 
-    Given the ``respondent_type`` associated with each respondent (either ``utility`` or
-    ``balancing_authority``) compile a list of counties that are part of their service
+    Given the `respondent_type` associated with each respondent (either `utility` or
+    `balancing_authority`) compile a list of counties that are part of their service
     territory on an annual basis, and merge those into the annualized respondent table.
     This results in a very long dataframe, since there are thousands of counties and
     many of them are served by more than one entity.
 
-    Currently respondents categorized as ``utility`` will include any county that
-    appears in the ``core_eia861__yearly_service_territory`` table in association with
-    that utility ID in each year, while for ``balancing_authority`` respondents, some
-    counties can be excluded based on state (if ``limit_by_state==True``).
+    Currently respondents categorized as `utility` will include any county that
+    appears in the `core_eia861__yearly_service_territory` table in association with
+    that utility ID in each year, while for `balancing_authority` respondents, some
+    counties can be excluded based on state (if `limit_by_state==True`).
 
     """
     assn = filled_core_eia861__assn_balancing_authority(
@@ -954,10 +955,11 @@ def out_ferc714__summarized_demand(
     """Compile annualized, categorized respondents and summarize values.
 
     Calculated summary values include:
-    * Total reported electricity demand per respondent (``demand_annual_mwh``)
-    * Reported per-capita electrcity demand (``demand_annual_per_capita_mwh``)
-    * Population density (``population_density_km2``)
-    * Demand density (``demand_density_mwh_km2``)
+
+    * Total reported electricity demand per respondent (`demand_annual_mwh`)
+    * Reported per-capita electrcity demand (`demand_annual_per_capita_mwh`)
+    * Population density (`population_density_km2`)
+    * Demand density (`demand_density_mwh_km2`)
 
     These metrics are helpful identifying suspicious changes in the compiled annual
     geometries for the planning areas.

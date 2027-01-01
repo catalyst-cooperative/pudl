@@ -38,8 +38,6 @@ def create_glue_tables(context):
 
     Args:
         context: dagster keyword that provides access to resources and config.
-        core_eia__entity_generators: Static generator attributes compiled from across the EIA-860 and EIA-923 data.
-        core_eia__entity_boilers: core_eia__entity_boilers.
 
     Returns:
         A dictionary of DataFrames whose keys are the names of the corresponding
@@ -112,15 +110,15 @@ def core_epa__assn_eia_epacamd(
     database. We're primarily concerned with linking ids in this table, not including
     any other plant information.
 
-    The raw file contains several fields with the prefix ``MOD``. These fields are used
+    The raw file contains several fields with the prefix `MOD`. These fields are used
     to create a single ID for matches with different spelling. For example,
-    ``EIA_PLANT_ID`` (``plant_id_eia`` in PUDL) has the generator ID ``CTG5`` in EPA and
-    ``GT5`` in EIA. The ``MOD`` columns for both of these generators
-    (``MOD_CAMD_GENERATOR_ID``, ``MOD_EIA_GENERATOR_ID_GEN``) converts that value to 5.
-    The ``MATCH_TYPE_GEN``, ``MATCH_TYPE_BOILER``, and ``PLANT_ID_CHANGE_FLAG`` fields
-    indicate whether these ``MOD`` fields contain new information. Because we're not
+    `EIA_PLANT_ID` (`plant_id_eia` in PUDL) has the generator ID `CTG5` in EPA and
+    `GT5` in EIA. The `MOD` columns for both of these generators
+    (`MOD_CAMD_GENERATOR_ID`, `MOD_EIA_GENERATOR_ID_GEN`) converts that value to 5.
+    The `MATCH_TYPE_GEN`, `MATCH_TYPE_BOILER`, and `PLANT_ID_CHANGE_FLAG` fields
+    indicate whether these `MOD` fields contain new information. Because we're not
     concerned with creating a new, modified ID field for either EPA or EIA data, we
-    don't need these ``MOD`` or ``MATCH_TYPE`` columns in our final output. We just care
+    don't need these `MOD` or `MATCH_TYPE` columns in our final output. We just care
     which EPA value maps to which EIA value.
 
     In terms of cleaning, we implement the standard column name changes: lower-case, no
@@ -128,10 +126,10 @@ def core_epa__assn_eia_epacamd(
     columns for clarity and to match how they appear in the tables you will merge with.
     Besides standardizing datatypes (again for merge compatibility) the only meaningful
     data alteration we employ here is removing leading zeros from numeric strings on
-    the ``generator_id`` and ``emissions_unit_id_epa`` fields. This is because the same
+    the `generator_id` and `emissions_unit_id_epa` fields. This is because the same
     function is used to clean those same fields in all the other tables in which they
     appear. In order to merge properly, we need to clean the values in the crosswalk the
-    same way. Lastly, we drop all rows without ``EIA_PLANT_ID`` (``plant_id_eia``)
+    same way. Lastly, we drop all rows without `EIA_PLANT_ID` (`plant_id_eia`)
     values because that means that they are unmatched and do not provide any useful
     information to users.
 
@@ -141,17 +139,18 @@ def core_epa__assn_eia_epacamd(
     The plant discrepancies depend on which generator ids it's referring to. This goes
     for all fields. Be careful, and do some due diligence before eliminating columns.
 
-    We talk more about the complexities regarding EPA "units" in our :doc:`Data Source
-    documentation page for EPACEMS </data_sources/epacems>`.
+    We talk more about the complexities regarding EPA "units" in our [Data Source
+    documentation page for
+    EPACEMS](https://docs.catalyst.coop/pudl/en/latest/data_sources/epacems.html).
 
     In it's original format, the crosswalk is a static file - however, we manually
     run the crosswalk code for each year of EIA data, adding the report_date field
     to the crosswalk. The plant_id_eia and generator_id fields are foreign keys from an
     annualized table. If the fast ETL is run (on one year of data) the test will break
-    because the crosswalk tables with ``plant_id_eia`` and ``generator_id`` contain
+    because the crosswalk tables with `plant_id_eia` and `generator_id` contain
     values from various years. To keep the crosswalk in alignment with the available eia
     data, we'll restrict it based on the generator entity table which has
-    ``plant_id_eia`` and ``generator_id`` so long as it's not using the full suite of
+    `plant_id_eia` and `generator_id` so long as it's not using the full suite of
     available years. If it is, we don't want to restrict the crosswalk so we can get
     warnings and errors from any foreign key discrepancies. This isn't an ideal
     solution, but it works for now.
@@ -310,22 +309,22 @@ def core_epa__assn_eia_epacamd_subplant_ids(
 ) -> pd.DataFrame:
     """Groups units and generators into unique subplant groups.
 
-    This takes :func:`_core_epa__assn_eia_epacamd_unique` as an input so this asset
+    This takes [`_core_epa__assn_eia_epacamd_unique`][] as an input so this asset
     doesn't have to deal with duplicate matches that may be present in the
-    :func:`core_epa__assn_eia_epacamd` asset due to its use of multiple years of raw
+    [`core_epa__assn_eia_epacamd`][] asset due to its use of multiple years of raw
     crosswalk outputs.
 
     This function consists of two primary parts:
 
-    #.  Augment the EPA CAMD:EIA crosswalk with all IDs from EIA and EPA CAMD. Fill in
+    1. Augment the EPA CAMD:EIA crosswalk with all IDs from EIA and EPA CAMD. Fill in
         key IDs when possible. Because the published crosswalk was only meant to map
         CAMD units to EIA generators, it is missing a large number of subplant_ids for
         generators that do not report to CEMS. Before applying this function to the
         subplant crosswalk, the crosswalk must be completed with all generators by outer
         merging in the complete list of generators from EIA-860. This dataframe also
-        contains the complete list of ``unit_id_pudl`` mappings that will be necessary.
-    #.  :func:`make_subplant_ids`: Use graph analysis to identify distinct groupings of
-        EPA units, EIA generators, and EIA-860 boiler-generator ``unit_id_pudl``
+        contains the complete list of `unit_id_pudl` mappings that will be necessary.
+    2. [`make_subplant_ids`][]: Use graph analysis to identify distinct groupings of
+        EPA units, EIA generators, and EIA-860 boiler-generator `unit_id_pudl`
         associations, based on 1:1, 1:m, m:1, or m:m relationships.
 
     Returns:
@@ -425,14 +424,14 @@ def augment_crosswalk_with_bga_eia860(
 ) -> pd.DataFrame:
     """Merge all EIA Unit IDs into the crosswalk.
 
-    Reads ``unit_id_pudl`` from ``core_eia860__scd_generators`` rather than
-    ``core_eia860__assn_boiler_generator``: the latter's primary key includes
-    ``boiler_id``, so it can never carry a row -- and thus a unit_id_pudl -- for a
+    Reads `unit_id_pudl` from `core_eia860__scd_generators` rather than
+    `core_eia860__assn_boiler_generator`: the latter's primary key includes
+    `boiler_id`, so it can never carry a row -- and thus a unit_id_pudl -- for a
     boilerless generator (e.g. the combustion turbines of a combined cycle plant).
-    ``core_eia860__scd_generators`` has no such restriction and covers every
+    `core_eia860__scd_generators` has no such restriction and covers every
     generator, so subplant grouping benefits from the full unit_id_pudl
     connectivity, boilerless generators included. See
-    `#5778 <https://github.com/catalyst-cooperative/pudl/issues/5778>`__.
+    [#5778](https://github.com/catalyst-cooperative/pudl/issues/5778).
     """
     return crosswalk_clean.merge(
         core_eia860__scd_generators[
@@ -452,27 +451,27 @@ def augment_crosswalk_with_bga_eia860(
 def _prep_for_networkx(crosswalk: pd.DataFrame) -> pd.DataFrame:
     """Build composite node identities for combustors, generators, and EIA units.
 
-    Node identities are plain ``(type_tag, plant_id_eia, natural_id)`` tuples rather
+    Node identities are plain `(type_tag, plant_id_eia, natural_id)` tuples rather
     than numeric surrogates. networkx accepts any hashable object as a node, so
     there's no need to invent a global integer ID space -- crosswalk associations
-    never connect two different plants, so embedding ``plant_id_eia`` directly in
+    never connect two different plants, so embedding `plant_id_eia` directly in
     each node is enough to keep every plant's subgraph naturally disjoint from every
     other plant's, without ever computing a plant-spanning "global" ID.
-    ``type_tag`` (``"combustor"``/``"generator"``/``"unit"``) keeps otherwise-identical
+    `type_tag` (`"combustor"`/`"generator"`/`"unit"`) keeps otherwise-identical
     IDs from colliding, e.g. a generator and a boiler that both happen to be named
-    ``"1"`` at the same plant, which is a common EIA naming convention.
+    `"1"` at the same plant, which is a common EIA naming convention.
 
     A row missing its natural id (e.g. an EPA unit that never matched an EIA
     generator) is keyed by its own row position instead of left null, so two such
     rows are never accidentally treated as sharing an id.
 
     Args:
-        crosswalk: The :ref:`core_epa__assn_eia_epacamd` crosswalk, augmented with
-            ``unit_id_pudl`` (see :func:`augment_crosswalk_with_bga_eia860`).
+        crosswalk: The [`core_epa__assn_eia_epacamd`][] crosswalk, augmented with
+            `unit_id_pudl` (see [`augment_crosswalk_with_bga_eia860`][]).
 
     Returns:
-        A copy of :ref:`core_epa__assn_eia_epacamd` crosswalk with new node-identity
-        columns ``combustor_node``, ``generator_node``, and ``unit_node``.
+        A copy of [`core_epa__assn_eia_epacamd`][] crosswalk with new node-identity
+        columns `combustor_node`, `generator_node`, and `unit_node`.
     """
     prepped = crosswalk.reset_index(drop=True)
     row_position = prepped.index.to_series()
@@ -508,18 +507,18 @@ def _prep_for_networkx(crosswalk: pd.DataFrame) -> pd.DataFrame:
 
 
 def _subplant_ids_from_prepped_crosswalk(prepped: pd.DataFrame) -> pd.DataFrame:
-    """Use networkx graph analysis to assign a per-plant ``subplant_id``.
+    """Use networkx graph analysis to assign a per-plant `subplant_id`.
 
     Args:
-        prepped: ``core_epa__assn_eia_epacamd`` crosswalk passed through
-            :func:`_prep_for_networkx`
+        prepped: `core_epa__assn_eia_epacamd` crosswalk passed through
+            [`_prep_for_networkx`][]
 
     Returns:
-        A copy of ``core_epa__assn_eia_epacamd`` crosswalk plus a new ``subplant_id``
-        column. ``subplant_id`` is already 0-indexed and contiguous within each
-        ``plant_id_eia`` -- no separate global-to-composite-ID conversion step is
-        needed, since node identities already embed ``plant_id_eia`` (see
-        :func:`_prep_for_networkx`) and crosswalk edges never connect two plants.
+        A copy of `core_epa__assn_eia_epacamd` crosswalk plus a new `subplant_id`
+        column. `subplant_id` is already 0-indexed and contiguous within each
+        `plant_id_eia` -- no separate global-to-composite-ID conversion step is
+        needed, since node identities already embed `plant_id_eia` (see
+        [`_prep_for_networkx`][]) and crosswalk edges never connect two plants.
     """
     graph = nx.from_pandas_edgelist(
         prepped,
@@ -585,9 +584,9 @@ def make_subplant_ids(crosswalk: pd.DataFrame) -> pd.DataFrame:
 
     In graph analysis terminology, the crosswalk is a list of edges between nodes (EPA
     emissions units and EIA generators) in a bipartite graph. A third node type, EIA-860
-    boiler-generator ``unit_id_pudl`` groupings, is folded into the same graph as well,
-    connecting generators that share a ``unit_id_pudl`` even where the EPA crosswalk
-    doesn't connect them directly (see :func:`_subplant_ids_from_prepped_crosswalk`).
+    boiler-generator `unit_id_pudl` groupings, is folded into the same graph as well,
+    connecting generators that share a `unit_id_pudl` even where the EPA crosswalk
+    doesn't connect them directly (see [`_subplant_ids_from_prepped_crosswalk`][]).
     The networkx python package provides functions to analyze this graph and extract
     disjoint subgraphs (groups of units, generators, and unit_id_pudl groupings that are
     connected to each other). These are the distinct power plants. To avoid a name
@@ -601,13 +600,13 @@ def make_subplant_ids(crosswalk: pd.DataFrame) -> pd.DataFrame:
 
     Any row filtering should be done before this step if desired. Rows that are
     duplicates with respect to the EPA unit/EIA generator association -- e.g. two
-    crosswalk rows that only differ in ``generator_id_epa`` or ``boiler_id``, neither
+    crosswalk rows that only differ in `generator_id_epa` or `boiler_id`, neither
     of which appears in the output -- are collapsed here explicitly, since silently
     leaving that to the graph construction below would make its row-count guarantee
-    (see :func:`_subplant_ids_from_prepped_crosswalk`) fail on real data.
+    (see [`_subplant_ids_from_prepped_crosswalk`][]) fail on real data.
 
-    Note that sub-plant ids should be used in conjunction with ``plant_id_eia`` rather
-    than ``plant_id_epa`` because the former is more granular and integrated into CEMS
+    Note that sub-plant ids should be used in conjunction with `plant_id_eia` rather
+    than `plant_id_epa` because the former is more granular and integrated into CEMS
     during the transform process.
 
     Args:
@@ -637,10 +636,11 @@ def make_subplant_ids(crosswalk: pd.DataFrame) -> pd.DataFrame:
 
 
 def manually_update_subplant_id(subplant_crosswalk: pd.DataFrame) -> pd.DataFrame:
-    """Manually update the subplant_id for ``plant_id_eia`` 1391.
+    """Manually update the subplant_id for `plant_id_eia` 1391.
 
-    This function lumps all records within ``plant_id_eia`` 1391 into the same
-    ``subplant_id`` group. See `comment <https://github.com/singularity-energy/open-grid-emissions/pull/142#issuecomment-1186579260>_`
+    This function lumps all records within `plant_id_eia` 1391 into the same
+    `subplant_id` group. See
+    `comment <https://github.com/singularity-energy/open-grid-emissions/pull/142#issuecomment-1186579260>_`
     for explanation of why.
     """
     # set all generators in plant 1391 to the same subplant

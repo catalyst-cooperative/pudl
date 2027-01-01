@@ -29,7 +29,7 @@ def frontmatter() -> dict:
 
 
 def json_examples() -> list[dict]:
-    """Return the JSON objects in the skill's fenced ``json`` blocks."""
+    """Return the JSON objects in the skill's fenced `json` blocks."""
     text = SKILL.read_text(encoding="utf-8")
     return [json.loads(b) for b in re.findall(r"```json\n(.*?)\n```", text, re.DOTALL)]
 

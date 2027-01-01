@@ -3,7 +3,7 @@
 This is a thin wrapper around the GDAL ogr2ogr command line tool. We use it to convert
 the Census DP1 data which is distributed as an ESRI GeoDB into an SQLite DB. The module
 provides ogr2ogr with the Census DP 1 data from the PUDL datastore, and writes the
-output into the output directory indicated by the ``$PUDL_OUTPUT`` environment variable
+output into the output directory indicated by the `$PUDL_OUTPUT` environment variable
 alongside the FERC and PUDL SQLite databases.
 """
 

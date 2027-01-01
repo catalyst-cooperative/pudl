@@ -40,10 +40,10 @@ def configure_root_logger(
 
     Args:
         logfile: Path to logfile or None.
-        loglevel: Level of detail at which to log. Defaults to ``INFO``.
+        loglevel: Level of detail at which to log. Defaults to `INFO`.
         dependency_loglevels: Dictionary mapping dependency name to desired loglevel.
             This allows us to filter excessive logs from dependencies.
-        color_logs: Whether to emit ANSI color codes. Defaults to ``True``.
+        color_logs: Whether to emit ANSI color codes. Defaults to `True`.
         propagate: Whether to propagate logs to ancestor loggers. Useful for ensuring
             that pytest has access to PUDL logs during testing.
     """

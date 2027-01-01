@@ -30,19 +30,19 @@ FercEqrTableType = Literal["ident", "contracts", "transactions", "indexPub"]
 """The four raw table types present in each FERC EQR filing."""
 
 _ALL_TABLE_TYPES: tuple[FercEqrTableType, ...] = get_args(FercEqrTableType)
-"""Canonical list of all :data:`FercEqrTableType` values, in extraction order.
+"""Canonical list of all [`FercEqrTableType`][] values, in extraction order.
 
-``ident`` is extracted first so its CID can be attached to the other tables; see
-:func:`_extract_ident`.
+`ident` is extracted first so its CID can be attached to the other tables; see
+[`_extract_ident`][].
 """
 
 
 _UNSAFE_CSV_NAME_CHARS_REGEX: re.Pattern = re.compile(f"[{re.escape('\'"*?[]')}]")
 """Characters stripped from an extracted CSV's filename before duckdb reads it.
 
-``*``, ``?``, ``[``, and ``]`` are glob metacharacters that duckdb's CSV reader
+`*`, `?`, `[`, and `]` are glob metacharacters that duckdb's CSV reader
 interprets even when passed a single literal path (not a SQL string): a file literally
-named ``[ab].csv`` gets silently read as ``a.csv`` instead, if that file happens to
+named `[ab].csv` gets silently read as `a.csv` instead, if that file happens to
 exist alongside it -- no error, just wrong data. Quote characters are stripped
 defensively too, a long-standing precaution predating this docstring; the specific
 failure it was guarding against isn't reproducible against the current duckdb version,
@@ -51,7 +51,7 @@ to stop.
 
 As of 2026-08-03 none of the known to be unsafe characters appeared in the most recent
 batch of FERC EQR filenames in any of the 52 quarters (2013q3-2026q2, ~146k
-filings/~533k CSVs). Real filenames do contain parentheses, ``#``, and occasional
+filings/~533k CSVs). Real filenames do contain parentheses, `#`, and occasional
 encoding-mangled accented letters, none of which are unsafe here and are left alone.
 Stripping this set costs nothing and closes a silent-wrong-data failure mode before it
 has a chance to occur.
@@ -101,9 +101,9 @@ def _extract_ident(
 
     Returns:
         The company identifier (CID) read from the ident table's first row, or
-        ``None`` if the CSV parsed but contained no rows -- in which case no
-        ``raw_ferceqr__ident`` parquet is written for this filing. A CSV that fails
-        to parse at all instead raises ``duckdb.Error``, left to the caller.
+        `None` if the CSV parsed but contained no rows -- in which case no
+        `raw_ferceqr__ident` parquet is written for this filing. A CSV that fails
+        to parse at all instead raises `duckdb.Error`, left to the caller.
     """
     # Use duckdb to read CSV and write as parquet
     csv_rel = duckdb_connection.read_csv(
@@ -132,10 +132,10 @@ def _extract_other_table(
 ):
     """Extract data from a table other than ident and add year_quarter and CID columns.
 
-    ``cid`` is None when the filing has no usable identity CSV (missing entirely,
+    `cid` is None when the filing has no usable identity CSV (missing entirely,
     or present but unpareable) -- the table is still worth extracting, just
     without a company_identifier to attach, so a real SQL NULL is used rather
-    than the literal string ``"None"``.
+    than the literal string `"None"`.
     """
     cid_expr = f"'{cid}'" if cid is not None else "NULL"
     # Use duckdb to read CSV and write as parquet
@@ -157,7 +157,7 @@ def _resolve_cid(
     filing_name: str,
     duckdb_connection: DuckDBPyConnection,
 ) -> str | None:
-    """Extract one filing's ident table and return its CID, or ``None``.
+    """Extract one filing's ident table and return its CID, or `None`.
 
     Warns (but does not raise) if the identity CSV fails to parse entirely or
     parses with no rows -- either way the rest of the filing is still worth
@@ -218,7 +218,7 @@ def _csvs_to_parquet(
     loaded into their own parquet files for later inspection.
 
     Returns:
-        The subset of ``_ALL_TABLE_TYPES`` whose CSV was present in this
+        The subset of `_ALL_TABLE_TYPES` whose CSV was present in this
         filing, regardless of whether it was successfully parsed. Used by the
         caller to tally how many filings in the quarter included each table.
     """
@@ -312,17 +312,17 @@ def _get_rejected_record_counts(
 ) -> dict[str, int]:
     """Count rejected CSV records by DuckDB's reason for rejecting them.
 
-    ``reject_errors.error_type`` is a DuckDB-defined enum with one row per
-    rejected record; as of DuckDB 1.5 its possible values are ``CAST``,
-    ``MISSING COLUMNS``, ``TOO MANY COLUMNS``, ``UNQUOTED VALUE``, ``LINE SIZE
-    OVER MAXIMUM``, ``INVALID ENCODING``, and ``INVALID STATE``. In FERC EQR
+    `reject_errors.error_type` is a DuckDB-defined enum with one row per
+    rejected record; as of DuckDB 1.5 its possible values are `CAST`,
+    `MISSING COLUMNS`, `TOO MANY COLUMNS`, `UNQUOTED VALUE`, `LINE SIZE
+    OVER MAXIMUM`, `INVALID ENCODING`, and `INVALID STATE`. In FERC EQR
     filings the two seen in practice are invalid UTF-8 encoding and a wrong
     column count from unescaped quotes within a field.
 
     Returns:
-        A dict mapping each ``error_type`` string observed among rejected records
-        (e.g. ``"INVALID ENCODING"``) to the count of records rejected for that
-        reason, e.g. ``{"INVALID ENCODING": 12, "MISSING COLUMNS": 4}``. Error
+        A dict mapping each `error_type` string observed among rejected records
+        (e.g. `"INVALID ENCODING"`) to the count of records rejected for that
+        reason, e.g. `{"INVALID ENCODING": 12, "MISSING COLUMNS": 4}`. Error
         types with no rejected records are simply absent from the dict.
     """
     rows = duckdb_connection.sql(
@@ -336,15 +336,15 @@ def _save_extract_errors(
 ) -> None:
     """Persist DuckDB's CSV parsing errors for the quarter to parquet.
 
-    Joins DuckDB's ``reject_errors`` table (one row per rejected CSV record) against
-    ``reject_scans`` (one row per CSV file scanned) to attach the source filename to
+    Joins DuckDB's `reject_errors` table (one row per rejected CSV record) against
+    `reject_scans` (one row per CSV file scanned) to attach the source filename to
     each rejected record, then writes the result to the
-    ``raw_ferceqr__extract_errors`` table. ``extract_ferceqr`` builds its own
-    :class:`~pudl.helpers.ParquetData` pointing at this same table/quarter after
+    `raw_ferceqr__extract_errors` table. `extract_ferceqr` builds its own
+    [`ParquetData`][pudl.helpers.ParquetData] pointing at this same table/quarter after
     calling this function, the same way it does for the other four raw tables.
 
-    ``reject_errors.error_type`` is always a genuine DuckDB-internal ENUM (see
-    ``_get_rejected_record_counts``), so this uses ``allow_enum_columns=True`` to
+    `reject_errors.error_type` is always a genuine DuckDB-internal ENUM (see
+    `_get_rejected_record_counts`), so this uses `allow_enum_columns=True` to
     write with the fast native writer.
     """
     persist_table_as_parquet(
@@ -395,10 +395,10 @@ def extract_ferceqr(
 
     This method will loop through the nested EQR archive zipfiles and extract all tables
     from them, and write to parquet. It opens a duckdb connection at the top level to
-    keep track of extraction errors, so we can write these to the ``raw_ferceqr__extract_errors``
-    table. Summary statistics about the extraction (filing counts, corrupt archives,
-    and unextractable records by reason) are logged and attached as Dagster metadata
-    on the ``raw_ferceqr__extract_errors`` output.
+    keep track of extraction errors, so we can write these to the
+    `raw_ferceqr__extract_errors` table. Summary statistics about the extraction (filing
+    counts, corrupt archives, and unextractable records by reason) are logged and
+    attached as Dagster metadata on the `raw_ferceqr__extract_errors` output.
     """
     # Get year/quarter from selected partition
     year_quarter = context.partition_key

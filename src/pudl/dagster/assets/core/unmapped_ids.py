@@ -1,21 +1,23 @@
 """Dagster assets identifying FERC1/EIA plant & utility IDs missing manual mapping.
 
 FERC Form 1 and EIA plants and utilities are linked together using a manually curated
-ID mapping spreadsheet (see :mod:`pudl.glue.ferc1_eia`). As new years of data are
+ID mapping spreadsheet (see [`pudl.glue.ferc1_eia`][]). As new years of data are
 added, new plants and utilities show up that haven't been manually mapped yet. The
 assets defined here identify those unmapped IDs so they can be reviewed and added to
-the mapping spreadsheet -- see :doc:`/dev/pudl_id_mapping` for the overall process.
+the mapping spreadsheet -- see [PUDL ID
+Mapping](https://docs.catalyst.coop/pudl/en/latest/dev/pudl_id_mapping.html) for the
+overall process.
 
 We expect these assets to always be empty in a healthy ETL run; the asset checks
-registered against them in :mod:`pudl.dagster.asset_checks` fail the run if any of
-them contain rows. Each is also written out as a CSV under ``$PUDL_OUTPUT`` so the
+registered against them in [`pudl.dagster.asset_checks`][] fail the run if any of
+them contain rows. Each is also written out as a CSV under `$PUDL_OUTPUT` so the
 unmapped IDs are easy to find and use when updating the mapping spreadsheet.
 
 These CSVs are development-only artifacts: they should show up in the raw build
-outputs on ``builds.catalyst.coop``, but must never reach the public S3/GCS buckets
-or Zenodo releases. ``pudl.deploy.pudl.prepare_outputs_for_distribution`` excludes
-them from public distribution by matching the ``missing_*.csv`` filename pattern, so
-every output asset name defined here must keep that ``missing_`` prefix.
+outputs on `builds.catalyst.coop`, but must never reach the public S3/GCS buckets
+or Zenodo releases. `pudl.deploy.pudl.prepare_outputs_for_distribution` excludes
+them from public distribution by matching the `missing_*.csv` filename pattern, so
+every output asset name defined here must keep that `missing_` prefix.
 """
 
 from collections.abc import Iterator
@@ -40,7 +42,7 @@ def _lower_strings(df: pd.DataFrame) -> pd.DataFrame:
 def _write_unmapped_ids_csv(
     context: dg.AssetExecutionContext, name: str, df: pd.DataFrame
 ) -> None:
-    """Write an unmapped-IDs dataframe to ``$PUDL_OUTPUT`` as a CSV for manual mapping."""
+    """Write an unmapped-IDs dataframe to `$PUDL_OUTPUT` as a CSV for manual mapping."""
     df.to_csv(context.resources.pudl_paths.output_file(f"{name}.csv"))
 
 
@@ -116,7 +118,7 @@ _eia923_plant_id_tables = glue_ferc1_eia.get_core_eia923_plant_id_tables()
     ins={table_name: dg.AssetIn(table_name) for table_name in _eia923_plant_id_tables}
 )
 def _eia923_plant_ids(**eia923_dfs: pd.DataFrame) -> set:
-    """All ``plant_id_eia`` values that appear in the core EIA-923 tables."""
+    """All `plant_id_eia` values that appear in the core EIA-923 tables."""
     return glue_ferc1_eia.get_core_eia923_plant_ids(eia923_dfs)
 
 
@@ -343,4 +345,4 @@ UNMAPPED_ID_ASSET_NAMES: tuple[str, ...] = (
     "missing_utility_id_ferc1_dbf_in_raw_dbf",
     "missing_utility_id_eia_in_utilities_eia",
 )
-"""Names of every unmapped-ID output asset, for use in :mod:`pudl.dagster.asset_checks`."""
+"""Names of every unmapped-ID output asset, for use in [`pudl.dagster.asset_checks`][]."""

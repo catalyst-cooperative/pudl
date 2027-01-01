@@ -77,21 +77,28 @@ TABLE_TYPE_FRAGMENTS: dict[str, TableTypeFragments] = {
 """Standard descriptive text to appear in the Summary (first line) of resource descriptions.
 
 These are split into fragments to permit some resources to do without any additional descriptive text beyond the basic table type.
-Such resources should not provide :attr:`~pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.additional_summary_text`,
-and the system will apply only the first fragment here.
-If a resource provides :attr:`~pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.additional_summary_text`,
-the system will apply both fragments from the corresponding :data:`table_type_fragments` entry, so that the summary starts with standardized text but finishes with more specific information.
+Such resources should not provide
+[`additional_summary_text`][pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.additional_summary_text],
+and the system will apply only the first fragment here. If a resource provides
+[`additional_summary_text`][pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.additional_summary_text],
+the system will apply both fragments from the corresponding `table_type_fragments`
+entry, so that the summary starts with standardized text but finishes with more specific
+information.
 
 Examples:
     * Rendered summary: "Association table"
 
-      * resource name: [layer]_[source]__assn_[slug]
-      * :attr:`~pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.additional_summary_text`: not specified
+        * resource name: [layer]_[source]__assn_[slug]
+      *
+        [`additional_summary_text`][pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.additional_summary_text]:
+        not specified
 
     * Rendered summary: "Association table providing connections between cats and Catalysters."
 
-      * resource name: [layer]_[source]__assn_[slug]
-      * :attr:`~pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.additional_summary_text`: "cats and Catalysters."
+        * resource name: [layer]_[source]__assn_[slug]
+      *
+        [`additional_summary_text`][pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.additional_summary_text]:
+        "cats and Catalysters."
 """
 NONE_TABLETYPE_FRAGMENTS = TableTypeFragments(None, None)
 
@@ -128,7 +135,7 @@ PARTITION_OFFSETS: dict[str, Callable] = {
 """Lookup table for computing offsets of temporal partitions.
 
 Maps each partition key to a function that, given a partition (2026, 2026q3,
-2026half1, 2026-07) and an integer offset, returns the partition ``offset``
+2026half1, 2026-07) and an integer offset, returns the partition `offset`
 partition-units away from the input partition."""
 
 
@@ -181,7 +188,8 @@ def first_non_none(*args: Any) -> Any:
 class ResolvedResourceDescription:
     """The fully-resolved components of a resource description.
 
-    This class stores the different components of a resource description, as computed by :class:`ResourceDescriptionBuilder`.
+    This class stores the different components of a resource description, as computed by
+    [`ResourceDescriptionBuilder`][].
 
     There are seven description components:
 
@@ -193,8 +201,9 @@ class ResolvedResourceDescription:
     * details
     * usage_warnings
 
-    Each takes the form of a :class:`ResourceTrait` (or list of :class:`ResourceTrait`, in the case of usage_warnings),
-    which include the description text along with any types/categories extracted along the way.
+    Each takes the form of a [`ResourceTrait`][] (or list of [`ResourceTrait`][], in the
+    case of usage_warnings), which include the description text along with any
+    types/categories extracted along the way.
 
     This object serves as the input to the resource_description template, which assembles the components into a static text block
     appropriate for including in a data dictionary, datapackage export, or sqlachemy operation.
@@ -229,7 +238,7 @@ Availability [{self.availability.type}]: {self.availability.description}
     def jinja_render(self, jinja_environment):
         """Render all description components into the full static description text block using the resource_description template."""
         return (
-            jinja_environment.get_template("resource_description.rst.jinja").render(
+            jinja_environment.get_template("resource_description.md.jinja").render(
                 descriptions=self
             )
         ).strip()
@@ -249,16 +258,20 @@ class ResourceDescriptionBuilder:
     Information for deciding what descriptive text to display in a resource description comes from several places:
 
     * The resource metadata dictionary, containing manually-specified description codes and text in the "description" section
-    * :class:`ResourceNameComponents`, which automatically extracts appropriate description codes from the resource id
+    * [`ResourceNameComponents`][], which automatically extracts appropriate description
+      codes from the resource id
     * The \*_descriptions and \*_fragments dictionaries in this file, which set standardized text for each code
     * Some limited logic in this class which detects automatic usage warnings and primary key information
 
     In order to keep manually-specified and -maintained components to a minimum, most keys in the
     resource metadata dictionary's description section are optional. Keys which have not been manually specified are filled
-    in using :class:`ResourceNameComponents` or left blank. See :class:`~pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents` for
-    complete documentation on manually-specifiable keys.
+    in using [`ResourceNameComponents`][] or left blank. See
+    [`PudlDescriptionComponents`][pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents]
+    for complete documentation on manually-specifiable keys.
 
-    This class computes "final" description components from all available inputs, and outputs a :class:`ResolvedResourceDescription` which may be rendered in one or more ways.
+    This class computes "final" description components from all available inputs, and
+    outputs a [`ResolvedResourceDescription`][] which may be rendered in one or more
+    ways.
     """
 
     def __init__(self, resource_id: str, settings: dict):
@@ -266,7 +279,9 @@ class ResourceDescriptionBuilder:
 
         Args:
             resource_id: a snake-case string uniquely identifying the resource; aka the table name.
-            settings: a dictionary of resource metadata, usually obtained as a :class:`~pudl.metadata.classes.PudlResourceDescriptor` model dump.
+            settings: a dictionary of resource metadata, usually obtained as a
+                [`PudlResourceDescriptor`][pudl.metadata.classes.PudlResourceDescriptor]
+                model dump.
         """
         self.resource_id = resource_id
         self.defaults = ResourceNameComponents(name=resource_id)
@@ -337,9 +352,13 @@ class ResourceDescriptionBuilder:
         """Compute the summary component (first line) of the resource description.
 
         The summary is standardized based on table type, and if the table type is timeseries, the timeseries resolution.
-        Any :attr:`~pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.additional_summary_text`, if present, is included after the standard text for the timeseries resolution and table type.
-        If the timeseries resolution and table type aren't set manually and can't be auto detected, fall back to
-        the :attr:`~pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.additional_summary_text` key and use it as a complete sentence instead of just a predicate fragment.
+        Any
+        [`additional_summary_text`][pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.additional_summary_text],
+        if present, is included after the standard text for the timeseries resolution
+        and table type. If the timeseries resolution and table type aren't set manually
+        and can't be auto detected, fall back to the
+        [`additional_summary_text`][pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.additional_summary_text]
+        key and use it as a complete sentence instead of just a predicate fragment.
         """
         timeseries_resolution_code = first_non_none(
             settings.get("timeseries_resolution_code"),
@@ -382,7 +401,7 @@ class ResourceDescriptionBuilder:
         """Compute the availability component of the resource description.
 
         If
-        :attr:`~pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.availability_text`
+        [`availability_text`][pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.availability_text]
         was set manually, use that.
 
         If the table has temporal partitions in the dbt row counts file, use the
@@ -390,9 +409,9 @@ class ResourceDescriptionBuilder:
 
         If the table has exactly one source, and that source has temporal
         partitions, use the most recent source partition, optionally offset by
-        :attr:`~pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.availability_offset`.
+        [`availability_offset`][pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.availability_offset].
 
-        Otherwise, use "Unknown" and set :attr:`ResourceTrait.type`=``False`` to
+        Otherwise, use "Unknown" and set [`ResourceTrait.type`][]=`False` to
         permit display logics to hide this component.
         """
         # go ahead and compute all of these; there are never more than 3
@@ -438,10 +457,12 @@ class ResourceDescriptionBuilder:
         4. Follow up with any additional manually-specified description text
 
         Args:
-            attr: name of the key (exclude the _code suffix) for the category code for this component (shared with :class:`ResourceNameComponents`)
+            attr: name of the key (exclude the _code suffix) for the category code for
+                this component (shared with [`ResourceNameComponents`][])
             lookup: dictionary containing the mapping from the category code to the corresponding display text
             settings: a dictionary of resource metadata, lightly-processed by the constructor to make description keys easier to access
-            defaults: a :class:`ResourceNameComponents` instance for this resource, containing the default category codes as extracted from the resource id
+            defaults: a [`ResourceNameComponents`][] instance for this resource,
+                containing the default category codes as extracted from the resource id
         """
         attr_value = first_non_none(
             settings.get(f"{attr}_code"), getattr(defaults, f"{attr}_code")
@@ -483,11 +504,15 @@ class ResourceDescriptionBuilder:
         If a primary key is available in the resource schema, include a list of the primary key columns.
 
         If a primary key is not available, include standardized text and any manually-specified description
-        text from :attr:`~pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.additional_primary_key_text`
-        for what each row contains and perhaps why a primary key is not appropriate for the resource.
+        text from
+        [`additional_primary_key_text`][pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.additional_primary_key_text]
+        for what each row contains and perhaps why a primary key is not appropriate for
+        the resource.
 
-        If the primary key is available, *and* :attr:`~pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.additional_primary_key_text` is specified,
-        the manually-specified text will be placed after the primary key listing.
+        If the primary key is available, *and*
+        [`additional_primary_key_text`][pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.additional_primary_key_text]
+        is specified, the manually-specified text will be placed after the primary key
+        listing.
         """
         has_primary_key = (
             "primary_key" in settings.get("schema", {})

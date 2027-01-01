@@ -2,7 +2,7 @@
 
 PUDL writes Parquet from many places, and each library has its own default codec. Each
 writer's own unit tests check that it takes the codec from
-:data:`pudl.PARQUET_COMPRESSION`; this checks the files the ETL actually produced for
+`pudl.PARQUET_COMPRESSION`; this checks the files the ETL actually produced for
 distribution, so a change that bypasses it is caught.
 
 Run with --live-pudl-output to skip the ETL pre-build and check existing outputs:
@@ -28,10 +28,10 @@ def test_distributed_parquet_files_use_configured_compression(
 ) -> None:
     """Every table in the PUDL package is compressed with the configured codec.
 
-    The distributed files are the resources of :data:`PUDL_PACKAGE`, each at
-    ``parquet/{resource_name}.parquet``. Resources that weren't built in this run are
+    The distributed files are the resources of `PUDL_PACKAGE`, each at
+    `parquet/{resource_name}.parquet`. Resources that weren't built in this run are
     skipped, since other tests check that tables exist. In each file found, every
-    column chunk of every row group must use :data:`pudl.PARQUET_COMPRESSION`. The
+    column chunk of every row group must use `pudl.PARQUET_COMPRESSION`. The
     level isn't recorded in Parquet files, so that is checked by the unit tests of each
     writer.
     """

@@ -1,11 +1,11 @@
-"""Tests for the compiled FERC schedule indexes (``package_data/fercN/schedules.json``).
+"""Tests for the compiled FERC schedule indexes (`package_data/fercN/schedules.json`).
 
 These check the structure every file promises, that each schedule carries a real
 description, and that the compiler's account and table-name parsing behave as
 documented.
 The PUDL tables are checked against PUDL's own metadata and asset graph, so adding,
 renaming or rewiring a table fails here until the index is updated. The raw table names
-are checked in ``tests/pipeline/metadata/ferc_schedules_test.py``, which needs built
+are checked in `tests/pipeline/metadata/ferc_schedules_test.py`, which needs built
 outputs.
 """
 
@@ -157,9 +157,9 @@ SHARED_FERC1_ASSETS = re.compile(
 
 
 def schedules_upstream(table: str, direct: dict[str, set[str]]) -> set[str]:
-    """Return the pages whose tables ``table`` is built from.
+    """Return the pages whose tables `table` is built from.
 
-    Follows the asset graph up from ``table``, stopping at each table in ``direct``,
+    Follows the asset graph up from `table`, stopping at each table in `direct`,
     which maps the tables that hold one schedule's data to its page.
     """
     graph = defs.resolve_asset_graph()
@@ -181,10 +181,10 @@ def schedules_upstream(table: str, direct: dict[str, set[str]]) -> set[str]:
 def test_every_pudl_table_is_on_its_schedules(form: str) -> None:
     """Every PUDL table from the form is on the schedules its data comes from.
 
-    ``derived_pudl_tables`` is written by hand in ``schedule_text.json``. If this fails,
+    `derived_pudl_tables` is written by hand in `schedule_text.json`. If this fails,
     a table was added, removed, or is now built from other schedules: correct the lists
-    there (or ``extra_pudl_tables``, for a table that holds one schedule's data) and
-    recompile. ID mapping tables (``core_pudl__assn_*``) belong to no schedule.
+    there (or `extra_pudl_tables`, for a table that holds one schedule's data) and
+    recompile. ID mapping tables (`core_pudl__assn_*`) belong to no schedule.
     """
     direct: dict[str, set[str]] = {}
     derived: dict[str, set[str]] = {}

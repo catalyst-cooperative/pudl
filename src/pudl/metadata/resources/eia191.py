@@ -10,8 +10,8 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 {
                     "type": "custom",
                     "description": (
-                        "``total_field_capacity_mcf`` is not reliably equal to the sum of "
-                        "``working_gas_capacity_mcf`` and ``base_gas_mcf``: approximately "
+                        "`total_field_capacity_mcf` is not reliably equal to the sum of "
+                        "`working_gas_capacity_mcf` and `base_gas_mcf`: approximately "
                         "23% of records differ. This reflects loose EIA definitions and "
                         "operator self-reporting practices, not data errors. Do not assume "
                         "additivity among these three fields."

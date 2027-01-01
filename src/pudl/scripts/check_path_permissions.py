@@ -78,12 +78,12 @@ class PathCheckReport:
 def _get_ferceqr_deployment_paths(anon: bool = False) -> list[UPath]:
     """Return resolved FERC EQR deployment targets as fully configured UPath objects.
 
-    Each target is constructed with its YAML-defined ``storage_options``, then the
-    global ``--anon`` flag is applied on top (so it can override per-target settings
+    Each target is constructed with its YAML-defined `storage_options`, then the
+    global `--anon` flag is applied on top (so it can override per-target settings
     if needed).
 
     Args:
-        anon: Whether to force anonymous access for ``gs://`` or ``s3://`` targets.
+        anon: Whether to force anonymous access for `gs://` or `s3://` targets.
     """
     deployment_config_path = os.getenv("PUDL_FERCEQR_DEPLOYMENT_CONFIG_PATH")
     if not deployment_config_path:
@@ -101,7 +101,7 @@ def _get_ferceqr_deployment_paths(anon: bool = False) -> list[UPath]:
 def _build_upath(
     path: str, anon: bool, storage_options: dict[str, Any] | None = None
 ) -> UPath:
-    """Return a :class:`~upath.UPath` with anon and any per-target options baked in."""
+    """Return a `UPath` with anon and any per-target options baked in."""
     merged: dict[str, Any] = dict(storage_options or {})
     scheme = urlparse(path).scheme
     if anon and scheme == "gs":

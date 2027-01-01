@@ -404,6 +404,7 @@ def _out_eia__plants_utilities(
     """Create a dataframe of plant and utility IDs and names from EIA 860.
 
     Returns a pandas dataframe with the following columns:
+
     - report_date (in which data was reported)
     - plant_name_eia (from EIA entity)
     - plant_id_eia (from EIA entity)
@@ -468,11 +469,11 @@ def _out_eia__plants_utilities(
 def add_consistent_ba_code_column(plants: pd.DataFrame) -> pd.DataFrame:
     """Make a column containing each plant's most consistently reported BA code.
 
-    Employ the harvesting function :func:`occurrence_consistency` which determines how
+    Employ the harvesting function [`occurrence_consistency`][] which determines how
     consistent the values in a table are across all records within each plant. This
     function grabs only the values determined to be at least 70% consistent and merges
     them onto the plants table as a new column:
-    ``balancing_authority_code_eia_consistent``
+    `balancing_authority_code_eia_consistent`
     """
     ba_code_consistent = occurrence_consistency(
         entity_idx=["plant_id_eia"],
@@ -508,7 +509,7 @@ def add_consistent_ba_code_column(plants: pd.DataFrame) -> pd.DataFrame:
 
 
 def fill_in_missing_ba_codes(plants: pd.DataFrame) -> pd.DataFrame:
-    """Fill in missing ``balancing_authority_code_eia`` values.
+    """Fill in missing `balancing_authority_code_eia` values.
 
     Balancing authority codes did not begin being reported until 2013. This function
     fills in the old years with BA codes using two main methods:
@@ -517,28 +518,28 @@ def fill_in_missing_ba_codes(plants: pd.DataFrame) -> pd.DataFrame:
     * Backfilling with the most frequently reported BA code for each plant.
 
     We add a column to represent each of these two methodologies via
-    :func:`add_backfilled_ba_code_column` and :func:`add_consistent_ba_code_column`.
+    [`add_backfilled_ba_code_column`][] and [`add_consistent_ba_code_column`][].
 
     We know that the BA codes do change over time and are incorrectly reported at times.
-    This means we can't simply :meth:`pd.fillna` using either the oldest or most
+    This means we can't simply use [`pandas.DataFrame.fillna`][] with either the oldest or most
     consistently reported values. This function employs several filling methods based
     on our investigation of the data:
 
     * if the oldest code and the most consistent code are the same, use the
       consistent value (either would work!)
-    * use the oldest code for plants that have ``SWPP`` (``Southwest Power Pool``)
-      as their most consistent BA code because we know ``SWPP`` has acquired many
+    * use the oldest code for plants that have `SWPP` (`Southwest Power Pool`)
+      as their most consistent BA code because we know `SWPP` has acquired many
       smaller balancing authorities in recent years.
-    * use the oldest code for plants that have ``NWMT`` (``NorthWestern Energy``)
-      as  their most consistent BA code and ``WAUE``
-      (``Western Area Power Administration``) as their oldest BA code.
+    * use the oldest code for plants that have `NWMT` (`NorthWestern Energy`)
+      as  their most consistent BA code and `WAUE`
+      (`Western Area Power Administration`) as their oldest BA code.
     * use the oldest code for plants that have more than one year of older BA codes,
       using the assumption that more than one year of consistent old BA codes is not a
       reporting error.
 
     Args:
         plants: table of annual plant attributes, including
-            ``balancing_authority_code_eia``
+            `balancing_authority_code_eia`
     """
 
     def log_current_ba_code_nulls(plants: pd.DataFrame, method_str: str) -> None:
@@ -634,27 +635,27 @@ def fill_in_missing_ba_codes(plants: pd.DataFrame) -> pd.DataFrame:
 
 
 def fill_generator_technology_description(gens_df: pd.DataFrame) -> pd.DataFrame:
-    """Fill in missing ``technology_description`` based by unique mapping & backfilling.
+    """Fill in missing `technology_description` based by unique mapping & backfilling.
 
-    Prior to 2014, the EIA 860 did not report ``technology_description``.
+    Prior to 2014, the EIA 860 did not report `technology_description`.
 
     This function fills in missing values are then filled in using the consistent,
-    unique mappings that are observed between ``energy_source_code_1``,
-    ``prime_mover_code`` and ``technology_type`` across all years and generators.
+    unique mappings that are observed between `energy_source_code_1`,
+    `prime_mover_code` and `technology_type` across all years and generators.
 
-    Then function backfills those early years within groups defined by ``plant_id_eia``,
-    ``generator_id``, ``energy_source_code_1`` and ``prime_mover_code``.
+    Then function backfills those early years within groups defined by `plant_id_eia`,
+    `generator_id`, `energy_source_code_1` and `prime_mover_code`.
 
     As a result, more than 95% of all generator records end up having a
-    ``technology_description`` associated with them.
+    `technology_description` associated with them.
 
     Args:
         gens_df: A core_eia860__scd_generators dataframe containing at least the columns
-            ``report_date``, ``plant_id_eia``, ``generator_id``,
-            ``energy_source_code_1``, and ``technology_description``.
+            `report_date`, `plant_id_eia`, `generator_id`,
+            `energy_source_code_1`, and `technology_description`.
 
     Returns:
-        A copy of the input dataframe, with ``technology_description`` filled in.
+        A copy of the input dataframe, with `technology_description` filled in.
     """
     nrows_orig = len(gens_df)
     out_df = gens_df
@@ -710,28 +711,28 @@ def fill_generator_technology_description(gens_df: pd.DataFrame) -> pd.DataFrame
 def merge_bga_source(
     gens: pd.DataFrame, core_eia860__assn_boiler_generator: pd.DataFrame
 ) -> pd.DataFrame:
-    """Merge ``bga_source`` onto generators, checking ``unit_id_pudl`` agrees.
+    """Merge `bga_source` onto generators, checking `unit_id_pudl` agrees.
 
-    ``gens`` already carries ``unit_id_pudl`` from
-    :ref:`core_eia860__scd_generators`, which covers boilerless generators that
-    :ref:`core_eia860__assn_boiler_generator` can't represent (see
-    `#5778 <https://github.com/catalyst-cooperative/pudl/issues/5778>`__). Both
-    tables' ``unit_id_pudl`` come from the same graph computation in
-    :func:`pudl.transform.eia._assign_unit_ids_from_bga_graph`, so wherever the BGA
+    `gens` already carries `unit_id_pudl` from
+    [`core_eia860__scd_generators`][], which covers boilerless generators that
+    [`core_eia860__assn_boiler_generator`][] can't represent (see
+    [#5778](https://github.com/catalyst-cooperative/pudl/issues/5778)). Both
+    tables' `unit_id_pudl` come from the same graph computation in
+    [`pudl.transform.eia._assign_unit_ids_from_bga_graph`][], so wherever the BGA
     table has a value for a generator-year, the two must be identical. We check that
     instead of silently keeping one copy, so the tables can't drift apart unnoticed.
 
     Args:
-        gens: generator-year records with ``report_date``, ``plant_id_eia``,
-            ``generator_id`` and ``unit_id_pudl`` columns.
+        gens: generator-year records with `report_date`, `plant_id_eia`,
+            `generator_id` and `unit_id_pudl` columns.
         core_eia860__assn_boiler_generator: the boiler generator association table.
 
     Returns:
-        ``gens`` with a ``bga_source`` column added.
+        `gens` with a `bga_source` column added.
 
     Raises:
-        AssertionError: if any generator-year's ``unit_id_pudl`` in the BGA table
-            differs from (or is missing in) ``gens``.
+        AssertionError: if any generator-year's `unit_id_pudl` in the BGA table
+            differs from (or is missing in) `gens`.
     """
     idx_gens = ["report_date", "plant_id_eia", "generator_id"]
     bga_gens = core_eia860__assn_boiler_generator.loc[
@@ -773,12 +774,12 @@ def assign_unit_ids(gens_df: pd.DataFrame) -> pd.DataFrame:
 
     Args:
         gens_df: An EIA generator table. Must contain at least the columns:
-            ``report_date``, ``plant_id_eia``, ``generator_id``, ``unit_id_pudl``,
-            ``bga_source``, ``fuel_type_code_pudl``, ``prime_mover_code``.
+            `report_date`, `plant_id_eia`, `generator_id`, `unit_id_pudl`,
+            `bga_source`, `fuel_type_code_pudl`, `prime_mover_code`.
 
     Returns:
         Returned dataframe should only vary from the input in that some NA values in the
-        ``unit_id_pudl`` and ``bga_source`` columns have been filled in with real
+        `unit_id_pudl` and `bga_source` columns have been filled in with real
         values.
 
     Raises:
@@ -1007,20 +1008,20 @@ def _append_masked_units(
 ) -> pd.DataFrame:
     """Replace rows with new PUDL Unit IDs in the original dataframe.
 
-    Merges the newly assigned Unit IDs found in ``unit_ids`` into the
-    ``gens_df`` dataframe, but only for those rows which are selected by the
-    boolean ``row_mask``. Merges using the column or columns specified by
-    ``on``. This operation should only result in changes to the values of
-    ``unit_id_pudl`` and ``bga_source`` in the output dataframe. All of
-    ``gens_df``, ``unit_ids`` and ``row_mask`` must be similarly indexed for
+    Merges the newly assigned Unit IDs found in `unit_ids` into the
+    `gens_df` dataframe, but only for those rows which are selected by the
+    boolean `row_mask`. Merges using the column or columns specified by
+    `on`. This operation should only result in changes to the values of
+    `unit_id_pudl` and `bga_source` in the output dataframe. All of
+    `gens_df`, `unit_ids` and `row_mask` must be similarly indexed for
     this to work.
 
     Args:
         gens_df: a gens_eia860 based dataframe.
         row_mask (boolean mask): A boolean array indicating which records
-            in ``gens_df`` should be replaced using values from ``unit_ids``.
+            in `gens_df` should be replaced using values from `unit_ids`.
         unit_ids : A dataframe containing newly assigned
-            ``unit_id_pudl`` values to be integrated into ``gens_df``.
+            `unit_id_pudl` values to be integrated into `gens_df`.
         on: Column or list of columns to merge on.
 
     Returns:
@@ -1063,8 +1064,8 @@ def assign_single_gen_unit_ids(
 
     Args:
         gens_df: A collection of EIA generator records.
-            Must include the ``plant_id_eia``, ``generator_id`` and
-            ``prime_mover_code`` and ``unit_id_pudl`` columns.
+            Must include the `plant_id_eia`, `generator_id` and
+            `prime_mover_code` and `unit_id_pudl` columns.
         prime_mover_codes: List of prime mover codes for which we are
             attempting to assign simple Unit IDs.
         fuel_type_code_pudl: If not None, then limit the records
@@ -1134,17 +1135,17 @@ def assign_cc_unit_ids(gens_df: pd.DataFrame) -> pd.DataFrame:
     This applies only to combined cycle units reported as a combination of CT
     and CA prime movers. All CT and CA generators within a plant that do not
     already have a unit_id_pudl assigned will be given the same unit ID. The
-    ``bga_source`` column is set to one of several flags indicating what type
+    `bga_source` column is set to one of several flags indicating what type
     of arrangement was found:
 
-    * ``orphan_ct`` (zero CA gens, 1+ CT gens)
-    * ``orphan_ca`` (zero CT gens, 1+ CA gens)
-    * ``one_ct_one_ca_inferred`` (1 CT, 1 CA)
-    * ``one_ct_many_ca_inferred`` (1 CT, 1+ CA)
-    * ``many_ct_one_ca_inferred`` (1+ CT, 1 CA)
-    * ``many_ct_many_ca_inferred`` (1+ CT, 1+ CA)
+    * `orphan_ct` (zero CA gens, 1+ CT gens)
+    * `orphan_ca` (zero CT gens, 1+ CA gens)
+    * `one_ct_one_ca_inferred` (1 CT, 1 CA)
+    * `one_ct_many_ca_inferred` (1 CT, 1+ CA)
+    * `many_ct_one_ca_inferred` (1+ CT, 1 CA)
+    * `many_ct_many_ca_inferred` (1+ CT, 1+ CA)
 
-    Orphaned generators are still assigned a ``unit_id_pudl`` so that they can
+    Orphaned generators are still assigned a `unit_id_pudl` so that they can
     potentially be associated with other generators in the same unit across
     years. It's likely that these orphans are a result of mislabeled or missing
     generators. Note that as generators are added or removed over time, the
@@ -1247,8 +1248,8 @@ def assign_prime_fuel_unit_ids(
 
     Args:
         gens_df (pandas.DataFrame): A collection of EIA generator records.
-            Must include the ``plant_id_eia``, ``generator_id`` and
-            ``prime_mover_code`` and ``unit_id_pudl`` columns.
+            Must include the `plant_id_eia`, `generator_id` and
+            `prime_mover_code` and `unit_id_pudl` columns.
         prime_mover_code (str): List of prime mover codes for which we are
             attempting to assign simple Unit IDs.
         fuel_type_code_pudl (str): If not None, then limit the records

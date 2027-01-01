@@ -60,7 +60,7 @@ type AggregationFreq = Literal["YS", "MS"]
 """Pandas frequency aliases for annual (year start) and monthly (month start) data."""
 
 AGGREGATION_FREQS: tuple[AggregationFreq, ...] = get_args(AggregationFreq.__value__)
-"""All of the :data:`AggregationFreq` values, for iterating over."""
+"""All of the [`AggregationFreq`][] values, for iterating over."""
 
 logger = pudl.logging_helpers.get_logger(__name__)
 
@@ -69,26 +69,26 @@ UNICODE_WHITESPACE_REGEX = (
 )
 """Regex matching a run of ASCII or Unicode whitespace characters.
 
-Python's :mod:`re` matches Unicode whitespace like the non-breaking space with ``\\s``,
-but the RE2 engine that pyarrow uses for pandas' default ``str`` dtype only matches
-ASCII whitespace. Listing the characters explicitly gives the same result for ``object``,
-``string`` and ``str`` columns.
+Python's [`re`][] matches Unicode whitespace like the non-breaking space with `\\s`,
+but the RE2 engine that pyarrow uses for pandas' default `str` dtype only matches
+ASCII whitespace. Listing the characters explicitly gives the same result for `object`,
+`string` and `str` columns.
 """
 
 
 def null_dates_outside_ns_bounds(dates: pd.Series) -> pd.Series:
-    """Set datetimes that can't be represented with nanosecond resolution to ``NaT``.
+    """Set datetimes that can't be represented with nanosecond resolution to `NaT`.
 
     Pandas 2 always parsed datetimes at nanosecond resolution, so implausible dates
-    outside of 1677-09-21 to 2262-04-11 (typically typos like the year ``0006``)
-    overflowed and were coerced to ``NaT``. Pandas 3 infers a coarser resolution
+    outside of 1677-09-21 to 2262-04-11 (typically typos like the year `0006`)
+    overflowed and were coerced to `NaT`. Pandas 3 infers a coarser resolution
     and keeps them. This preserves the original behavior.
 
     Args:
-        dates: A datetime Series, e.g. from ``pd.to_datetime(..., errors="coerce")``.
+        dates: A datetime Series, e.g. from `pd.to_datetime(..., errors="coerce")`.
 
     Returns:
-        The Series with out-of-bounds datetimes replaced by ``NaT``.
+        The Series with out-of-bounds datetimes replaced by `NaT`.
     """
     return dates.where(dates.between(pd.Timestamp.min, pd.Timestamp.max))
 
@@ -100,7 +100,7 @@ def run_git(args: list[str], cwd: Path | None = None) -> str:
     how to invoke git and report failures consistently.
 
     Args:
-        args: The git subcommand and arguments to run, e.g. ``["rev-parse", "HEAD"]``.
+        args: The git subcommand and arguments to run, e.g. `["rev-parse", "HEAD"]`.
         cwd: Working directory to run the command in. Defaults to the current
             process's working directory.
 
@@ -129,21 +129,21 @@ def label_map(
     """Build a mapping dictionary from two columns of a labeling / coding dataframe.
 
     These dataframes document the meanings of the codes that show up in much of the
-    originally reported data. They're defined in :mod:`pudl.metadata.codes`.  This
+    originally reported data. They're defined in [`pudl.metadata.codes`][].  This
     function is mostly used to build maps that can translate the hard to understand
     short codes into longer human-readable codes.
 
     Args:
-        df: The coding / labeling dataframe. Must contain columns ``from_col``
-            and ``to_col``.
+        df: The coding / labeling dataframe. Must contain columns `from_col`
+            and `to_col`.
         from_col: Label of column containing the existing codes to be replaced.
         to_col: Label of column containing the new codes to be swapped in.
         null_value: Default (Null) value to map to when a value which doesn't
-            appear in ``from_col`` is encountered.
+            appear in `from_col` is encountered.
 
 
     Returns:
-        A mapping dictionary suitable for use with :meth:`pandas.Series.map`.
+        A mapping dictionary suitable for use with [`pandas.Series.map`][].
     """
     return defaultdict(
         lambda: null_value,
@@ -181,24 +181,24 @@ def multi_index_stack(
         pattern: a regex pattern of the df's column names you want to stack. This
             pattern should have match groups that correspond to the levels of the
             multi-index that will be created. One of these match groups must include
-            the string values of the ``data_cols``. For example, the
-            ``raw_rus7__power_requirements`` table contains a set of columns which
+            the string values of the `data_cols`. For example, the
+            `raw_rus7__power_requirements` table contains a set of columns which
             have sales_kwh and revenue pertaining to many different customer
             classifications. The raw columns always have many different types of
             customer_classifications at the beginning and either the sales or revenue
             at the end. So the pattern for this table is:
-            ``rf"^(.+)_(sales_kwh|revenue)$"``
+            `rf"^(.+)_(sales_kwh|revenue)$"`
         data_cols: names of data columns - these are strings within the df's original
             column names that you will leave unstacked. The resulting dataframe will
-            include these columns. Using the same ``raw_rus7__power_requirements``
-            example, the data columns would be: ``["sales_kwh", "revenue"]``
+            include these columns. Using the same `raw_rus7__power_requirements`
+            example, the data columns would be: `["sales_kwh", "revenue"]`
         match_names: the assigned names of each of the match groups in the regex
             pattern - in the order they appear in the pattern. The match group's name
             we won't use is the group containing the data_cols values - this can be
             named anything but for clarity name this 'data_cols'. Using the same
-            ``raw_rus7__power_requirements`` example, the ``match_names`` would be
-            ``["customer_classification", "data_cols"]`` because the customer
-            classification is the first match in the ``pattern`` and the data columns
+            `raw_rus7__power_requirements` example, the `match_names` would be
+            `["customer_classification", "data_cols"]` because the customer
+            classification is the first match in the `pattern` and the data columns
             are the second match in the pattern.
         unstack_level: list of match_names to unstack. These are the names of the
             matches that get unstacked - these end up as columns in the resulting
@@ -242,7 +242,7 @@ def find_new_ferc1_strings(
         table: Name of the FERC Form 1 DB to search.
         field: Name of the column in that table to search.
         strdict: A string cleaning dictionary. See
-            e.g. :py:const:`pudl.transform.ferc1.FUEL_UNIT_STRINGS`
+            e.g. [`pudl.transform.params.ferc1.FUEL_UNIT_CATEGORIES`][]
         ferc1_engine: SQL Alchemy DB connection engine for the FERC Form 1 DB.
 
     Returns:
@@ -481,7 +481,7 @@ def clean_eia_counties(
             ["state", "eia_county", "fips_county"]
         explode_lists_of_counties: Boolean for whether you want to convert any
             instances of multiple counties separated by commas into multiple records
-            using ``pandas.explode``.
+            using `pandas.explode`.
         state_col: state column name - default is state.
         county_col: state column name - default is county.
     """
@@ -560,19 +560,19 @@ def oob_to_nan_with_dependent_cols(
     lb: float | None = None,
     ub: float | None = None,
 ) -> pd.DataFrame:
-    """Call :func:`oob_to_nan` and additionally nullify any derived columns.
+    """Call [`oob_to_nan`][] and additionally nullify any derived columns.
 
-    Set values in ``cols`` to NaN if values are non-numeric or outside of a
-    given range. The corresponding values in ``dependent_cols`` are then set
-    to NaN. ``dependent_cols`` should be columns derived from one or multiple
-    of the columns in ``cols``.
+    Set values in `cols` to NaN if values are non-numeric or outside of a
+    given range. The corresponding values in `dependent_cols` are then set
+    to NaN. `dependent_cols` should be columns derived from one or multiple
+    of the columns in `cols`.
 
     Args:
         df: The dataframe containing values to be altered.
         cols: Labels of the columns whose values are to be changed.
         dependent_cols: Labels of the columns whose corresponding values should also be
             nullified. Columns are derived from one or multiple of the columns in
-            ``cols``.
+            `cols`.
         lb: Lower bound, below which values are set to NaN. If None, don't use a lower
             bound.
         ub: Upper bound, below which values are set to NaN. If None, don't use an upper
@@ -668,7 +668,7 @@ def full_timeseries_date_merge(
 ) -> pd.DataFrame:
     """Merge dataframes with different date frequencies and expand to a full timeseries.
 
-    Arguments: see arguments for ``date_merge`` and ``expand_timeseries``
+    Arguments: see arguments for `date_merge` and `expand_timeseries`
     """
     out = date_merge(
         left=left,
@@ -724,53 +724,53 @@ def date_merge(
     acts as a wrapper on a pandas merge to allow merging at different temporal
     granularities. The date columns of both dataframes are separated into
     year, quarter, month, and day columns. Then, the dataframes are merged according
-    to ``how`` on the columns specified by the ``on`` and ``date_on`` argument,
+    to `how` on the columns specified by the `on` and `date_on` argument,
     which list the new temporal columns to merge on as well any additional shared columns.
     Finally, the datetime column is reconstructed in the output dataframe and
-    named according to the ``new_date_col`` parameter.
+    named according to the `new_date_col` parameter.
 
     Args:
         left: The left dataframe in the merge. Typically monthly in our use
-            cases if doing a left merge E.g. ``core_eia923__monthly_generation``.
-            Must contain columns specified by ``left_date_col`` and
-            ``on`` argument.
+            cases if doing a left merge E.g. `core_eia923__monthly_generation`.
+            Must contain columns specified by `left_date_col` and
+            `on` argument.
         right: The right dataframe in the merge. Typically annual in our uses
-            cases if doing a left merge E.g. ``core_eia860__scd_generators``.
-            Must contain columns specified by ``right_date_col`` and
-            ``on`` argument.
+            cases if doing a left merge E.g. `core_eia860__scd_generators`.
+            Must contain columns specified by `right_date_col` and
+            `on` argument.
         on: The columns to merge on that are shared between both
-            dataframes. Typically ID columns like ``plant_id_eia``, ``generator_id``
-            or ``boiler_id``.
-        left_date_col: Column in ``left`` containing datetime like data. Default is
-            ``report_date``. Must be a Datetime or convertible to a Datetime using
-            :func:`pandas.to_datetime`
-        right_date_col: Column in ``right`` containing datetime like data. Default is
-            ``report_date``. Must be a Datetime or convertible to a Datetime using
-            :func:`pandas.to_datetime`.
+            dataframes. Typically ID columns like `plant_id_eia`, `generator_id`
+            or `boiler_id`.
+        left_date_col: Column in `left` containing datetime like data. Default is
+            `report_date`. Must be a Datetime or convertible to a Datetime using
+            [`pandas.to_datetime`][]
+        right_date_col: Column in `right` containing datetime like data. Default is
+            `report_date`. Must be a Datetime or convertible to a Datetime using
+            [`pandas.to_datetime`][].
         new_date_col: Name of the reconstructed datetime column in the output dataframe.
         date_on: The temporal columns to merge on. Values in this list
-            of columns must be [``year``, ``quarter``, ``month``, ``day``].
+            of columns must be [`year`, `quarter`, `month`, `day`].
             E.g. if a monthly reported dataframe is being merged onto a daily reported
-            dataframe, then the merge would be performed on ``["year", "month"]``.
+            dataframe, then the merge would be performed on `["year", "month"]`.
             If one of these temporal columns already exists in the dataframe it will not
             be clobbered by the merge, as the suffix "_temp_for_merge" is added when
             expanding the datetime column into year, quarter, month, and day. By default,
-            ``date_on`` will just include year.
-        how: How the dataframes should be merged. See :func:`pandas.DataFrame.merge`.
+            `date_on` will just include year.
+        how: How the dataframes should be merged. See [`pandas.DataFrame.merge`][].
         report_at_start: Whether the data in the dataframe whose report date is not being
             kept in the merged output (in most cases the less frequently reported dataframe)
             is reported at the start or end of the time period e.g. January 1st
             for annual data.
-        kwargs : Additional arguments to pass to :func:`pandas.DataFrame.merge`.
+        kwargs : Additional arguments to pass to [`pandas.DataFrame.merge`][].
 
 
     Returns:
         Merged contents of left and right input dataframes.
 
     Raises:
-        ValueError: if ``left_date_col`` or ``right_date_col`` columns are missing from their
-            respective input dataframes.
-        ValueError: if any of the labels referenced in ``on`` are missing from either
+        ValueError: if `left_date_col` or `right_date_col` columns are missing from
+            their respective input dataframes.
+        ValueError: if any of the labels referenced in `on` are missing from either
             the left or right dataframes.
     """
 
@@ -822,27 +822,27 @@ def expand_timeseries(
     """Expand a dataframe to a include a full time series at a given frequency.
 
     This function adds a full timeseries to the given dataframe for each group
-    of columns specified by ``key_cols``. The data in the timeseries will be filled
+    of columns specified by `key_cols`. The data in the timeseries will be filled
     with the next previous chronological observation for a group of primary key columns
-    specified by ``key_cols``.
+    specified by `key_cols`.
 
     Args:
-        df: The dataframe to expand. Must have ``date_col`` in columns.
+        df: The dataframe to expand. Must have `date_col` in columns.
         key_cols: Column names of the non-date primary key columns in the dataframe.
             The resulting dataframe will have a full timeseries expanded for each
             unique group of these ID columns that are present in the dataframe.
         date_col: Name of the datetime column being expanded into a full timeseries.
         freq: The frequency of the time series to expand the data to.
-            See :mod:`pandas.tseries.offsets` and
-            :func:`pandas.tseries.frequencies.to_offset` for valid frequency
+            See `pandas.tseries.offsets` and
+            [`pandas.tseries.frequencies.to_offset`][] for valid frequency
             aliases.
         fill_through_freq: The frequency in which to fill in the data through. For
             example, if equal to "year" the data will be filled in through the end of
-            the last reported year for each grouping of ``key_cols``. Valid frequencies
+            the last reported year for each grouping of `key_cols`. Valid frequencies
             are only "year", "month", or "day".
 
     Raises:
-        ValueError: if ``fill_through_freq`` is not one of "year", "month" or "day".
+        ValueError: if `fill_through_freq` is not one of "year", "month" or "day".
     """
     try:
         pd.tseries.frequencies.to_offset(freq)
@@ -979,7 +979,7 @@ def cleanstrings_series(
 
     Returns:
         The cleaned up Series / column, suitable for replacing the original messy column
-        in a :class:`pandas.DataFrame`.
+        in a [`pandas.DataFrame`][].
     """
     if simplify:
         col = (
@@ -1018,15 +1018,15 @@ def cleanstrings(
 ) -> pd.DataFrame:
     """Consolidate freeform strings in several dataframe columns.
 
-    This function will consolidate freeform strings found in ``columns`` into simplified
-    categories, as defined by ``stringmaps``. This is useful when a field contains many
+    This function will consolidate freeform strings found in `columns` into simplified
+    categories, as defined by `stringmaps`. This is useful when a field contains many
     different strings that are really meant to represent a finite number of categories,
     e.g. a type of fuel. It can also be used to create simplified categories that apply
     to similar attributes that are reported in various data sources from different
     agencies that use their own taxonomies.
 
     The function takes and returns a pandas.DataFrame, making it suitable for use with
-    the :func:`pandas.DataFrame.pipe` method in a chain.
+    the [`pandas.DataFrame.pipe`][] method in a chain.
 
     Args:
         df: the DataFrame containing the string columns to be cleaned up.
@@ -1113,6 +1113,7 @@ def month_year_to_date(df: pd.DataFrame) -> pd.DataFrame:
 
     Todo:
         This function needs to be combined with convert_to_date, and improved:
+
         * find and use a _day$ column as well
         * allow specification of default month & day values, if none are found.
         * allow specification of lists of year, month, and day columns to be
@@ -1120,7 +1121,7 @@ def month_year_to_date(df: pd.DataFrame) -> pd.DataFrame:
         * Do the Right Thing when invalid or NA values are encountered.
 
     Args:
-        The DataFrame in which to convert year/months fields to Date fields.
+        df: The DataFrame in which to convert year/months fields to Date fields.
 
     Returns:
         A DataFrame in which the year/month fields have been converted into Date fields.
@@ -1165,7 +1166,7 @@ def convert_to_date(
 ) -> pd.DataFrame:
     """Convert specified year, month or day columns into a datetime object.
 
-    If the input ``date_col`` already exists in the input dataframe, then no
+    If the input `date_col` already exists in the input dataframe, then no
     conversion is applied, and the original dataframe is returned unchanged.
     Otherwise the constructed date is placed in that column, and the columns
     which were used to create the date are dropped.
@@ -1302,7 +1303,7 @@ def drop_tables(engine: sa.Engine, clobber: bool = False) -> None:
     """Drops all tables from a SQLite database.
 
     Creates an sa.schema.MetaData object reflecting the structure of the
-    database that the passed in ``engine`` refers to, and uses that schema to
+    database that the passed in `engine` refers to, and uses that schema to
     drop all existing tables.
 
     Args:
@@ -1360,9 +1361,9 @@ def convert_cols_dtypes(
     so we are keeping those columns as objects and preforming a simple mask for
     the boolean columns.
 
-    The other exception in here is with the ``utility_id_eia`` column. It is
+    The other exception in here is with the `utility_id_eia` column. It is
     often an object column of strings. All of the strings are numbers, so it
-    should be possible to convert to :func:`pandas.Int32Dtype` directly, but it
+    should be possible to convert to [`pandas.Int32Dtype`][] directly, but it
     is requiring us to convert to int first. There will probably be other
     columns that have this problem... and hopefully pandas just enables this
     direct conversion.
@@ -1375,7 +1376,7 @@ def convert_cols_dtypes(
 
     Returns:
         Input dataframe, but with column types as specified by
-        :py:const:`pudl.metadata.fields.FIELD_METADATA`
+        [`pudl.metadata.fields.FIELD_METADATA`][]
     """
     # get me all of the columns for the table in the constants dtype dict
     dtypes = {
@@ -1447,16 +1448,16 @@ def generate_rolling_avg(
 ) -> pd.DataFrame:
     """Generate a rolling average.
 
-    For a given dataframe with a ``report_date`` column, generate a monthly
+    For a given dataframe with a `report_date` column, generate a monthly
     rolling average and use this rolling average to impute missing values.
 
     Args:
         df: Original dataframe. Must have group_cols column, a data_col column and a
-            ``report_date`` column.
+            `report_date` column.
         group_cols: a list of columns to groupby.
         data_col: the name of the data column.
-        window: rolling window argument to pass to :meth:`pandas.Series.rolling`.
-        kwargs: Additional arguments to pass to :meth:`pandas.Series.rolling`.
+        window: rolling window argument to pass to [`pandas.Series.rolling`][].
+        kwargs: Additional arguments to pass to [`pandas.Series.rolling`][].
 
     Returns:
         DataFrame with an additional rolling average column.
@@ -1505,12 +1506,12 @@ def fillna_w_rolling_avg(
     Imputes null values from a dataframe using a rolling monthly average.
 
     Args:
-        df_og: Original dataframe. Must have ``group_cols`` columns, a ``data_col``
-            column and a ``report_date`` column.
+        df_og: Original dataframe. Must have `group_cols` columns, a `data_col`
+            column and a `report_date` column.
         group_cols: a list of columns to groupby.
         data_col: the name of the data column we're trying to fill.
-        window: rolling window to pass to :meth:`pandas.Series.rolling`.
-        kwargs: Additional arguments to pass to :meth:`pandas.Series.rolling`.
+        window: rolling window to pass to [`pandas.Series.rolling`][].
+        kwargs: Additional arguments to pass to [`pandas.Series.rolling`][].
 
     Returns:
         pandas.DataFrame: dataframe with nulls filled in.
@@ -1556,7 +1557,7 @@ def count_records(
             contain the count.
 
     Returns:
-        DataFrame containing only ``cols`` and ``new_count_col_name``.
+        DataFrame containing only `cols` and `new_count_col_name`.
     """
     return (
         df.assign(count_me=1)
@@ -1641,9 +1642,13 @@ def zero_pad_numeric_string(col: pd.Series, n_digits: int) -> pd.Series:
 def iterate_multivalue_dict(**kwargs):
     """Make dicts from dict with main dict key and one value of main dict.
 
-    If kwargs is {'form;: 'gas_distribution', 'years': [2019, 2020]}, it will yield these results:
-        {'form': 'gas_distribution', 'years': 2019}
-        {'form': 'gas_distribution', 'years': 2020}
+    For example, `iterate_multivalue_dict(form="gas_distribution", years=[2019, 2020])`
+    yields:
+
+    ```python
+    {"form": "gas_distribution", "years": 2019}
+    {"form": "gas_distribution", "years": 2020}
+    ```
     """
     single_valued = {
         k: v for k, v in kwargs.items() if not (isinstance(v, list | tuple))
@@ -1675,7 +1680,7 @@ def dedupe_on_category(
         dedup_df: the dataframe with the records to deduplicate.
         base_cols: list of columns which must not be duplicated.
         category_name: name of the categorical column to order values for deduplication.
-        sorter: sorted list of categorical values found in the ``category_name`` column.
+        sorter: sorted list of categorical values found in the `category_name` column.
 
     Returns:
         The deduplicated dataframe.
@@ -1809,20 +1814,20 @@ def calc_capacity_factor(
     dataframe are pulled out to determine the hours in each period based on
     the frequency. The number of hours is used in calculating the capacity
     factor. Then records with capacity factors outside the range specified by
-    ``min_cap_fact`` and ``max_cap_fact`` are dropped.
+    `min_cap_fact` and `max_cap_fact` are dropped.
 
     Args:
-        df: table with required inputs for capacity factor (``report_date``,
-            ``net_generation_mwh`` and ``capacity_mw``).
+        df: table with required inputs for capacity factor (`report_date`,
+            `net_generation_mwh` and `capacity_mw`).
         freq: String describing time frequency at which to aggregate the reported data,
-            such as ``MS`` (month start) or ``YS`` (annual start).
+            such as `MS` (month start) or `YS` (annual start).
         min_cap_fact: Lower bound, below which values are set to NaN. If None, don't use
             a lower bound. Default is None.
         max_cap_fact: Upper bound, below which values are set to NaN.  If None, don't
             use an upper bound. Default is None.
 
     Returns:
-        Modified version of the input DataFrame with an additional ``capacity_factor``
+        Modified version of the input DataFrame with an additional `capacity_factor`
         column.
     """
     # get a unique set of dates to generate the number of hours
@@ -1869,7 +1874,7 @@ def weighted_average(
         by: List of columns to group by when calculating the weighted average value.
 
     Returns:
-        A table with ``by`` columns as the index and the weighted ``data_col``.
+        A table with `by` columns as the index and the weighted `data_col`.
     """
     df["_data_times_weight"] = df[data_col] * df[weight_col]
     df["_weight_where_notnull"] = df[weight_col].where(df[data_col].notnull())
@@ -1893,20 +1898,20 @@ def sum_and_weighted_average_agg(
     different aggregation methods. This function combines two of our most common
     aggregation methods (summing and applying a weighted average) into one function.
     Because pandas does not have a built-in weighted average method for groupby we use
-    :func:``weighted_average``.
+    [`weighted_average`][].
 
     Args:
-        df_in: input table to aggregate. Must have columns in ``id_cols``, ``sum_cols``
-            and keys from ``wtavg_dict``.
+        df_in: input table to aggregate. Must have columns in `id_cols`, `sum_cols`
+            and keys from `wtavg_dict`.
         by: columns to group/aggregate based on. These columns will be passed as an
-            argument into grouby as ``by`` arg.
+            argument into grouby as `by` arg.
         sum_cols: columns to sum.
         wtavg_dict: dictionary of columns to average (keys) and columns to weight by
-           (values).
+            (values).
 
     Returns:
-        table with join of columns from ``by``, ``sum_cols`` and keys of ``wtavg_dict``.
-        Primary key of table will be ``by``.
+        table with join of columns from `by`, `sum_cols` and keys of `wtavg_dict`.
+        Primary key of table will be `by`.
     """
     logger.debug(f"grouping by {by}")
     # we are keeping the index here for easy merging of the weighted cols below
@@ -1927,10 +1932,9 @@ def get_eia_ferc_acct_map() -> pd.DataFrame:
         pandas.DataFrame: table which maps the combination of EIA's technology
             description and prime mover code to FERC Uniform System of Accounts
             (USOA) accounting names. Read more about USOA
-            `here
-            <https://www.ferc.gov/enforcement-legal/enforcement/accounting-matters>`__
-            The output table has the following columns: ``['technology_description',
-            'prime_mover_code', 'ferc_acct_name']``
+            [here](https://www.ferc.gov/enforcement-legal/enforcement/accounting-matters)
+            The output table has the following columns: `['technology_description',
+            'prime_mover_code', 'ferc_acct_name']`
     """
     eia_ferc_acct_map = pd.read_csv(
         PUDL_PACKAGE_DATA_PATH / "glue" / "ferc_acct_to_pm_tech_map.csv"
@@ -1947,7 +1951,7 @@ def flatten_list(xs: Iterable) -> Generator:
     """Flatten an irregular (arbitrarily nested) list of lists (or sets).
 
     Inspiration from
-    `here <https://stackoverflow.com/questions/2158395/flatten-an-irregular-arbitrarily-nested-list-of-lists>`__
+    [here](https://stackoverflow.com/questions/2158395/flatten-an-irregular-arbitrarily-nested-list-of-lists)
     """
     for x in xs:
         if isinstance(x, Iterable) and not isinstance(x, str | bytes):
@@ -1957,11 +1961,11 @@ def flatten_list(xs: Iterable) -> Generator:
 
 
 def convert_df_to_excel_file(df: pd.DataFrame, **kwargs) -> pd.ExcelFile:
-    """Convert a :class:`pandas.DataFrame` into a :class:`pandas.ExcelFile`.
+    """Convert a [`pandas.DataFrame`][] into a [`pandas.ExcelFile`][].
 
     Args:
         df: The DataFrame to convert.
-        kwargs: Additional arguments to pass into :meth:`pandas.to_excel`.
+        kwargs: Additional arguments to pass into [`pandas.DataFrame.to_excel`][].
 
     Returns:
         The contents of the input DataFrame, represented as an ExcelFile.
@@ -2005,7 +2009,7 @@ def get_asset_group_keys(
         asset_group: the name of the asset group.
         all_assets: the collection of assets to select the group from.
 
-    Return:
+    Returns:
         A list of asset names in the asset_group.
     """
     asset_keys = AssetSelection.groups(asset_group).resolve(all_assets)
@@ -2076,7 +2080,7 @@ def fix_boolean_columns(
     convert the columns to datatype Boolean. Other data sources may use a 1/0 system
     instead, with 1 as True and 0 as False.
 
-    If running with ``inplace=True``, will run in-place versions of the fill and
+    If running with `inplace=True`, will run in-place versions of the fill and
     replace operations instead of returning a copy of the data frame. This mode is
     useful for memory-intensive data frames, but be aware that upstream processes
     retaining a reference to the data will see the changes made here.
@@ -2104,7 +2108,7 @@ MergeValidate = Literal[
     "many_to_one",
     "many_to_many",
 ]
-"""Mirrors the ``validate`` literal accepted by :meth:`pandas.DataFrame.merge`."""
+"""Mirrors the `validate` literal accepted by [`pandas.DataFrame.merge`][]."""
 
 
 def scale_by_ownership(
@@ -2128,31 +2132,32 @@ def scale_by_ownership(
     be reported, this method generates two records for each generator's
     reported owners: one of the portion of the plant part they own and one
     for the plant-part as a whole. The portion records are labeled in the
-    ``ownership_record_type`` column as "owned" and the total records are labeled as
+    `ownership_record_type` column as "owned" and the total records are labeled as
     "total".
 
     In this function we merge in the ownership table so that generators
     with multiple owners then have one record per owner with the
-    ownership fraction (in column ``fraction_owned``). Because the ownership
+    ownership fraction (in column `fraction_owned`). Because the ownership
     table only contains records for generators that have multiple owners,
     we assume that all other generators are owned 100% by their operator.
     Then we generate the "total" records by duplicating the "owned" records
-    but assigning the ``fraction_owned`` to be 1 (i.e. 100%).
+    but assigning the `fraction_owned` to be 1 (i.e. 100%).
 
     Arguments:
         gens: table with records at the generator level and generator attributes
-            to be scaled by ownership, must have columns ``plant_id_eia``,
-            ``generator_id``, and ``report_date``
-        own_eia860: the denormalized :ref:`out_eia860__yearly_ownership` table. If
-            ``gens`` contains ``utility_id_pudl`` or ``utility_name_eia`` columns,
+            to be scaled by ownership, must have columns `plant_id_eia`,
+            `generator_id`, and `report_date`
+        own_eia860: the denormalized [`out_eia860__yearly_ownership`][] table. If
+            `gens` contains `utility_id_pudl` or `utility_name_eia` columns,
             the owner's PUDL utility ID and EIA utility name are swapped in
-            alongside the owner's ``utility_id_eia``.
+            alongside the owner's `utility_id_eia`.
         scale_cols: a list of columns in the generator table to slice by ownership
             fraction
         validate: how to validate merging the ownership table onto the
             generators table
+
     Returns:
-        Table of generator records with ``scale_cols`` sliced by ownership fraction
+        Table of generator records with `scale_cols` sliced by ownership fraction
         such that there is a "total" and "owned" record for each generator owner.
         The "owned" records have the generator's data scaled to the ownership
         percentage (e.g. if a 200 MW generator has a 75% stake owner and a 25%
@@ -2221,10 +2226,10 @@ def scale_by_ownership(
         ]
     )
     # Scaling by a fractional ownership share is inherently fractional, so the scaled
-    # columns are always float64. We deliberately assign with ``gens[scale_cols] =``
-    # rather than ``gens.loc[:, scale_cols] =``: ``.loc`` writes into the existing
+    # columns are always float64. We deliberately assign with `gens[scale_cols] =`
+    # rather than `gens.loc[:, scale_cols] =`: `.loc` writes into the existing
     # columns in place and so keeps their dtype, and pandas 3 raises when that would
-    # put float results into an integer column. Plain ``[]`` assignment replaces the
+    # put float results into an integer column. Plain `[]` assignment replaces the
     # columns wholesale, letting their dtype change. The explicit cast before the
     # multiply makes the output dtype independent of the input dtype.
     gens[scale_cols] = (
@@ -2356,9 +2361,9 @@ def get_parquet_table_polars(
     Args:
         table_name: Name of the table to read.
         partitions: Optional dictionary of partitions to filter the data. See
-            :class:`ParquetData` definition for details.
-        paths: optional :class:`PudlPaths`. By default, the default
-            :class:`PudlPaths` will be used.
+            [`ParquetData`][] definition for details.
+        paths: optional [`PudlPaths`][]. By default, the default
+            [`PudlPaths`][] will be used.
 
     Returns:
         A polars LazyFrame representing the table.
@@ -2376,19 +2381,19 @@ def get_parquet_table_polars(
 
 
 def _fix_residual_dtypes(df: pd.DataFrame, resource: Resource) -> pd.DataFrame:
-    """Fix the two dtype gaps ``dtype_backend="numpy_nullable"`` can't get right.
+    """Fix the two dtype gaps `dtype_backend="numpy_nullable"` can't get right.
 
     Integer and datetime columns already come back from a
-    ``dtype_backend="numpy_nullable"`` read matching their pandas targets (see
-    ``FIELD_DTYPES_PANDAS``) directly. Two gaps remain, neither fixable by
-    ``dtype_backend`` alone:
+    `dtype_backend="numpy_nullable"` read matching their pandas targets (see
+    `FIELD_DTYPES_PANDAS`) directly. Two gaps remain, neither fixable by
+    `dtype_backend` alone:
 
-    * "number" columns come back as pandas' nullable ``Float64``, but PUDL's target
-      is plain (non-nullable) ``float64`` -- unlike integers, floats can already
-      represent missing values natively via ``NaN``, so PUDL doesn't use the
+    * "number" columns come back as pandas' nullable `Float64`, but PUDL's target
+      is plain (non-nullable) `float64` -- unlike integers, floats can already
+      represent missing values natively via `NaN`, so PUDL doesn't use the
       nullable dtype for them.
-    * "date" columns (Arrow ``date32``) always come back as plain ``object`` holding
-      Python ``datetime.date`` scalars, since pandas has no native nullable
+    * "date" columns (Arrow `date32`) always come back as plain `object` holding
+      Python `datetime.date` scalars, since pandas has no native nullable
       date-only dtype.
     """
     fixes = {
@@ -2417,7 +2422,7 @@ def get_parquet_table(
         table_name: Name of the table to read.
         columns: List of columns to read. If None, all columns are read.
         filters: Optional filters to apply when reading the Parquet file. See the
-            :func:`pyarrow.parquet.read_table` documentation for details on filter
+            [`pyarrow.parquet.read_table`][] documentation for details on filter
             syntax. If None, no filters are applied.
 
     Returns:
@@ -2561,12 +2566,12 @@ class ParquetData(BaseModel):
     partitions: dict[str, Any] = Field(default_factory=dict)
     """Optional dictionary of partition values indicating what data is being offloaded to disk.
 
-    If passed ``{'years': 1995}`` then this class will produce a parquet file at the
-    path ``PudlPaths().parquet_path() / table_name / 1995.parquet``.  if passed
-    ``{'years': 1995, 'states': 'CA'}`` then this class will produce a parquet file at
-    the path ``PudlPaths().parquet_path() / table_name / 1995_ca.parquet``.  If
+    If passed `{'years': 1995}` then this class will produce a parquet file at the
+    path `PudlPaths().parquet_path() / table_name / 1995.parquet`.  if passed
+    `{'years': 1995, 'states': 'CA'}` then this class will produce a parquet file at
+    the path `PudlPaths().parquet_path() / table_name / 1995_ca.parquet`.  If
     partitions is empty, then the parquet file will be written
-    ``PudlPaths().parquet_path() / table_name / {table_name}.parquet``.
+    `PudlPaths().parquet_path() / table_name / {table_name}.parquet`.
     """
 
     @property
@@ -2598,34 +2603,34 @@ def persist_table_as_parquet(
     Offloading data to disk allows Polars and duckdb to perform highly efficient
     transforms.
 
-    The file is compressed with :data:`pudl.PARQUET_COMPRESSION` at
-    :data:`pudl.PARQUET_COMPRESSION_LEVEL`.
+    The file is compressed with [`pudl.PARQUET_COMPRESSION`][] at
+    [`pudl.PARQUET_COMPRESSION_LEVEL`][].
 
     Args:
         table_data: Tabular data to write to disk.
         table_name: Table name used to construct path to/name of parquet file.
         partitions: Optional partition dimension values indicating the data to be
             written.
-        use_native_duckdb_writer: Only used when ``table_data`` is a
-            ``DuckDBPyRelation``. If ``True``, use DuckDB's own multi-threaded
-            ``write_parquet()`` instead of the default Arrow-based batch writer.
+        use_native_duckdb_writer: Only used when `table_data` is a
+            `DuckDBPyRelation`. If `True`, use DuckDB's own multi-threaded
+            `write_parquet()` instead of the default Arrow-based batch writer.
             This is faster, but flattens any ENUM columns down to plain strings,
             losing the dictionary/Categorical type that the default writer
             preserves for consistency with PUDL's pandas/Polars writers -- only
-            set this when ``table_data`` is known not to contain ENUM columns
-            (e.g. it's a raw-extraction relation with no metadata ``Resource``
+            set this when `table_data` is known not to contain ENUM columns
+            (e.g. it's a raw-extraction relation with no metadata `Resource`
             declaring an intended categorical type), or when that dtype loss is
-            acceptable (see ``allow_enum_columns``).
-        allow_enum_columns: Only used when ``use_native_duckdb_writer`` is
-            ``True``. If ``True``, skips the ENUM-column check above and writes
+            acceptable (see `allow_enum_columns`).
+        allow_enum_columns: Only used when `use_native_duckdb_writer` is
+            `True`. If `True`, skips the ENUM-column check above and writes
             with the native writer regardless, flattening any ENUM column to a
             plain string.
 
     Raises:
-        TypeError: If ``table_data`` isn't a ``pd.DataFrame``, ``pl.LazyFrame``, or
-            ``duckdb.DuckDBPyRelation``.
-        ValueError: If ``use_native_duckdb_writer`` is ``True``, ``table_data``
-            contains an ENUM column, and ``allow_enum_columns`` is ``False``.
+        TypeError: If `table_data` isn't a `pd.DataFrame`, `pl.LazyFrame`, or
+            `duckdb.DuckDBPyRelation`.
+        ValueError: If `use_native_duckdb_writer` is `True`, `table_data`
+            contains an ENUM column, and `allow_enum_columns` is `False`.
     """
     # Create ParquetData class to get path to write parquet file
     parquet_data = ParquetData(table_name=table_name, partitions=partitions or {})
@@ -2758,9 +2763,9 @@ def duckdb_connect(**overrides: str) -> duckdb.DuckDBPyConnection:
     defaults, N connections collectively oversubscribe the machine's cores and
     can exhaust its memory (a load average in the hundreds, then an OOM).
 
-    ``PUDL_DUCKDB_THREADS``, ``PUDL_DUCKDB_MEMORY_LIMIT`` (e.g. ``"6GB"``), and
-    ``PUDL_DUCKDB_TEMP_DIRECTORY`` cap a single connection. When
-    ``memory_limit`` is hit DuckDB spills to ``temp_directory`` rather than
+    `PUDL_DUCKDB_THREADS`, `PUDL_DUCKDB_MEMORY_LIMIT` (e.g. `"6GB"`), and
+    `PUDL_DUCKDB_TEMP_DIRECTORY` cap a single connection. When
+    `memory_limit` is hit DuckDB spills to `temp_directory` rather than
     failing, so a too-low limit only slows a run down. All three are unset
     outside the batch jobs, so local and CI single-asset runs keep DuckDB's
     defaults. Explicit *overrides* win over the environment.
@@ -2829,15 +2834,15 @@ def _read_typed_csv_rejecting_narrowing(
 ) -> duckdb.DuckDBPyRelation:
     """Read a CSV with explicit column types, without silently rounding bad data.
 
-    DuckDB's CSV reader raises a ``ConversionException`` when a value can't be
-    converted to its declared type at all (e.g. text into ``DOUBLE``), so those
+    DuckDB's CSV reader raises a `ConversionException` when a value can't be
+    converted to its declared type at all (e.g. text into `DOUBLE`), so those
     mismatches already fail loudly. But for integer types it silently rounds
-    fractional values (e.g. ``"10.5"`` -> ``11``) instead of erroring, which would
-    let a caller's incorrect ``column_types`` mapping corrupt data unnoticed.
+    fractional values (e.g. `"10.5"` -> `11`) instead of erroring, which would
+    let a caller's incorrect `column_types` mapping corrupt data unnoticed.
 
-    To catch that case, integer-typed columns are read as ``DOUBLE`` first, then cast
+    To catch that case, integer-typed columns are read as `DOUBLE` first, then cast
     down to the declared integer type. The check for a nonzero fractional part is
-    fused into that same cast expression via DuckDB's ``error()`` function, so a bad
+    fused into that same cast expression via DuckDB's `error()` function, so a bad
     value raises during the same scan that produces the output, rather than requiring
     a separate pass that would re-read the CSV from disk a second time.
 
@@ -2845,7 +2850,7 @@ def _read_typed_csv_rejecting_narrowing(
         conn: Open DuckDB connection to read with.
         csv_path: Path to the CSV file on disk.
         column_types: Mapping of cleaned column name to DuckDB type, as returned by
-            a ``duckdb_extract_zipped_csv`` ``column_types`` callable.
+            a `duckdb_extract_zipped_csv` `column_types` callable.
 
     Returns:
         A DuckDB relation with the given column names and types.
@@ -2909,9 +2914,9 @@ def duckdb_extract_zipped_csv(
     a highly efficient way to extract data from archives that conform to this pattern
     using duckdb. This function is a generator, which will yield a duckdb relation for
     each CSV file within a zipfile, allowing the caller to perform transforms using
-    the relation before writing to disk with the ``offload_table`` function.
+    the relation before writing to disk with the `offload_table` function.
 
-    ``column_types``, when provided, allows the caller to avoid using DuckDB's CSV
+    `column_types`, when provided, allows the caller to avoid using DuckDB's CSV
     column type auto-detection entirely in favor of providing an explicit schema. This
     is useful because header/type sniffing is the dominant cost for very wide CSVs. When
     omitted, the function falls back to DuckDB's normal auto-detection.
@@ -2929,8 +2934,8 @@ def duckdb_extract_zipped_csv(
             cleaned column name to DuckDB type.
 
     Yields:
-        A ``(page, relation)`` tuple for each requested page, where ``page`` is the
-        CSV filename and ``relation`` is a DuckDB relation over its contents.
+        A `(page, relation)` tuple for each requested page, where `page` is the
+        CSV filename and `relation` is a DuckDB relation over its contents.
     """
     pages = list(pages)
     with (
@@ -2967,18 +2972,18 @@ def normalize_year_fragments(
 ) -> pd.Series:
     """Normalize year fragments into 4-digit years using a rolling-century rule.
 
-    This helper accepts a Series of string years that are either 2-digit (e.g. ``"05"``
-    or ``"95"``) or 4-digit (e.g. ``"2008"``) and returns integer 4-digit years.
+    This helper accepts a Series of string years that are either 2-digit (e.g. `"05"`
+    or `"95"`) or 4-digit (e.g. `"2008"`) and returns integer 4-digit years.
 
     Two-digit years are interpreted using a rolling-century rule anchored to
-    ``base_century``. By default ``base_century=2000``, so this logic is geared toward
+    `base_century`. By default `base_century=2000`, so this logic is geared toward
     20th/21st century data: two-digit values are first mapped into 2000-2099, and then
-    shifted back 100 years when they exceed ``max_valid_year``.
+    shifted back 100 years when they exceed `max_valid_year`.
 
-    For example, with ``base_century=2000`` and ``max_valid_year=2026``:
+    For example, with `base_century=2000` and `max_valid_year=2026`:
 
-    * ``"05"`` -> ``2005``
-    * ``"95"`` -> ``1995``
+    * `"05"` -> `2005`
+    * `"95"` -> `1995`
 
     Args:
         raw_year: Series of string-like year tokens extracted from raw date text.
@@ -3037,20 +3042,20 @@ def _valid_until(changes: pd.DataFrame, series_cols: list[str]) -> pd.Series:
     """Find the date until which each changelog record is valid.
 
     A record is valid until the next record in the same series begins, so the intervals
-    ``[report_date, valid_until_date)`` are half-open. A series' last record has no
+    `[report_date, valid_until_date)` are half-open. A series' last record has no
     successor, and was still in force when the entity was last reported, so it is valid
-    until one month past the entity's last report date (``report_date_max``). Every
+    until one month past the entity's last report date (`report_date_max`). Every
     series' last record therefore ends on the same date. The month is fixed, and
     assumes monthly reporting.
 
     Args:
-        changes: One row per kept changelog record, with ``report_date`` and
-            ``report_date_max`` columns, sorted by ``report_date`` within each series.
+        changes: One row per kept changelog record, with `report_date` and
+            `report_date_max` columns, sorted by `report_date` within each series.
         series_cols: Columns identifying a series (the groups within which records
             succeed one another).
 
     Returns:
-        The ``valid_until_date`` for each row of ``changes``.
+        The `valid_until_date` for each row of `changes`.
     """
     next_report_date = changes.groupby(series_cols, dropna=False)["report_date"].shift(
         -1
@@ -3063,44 +3068,44 @@ def make_changelog(df_all: pd.DataFrame, id_cols: list[str]) -> pd.DataFrame:
 
     Three nested groupings of the input are used, each identified by its own columns:
 
-    * An *entity* is the thing the data describes, identified by ``id_cols`` (e.g. a
+    * An *entity* is the thing the data describes, identified by `id_cols` (e.g. a
       plant, or a generator).
-    * A *series* is one tracked quantity of an entity: the ``id_cols`` plus
-      ``column_name``, if present (as in the "tall" forensics tables, where many
+    * A *series* is one tracked quantity of an entity: the `id_cols` plus
+      `column_name`, if present (as in the "tall" forensics tables, where many
       different columns and values share one entity ID). In a wide table with no
-      ``column_name``, every column is tracked together, so each entity has a single
+      `column_name`, every column is tracked together, so each entity has a single
       series and a change to any column starts a new record.
-    * A *snapshot* is a series as reported on one ``report_date``: the set of distinct
+    * A *snapshot* is a series as reported on one `report_date`: the set of distinct
       records reported for it on that date. This is usually just one record, but
       conflicting reports of the same thing can yield several.
 
     A report date is kept in the changelog if it is the first for its series, or if its
     snapshot differs from the snapshot on the series' *previous* report date. Comparing
     only with the previous date (rather than with every earlier one) means a value that
-    changes and later reverts (``OP`` -> ``OA`` -> ``OP``) gets a new record for the
+    changes and later reverts (`OP` -> `OA` -> `OP`) gets a new record for the
     reversion, so the changelog never claims that an outdated value is still in force.
     Missing values compare as equal to each other.
 
-    Each kept record is valid over the half-open interval ``[report_date,
-    valid_until_date)``: ``valid_until_date`` is the first date it is *no longer* in
-    force, which is the ``report_date`` of the next kept record in the same series.
+    Each kept record is valid over the half-open interval `[report_date,
+    valid_until_date)`: `valid_until_date` is the first date it is *no longer* in
+    force, which is the `report_date` of the next kept record in the same series.
     A series' last record has no successor, and was still in force when the entity was
-    last reported, so its ``valid_until_date`` is one month past the entity's
-    last ``report_date`` (``report_date_max``). The month is fixed, and assumes monthly
+    last reported, so its `valid_until_date` is one month past the entity's
+    last `report_date` (`report_date_max`). The month is fixed, and assumes monthly
     reporting.
 
     The output is fully sorted, so it doesn't depend on the order of the input rows.
 
     Args:
-        df_all: Records to summarize. Must contain ``report_date`` and the columns in
-            ``id_cols``. May contain ``column_name`` and ``record_value``.
-        id_cols: Columns identifying an entity, not including ``report_date``, e.g.
-            ``["plant_id_eia", "generator_id"]``.
+        df_all: Records to summarize. Must contain `report_date` and the columns in
+            `id_cols`. May contain `column_name` and `record_value`.
+        id_cols: Columns identifying an entity, not including `report_date`, e.g.
+            `["plant_id_eia", "generator_id"]`.
 
     Returns:
         The records at which a series' snapshot changed, with the entity's last report
-        date in ``report_date_max`` and the end of the record's validity in
-        ``valid_until_date``.
+        date in `report_date_max` and the end of the record's validity in
+        `valid_until_date`.
     """
     series_cols = id_cols + (["column_name"] if "column_name" in df_all else [])
     snapshot_cols = series_cols + ["report_date"]
@@ -3207,6 +3212,7 @@ def env_var_is_true(env_var: str) -> bool:
     """Check that environment variable is a 'truthy' value.
 
     Check will pass if the variable is one of (all values are case insensitive):
+
     - 'true'
     - '1'
     - 'yes'

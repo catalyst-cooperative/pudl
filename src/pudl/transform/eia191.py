@@ -20,14 +20,14 @@ def core_eia191__monthly_gas_storage(
 
     Transformations include:
 
-    * Combine ``year`` and ``month`` into a single ``report_date`` column.
+    * Combine `year` and `month` into a single `report_date` column.
     * Normalize free-text string columns with
-      :func:`pudl.helpers.simplify_strings` (lower-case, strip whitespace,
+      [`pudl.helpers.simplify_strings`][] (lower-case, strip whitespace,
       remove non-standard characters).
-    * Pass ``base_gas_mcf``, ``working_gas_capacity_mcf``, and
-      ``total_field_capacity_mcf`` through as reported. These are operator
+    * Pass `base_gas_mcf`, `working_gas_capacity_mcf`, and
+      `total_field_capacity_mcf` through as reported. These are operator
       self-reports under a loose EIA definition and are not additively
-      consistent: ``total`` does not reliably equal ``working + base`` (~23%
+      consistent: `total` does not reliably equal `working + base` (~23%
       of rows differ). Do not assume additivity.
 
     Args:

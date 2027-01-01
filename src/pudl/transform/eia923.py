@@ -491,7 +491,7 @@ def _coalmine_cleanup(
 
     This function does most of the core_eia923__entity_coalmine table transformation. It
     is separate from the coalmine() transform function because of the peculiar way that
-    we are normalizing the :ref:`core_eia923__fuel_receipts_costs` table.
+    we are normalizing the [`core_eia923__fuel_receipts_costs`][] table.
 
     All of the coalmine information is originally coming from the EIA
     fuel_receipts_costs spreadsheet, but it really belongs in its own table. We strip it
@@ -703,11 +703,13 @@ def _core_eia923__pre_generation_fuel(raw_eia923__generation_fuel: pd.DataFrame)
       consumption data.
 
     Args:
-        raw_eia923__generation_fuel: The raw ``raw_eia923__generation_fuel`` dataframe.
+        raw_eia923__generation_fuel: The raw `raw_eia923__generation_fuel` dataframe.
 
     Returns:
-        _core_eia923__generation_fuel: Cleaned ``eia923__generation_fuel`` dataframe ready for harvesting.
-        _core_eia923__generation_fuel_nuclear: Cleaned ``eia923__generation_fuel_nuclear`` dataframe ready for harvesting.
+        _core_eia923__generation_fuel: Cleaned `eia923__generation_fuel` dataframe ready
+            for harvesting.
+        _core_eia923__generation_fuel_nuclear: Cleaned `eia923__generation_fuel_nuclear`
+            dataframe ready for harvesting.
     """
     # This needs to be a copy of what we're passed in so we can edit it.
     gen_fuel = raw_eia923__generation_fuel
@@ -822,6 +824,7 @@ def _map_prime_mover_sets(prime_mover_set: np.ndarray) -> str:
     (ST)             60
     (CA)             17
     (CS, ST, CT)      2
+
     Args:
         prime_mover_set (np.ndarray): unique combinations of prime_mover_code
 
@@ -929,10 +932,10 @@ def _core_eia923__boiler_fuel(raw_eia923__boiler_fuel: pd.DataFrame) -> pd.DataF
     data for them.
 
     Args:
-        raw_eia923__boiler_fuel: The raw ``raw_eia923__boiler_fuel`` dataframe.
+        raw_eia923__boiler_fuel: The raw `raw_eia923__boiler_fuel` dataframe.
 
     Returns:
-        Cleaned ``core_eia923__monthly_boiler_fuel`` dataframe ready for harvesting.
+        Cleaned `core_eia923__monthly_boiler_fuel` dataframe ready for harvesting.
     """
     bf_df = raw_eia923__boiler_fuel
 
@@ -980,7 +983,7 @@ def _core_eia923__boiler_fuel(raw_eia923__boiler_fuel: pd.DataFrame) -> pd.DataF
 
 
 def remove_duplicate_pks_boiler_fuel_eia923(bf: pd.DataFrame) -> pd.DataFrame:
-    """Deduplicate on primary keys for :ref:`core_eia923__monthly_boiler_fuel`.
+    """Deduplicate on primary keys for [`core_eia923__monthly_boiler_fuel`][].
 
     There are a relatively small number of records ~5% from the boiler fuel table that
     have duplicate records based on what we believe is this table's primary keys.
@@ -991,9 +994,10 @@ def remove_duplicate_pks_boiler_fuel_eia923(bf: pd.DataFrame) -> pd.DataFrame:
     Note: There are 4 boilers in 2021 that are being dropped entirely during this
     cleaning. They have BOTH duplicate pks and only have zeros or nulls in the
     non-primary key columns. We could choose to preserve all instances of the pks even
-    after :func:`drop_invalid_rows` or only dropping one when there are two. We chose to
+    after [`drop_invalid_rows`][pudl.transform.classes.drop_invalid_rows] or only dropping one when there are two. We chose to
     leave this be because it was minor and these boilers show up in other years.
-    See `comment <https://github.com/catalyst-cooperative/pudl/pull/2362#issuecomment-1470012538>`_
+    See
+    [comment](https://github.com/catalyst-cooperative/pudl/pull/2362#issuecomment-1470012538)
     for more details.
     """
     pk = PUDL_PACKAGE.get_resource(
@@ -1042,10 +1046,10 @@ def _core_eia923__generation(raw_eia923__generator: pd.DataFrame) -> pd.DataFram
     * Drop generator-date row duplicates (all have no data).
 
     Args:
-        raw_eia923__generator: The raw ``raw_eia923__generator`` dataframe.
+        raw_eia923__generator: The raw `raw_eia923__generator` dataframe.
 
     Returns:
-        Cleaned ``_core_eia923__generation`` dataframe ready for harvesting.
+        Cleaned `_core_eia923__generation` dataframe ready for harvesting.
     """
     gen_df = (
         raw_eia923__generator.dropna(subset=["generator_id"])
@@ -1170,10 +1174,10 @@ def _core_eia923__coalmine(
 
     Args:
         raw_eia923__fuel_receipts_costs: raw precursor to the
-            :ref:`core_eia923__fuel_receipts_costs` table.
+            [`core_eia923__fuel_receipts_costs`][] table.
 
     Returns:
-        Cleaned ``_core_eia923__coalmine`` dataframe ready for harvesting.
+        Cleaned `_core_eia923__coalmine` dataframe ready for harvesting.
     """
     # These are the columns that we want to keep from FRC for the
     # coal mine info table.
@@ -1251,11 +1255,12 @@ def _core_eia923__fuel_receipts_costs(
     Fuel cost is reported in cents per mmbtu. Converts cents to dollars.
 
     Args:
-        raw_eia923__fuel_receipts_costs: The raw ``raw_eia923__fuel_receipts_costs`` dataframe.
+        raw_eia923__fuel_receipts_costs: The raw `raw_eia923__fuel_receipts_costs`
+            dataframe.
         _core_eia923__coalmine: The cleaned pre-harvest EIA 923 coal mine dataframe.
 
     Returns:
-        Cleaned ``eia923__fuel_receipts_costs`` dataframe ready for harvesting.
+        Cleaned `eia923__fuel_receipts_costs` dataframe ready for harvesting.
     """
     frc_df = raw_eia923__fuel_receipts_costs
 
@@ -1484,8 +1489,8 @@ def _build_emissions_control_dates(
     formats (full date, month/year, compact monthyear, year-only) use the same
     validation rules:
 
-    * month ``00`` is coerced to January
-    * years must be in ``[min_valid_year, max_valid_year]``
+    * month `00` is coerced to January
+    * years must be in `[min_valid_year, max_valid_year]`
     * invalid calendar dates (e.g. day 32) raise
 
     Args:
@@ -1553,19 +1558,19 @@ def _parse_emissions_control_date_subset(
 
     Args:
         raw_subset: Raw date strings for rows matching one known format.
-        pattern: Regex pattern with a required ``year`` capture group and optional
-            ``month`` / ``day`` groups.
+        pattern: Regex pattern with a required `year` capture group and optional
+            `month` / `day` groups.
         min_valid_year: Lower accepted year bound.
         max_valid_year: Upper accepted year bound.
-        month_group: Name of the extracted month group or ``None`` to use
-            ``default_month``.
-        day_group: Name of the extracted day group or ``None`` to use ``default_day``.
-        default_month: Month value used when ``month_group`` is omitted.
-        default_day: Day value used when ``day_group`` is omitted.
+        month_group: Name of the extracted month group or `None` to use
+            `default_month`.
+        day_group: Name of the extracted day group or `None` to use `default_day`.
+        default_month: Month value used when `month_group` is omitted.
+        default_day: Day value used when `day_group` is omitted.
 
     Returns:
-        Parsed datetime series for the input subset, with ``0000`` year fragments
-        converted to ``NaT`` before year normalization.
+        Parsed datetime series for the input subset, with `0000` year fragments
+        converted to `NaT` before year normalization.
     """
     parts = raw_subset.str.extract(pattern)
     out = pd.Series(pd.NaT, index=parts.index, dtype="datetime64[ns]")
@@ -1613,15 +1618,15 @@ def _clean_emissions_control_dates(
 
     Supported formats include:
 
-    * compact month-year: ``012024``
-    * delimited month-year: ``01-2024``, ``1/20``
-    * full dates: ``1/11/07``
-    * year-only values: ``1990`` (treated as January 1st)
+    * compact month-year: `012024`
+    * delimited month-year: `01-2024`, `1/20`
+    * full dates: `1/11/07`
+    * year-only values: `1990` (treated as January 1st)
 
-    Known non-date sentinel tokens (e.g. ``na``, ``CEM``) are converted to ``NaT``.
+    Known non-date sentinel tokens (e.g. `na`, `CEM`) are converted to `NaT`.
 
     Parsing is intentionally strict. Any value that is not explicitly recognized and
-    validated will raise ``ValueError`` so future upstream format changes surface
+    validated will raise `ValueError` so future upstream format changes surface
     during ETL/testing rather than silently becoming bad timestamps.
 
     Args:
@@ -1630,7 +1635,7 @@ def _clean_emissions_control_dates(
             timestamps. If provided, these mappings are applied before pattern parsing.
 
     Returns:
-        A ``datetime64[ns]`` Series containing parsed timestamps and ``NaT`` for known
+        A `datetime64[ns]` Series containing parsed timestamps and `NaT` for known
         missing/sentinel values.
 
     Raises:
@@ -1733,10 +1738,10 @@ def _core_eia923__yearly_fgd_operation_maintenance(
 
     Args:
         raw_eia923__fgd_operation_maintenance: The raw
-            ``raw_eia923__fgd_operation_maintenance`` dataframe.
+            `raw_eia923__fgd_operation_maintenance` dataframe.
 
     Returns:
-        Cleaned ``_core_eia923__yearly_fgd_operation_maintenance`` dataframe ready for
+        Cleaned `_core_eia923__yearly_fgd_operation_maintenance` dataframe ready for
         harvesting.
     """
     fgd_df = raw_eia923__fgd_operation_maintenance
@@ -1828,14 +1833,14 @@ def _core_eia923__energy_storage(
     Transformations include:
 
     * Replace . values with NA.
-    * Clean up ``fuel_unit`` strings.
+    * Clean up `fuel_unit` strings.
     * Make wide monthly columns into tall monthly columns.
     * Convert date to month.
     * Encode relevant columns.
 
     Other cleaning that could be done:
 
-    * Come up with an encoder for ``fuel_unit`` (tricky because different between FERC
+    * Come up with an encoder for `fuel_unit` (tricky because different between FERC
       and EIA).
 
     """
@@ -1882,28 +1887,28 @@ def _core_eia923__yearly_fuel_stocks(
     (twelve columns per fuel). This transform:
 
     * standardizes null values,
-    * drops the ``early_release`` flag (dropped from all EIA-923 tables),
+    * drops the `early_release` flag (dropped from all EIA-923 tables),
     * reshapes the wide monthly stock columns into tall monthly records via
-      :func:`_yearly_to_monthly_records`, keeping one column per fuel type,
-    * builds a ``report_date`` from ``report_year`` and the reshaped month,
-    * strips the ``census_division_and_state`` labels (the raw values contain
+      [`_yearly_to_monthly_records`][], keeping one column per fuel type,
+    * builds a `report_date` from `report_year` and the reshaped month,
+    * strips the `census_division_and_state` labels (the raw values contain
       trailing whitespace), and
     * converts the reported thousand-unit stock quantities to base units (short
       tons of coal, barrels of petroleum liquids and petroleum coke) following the
       same thousand-to-base convention used elsewhere in EIA-923.
 
-    The ``census_division_and_state`` column is intentionally left as-is and
+    The `census_division_and_state` column is intentionally left as-is and
     unconstrained: its raw values mix census divisions, individual states,
     multi-state groupings and a national total, and standardizing them against
     PUDL's state / census-region conventions is being handled separately (see
-    `issue #5081 <https://github.com/catalyst-cooperative/pudl/issues/5081>`__).
+    [issue #5081](https://github.com/catalyst-cooperative/pudl/issues/5081)).
 
     Args:
-        raw_eia923__stocks: The raw ``raw_eia923__stocks`` dataframe.
+        raw_eia923__stocks: The raw `raw_eia923__stocks` dataframe.
 
     Returns:
-        A tall monthly fuel-stocks dataframe keyed on ``report_date`` and
-        ``census_division_and_state`` with one column per fuel stock type.
+        A tall monthly fuel-stocks dataframe keyed on `report_date` and
+        `census_division_and_state` with one column per fuel stock type.
     """
     df = (
         pudl.helpers.standardize_na_values(raw_eia923__stocks)
@@ -1944,11 +1949,11 @@ def _core_eia923__yearly_byproduct_disposition(
     * Create a byproducts_unit column based on the byproduct_disposition
 
     Args:
-        raw_eia923__byproduct_disposition: The raw ``raw_eia923__byproduct_disposition``
-        dataframe.
+        raw_eia923__byproduct_disposition: The raw `raw_eia923__byproduct_disposition`
+            dataframe.
 
     Returns:
-        Cleaned ``core_eia923__byproduct_disposition`` dataframe ready for harvesting.
+        Cleaned `core_eia923__byproduct_disposition` dataframe ready for harvesting.
     """
     df = raw_eia923__byproduct_disposition.pipe(
         pudl.helpers.standardize_na_values
@@ -2031,10 +2036,10 @@ def _core_eia923__yearly_byproduct_expenses_and_revenues(
 
     Args:
         raw_eia923__byproduct_expenses_and_revenues: The raw
-          ``raw_eia923__byproduct_expenses_and_revenues`` dataframe.
+            `raw_eia923__byproduct_expenses_and_revenues` dataframe.
 
     Returns:
-        Cleaned ``_core_eia923__yearly_byproduct_expenses_and_revenues`` dataframe ready
+        Cleaned `_core_eia923__yearly_byproduct_expenses_and_revenues` dataframe ready
         for harvesting.
     """
     df = (
@@ -2071,11 +2076,11 @@ def _core_eia923__yearly_emissions_control(
     * Clean and standardize format of month-year date string columns
 
     Args:
-        raw_eia923__emissions_control: The raw ``raw_eia923__emissions_control``
-        dataframe.
+        raw_eia923__emissions_control: The raw `raw_eia923__emissions_control`
+            dataframe.
 
     Returns:
-        Cleaned ``_core_eia923__yearly_emissions_control`` dataframe ready for
+        Cleaned `_core_eia923__yearly_emissions_control` dataframe ready for
         harvesting.
     """
     df = (

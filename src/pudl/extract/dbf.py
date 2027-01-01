@@ -274,7 +274,7 @@ combination of the dbfread example program dbf2sqlite and this DBF file format
 documentation page:
 http://www.dbase.com/KnowledgeBase/int/db7_file_fmt.htm
 
-Field types that are not mapped are in :data:`UNSUPPORTED_DBF_TYPES`.
+Field types that are not mapped are in [`UNSUPPORTED_DBF_TYPES`][].
 """
 
 UNSUPPORTED_DBF_TYPES: dict[str, str] = {
@@ -286,13 +286,13 @@ UNSUPPORTED_DBF_TYPES: dict[str, str] = {
 }
 """Dict: DBF field types that are not mapped to SQLAlchemy types, with descriptions.
 
-A :class:`NotImplementedError` is raised if a field of one of these types is
+A [`NotImplementedError`][] is raised if a field of one of these types is
 encountered.
 """
 
 
 class PartitionedDataFrame:
-    """This class bundles :class:`pandas.DataFrame` with partition information."""
+    """This class bundles [`pandas.DataFrame`][] with partition information."""
 
     def __init__(self, df: pd.DataFrame, partition: dict[str, Any]):
         """Constructs new instance of PartitionedDataFrame."""
@@ -346,7 +346,7 @@ class FercDbfReader:
         return self.dataset
 
     def _open_csv_resource(self: Self, base_filename: str) -> csv.DictReader:
-        """Open the given resource file as :class:`csv.DictReader`."""
+        """Open the given resource file as [`csv.DictReader`][]."""
         csv_path = PUDL_PACKAGE_DATA_PATH / self.dataset / base_filename
         return csv.DictReader(csv_path.open())
 
@@ -354,11 +354,11 @@ class FercDbfReader:
         """Returns single dbf archive matching given filters.
 
         Archives are cached per reader instance, by their filters. The cache is a
-        plain dict rather than :func:`functools.lru_cache` so that this stays an
-        ordinary method, as :class:`AbstractFercDbfReader` declares it.
+        plain dict rather than [`functools.lru_cache`][] so that this stays an
+        ordinary method, as [`AbstractFercDbfReader`][] declares it.
 
         Args:
-            filters: The partition of the archive. It must include ``year``, which
+            filters: The partition of the archive. It must include `year`, which
                 selects the DBC file that describes the archive's schema.
         """
         key = tuple(sorted(filters.items()))
@@ -725,7 +725,8 @@ def convert_db_into_parquet(db_path: Path, parquet_dir: Path):
 def convert_and_validate_datapackage_sqlite_to_parquet(datapackage_path: Path) -> dict:
     """Convert the SQLite datapackage into one that points at Parquet files.
 
-    * instead of ``path`` pointing at monolithic SQLite db, point at individual Parquet files instead
+    * instead of `path` pointing at monolithic SQLite db, point at individual Parquet
+      files instead
     * update format/metadata fields
 
     Maintainer note: this function was adapted from ferc-xbrl-extractor; changes
@@ -747,7 +748,7 @@ def convert_and_validate_datapackage_sqlite_to_parquet(datapackage_path: Path) -
 
 
 def write_datapackage(datapackage: dict, output_dir: Path):
-    """Write a datapackage to <output_dir>/datapackage.json.
+    """Write a datapackage to `<output_dir>/datapackage.json`.
 
     output_dir must exist.
 

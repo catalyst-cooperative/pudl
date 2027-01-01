@@ -41,7 +41,7 @@ def _build_deploy_context(tmp_path, mocker, targets=None):
 def _report_datapackage_materialization(deploy_context, tmp_path) -> Path:
     """Seed the event log with the datapackage asset's materialization metadata.
 
-    ``deploy_ferceqr`` reads the descriptor path back out of the event log rather
+    `deploy_ferceqr` reads the descriptor path back out of the event log rather
     than writing the descriptor itself, so the upstream materialization has to
     exist before the asset is invoked.
     """
@@ -57,7 +57,7 @@ def _report_datapackage_materialization(deploy_context, tmp_path) -> Path:
 
 
 def _metadata_value(metadata: Mapping[str, Any], key: str):
-    """Return the raw value of a ``MaterializeResult`` metadata entry."""
+    """Return the raw value of a `MaterializeResult` metadata entry."""
     entry = metadata[key]
     return entry.value if isinstance(entry, dg.MetadataValue) else entry
 

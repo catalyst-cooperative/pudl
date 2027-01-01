@@ -33,7 +33,7 @@ class Extractor(CsvExtractor):
                 this is the descriptive portion of the name of one of the CSV files in
                 the ZIP archive, e.g. "natural_gas_deliveries".
             partition: a dictionary uniquely identifying a partition to extract, e.g.
-                {"year": "2019", "format": "by_report"}
+                `{"year": "2019", "format": "by_report"}`
 
         Returns:
             Full name of the CSV file within the ZIP archive as a string.

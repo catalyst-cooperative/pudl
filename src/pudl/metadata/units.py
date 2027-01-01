@@ -6,8 +6,8 @@ code that needs to parse or validate unit strings should import
 PUDL_UNIT_REGISTRY from here rather than constructing a bare UnitRegistry.
 
 Unit strings used in field metadata follow Pint expression syntax with a
-slash-with-spaces convention for compound units, e.g. ``MMBtu / MWh``,
-``USD / MWh``, ``short_ton / hour``.
+slash-with-spaces convention for compound units, e.g. `MMBtu / MWh`,
+`USD / MWh`, `short_ton / hour`.
 """
 
 import pint
@@ -37,8 +37,8 @@ for _defn in PUDL_UNIT_DEFINITIONS:
 def unit_registry_to_frictionless() -> dict:
     """Return a JSON-serializable dict describing PUDL's custom unit definitions.
 
-    The returned dict is suitable for embedding as ``unit_registry`` in a
+    The returned dict is suitable for embedding as `unit_registry` in a
     Frictionless datapackage descriptor.  Consumers can reconstruct the registry
-    by calling ``pint.UnitRegistry().define(unit_def)`` for each definition string.
+    by calling `pint.UnitRegistry().define(unit_def)` for each definition string.
     """
     return {"format": "pint", "definitions": PUDL_UNIT_DEFINITIONS}

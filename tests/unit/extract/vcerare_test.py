@@ -1,4 +1,4 @@
-"""Unit tests for :mod:`pudl.extract.vcerare`."""
+"""Unit tests for `pudl.extract.vcerare`."""
 
 import pytest
 

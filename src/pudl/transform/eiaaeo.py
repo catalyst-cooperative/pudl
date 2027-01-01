@@ -67,8 +67,8 @@ def subtotals_match_reported_totals_ratio(
 ) -> float:
     """When subtotals and totals are reported in the same column, check their sums.
 
-    Group by some key, then check that within each group the non-``"total"``
-    values sum up to the corresponding ``"total"`` value.
+    Group by some key, then check that within each group the non-`"total"`
+    values sum up to the corresponding `"total"` value.
 
     Checks the list of fact columns to in aggregate, but if you want to check
     that *each* column sums up correctly, individually, you can call this
@@ -118,8 +118,8 @@ def series_sum_ratio(summands: pd.DataFrame, total: pd.Series) -> float:
         total: the target total column
 
     Returns:
-        the ratio of values in ``total`` that are np.isclose() to the sum of
-        ``summands``.
+        the ratio of values in `total` that are np.isclose() to the sum of
+        `summands`.
     """
     return (
         np.isclose(
@@ -235,10 +235,10 @@ def core_eiaaeo__yearly_projected_generation_in_electric_sector_by_technology(
 
 
         Raises:
-        AssertionError: It's important that ``projection_year`` is the last
+        AssertionError: It's important that `projection_year` is the last
             level of index, so that when we diff() we are actually subtracting
-            year over year. The index is set when passing ``eventual_pk`` to
-            ``unstack()``.
+            year over year. The index is set when passing `eventual_pk` to
+            `unstack()`.
         """
         assert df.index.names[-1] == "projection_year", (
             "Projection year must be last level of index!"

@@ -45,22 +45,22 @@ ferceqr_sensor_status = dg.DefaultSensorStatus.RUNNING
 def _backfill_sensor_skip_reason_or_runs(
     context: dg.RunStatusSensorContext,
 ) -> dg.SkipReason | tuple[str, Sequence[dg.DagsterRun]]:
-    """Return SkipReason while backfill runs, ``(backfill_id, runs)`` when finished.
+    """Return SkipReason while backfill runs, `(backfill_id, runs)` when finished.
 
     Shared by the success and failure sensors so they both coordinate on the same
     backfill state checks. Only one sensor invocation per backfill will make it past
     this gate — the last one to reach terminal state.
 
-    Returns a ``SkipReason`` when:
+    Returns a `SkipReason` when:
 
     - The triggering run is not part of a backfill.
     - No backfill sibling runs are found yet (state still settling).
     - Any sibling runs are still non-terminal (queued, starting, etc.).
 
-    Returns ``(backfill_id, backfill_runs)`` when all backfill runs have reached a
+    Returns `(backfill_id, backfill_runs)` when all backfill runs have reached a
     terminal status (success, failure, or canceled). Callers inspect the run statuses
     to decide whether the success sensor or the failure sensor should produce a
-    ``RunRequest``.
+    `RunRequest`.
     """
     backfill_id = context.dagster_run.tags.get(DAGSTER_BACKFILL_TAG)
     if not backfill_id:
@@ -110,7 +110,7 @@ def _evaluate_ferceqr_backfill_sensor_condition(
     Both the success and failure sensors delegate here. Once all backfill runs are
     terminal, the function checks whether any failed and routes to the appropriate
     downstream deployment asset. If both sensors happen to fire at the same time (race),
-    they produce RunRequests with the same ``run_key`` prefix so Dagster deduplicates
+    they produce RunRequests with the same `run_key` prefix so Dagster deduplicates
     them automatically.
     """
     result = _backfill_sensor_skip_reason_or_runs(context)

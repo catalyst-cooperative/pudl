@@ -1,54 +1,52 @@
-* `Browse and query this table online <https://data.catalyst.coop/preview/pudl/{{ resource.name }}>`__
+- [Browse and query this table online](https://data.catalyst.coop/preview/pudl/{{ resource.name }})
 
-.. note::
+!!! note
 
-   This table is partitioned into multiple Parquet files which can be treated
-   as a single Parquet dataset.
+    This table is partitioned into multiple Parquet files which can be treated as a
+    single Parquet dataset.
 
-.. tab-set::
+=== "pandas"
 
-   .. tab-item:: pandas
+    ```python
+    import pandas as pd
+    # Select all Parquet files under this bucket prefix.
+    df = pd.read_parquet(
+        "s3://pudl.catalyst.coop/ferceqr/{{ resource.name }}/",
+        dtype_backend="pyarrow",
+    )
+    ```
 
-      .. code-block:: python
+=== "polars"
 
-         import pandas as pd
-         # Select all Parquet files under this bucket prefix.
-         df = pd.read_parquet(
-             "s3://pudl.catalyst.coop/ferceqr/{{ resource.name }}/",
-             dtype_backend="pyarrow",
-         )
+    ```python
+    import polars as pl
+    # Select all Parquet files under this bucket prefix.
+    df = pl.read_parquet(
+        "s3://pudl.catalyst.coop/ferceqr/{{ resource.name }}/",
+        storage_options={"aws_region": "us-west-2", "aws_skip_signature": "True"},
+    )
+    ```
 
-   .. tab-item:: polars
+=== "SQL (DuckDB)"
 
-      .. code-block:: python
+    ```sql
+    INSTALL httpfs;
+    LOAD httpfs;
+    -- Path-style S3 addressing is required because our bucket name contains dots.
+    CREATE SECRET (TYPE s3, PROVIDER config, REGION 'us-west-2', URL_STYLE 'path');
+    -- Use a wildcard to select all parquet files with this bucket prefix.
+    SELECT * FROM 's3://pudl.catalyst.coop/ferceqr/{{ resource.name }}/*.parquet';
+    ```
 
-         import polars as pl
-         # Select all Parquet files under this bucket prefix.
-         df = pl.read_parquet(
-             "s3://pudl.catalyst.coop/ferceqr/{{ resource.name }}/",
-             storage_options={"aws_region": "us-west-2", "aws_skip_signature": "True"},
-         )
+=== "R"
 
-   .. tab-item:: SQL (DuckDB)
+    ```r
+    library(arrow)
+    library(dplyr)
 
-      .. code-block:: sql
+    # Establish S3 connection
+    bucket <- s3_bucket("pudl.catalyst.coop/ferceqr/{{ resource.name }}")
 
-         INSTALL httpfs;
-         LOAD httpfs;
-         -- Path-style S3 addressing is required because our bucket name contains dots.
-         CREATE SECRET (TYPE s3, PROVIDER config, REGION 'us-west-2', URL_STYLE 'path');
-         -- Use a wildcard to select all parquet files with this bucket prefix.
-         SELECT * FROM 's3://pudl.catalyst.coop/ferceqr/{{ resource.name }}/*.parquet';
-
-   .. tab-item:: R
-
-      .. code-block:: r
-
-         library(arrow)
-         library(dplyr)
-
-         # Establish S3 connection
-         bucket <- s3_bucket("pudl.catalyst.coop/ferceqr/{{ resource.name }}")
-
-         # Read all parquet files in that prefix
-         df <- open_dataset(bucket) |> collect()
+    # Read all parquet files in that prefix
+    df <- open_dataset(bucket) |> collect()
+    ```

@@ -1,7 +1,7 @@
 """Report on the current status of pyrefly typing in the repo.
 
 Meant for the weekly baseline-ratcheting workflow: pick the module or error kind
-with the biggest count, fix it, then shrink :file:`.pyrefly-baseline.json`.
+with the biggest count, fix it, then shrink `.pyrefly-baseline.json`.
 """
 
 import json
@@ -15,7 +15,7 @@ import click
 def _run_pyrefly(args: list[str]) -> dict:
     """Run a pyrefly subcommand and return its JSON stdout, parsed.
 
-    Raises ``click.ClickException`` if pyrefly can't be invoked or produces
+    Raises `click.ClickException` if pyrefly can't be invoked or produces
     unparsable output.
     """
     try:
@@ -43,11 +43,11 @@ def _collect_live_errors() -> list[dict]:
 
 
 def _collect_coverage_report() -> dict:
-    """Run ``pyrefly coverage report`` on ``src/`` and return its parsed JSON.
+    """Run `pyrefly coverage report` on `src/` and return its parsed JSON.
 
-    Restricted to ``src/`` since test modules aren't expected to be fully typed. The
-    returned dict has ``module_reports`` (a list, one entry per module) and
-    ``summary`` (aggregate counts and coverage across all of ``src/``).
+    Restricted to `src/` since test modules aren't expected to be fully typed. The
+    returned dict has `module_reports` (a list, one entry per module) and
+    `summary` (aggregate counts and coverage across all of `src/`).
     """
     return _run_pyrefly(["coverage", "report", "src"])
 

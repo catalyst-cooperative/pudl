@@ -10,7 +10,7 @@ REPORT_DATE = pd.Timestamp("2020-01-01")
 
 
 def _gens(unit_ids: dict[str, int | None]) -> pd.DataFrame:
-    """Generator-year records for plant 1 with the given ``unit_id_pudl`` values."""
+    """Generator-year records for plant 1 with the given `unit_id_pudl` values."""
     return pd.DataFrame(
         {
             "report_date": REPORT_DATE,

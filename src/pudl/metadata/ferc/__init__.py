@@ -4,7 +4,7 @@ Each FERC form that PUDL covers has a chart of accounts defined in 18 C.F.R. and
 of schedules in its blank form.
 The modules here derive compact JSON records for both and relate each schedule to the
 raw XBRL and DBF tables, PUDL tables, and accounts that can be traced to a source.
-The compiled files live in ``src/pudl/package_data/fercN/`` and are published with the
+The compiled files live in `src/pudl/package_data/fercN/` and are published with the
 nightly build outputs.
 """
 
@@ -23,15 +23,15 @@ ACCOUNT_FORMS = ("1", "2", "6", "60")
 FORMAT_VERSION = 1
 """Version of the compiled files' structure. Increase it when a change breaks readers.
 
-:mod:`pudl.metadata.ferc.models` defines the structure and repeats this number.
+[`pudl.metadata.ferc.models`][] defines the structure and repeats this number.
 """
 
 
 def published_metadata_files() -> dict[str, Path]:
-    """Map the published name of each compiled file to its path in ``package_data``.
+    """Map the published name of each compiled file to its path in `package_data`.
 
-    The names (``ferc1_accounts.json``, ``ferc1_schedules.json``, ...) are the ones used
-    alongside the other build outputs, such as ``ferc1_xbrl_datapackage.json``.
+    The names (`ferc1_accounts.json`, `ferc1_schedules.json`, ...) are the ones used
+    alongside the other build outputs, such as `ferc1_xbrl_datapackage.json`.
     """
     kinds = [("accounts", form) for form in ACCOUNT_FORMS]
     kinds += [("schedules", form) for form in FERC_FORMS]
@@ -44,11 +44,11 @@ def published_metadata_files() -> dict[str, Path]:
 
 
 def load_compiled_metadata(source: str, kind: str) -> list[dict]:
-    """Load a compiled ``accounts`` or ``schedules`` file for a FERC data source.
+    """Load a compiled `accounts` or `schedules` file for a FERC data source.
 
     Args:
-        source: The data source name, e.g. ``ferc1``.
-        kind: Either ``accounts`` or ``schedules``.
+        source: The data source name, e.g. `ferc1`.
+        kind: Either `accounts` or `schedules`.
 
     Returns:
         The records in the compiled file, or an empty list if the source has no such

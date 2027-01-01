@@ -172,7 +172,7 @@ def _find_sql_asset_keys(assets) -> list[dg.AssetKey]:
     """Return the parquet asset keys for tables written to pudl.sqlite / pudl.duckdb.
 
     Keys are returned topologically sorted by foreign key dependency. That ordering only
-    holds because ``to_sql()`` includes foreign keys by default. Every SQL table must
+    holds because `to_sql()` includes foreign keys by default. Every SQL table must
     also be materialized as a Parquet file, since the databases are built directly from
     the Parquet outputs. Otherwise this raises at import time.
     """

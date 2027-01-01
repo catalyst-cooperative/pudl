@@ -1,11 +1,11 @@
 r"""Dagster assets that assemble pudl.sqlite and pudl.duckdb from the Parquet outputs.
 
-Once the ETL has written every table to Parquet, :func:`build_pudl_sqlite_asset` and
-:func:`build_pudl_duckdb_asset` each define a Dagster asset that rebuilds one all-in-one
-relational database from those files. :func:`_write_pudl_sqlite` and
-:func:`_write_pudl_duckdb` do the actual work. They are deliberately two separate
+Once the ETL has written every table to Parquet, [`build_pudl_sqlite_asset`][] and
+[`build_pudl_duckdb_asset`][] each define a Dagster asset that rebuilds one all-in-one
+relational database from those files. [`_write_pudl_sqlite`][] and
+[`_write_pudl_duckdb`][] do the actual work. They are deliberately two separate
 functions rather than one parametrized one: the formats differ in schema, connection
-handling, and which constraints get enforced on write, and the ``pudl.sqlite`` path is
+handling, and which constraints get enforced on write, and the `pudl.sqlite` path is
 expected to be deleted wholesale once its deprecation period ends.
 """
 
@@ -45,7 +45,7 @@ class TableWriteErrorInfo:
     """The exception raised while validating or writing the table."""
 
     def __str__(self) -> str:
-        """Render as ``table_name: ExceptionType: message`` for logs and reports."""
+        """Render as `table_name: ExceptionType: message` for logs and reports."""
         return f"{self.table_name}: {type(self.exception).__name__}: {self.exception}"
 
 
@@ -58,14 +58,14 @@ class TableWriteReport:
     row_counts: dict[str, int] = field(default_factory=dict)
     """Mapping of table name to number of rows written, per successfully written table."""
     errors: list[TableWriteErrorInfo] = field(default_factory=list)
-    """One :class:`TableWriteErrorInfo` per failed table, in the order they failed."""
+    """One [`TableWriteErrorInfo`][] per failed table, in the order they failed."""
 
     @property
     def failed_tables(self) -> list[str]:
         """Names of the tables that failed to write.
 
         Returns:
-            The ``table_name`` of every recorded error, in failure order.
+            The `table_name` of every recorded error, in failure order.
         """
         return [error.table_name for error in self.errors]
 
@@ -73,7 +73,7 @@ class TableWriteReport:
         """Human-readable report of every table that failed to write, and why.
 
         Returns:
-            A multi-line string: a single ``"Wrote all N table(s)."`` line when
+            A multi-line string: a single `"Wrote all N table(s)."` line when
             nothing failed, otherwise a header line plus one indented line per
             failed table.
         """
@@ -93,17 +93,17 @@ def _copy_table(
     *,
     table_ref: str,
 ) -> int:
-    r"""Stream one table's Parquet data into ``table_ref`` via DuckDB.
+    r"""Stream one table's Parquet data into `table_ref` via DuckDB.
 
     DuckDB reads the Parquet file with its columnar engine and writes the rows straight
-    into ``table_ref`` -- either a table in the DuckDB file itself, or a table in an
+    into `table_ref` -- either a table in the DuckDB file itself, or a table in an
     attached SQLite database. Column order comes from the resource metadata so the
-    ``SELECT`` lines up with the destination schema regardless of the Parquet file's
+    `SELECT` lines up with the destination schema regardless of the Parquet file's
     column order.
 
-    ``PRIMARY KEY`` / ``NOT NULL`` / ``UNIQUE`` (and, for DuckDB, ``CHECK``) are
+    `PRIMARY KEY` / `NOT NULL` / `UNIQUE` (and, for DuckDB, `CHECK`) are
     enforced by the destination as the rows land. SQLite foreign keys are declared
-    but, per SQLite's default (``PRAGMA foreign_keys = OFF``), not checked on write;
+    but, per SQLite's default (`PRAGMA foreign_keys = OFF`), not checked on write;
     the DuckDB schema has no foreign keys at all.
 
     Args:
@@ -120,8 +120,8 @@ def _copy_table(
 
     Raises:
         duckdb.Error: If the Parquet file doesn't match the declared schema, or the
-            destination rejects a row for a ``NOT NULL`` / ``UNIQUE`` / ``PRIMARY
-            KEY`` / ``CHECK`` violation as it lands.
+            destination rejects a row for a `NOT NULL` / `UNIQUE` / `PRIMARY
+            KEY` / `CHECK` violation as it lands.
     """
     columns_sql = ", ".join(f'"{c}"' for c in resource.get_field_names())
     conn.execute(
@@ -146,26 +146,26 @@ def _copy_table(
 def _has_integer_rowid_alias_pk(resource: Resource) -> bool:
     """Return whether SQLite will silently fail NOT NULL constraints on this PK.
 
-    When a table's primary key is a *single* column of ``integer`` (or ``year``) type,
-    SQLite treats that column as an alias for its internal ``rowid`` rather than as an
-    ordinary constrained column. This has a surprising consequence: inserting ``NULL``
+    When a table's primary key is a *single* column of `integer` (or `year`) type,
+    SQLite treats that column as an alias for its internal `rowid` rather than as an
+    ordinary constrained column. This has a surprising consequence: inserting `NULL`
     into that column does not raise an error, even though the column also has an
-    explicit ``NOT NULL`` constraint (every PUDL primary key column does -- see
-    ``Resource._check_primary_key_in_fields``). Instead, SQLite silently substitutes the
-    next available rowid and the insert succeeds -- a bad row (``NULL`` where a primary
+    explicit `NOT NULL` constraint (every PUDL primary key column does -- see
+    `Resource._check_primary_key_in_fields`). Instead, SQLite silently substitutes the
+    next available rowid and the insert succeeds -- a bad row (`NULL` where a primary
     key value was expected) is quietly laundered into a plausible-looking row instead of
     failing loudly.
 
     Composite (multi-column) primary keys and non-integer single-column primary keys are
-    not ROWID aliases, so SQLite's own ``NOT NULL``/``UNIQUE`` enforcement on those
+    not ROWID aliases, so SQLite's own `NOT NULL`/`UNIQUE` enforcement on those
     columns works as expected.
 
     Args:
-        resource: Metadata Resource for the table, whose ``schema.primary_key`` and
+        resource: Metadata Resource for the table, whose `schema.primary_key` and
             field types are inspected.
 
     Returns:
-        True if the resource has a single-column ``integer`` (or ``year``) primary key.
+        True if the resource has a single-column `integer` (or `year`) primary key.
         False for composite or non-integer primary keys.
     """
     pk = resource.schema.primary_key
@@ -178,8 +178,8 @@ def _has_integer_rowid_alias_pk(resource: Resource) -> bool:
 def _validate_primary_key(resource: Resource, paths: PudlPaths) -> None:
     """Check a table's Parquet data against its own primary key before writing.
 
-    Only active when :func:`_has_integer_rowid_alias_pk` is True, since that is the only
-    kind of primary key SQLite doesn't already enforce ``NOT NULL`` / ``UNIQUE`` on
+    Only active when [`_has_integer_rowid_alias_pk`][] is True, since that is the only
+    kind of primary key SQLite doesn't already enforce `NOT NULL` / `UNIQUE` on
     correctly. For all other cases SQLite's own constraint enforcement at insert time is
     sufficient, and this returns immediately without reading the Parquet file.
 
@@ -204,17 +204,17 @@ def _write_pudl_sqlite(
     table_names: Sequence[str],
     paths: PudlPaths,
 ) -> TableWriteReport:
-    r"""Assemble ``$PUDL_OUTPUT/pudl.sqlite`` from the Parquet outputs.
+    r"""Assemble `$PUDL_OUTPUT/pudl.sqlite` from the Parquet outputs.
 
     Lays down an empty schema through a throwaway SQLAlchemy engine, attaches to the
     empty database with DuckDB, reads each table's Parquet file, and streams it into the
     SQLite database through DuckDB's interface. This is ~20x faster than writing through
-    Python's ``sqlite3``.
+    Python's `sqlite3`.
 
     The SQLite schema drops the CHECK and type constraints our metadata defines because
     they would be enforced by SQLite here, and it is slow. The data is already validated
     elsewhere by pandera and dbt. Foreign key constraints are declared but not enforced,
-    per SQLite's ``PRAGMA foreign_keys = OFF`` default.
+    per SQLite's `PRAGMA foreign_keys = OFF` default.
 
     Args:
         table_names: Tables to load, in the order they should be inserted.
@@ -223,8 +223,8 @@ def _write_pudl_sqlite(
             parent directories are created as needed.
 
     Returns:
-        A :class:`TableWriteReport` with a row count per table written and a
-        :class:`TableWriteErrorInfo` per table that failed.
+        A [`TableWriteReport`][] with a row count per table written and a
+        [`TableWriteErrorInfo`][] per table that failed.
     """
     attach_alias = "pudl_sqlite"
     db_path = paths.sqlite_path("pudl")
@@ -272,7 +272,7 @@ def _write_pudl_duckdb(
     table_names: Sequence[str],
     paths: PudlPaths,
 ) -> TableWriteReport:
-    r"""Assemble ``$PUDL_OUTPUT/pudl.duckdb`` from the Parquet outputs.
+    r"""Assemble `$PUDL_OUTPUT/pudl.duckdb` from the Parquet outputs.
 
     Lays down an empty schema through a throwaway SQLAlchemy engine, then reads each
     table's Parquet file straight into the DuckDB file with DuckDB's own engine.
@@ -288,8 +288,8 @@ def _write_pudl_duckdb(
             parent directories are created as needed.
 
     Returns:
-        A :class:`TableWriteReport` with a row count per table written and a
-        :class:`TableWriteErrorInfo` per table that failed.
+        A [`TableWriteReport`][] with a row count per table written and a
+        [`TableWriteErrorInfo`][] per table that failed.
     """
     db_path = paths.duckdb_path("pudl")
     db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -302,7 +302,7 @@ def _write_pudl_duckdb(
     engine.dialect.max_identifier_length = 255
     # The file was just deleted, so there is nothing to check for. Skipping the
     # existence checks also keeps SQLAlchemy's PGDialect from caching this dialect in
-    # an ``lru_cache`` forever, which pins DuckDB type objects past interpreter exit
+    # an `lru_cache` forever, which pins DuckDB type objects past interpreter exit
     # and makes nanobind print "leaked instances" warnings.
     PUDL_PACKAGE.to_sql(dialect="duckdb", include_foreign_keys=False).create_all(
         engine, checkfirst=False
@@ -346,16 +346,16 @@ def build_pudl_db_asset(
     """Handles the shared logic that feeds error reports into Dagster metadata.
 
     Args:
-        name: Asset name (``"pudl_sqlite"`` / ``"pudl_duckdb"``).
+        name: Asset name (`"pudl_sqlite"` / `"pudl_duckdb"`).
         description: Dagster asset description.
-        write_db: The per-format writer (:func:`_write_pudl_sqlite` /
-            :func:`_write_pudl_duckdb`). It resolves its own destination path from the
-            workspace paths and reports it back on the :class:`TableWriteReport`.
+        write_db: The per-format writer ([`_write_pudl_sqlite`][] /
+            [`_write_pudl_duckdb`][]). It resolves its own destination path from the
+            workspace paths and reports it back on the [`TableWriteReport`][].
         asset_keys: Keys of the Parquet-writing assets whose tables to include; used
             both as the asset's deps and as the ordered list of tables to insert.
 
     Returns:
-        A Dagster :class:`~dagster.AssetsDefinition` for the database asset.
+        A Dagster `AssetsDefinition` for the database asset.
     """
 
     @dg.asset(
@@ -388,7 +388,7 @@ def build_pudl_db_asset(
 
 
 def build_pudl_sqlite_asset(asset_keys: Sequence[dg.AssetKey]) -> dg.AssetsDefinition:
-    """Build the ``pudl_sqlite`` asset. Delete this once ``pudl.sqlite`` is retired."""
+    """Build the `pudl_sqlite` asset. Delete this once `pudl.sqlite` is retired."""
     return build_pudl_db_asset(
         name="pudl_sqlite",
         description=(
@@ -405,7 +405,7 @@ def build_pudl_sqlite_asset(asset_keys: Sequence[dg.AssetKey]) -> dg.AssetsDefin
 
 
 def build_pudl_duckdb_asset(asset_keys: Sequence[dg.AssetKey]) -> dg.AssetsDefinition:
-    """Build the ``pudl_duckdb`` asset."""
+    """Build the `pudl_duckdb` asset."""
     return build_pudl_db_asset(
         name="pudl_duckdb",
         description=(

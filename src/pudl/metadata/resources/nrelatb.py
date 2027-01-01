@@ -88,8 +88,8 @@ technologies for each of the NREL ATB scenarios. Each new year of ATB data inclu
 projections for the next 25 years.
 
 All of the NREL tables are related. If you want to understand the financial assumptions
-of a given scenario in this table, see :ref:`core_nrelatb__yearly_projected_financial_cases`.
-The other two ``core_nrealatb`` tables include attributes about technologies in these
+of a given scenario in this table, see `core_nrelatb__yearly_projected_financial_cases`.
+The other two `core_nrealatb` tables include attributes about technologies in these
 projections.
 """,
         },

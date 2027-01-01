@@ -12,10 +12,10 @@ def _load(name: str) -> dict:
 
 
 def test_dg_unmapped_ids_matches_dg_full_without_ops():
-    """dg_unmapped_ids.yml must be dg_full.yml minus its ``ops`` section.
+    """dg_unmapped_ids.yml must be dg_full.yml minus its `ops` section.
 
     Dagster rejects config for ops that aren't in the job being launched, so the
-    ``unmapped_ids`` job can't use dg_full.yml directly. Keep the two in sync.
+    `unmapped_ids` job can't use dg_full.yml directly. Keep the two in sync.
     """
     full = _load("dg_full.yml")
     unmapped_ids = _load("dg_unmapped_ids.yml")

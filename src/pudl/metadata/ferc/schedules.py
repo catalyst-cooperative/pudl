@@ -1,4 +1,4 @@
-"""Compile ``schedules.json`` for FERC Forms 1, 2, 6, 60, and 714.
+"""Compile `schedules.json` for FERC Forms 1, 2, 6, 60, and 714.
 
 For each schedule of a FERC form, relate the schedule to the XBRL-derived tables,
 DBF-derived tables, PUDL tables, and FERC accounts that can be traced to a source (the
@@ -7,41 +7,41 @@ Tables and accounts that cannot be traced to a source are omitted.
 
 FERC's regulations prescribe the forms but don't define their schedules, so the blank
 forms are the authority on what each one is called.
-``schedule`` is the form's own name for it and ``page`` is the page it starts on.
+`schedule` is the form's own name for it and `page` is the page it starts on.
 Forms 1, 2 and 6 have no names other than page numbers, so there the two are the same.
-A schedule FERC has dropped has a ``final_report_year``; its page number may since have
+A schedule FERC has dropped has a `final_report_year`; its page number may since have
 been reused.
 
 Inputs:
 
-* Blank form HTML: ``docs/data_sources/fercN/fercN_blank_<date>.html``, and the
+* Blank form HTML: `docs/data_sources/fercN/fercN_blank_<date>.html`, and the
   quarterly forms: 3-Q for Forms 1 and 2, and 6-Q for Form 6. The latest edition of each
   says what schedules there are. Older editions only add the accounts they cite, so
   that a schedule's list covers every year of data and not just the current form.
 * Descriptors of the raw Parquet tables, for their names:
-  ``$PUDL_OUTPUT/fercN_{xbrl,dbf}/datapackage.json``.
-* ``$PUDL_OUTPUT/fercN_{xbrl,dbf}_datapackage.json``, for the DOI of the raw data, which
+  `$PUDL_OUTPUT/fercN_{xbrl,dbf}/datapackage.json`.
+* `$PUDL_OUTPUT/fercN_{xbrl,dbf}_datapackage.json`, for the DOI of the raw data, which
   PUDL records nowhere else.
 * PUDL's own table metadata, for the names of the PUDL tables.
-* Hand-written titles and descriptions: ``package_data/fercN/schedule_text.json``.
-* ``package_data/fercN/accounts.json`` for Forms 1, 2, 6, and 60, the charts of
-  accounts (compile them first with ``compile_ferc_accounts``).
+* Hand-written titles and descriptions: `package_data/fercN/schedule_text.json`.
+* `package_data/fercN/accounts.json` for Forms 1, 2, 6, and 60, the charts of
+  accounts (compile them first with `compile_ferc_accounts`).
   Every account reference found in a schedule is classified against them: it goes in
-  ``ferc_accounts`` if it is in the form's own chart and in ``other_form_accounts``
+  `ferc_accounts` if it is in the form's own chart and in `other_form_accounts`
   (keyed by form) if it is in another form's chart.
   Ranges are resolved to the chart accounts they contain, and a sub-account (117.1)
   belongs to its parent (117).
   References no chart confirms are left out and listed in
-  ``package_data/fercN/unconfirmed_accounts.json``.
+  `package_data/fercN/unconfirmed_accounts.json`.
 
 The previously compiled files are never an input: the output depends only on the sources
 above, so stale content cannot survive a recompile.
-In ``schedule_text.json``, ``extra_dbf_tables`` and ``extra_xbrl_tables`` place tables
-whose names do not say which schedule they belong to, ``extra_accounts`` adds references
-the form text does not cite, ``extra_pudl_tables`` adds PUDL tables whose names have no
-schedule number, ``derived_pudl_tables`` lists PUDL tables that combine the schedule with
-others, ``exclude_accounts`` (account -> reason) removes one, and
-``other_form_accounts`` (form -> accounts) assigns references to another form's chart.
+In `schedule_text.json`, `extra_dbf_tables` and `extra_xbrl_tables` place tables
+whose names do not say which schedule they belong to, `extra_accounts` adds references
+the form text does not cite, `extra_pudl_tables` adds PUDL tables whose names have no
+schedule number, `derived_pudl_tables` lists PUDL tables that combine the schedule with
+others, `exclude_accounts` (account -> reason) removes one, and
+`other_form_accounts` (form -> accounts) assigns references to another form's chart.
 """
 
 import json
@@ -96,9 +96,9 @@ def roman_to_int(s: str) -> int:
 
 
 def latest_blank_form(pudl_repo: Path, form: str, stem: str | None = None) -> Path:
-    """Return the most recent HTML blank form for ``form`` (e.g. "ferc1").
+    """Return the most recent HTML blank form for `form` (e.g. "ferc1").
 
-    ``stem`` is the start of the file name, if it is not ``<form>_blank``.
+    `stem` is the start of the file name, if it is not `<form>_blank`.
     """
     return blank_form_editions(pudl_repo, form, stem)[0]
 
@@ -108,7 +108,7 @@ def blank_form_editions(
 ) -> list[Path]:
     """Return every HTML edition of a blank form, latest first.
 
-    Takes the same arguments as :func:`latest_blank_form`.
+    Takes the same arguments as [`latest_blank_form`][].
     """
     stem = stem or f"{form}_blank"
     files = sorted((pudl_repo / "docs/data_sources" / form).glob(f"{stem}_*.html"))
@@ -118,7 +118,7 @@ def blank_form_editions(
 
 
 def normalize_page(page: str) -> str:
-    """Strip leading zeros from a page reference: ``001`` -> ``1``, ``230a`` unchanged."""
+    """Strip leading zeros from a page reference: `001` -> `1`, `230a` unchanged."""
     m = re.match(r"^(\d+)(\.\d+)?([a-z])?$", page)
     return str(int(m.group(1))) + (m.group(2) or "") + (m.group(3) or "") if m else page
 
@@ -211,16 +211,16 @@ def parse_ferc714_form(path: Path) -> dict[str, dict]:
 
 
 def range_token(lo: str, hi: str) -> str:
-    """Return ``"lo-hi"`` for an ascending range, else the two endpoints' ``lo``.
+    """Return `"lo-hi"` for an ascending range, else the two endpoints' `lo`.
 
-    Ranges are kept as written; ``resolve_refs`` expands them against a chart so that
+    Ranges are kept as written; `resolve_refs` expands them against a chart so that
     numbers the chart does not have (a gap in 480-495) are never invented.
     """
     return f"{lo}-{hi}" if account_sort_key(lo) < account_sort_key(hi) else lo
 
 
 def read_account_list(text: str, number: str) -> set[str]:
-    """Read the accounts and ranges in a list such as ``"101 thru 106, and 114"``.
+    """Read the accounts and ranges in a list such as `"101 thru 106, and 114"`.
 
     Args:
         text: A list of account numbers.
@@ -247,7 +247,7 @@ def read_account_list(text: str, number: str) -> set[str]:
 def extract_accounts(text: str, min_digits: int = 3) -> set[str]:
     """Extract FERC account references from schedule text.
 
-    Ranges (``Accounts 101-106``) come back as ``"101-106"`` tokens, not as every number
+    Ranges (`Accounts 101-106`) come back as `"101-106"` tokens, not as every number
     in between.
 
     Handles "Account 182.3", "Accounts 101-106", "Account Nos. 540 and 541",
@@ -281,7 +281,7 @@ FERC60_CELL_MIN = {"303": 400}  # line numbers 101-136 collide with account numb
 
 
 def extract_cell_accounts(text: str, page: str) -> set[str]:
-    """Return accounts that appear as standalone cells (e.g. ``403-403.1``)."""
+    """Return accounts that appear as standalone cells (e.g. `403-403.1`)."""
     text = re.sub(r"\|\s*Page\s*\|\s*\d+[a-z]?\s*$", "", text)
     out: set[str] = set()
     prev = ""
@@ -312,10 +312,10 @@ RANGE_RE = re.compile(r"\d+(?:\.\d+)?-\d+(?:\.\d+)?")
 
 
 class Chart:
-    """One form's chart of accounts, read from ``fercN/accounts.json``."""
+    """One form's chart of accounts, read from `fercN/accounts.json`."""
 
     def __init__(self, records: list[dict]) -> None:
-        """Index the accounts, ranges, and parents in ``records``."""
+        """Index the accounts, ranges, and parents in `records`."""
         self.accounts = {r["account"] for r in records}
         # Form 60 records such as "500-598" mean "use another form's accounts".
         self.uses = {
@@ -326,7 +326,7 @@ class Chart:
         ]
 
     def members(self, token: str) -> list[str]:
-        """Return the chart's accounts inside range ``token`` (sub-accounts included)."""
+        """Return the chart's accounts inside range `token` (sub-accounts included)."""
         lo, hi = token.split("-")
         lo_key = account_sort_key(lo)
         # An end with no sub-account includes all of its sub-accounts.
@@ -339,10 +339,10 @@ def schedule_accounts(
 ) -> tuple[list[str], dict[str, list[str]], list[str]]:
     """Combine the references found in a schedule with its hand-written overrides.
 
-    ``extra_accounts`` adds references the form text does not cite, ``exclude_accounts``
-    (account -> reason) removes them, and ``other_form_accounts`` (form -> accounts)
+    `extra_accounts` adds references the form text does not cite, `exclude_accounts`
+    (account -> reason) removes them, and `other_form_accounts` (form -> accounts)
     assigns references to another form's chart when the text alone cannot tell.
-    Returns ``(own, other_form, unconfirmed)``, where ``unconfirmed`` holds the
+    Returns `(own, other_form, unconfirmed)`, where `unconfirmed` holds the
     references that resolve in no chart.
     """
     excluded = set(new_text.get("exclude_accounts", {}))
@@ -389,13 +389,13 @@ def resolve_refs(
     """Classify account references as this form's, another form's, or unconfirmed.
 
     A single account resolves in the form's own chart first, otherwise in every chart the
-    form can cite (``CITES``) that has it.
-    A range resolves to the chart accounts inside it (``489`` covers ``489.1``-``489.4``;
+    form can cite (`CITES`) that has it.
+    A range resolves to the chart accounts inside it (`489` covers `489.1`-`489.4`;
     numbers the chart lacks are not invented), in the form's own chart or, if that has
     none, in the first other chart that does.
-    A Form 60 range record (``500-598``) is kept as written and its members in the form
+    A Form 60 range record (`500-598`) is kept as written and its members in the form
     it points to are added to that form's list.
-    Returns ``(own, other_form, unconfirmed)``.
+    Returns `(own, other_form, unconfirmed)`.
     """
     own: set[str] = set()
     other: dict[str, set[str]] = defaultdict(set)
@@ -452,19 +452,19 @@ def raw_tables(output: Path, form: str, data_format: str) -> set[str]:
 def xbrl_schedule_key(name: str, known: set[str]) -> str | None:
     """Return the schedule key for an XBRL table name (Forms 1, 2, 6).
 
-    The schedule number is the trailing number before ``_duration``/``_instant``
-    (ignoring Form 2's monthly ``_m1``..``_m3`` suffixes), optionally followed by a
-    letter (``401a``, ``600a``, ``230b``).
+    The schedule number is the trailing number before `_duration`/`_instant`
+    (ignoring Form 2's monthly `_m1`..`_m3` suffixes), optionally followed by a
+    letter (`401a`, `600a`, `230b`).
     Keys with a letter suffix are used only if the schedule already exists as such,
     or no plain-number schedule exists.
-    Tables whose names mislead are placed by ``extra_xbrl_tables`` in the text file.
+    Tables whose names mislead are placed by `extra_xbrl_tables` in the text file.
     """
     base = re.sub(r"_(?:duration|instant)$", "", name)
     base = re.sub(r"_m[123]$", "", base)
     m = re.search(r"_(\d+)([a-z]?)$", base)
     if not m:
         return None
-    if m.group(1) == "1" and re.search(r"_\d+_1$", base):  # compound ``_N_1``
+    if m.group(1) == "1" and re.search(r"_\d+_1$", base):  # compound `_N_1`
         m = re.search(r"_(\d+)_1$", base)
         assert m is not None
         return str(int(m.group(1)))
@@ -479,12 +479,12 @@ def xbrl_schedule_key(name: str, known: set[str]) -> str | None:
 def pudl_tables_by_schedule(
     form: str, text: dict[str, dict], known: set[str]
 ) -> dict[str, set[str]]:
-    """Map schedule -> PUDL tables that hold its data, by ``_schedNNN`` name or by hand."""
+    """Map schedule -> PUDL tables that hold its data, by `_schedNNN` name or by hand."""
     names = {r.name for r in PUDL_PACKAGE.resources}
     by_schedule: dict[str, set[str]] = defaultdict(set)
     for name in names:
         if m := re.match(rf"(?:core|out)_{form}__.*_sched(\d+[a-z]?)$", name):
-            # ``..._sched401`` tables belong to page 401a when 401 itself is not a page.
+            # `..._sched401` tables belong to page 401a when 401 itself is not a page.
             num = m.group(1)
             key = num if num in known or num + "a" not in known else num + "a"
             by_schedule[key].add(name)
@@ -494,7 +494,7 @@ def pudl_tables_by_schedule(
 
 
 def sort_schedules(keys: list[str]) -> list[str]:
-    """Sort schedule keys numerically then alphabetically (``122`` < ``122a``)."""
+    """Sort schedule keys numerically then alphabetically (`122` < `122a`)."""
 
     def k(s: str) -> tuple[int, str]:
         m = re.match(r"(\d+)(.*)", s)
@@ -506,15 +506,15 @@ def sort_schedules(keys: list[str]) -> list[str]:
 def dbf_schedule_key(table: str, known: set[str]) -> str | None:
     """Return the page a Form 1 or 2 DBF table name embeds, if it is a known schedule.
 
-    ``f2_204_gas_plant`` belongs to page 204. Most DBF names carry no page number, so
-    those tables are placed by ``extra_dbf_tables`` in the text file.
+    `f2_204_gas_plant` belongs to page 204. Most DBF names carry no page number, so
+    those tables are placed by `extra_dbf_tables` in the text file.
     """
     m = re.match(r"^f[12]a?_(\d+[a-z]?)_", table)
     return m.group(1) if m and m.group(1) in known else None
 
 
 def hand_placed(text: dict[str, dict], field: str, available: set[str]) -> dict:
-    """Return schedule -> tables placed by hand in ``field`` of the text file.
+    """Return schedule -> tables placed by hand in `field` of the text file.
 
     Raises:
         ValueError: if a placed table is not in the raw database, so a misspelled or
@@ -527,7 +527,7 @@ def hand_placed(text: dict[str, dict], field: str, available: set[str]) -> dict:
 
 
 # DBF tables that hold no schedule's data: the filing software's own structure, and
-# footnotes, which can be on any schedule. ``_s0_`` tables are also its own structure.
+# footnotes, which can be on any schedule. `_s0_` tables are also its own structure.
 UNSCHEDULED_DBF_TABLES = {
     "ferc1": {
         "f1_audit_log", "f1_codes_val", "f1_col_lit_tbl", "f1_email", "f1_footnote_tbl",
@@ -554,7 +554,7 @@ def dbf_tables_by_schedule(
 
 
 def unplaced_tables(names: set[str], schedules: list[dict]) -> list[str]:
-    """Return the raw tables in ``names`` that are on none of ``schedules``.
+    """Return the raw tables in `names` that are on none of `schedules`.
 
     DBF tables that are known to hold no schedule's data are left out.
     """
@@ -601,7 +601,7 @@ def blank_forms(pudl_repo: Path, form_num: str) -> list[Path]:
 
 
 def older_blank_forms(pudl_repo: Path, form_num: str) -> list[Path]:
-    """Return the HTML editions that the ones in :func:`blank_forms` replaced."""
+    """Return the HTML editions that the ones in [`blank_forms`][] replaced."""
     form = f"ferc{form_num}"
     paths = blank_form_editions(pudl_repo, form)[1:]
     if form_num in QUARTERLY_FORMS:
@@ -668,7 +668,7 @@ def schedule_record(
     tables: dict[str, list[str]],
     accounts: tuple[list[str], dict[str, list[str]]] = ([], {}),
 ) -> dict:
-    """Assemble one output record. ``entry`` is the schedule's hand-written text."""
+    """Assemble one output record. `entry` is the schedule's hand-written text."""
     return {
         "schedule": entry.get("roman_numeral", schedule),
         "page": page,
@@ -808,7 +808,7 @@ def build_ferc60(
 
 
 def build_ferc714(pudl_repo: Path, output: Path) -> list[dict]:
-    """Build Form 714 (XBRL only), keyed by ``<part>_<schedule>`` like its tables."""
+    """Build Form 714 (XBRL only), keyed by `<part>_<schedule>` like its tables."""
     text = load_text("714")
     form_text = parse_ferc714_form(latest_blank_form(pudl_repo, "ferc714"))
     xbrl_by: dict[str, list[str]] = defaultdict(list)
@@ -836,7 +836,7 @@ def build_ferc714(pudl_repo: Path, output: Path) -> list[dict]:
 
 
 def raw_data_dois(output: Path, form: str) -> dict[str, str]:
-    """Return the Zenodo DOI each raw database in ``output`` was extracted from."""
+    """Return the Zenodo DOI each raw database in `output` was extracted from."""
     dois = {}
     for data_format in ("dbf", "xbrl"):
         if form == "ferc714" and data_format == "dbf":
@@ -848,7 +848,7 @@ def raw_data_dois(output: Path, form: str) -> dict[str, str]:
 
 
 def write_json(path: Path, data: dict) -> None:
-    """Write JSON with ``indent=2`` and ASCII escapes."""
+    """Write JSON with `indent=2` and ASCII escapes."""
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
@@ -857,15 +857,15 @@ def compile_schedules(
     out_dir: Path | None = None,
     accounts_dir: Path | None = None,
 ) -> None:
-    """Compile ``schedules.json`` and ``unconfirmed_accounts.json`` for each form.
+    """Compile `schedules.json` and `unconfirmed_accounts.json` for each form.
 
     Args:
-        forms: FERC form numbers to compile (``"1"``, ``"2"``, ``"6"``, ``"60"``,
-            ``"714"``).
-        out_dir: Directory containing the ``fercN`` subdirectories to write.
-            Defaults to ``package_data``.
-        accounts_dir: Directory containing the compiled ``fercN/accounts.json`` files.
-            Defaults to ``package_data``.
+        forms: FERC form numbers to compile (`"1"`, `"2"`, `"6"`, `"60"`,
+            `"714"`).
+        out_dir: Directory containing the `fercN` subdirectories to write.
+            Defaults to `package_data`.
+        accounts_dir: Directory containing the compiled `fercN/accounts.json` files.
+            Defaults to `package_data`.
 
     Raises:
         ValueError: if a raw table is on no schedule, so that a new or renamed table

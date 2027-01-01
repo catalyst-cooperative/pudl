@@ -469,7 +469,7 @@ _STAGING_FIELD_METADATA: dict[str, dict[str, Any]] = {
         "type": "number",
         "description": (
             "Real electricity price per MWh, standardized to "
-            "the year before the ``report_year``."
+            "the year before the `report_year`."
         ),
         "unit": "USD/MWh",
     },

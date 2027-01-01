@@ -41,7 +41,7 @@ class Extractor(CsvExtractor):
     def process_raw(
         self, df: pd.DataFrame, page: str, **partition: PartitionSelection
     ) -> pd.DataFrame:
-        """Rename columns using ``any_year`` partition."""
+        """Rename columns using `any_year` partition."""
         return df.rename(
             columns=self._metadata.get_column_map(page=page, year="any_year")
         )

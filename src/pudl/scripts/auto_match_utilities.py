@@ -168,12 +168,12 @@ def assign_new_utility_ids(
     Records that already have a PUDL ID keep it.
 
     Args:
-        updates_df: The new matches. Must have ``utility_id_pudl`` (blank for records
-            that need a new ID) and ``cleaned_utility_name`` columns.
+        updates_df: The new matches. Must have `utility_id_pudl` (blank for records
+            that need a new ID) and `cleaned_utility_name` columns.
         existing_pudl_ids: The PUDL utility IDs that are already in use.
 
     Returns:
-        A copy of ``updates_df`` with ``utility_id_pudl`` filled in.
+        A copy of `updates_df` with `utility_id_pudl` filled in.
 
     Raises:
         AssertionError: If any newly allocated ID is already in use.
@@ -207,6 +207,7 @@ def add_new_matches_to_dataframe(
 
     We add new matches and assign them new PUDL utility IDs, following one of the
     following scenarios:
+
     1) If the PUDL utility ID already exists in another match, we keep that utility ID
     to avoid splitting up existing sets of matches.
     2) If the PUDL utility ID doesn't show up anywhere else (i.e., this record was

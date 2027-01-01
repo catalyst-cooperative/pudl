@@ -695,7 +695,7 @@ def test_nullify_outliers(series, expected, params):
 
 
 def test_nullify_outliers_does_not_mutate_numeric_input():
-    """``pd.to_numeric`` returns already-numeric input as-is; don't modify it."""
+    """`pd.to_numeric` returns already-numeric input as-is; don't modify it."""
     col = pd.Series([1.0, 5.0, 100.0])
     original = col.copy()
     out = nullify_outliers(col, params=ValidRange(lower_bound=0, upper_bound=10))
@@ -1085,11 +1085,11 @@ def test_drop_invalid_rows(df, expected, params):
     ],
 )
 def test_drop_invalid_rows_value_matching(x, invalid_values, dropna, kept):
-    """A value is invalid only if it is found in ``invalid_values``, or is null.
+    """A value is invalid only if it is found in `invalid_values`, or is null.
 
     Matching should not depend on incidental equality or hashing quirks between
-    different types (e.g. ``False == 0``). ``0`` and ``0.0`` are the same value, and
-    when ``dropna`` is True any NA-like value (``pd.NA``, ``np.nan``, ``None``) is
+    different types (e.g. `False == 0`). `0` and `0.0` are the same value, and
+    when `dropna` is True any NA-like value (`pd.NA`, `np.nan`, `None`) is
     invalid. Rows are dropped only when all checked columns are invalid.
     """
     df = pd.DataFrame({"id": range(1, len(x) + 1), "x": x})
@@ -1116,7 +1116,7 @@ def test_drop_invalid_rows_requires_all_columns_invalid():
 
 
 def test_drop_invalid_rows_dropna_false_keeps_null_rows():
-    """Rows containing only nulls are kept when ``dropna`` is False."""
+    """Rows containing only nulls are kept when `dropna` is False."""
     df = pd.DataFrame({"id": [1, 2, 3], "a": [0, pd.NA, 1], "b": [0, np.nan, 2]})
     params = InvalidRows(
         invalid_values=[0], dropna=False, required_valid_cols=["a", "b"]
@@ -1364,7 +1364,7 @@ def test_enforce_snake_case():
 
 
 def test_strip_non_numeric():
-    """Test whether ``strip_non_numeric_values`` converts messy strings properly."""
+    """Test whether `strip_non_numeric_values` converts messy strings properly."""
     col = pd.Series(
         [
             " FERC Lic. Proj. No. 2175",
@@ -1407,7 +1407,7 @@ def test_strip_non_numeric():
 
 
 def test_null_strip_non_numeric_values():
-    """Test whether :func:``strip_non_numeric_values`` nulls non-numeric values."""
+    """Test whether `strip_non_numeric_values` nulls non-numeric values."""
     col = pd.Series([" FERC Lic. Proj. No.", "N/A", pd.NA, np.nan, "BAD"])
     out_col = strip_non_numeric_values(col)
     if not out_col.isnull().all():

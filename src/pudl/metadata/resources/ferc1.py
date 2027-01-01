@@ -14,8 +14,8 @@ PLANT_AGGREGATION_HAZARD = {
 }
 
 PLANT_PRIMARY_KEY_TEXT = (
-    "The best approximation for primary keys for this table would be: ``report_year``, ``utility_id_ferc1``, ``plant_name_ferc1``. "
-    "FERC does not publish plant IDs. The main identifying column is ``plant_name_ferc1`` "
+    "The best approximation for primary keys for this table would be: `report_year`, `utility_id_ferc1`, `plant_name_ferc1`. "
+    "FERC does not publish plant IDs. The main identifying column is `plant_name_ferc1` "
     "but that is a free-form string field and there are duplicate records."
 )
 DETAILED_ACCOUNTING_TABLES_WARNING = {
@@ -202,7 +202,7 @@ any cleaning mechanisms in place to account for this."""
         "usage_warnings": [
             {
                 "type": "custom",
-                "description": "The ``fuel_type_code_pudl`` is inferred from a free-form string field.",
+                "description": "The `fuel_type_code_pudl` is inferred from a free-form string field.",
             }
         ],
         "additional_details_text": (
@@ -247,7 +247,7 @@ any cleaning mechanisms in place to account for this."""
         "usage_warnings": [
             {
                 "type": "custom",
-                "description": "The ``plant_type`` and ``construction_type`` are standardized into categorical values from free-form strings.",
+                "description": "The `plant_type` and `construction_type` are standardized into categorical values from free-form strings.",
             },
             PLANT_AGGREGATION_HAZARD,
         ],
@@ -276,7 +276,7 @@ any cleaning mechanisms in place to account for this."""
         "additional_details_text": (
             """As reported on FERC Form 1 Schedule 410 (pages 410-411)
 and extracted from the FERC Visual FoxPro and XBRL. See our
-``pudl.extract.ferc1.TABLE_NAME_MAP_FERC1`` for links to the raw tables.
+`pudl.extract.ferc1.TABLE_NAME_MAP_FERC1` for links to the raw tables.
 
 The raw version of this table is more like a digitized PDF than an actual data table.
 The rows contain lots of information in addition to what the columns might suggest.
@@ -313,7 +313,7 @@ columns."""
             "This table has data about inter-utility power purchases. This "
             "includes how much electricity was purchased, how much it cost, and who it was "
             "purchased from. Unfortunately the field describing which other utility the power was "
-            "being bought from (``seller_name``) is poorly standardized, making it difficult to "
+            "being bought from (`seller_name`) is poorly standardized, making it difficult to "
             "correlate with other data.\n\n"
             "Purchased Power is considered FERC Account 555 according to FERC's "
             "Uniform System of Accounts. Reported on pages 326-327 of FERC Form 1."
@@ -761,7 +761,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
     "core_pudl__assn_ferc1_pudl_plants": {
         "description": {
             "additional_summary_text": "FERC 1 plants and their manually assigned PUDL plant IDs.",
-            "additional_details_text": "FERC does not assign IDs to plants, so each FERC 1 plant is identified by a ``utility_id_ferc1`` and a ``plant_name_ferc1``.",
+            "additional_details_text": "FERC does not assign IDs to plants, so each FERC 1 plant is identified by a `utility_id_ferc1` and a `plant_name_ferc1`.",
         },
         "schema": {
             "fields": ["utility_id_ferc1", "plant_name_ferc1", "plant_id_pudl"],
@@ -1026,7 +1026,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
     "core_pudl__assn_ferc1_pudl_utilities": {
         "description": {
             "additional_summary_text": "PUDL utility IDs and PUDL-assigned FERC1 utility IDs.",
-            "additional_details_text": "This table maps two manually assigned utility IDs: a PUDL ID and a FERC1 ID. The PUDL IDs link EIA and FERC1 utilities. The PUDL FERC1 IDs link records from older DBF respondent IDs and new XBRL entity IDs via :ref:`core_pudl__assn_ferc1_dbf_pudl_utilities` and :ref:`core_pudl__assn_ferc1_xbrl_pudl_utilities` respectively. This table is generated from a table stored in the PUDL repository: src/package_data/glue/utility_id_pudl.csv",
+            "additional_details_text": "This table maps two manually assigned utility IDs: a PUDL ID and a FERC1 ID. The PUDL IDs link EIA and FERC1 utilities. The PUDL FERC1 IDs link records from older DBF respondent IDs and new XBRL entity IDs via `core_pudl__assn_ferc1_dbf_pudl_utilities` and `core_pudl__assn_ferc1_xbrl_pudl_utilities` respectively. This table is generated from a table stored in the PUDL repository: src/package_data/glue/utility_id_pudl.csv",
         },
         "schema": {
             "fields": ["utility_id_ferc1", "utility_name_ferc1", "utility_id_pudl"],
@@ -1039,7 +1039,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
     },
     "core_pudl__assn_ferc1_dbf_pudl_utilities": {
         "description": {
-            "additional_summary_text": "PUDL-assigned FERC1 utility IDs and the native FERC1 DBF utility IDs originally reported as ``respondent_id``.",
+            "additional_summary_text": "PUDL-assigned FERC1 utility IDs and the native FERC1 DBF utility IDs originally reported as `respondent_id`.",
         },
         "schema": {
             "fields": ["utility_id_ferc1", "utility_id_ferc1_dbf"],
@@ -1051,7 +1051,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
     },
     "core_pudl__assn_ferc1_xbrl_pudl_utilities": {
         "description": {
-            "additional_summary_text": "PUDL-assigned FERC1 utility IDs and the native FERC1 XBRL utility IDs originally reported as ``entity_id``.",
+            "additional_summary_text": "PUDL-assigned FERC1 utility IDs and the native FERC1 XBRL utility IDs originally reported as `entity_id`.",
         },
         "schema": {
             "fields": ["utility_id_ferc1", "utility_id_ferc1_xbrl"],
@@ -2144,10 +2144,10 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
             "usage_warnings": [DETAILED_ACCOUNTING_TABLES_WARNING],
             "additional_details_text": (
                 "This table is derived from four FERC Form 1 accounting tables with nested calculations:\n\n"
-                "* :ref:`core_ferc1__yearly_income_statements_sched114`\n"
-                "* :ref:`core_ferc1__yearly_depreciation_summary_sched336`\n"
-                "* :ref:`core_ferc1__yearly_operating_expenses_sched320`\n"
-                "* :ref:`core_ferc1__yearly_operating_revenues_sched300`\n\n"
+                "* `core_ferc1__yearly_income_statements_sched114`\n"
+                "* `core_ferc1__yearly_depreciation_summary_sched336`\n"
+                "* `core_ferc1__yearly_operating_expenses_sched320`\n"
+                "* `core_ferc1__yearly_operating_revenues_sched300`\n\n"
                 "We reconciled the nested calculations within these tables and then identified the "
                 "most granular data across the tables.\n"
                 "We applied slight modifications to two columns (utility_type & plant_function) "
@@ -2156,7 +2156,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "some `total` utility_type's into `electric`) or to condense similar categories "
                 "for easier analysis (i.e. creating a `hydraulic_production` plant_function by "
                 "combining `hydraulic_production_conventional` and `hydraulic_production_pumped_storage`).\n"
-                "See ``pudl.output.ferc1.Exploder`` for more details. This table was made entirely with "
+                "See `pudl.output.ferc1.Exploder` for more details. This table was made entirely with "
                 "support and direction from RMI."
             ),
         },
@@ -2201,7 +2201,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "some `total` utility_type's into `electric`) or to condense similar categories "
                 "for easier analysis (i.e. creating a `hydraulic_production` plant_function by "
                 "combining `hydraulic_production_conventional` and `hydraulic_production_pumped_storage`).\n"
-                "See ``pudl.output.ferc1.Exploder`` for more details. This table was made entirely with "
+                "See `pudl.output.ferc1.Exploder` for more details. This table was made entirely with "
                 "support and direction from RMI."
             ),
         },
@@ -2246,7 +2246,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "some `total` utility_type's into `electric`) or to condense similar categories "
                 "for easier analysis (i.e. creating a `hydraulic_production` plant_function by "
                 "combining `hydraulic_production_conventional` and `hydraulic_production_pumped_storage`).\n"
-                "See ``pudl.output.ferc1.Exploder`` for more details. This table was made entirely with "
+                "See `pudl.output.ferc1.Exploder` for more details. This table was made entirely with "
                 "support and direction from RMI."
             ),
         },
@@ -2282,10 +2282,10 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "We reconciled these nested calculations and then identified the most "
                 "granular data across the tables.\n"
                 "Here are the three direct upstream inputs - the two "
-                "``detailed`` tables have several ``core_ferc1`` inputs each:\n\n"
-                "* :ref:`out_ferc1__yearly_detailed_balance_sheet_assets`\n"
-                "* :ref:`out_ferc1__yearly_detailed_balance_sheet_liabilities`\n"
-                "* :ref:`core_ferc1__yearly_operating_expenses_sched320`\n\n"
+                "`detailed` tables have several `core_ferc1` inputs each:\n\n"
+                "* `out_ferc1__yearly_detailed_balance_sheet_assets`\n"
+                "* `out_ferc1__yearly_detailed_balance_sheet_liabilities`\n"
+                "* `core_ferc1__yearly_operating_expenses_sched320`\n\n"
                 "We applied slight modifications to three columns (utility_type, plant_function & "
                 "plant_status) as compared to the originally reported values in our core tables. "
                 "The modifications were applied to either provide more specificity (i.e. we converted "
@@ -2295,7 +2295,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "Note that in the 2025 taxonomy, additional plant functions (solar, wind, energy storage, "
                 "other renewables) were added - these plant functions have not been retroactively applied "
                 "to prior taxonomies, and will appear under 'other_production' in prior years. "
-                "See ``pudl.output.ferc1.Exploder`` for more details. This table was made entirely with "
+                "See `pudl.output.ferc1.Exploder` for more details. This table was made entirely with "
                 "support and direction from RMI."
             ),
         },
@@ -2327,10 +2327,10 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
         "field_namespace": "ferc1",
     },
 }
-"""FERC Form 1 resource attributes by PUDL identifier (``resource.name``).
+"""FERC Form 1 resource attributes by PUDL identifier (`resource.name`).
 
 Keys are in alphabetical order.
 
-See :func:`pudl.metadata.helpers.build_foreign_keys` for the expected format of
-``foreign_key_rules``.
+See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
+`foreign_key_rules`.
 """

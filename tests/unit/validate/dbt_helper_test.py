@@ -86,11 +86,11 @@ def with_name(mock, name):
 
 @pytest.fixture
 def fake_dbt_source(mocker):
-    """Pretend every table belongs to the ``pudl`` dbt source.
+    """Pretend every table belongs to the `pudl` dbt source.
 
-    ``insert_data_source`` looks the table up in the real PUDL metadata to find
+    `insert_data_source` looks the table up in the real PUDL metadata to find
     which dbt source it belongs to, but many of these tests use made-up table
-    names that aren't in ``RESOURCE_METADATA``.
+    names that aren't in `RESOURCE_METADATA`.
     """
     resource = mocker.Mock()
     resource.dbt_source = "pudl"

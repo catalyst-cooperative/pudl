@@ -250,9 +250,9 @@ def _assign_cols_from_patterns(
     """Add new columns based on regex patterns within an existing column.
 
     Args:
-        df: the dataframe with ``pattern_col``
+        df: the dataframe with `pattern_col`
         col_patterns: dictionary with new column name (keys) and the regex
-            pattern found within ``pattern_col`` to extract into the new
+            pattern found within `pattern_col` to extract into the new
             column (values)
         pattern_col: name of column to extract the patterns from.
     """
@@ -454,10 +454,11 @@ def core_phmsagas__yearly_distribution_operators(
     * Standardize phone and fax numbers.
 
     Args:
-        raw_phmsagas__yearly_distribution: The raw ``raw_phmsagas__yearly_distribution`` dataframe.
+        _core_phmsagas__yearly_distribution: The cleaned distribution data that this
+            table is derived from.
 
     Returns:
-        Transformed ``core_phmsagas__yearly_distribution_operators`` dataframe.
+        Transformed `core_phmsagas__yearly_distribution_operators` dataframe.
 
     """
     df = _core_phmsagas__yearly_distribution.loc[
@@ -549,8 +550,8 @@ def _core_phmsagas__yearly_distribution_by_material_and_size(
 
     This table represents the bulk of the wide raw columns, which means it ends up being
     nearly 8 million records. This transform includes the standard
-    ``_melt_merge_main_services`` as well as adding in a column describing the "other"
-    material type (``main_other_material_detail``).
+    `_melt_merge_main_services` as well as adding in a column describing the "other"
+    material type (`main_other_material_detail`).
 
     This table takes by far the longest to generate because of how large it is.
     """

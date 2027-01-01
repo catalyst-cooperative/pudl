@@ -102,7 +102,8 @@ class EpaMatsPartition(EpaCemsPartition):
     """Represents a MATS partition identifying a unique quarterly resource file.
 
     Inherits the year_quarter validation, year/quarter properties, and datastore
-    filters from :class:`EpaCemsPartition`; only the CSV filename differs.
+    filters from [`EpaCemsPartition`][pudl.extract.epacems.EpaCemsPartition]; only the
+    CSV filename differs.
     """
 
     def get_quarterly_file(self) -> Path:
@@ -115,7 +116,8 @@ class EpaMatsDatastore(EpaCemsDatastore):
 
     MATS resources are identified by a year and a quarter. Each year's data is in
     a zip file containing 4 quarterly CSV files. Inherits the zip-reading and
-    column-renaming logic from :class:`EpaCemsDatastore`; only the dataset name,
+    column-renaming logic from
+    [`EpaCemsDatastore`][pudl.extract.epacems.EpaCemsDatastore]; only the dataset name,
     column mapping, and dtypes differ.
     """
 

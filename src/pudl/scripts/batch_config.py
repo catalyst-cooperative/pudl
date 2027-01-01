@@ -8,12 +8,12 @@
 """Generate a Google Batch Job configuration file.
 
 This runs on bare GitHub Actions runners, without the full pixi/pudl environment -- the
-inline script metadata above lets ``uv run`` install just the handful of dependencies
-this script actually needs (stdlib plus ``click``) into an ephemeral environment, rather
+inline script metadata above lets `uv run` install just the handful of dependencies
+this script actually needs (stdlib plus `click`) into an ephemeral environment, rather
 than requiring a full pudl install first.
 
-The ``--container-*`` flags are named after their equivalents in ``gcloud compute
-instances update-container``.
+The `--container-*` flags are named after their equivalents in `gcloud compute
+instances update-container`.
 """
 
 import json
@@ -48,10 +48,10 @@ def _parse_container_env(container_env: tuple[str, ...]) -> dict[str, str]:
 
 
 def _lookup_machine_spec(machine_type: str) -> tuple[int, int]:
-    """Return ``(cpuMilli, memoryMib)`` for a real GCE machine type, via ``gcloud``.
+    """Return `(cpuMilli, memoryMib)` for a real GCE machine type, via `gcloud`.
 
-    Batch's ``computeResource.cpuMilli``/``memoryMib`` default to 2000/2000 (2 vCPU, 2
-    GB) if left unset -- regardless of the machine type pinned in ``allocationPolicy``.
+    Batch's `computeResource.cpuMilli`/`memoryMib` default to 2000/2000 (2 vCPU, 2
+    GB) if left unset -- regardless of the machine type pinned in `allocationPolicy`.
     This looks up the real values and fills them in so the job doesn't lie about the
     resources it has available.
     """

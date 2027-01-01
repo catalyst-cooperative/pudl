@@ -16,7 +16,7 @@ for module_info in pkgutil.iter_modules(__path__):
 FOREIGN_KEYS: dict[str, list[dict]] = build_foreign_keys(RESOURCE_METADATA)
 """Generated foreign key constraints by resource name.
 
-See :func:`pudl.metadata.helpers.build_foreign_keys`.
+See `pudl.metadata.helpers.build_foreign_keys`.
 """
 
 
@@ -37,7 +37,7 @@ class RusEntity(StrEnum):
 
 
 type HarvestableEntity = EiaEntity | RusEntity
-"""An entity that can be harvested, which is a key of :data:`ENTITIES`."""
+"""An entity that can be harvested, which is a key of [`ENTITIES`][]."""
 
 
 class EntitySpec(TypedDict):
@@ -381,13 +381,14 @@ columns.
 The order of the entities matters. Plants must be harvested before utilities, since
 plant location must be removed before the utility locations are harvested.
 
-``mapped_schemas`` allows for harvesting an entity ID / value relationship
-from multiple columns in the same input dataframe. Each item in ``mapped_schemas`` is a
+`mapped_schemas` allows for harvesting an entity ID / value relationship
+from multiple columns in the same input dataframe. Each item in `mapped_schemas` is a
 dictionary mapping column names in one of the cleaned tables to the standard column names
 for that entity.  This is useful if a table has entities that should be harvested,
-but whose column names don't have the same name as those in the ``id_cols``, ``static_cols``,
-or ``annual_cols`` list. For example, in the ownership table the owner and operator utility
-columns map to different column names in the other tables, i.e. "owner_utility_id_eia": "utility_id_eia".
-In the harvesting process, a copy of the clean dataframe is made, and these columns are
-renamed so the relationship can be harvested and added to the normalized entity tables.
+but whose column names don't have the same name as those in the `id_cols`,
+`static_cols`, or `annual_cols` list. For example, in the ownership table the owner and
+operator utility columns map to different column names in the other tables, i.e.
+"owner_utility_id_eia": "utility_id_eia". In the harvesting process, a copy of the clean
+dataframe is made, and these columns are renamed so the relationship can be harvested
+and added to the normalized entity tables.
 """

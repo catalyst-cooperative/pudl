@@ -37,7 +37,7 @@ class FercForm(Enum):
     FORM714 = 714
 
     def __str__(self):
-        """Format this as ``fercX``, the way we use it everywhere else."""
+        """Format this as `fercX`, the way we use it everywhere else."""
         return f"ferc{self.value}"
 
 
@@ -100,7 +100,7 @@ class GenericDataConfig(FrozenBaseModel):
 
         Convert a list of partitions into a list of dictionaries of partitions. This is
         intended to be used to store partitions in a format that is easy to use with
-        :meth:`pandas.json_normalize`.
+        [`pandas.json_normalize`][].
         """
         partitions: list[dict[str, str]] = []
         for part_name in ["year_quarters", "years", "year_months"]:
@@ -199,7 +199,7 @@ class PhmsaGasDataConfig(GenericDataConfig):
     def extraction_years(self) -> list[int]:
         """The list of years to extract.
 
-        These are different from the standard :attr:`years` because
+        These are different from the standard [`years`][] because
         the oldest years (1970 - 1989) are published with multiple years
         in each tab. Instead of running the extraction step on each year
         and filtering on the year from each tab, we extract the whole tab
@@ -545,13 +545,14 @@ class EiaDataConfig(FrozenBaseModel):
         """Make sure the dependencies between the eia datasets are satisfied.
 
         Dependencies:
+
         * eia923 requires eia860 for harvesting purposes.
 
         Args:
-            values (Dict[str, BaseModel]): dataset data configuration.
+            data: dataset data configuration.
 
         Returns:
-            values (Dict[str, BaseModel]): dataset data configuration.
+            The updated dataset data configuration.
         """
         if not data.get("eia923") and data.get("eia860"):
             data["eia923"] = Eia923DataConfig(years=data["eia860"].years)
@@ -671,10 +672,10 @@ class PudlDataConfig(FrozenBaseModel):
         """Add glue data configuration if ferc1 and eia data are both requested.
 
         Args:
-            values (Dict[str, BaseModel]): PUDL data configuration.
+            data: PUDL data configuration.
 
         Returns:
-            values (Dict[str, BaseModel]): PUDL data configuration.
+            The updated PUDL data configuration.
         """
         ferc1 = bool(data.get("ferc1"))
         eia = bool(data.get("eia"))
@@ -690,6 +691,7 @@ class PudlDataConfig(FrozenBaseModel):
         """Compile a table of dataset information.
 
         There are three places we can look for information about a dataset:
+
         * the datastore (for DOIs, working partitions, etc)
         * the PUDL data configuration (for partitions that are used in the ETL)
         * the DataSource info (which is stored within the PUDL data configuration)
@@ -749,9 +751,9 @@ class PudlDataConfig(FrozenBaseModel):
 class FercDbfToSqliteDataConfig(GenericDataConfig):
     """Base class for all FERC DBF-to-SQLite data config models.
 
-    Declares the ``years`` and ``refyear`` attributes shared by every FERC DBF
-    form so that :class:`~pudl.extract.dbf.FercDbfExtractor` can be typed
-    against this base rather than the looser :class:`GenericDataConfig`.
+    Declares the `years` and `refyear` attributes shared by every FERC DBF
+    form so that [`FercDbfExtractor`][pudl.extract.dbf.FercDbfExtractor] can be typed
+    against this base rather than the looser [`GenericDataConfig`][].
     """
 
     years: list[int] = []
@@ -903,9 +905,9 @@ class FercToSqliteDataConfig(BaseSettings):
     def get_data_config(
         self, dataset: str | FercForm, data_format: Literal["dbf", "xbrl"]
     ) -> FercGenericXbrlToSqliteDataConfig | FercDbfToSqliteDataConfig | None:
-        """Look up extraction settings by dataset (``fercX``) and data format (``dbf`` or ``xbrl``).
+        """Look up extraction settings by dataset (`fercX`) and data format (`dbf` or `xbrl`).
 
-        Returns ``None`` if the dataset/format combination is not configured.
+        Returns `None` if the dataset/format combination is not configured.
         """
         key = f"{dataset}_{data_format}"
         return dict(self).get(key)
@@ -913,7 +915,7 @@ class FercToSqliteDataConfig(BaseSettings):
     def get_dataset_years(
         self, dataset: str | FercForm, data_format: Literal["dbf", "xbrl"]
     ) -> list[int]:
-        """Look up extraction *years* by dataset (``fercX``) and data format (``dbf`` or ``xbrl``).
+        """Look up extraction *years* by dataset (`fercX`) and data format (`dbf` or `xbrl`).
 
         Raises:
             ValueError: if the dataset/format combination is not configured.
@@ -943,7 +945,7 @@ class GlobalDataConfig(BaseSettings):
 
         Args:
             path: Path to a YAML file. Relative paths are resolved against the
-                current working directory and ``~`` is expanded.
+                current working directory and `~` is expanded.
 
         Returns:
             A GlobalDataConfig object.

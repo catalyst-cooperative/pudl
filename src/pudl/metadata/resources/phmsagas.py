@@ -17,7 +17,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
             "additional_source_text": "(Part B - System Description / Section 4)",
             "additional_details_text": (
                 "PHMSA indicated that some operators may have reported negative "
-                "``mains_miles`` or ``services`` values to reconcile totals across "
+                "`mains_miles` or `services` values to reconcile totals across "
                 "Parts B1 and B4, but that negative values are not valid. These "
                 "negative values have been replaced with zero."
             ),

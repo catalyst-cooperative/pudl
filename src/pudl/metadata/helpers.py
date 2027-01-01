@@ -35,7 +35,7 @@ def format_errors(
         >>> e = format_errors('bad', 'worse', pydantic=True)
         >>> print(e)
         * bad
-          * worse
+            * worse
     """
     title = f"{title}\n" if title else ""
     messages = [f"* {e}" for e in errors if e]
@@ -64,7 +64,7 @@ def _parse_foreign_key_rule(rule: dict, name: str, key: list[str]) -> list[dict]
     """Parse foreign key rule from resource descriptor.
 
     Args:
-        meta: Resource descriptor.
+        rule: Foreign key rule from the resource descriptor.
         name: Resource name.
         key: Resource primary key.
 
@@ -134,7 +134,7 @@ def _traverse_foreign_key_tree(
     """Traverse foreign key tree.
 
     Args:
-        tree: Foreign key tree (see :func:`_build_foreign_key_tree`).
+        tree: Foreign key tree (see [`_build_foreign_key_tree`][]).
         name: Local resource name.
         fields: Local resource fields.
 
@@ -281,10 +281,10 @@ def expand_periodic_column_names(names: Iterable[str]) -> list[str]:
 
 """Aggregation functions.
 
-All take a :class:`pandas.Series` as input (and any optional keyword arguments).
+All take a [`pandas.Series`][] as input (and any optional keyword arguments).
 They may either return a single value (ideally of the same data type as the input),
-null (:obj:`numpy.nan`),
-or raise a :class:`AggregationError` if the input does not meet requirements.
+null ([`numpy.nan`][]),
+or raise a [`AggregationError`][] if the input does not meet requirements.
 """
 
 
@@ -303,13 +303,13 @@ def most_frequent(x: pd.Series) -> Any:
 
 
 def most_and_more_frequent(x: pd.Series, min_frequency: float | None = None) -> Any:
-    """Return the most frequent value if more frequent than ``min_frequency``.
+    """Return the most frequent value if more frequent than `min_frequency`.
 
     The minimum frequency ignores null values, so for example, `1` in `[1, 1, 1, nan]`
     has a frequency of 1.
 
     Raises:
-        AggregationError: if no value is more frequent than ``min_frequency``.
+        AggregationError: if no value is more frequent than `min_frequency`.
     """
     x = x.dropna()
     mode = x.mode()
@@ -353,7 +353,7 @@ def try_aggfunc(
 
     Args:
         func: Aggregate function.
-        raised: Whether :class:`AggregationError` errors are raised or returned.
+        raised: Whether [`AggregationError`][] errors are raised or returned.
         error: Error value, whose type and format depends on `raise`.
             Below, `x` is the original input and `e` is the original error.
 
@@ -431,24 +431,24 @@ def groupby_apply(
 
     Args:
         df: Dataframe to aggregate.
-        by: Columns names to use to group rows (see :meth:`pandas.DataFrame.groupby`).
+        by: Columns names to use to group rows (see [`pandas.DataFrame.groupby`][]).
         aggfuncs: Aggregation functions for columns not in `by`.
-        raised: Whether :class:`AggregationError` errors are raised or
-          replaced with :obj:`np.nan` and returned in an error report.
+        raised: Whether [`AggregationError`][] errors are raised or
+            replaced with `np.nan` and returned in an error report.
         error: A function with signature `f(x, e) -> Tuple[Any, Any]`,
-          where `x` is the original input and `e` is the original error,
-          used when `raised=False`.
-          The first and second value of the returned tuple are used as the
-          index and values, respectively,
-          of the :class:`pandas.Series` returned for each column.
-          By default, the first value is `x.name`
-          (the values of columns `by` for that row group),
-          and the second is the original error.
+            where `x` is the original input and `e` is the original error,
+            used when `raised=False`.
+            The first and second value of the returned tuple are used as the
+            index and values, respectively,
+            of the [`pandas.Series`][] returned for each column.
+            By default, the first value is `x.name`
+            (the values of columns `by` for that row group),
+            and the second is the original error.
 
     Returns:
         Aggregated dataframe with `by` columns set as the index and
         an error report with (if `raised=False`)
-        a :class:`pandas.Series` for each column where errors occurred.
+        a [`pandas.Series`][] for each column where errors occurred.
 
     Examples:
         >>> df = pd.DataFrame({'x': [0, 0, 1, 1], 'y': pd.Series([2, 2, 2, 3], dtype='Int64')})
@@ -515,18 +515,18 @@ def groupby_aggregate(
 ) -> tuple[pd.DataFrame, dict[Any, pd.Series]]:
     """Aggregate dataframe and capture errors (using aggregate).
 
-    Although faster than :func:`groupby_apply`, it has some limitations:
+    Although faster than [`groupby_apply`][], it has some limitations:
 
     * Raised errors cannot access the group index.
     * Aggregation functions must return a scalar (must 'reduce').
-      This is not a limitation with :meth:`pandas.Series.apply`.
+      This is not a limitation with [`pandas.Series.apply`][].
 
     Args:
         df: Dataframe to aggregate.
-        by: Columns names to use to group rows (see :meth:`pandas.DataFrame.groupby`).
+        by: Columns names to use to group rows (see [`pandas.DataFrame.groupby`][]).
         aggfuncs: Aggregation functions for columns not in `by`.
-        raised: Whether :class:`AggregationError` errors are raised or
-          replaced with :obj:`np.nan` and returned in an error report.
+        raised: Whether [`AggregationError`][] errors are raised or
+            replaced with `np.nan` and returned in an error report.
         error: A function with signature `f(x, e) -> Any`,
             where `x` is the original input and `e` is the original error,
             used when `raised=False`.
@@ -535,7 +535,7 @@ def groupby_aggregate(
     Returns:
         Aggregated dataframe with `by` columns set as the index and
         an error report with (if `raised=False`)
-        a :class:`pandas.Series` of errors (or the value returned by `error`)
+        a [`pandas.Series`][] of errors (or the value returned by `error`)
         for each column where errors occurred.
 
     Examples:

@@ -63,12 +63,12 @@ class AEOTable(DataFrameModel):
     series_name: str = Field(
         coerce=True,
         description="A human-readable name for the series that this value came "
-        "from. Usually contains many fields separated by `` : ``.",
+        "from. Usually contains many fields separated by `:`.",
     )
     series_id: str = Field(
         coerce=True,
         description="A machine-readable ID for the series that this value came "
-        "from. Usually contains many fields separated by ``.`` and ``_``.",
+        "from. Usually contains many fields separated by `.` and `_`.",
     )
     category_name: str = Field(
         coerce=True,
@@ -330,7 +330,7 @@ class AEOTaxonomy:
         This series may be associated with multiple different tables in the
         graph. In that case, we'll need to filter down only to the leaf
         categories that are relevant to the table we're creating a DataFrame
-        for. We do that by passing in ``potential_parents`` as a parameter.
+        for. We do that by passing in `potential_parents` as a parameter.
         """
         # we don't expect multiple case nodes to overlap in name. If we make
         # this a list, then we will raise an error if we do see the wrong size.

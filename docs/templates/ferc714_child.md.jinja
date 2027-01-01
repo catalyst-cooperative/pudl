@@ -1,72 +1,79 @@
-{% extends "data_source_parent.rst.jinja" %}
+{% extends "data_source_parent.md.jinja" %}
 
 {% block background %}
+
 FERC Form 714, otherwise known as the Annual Electric Balancing Authority Area and
-Planning Area Report, collects data and provides insights about balancing authority
-area and planning area operations.
+Planning Area Report, collects data and provides insights about balancing authority area
+and planning area operations.
 
 {% endblock %}
 
 {% block download_docs %}
-{% for filename in download_paths %}
-* :download:`{{ filename.stem.replace("_", " ").title() }} ({{ filename.suffix.replace('.', '').upper() }}) <{{ filename }}>`
-{% endfor %}
+
+{% include "download_links.md.jinja" %}
+
 {% endblock %}
 
 {% block availability %}
+
 The data we've integrated from FERC Form 714 includes:
 
-* Hourly electricity demand by utility or balancing authority.
-* Annual demand forecast.
-* A table identifying the form respondents including their EIA utility or balancing
-  authority ID, which allows us to link the FERC-714 data to other information
-  reported in :doc:`eia860` and :doc:`eia861`.
+- Hourly electricity demand by utility or balancing authority.
+- Annual demand forecast.
+- A table identifying the form respondents including their EIA utility or balancing
+    authority ID, which allows us to link the FERC-714 data to other information
+    reported in [EIA Form 860 – Annual Electric Generator Report](eia860.md) and
+    [EIA Form 861 – Annual Electric Power Industry Report](eia861.md).
 
 With the EIA IDs we can link the hourly electricity demand to a particular geographic
 region at the county level because utilities and balancing authorities report their
-service territories in :ref:`core_eia861__yearly_service_territory`. From that
+service territories in [`core_eia861__yearly_service_territory`][]. From that
 information we estimate historical hourly electricity demand by state.
 
-Plant operators reported in :ref:`core_eia860__scd_plants` and generator ownership
-information reported in :ref:`core_eia860__scd_ownership` are linked to
-:ref:`core_eia860__scd_utilities` and :ref:`core_eia861__yearly_balancing_authority` and
-can therefore be linked to the :ref:`core_ferc714__respondent_id` table.
+Plant operators reported in [`core_eia860__scd_plants`][] and generator ownership
+information reported in [`core_eia860__scd_ownership`][] are linked to
+[`core_eia860__scd_utilities`][] and [`core_eia861__yearly_balancing_authority`][] and
+can therefore be linked to the [`core_ferc714__respondent_id`][] table.
 
 The form's schedules, and the raw and PUDL tables that hold each of them, are listed in
-the :doc:`Form 714 schedules </data_dictionaries/ferc714_schedules_accounts>` data
+the [Form 714 schedules](../data_dictionaries/ferc714_schedules_accounts.md) data
 dictionary.
 
 {% endblock %}
 
 {% block respondents %}
+
 Electric utilities operating balancing authority areas and planning areas with annual
 peak demand over 200MW are required to file FERC Form 714.
+
 {% endblock %}
 
 {% block original_data %}
+
 There are several epochs of FERC-714 and its predecessor data, published in various
 formats:
 
-* **1993-1999**: Data collected by NERC regions without standardized electronic filing.
-* **1999-2004**: Data collected by FERC without standardized electronic filing.
-* **2005**: Data collected by FERC without standardized electronic filing but not
-  posted on their website and only available through the regulatory filing eLibrary.
-* **2006-2020**: Standardized electronic filing. ASCII encoded CSV files exported from
-  a VisualFoxPro database.
-* **2021-present**: Standardized electronic filing using the XBRL (eXtensible Business
-  Reporting Language) dialect of XML. The structure of the filings is defined by the
-  `Form 714 XBRL taxonomy <https://xbrlview.ferc.gov/yeti/resources/yeti-gwt/Yeti.jsp#tax~(id~7*v~151)!net~(a~123*l~34)!lang~(code~en)!rg~(rg~8*p~1)>`__.
+- **1993-1999**: Data collected by NERC regions without standardized electronic
+    filing.
+- **1999-2004**: Data collected by FERC without standardized electronic filing.
+- **2005**: Data collected by FERC without standardized electronic filing but not
+    posted on their website and only available through the regulatory filing eLibrary.
+- **2006-2020**: Standardized electronic filing. ASCII encoded CSV files exported from
+    a VisualFoxPro database.
+- **2021-present**: Standardized electronic filing using the XBRL (eXtensible Business
+    Reporting Language) dialect of XML. The structure of the filings is defined by the
+    [Form 714 XBRL
+    taxonomy](https://xbrlview.ferc.gov/yeti/resources/yeti-gwt/Yeti.jsp#tax~(id~7*v~151)!net~(a~123*l~34)!lang~(code~en)!rg~(rg~8*p~1)).
 
 We only plan to integrate the data from the standardized electronic reporting era
-(2006+) since the format of the earlier data varies for each reporting balancing authority
-and utility, and would be very labor intensive to parse and reconcile.
+(2006+) since the format of the earlier data varies for each reporting balancing
+authority and utility, and would be very labor intensive to parse and reconcile.
 
 {% endblock %}
 
 {% block notable_irregularities %}
 
-Timezone errors
----------------
+### Timezone errors
 
 The original hourly electricity demand time series is plagued with timezone and daylight
 savings vs. standard time irregularities, which we have done our best to clean up. The
@@ -74,15 +81,13 @@ timestamps in the clean data are all in UTC, with a timezone code stored in a se
 column, so that the times can be easily localized or converted. It's certainly not
 perfect, but its much better than the original data and it's easy to work with!
 
-Sign errors
------------
+### Sign errors
 
 Not all respondents use the same sign convention for reporting "demand." The vast
 majority consider demand / load that they serve to be a positive number, and so we've
 standardized the data to use that convention.
 
-Reporting gaps
---------------
+### Reporting gaps
 
 There are a lot of reporting gaps, especially for smaller respondents. Sometimes these
 are brief, and sometimes they are entire years. There are also a number of outliers and
@@ -92,39 +97,38 @@ demand, we provide a column with anomalous and missing values replaced by impute
 so the data can be more easily used in capacity expansion modeling and other
 applications where having complete and plausible (if not exactly correct) values is
 desirable. For an overview of that process and links to additional references, see
-:doc:`/methodology/timeseries_imputation`
+[Timeseries Imputation](../methodology/timeseries_imputation.md)
 
-Respondent-to-balancing-authority inconsistencies
--------------------------------------------------
+### Respondent-to-balancing-authority inconsistencies
 
 Because utilities and balancing authorities occasionally change their service
 territories or merge, the demand reported by any individual "respondent" may correspond
 to wildly different consumers in different years. To make it at least somewhat possible
 to compare the reported data across time, we've also compiled historical service
-territory maps for the respondents based on data reported in :doc:`eia861`. However,
-it's not always easy to identify which EIA utility or balancing authority corresponds to
-a FERC-714 respondent. See the :class:`pudl.output.ferc714.Respondent` class for some
-tooling that we've built to address this issue. Other code that underlies this work can
-be found in :mod:`pudl.analysis.service_territory` and :mod:`pudl.analysis.spatial`.
+territory maps for the respondents based on data reported in
+[EIA Form 861 – Annual Electric Power Industry Report](eia861.md). However, it's not
+always easy to identify which EIA utility or balancing authority corresponds to a
+FERC-714 respondent. See the `Respondent` class in `pudl.output.ferc714` for some tooling
+that we've built to address this issue. Other code that underlies this work can be found
+in [`pudl.analysis.service_territory`][] and [`pudl.analysis.spatial`][].
 
-The :mod:`pudl.analysis.state_demand` script brings together all of the above to
-estimate historical hourly electricity demand by state for 2006-2020.
+The [`pudl.analysis.state_demand`][] script brings together all of the above to estimate
+historical hourly electricity demand by state for 2006-2020.
 
-Combining XBRL and CSV data
----------------------------
+### Combining XBRL and CSV data
 
 The format of the company identifiers (CIDs) used in the CSV data (2006-2020) and the
 XBRL data (2021+) differs. To link respondents between both data formats, we manually
-map the IDs from both datasets and create a ``respondent_id_ferc714`` in
-``src/pudl/package_data/glue/respondent_id_ferc714.csv``.
+map the IDs from both datasets and create a `respondent_id_ferc714` in
+`src/pudl/package_data/glue/respondent_id_ferc714.csv`.
 
-This CSV builds on the `migrated data
-<https://www.ferc.gov/filing-forms/eforms-refresh/migrated-data-downloads>`__ provided
+This CSV builds on the [migrated
+data](https://www.ferc.gov/filing-forms/eforms-refresh/migrated-data-downloads) provided
 by FERC during the transition from CSV to XBRL data, which notes that:
 
-  Companies that did not have a CID prior to the migration have been assigned a CID that
-  begins with R, i.e., a temporary RID. These RIDs will be replaced in future with the
-  accurate CIDs and new datasets will be published.
+Companies that did not have a CID prior to the migration have been assigned a CID that
+begins with R, i.e., a temporary RID. These RIDs will be replaced in future with the
+accurate CIDs and new datasets will be published.
 
 The file names of the migrated data (which correspond to CSV IDs) and the respondent
 CIDs in the migrated files provide the basis for ID mapping. Though CIDs are intended to
@@ -133,11 +137,11 @@ and the same respondents were reporting data using different CIDs. To ensure acc
 record matching, we manually reviewed the CIDs for each respondent, matching based on
 name and location. Some quirks to note:
 
-* All respondents are matched 1:1 from CSV to XBRL data. Unmatched respondents mostly
-  occur due to mergers, splits, acquisitions, and companies that no longer exist.
-* Some CIDs assigned during the migration process do not appear in the data. Given the
-  intention by FERC to make these CIDs permanent, they are still included in the mapping
-  CSV in case these respondents re-appear. All temporary IDs (beginning with R) were
-  removed.
+- All respondents are matched 1:1 from CSV to XBRL data. Unmatched respondents mostly
+    occur due to mergers, splits, acquisitions, and companies that no longer exist.
+- Some CIDs assigned during the migration process do not appear in the data. Given the
+    intention by FERC to make these CIDs permanent, they are still included in the
+    mapping CSV in case these respondents re-appear. All temporary IDs (beginning with
+    R) were removed.
 
 {% endblock %}

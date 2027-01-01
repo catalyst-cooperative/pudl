@@ -1,4 +1,4 @@
-"""Unit tests for the :mod:`pudl.helpers` module."""
+"""Unit tests for the `pudl.helpers` module."""
 
 import os
 import zipfile
@@ -316,7 +316,7 @@ def test_quarterly_attribute_merge():
 def test_same_temporal_gran():
     """Test merging tables with the same temporal granularity.
 
-    In this case, this yields the same results as ``pd.merge``.
+    In this case, this yields the same results as `pd.merge`.
     """
     out_expected = MONTHLY_GEN_FUEL.merge(
         MONTHLY_OTHER,
@@ -525,7 +525,7 @@ def test_month_year_to_date_nulls_out_of_bounds_dates():
 def test_month_year_to_date_with_missing_parts(dtype):
     """Rows missing a month or year become NaT for nullable and plain numeric dtypes.
 
-    ``pd.to_datetime`` raises "cannot convert NA to integer" on nullable integer
+    `pd.to_datetime` raises "cannot convert NA to integer" on nullable integer
     columns that contain NA, so this guards the NA-to-NaN cast in the function.
     """
     in_df = pd.DataFrame(
@@ -705,19 +705,19 @@ def test_zero_pad_numeric_string(df, n_digits):
 
 
 def test_flatten_strings():
-    """Test if :func:`flatten_list` can flatten an arbitraty list of strings."""
+    """Test if `flatten_list` can flatten an arbitraty list of strings."""
     lista = ["aa", "b", ["cc", ["d", "e"]], ["fff"]]
     assert list(flatten_list(lista)) == ["aa", "b", "cc", "d", "e", "fff"]
 
 
 def test_flatten_ints():
-    """Test if :func:`flatten_list` can flatten an arbitraty list of ints."""
+    """Test if `flatten_list` can flatten an arbitraty list of ints."""
     list1 = [1, 2, [3, [4, 5]], [[6]]]
     assert list(flatten_list(list1)) == [1, 2, 3, 4, 5, 6]
 
 
 def test_flatten_mix_types():
-    """Test if :func:`flatten_list` can flatten an arbitraty list of ints."""
+    """Test if `flatten_list` can flatten an arbitraty list of ints."""
     list1a = ["1", 22, ["333", [4, "5"]], [[666]]]
     assert list(flatten_list(list1a)) == ["1", 22, "333", 4, "5", 666]
 
@@ -882,11 +882,11 @@ def test_dedupe_drop_na():
 def test_dedupe_on_category_tiebreak_is_sorter_priority():
     """Tied categories must resolve ties deterministically by sorter priority.
 
-    Regression test: previously ``dedupe_on_category`` never actually sorted by the
+    Regression test: previously `dedupe_on_category` never actually sorted by the
     category before deduplicating, so it silently fell back to whichever row happened
     to come first in the input, which isn't guaranteed to be stable across upstream
-    row order. ``dedupe_on_category`` is documented to retain the value that comes
-    first in ``sorter`` (its priority order) -- e.g. plant_parts_eia.py uses it to
+    row order. `dedupe_on_category` is documented to retain the value that comes
+    first in `sorter` (its priority order) -- e.g. plant_parts_eia.py uses it to
     prefer "existing" generators over "retired" ones -- regardless of row order.
     """
     sorter = ["existing", "proposed", "retired"]
@@ -1414,7 +1414,7 @@ def _make_multi_type_resource(name: str) -> Resource:
 
 
 def _make_test_pudl_paths(tmp_path) -> PudlPaths:
-    """Build a :class:`PudlPaths` rooted at a pytest ``tmp_path``."""
+    """Build a `PudlPaths` rooted at a pytest `tmp_path`."""
     return PudlPaths(pudl_input=tmp_path / "input", pudl_output=tmp_path / "output")
 
 
@@ -1449,12 +1449,12 @@ _GEOSPATIAL_DATA = {
 def test_get_parquet_table_geospatial_full_read_dtypes(mocker, tmp_path):
     """Golden-behavior test: the geospatial/GeoParquet read path round-trips too.
 
-    ``get_parquet_table`` has a separate ``is_geospatial`` branch (``gpd.read_parquet``
-    plus a full ``enforce_schema`` re-cast, rather than ``pd.read_parquet`` with
-    ``dtype_backend="numpy_nullable"``) that the plain multi-type test above never
+    `get_parquet_table` has a separate `is_geospatial` branch (`gpd.read_parquet`
+    plus a full `enforce_schema` re-cast, rather than `pd.read_parquet` with
+    `dtype_backend="numpy_nullable"`) that the plain multi-type test above never
     exercises, since none of its fields are geometry-typed. Writes using
-    ``GeoDataFrame.to_parquet`` directly (not ``resource.to_pyarrow()``-constrained),
-    matching how ``PudlParquetIOManager.handle_output`` actually writes geometry
+    `GeoDataFrame.to_parquet` directly (not `resource.to_pyarrow()`-constrained),
+    matching how `PudlParquetIOManager.handle_output` actually writes geometry
     columns as native GeoParquet.
     """
     resource = Resource(
@@ -1519,9 +1519,9 @@ def _make_category_resource(name: str) -> Resource:
 
 
 def _pandas_categorical_writer(resource: Resource, path) -> None:
-    """Write "code" the way ``PudlParquetIOManager`` writes a pandas-sourced asset:
-    ``enforce_schema`` casts it to a ``pd.CategoricalDtype`` declaring all three
-    categories, whether or not "c" is observed, then ``to_parquet`` with the resource's
+    """Write "code" the way `PudlParquetIOManager` writes a pandas-sourced asset:
+    `enforce_schema` casts it to a `pd.CategoricalDtype` declaring all three
+    categories, whether or not "c" is observed, then `to_parquet` with the resource's
     PyArrow schema.
     """
     df = resource.enforce_schema(
@@ -1531,12 +1531,12 @@ def _pandas_categorical_writer(resource: Resource, path) -> None:
 
 
 def _polars_categorical_writer(resource: Resource, path) -> None:
-    """Write "code" the way ``PudlParquetIOManager`` writes a polars-sourced asset.
+    """Write "code" the way `PudlParquetIOManager` writes a polars-sourced asset.
 
-    ``Field.to_polars_dtype`` always casts enum-constrained fields to ``pl.Categorical``,
-    never ``pl.Enum``: an Enum's declared category list (and its order) gets pinned into
+    `Field.to_polars_dtype` always casts enum-constrained fields to `pl.Categorical`,
+    never `pl.Enum`: an Enum's declared category list (and its order) gets pinned into
     the Parquet file's schema, so reading it back with an even slightly different Enum
-    schema raises instead of coercing. Because plain ``Categorical`` has no declared
+    schema raises instead of coercing. Because plain `Categorical` has no declared
     category list at all, there's no way for this writer to mark "c" valid-but-unobserved
     -- unlike the pandas writer above.
     """
@@ -1578,21 +1578,21 @@ def test_categorical_parquet_roundtrip_matrix(
 ):
     """Verify cross-backend behavior for constrained categorical columns.
 
-    Covers the two writers used by ``PudlParquetIOManager.handle_output`` (pandas,
+    Covers the two writers used by `PudlParquetIOManager.handle_output` (pandas,
     polars -- it has no DuckDB branch) crossed with the two general-purpose readers,
-    ``get_parquet_table`` and ``get_parquet_table_polars``, both of which are agnostic
+    `get_parquet_table` and `get_parquet_table_polars`, both of which are agnostic
     to which of the two writers actually produced the file. DuckDB-written categorical
-    (ENUM) columns are deliberately excluded here: ``persist_table_as_parquet``'s DuckDB
+    (ENUM) columns are deliberately excluded here: `persist_table_as_parquet`'s DuckDB
     branch writes into a different, per-table-subdirectory layout used only by
-    partitioned ferceqr/eia930 assets, which get read back via ``lf_from_parquet``/
-    ``df_from_parquet``/``duckdb_relation_from_parquet`` -- plain passthrough wrappers
+    partitioned ferceqr/eia930 assets, which get read back via `lf_from_parquet`/
+    `df_from_parquet`/`duckdb_relation_from_parquet` -- plain passthrough wrappers
     with no dtype reconciliation logic of their own to test. Its writer contract (does
     an unused category survive at the physical Parquet level) is covered separately by
-    ``test_persist_table_as_parquet_duckdb_enum_written_as_dictionary``.
+    `test_persist_table_as_parquet_duckdb_enum_written_as_dictionary`.
 
-    Not symmetric between the two writers here. Pandas' ``Categorical`` writer encodes
+    Not symmetric between the two writers here. Pandas' `Categorical` writer encodes
     every declared category in the physical dictionary page, whether or not "c" is
-    referenced by any row; the polars ``Categorical`` writer never declares an unused
+    referenced by any row; the polars `Categorical` writer never declares an unused
     category in the first place, so it has nothing extra to lose. On the read side,
     pandas' dictionary reconstruction always recovers everything physically present in
     the file, while polars' generic (non-Polars-authored) dictionary decoding compacts
@@ -1622,13 +1622,13 @@ def test_categorical_parquet_roundtrip_matrix(
 def test_get_parquet_table_geospatial_recasts_categories_from_metadata(
     mocker, tmp_path
 ):
-    """The geospatial ``get_parquet_table`` branch is metadata-driven, not dictionary-driven.
+    """The geospatial `get_parquet_table` branch is metadata-driven, not dictionary-driven.
 
     Unlike the non-geospatial full-read branch (which deliberately trusts whatever
     categories are physically present in the Parquet dictionary page, see
-    ``test_categorical_parquet_roundtrip_matrix``), the geospatial branch runs every
-    column through ``resource.enforce_schema``, which re-casts "code" to the
-    ``pd.CategoricalDtype`` declared in PUDL metadata regardless of what's in the file.
+    `test_categorical_parquet_roundtrip_matrix`), the geospatial branch runs every
+    column through `resource.enforce_schema`, which re-casts "code" to the
+    `pd.CategoricalDtype` declared in PUDL metadata regardless of what's in the file.
 
     Proven here by writing "code" as a plain, untyped string column with no category
     declaration at all -- physically, "c" never appears anywhere in the file. If the
@@ -1849,17 +1849,17 @@ def test_persist_table_as_parquet_duckdb_enum_written_as_dictionary(
 ):
     """A DuckDB relation's ENUM columns should round-trip as Categorical, not String.
 
-    DuckDB's own ``.to_parquet()`` writer flattens ENUM columns down to plain Arrow
-    ``string`` in the file's schema -- it still dictionary-encodes them at the Parquet
+    DuckDB's own `.to_parquet()` writer flattens ENUM columns down to plain Arrow
+    `string` in the file's schema -- it still dictionary-encodes them at the Parquet
     page level, but users get no schema-level indication it is a categorical column.
-    Instead we write DuckDB relations out using pyarrow in ``persist_table_as_parquet``
-    which preserves the ``dictionary<...>`` type. Values not contained in the ENUM
+    Instead we write DuckDB relations out using pyarrow in `persist_table_as_parquet`
+    which preserves the `dictionary<...>` type. Values not contained in the ENUM
     cannot be written because DuckDB's ENUM type rejects them at insert time.
 
     Categories that never appear in any row survive into the file's dictionary. This has
     to be checked by reading the dictionary-encoded column with pyarrow, not by
-    inspecting Polars' ``Categorical`` reconstruction: like the pandas-written case in
-    ``test_categorical_parquet_roundtrip_matrix``, Polars compacts away any category not
+    inspecting Polars' `Categorical` reconstruction: like the pandas-written case in
+    `test_categorical_parquet_roundtrip_matrix`, Polars compacts away any category not
     actually referenced by a row when reading a dictionary it didn't author itself.
     """
     monkeypatch.setenv("PUDL_OUTPUT", str(tmp_path / "output"))
@@ -2083,7 +2083,7 @@ def _gen_status_changelog(statuses: list[str | None]) -> pd.DataFrame:
 def test_make_changelog_keeps_reverted_values(statuses, expected_months):
     """Records are kept when they differ from the *previous* record, not any earlier.
 
-    Comparing against every earlier record (as ``drop_duplicates`` does) drops a
+    Comparing against every earlier record (as `drop_duplicates` does) drops a
     record whose values return to an earlier state (A, B, A), leaving the
     intermediate value B in force.
     """
@@ -2155,7 +2155,7 @@ def test_make_changelog_multiple_records_per_series_and_date():
 def test_persist_table_as_parquet_native_writer_round_trips_non_enum_relation(
     tmp_path, monkeypatch
 ):
-    """``use_native_duckdb_writer=True`` should write correct data for ENUM-free relations.
+    """`use_native_duckdb_writer=True` should write correct data for ENUM-free relations.
 
     There's nothing for the native writer to lose here, so its output should match the
     source data (and not carry a dictionary/Categorical type, unlike the default
@@ -2190,7 +2190,7 @@ def test_persist_table_as_parquet_native_writer_round_trips_non_enum_relation(
 def test_persist_table_as_parquet_native_writer_rejects_enum_relation(
     tmp_path, monkeypatch
 ):
-    """``use_native_duckdb_writer=True`` should raise, not silently drop, ENUM columns."""
+    """`use_native_duckdb_writer=True` should raise, not silently drop, ENUM columns."""
     monkeypatch.setenv("PUDL_OUTPUT", str(tmp_path / "output"))
     monkeypatch.setenv("PUDL_INPUT", str(tmp_path / "input"))
 
@@ -2211,7 +2211,7 @@ def test_persist_table_as_parquet_native_writer_rejects_enum_relation(
 def test_persist_table_as_parquet_native_writer_allow_enum_columns_flattens_to_string(
     tmp_path, monkeypatch
 ):
-    """``allow_enum_columns=True`` should skip the guard and flatten ENUM to string.
+    """`allow_enum_columns=True` should skip the guard and flatten ENUM to string.
 
     Intended for forensic/debugging outputs (e.g. FERC EQR's extract-errors table)
     that aren't held to the distributed tables' cross-backend-Categorical
@@ -2241,7 +2241,7 @@ def test_persist_table_as_parquet_native_writer_allow_enum_columns_flattens_to_s
 
 
 class TestDuckdbConnect:
-    """``duckdb_connect`` applies ``PUDL_DUCKDB_*`` caps, unset -> DuckDB defaults."""
+    """`duckdb_connect` applies `PUDL_DUCKDB_*` caps, unset -> DuckDB defaults."""
 
     def _settings(self, conn):
         return conn.execute(

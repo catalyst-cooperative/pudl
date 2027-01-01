@@ -1,10 +1,10 @@
 """Tests for the compiled FERC charts of accounts and their cross-references.
 
-The charts (``package_data/fercN/accounts.json``) and schedule indexes
-(``package_data/fercN/schedules.json``) are compiled from 18 C.F.R. and the blank
-forms by ``compile_ferc_accounts`` and ``compile_ferc_schedules``.
+The charts (`package_data/fercN/accounts.json`) and schedule indexes
+(`package_data/fercN/schedules.json`) are compiled from 18 C.F.R. and the blank
+forms by `compile_ferc_accounts` and `compile_ferc_schedules`.
 These tests check the committed files offline, and run the parsers on the short excerpts
-of each part in ``tests/data/ferc_ecfr``.
+of each part in `tests/data/ferc_ecfr`.
 """
 
 import json
@@ -151,8 +151,8 @@ def test_chart_values(form: str) -> None:
 def test_sub_accounts_have_parents_in_the_file(form: str) -> None:
     """Every sub-account names a parent record, listed or implied.
 
-    Sub-accounts use a dot (``117.1``), or a hyphen in Form 6 (``19-5``).
-    Some dotted accounts (Form 6's ``186.1``) are accounts in their own right.
+    Sub-accounts use a dot (`117.1`), or a hyphen in Form 6 (`19-5`).
+    Some dotted accounts (Form 6's `186.1`) are accounts in their own right.
     """
     records = load(form, "accounts")
     numbers = {r["account"] for r in records}
@@ -174,7 +174,7 @@ def test_implied_parents_have_no_description(form: str) -> None:
 
 @pytest.mark.parametrize("form", SCHEDULE_FORMS)
 def test_own_accounts_resolve_in_own_chart(form: str) -> None:
-    """Every ``ferc_accounts`` entry is in the form's own chart (listed or implied)."""
+    """Every `ferc_accounts` entry is in the form's own chart (listed or implied)."""
     if form == "714":
         pytest.skip("Form 714 has no chart of accounts")
     chart = {r["account"] for r in load(form, "accounts")}
@@ -189,7 +189,7 @@ def test_own_accounts_resolve_in_own_chart(form: str) -> None:
 
 @pytest.mark.parametrize("form", SCHEDULE_FORMS)
 def test_other_form_accounts_resolve_in_the_named_chart(form: str) -> None:
-    """Every ``other_form_accounts`` entry is in a chart the form can cite."""
+    """Every `other_form_accounts` entry is in a chart the form can cite."""
     charts = {g: {r["account"] for r in load(g, "accounts")} for g in ACCOUNT_FORMS}
     missing = []
     for sched in load(form, "schedules"):
@@ -227,7 +227,7 @@ def test_unconfirmed_references_match_the_reviewed_list() -> None:
 def test_ranges_are_not_enumerated() -> None:
     """A range cites the accounts its chart has, not every number in between.
 
-    Form 2 schedules 299 and 300 cite ``Accounts 480-495``; the chart has no 486.
+    Form 2 schedules 299 and 300 cite `Accounts 480-495`; the chart has no 486.
     """
     for sched in load("2", "schedules"):
         assert "486" not in sched["ferc_accounts"], sched["schedule"]
@@ -243,7 +243,7 @@ def test_form60_ranges_resolve_to_the_chart_they_use() -> None:
 
 @pytest.mark.parametrize("form", SCHEDULE_FORMS)
 def test_excluded_accounts_have_reasons_and_stay_out(form: str) -> None:
-    """``exclude_accounts`` in the schedule text files carry a reason and are honored."""
+    """`exclude_accounts` in the schedule text files carry a reason and are honored."""
     text = load(form, "schedule_text")
     schedules = {
         s["page"]: s for s in load(form, "schedules") if s["final_report_year"] is None
@@ -404,7 +404,7 @@ def test_compile_accounts_rewrites_only_changed_accounts(tmp_path: Path) -> None
     path = tmp_path / "ferc6" / "accounts.json"
 
     def compile_text(date: str, xml: str) -> dict:
-        """Compile Form 6 from ``xml`` as if it were the eCFR text on ``date``."""
+        """Compile Form 6 from `xml` as if it were the eCFR text on `date`."""
         (tmp_path / f"title18_part352_{date}.xml").write_text(xml, encoding="utf-8")
         compile_accounts(["6"], date=date, out_dir=tmp_path, cache_dir=tmp_path)
         return json.loads(path.read_text(encoding="utf-8"))

@@ -211,8 +211,8 @@ RESOURCE_METADATA_BASE: dict[str, dict[str, Any]] = {
             "additional_source_text": "(Part O)",
             "additional_details_text": (
                 "This table includes totals of electric sales and revenue which also appear in "
-                ":ref:`core_rus7__yearly_power_requirements_electric_sales` with a "
-                "``customer_class`` of ``total``. This table includes all other power requirements - "
+                "`core_rus7__yearly_power_requirements_electric_sales` with a "
+                "`customer_class` of `total`. This table includes all other power requirements - "
                 "not broken out by customer class, so we include these electric requirements in this "
                 "table as well."
             ),
@@ -253,7 +253,7 @@ RESOURCE_METADATA_BASE: dict[str, dict[str, Any]] = {
             ),
             "additional_primary_key_text": (
                 "This is a list of all investments or loans in each year and borrowers can have "
-                "multiple records with the same ``investment_description``."
+                "multiple records with the same `investment_description`."
             ),
         },
         "schema": {
@@ -280,7 +280,7 @@ RESOURCE_METADATA_BASE: dict[str, dict[str, Any]] = {
             "additional_source_text": "(Part N)",
             "additional_primary_key_text": (
                 "This table has no native primary key. It is a list of all debts "
-                "in each year and borrowers can have multiple records with the same ``investment_description``."
+                "in each year and borrowers can have multiple records with the same `investment_description`."
             ),
         },
         "schema": {
@@ -303,7 +303,7 @@ RESOURCE_METADATA_BASE: dict[str, dict[str, Any]] = {
             "additional_summary_text": ("long term leases by property type."),
             "additional_source_text": "(Part L)",
             "additional_primary_key_text": (
-                "Borrowers may receive multiple leases from ``lending_organizations`` in a given year."
+                "Borrowers may receive multiple leases from `lending_organizations` in a given year."
             ),
         },
         "schema": {
@@ -502,11 +502,11 @@ RESOURCE_METADATA_BASE: dict[str, dict[str, Any]] = {
             "usage_warnings": ["aggregation_hazard"],
             "additional_source_text": "(Part B)",
             "additional_details_text": (
-                "Per RUS Form 7 Part B, ``total_in_place`` (Total Services in Place) is a "
-                "cumulative stock, while ``connected_this_year`` (New Services Connected) and "
-                "``retired_this_year`` (Services Retired) are annual flows. The form defines no "
+                "Per RUS Form 7 Part B, `total_in_place` (Total Services in Place) is a "
+                "cumulative stock, while `connected_this_year` (New Services Connected) and "
+                "`retired_this_year` (Services Retired) are annual flows. The form defines no "
                 "sum relationship among these line items, so the subcomponents do not sum to the "
-                "total within a year; ``idle_in_place`` is a subset of the total rather than a "
+                "total within a year; `idle_in_place` is a subset of the total rather than a "
                 "summand. The underlying relationship is year-over-year: "
                 "total(y) = total(y-1) + connected(y) - retired(y)."
             ),
@@ -562,7 +562,7 @@ RESOURCE_METADATA_BASE: dict[str, dict[str, Any]] = {
             "additional_summary_text": ("loans provided by RUS borrowers."),
             "additional_source_text": "(Part Q - Sections II & IV)",
             "additional_primary_key_text": (
-                "Borrowers may receive multiple loans from ``lending_organizations`` in a given year."
+                "Borrowers may receive multiple loans from `lending_organizations` in a given year."
             ),
             "additional_details_text": (
                 "This table also includes loan guarantees where the RUS borrower backs a loan "

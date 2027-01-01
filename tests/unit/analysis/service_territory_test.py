@@ -11,7 +11,7 @@ from pudl.analysis.service_territory import _save_geoparquet
 
 
 def test_save_geoparquet_compression(tmp_path: Path, mocker) -> None:
-    """Service territory files are compressed with the codec and geometry level set centrally in ``pudl``."""
+    """Service territory files are compressed with the codec and geometry level set centrally in `pudl`."""
     gdf = gpd.GeoDataFrame(
         {
             "report_date": ["2020-01-01"] * 2,

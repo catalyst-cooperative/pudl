@@ -720,7 +720,7 @@ columns.""",
             "additional_details_text": """A single plant can have
 several collections of cooling equipment, so each line in this table represents one
 cooling system at a given plant. You can determine how to link each set of cooling
-equipment to specific boilers in a plant via :ref:`core_eia860__assn_boiler_cooling`.
+equipment to specific boilers in a plant via `core_eia860__assn_boiler_cooling`.
 
 EIA-860 respondents are required to submit information about cooling equipment for
 plants over 100 MW - including steam, combined cycle, nuclear or solar thermal
@@ -729,7 +729,7 @@ generators.
 This table has been cleaned, but not tidied/normalized with other EIA 923 or 860
 data. The same variables present in this table may show up in other
 tables and/or in other years. Once this table has been harvested, it will be converted
-into a``core`` table.""",
+into a `core` table.""",
         },
         "schema": {
             "fields": [
@@ -865,7 +865,7 @@ into a``core`` table.""",
             "additional_details_text": (
                 "This table includes only those values that are unique to wind generators. "
                 "The rest of the columns that are reported in the EIA-860 Wind tabs are "
-                "included in :ref:`core_eia860__scd_generators` and :ref:`core_eia__entity_generators`."
+                "included in `core_eia860__scd_generators` and `core_eia__entity_generators`."
             ),
         },
         "schema": {
@@ -897,7 +897,7 @@ into a``core`` table.""",
             "additional_details_text": (
                 "This table includes only those values that are unique to solar generators. "
                 "The rest of the columns that are reported in the EIA-860 Solar tabs are "
-                "included in :ref:`core_eia860__scd_generators` and :ref:`core_eia__entity_generators`."
+                "included in `core_eia860__scd_generators` and `core_eia__entity_generators`."
             ),
         },
         "schema": {
@@ -947,7 +947,7 @@ into a``core`` table.""",
             "additional_details_text": (
                 "This table includes only those values that are unique to energy storage. "
                 "The rest of the columns that are reported in the EIA-860 Energy Storage tabs are "
-                "included in :ref:`core_eia860__scd_generators` and :ref:`core_eia__entity_generators`."
+                "included in `core_eia860__scd_generators` and `core_eia__entity_generators`."
             ),
         },
         "schema": {
@@ -1067,10 +1067,10 @@ into a``core`` table.""",
         "etl_group": "eia860",
     },
 }
-"""EIA-860 resource attributes organized by PUDL identifier (``resource.name``).
+"""EIA-860 resource attributes organized by PUDL identifier (`resource.name`).
 
 Keys are in alphabetical order.
 
-See :func:`pudl.metadata.helpers.build_foreign_keys` for the expected format of
-``foreign_key_rules``.
+See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
+`foreign_key_rules`.
 """

@@ -3,14 +3,15 @@
 These tests exercise the full batch pipeline mechanics: starting a Dagster daemon,
 submitting a backfill, waiting for the deployment sentinel, and asserting that Parquet
 outputs land in the expected location. They require real FERC EQR raw data be available
-from ``$PUDL_FERCEQR_ARCHIVE_PATH`` (required to be a local directory, for testing) and
-are not gated behind ``--live-pudl-output`` — the point is to produce and validate the
+from `$PUDL_FERCEQR_ARCHIVE_PATH` (required to be a local directory, for testing) and
+are not gated behind `--live-pudl-output` — the point is to produce and validate the
 outputs from scratch.
 
-Run explicitly::
+Run explicitly:
 
-    pixi run pytest --no-cov -s tests/pipeline/ferceqr_test.py -v
-
+```bash
+pixi run pytest --no-cov -s tests/pipeline/ferceqr_test.py -v
+```
 """
 
 import json
@@ -89,7 +90,7 @@ def ferceqr_pudl_output(tmp_path_factory) -> Path:
 
 @pytest.fixture(scope="session")
 def ferceqr_dagster_home(tmp_path_factory) -> Path:
-    """Temporary DAGSTER_HOME with the ferceqr-specific ``dagster.yaml``."""
+    """Temporary DAGSTER_HOME with the ferceqr-specific `dagster.yaml`."""
     dagster_home = tmp_path_factory.mktemp("ferceqr_dagster_home")
     dagster_yaml = {
         "run_coordinator": {
@@ -131,13 +132,13 @@ def ferceqr_outputs(
     """Run the ferceqr pipeline end-to-end and yield the deploy directory.
 
     Steps:
-    1. Start ``dagster-daemon run`` in the background.
-    2. Submit a backfill for ``FERCEQR_TEST_PARTITIONS`` via ``dagster job backfill``.
-    3. Poll for ``FERCEQR_SUCCESS`` or ``FERCEQR_FAILURE`` in ``ferceqr_pudl_output``.
+    1. Start `dagster-daemon run` in the background.
+    2. Submit a backfill for `FERCEQR_TEST_PARTITIONS` via `dagster job backfill`.
+    3. Poll for `FERCEQR_SUCCESS` or `FERCEQR_FAILURE` in `ferceqr_pudl_output`.
     4. Stop the daemon.
 
     The deployment target is configured via a temporary deployment-target YAML file that
-    points at the local ``ferceqr_deploy_dir`` so no cloud credentials are needed.
+    points at the local `ferceqr_deploy_dir` so no cloud credentials are needed.
     """
     dagster_daemon = shutil.which("dagster-daemon")
     dagster_cli = shutil.which("dagster")
@@ -286,7 +287,7 @@ def test_ferceqr_parquet_deployed(ferceqr_outputs: Path, table: str):
 
 
 def test_ferceqr_datapackage_deployed(ferceqr_outputs: Path):
-    """A ``datapackage.json`` must be written to the deploy directory.
+    """A `datapackage.json` must be written to the deploy directory.
 
     Also checks that it contains the expected resources corresponding to the transformed
     tables.

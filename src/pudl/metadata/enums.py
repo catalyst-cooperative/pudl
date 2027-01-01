@@ -1320,7 +1320,7 @@ RATE_UNITS_FERCEQR: list[str] = [
     "FLAT RATE",
 ]
 """Units of the price in FERC EQR (v3.5 data dictionary, Appendix F). The v4.0
-draft adds ``MILLS/KWH``, ``MW/MIN`` and ``MW/0.1 HZ``, which we don't yet accept."""
+draft adds `MILLS/KWH`, `MW/MIN` and `MW/0.1 HZ`, which we don't yet accept."""
 
 PRODUCT_NAMES_FERCEQR_CONTRACTS: list[str] = [
     "BLACK START SERVICE",

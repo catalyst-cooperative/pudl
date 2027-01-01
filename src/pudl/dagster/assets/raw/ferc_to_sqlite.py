@@ -56,7 +56,7 @@ logger = pudl.logging_helpers.get_logger(__name__)
 class FercPaths:
     """Helper class to get paths to various FERC paths both local and remote."""
 
-    # Store data_format so we can use it in ``delete_local_outputs``.
+    # Store data_format so we can use it in `delete_local_outputs`.
     data_format: Literal["dbf", "xbrl"]
     # DBF and XBRL outputs
     local_datapackage_path: Path
@@ -95,7 +95,7 @@ class FercPaths:
     def from_dataset_format(
         cls, dataset: FercForm, data_format: Literal["dbf", "xbrl"], paths: PudlPaths
     ) -> FercPaths:
-        """Initialize class based on ``dataset`` and ``data_format``."""
+        """Initialize class based on `dataset` and `data_format`."""
         dataset_format = f"{dataset}_{data_format}"
 
         filenames = {
@@ -160,10 +160,10 @@ def _download_nightly_outputs(
     data_format: Literal["dbf", "xbrl"],
     paths: FercPaths,
 ) -> None:
-    """Download ``ferc_to_sqlite`` outputs from s3.
+    """Download `ferc_to_sqlite` outputs from s3.
 
-    This will download all outputs produced by the ``ferc_to_sqlite`` process for the
-    provided ``dataset`` and ``data_format``. For the 'DBF' format, this includes the
+    This will download all outputs produced by the `ferc_to_sqlite` process for the
+    provided `dataset` and `data_format`. For the 'DBF' format, this includes the
     SQLite db and a datapackage JSON file, while 'XBRL' will include both of these
     plus a DuckDB file, parquet files, and the taxonomy JSON file.
     """
@@ -202,8 +202,8 @@ def _check_for_cached_db_w_compatible_provenance(
 ) -> FercSqliteProvenanceRecord | None:
     """Check to see if there is a compatible outputs either locally, or in nightly builds.
 
-    This function will first check the local datapackage for the specified ``dataset``
-    and ``data_format`` to see if it contains a ``FercSqliteProvenanceRecord`` that
+    This function will first check the local datapackage for the specified `dataset`
+    and `data_format` to see if it contains a `FercSqliteProvenanceRecord` that
     is compatible with the requirements of the current run. If the local datapckage doesn't
     exist or contains an incompatible record, it will then download the datapackage produced
     by the most recent nightly build and perform the same check. If the nightly
@@ -212,11 +212,11 @@ def _check_for_cached_db_w_compatible_provenance(
     the SQLite file and the datapackage JSON file, while XBRL outputs also
     include a duckdb file, parquet files, and a taxonomy JSON file.
 
-    If the environment variable, ``PUDL_FORCE_FERC_TO_SQLITE``, is set to ``true``, then
-    this function will immediately return ``None``, triggering the normal extraction.
+    If the environment variable, `PUDL_FORCE_FERC_TO_SQLITE`, is set to `true`, then
+    this function will immediately return `None`, triggering the normal extraction.
 
     Returns:
-        Compatible ``FercSqliteProvenanceRecord`` if one is found, otherwise ``None``.
+        Compatible `FercSqliteProvenanceRecord` if one is found, otherwise `None`.
     """
     # Check if configured to force extraction
     if env_var_is_true("PUDL_FORCE_FERC_TO_SQLITE"):

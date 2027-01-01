@@ -3,19 +3,19 @@
 This module serves two related purposes:
 
 1. Define the canonical mapping from PUDL's simplified field types
-    (``string``, ``integer``, ``geometry``, etc.) to the concrete dtype objects used
+    (`string`, `integer`, `geometry`, etc.) to the concrete dtype objects used
     by supported tabular backends like pandas, Polars, SQLite, DuckDB, and PyArrow.
 2. Expose helper functions that resolve those backend dtypes for either the global
     field metadata or a concrete PUDL resource schema, and apply them to pandas or
     Polars dataframes.
 
-When a concrete ``resource`` is provided to :func:`get_pudl_dtypes`, the resource
+When a concrete `resource` is provided to [`get_pudl_dtypes`][], the resource
 schema is authoritative. That means resource-specific field typing and enum/category
 information already encoded in the registered datapackages will be used directly where
 possible.
 
 Not every backend supports every canonical PUDL field type. In particular, some
-backends do not yet support PUDL's ``geometry`` fields. In those cases the dtype
+backends do not yet support PUDL's `geometry` fields. In those cases the dtype
 helpers intentionally omit unsupported fields rather than returning an incompatible
 dtype mapping.
 
@@ -65,10 +65,10 @@ FIELD_DTYPES_DUCKDB: dict[str, duckdb.sqltypes.DuckDBPyType] = {
 """DuckDB data type by simplified PUDL field type."""
 
 PandasDtype = str | pd.api.extensions.ExtensionDtype
-"""A pandas dtype as given to :meth:`pandas.Series.astype`: a dtype name or object.
+"""A pandas dtype as given to [`pandas.Series.astype`][]: a dtype name or object.
 
-PUDL uses dtype names (e.g. ``"Int64"``) for most fields and
-:class:`pandas.CategoricalDtype` instances (an ``ExtensionDtype``) for enum fields.
+PUDL uses dtype names (e.g. `"Int64"`) for most fields and
+[`pandas.CategoricalDtype`][] instances (an `ExtensionDtype`) for enum fields.
 """
 
 FIELD_DTYPES_PANDAS: dict[str, PandasDtype] = {
@@ -107,11 +107,11 @@ FIELD_DTYPES_SQLALCHEMY: dict[str, type[SATypeEngine] | SATypeEngine] = {
 """Generic SQLAlchemy column types by simplified PUDL field type.
 
 For use with any dialect where SQLAlchemy itself compiles the DDL from these generic
-types via ``metadata.create_all()`` -- currently DuckDB, via
-:meth:`pudl.metadata.classes.Field._to_sql_duckdb`. Not used for SQLite; see
-:data:`FIELD_DTYPES_SQLITE` for that.
+types via `metadata.create_all()` -- currently DuckDB, via
+[`pudl.metadata.classes.Field._to_sql_duckdb`][]. Not used for SQLite; see
+[`FIELD_DTYPES_SQLITE`][] for that.
 
-``BigInteger``/``Double`` are used here (rather than ``Integer``/``Float``) so that a
+`BigInteger`/`Double` are used here (rather than `Integer`/`Float`) so that a
 dialect enforcing the declared column width -- unlike SQLite, which stores every
 "INTEGER" affinity value as a dynamically-sized up-to-8-byte integer and every "REAL"
 affinity value as an 8-byte IEEE double regardless of the declared type name -- still
@@ -123,12 +123,12 @@ FIELD_DTYPES_SQLITE: dict[str, type[SATypeEngine] | SATypeEngine] = (
 )
 """SQLAlchemy column types for the SQLite dialect specifically.
 
-Identical to :data:`FIELD_DTYPES_SQLALCHEMY` except for ``datetime``: SQLite has no
+Identical to [`FIELD_DTYPES_SQLALCHEMY`][] except for `datetime`: SQLite has no
 native timestamp storage type, so datetimes are stored as text, and
-:class:`SQLITE_DATETIME` is a custom decorator (see ``to_sqlite_dtype()``) needed to
-get microsecond precision out of that text column. DuckDB has a native ``TIMESTAMP``
-type that already stores microseconds, so ``FIELD_DTYPES_SQLALCHEMY``'s plain
-``sa.DateTime`` is correct for it as-is.
+`SQLITE_DATETIME` is a custom decorator (see `to_sqlite_dtype()`) needed to
+get microsecond precision out of that text column. DuckDB has a native `TIMESTAMP`
+type that already stores microseconds, so `FIELD_DTYPES_SQLALCHEMY`'s plain
+`sa.DateTime` is correct for it as-is.
 """
 
 CONSTRAINT_DTYPES: dict[str, type] = {
@@ -217,7 +217,7 @@ def get_pudl_dtypes(
         resource: The resource (table) name whose schema should define the field
             types. If provided, resource field types are authoritative.
         dtype_backend: Named dtype backend to compile. Supported values are
-            ``"pandas"``, ``"polars"``, ``"sqlite"``, ``"duckdb"``, and ``"pyarrow"``.
+            `"pandas"`, `"polars"`, `"sqlite"`, `"duckdb"`, and `"pyarrow"`.
 
     Returns:
         A mapping of PUDL field names to their associated data types.
@@ -252,7 +252,7 @@ def _get_pudl_namespace_dtypes(
         field_namespace: The field namespace (e.g. ferc1, eia) whose schema should
             define the field types. If None, no namespace overrides are applied.
         dtype_backend: Named dtype backend to compile. Supported values are
-            ``"pandas"``, ``"polars"``, ``"sqlite"``, ``"duckdb"``, and ``"pyarrow"``.
+            `"pandas"`, `"polars"`, `"sqlite"`, `"duckdb"`, and `"pyarrow"`.
 
     Returns:
         A mapping of PUDL field names to their associated data types.
@@ -291,7 +291,7 @@ def _get_resource_dtypes(
         resource: The resource (table) name whose schema should define the field
             types. If provided, resource field types are authoritative.
         dtype_backend: Named dtype backend to compile. Supported values are
-            ``"pandas"``, ``"polars"``, ``"sqlite"``, ``"duckdb"``, and ``"pyarrow"``.
+            `"pandas"`, `"polars"`, `"sqlite"`, `"duckdb"`, and `"pyarrow"`.
 
     Returns:
         A mapping of PUDL field names to their associated data types.
@@ -350,7 +350,7 @@ def apply_pudl_dtypes(
 
     Args:
         df: The dataframe to apply types to. Not all columns need to have types
-            defined in the PUDL metadata unless you pass ``strict=True``.
+            defined in the PUDL metadata unless you pass `strict=True`.
         field_namespace: The field namespace to use for overrides, if any.
         resource: The resource (table) name whose schema should define the field
             types. If provided, resource field types are authoritative.
@@ -379,7 +379,7 @@ def apply_pudl_dtypes_polars(
 
     Args:
         lf: The LazyFrame to apply types to. Not all columns need to have types
-            defined in the PUDL metadata unless you pass ``strict=True``.
+            defined in the PUDL metadata unless you pass `strict=True`.
         field_namespace: The field namespace to use for overrides, if any.
         resource: The resource (table) name whose schema should define the field
             types. If provided, resource field types are authoritative.

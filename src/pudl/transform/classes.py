@@ -2,7 +2,8 @@
 
 We define our data transformations in four separate components:
 
-  * The data being transformed (:class:`pd.DataFrame` or :class:`pd.Series`).
+  * The data being transformed ([`pd.DataFrame`][pandas.DataFrame] or
+    [`pd.Series`][pandas.Series]).
   * The functions & methods doing the transformations.
   * Non-data parameters that control the behavior of the transform functions & methods.
   * Classes that organize the functions & parameters that transform a given input table.
@@ -21,19 +22,19 @@ they are organized into 3 separate levels of abstraction:
   * dataset-specific: used repeatedly by a dataset, from an intermediate abstract class.
   * table-specific: used only once for a particular table, defined in a concrete class.
 
-These functions are not generally meant to be used independent of a ``TableTransformer``
+These functions are not generally meant to be used independent of a `TableTransformer`
 class. They are wrapped by methods within the class definitions which handle logging
 and intermediate dataframe caching.
 
   * Transform functions that operate on individual columns should implement the
-    :class:`ColumnTransformFunc` :class:`Protocol`.
+    [`ColumnTransformFunc`][] [`Protocol`][typing.Protocol].
   * Transform functions that need to operate on whole tables should implement the
-    :class:`TableTransformFunc` :class:`Protocol`.
-  * To iteratively apply a :class:`ColumnTransformFunc` to several columns in a table,
-    use :func:`multicol_transform_factory` to construct a
-    :class:`MultiColumnTransformFunc`
+    [`TableTransformFunc`][] [`Protocol`][typing.Protocol].
+  * To iteratively apply a [`ColumnTransformFunc`][] to several columns in a table,
+    use [`multicol_transform_factory`][] to construct a
+    [`MultiColumnTransformFunc`][]
 
-Using a hierarchy of ``TableTransformer`` classes to organize the functions and
+Using a hierarchy of `TableTransformer` classes to organize the functions and
 parameters allows us to apply a particular set of transformations uniformly across every
 table that's part of a family of similar data. It also allows us to keep transform
 functions that only apply to a particular collection of tables or an individual table
@@ -41,27 +42,27 @@ separated from other data that it should not be used with.
 
 Currently there are 3 levels of abstraction in the TableTransformer classes:
 
-  * The :class:`AbstractTableTransformer` abstract base class that defines methods
+  * The [`AbstractTableTransformer`][] abstract base class that defines methods
     useful across a wide range of data sources.
   * A dataset-specific abstract class that can define transforms which are consistently
     useful across many tables in the dataset (e.g. the
-    :class:`pudl.transform.ferc1.Ferc1AbstractTableTransformer` class).
+    [`pudl.transform.ferc1.Ferc1AbstractTableTransformer`][] class).
   * Table-specific concrete classes that inherit from both of the higher levels, and
     contain any bespoke transformations or parameters that only pertain to that table.
-    (e.g. the :class:`pudl.transform.ferc1.SteamPlantsFerc1TableTransformer` class).
+    (e.g. the [`pudl.transform.ferc1.SteamPlantsTableTransformer`][] class).
 
-The :class:`TransformParams` classes are immutable :mod:`pydantic` models that store and
+The [`TransformParams`][] classes are immutable `pydantic` models that store and
 the parameters which are passed to the transform functions / methods described above.
 These models are defined alongside the functions they're used with. General purpose
 transforms have their parameter models defined in this module. Dataset-specific
 transforms should have their parameters defined in the module that defines the
-associated transform function. The :class:`MultiColumnTransformParams` models are
+associated transform function. The [`MultiColumnTransformParams`][] models are
 dictionaries keyed by column name, that must map to per-column parameters which are all
 of the same type.
 
-Specific :class:`TransformParams` classes are instantiated using dictionaries of values
-defined in the per-dataset modules under :mod:`pudl.transform.params` e.g.
-:mod:`pudl.transform.params.ferc1`.
+Specific [`TransformParams`][] classes are instantiated using dictionaries of values
+defined in the per-dataset modules under [`pudl.transform.params`][] e.g.
+[`pudl.transform.params.ferc1`][].
 """
 
 import enum
@@ -98,7 +99,7 @@ logger = pudl.logging_helpers.get_logger(__name__)
 class TransformParams(BaseModel):
     """An immutable base model for transformation parameters.
 
-    ``TransformParams`` instances created without any arguments should have no effect
+    `TransformParams` instances created without any arguments should have no effect
     when applied by their associated function.
     """
 
@@ -106,16 +107,17 @@ class TransformParams(BaseModel):
 
 
 type MultiColumnTransformParams[ParamsT: TransformParams] = dict[str, ParamsT]
-"""A dictionary of :class:`TransformParams` to apply to several columns in a table.
+"""A dictionary of [`TransformParams`][] to apply to several columns in a table.
 
 These parameter dictionaries are dynamically generated for each multi-column
-transformation specified within a :class:`TableTransformParams` object, and passed in to
-the :class:`MultiColumnTransformFunc` callables which are constructed by
-:func:`multicol_transform_factory`
+transformation specified within a [`TableTransformParams`][] object, and passed in to
+the [`MultiColumnTransformFunc`][] callables which are constructed by
+[`multicol_transform_factory`][]
 
-The keys are column names, values must all be the same type of :class:`TransformParams`
-object. For examples, see e.g. the ``categorize_strings`` or ``convert_units`` elements
-within :py:const:`pudl.transform.ferc1.TRANSFORM_PARAMS`.
+The keys are column names, values must all be the same type of [`TransformParams`][]
+object. For examples, see e.g. the `categorize_strings` or `convert_units` elements
+within
+[`pudl.transform.params.ferc1.TRANSFORM_PARAMS`][].
 """
 
 
@@ -161,13 +163,13 @@ def multicol_transform_factory[ParamsT: TransformParams](
     col_func: ColumnTransformFunc[ParamsT],
     drop=True,
 ) -> MultiColumnTransformFunc[ParamsT]:
-    """Construct :class:`MultiColumnTransformFunc` from a :class:`ColumnTransformFunc`.
+    """Construct [`MultiColumnTransformFunc`][] from a [`ColumnTransformFunc`][].
 
     This factory function saves us from having to iterate over dataframes in many
     separate places, applying the same transform functions with different parameters to
     multiple columns. Instead, we define a function that transforms a column given
     some parameters, and then easily apply that function to many columns using a
-    dictionary of parameters (a :class:`MultiColumnTransformParams`). Uniform logging
+    dictionary of parameters (a [`MultiColumnTransformParams`][]). Uniform logging
     output is also integrated into the constructed function.
 
     Args:
@@ -238,9 +240,9 @@ class RenameColumns(TransformParams):
     """A dictionary for mapping old column names to new column names in a dataframe.
 
     This parameter model has no associated transform function since it is used with the
-    :meth:`pd.DataFrame.rename` method. Because it renames all of the columns in a
-    dataframe at once, it's a table transformation (though it could also have been
-    implemented as a column transform).
+    [`pd.DataFrame.rename`][pandas.DataFrame.rename] method. Because it renames all of
+    the columns in a dataframe at once, it's a table transformation (though it could
+    also have been implemented as a column transform).
     """
 
     columns: dict[str, str] = {}
@@ -276,7 +278,7 @@ class StringNormalization(TransformParams):
     """Options to control string normalization.
 
     Most of what takes place in the string normalization is standardized and controlled
-    by the :func:`normalize_strings` function since we need the normalizations of
+    by the [`normalize_strings`][] function since we need the normalizations of
     different columns to be comparable, but there are a couple of column-specific
     parameterizations that are useful, and they are encapsulated by this class.
     """
@@ -285,7 +287,7 @@ class StringNormalization(TransformParams):
     """A string of individual ASCII characters removed at the end of normalization."""
 
     nullable: bool = False
-    """Whether the normalized string should be cast to :class:`pd.StringDtype`."""
+    """Whether the normalized string should be cast to [`pd.StringDtype`][pandas.StringDtype]."""
 
 
 def normalize_strings(col: pd.Series, params: StringNormalization) -> pd.Series:
@@ -293,7 +295,7 @@ def normalize_strings(col: pd.Series, params: StringNormalization) -> pd.Series:
 
     Transformations include:
 
-    * Convert to :class:`pd.StringDtype`.
+    * Convert to [`pd.StringDtype`][pandas.StringDtype].
     * Decompose composite unicode characters.
     * Translate to ASCII character equivalents if they exist.
     * Translate to lower case.
@@ -322,14 +324,14 @@ def normalize_strings(col: pd.Series, params: StringNormalization) -> pd.Series:
 
 
 normalize_strings_multicol = multicol_transform_factory(normalize_strings)
-"""A multi-column version of the :func:`normalize_strings` function."""
+"""A multi-column version of the [`normalize_strings`][] function."""
 
 
 ################################################################################
 # Enforce Snake Case
 ################################################################################
 class EnforceSnakeCase(TransformParams):
-    """Boolean parameter for :func:`enforce_snake_case`."""
+    """Boolean parameter for [`enforce_snake_case`][]."""
 
     enforce_snake_case: bool
 
@@ -344,10 +346,10 @@ def enforce_snake_case(
 
     Args:
         col: a column of strings.
-        params: an :class:`EnforceSnakeCase` parameter object. Default is None which
-            will instantiate an instance of :class:`EnforceSnakeCase` where
-            ``enforce_snake_case`` is ``True``, which will enforce snake case on the
-            ``col``. If ``enforce_snake_case`` is ``False``, the column will be
+        params: an [`EnforceSnakeCase`][] parameter object. Default is None which
+            will instantiate an instance of [`EnforceSnakeCase`][] where
+            `enforce_snake_case` is `True`, which will enforce snake case on the
+            `col`. If `enforce_snake_case` is `False`, the column will be
             returned unaltered.
     """
     if params is None:
@@ -376,10 +378,10 @@ enforce_snake_case_multicol: MultiColumnTransformFunc[EnforceSnakeCase] = (
 # Strip Non-Numeric Values
 ################################################################################
 class StripNonNumericValues(TransformParams):
-    """Boolean parameter for :func:`strip_non_numeric_values`.
+    """Boolean parameter for [`strip_non_numeric_values`][].
 
     Stores a named boolean variable that is employed in
-    :func:`strip_non_numeric_values` to determine whether of not the transform
+    [`strip_non_numeric_values`][] to determine whether of not the transform
     treatment should be applied. Pydantic 2.0 will allow validation of these simple
     variables without needing to define a model.
     """
@@ -392,18 +394,18 @@ def strip_non_numeric_values(
 ) -> pd.Series:
     """Strip a column of any non numeric values.
 
-    Using the following options in :func:`pd.Series.extract` :
+    Using the following options in [`pandas.Series.str.extract`][]:
 
-    * an optional ``+`` or ``-`` followed by at least one digit followed by an optional
+    * an optional `+` or `-` followed by at least one digit followed by an optional
       decimal place followed by any number of digits (including zero)
-    * OR an optional ``+`` or ``-`` followed by a period followed by at least one digit
+    * OR an optional `+` or `-` followed by a period followed by at least one digit
 
     Unless the found match is followed by a letter (this is done using a negative
     lookback).
 
     Note: This will not work with exponential values. If there are two possible matches
     of numeric values within a value, only the first match will be returned (ex:
-    ``"FERC1 Licenses 1234 & 5678"`` will return ``"1234"``).
+    `"FERC1 Licenses 1234 & 5678"` will return `"1234"`).
     """
     if params is None:
         params = StripNonNumericValues(strip_non_numeric_values=True)
@@ -417,7 +419,7 @@ def strip_non_numeric_values(
     return col
 
 
-# Annotated explicitly because strip_non_numeric_values() takes ``params | None``,
+# Annotated explicitly because strip_non_numeric_values() takes `params | None`,
 # which would otherwise be inferred as the multi-column parameter type.
 strip_non_numeric_values_multicol: MultiColumnTransformFunc[StripNonNumericValues] = (
     multicol_transform_factory(strip_non_numeric_values)
@@ -434,20 +436,23 @@ class StringCategories(TransformParams):
     """Mapping from a categorical string to the set of the values it should replace.
 
     When specifying StringCategories in dictionary format, you may store either
-    a dict or a :class:`pathlib.Path` at this key. If a Path, it must point to a
-    YAML file which encodes the dictionary like so::
+    a dict or a [`pathlib.Path`][] at this key. If a Path, it must point to a
+    YAML file which encodes the dictionary like so:
 
-        categories: dict[str, set[str]] = {...}
-        with open("categoryfile.yml", "w") as f:
-            yaml.dump(
-                {
-                    cat: sorted(val)
-                    for cat, val in categories.items()
-                },
-                f
-            )
+    ```python
+    categories: dict[str, set[str]] = {...}
+    with open("categoryfile.yml", "w") as f:
+        yaml.dump(
+            {
+                cat: sorted(val)
+                for cat, val in categories.items()
+            },
+            f
+        )
+    ```
 
-    We recommend putting any YAML files within a dataset directory in ``src/pudl/package_data``.
+    We recommend putting any YAML files within a dataset directory in
+    `src/pudl/package_data`.
     """
 
     na_category: str = "na_category"
@@ -455,7 +460,7 @@ class StringCategories(TransformParams):
 
     The NA category is a special case because testing whether a value is NA is complex,
     given the many different values which can be used to represent NA. See
-    :func:`categorize_strings` to see how it is used.
+    [`categorize_strings`][] to see how it is used.
     """
 
     @field_validator("categories", mode="before")
@@ -497,7 +502,7 @@ class StringCategories(TransformParams):
 
     @property
     def mapping(self) -> dict[str, str]:
-        """A 1-to-1 mapping appropriate for use with :meth:`pd.Series.map`."""
+        """A 1-to-1 mapping appropriate for use with [`pd.Series.map`][pandas.Series.map]."""
         return {
             string: cat for cat in self.categories for string in self.categories[cat]
         }
@@ -521,7 +526,7 @@ def categorize_strings(col: pd.Series, params: StringCategories) -> pd.Series:
 
 
 categorize_strings_multicol = multicol_transform_factory(categorize_strings)
-"""A multi-column version of the :func:`categorize_strings` function."""
+"""A multi-column version of the [`categorize_strings`][] function."""
 
 
 ################################################################################
@@ -532,22 +537,26 @@ class UnitConversion(TransformParams):
 
     Allows simple linear conversions of the form y(x) = a*x + b. Note that the default
     values result in no alteration of the column.
-
-    Args:
-        multiplier: A multiplicative coefficient; "a" in the equation above. Set to 1.0
-            by default.
-        adder: An additive constant; "b" in the equation above. Set to 0.0 by default.
-        from_unit: A string that will be replaced in the input series name. If None or
-            the empty string, the series is not renamed.
-        to_unit: The string from_unit is replaced with. If None or the empty string,
-            the series is not renamed. Note that either both or neither of ``from_unit``
-            and ``to_unit`` can be left unset, but not just one of them.
     """
 
     multiplier: float = 1.0  # By default, multiply by 1 (no change)
+    """A multiplicative coefficient; "a" in the equation above."""
+
     adder: float = 0.0  # By default, add 0 (no change)
-    from_unit: str = ""  # If it's the empty string, no renaming will happen.
-    to_unit: str = ""  # If it's the empty string, no renaming will happen.
+    """An additive constant; "b" in the equation above."""
+
+    from_unit: str = ""
+    """A string that will be replaced in the input series name.
+
+    If it's the empty string, the series is not renamed.
+    """
+
+    to_unit: str = ""
+    """The string from_unit is replaced with.
+
+    If it's the empty string, the series is not renamed. Note that either both or
+    neither of `from_unit` and `to_unit` can be left unset, but not just one of them.
+    """
 
     @model_validator(mode="after")
     def both_or_neither_units_are_none(self: Self):
@@ -562,11 +571,11 @@ class UnitConversion(TransformParams):
         return self
 
     def inverse(self) -> UnitConversion:
-        """Construct a :class:`UnitConversion` that is the inverse of self.
+        """Construct a [`UnitConversion`][] that is the inverse of self.
 
         Allows a unit conversion to be undone. This is currently used in the context of
-        validating the combination of :class:`UnitConversions` that are used in the
-        :class:`UnitCorrections` parameter model.
+        validating the combination of [`UnitConversion`][] objects that are used in the
+        [`UnitCorrections`][] parameter model.
         """
         return UnitConversion(
             multiplier=1.0 / self.multiplier,
@@ -577,12 +586,12 @@ class UnitConversion(TransformParams):
 
     @property
     def pattern(self) -> str:
-        """Regular expression based on from_unit for use with :func:`re.sub`."""
+        """Regular expression based on from_unit for use with [`re.sub`][]."""
         return r"^(.*)" + self.from_unit + r"(.*)$"
 
     @property
     def repl(self) -> str:
-        """Regex backreference to parentheticals, for use with :func:`re.sub`."""
+        """Regex backreference to parentheticals, for use with [`re.sub`][]."""
         return r"\1" + self.to_unit + r"\2"
 
 
@@ -606,7 +615,7 @@ def convert_units(col: pd.Series, params: UnitConversion) -> pd.Series:
 
 
 convert_units_multicol = multicol_transform_factory(convert_units)
-"""A multi-column version of the :func:`convert_units` function."""
+"""A multi-column version of the [`convert_units`][] function."""
 
 
 ################################################################################
@@ -639,7 +648,7 @@ def nullify_outliers(col: pd.Series, params: ValidRange) -> pd.Series:
 
 
 nullify_outliers_multicol = multicol_transform_factory(nullify_outliers)
-"""A multi-column version of the :func:`nullify_outliers` function."""
+"""A multi-column version of the [`nullify_outliers`][] function."""
 
 
 ################################################################################
@@ -663,7 +672,7 @@ class UnitCorrections(TransformParams):
     """Categorical value to use to select records for correction."""
 
     valid_range: ValidRange
-    """The range of values expected to be found in ``data_col``."""
+    """The range of values expected to be found in `data_col`."""
 
     unit_conversions: list[UnitConversion]
     """A list of unit conversions to use to identify errors and correct them."""
@@ -784,32 +793,32 @@ class InvalidRows(TransformParams):
     invalid_values: Annotated[set[Any], Field(min_length=1)] | None = None
     """A list of values that should be considered invalid in the selected columns.
 
-    Null values (``pd.NA``, ``np.nan``, ``None``) must not be listed here. Use
-    ``dropna`` to control whether nulls are treated as invalid.
+    Null values (`pd.NA`, `np.nan`, `None`) must not be listed here. Use
+    `dropna` to control whether nulls are treated as invalid.
     """
 
     dropna: bool = True
     """Whether null values in the selected columns are also considered invalid."""
 
     required_valid_cols: list[str] | None = None
-    """List of columns passed into :meth:`pd.filter` as the ``items`` argument."""
+    """List of columns passed into [`pandas.DataFrame.filter`][] as the `items` argument."""
 
     allowed_invalid_cols: list[str] | None = None
     """List of columns *not* to search for valid values to preserve.
 
-    Used to construct an ``items`` argument for :meth:`pd.filter`. This option is useful
-    when a table is wide, and specifying all ``required_valid_cols`` would be tedious.
+    Used to construct an `items` argument for [`pandas.DataFrame.filter`][]. This option is useful
+    when a table is wide, and specifying all `required_valid_cols` would be tedious.
     """
 
     like: str | None = None
-    """A string to use as the ``like`` argument to :meth:`pd.filter`"""
+    """A string to use as the `like` argument to [`pandas.DataFrame.filter`][]."""
 
     regex: str | None = None
-    """A regular expression to use as the ``regex`` argument to :meth:`pd.filter`."""
+    """A regular expression to use as the `regex` argument to [`pandas.DataFrame.filter`][]."""
 
     @model_validator(mode="after")
     def no_null_invalid_values(self: Self):
-        """Validate that null values are specified with ``dropna``, not as values."""
+        """Validate that null values are specified with `dropna`, not as values."""
         null_values = [v for v in self.invalid_values or [] if pd.isna(v)]
         if null_values:
             raise ValueError(
@@ -820,7 +829,7 @@ class InvalidRows(TransformParams):
 
     @model_validator(mode="after")
     def one_filter_argument(self: Self):
-        """Validate that only one argument is specified for :meth:`pd.filter`."""
+        """Validate that only one argument is specified for [`pandas.DataFrame.filter`][]."""
         num_args = sum(
             int(bool(val))
             for val in [
@@ -832,7 +841,7 @@ class InvalidRows(TransformParams):
         )
         if num_args > 1:
             raise AssertionError(
-                "You must specify at most one argument to :meth:`pd.filter` and "
+                "You must specify at most one argument to `pd.filter` and "
                 f"{num_args} were found."
             )
 
@@ -844,7 +853,7 @@ def drop_invalid_rows(df: pd.DataFrame, params: InvalidRows) -> pd.DataFrame:
 
     This method finds all rows in a dataframe that contain ONLY invalid data in ALL of
     the columns that we are checking, and drops those rows, logging the % of all rows
-    that were dropped. Null values are considered invalid unless ``params.dropna`` is
+    that were dropped. Null values are considered invalid unless `params.dropna` is
     False.
     """
     # The default InvalidRows() instance has no effect:
@@ -857,7 +866,7 @@ def drop_invalid_rows(df: pd.DataFrame, params: InvalidRows) -> pd.DataFrame:
         return df
 
     pre_drop_len = len(df)
-    # If only ``like`` or ``regex`` is given, no explicit column list is needed.
+    # If only `like` or `regex` is given, no explicit column list is needed.
     items: list | None = None
     if params.required_valid_cols or params.allowed_invalid_cols:
         # check if the columns enumerated are actually in the df
@@ -927,7 +936,7 @@ def replace_with_na(col: pd.Series, params: ReplaceWithNa) -> pd.Series:
 
 
 replace_with_na_multicol = multicol_transform_factory(replace_with_na)
-"""A multi-column version of the :func:`nullify_outliers` function."""
+"""A multi-column version of the [`nullify_outliers`][] function."""
 
 ################################################################################
 # Spot fix missing values
@@ -954,7 +963,7 @@ def spot_fix_values(df: pd.DataFrame, params: SpotFixes) -> pd.DataFrame:
     identified through manual investigation of records, consistent issues for a small
     number of records (e.g. incorrectly entered capacity data for 2-3 plants).
 
-    From an instance of :class:`SpotFixes`, this function takes a list of sets of
+    From an instance of [`SpotFixes`][], this function takes a list of sets of
     manual fixes and applies them to the specified records in a given dataframe. Each
     set of fixes contains a list of identifying columns, a list of columns to be fixed,
     and the values to be updated. A ValueError will be returned if spot-fixed datatypes
@@ -1001,13 +1010,13 @@ class TableTransformParams(TransformParams):
     """A collection of all the generic transformation parameters for a table.
 
     This class is used to instantiate and contain all of the individual
-    :class:`TransformParams` objects that are associated with transforming a given
+    [`TransformParams`][] objects that are associated with transforming a given
     table. It can be instantiated using one of the table-level dictionaries of
-    parameters defined in the dataset-specific modules in :mod:`pudl.transform.params`
+    parameters defined in the dataset-specific modules in [`pudl.transform.params`][]
 
-    Data source-specific :class:`TableTransformParams` classes should be defined in
+    Data source-specific [`TableTransformParams`][] classes should be defined in
     the data source-specific transform modules and inherit from this class. See e.g.
-    :class:`pudl.transform.ferc1.Ferc1TableTransformParams`
+    [`pudl.transform.ferc1.Ferc1TableTransformParams`][]
     """
 
     # MultiColumnTransformParams can be initialized to empty dictionaries, since they
@@ -1034,11 +1043,11 @@ class TableTransformParams(TransformParams):
 
     @classmethod
     def from_dict(cls, params: dict[str, Any]) -> Self:
-        """Construct ``TableTransformParams`` from a dictionary of keyword arguments.
+        """Construct `TableTransformParams` from a dictionary of keyword arguments.
 
         Typically these will be the table-level dictionaries defined in the dataset-
-        specific modules in the :mod:`pudl.transform.params` subpackage. See also the
-        :meth:`TableTransformParams.from_id` method.
+        specific modules in the [`pudl.transform.params`][] subpackage. See also the
+        [`TableTransformParams.from_id`][] method.
         """
         return cls(**params)
 
@@ -1065,7 +1074,7 @@ class TableTransformParams(TransformParams):
 def cache_df(
     key: str = "main",
 ) -> Callable[[Callable[..., pd.DataFrame]], Callable[..., pd.DataFrame]]:
-    """A decorator for caching dataframes within an :class:`AbstractTableTransformer`.
+    """A decorator for caching dataframes within an [`AbstractTableTransformer`][].
 
     It's often useful during development or debugging to be able to track the evolution
     of data as it passes through several transformation steps. Especially when some of
@@ -1074,7 +1083,7 @@ def cache_df(
 
     This decorator lets you easily save a copy of the dataframe being returned by a
     class method for later reference, before moving on to the next step. Each unique key
-    used within a given :class:`AbstractTableTransformer` instance results in a new
+    used within a given [`AbstractTableTransformer`][] instance results in a new
     dataframe being cached. Re-using the same key will overwrite previously cached
     dataframes that were stored with that key.
 
@@ -1084,14 +1093,14 @@ def cache_df(
     occurred.
 
     This decorator requires that the decorated function return a single
-    :class:`pd.DataFrame`, but it can take any type of inputs.
+    [`pd.DataFrame`][pandas.DataFrame], but it can take any type of inputs.
 
     There's a lot of nested functions in here. For a more thorough explanation, see:
     https://realpython.com/primer-on-python-decorators/#fancy-decorators
 
     Args:
         key: The key that will be used to store and look up the cached dataframe in the
-            internal ``self._cached_dfs`` dictionary.
+            internal `self._cached_dfs` dictionary.
 
     Returns:
         The decorated class method.
@@ -1123,18 +1132,18 @@ class AbstractTableTransformer[TableIdT: enum.Enum, ParamsT: TableTransformParam
     """An abstract base table transformer class.
 
     Table transformers are generic over the enum of the table IDs of the dataset that
-    they transform and the :class:`TableTransformParams` model of its parameters, so
+    they transform and the [`TableTransformParams`][] model of its parameters, so
     that these have the right types in the transformers for each dataset.
 
     This class provides methods for applying the general purpose transform functions to
     dataframes. These methods should each log that they are running, and the
-    ``table_id`` of the table they're beiing applied to. By default they should obtain
-    their parameters from the ``params`` which are stored in the class, but should allow
+    `table_id` of the table they're beiing applied to. By default they should obtain
+    their parameters from the `params` which are stored in the class, but should allow
     other parameters to be passed in.
 
     The class also provides a template for coordinating the high level flow of data
     through the transformations. The main coordinating function that's used to run the
-    full transformation is :meth:`AbstractTableTransformer.transform`, and the transform
+    full transformation is [`AbstractTableTransformer.transform`][], and the transform
     is broken down into 3 distinct steps: start, main, and end. Those individual steps
     need to be defined by child classes. Usually the start and end methods will handle
     transformations that need to be applied uniformily across all the tables in a given
@@ -1142,31 +1151,32 @@ class AbstractTableTransformer[TableIdT: enum.Enum, ParamsT: TableTransformParam
     particular table.
 
     In development it's often useful to be able to review the state of the data at
-    various stages as it progresses through the transformation. The :func:`cache_df`
+    various stages as it progresses through the transformation. The [`cache_df`][]
     decorator defined above can be applied to individual transform methods or the
     start, main, and end methods defined in the child classes, to allow intermediate
     dataframes to be reviewed after the fact. Whether to cache dataframes and whether to
     delete them upon successful completion of the transform is controlled by flags set
-    when the ``TableTransformer`` class is created.
+    when the `TableTransformer` class is created.
 
     Table-specific transform parameters need to be associated with the class. They can
     either be passed in explicitly when the class is instantiated, or looked up based on
-    the ``table_id`` associated with the class. See :meth:`TableTransformParams.from_id`
+    the `table_id` associated with the class. See [`TableTransformParams.from_id`][]
 
-    The call signature of the :meth:`AbstractTableTransformer.transform_start` method
-    accepts any type of inputs by default, and returns a single :class:`pd.DataFrame`.
-    Later transform steps are assumed to take a single dataframe as input, and return a
-    single dataframe. Since Python is lazy about enforcing types and interfaces you can
-    get away with other kinds of arguments when they're sometimes necessary, but this
-    isn't a good arrangement and we should figure out how to do it right. See the
-    :class:`pudl.transform.ferc1.SteamPlantsTableTransformer` class for an example.
+    The call signature of the [`AbstractTableTransformer.transform_start`][] method
+    accepts any type of inputs by default, and returns a single
+    [`pd.DataFrame`][pandas.DataFrame]. Later transform steps are assumed to take a
+    single dataframe as input, and return a single dataframe. Since Python is lazy about
+    enforcing types and interfaces you can get away with other kinds of arguments when
+    they're sometimes necessary, but this isn't a good arrangement and we should figure
+    out how to do it right. See the
+    [`pudl.transform.ferc1.SteamPlantsTableTransformer`][] class for an example.
     """
 
     table_id: TableIdT
     """Name of the PUDL database table that this table transformer produces.
 
     Must be defined in the database schema / metadata. This ID is used to instantiate
-    the appropriate :class:`TableTransformParams` object.
+    the appropriate [`TableTransformParams`][] object.
     """
 
     cache_dfs: bool = False
@@ -1182,23 +1192,23 @@ class AbstractTableTransformer[TableIdT: enum.Enum, ParamsT: TableTransformParam
     _cached_dfs: dict[str, pd.DataFrame] = {}
     """Cached intermediate dataframes for use in development and debugging.
 
-    The dictionary keys are the strings passed to the :func:`cache_df` method decorator.
+    The dictionary keys are the strings passed to the [`cache_df`][] method decorator.
     """
 
     parameter_model: type[ParamsT]
-    """The :mod:`pydantic` model that is used to contain & instantiate parameters.
+    """The `pydantic` model that is used to contain & instantiate parameters.
 
-    Child classes must set this to the data source-specific :class:`TableTransformParams`
+    Child classes must set this to the data source-specific [`TableTransformParams`][]
     class that they are generic over.
     """
 
     params: ParamsT
     """The parameters that will be used to control the transformation functions.
 
-    This attribute is of type ``ParamsT``, the same type as ``parameter_model``. This
+    This attribute is of type `ParamsT`, the same type as `parameter_model`. This
     type varies across datasets and is used to construct and validate the parameters,
     so it is given as a type argument of the child classes. See
-    :class:`pudl.transform.ferc1.Ferc1AbstractTableTransformer` for an example.
+    [`pudl.transform.ferc1.Ferc1AbstractTableTransformer`][] for an example.
     """
 
     def __init__(
@@ -1246,9 +1256,10 @@ class AbstractTableTransformer[TableIdT: enum.Enum, ParamsT: TableTransformParam
         Typically the transformations grouped together into this method will be unique
         to the table that is being transformed. Generally this method will take and
         return a single dataframe, and that pattern is implemented in the
-        :meth:`AbstractTableTransformer.transform` method. In cases where transforms
+        [`AbstractTableTransformer.transform`][] method. In cases where transforms
         take or return more than one dataframe, you will need to define a new transform
-        method within the child class. See :class:`SteamPlantsTableTransformer`
+        method within the child class. See
+        [`SteamPlantsTableTransformer`][pudl.transform.ferc1.SteamPlantsTableTransformer]
         as an example.
         """
         ...

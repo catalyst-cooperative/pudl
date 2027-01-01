@@ -1,7 +1,7 @@
 """Unit tests for allocation of net generation.
 
-Note: ``identify_retiring_generators`` and ``identify_newly_operating_generators`` (via
-the shared ``_identify_transitioning_generators`` function) flag a generator as
+Note: `identify_retiring_generators` and `identify_newly_operating_generators` (via
+the shared `_identify_transitioning_generators` function) flag a generator as
 transitioning mid-year if ANY of three conditions hold. Tests below that exercise one of
 these are labeled "condition A/B/C" by this scheme:
 
@@ -12,7 +12,7 @@ these are labeled "condition A/B/C" by this scheme:
 * Condition C: it has non-zero data in the less granular `gf` table for a PM/ESC
   combo that is unique to it at its plant.
 
-See the :func:`pudl.analysis.allocate_gen_fuel._identify_transitioning_generators`
+See the `pudl.analysis.allocate_gen_fuel._identify_transitioning_generators`
 docstring for a complete explanation.
 """
 
@@ -155,7 +155,7 @@ def test_distribute_annually_reported_data_heuristic_flags_lump_sum(caplog):
 
 
 def test_distribute_annually_reported_data_heuristic_ignores_explicit_zeros():
-    """Regression test for the plant 2406 / boiler 1101 example from :issue:`5420`.
+    """Regression test for the plant 2406 / boiler 1101 example from #5420.
 
     Boiler 1101's raw DFO fuel consumption is explicitly reported as 0 for every
     month of 2024 except December (3,973 mmBtu) -- a real backup-fuel usage
@@ -164,7 +164,7 @@ def test_distribute_annually_reported_data_heuristic_ignores_explicit_zeros():
     as an annual reporter and spread the December value evenly across all 12
     months. Filing an explicit zero for a month is itself evidence of monthly
     reporting, so the heuristic must not flag this pattern: no entity-level
-    ``reporting_frequency_code_boiler`` is available here, and there's no lump-sum
+    `reporting_frequency_code_boiler` is available here, and there's no lump-sum
     pattern to flag (the other 11 months are zeros, not nulls), so the data is
     left untouched.
     """
@@ -208,7 +208,7 @@ def test_distribute_annually_reported_data_heuristic_requires_single_real_value(
     one month has a real value.
 
     Contrast with
-    :func:`test_distribute_annually_reported_data_entity_code_sums_multiple_months`,
+    `test_distribute_annually_reported_data_entity_code_sums_multiple_months`,
     where an entity-level "A" code sums and spreads regardless of how many real
     months there are. Without that code, two real months (e.g. a correction or a
     partial re-report) don't match the single-lump-sum pattern, so -- to avoid
@@ -326,7 +326,7 @@ def test_distribute_annually_reported_data_conserves_total_with_single_row():
     total conserved exactly, not divided by a hardcoded 12 and left as the only
     row.
 
-    Before this fix, a hardcoded ``/ 12`` here would silently discard 11/12 of
+    Before this fix, a hardcoded `/ 12` here would silently discard 11/12 of
     the annual total for an entity-year with just one row, since this function
     never created new rows to hold the undistributed remainder. Now the 11
     missing months are inserted first, so the total is spread across a full
@@ -426,19 +426,19 @@ BOILER_FUEL_EIA923_EXTRA_PM.loc[0, "prime_mover_code"] = "CT"
 
 
 def _report_periods(df: pd.DataFrame, fmt: str = "%Y-%m") -> list[str]:
-    """Sorted list of ``report_date`` strings, for compact test assertions.
+    """Sorted list of `report_date` strings, for compact test assertions.
 
-    ``pd.to_datetime`` gives type checkers a concretely-dated return type to hang
-    the ``.dt`` accessor off of, unlike a bare ``df.report_date`` column access.
+    `pd.to_datetime` gives type checkers a concretely-dated return type to hang
+    the `.dt` accessor off of, unlike a bare `df.report_date` column access.
     """
     return sorted(pd.to_datetime(df.report_date).dt.strftime(fmt).tolist())
 
 
 def _with_parsed_dates(df: pd.DataFrame) -> pd.DataFrame:
-    """Apply ``convert_dtypes`` and parse any date columns a gen_assoc fixture has.
+    """Apply `convert_dtypes` and parse any date columns a gen_assoc fixture has.
 
-    Converts ``report_date`` and any ``generator_retirement_date`` /
-    ``generator_operating_date`` columns present to datetimes.
+    Converts `report_date` and any `generator_retirement_date` /
+    `generator_operating_date` columns present to datetimes.
     """
     df = df.convert_dtypes()
     date_cols = [
@@ -456,12 +456,12 @@ def _with_parsed_dates(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def _gen_assoc_df(data: dict) -> pd.DataFrame:
-    """Build a ``gen_assoc``-shaped test fixture from column data."""
+    """Build a `gen_assoc`-shaped test fixture from column data."""
     return _with_parsed_dates(pd.DataFrame(data))
 
 
 def _read_gen_assoc(csv_text: str) -> pd.DataFrame:
-    """Read a ``gen_assoc`` test fixture from CSV text."""
+    """Read a `gen_assoc` test fixture from CSV text."""
     return _with_parsed_dates(pd.read_csv(StringIO(csv_text)))
 
 
@@ -747,7 +747,7 @@ def test_identify_retiring_generators_mixed_pm_esc_no_gen():
 def test_identify_retiring_generators_zero_generation_not_rescued():
     """Condition B requires non-zero g-table generation, not just non-null.
 
-    A retired generator that reports a literal ``0.0`` in the g table is not
+    A retired generator that reports a literal `0.0` in the g table is not
     "generator-specific generation data" in any meaningful sense -- it's
     indistinguishable from a retired generator that was never updated to report
     nothing at all. Treating it as real data let long-retired generators keep a
@@ -803,11 +803,11 @@ def test_identify_retiring_generators_same_pm_esc():
 
 
 def test_identify_retiring_generators_non_monotonic_status():
-    """A generator that goes ``retired -> existing -> retired`` again should be
+    """A generator that goes `retired -> existing -> retired` again should be
     flagged as retiring in both retired stretches, independently.
 
-    ``identify_retiring_generators`` already scopes checks to ``report_year`` (fixed in
-    #3690, before the sibling ``identify_proposed_groups`` bug was found), so this isn't
+    `identify_retiring_generators` already scopes checks to `report_year` (fixed in
+    #3690, before the sibling `identify_proposed_groups` bug was found), so this isn't
     expected to fail. Real EIA-860M data shows generators cycling non-monotonically
     (e.g. plant 314 goes "retired" in 2009, back to "existing" in later years).
     """
@@ -886,7 +886,7 @@ def test_identify_newly_operating_generators_g_tbl_or_gf_unique_to_gen():
 
 
 def test_identify_newly_operating_generators_zero_generation_not_rescued():
-    """Mirrors ``test_identify_retiring_generators_zero_generation_not_rescued``:
+    """Mirrors `test_identify_retiring_generators_zero_generation_not_rescued`:
     condition B requires non-zero g-table generation, not just non-null, on the
     proposed side too.
     """
@@ -900,7 +900,7 @@ def test_identify_newly_operating_generators_zero_generation_not_rescued():
 
 def test_identify_newly_operating_generators_sweeps_whole_generator_year():
     """A generator reporting real data in only one month of a report_year should
-    have every month of that year kept, matching ``identify_retiring_generators``'s
+    have every month of that year kept, matching `identify_retiring_generators`'s
     "seed then sweep" behavior.
     """
     gen_assoc = _read_gen_assoc(
@@ -939,12 +939,12 @@ PLANT_LEVEL_CASES = pytest.mark.parametrize(
         ),
     ],
 )
-"""Shared parametrization for the mirror-image ``identify_proposed_groups`` /
-``identify_retired_groups`` test cases below.
+"""Shared parametrization for the mirror-image `identify_proposed_groups` /
+`identify_retired_groups` test cases below.
 
-``transition_date`` is chosen far enough from the 2023-2024 report_dates to satisfy each
-direction's "anomalous report" condition (``report_date < generator_operating_date`` for
-proposed, ``report_date > generator_retirement_date`` for retired) without falling
+`transition_date` is chosen far enough from the 2023-2024 report_dates to satisfy each
+direction's "anomalous report" condition (`report_date < generator_operating_date` for
+proposed, `report_date > generator_retirement_date` for retired) without falling
 within any tested report_year.
 """
 
@@ -954,8 +954,8 @@ def test_identify_plants_excludes_phantom_null_months(
     identify_fn, status, transition_date_col, transition_date
 ):
     """Within an otherwise-flagged plant-year, a month with nothing reported at
-    all should be excluded. Both ``identify_proposed_groups`` and
-    ``identify_retired_groups`` should behave identically here.
+    all should be excluded. Both `identify_proposed_groups` and
+    `identify_retired_groups` should behave identically here.
     """
     gen_assoc = _gen_assoc_df(
         {
@@ -1013,10 +1013,10 @@ def test_identify_plants_multiyear_status_change(
     identify_fn, csv_text, expected_periods, expected_status
 ):
     """A plant whose status changes across years should keep only the years matching
-    ``expected_status``.
+    `expected_status`.
 
-    Regression test for :issue:`5440` / :pr:`5419` (``identify_proposed_groups``) and
-    its sibling bug in ``identify_retired_groups``: both checked for a uniform status
+    Regression test for #5440 / #5419 (`identify_proposed_groups`) and
+    its sibling bug in `identify_retired_groups`: both checked for a uniform status
     across the *entire* input frame, so a plant with mixed status across its history
     never passed the check for any year, silently dropping legitimate data.
     """
@@ -1034,7 +1034,7 @@ def test_identify_plants_multiyear_status_change(
 def test_identify_plants_mixed_status_same_year(
     identify_fn, status, transition_date_col, transition_date
 ):
-    """A PM/ESC group with both ``status`` and "existing" generators in the same
+    """A PM/ESC group with both `status` and "existing" generators in the same
     year is excluded, since the gf-reported generation can't be attributed to just
     one of them. GEN1 and GEN2 deliberately share one PM/ESC group, to exercise
     this mixed-status exclusion rather than the (group-scoped) cross-group check.
@@ -1094,8 +1094,8 @@ def test_identify_plants_mixed_status_same_year(
 def test_identify_plants_non_monotonic_status(
     identify_fn, csv_text, expected_periods, expected_status
 ):
-    """A generator that flips status and back (e.g. ``proposed -> existing ->
-    proposed``) should keep both ``expected_status`` stretches independently.
+    """A generator that flips status and back (e.g. `proposed -> existing ->
+    proposed`) should keep both `expected_status` stretches independently.
 
     Real EIA-860M data for plant 56401/GEN2 exhibits this pattern (proposed 2005-2007,
     existing 2008-2009, proposed again 2010-2016).
@@ -1112,7 +1112,7 @@ def test_identify_plants_non_monotonic_status(
 def test_identify_plants_all_null_or_zero_generation(
     identify_fn, status, transition_date_col, transition_date
 ):
-    """A plant-year that is entirely ``status`` but reports no non-zero gf
+    """A plant-year that is entirely `status` but reports no non-zero gf
     generation isn't picked up, since there's nothing to allocate. Confirms the
     "notnull and nonzero" condition still applies per-year in either direction.
     """
@@ -1142,13 +1142,13 @@ def test_identify_plants_all_null_or_zero_generation(
 def test_identify_plants_unknown_transition_date(
     identify_fn, status, transition_date_col, transition_date
 ):
-    """A plant-year entirely ``status`` with an *unknown* transition date should
+    """A plant-year entirely `status` with an *unknown* transition date should
     still be caught if it reports real, unambiguous gf-table generation -- an
     unknown date can never disprove the "anomalous report" condition, so it must
     not be required to flag a candidate.
 
     EIA-860M plant 63622 (generators OES01/OES02, permanently "proposed" with no
-    ``generator_operating_date`` on record) exercises this.
+    `generator_operating_date` on record) exercises this.
     """
     gen_assoc = _gen_assoc_df(
         {
@@ -1170,18 +1170,18 @@ def test_identify_plants_unknown_transition_date(
 
 
 def test_remove_inactive_generators_composability_independent_transitions():
-    """End-to-end check that ``identify_proposed_groups`` and
-    ``identify_newly_operating_generators`` compose correctly within
-    ``remove_inactive_generators``, across two independent multi-year transitions.
+    """End-to-end check that `identify_proposed_groups` and
+    `identify_newly_operating_generators` compose correctly within
+    `remove_inactive_generators`, across two independent multi-year transitions.
 
     Plant 67890 is an entirely new plant: both generators are proposed together
     in 2023 and become existing together in 2024 -- the plant-level transition
-    ``identify_proposed_groups`` exists to protect.
+    `identify_proposed_groups` exists to protect.
 
     Plant 78901 already has an existing generator (GEN2) and adds a new one
     (GEN1) in 2023. Since GEN2 is "existing" throughout, plant 78901 never
-    qualifies as "entirely proposed", so ``identify_proposed_groups`` ignores it;
-    ``identify_newly_operating_generators`` picks up GEN1 instead, via its
+    qualifies as "entirely proposed", so `identify_proposed_groups` ignores it;
+    `identify_newly_operating_generators` picks up GEN1 instead, via its
     generator-specific g-table data.
 
     No legitimate data should be lost for either plant.
@@ -1254,8 +1254,8 @@ def test_identify_plants_excludes_mid_year_transition(
 ):
     """A plant transitioning status *during* the report_year (rather than having
     already transitioned before it began) should be excluded from
-    ``identify_proposed_groups``/``identify_retired_groups`` -- that's
-    ``identify_newly_operating_generators``/``identify_retiring_generators``'s
+    `identify_proposed_groups`/`identify_retired_groups` -- that's
+    `identify_newly_operating_generators`/`identify_retiring_generators`'s
     responsibility instead, and double-counting would inflate the plant-level data
     with months that are already handled elsewhere.
     """
@@ -1279,19 +1279,19 @@ def test_identify_plants_excludes_mid_year_transition(
 def test_remove_inactive_generators_plant_3845_regression():
     """Regression test for the Centralia (plant_id_eia 3845) example in issue #5810.
 
-    Generator 1 retired in December 2020. In 2021 it reports a literal ``0.0`` net
+    Generator 1 retired in December 2020. In 2021 it reports a literal `0.0` net
     generation in January and nothing (blank) afterward -- not real activity, just a
     stale zero left over from before it retired. It shares its prime_mover/
     energy_source_code group with generator 2, which is still existing and
-    genuinely generating. Before this fix, generator 1's reported ``0.0`` satisfied
-    condition B (``notnull()`` with no non-zero check), so it kept a capacity-based
+    genuinely generating. Before this fix, generator 1's reported `0.0` satisfied
+    condition B (`notnull()` with no non-zero check), so it kept a capacity-based
     share of the plant's coal fuel all year, cutting generator 2's share roughly in
     half and giving generator 1 an implied heat rate of infinity.
 
     Only generator 2 should survive here: generator 1 is excluded entirely (not just
     after its one zero-valued month), since it was fully retired before the
     report_year began and the group is mixed status, so the plant-level rescue
-    (``identify_retired_groups``) doesn't apply either.
+    (`identify_retired_groups`) doesn't apply either.
     """
     gen_assoc = _read_gen_assoc(
         """plant_id_eia,generator_id,report_date,operational_status,prime_mover_code,energy_source_code,generator_retirement_date,generator_operating_date,net_generation_mwh_g_tbl,net_generation_mwh_gf_tbl,fuel_consumed_mmbtu_gf_tbl
@@ -1339,12 +1339,12 @@ _COVERAGE_REPORT_DATE = "2024-07-01"
 
 
 def _dates_for(status: str, transition_date: str) -> tuple[str, str]:
-    """Return ``(generator_retirement_date, generator_operating_date)`` CSV fields.
+    """Return `(generator_retirement_date, generator_operating_date)` CSV fields.
 
-    ``remove_inactive_generators`` unconditionally calls both the retired-side and
+    `remove_inactive_generators` unconditionally calls both the retired-side and
     proposed-side identify functions, regardless of which status a fixture is
     exercising, so both date columns must always be present -- only the one
-    matching ``status`` is populated, the other stays blank.
+    matching `status` is populated, the other stays blank.
     """
     if status == "retired":
         return transition_date, ""
@@ -1358,19 +1358,19 @@ def test_remove_inactive_generators_cross_group_transition_does_not_lose_data(
     """A "triggering" transition date in one PM/ESC group must not block the
     plant-level rescue for a different, "fallback" PM/ESC group at the same plant.
 
-    A "triggering" date (see ``_TRANSITION_DATE_ROLES``) both self-rescues its own
-    generator via ``_identify_transitioning_generators``'s condition A and disqualifies
-    its own PM/ESC group from ``_identify_entirely_transitioned_groups``'s plant-level
+    A "triggering" date (see `_TRANSITION_DATE_ROLES`) both self-rescues its own
+    generator via `_identify_transitioning_generators`'s condition A and disqualifies
+    its own PM/ESC group from `_identify_entirely_transitioned_groups`'s plant-level
     rescue. A "fallback" date does neither, so a fallback generator's survival depends
     entirely on that plant-level rescue applying to its group.
 
-    Axis swept: ``status`` (``proposed``/``retired``) -- the two mirror-image directions
+    Axis swept: `status` (`proposed`/`retired`) -- the two mirror-image directions
     of the transition logic. Generator roles are fixed by construction rather than
     parametrized: GEN_TRIGGER (prime mover CT) is always "triggering" in its own PM/ESC
     group, and GEN_A/GEN_B (prime mover ST, sharing a different PM/ESC group) are always
     "fallback". One fixed pairing is enough to prove per-group scoping -- sweeping how
     roles combine *within* a shared group is
-    ``test_remove_inactive_generators_shared_group_heterogeneous_timing_no_loss``'s job,
+    `test_remove_inactive_generators_shared_group_heterogeneous_timing_no_loss`'s job,
     below.
 
     A concrete example: plant_id_eia 2835 previously lost ~93 GWh of generation in 2015
@@ -1433,8 +1433,8 @@ def test_remove_inactive_generators_shared_group_heterogeneous_timing_no_loss(
 
     Axes swept:
 
-    * ``status`` (``proposed``/``retired``).
-    * ``position_a``/``position_b``: each generator's transition-date role,
+    * `status` (`proposed`/`retired`).
+    * `position_a`/`position_b`: each generator's transition-date role,
       independently, one of "triggering" (self-rescues via condition A, and would
       disqualify this group from the plant-level rescue), "fallback" (does neither), or
       "null" (no transition date at all -- behaves like "fallback" for both mechanisms,
@@ -1493,8 +1493,8 @@ def test_remove_inactive_generators_shared_group_heterogeneous_timing_no_loss(
 def test_stack_generators__drops_null_energy_sources():
     """Null energy source codes are not stacked into spurious records.
 
-    A generator reporting all 12 ``energy_source_code_N`` columns must not gain a
-    13th (null) record, which would violate the ``energy_source_code_num`` enum.
+    A generator reporting all 12 `energy_source_code_N` columns must not gain a
+    13th (null) record, which would violate the `energy_source_code_num` enum.
     """
     esc_cols: dict[str, list[str | None]] = {
         "energy_source_code_1": ["NG", "BIT"],

@@ -67,10 +67,10 @@ class InputManager:
     def get_plants_ferc1(self, clobber: bool = False) -> pd.DataFrame:
         """Prepare FERC1 plants data for record linkage with EIA plant-parts.
 
-        This method merges two internally cached dataframes (``self.plants_all_ferc1``
-        and ``self.fuel_by_plant_ferc1`` (originally obtained from
-        :ref:`out_ferc1__yearly_all_plants` and
-        :ref:`out_ferc1__yearly_steam_plants_fuel_by_plant_sched402`) respectively) and
+        This method merges two internally cached dataframes (`self.plants_all_ferc1`
+        and `self.fuel_by_plant_ferc1` (originally obtained from
+        [`out_ferc1__yearly_all_plants`][] and
+        [`out_ferc1__yearly_steam_plants_fuel_by_plant_sched402`][]) respectively) and
         ensures that key columns are have the same names and dtypes as the analogous
         EIA columns so that they can be used in the FERC-EIA record linkage model
         easily.
@@ -155,10 +155,10 @@ class InputManager:
         that we have in our training data.
 
         Args:
-            dataset_df: either FERC1 plants table (result of :meth:`get_plants_ferc1`) or
-                EIA plant-parts (result of :meth:`get_plant_parts_eia_true`).
-            dataset_id_col: Identifying column name. Either ``record_id_eia`` for
-                ``plant_parts_eia_true`` or ``record_id_ferc1`` for ``plants_ferc1``.
+            dataset_df: either FERC1 plants table (result of [`get_plants_ferc1`][]) or
+                EIA plant-parts (result of [`get_plant_parts_eia_true`][]).
+            dataset_id_col: Identifying column name. Either `record_id_eia` for
+                `plant_parts_eia_true` or `record_id_ferc1` for `plants_ferc1`.
         """
         known_df = (
             pd.merge(
@@ -195,8 +195,8 @@ class InputManager:
         """Compile all the inputs.
 
         This method is only run if/when you want to ensure all of the inputs are
-        generated all at once. While using :class:`InputManager`, it is preferred to
-        access each input dataframe or index via their ``get_`` method instead of
+        generated all at once. While using [`InputManager`][], it is preferred to
+        access each input dataframe or index via their `get_` method instead of
         accessing the attribute.
         """
         # grab the FERC table we are trying
@@ -230,8 +230,8 @@ def restrict_train_connections_on_date_range(
 
     The training data is only the record IDs, which contain the report year inside them.
     This function compiles a regex using the date range to grab only training records
-    which contain the years in the date range followed by and preceded by ``_`` - in
-    the format of ``record_id_eia``and ``record_id_ferc1``. We use that extracted year
+    which contain the years in the date range followed by and preceded by `_` - in
+    the format of `record_id_eia` and `record_id_ferc1`. We use that extracted year
     to determine
     """
     # filter training data by year range
@@ -272,13 +272,13 @@ def prep_train_connections(
             non-distinct records and this function reassigns those to their distinct
             counterparts.
         start_date: Beginning date for records from the training data. Should match the
-            start date of ``ppe``. Default is None and all the training data will be used.
+            start date of `ppe`. Default is None and all the training data will be used.
         end_date: Ending date for records from the training data. Should match the end
-            date of ``ppe``. Default is None and all the training data will be used.
+            date of `ppe`. Default is None and all the training data will be used.
 
     Returns:
-        A dataframe of training connections which has a MultiIndex of ``record_id_eia``
-        and ``record_id_ferc1``.
+        A dataframe of training connections which has a MultiIndex of `record_id_eia`
+        and `record_id_ferc1`.
     """
     ppe_cols = [
         "true_gran",

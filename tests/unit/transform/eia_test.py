@@ -58,14 +58,14 @@ def test_utility_state_excludes_plant_state(n_owners: int) -> None:
 
 
 def _bga_rows(rows: list[dict]) -> pd.DataFrame:
-    """Build a minimal ``bga_out``-shaped input for :func:`_assign_unit_ids_from_bga_graph`.
+    """Build a minimal `bga_out`-shaped input for `_assign_unit_ids_from_bga_graph`.
 
-    Fills in ``report_date`` and ``unit_id_eia`` with defaults when a test case
+    Fills in `report_date` and `unit_id_eia` with defaults when a test case
     doesn't care about them, since the real caller always supplies all five columns.
-    Casts id columns to ``pd.StringDtype()``, matching what the real caller passes
+    Casts id columns to `pd.StringDtype()`, matching what the real caller passes
     in: the pyarrow-backed string dtype behaves differently from plain object-dtype
-    strings for some pandas operations (see the ``.agg(set)``/``.apply(set)`` note
-    in ``_assign_unit_ids_from_bga_graph``), so tests built on plain Python strings
+    strings for some pandas operations (see the `.agg(set)`/`.apply(set)` note
+    in `_assign_unit_ids_from_bga_graph`), so tests built on plain Python strings
     can pass while the real pipeline fails.
     """
     df = pd.DataFrame(
@@ -88,7 +88,7 @@ def _bga_rows(rows: list[dict]) -> pd.DataFrame:
 
 
 def _tied_rows(codes: tuple[str, ...]) -> list[dict]:
-    """Build 50 plants each reporting ``codes`` tied 1-1-...-1 across N tables.
+    """Build 50 plants each reporting `codes` tied 1-1-...-1 across N tables.
 
     Insertion order of the codes rotates by plant so that a winner which merely
     tracked insertion order (rather than value) would not accidentally look
@@ -115,9 +115,9 @@ def _tied_rows(codes: tuple[str, ...]) -> list[dict]:
 def _winners(col_df: pd.DataFrame, cols_to_consit: list[str], col: str) -> pd.Series:
     """Pick the winning value per entity the way harvest_entity_tables does.
 
-    harvest_entity_tables takes ``col_df[col_df["is_candidate"]]`` straight from
-    :func:`occurrence_consistency` and keeps the first row per entity
-    (``drop_duplicates``), relying on that function's documented consistent_rate/col
+    harvest_entity_tables takes `col_df[col_df["is_candidate"]]` straight from
+    `occurrence_consistency` and keeps the first row per entity
+    (`drop_duplicates`), relying on that function's documented consistent_rate/col
     sort to make the "first row" the alphabetically first tied value. This mirrors that
     same "first row wins" contract directly, instead of copying harvest_entity_tables'
     exact drop_duplicates/subset call, so this test doesn't need to change in lockstep
@@ -133,15 +133,15 @@ def _winners(col_df: pd.DataFrame, cols_to_consit: list[str], col: str) -> pd.Se
 def test_occurrence_consistency_tiebreak_is_alphabetical():
     """Exactly-tied candidate values must resolve ties deterministically.
 
-    Regression test: previously ``occurrence_consistency`` sorted only by
+    Regression test: previously `occurrence_consistency` sorted only by
     consistent_rate, so values exactly tied on it (e.g. a column harvested with
-    ``strictness=0``, where every distinct value is a candidate) resolved to whichever
+    `strictness=0`, where every distinct value is a candidate) resolved to whichever
     value happened to come first, which isn't guaranteed to be stable across
     pandas/numpy versions or upstream row order. Real production data hit this:
-    plant_id_eia=50973/generator_id="GN27" reported ``prime_mover_code`` as "CA" in one
+    plant_id_eia=50973/generator_id="GN27" reported `prime_mover_code` as "CA" in one
     source table and "ST" in another for report_date 2011-01-01, tied 1-1.
-    :func:`occurrence_consistency` should always resolve such ties to the alphabetically
-    first value, per :ref:`entity_resolution`.
+    `occurrence_consistency` should always resolve such ties to the alphabetically
+    first value, per the entity resolution methodology docs.
 
     To prove the winner tracks the *value* rather than some incidental artifact of row
     order, we run the same tied entities twice: once with the original codes, and once
@@ -306,7 +306,7 @@ def test_assign_unit_ids_from_bga_graph_merges_boilerless_generators_sharing_a_u
     (unit_id_eia), get the same unit_id_pudl.
 
     This is the fix for
-    `catalyst-cooperative/pudl#5778 <https://github.com/catalyst-cooperative/pudl/issues/5778>`__:
+    [catalyst-cooperative/pudl#5778](https://github.com/catalyst-cooperative/pudl/issues/5778):
     boilerless generators (e.g. the combustion turbines of a combined-cycle plant,
     which have no boiler of their own) previously never became graph nodes at all,
     so they could never be connected to their sibling generators even when EIA's

@@ -24,7 +24,7 @@ class CsvExtractor(GenericExtractor[GenericMetadata]):
     """
 
     READ_CSV_KWARGS: dict[str, Any] = {}
-    """Keyword arguments that are passed to :meth:`pandas.read_csv`.
+    """Keyword arguments that are passed to [`pandas.read_csv`][].
 
     These allow customization of the CSV parsing process. For example, you can specify
     the column delimiter, data types, date parsing, etc. This can greatly reduce peak
@@ -34,7 +34,7 @@ class CsvExtractor(GenericExtractor[GenericMetadata]):
     TODO[zaneselvans] 2024-04-19: it would be useful to be able to specify different CSV
     reading options for different pages within the same dataset. At the moment the same
     arguments will be applied to all pages. This still allows some flexibility because
-    some :meth:`pandas.read_csv` arguments like ``dtype`` don't raise errors if the
+    some [`pandas.read_csv`][] arguments like `dtype` don't raise errors if the
     columns they apply to aren't present.
     """
 
@@ -52,8 +52,8 @@ class CsvExtractor(GenericExtractor[GenericMetadata]):
             page: pudl name for the dataset contents, eg "boiler_generator_assn" or
                 "data"
             partition: partition to load. Examples:
-                {'year': 2009}
-                {'year_month': '2020-08'}
+                `{'year': 2009}`
+                `{'year_month': '2020-08'}`
 
         Returns:
             string name of the CSV file
@@ -68,8 +68,8 @@ class CsvExtractor(GenericExtractor[GenericMetadata]):
             page: pudl name for the dataset contents, eg "boiler_generator_assn" or
                 "data"
             partition: partition to load. Examples:
-                {'year': 2009}
-                {'year_month': '2020-08'}
+                `{'year': 2009}`
+                `{'year_month': '2020-08'}`
 
         Returns:
             pd.DataFrame instance containing CSV data

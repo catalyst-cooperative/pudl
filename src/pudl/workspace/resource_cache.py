@@ -69,6 +69,7 @@ class UPathCache(AbstractCache):
     authentication and credential management internally.
 
     Requires UPath objects with explicit protocols:
+
         - s3://bucket-name/path/prefix
         - gs://bucket-name/path/prefix
         - file:///local/path

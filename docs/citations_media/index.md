@@ -1,13 +1,8 @@
-===============================================================================
-Citations & Media
-===============================================================================
+# Citations & Media
 
-.. toctree::
-    :maxdepth: 1
-
-    how_to_cite_pudl
-    pudl_citations
-    pudl_mentions
-    catalyst_publications
-    cooperative_mentions
-    further_reading
+- [How to Cite PUDL](how_to_cite_pudl.md)
+- [Work Citing PUDL and other Catalyst Analyses](pudl_citations.md)
+- [Media Mentions of PUDL or Catalyst](pudl_mentions.md)
+- [Catalyst Publications](catalyst_publications.md)
+- [Media Mentions of Catalyst as a Worker Cooperative](cooperative_mentions.md)
+- [Further Reading](further_reading.md)

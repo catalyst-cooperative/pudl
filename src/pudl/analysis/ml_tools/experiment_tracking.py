@@ -1,12 +1,13 @@
 """This module implements experiment tracking tooling using mlflow as a backend.
 
-:class:`ExperimentTracker`'s are created using an op factory :func:`experiment_tracker_factory`
-and can be passed around to op's which make up a PUDL model. This class will maintain
-state between ops, ensuring that all parameters and metrics are logged to the appropriate
-mlflow run. The following command will launch the mlflow UI to view model results:
-`mlflow ui --backend-store-uri {tracking_uri}`. `tracking_uri` by default will point
-to a file named 'experiments.sqlite' in the base directory of your PUDL repo, but
-this is a configurable value, which can be found in the dagster UI.
+[`ExperimentTracker`][]'s are created using an op factory
+[`experiment_tracker_factory`][] and can be passed around to op's which make up a PUDL
+model. This class will maintain state between ops, ensuring that all parameters and
+metrics are logged to the appropriate mlflow run. The following command will launch the
+mlflow UI to view model results: `mlflow ui --backend-store-uri {tracking_uri}`.
+`tracking_uri` by default will point to a file named 'experiments.sqlite' in the base
+directory of your PUDL repo, but this is a configurable value, which can be found in the
+dagster UI.
 """
 
 from collections.abc import Callable
@@ -67,8 +68,8 @@ class ExperimentTrackerConfig(Config):
     tracking_uri: str = f"sqlite:///{Path('./').absolute()}/experiments.sqlite"
     tracking_enabled: bool = False
     run_context: str = "production"
-    #: Location to store artifacts. Artifact storage not currently used.
     artifact_location: str = str(Path("./").absolute())
+    """Location to store artifacts. Artifact storage not currently used."""
 
 
 class ExperimentTracker(BaseModel):
@@ -78,7 +79,7 @@ class ExperimentTracker(BaseModel):
     `mlflow ui --backend-store-uri {tracking_uri}`. From here, you can compare metrics
     from multiple runs, and track performance.
 
-    This class is designed to be created using the `op` :func:`create_experiment_tracker`.
+    This class is designed to be created using the `op` [`create_experiment_tracker`][].
     This allows the `ExperimentTracker` to be passed around within a Dagster `graph`,
     and be used for mlflow logging in any of the `op`'s that make up the `graph`. This
     is useful because Dagster executes `op`'s in separate processes, while mlflow does

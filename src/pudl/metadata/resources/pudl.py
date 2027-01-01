@@ -131,7 +131,7 @@ scaling factor to ensure that the magnitude of electricity sales is roughly corr
 obtains the shape of the demand curve from the hourly planning area demand reported in
 the FERC 714.
 
-This table includes the state FIPS codes - see :ref:`out_censusdp1tract__states` for
+This table includes the state FIPS codes - see `out_censusdp1tract__states` for
 additional information about FIPS state codes.
 """,
         },
@@ -150,10 +150,10 @@ additional information about FIPS state codes.
         "create_database_schema": False,
     },
 }
-"""PUDL-specific resource attributes by PUDL identifier (``resource.name``).
+"""PUDL-specific resource attributes by PUDL identifier (`resource.name`).
 
 Keys are in alphabetical order.
 
-See :func:`pudl.metadata.helpers.build_foreign_keys` for the expected format of
-``foreign_key_rules``.
+See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
+`foreign_key_rules`.
 """

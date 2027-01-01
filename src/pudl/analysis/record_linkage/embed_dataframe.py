@@ -55,7 +55,7 @@ class TransformStep(BaseModel, ABC):
 
     @abstractmethod
     def as_transformer(self) -> BaseEstimator:
-        """This method should use configuration to produce a :class:`sklearn.base.BaseEstimator`."""
+        """This method should use configuration to produce a [`sklearn.base.BaseEstimator`][]."""
         ...
 
 
@@ -67,7 +67,7 @@ class ColumnVectorizer(BaseModel):
     columns: list[str]
 
     def as_pipeline(self):
-        """Return :class:`sklearn.pipeline.Pipeline` with configuration."""
+        """Return [`sklearn.pipeline.Pipeline`][] with configuration."""
         return Pipeline(
             [
                 (
@@ -119,7 +119,7 @@ def dataframe_embedder_factory(
     def train_dataframe_embedder(
         df: pd.DataFrame, experiment_tracker: experiment_tracking.ExperimentTracker
     ):
-        """Train :class:`sklearn.compose.ColumnTransformer` on input."""
+        """Train [`sklearn.compose.ColumnTransformer`][] on input."""
         log_dataframe_embedder_config(name_prefix, vectorizers, experiment_tracker)
 
         column_transformer = ColumnTransformer(
@@ -137,7 +137,7 @@ def dataframe_embedder_factory(
 
     @op(name=f"{name_prefix}_apply")
     def apply_dataframe_embedder(df: pd.DataFrame, transformer: ColumnTransformer):
-        """Use :class:`sklearn.compose.ColumnTransformer` to transform input."""
+        """Use [`sklearn.compose.ColumnTransformer`][] to transform input."""
         # ColumnTransformer returns a CSR matrix when the output is mostly sparse.
         matrix = cast(np.ndarray | scipy.sparse.csr_matrix, transformer.transform(df))
         return FeatureMatrix(matrix=matrix, index=df.index)
@@ -163,7 +163,7 @@ def dataframe_cleaner_factory(
         df: pd.DataFrame, experiment_tracker: experiment_tracking.ExperimentTracker
     ):
         log_dataframe_embedder_config(name_prefix, vectorizers, experiment_tracker)
-        """Train :class:`sklearn.compose.ColumnTransformer` on input."""
+        """Train [`sklearn.compose.ColumnTransformer`][] on input."""
         column_transformer = ColumnTransformer(
             transformers=[
                 (name, column_transform.as_pipeline(), column_transform.columns)
@@ -177,11 +177,11 @@ def dataframe_cleaner_factory(
 
     @op(name=f"{name_prefix}_apply")
     def apply_dataframe_cleaner(df: pd.DataFrame, transformer: ColumnTransformer):
-        """Use :class:`sklearn.compose.ColumnTransformer` to transform input.
+        """Use [`sklearn.compose.ColumnTransformer`][] to transform input.
 
         Returns:
             A DataFrame with one column per transformer, named after the
-            transformer key (i.e. the key from the ``vectorizers`` dict).
+            transformer key (i.e. the key from the `vectorizers` dict).
         """
         result: object = transformer.transform(df)
         assert isinstance(result, pd.DataFrame)  # set_output(transform="pandas")
@@ -200,12 +200,12 @@ def dataframe_cleaner_factory(
 
 
 class TextVectorizer(TransformStep):
-    """Implement TransformStep for :class:`sklearn.feature_extraction.text.TfidfVectorizer`."""
+    """Implement TransformStep for [`sklearn.feature_extraction.text.TfidfVectorizer`][]."""
 
     name: str = "tfidf_vectorizer"
 
-    #: See sklearn documentation for all options
     options: dict = {"analyzer": "char", "ngram_range": (2, 10)}
+    """See sklearn documentation for all options"""
 
     def as_transformer(self):
         """Return configured TfidfVectorizer."""
@@ -213,7 +213,7 @@ class TextVectorizer(TransformStep):
 
 
 class CategoricalVectorizer(TransformStep):
-    """Implement TransformStep for :class:`sklearn.preprocessing.OneHotEncoder`."""
+    """Implement TransformStep for [`sklearn.preprocessing.OneHotEncoder`][]."""
 
     name: str = "one_hot_encoder_vectorizer"
 
@@ -463,34 +463,37 @@ class NumericSimilarityScorer(TransformStep):
     disagreement it is 0. The implementation is adapted from the recordlinkage
     Python package Numeric comparison library and is similar with numeric
     comparing in ElasticSearch, a full-text search tool.
-
-    Arguments:
-        name: The name of the transformation step. Default is numeric_sim.
-        col1: The name of the first column to compare. Must be a numeric column.
-        col2: The name of the second column to compare. Must be a numeric column.
-        output_name: The name of the output Series of compared values.
-        method: The metric used. Options are "exponential", "linear", "exact".
-        scale : The rate of decay, how quickly the score should drop the further
-            from the origin that a value lies. Default is 1.0.
-        offset: Setting a nonzero offset expands the central point to cover a
-            range of values instead of just the single point specified by the
-            origin. Default is 0.
-        origin : The central point, or the best possible value for the difference
-            between records. Differences that fall at the origin will get a
-            similarity score of 1.0. The default is 0.
-        missing_value: The value if one or both records have a missing value on the
-            compared field. Default 0.
     """
 
     name: str = "numeric_sim"
+    """The name of the transformation step."""
+
     col1: str
+    """The name of the first column to compare. Must be a numeric column."""
+
     col2: str
+    """The name of the second column to compare. Must be a numeric column."""
+
     output_name: str
+    """The name of the output Series of compared values."""
+
     method: str = "linear"
+    """The metric used. Options are "exponential", "linear", "exact"."""
+
     scale: float = 1.0
+    """The rate of decay, how quickly the score should drop the further from the origin
+    that a value lies."""
+
     offset: float = 0.0
+    """Setting a nonzero offset expands the central point to cover a range of values
+    instead of just the single point specified by the origin."""
+
     origin: float = 0.0
+    """The central point, or the best possible value for the difference between records.
+    Differences that fall at the origin will get a similarity score of 1.0."""
+
     missing_value: float = 0.0
+    """The value if one or both records have a missing value on the compared field."""
 
     def as_transformer(self):
         """Return configured exponential similarity function."""

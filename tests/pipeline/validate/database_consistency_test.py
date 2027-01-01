@@ -1,9 +1,9 @@
 """Check that pudl.sqlite, pudl.duckdb, and the Parquet outputs agree.
 
-Every table defined in :data:`PUDL_PACKAGE` should exist in both the SQLite and
+Every table defined in `PUDL_PACKAGE` should exist in both the SQLite and
 DuckDB databases, neither database should contain any extra tables, and each
 table should have the same columns and the same number of rows in SQLite,
-DuckDB, and its source Parquet file under ``$PUDL_OUTPUT/parquet/``.
+DuckDB, and its source Parquet file under `$PUDL_OUTPUT/parquet/`.
 """
 
 import duckdb

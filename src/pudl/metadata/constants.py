@@ -186,7 +186,7 @@ CONTRIBUTORS: dict[str, dict] = {
 """PUDL Contributors for attribution.
 
 See the Data Package spec https://specs.frictionlessdata.io/data-package/#metadata
-For ``zenodo_role`` see the Zenodo documentation
+For `zenodo_role` see the Zenodo documentation
 https://developers.zenodo.org/#representation."""
 
 KEYWORDS: dict[str, list[str]] = {

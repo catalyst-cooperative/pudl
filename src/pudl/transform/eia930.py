@@ -47,7 +47,7 @@ def _transform_netgen_by_source(
     ).to_view("raw")
     conn.query(
         # Transform wide table to long
-        # category column will contain values formatted like ``{energy_source}_{adjusted|imputed|reported}``
+        # category column will contain values formatted like `{energy_source}_{adjusted|imputed|reported}`
         "UNPIVOT raw "
         f"ON {', '.join([short for _, short in data_cols])} "
         "INTO NAME category VALUE net_generation_mwh",

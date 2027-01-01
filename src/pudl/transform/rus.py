@@ -58,8 +58,8 @@ def convert_units(
     names, separated by an underscore.
 
     Ex: if you want to convert from kWh's to MWh's the df must have column names like
-    ``electric_sales_kwh`` or ``purchased_kwh``, the old unit would be ``kwh``, the new
-    unit would be ``mwh`` and the converter would be ``0.001``.
+    `electric_sales_kwh` or `purchased_kwh`, the old unit would be `kwh`, the new
+    unit would be `mwh` and the converter would be `0.001`.
 
     Args:
         df: data table with units you'd like to convert.

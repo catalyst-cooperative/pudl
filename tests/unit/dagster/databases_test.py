@@ -28,7 +28,7 @@ DB_TYPES = ["sqlite", "duckdb"]
 
 
 def _db_path(db_type: str, paths: PudlPaths) -> Path:
-    """Where the writer for ``db_type`` puts its output file."""
+    """Where the writer for `db_type` puts its output file."""
     return (
         paths.sqlite_path("pudl") if db_type == "sqlite" else paths.duckdb_path("pudl")
     )
@@ -37,7 +37,7 @@ def _db_path(db_type: str, paths: PudlPaths) -> Path:
 def _write_db(
     db_type: str, table_names: Sequence[str], paths: PudlPaths
 ) -> TableWriteReport:
-    """Dispatch to the writer for ``db_type`` so parametrized tests stay terse."""
+    """Dispatch to the writer for `db_type` so parametrized tests stay terse."""
     writer = _write_pudl_sqlite if db_type == "sqlite" else _write_pudl_duckdb
     return writer(table_names, paths)
 
@@ -46,10 +46,10 @@ def _write_db(
 def _destination(
     db_type: str, paths: PudlPaths, package: Package
 ) -> Generator[tuple[duckdb.DuckDBPyConnection, Callable[[str], str]]]:
-    """Create ``package``'s empty schema and open the connection ``_copy_table`` uses.
+    """Create `package`'s empty schema and open the connection `_copy_table` uses.
 
-    Mirrors the setup inside ``_write_pudl_sqlite`` / ``_write_pudl_duckdb`` so
-    ``_copy_table`` can be exercised in isolation: lay down the schema through a
+    Mirrors the setup inside `_write_pudl_sqlite` / `_write_pudl_duckdb` so
+    `_copy_table` can be exercised in isolation: lay down the schema through a
     throwaway SQLAlchemy engine, then yield the DuckDB connection the inserts run
     through (in-memory with the SQLite file attached, or the DuckDB file directly) and
     the function that quotes a destination table reference, closing the connection on
@@ -217,7 +217,7 @@ def _write_parquet(paths: PudlPaths, table_name: str, df: pd.DataFrame) -> None:
 
 
 def _row_count(db_type: str, db_path: Path, table_name: str) -> int:
-    """Row count of ``table_name``, read back through a SQLAlchemy engine."""
+    """Row count of `table_name`, read back through a SQLAlchemy engine."""
     engine = sa.create_engine(f"{db_type}:///{db_path}")
     try:
         with engine.connect() as conn:
@@ -291,8 +291,8 @@ def test_validate_primary_key_skips_non_rowid_alias_pk(
 
 
 def test_sqlite_integer_pk_is_a_rowid_alias(tmp_path: Path):
-    """A single-column ``INTEGER`` PK is a ROWID alias: a NULL insert is silently
-    replaced with an auto-assigned rowid instead of raising, despite ``NOT NULL``.
+    """A single-column `INTEGER` PK is a ROWID alias: a NULL insert is silently
+    replaced with an auto-assigned rowid instead of raising, despite `NOT NULL`.
 
     This is the quirk _has_integer_rowid_alias_pk / _validate_primary_key guard
     against.
@@ -307,10 +307,10 @@ def test_sqlite_integer_pk_is_a_rowid_alias(tmp_path: Path):
 
 
 def test_sqlite_bigint_pk_is_not_a_rowid_alias(tmp_path: Path):
-    """A ``BIGINT`` PK has INTEGER affinity but is *not* a ROWID alias, so SQLite
-    enforces its ``NOT NULL`` constraint like any other column.
+    """A `BIGINT` PK has INTEGER affinity but is *not* a ROWID alias, so SQLite
+    enforces its `NOT NULL` constraint like any other column.
 
-    Since PUDL now emits BIGINT for its ``integer`` fields (see
+    Since PUDL now emits BIGINT for its `integer` fields (see
     test_pudl_sqlite_schema_uses_bigint_for_integer_fields), the
     _has_integer_rowid_alias_pk / _validate_primary_key guard is currently
     belt-and-suspenders rather than load-bearing.
@@ -325,7 +325,7 @@ def test_sqlite_bigint_pk_is_not_a_rowid_alias(tmp_path: Path):
 
 
 def test_pudl_sqlite_schema_uses_bigint_for_integer_fields(test_pkg: Package):
-    """PUDL's SQLite DDL declares ``integer`` primary-key columns as BIGINT."""
+    """PUDL's SQLite DDL declares `integer` primary-key columns as BIGINT."""
     metadata = test_pkg.to_sql(dialect="sqlite", check_types=False, check_values=False)
     column = metadata.tables["utility"].columns["utility_id_eia"]
     ddl_type = column.type.compile(sa.create_engine("sqlite://").dialect)
@@ -429,7 +429,7 @@ def test_copy_table_missing_column_raises_binder_error(
 ):
     """A Parquet file missing a declared column raises a DuckDB binder error.
 
-    ``duckdb.BinderException`` is a ``duckdb.Error`` subclass, so a schema mismatch
+    `duckdb.BinderException` is a `duckdb.Error` subclass, so a schema mismatch
     is caught per-table by the writers rather than aborting the run.
     """
     _write_parquet(paths, "utility", pd.DataFrame({"utility_id_eia": [1]}))
@@ -454,7 +454,7 @@ def test_duckdb_schema_shares_enum_type_across_tables(test_pkg: Package):
     """A named ENUM type shared by two tables is created exactly once.
 
     Regression test: the (unrelated) Field.to_duckdb_dtype() helper does this via ad
-    hoc per-call ``CREATE TYPE``, which errors the second time the same field name is
+    hoc per-call `CREATE TYPE`, which errors the second time the same field name is
     reused across tables. Going through a real SQLAlchemy engine + create_all() avoids
     that -- checked here against "generator_status" and "boiler_status", which both
     declare an "operational_status_code" enum field with identical values.

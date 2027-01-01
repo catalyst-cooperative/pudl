@@ -86,7 +86,7 @@ class ExcelMetadata(GenericMetadata):
     def get_page_partitions(self, page: str) -> dict[str, str]:
         """Return the secondary partitions needed to locate the file for a page.
 
-        These come from ``page_part_map.csv``, which most datasets do not have, so
+        These come from `page_part_map.csv`, which most datasets do not have, so
         they have no secondary partitions.
         """
         if self._page_part_map.empty:
@@ -98,7 +98,7 @@ class ExcelMetadata(GenericMetadata):
 
 
 class ExcelExtractor(GenericExtractor[ExcelMetadata]):
-    """Logic for extracting :class:`pd.DataFrame` from Excel spreadsheets.
+    """Logic for extracting [`pd.DataFrame`][pandas.DataFrame] from Excel spreadsheets.
 
     This class implements the generic dataset agnostic logic to load data
     from excel spreadsheet simply by using excel Metadata for given dataset.
@@ -154,15 +154,15 @@ class ExcelExtractor(GenericExtractor[ExcelMetadata]):
     ) -> pd.DataFrame:
         """Add data_maturity column to indicate the maturity of partition data.
 
-        The three options enumerated here are ``final``, ``provisional`` or
-        ``monthly_update`` (``incremental_ytd`` is not currently implemented). We
-        determine if a df should be labeled as ``provisional`` by using the file names
-        because EIA seems to always include ``Early_Release`` in the file names. We
-        determine if a df should be labeled as ``monthly_update`` by checking if the
-        ``self.dataset_name`` is ``eia860m``.
+        The three options enumerated here are `final`, `provisional` or
+        `monthly_update` (`incremental_ytd` is not currently implemented). We
+        determine if a df should be labeled as `provisional` by using the file names
+        because EIA seems to always include `Early_Release` in the file names. We
+        determine if a df should be labeled as `monthly_update` by checking if the
+        `self.dataset_name` is `eia860m`.
 
-        This method adds a column and thus adds ``data_maturity`` to
-        ``self.cols_added``.
+        This method adds a column and thus adds `data_maturity` to
+        `self.cols_added`.
         """
         maturity = "final"
         file_name = self.source_filename(page, **partition)
@@ -193,8 +193,8 @@ class ExcelExtractor(GenericExtractor[ExcelMetadata]):
         """Provide custom dtypes for given page and partition.
 
         May return either a mapping of column name to dtype, or a single dtype to
-        apply to every column, matching the ``dtype`` argument of
-        :func:`pandas.read_excel`.
+        apply to every column, matching the `dtype` argument of
+        [`pandas.read_excel`][].
         """
         return {}
 
@@ -204,7 +204,7 @@ class ExcelExtractor(GenericExtractor[ExcelMetadata]):
         """Specify the partitions used for returning a zipfile from the datastore.
 
         By default, this method appends any page to partition mapping in
-        :meth:`ExcelMetadata.get_page_partitions`. Most datasets do not have page to
+        [`ExcelMetadata.get_page_partitions`][]. Most datasets do not have page to
         part maps and just return the same partition that is passed in. If you have
         dataset-specific partition mappings that are needed to return a zipfile from the
         datastore, override this method to return the desired partitions.
@@ -219,8 +219,8 @@ class ExcelExtractor(GenericExtractor[ExcelMetadata]):
             page: pudl name for the dataset contents, eg "boiler_generator_assn" or
                 "coal_stocks",
             partition: partition to load. Examples:
-                {'year': 2009}
-                {'year_month': '2020-08'}
+                `{'year': 2009}`
+                `{'year_month': '2020-08'}`
 
         Returns:
             pd.DataFrame instance with the parsed Excel spreadsheet frame
@@ -272,8 +272,8 @@ class ExcelExtractor(GenericExtractor[ExcelMetadata]):
             page: pudl name for the dataset contents, eg "boiler_generator_assn" or
                 "coal_stocks"
             partition: partition to load. Examples:
-                {'year': 2009}
-                {'year_month': '2020-08'}
+                `{'year': 2009}`
+                `{'year_month': '2020-08'}`
 
         Returns:
             string name of the xlsx file

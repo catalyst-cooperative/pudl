@@ -112,7 +112,7 @@ subsidiary_company_id_sec10k,subsidiary_company_name,subsidiary_company_location
 def test_compute_fraction_owned(percent_ownership, expected, dtype):
     """Percent ownership strings seen in raw SEC 10-K Exhibit 21 data become ratios.
 
-    The raw ``ownership_percentage`` column holds strings (mostly plain numbers, but
+    The raw `ownership_percentage` column holds strings (mostly plain numbers, but
     also stray repeated dots, trailing dots, scientific notation) and nulls. It should
     be cleaned the same way whichever string-like dtype it arrives in.
     """

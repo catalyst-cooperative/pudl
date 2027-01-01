@@ -97,10 +97,10 @@ def test_ferc_dbf_io_manager_uses_injected_pudl_data_config(mocker):
 
 
 def test_ferc_sqlite_io_manager_teardown_disposes_engine(mocker):
-    """``teardown_after_execution`` should dispose and drop the cached engine.
+    """`teardown_after_execution` should dispose and drop the cached engine.
 
-    Leaving the cached engine (and its pooled ``sqlite3`` connections) open triggers
-    ``ResourceWarning: unclosed database`` when the interpreter finally collects it.
+    Leaving the cached engine (and its pooled `sqlite3` connections) open triggers
+    `ResourceWarning: unclosed database` when the interpreter finally collects it.
     """
     manager: FercDbfSqliteIOManager = FercDbfSqliteIOManager(
         global_data_config=GlobalDataConfig(
@@ -550,7 +550,7 @@ def test_geoparquet_output_is_zstd_compressed(geo_parquet_output_path: Path) -> 
 def test_parquet_io_manager_compression(
     kind: str, writer: tuple[type, str], level_constant: str, tmp_path: Path, mocker
 ) -> None:
-    """Every output path writes with the codec and level set centrally in ``pudl``.
+    """Every output path writes with the codec and level set centrally in `pudl`.
 
     Geometry tables compress much better, so they have their own, higher level. The
     level isn't recorded in the Parquet file, so this sets the constants to unusual

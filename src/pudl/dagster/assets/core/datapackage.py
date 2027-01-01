@@ -1,9 +1,9 @@
 """Dagster asset that generates the PUDL frictionless datapackage descriptor.
 
-The descriptor is written to ``$PUDL_OUTPUT/parquet/datapackage.json``, which
+The descriptor is written to `$PUDL_OUTPUT/parquet/datapackage.json`, which
 is the canonical frictionless datapackage filename.  It is enriched with
 per-resource file statistics (bytes, SHA-256 hash), runtime provenance fields
-(UUID ``id``, ``git_sha``, ``git_tags``), per-source Zenodo DOIs, and links to
+(UUID `id`, `git_sha`, `git_tags`), per-source Zenodo DOIs, and links to
 the PUDL documentation page for each data source.
 """
 
@@ -34,9 +34,9 @@ logger = pudl.logging_helpers.get_logger(__name__)
 HASH_MAX_WORKERS = min(32, os.process_cpu_count() or 1)
 """Default number of threads used to hash parquet files concurrently.
 
-Based on the CPUs this process is allowed to use (:func:`os.process_cpu_count`), which
+Based on the CPUs this process is allowed to use ([`os.process_cpu_count`][]), which
 respects CPU affinity, unlike the total number of CPUs on the machine. It does not
-account for CPU time quotas such as those set by ``docker run --cpus``.
+account for CPU time quotas such as those set by `docker run --cpus`.
 """
 
 
@@ -46,7 +46,7 @@ def _collect_dagster_file_metadata(
 ) -> dict[str, dict]:
     """Return per-resource file stats recorded in the Dagster event log.
 
-    Each parquet IO manager stores ``bytes`` and ``sha256`` as output metadata
+    Each parquet IO manager stores `bytes` and `sha256` as output metadata
     at materialisation time.  This function aggregates those records into a
     dict keyed by the asset-key path tail (which equals the resource/table name).
     Resources that have no event-log entry are excluded from the result.
@@ -69,7 +69,7 @@ def _collect_dagster_file_metadata(
 
 
 def _collect_git_provenance() -> dict:
-    """Return a dict with ``git_sha`` and optionally ``git_tags`` for HEAD.
+    """Return a dict with `git_sha` and optionally `git_tags` for HEAD.
 
     Both fields are omitted silently when the git commands fail (e.g. in
     environments without git or outside a git repository).
@@ -109,13 +109,13 @@ def _collect_git_provenance() -> dict:
 
 
 def _docs_version_slug(version: str | None = None) -> str:
-    """Return the Sphinx documentation version slug for a PUDL version string.
+    """Return the documentation version slug for a PUDL version string.
 
-    All non-release versions should have a .devN suffix (e.g. ``v2026.5.1.dev6``) in
+    All non-release versions should have a .devN suffix (e.g. `v2026.5.1.dev6`) in
     which case we point at the nightly docs. Otherwise we check that the version matches
     our basic version pattern and if so we point at the versioned docs.
 
-    ``0.0.0`` is a special case which means no version could be obtained via hatch-vcs
+    `0.0.0` is a special case which means no version could be obtained via hatch-vcs
     and is treated as a dev version.
     """
     if version is None or "dev" in version or version == "0.0.0":
@@ -137,11 +137,11 @@ def _enrich_sources(
 ) -> None:
     """Inject Zenodo DOIs and PUDL docs URLs into each source entry in-place.
 
-    A ``doi`` field (resolvable ``https://doi.org/…`` URL) is added for every source
-    whose short name is registered in *zenodo_dois*.  A ``documentation`` field pointing
+    A `doi` field (resolvable `https://doi.org/…` URL) is added for every source
+    whose short name is registered in *zenodo_dois*.  A `documentation` field pointing
     to the PUDL documentation page is added for every source in
-    :data:`pudl.docs.data_sources.INCLUDED_SOURCES`, which is the list of sources that
-    have a generated page under ``data_sources/``.
+    [`pudl.docs.data_sources.INCLUDED_SOURCES`][], which is the list of sources that
+    have a generated page under `data_sources/`.
     """
     for source in descriptor.get("sources", []):
         source_name = source.get("name", "")
@@ -160,8 +160,8 @@ def _enrich_sources(
 def _resource_paths(resource_descriptor: dict) -> list[str]:
     """Return every parquet path a resource descriptor points at, in order.
 
-    A single-file resource carries a string ``path``. A partitioned resource keeps
-    its first partition in ``path`` and the remainder in ``extrapaths``.
+    A single-file resource carries a string `path`. A partitioned resource keeps
+    its first partition in `path` and the remainder in `extrapaths`.
     """
     path = resource_descriptor.get("path")
     paths = [path] if isinstance(path, str) else list(path or [])
@@ -176,7 +176,7 @@ class FileStats(TypedDict):
 
 
 def _file_stats(parquet_file: Path) -> FileStats:
-    """Return the ``bytes`` and ``hash`` descriptor fields for one parquet file."""
+    """Return the `bytes` and `hash` descriptor fields for one parquet file."""
     with parquet_file.open("rb") as fh:
         digest = hashlib.file_digest(fh, "sha256").hexdigest()
     return {"bytes": parquet_file.stat().st_size, "hash": f"sha256:{digest}"}
@@ -190,7 +190,7 @@ class _PendingResource:
     paths: list[str]
     """Every path the descriptor declares, present on disk or not."""
     found: list[tuple[str, Path]]
-    """``(relative path, file)`` for each declared path that exists on disk."""
+    """`(relative path, file)` for each declared path that exists on disk."""
 
     @property
     def files(self) -> list[Path]:
@@ -203,7 +203,7 @@ def _apply_dagster_stats(descriptor: dict, dag_metadata: dict[str, dict]) -> set
 
     Args:
         descriptor: Datapackage descriptor, modified in place.
-        dag_metadata: Per-resource ``bytes``/``hash`` recorded by Dagster.
+        dag_metadata: Per-resource `bytes`/`hash` recorded by Dagster.
 
     Returns:
         The names of the resources that were enriched.
@@ -265,7 +265,7 @@ def _find_pending_resources(
 def _hash_files(files: Sequence[Path], max_workers: int) -> dict[Path, FileStats]:
     """Return stats for every file, hashing up to *max_workers* files concurrently.
 
-    ``hashlib`` releases the GIL while digesting large buffers, so threads scale with
+    `hashlib` releases the GIL while digesting large buffers, so threads scale with
     the available cores.
     """
     if not files:
@@ -297,18 +297,18 @@ def _enrich_resources(
 ) -> int:
     """Add file stats to each resource descriptor; return enriched count.
 
-    Single-file resources get ``bytes`` and ``hash`` directly. Stats come from
+    Single-file resources get `bytes` and `hash` directly. Stats come from
     Dagster metadata (recorded by the IO managers at materialisation time) when
     available, and are otherwise computed from the file on disk.
 
-    A multi-file (partitioned) resource cannot be described by one ``bytes``/``hash``
-    pair, so it gets a ``parts`` list carrying ``path``, ``bytes`` and ``hash`` per
-    partition, plus ``bytes`` totalled across them. Dagster metadata is never used
+    A multi-file (partitioned) resource cannot be described by one `bytes`/`hash`
+    pair, so it gets a `parts` list carrying `path`, `bytes` and `hash` per
+    partition, plus `bytes` totalled across them. Dagster metadata is never used
     for these: the event log holds one materialisation per partition, and keying
     those by asset name would describe a single partition as the whole table.
 
     A partitioned resource with only some of its files on disk is enriched from the
-    files that are present, and a warning is logged: its ``parts`` and ``bytes`` total
+    files that are present, and a warning is logged: its `parts` and `bytes` total
     describe only those files. A resource with none of its files on disk is left
     unenriched.
 
@@ -317,7 +317,7 @@ def _enrich_resources(
 
     Args:
         descriptor: Datapackage descriptor, modified in place.
-        dag_metadata: Per-resource ``bytes``/``hash`` recorded by Dagster.
+        dag_metadata: Per-resource `bytes`/`hash` recorded by Dagster.
         parquet_path: Directory holding the parquet files.
         max_workers: Maximum number of files hashed concurrently.
     """
@@ -362,7 +362,7 @@ def build_datapackage_asset(
     # TODO(#5733): decide per upstream asset; a package can mix both kinds of resource.
     partitioned: bool = False,
 ) -> dg.AssetsDefinition:
-    """Return a Dagster asset that writes ``datapackage.json`` for PUDL parquet outputs.
+    """Return a Dagster asset that writes `datapackage.json` for PUDL parquet outputs.
 
     The asset depends on every asset in *parquet_asset_keys* so Dagster will
     only run it once all parquet outputs for the current job are materialised.
@@ -374,7 +374,7 @@ def build_datapackage_asset(
         asset_name: Name of the generated Dagster asset.
         group_name: Dagster asset group the generated asset belongs to.
         partitioned: Whether the upstream parquet assets are partitioned. When
-            ``True``, each dependency uses a :class:`dagster.AllPartitionMapping`
+            `True`, each dependency uses a `dagster.AllPartitionMapping`
             so the descriptor is only written once all partitions of every
             upstream asset have been materialised.
     """

@@ -273,11 +273,11 @@ def normalize_continuation_line_location_codes(
 ) -> pd.DataFrame:
     """Validate and normalize EIA-176 continuation line location codes.
 
-    Values matching ``core_pudl__codes_subdivisions`` by name or code are converted
+    Values matching `core_pudl__codes_subdivisions` by name or code are converted
     to canonical two-letter state, province, or territory codes. Known EIA
     continuation line codes that are not state, province, or territory codes are
     allowed through unchanged so unexpected values still fail loudly. These allowed
-    values are raw EIA ``REF_CODE`` values, not standardized ISO country codes.
+    values are raw EIA `REF_CODE` values, not standardized ISO country codes.
     """
     df = df.copy(deep=False)
     code_map = _subdivision_code_map(core_pudl__codes_subdivisions)
@@ -436,27 +436,27 @@ def core_eia176__yearly_gas_disposition_by_consumer(
 
     * Select sales and transport metrics for residential, commercial, industrial,
       electric_power, vehicle_fuel, and other.
-    * Validate that ``sales_volume + transport_volume == total volume`` per customer
+    * Validate that `sales_volume + transport_volume == total volume` per customer
       class.
-    * Normalize ``operating_state`` to two-letter subdivision codes via
-      ``core_pudl__codes_subdivisions``; drop rows with unknown states (these rows must
+    * Normalize `operating_state` to two-letter subdivision codes via
+      `core_pudl__codes_subdivisions`; drop rows with unknown states (these rows must
       contain zeros across value columns).
-    * Drop rows where all of ``consumers``/``revenue``/``volume_mcf`` are NULL.
+    * Drop rows where all of `consumers`/`revenue`/`volume_mcf` are NULL.
 
     Args:
         _core_eia176__yearly_company_data: Wide company-level EIA-176 data with
             per-metric columns.
-        core_pudl__codes_subdivisions: Mapping from ``subdivision_name`` to
-            ``subdivision_code`` used to normalize ``operating_state``.
+        core_pudl__codes_subdivisions: Mapping from `subdivision_name` to
+            `subdivision_code` used to normalize `operating_state`.
 
     Raises:
         AssertionError: If component volumes don’t sum to totals, or if rows with
-            unknown ``operating_state`` contain non-zero values.
+            unknown `operating_state` contain non-zero values.
 
     Notes:
-        - ``volume_mcf`` is thousand cubic feet (MCF).
-        - ``consumers`` is a count; ``revenue`` is nominal USD as reported.
-        - ``customer_class`` and ``revenue_class`` are returned as categoricals.
+        - `volume_mcf` is thousand cubic feet (MCF).
+        - `consumers` is a count; `revenue` is nominal USD as reported.
+        - `customer_class` and `revenue_class` are returned as categoricals.
     """
     primary_key = ["report_year", "operator_id_eia", "operating_state"]
 
@@ -1277,30 +1277,30 @@ def core_eia176__yearly_company_characteristics(
     """Produce annual company-level operational and ownership characteristics (EIA-176).
 
     Combines boolean operation-type and ownership-type columns from
-    ``raw_eia176__operation_types_and_sector_items`` with numeric and boolean fields
-    from ``_core_eia176__yearly_company_data``.
+    `raw_eia176__operation_types_and_sector_items` with numeric and boolean fields
+    from `_core_eia176__yearly_company_data`.
 
-    One row per ``(report_year, operator_id_eia)``.
+    One row per `(report_year, operator_id_eia)`.
 
     Processing:
 
-    * Select all ``is_*`` boolean columns and ``other_ownership_description`` from the
-      raw operation types table. The ``operating_state`` column in that table already
+    * Select all `is_*` boolean columns and `other_ownership_description` from the
+      raw operation types table. The `operating_state` column in that table already
       contains two-letter postal codes.
     * Left-join company-level numeric and boolean fields from the company data table.
     * Drop national-level adjustment records (operating_state in
-      ``NATIONAL_ADJUSTMENT_STATE_CODES``): these represent cross-border totals, not
+      `NATIONAL_ADJUSTMENT_STATE_CODES`): these represent cross-border totals, not
       state-level operator data.
-    * Convert ``"X"``-encoded columns to boolean (``True`` where marked, ``False``
+    * Convert `"X"`-encoded columns to boolean (`True` where marked, `False`
       otherwise).
-    * Replace the ``1.0`` float artifact in ``other_ownership_description`` (present
-      in 2012-2015 LNG terminal records) with ``pd.NA``, then apply
-      ``simplify_strings()``.
+    * Replace the `1.0` float artifact in `other_ownership_description` (present
+      in 2012-2015 LNG terminal records) with `pd.NA`, then apply
+      `simplify_strings()`.
 
     Args:
         raw_eia176__operation_types_and_sector_items: Raw EIA-176 operation types
-            and sector items table; primary source for all ``is_*`` columns and
-            ``operating_state``.
+            and sector items table; primary source for all `is_*` columns and
+            `operating_state`.
         _core_eia176__yearly_company_data: Wide company-level EIA-176 data; provides
             numeric and boolean company fields.
     """

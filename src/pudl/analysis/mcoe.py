@@ -199,7 +199,7 @@ def mcoe_asset_factory(
                 default_value=True,
                 description=(
                     "If True, include attributes of all generators in the "
-                    ":ref:`core_eia860__scd_generators` table, rather than just the generators "
+                    "`core_eia860__scd_generators` table, rather than just the generators "
                     "which have records in the derived MCOE values. True by default."
                 ),
             ),
@@ -624,7 +624,7 @@ def capacity_factor(
 
     Capacity Factor is calculated by using the net generation from eia923 and the
     nameplate capacity from eia860. The net gen and capacity are pulled into one
-    dataframe and then run through :func:`pudl.helpers.calc_capacity_factor`.
+    dataframe and then run through [`pudl.helpers.calc_capacity_factor`][].
     """
     # Only include columns to be used
     gens = gens.loc[:, ["plant_id_eia", "report_date", "generator_id", "capacity_mw"]]
@@ -662,6 +662,8 @@ def mcoe(
     the MCOE of individual generating units.
 
     Args:
+        fuel_cost: per-generator fuel costs and heat rates.
+        capacity_factor: per-generator capacity factors and net generation.
         min_heat_rate: lowest plausible heat rate, in mmBTU/MWh. Any
             MCOE records with lower heat rates are presumed to be invalid, and
             are discarded before returning.
@@ -669,10 +671,11 @@ def mcoe(
             is required for a generator record to be considered valid. For some
             reason there are now a large number of $0 fuel cost records, which
             previously would have been NaN.
-        min_cap_fact, max_cap_fact: minimum & maximum generator capacity
-            factor. Generator records with a lower capacity factor will be
-            filtered out before returning. This allows the user to exclude
-            generators that aren't being used enough to have valid.
+        min_cap_fact: minimum generator capacity factor. Lower capacity factors are
+            replaced with null values before returning. This allows the user to exclude
+            generators that aren't being used enough to have valid values.
+        max_cap_fact: maximum generator capacity factor. Higher capacity factors are
+            replaced with null values before returning.
 
     Returns:
         A dataframe organized by date and generator, with lots of juicy information
@@ -754,7 +757,7 @@ def mcoe_generators(
         mcoe: The MCOE dataframe outputted from the `mcoe` analysis function.
         gens: The denormalized dataframe of all EIA generators.
         all_gens: if True, include attributes of all generators in the
-            :ref:`core_eia860__scd_generators` table, rather than just the generators
+            [`core_eia860__scd_generators`][] table, rather than just the generators
             which have records in the derived MCOE values. True by default.
         timeseries_fillin: if True, fill in the full timeseries for each generator in
             the output dataframe. The data in the timeseries will be filled

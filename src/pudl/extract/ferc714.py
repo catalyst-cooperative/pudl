@@ -179,7 +179,7 @@ def create_raw_ferc714_xbrl_assets() -> list[AssetSpec]:
     AssetSpecs allow you to specify and access assets that are generated elsewhere.  In
     our case, the XBRL database contains the raw FERC 714 assets from 2021 onward. Prior
     to that, the assets are distributed as CSVs and are extracted with the
-    ``raw_ferc714_csv_asset_factory`` function.
+    `raw_ferc714_csv_asset_factory` function.
 
     Returns:
         A list of FERC 714 AssetSpecs.

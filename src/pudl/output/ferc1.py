@@ -254,7 +254,7 @@ def ferc1_output_asset_factory(table_name: str) -> AssetsDefinition:
     def _create_output_asset(**kwargs: pd.DataFrame) -> pd.DataFrame:
         """Generate an output dataframe from the corresponding FERC1 core table.
 
-        Merge in utility IDs from ``core_pudl__assn_ferc1_pudl_utilities``.
+        Merge in utility IDs from `core_pudl__assn_ferc1_pudl_utilities`.
         """
         return (
             kwargs[f"core_ferc1__{table_name}"]
@@ -353,8 +353,8 @@ def out_ferc1__yearly_steam_plants_sched402(
 
     Select the FERC Form 1 steam plant table entries, add in the reporting utility's
     name, and the PUDL ID for the plant and utility for readability and integration with
-    other tables that have PUDL IDs.  Also calculates ``capacity_factor`` (based on
-    ``net_generation_mwh`` & ``capacity_mw``)
+    other tables that have PUDL IDs.  Also calculates `capacity_factor` (based on
+    `net_generation_mwh` & `capacity_mw`)
 
     Args:
         _out_ferc1__yearly_plants_utilities: Denormalized dataframe of FERC Form 1
@@ -526,8 +526,8 @@ def out_ferc1__yearly_steam_plants_fuel_sched402(
     reporting utility, as well as the PUDL IDs for that utility and the plant, allowing
     integration with other PUDL tables. Useful derived values include:
 
-    * ``fuel_consumed_mmbtu`` (total fuel heat content consumed)
-    * ``fuel_consumed_total_cost`` (total cost of that fuel)
+    * `fuel_consumed_mmbtu` (total fuel heat content consumed)
+    * `fuel_consumed_total_cost` (total cost of that fuel)
     """
     fuel_df = (
         core_ferc1__yearly_steam_plants_fuel_sched402.assign(
@@ -635,9 +635,9 @@ def out_ferc1__yearly_steam_plants_fuel_by_plant_sched402(
     """Summarize FERC fuel data by plant for output.
 
     This is mostly a wrapper around
-    :func:`pudl.analysis.record_linkage.classify_plants_ferc1.fuel_by_plant_ferc1`
+    [`pudl.analysis.fuel_by_plant.fuel_by_plant_ferc1`][]
     which calculates some summary values on a per-plant basis (as indicated
-    by ``utility_id_ferc1`` and ``plant_name_ferc1``) related to fuel
+    by `utility_id_ferc1` and `plant_name_ferc1`) related to fuel
     consumption.
 
     Args:
@@ -710,8 +710,8 @@ def calc_annual_capital_additions_ferc1(
 ) -> pd.DataFrame:
     """Calculate annual capital additions for FERC1 steam records.
 
-    Convert the ``capex_total`` column into annual capital additions. The
-    ``capex_total`` column is the cumulative capital poured into the plant over
+    Convert the `capex_total` column into annual capital additions. The
+    `capex_total` column is the cumulative capital poured into the plant over
     time. This function takes the annual difference should generate the annual
     capital additions. It also want generates a rolling average, to smooth out
     the big annual fluctuations.
@@ -719,11 +719,11 @@ def calc_annual_capital_additions_ferc1(
     Args:
         steam_df: result of `prep_plants_ferc()`
         window: number of years for window to generate rolling average. Argument for
-            :func:`pudl.helpers.generate_rolling_avg`
+            [`pudl.helpers.generate_rolling_avg`][]
 
     Returns:
         Augemented version of steam_df with two additional columns:
-        ``capex_annual_addition`` and ``capex_annual_addition_rolling``.
+        `capex_annual_addition` and `capex_annual_addition_rolling`.
     """
     idx_steam_no_date = ["utility_id_ferc1", "plant_id_ferc1"]
     # we need to sort the df so it lines up w/ the groupby
@@ -847,14 +847,14 @@ def add_mean_cap_additions(steam_df):
 class NodeId(NamedTuple):
     """The primary keys which identify a node in a calculation tree.
 
-    Since NodeId is just a :class:`NamedTuple` a list of NodeId instances can also be
-    used to index into a :class:pandas.DataFrame` that uses these fields as its index.
-    This is convenient since many :mod:`networkx` functions and methods return iterable
+    Since NodeId is just a [`NamedTuple`][typing.NamedTuple] a list of NodeId instances can also be
+    used to index into a [`pandas.DataFrame`][] that uses these fields as its index.
+    This is convenient since many `networkx` functions and methods return iterable
     containers of graph nodes, which can be turned into lists and used directly to index
     into dataframes.
 
-    The additional dimensions (``utility_type``, ``plant_status``, and
-    ``plant_function``) each have a small number of allowable values, which we could
+    The additional dimensions (`utility_type`, `plant_status`, and
+    `plant_function`) each have a small number of allowable values, which we could
     further impose as constraints on the values here using Pydantic if we wanted.
     """
 
@@ -938,7 +938,7 @@ def _out_ferc1__detailed_tags(_core_ferc1__table_dimensions) -> pd.DataFrame:
 def _get_tags(
     file_name: str, _core_ferc1__table_dimensions: pd.DataFrame
 ) -> pd.DataFrame:
-    """Grab tags from a stored CSV file and apply :func:`make_xbrl_factoid_dimensions_explicit`."""
+    """Grab tags from a stored CSV file and apply [`make_xbrl_factoid_dimensions_explicit`][pudl.transform.ferc1.make_xbrl_factoid_dimensions_explicit]."""
     tags_csv = PUDL_PACKAGE_DATA_PATH / "ferc1" / file_name
     tags_df = (
         pd.read_csv(tags_csv)
@@ -995,7 +995,7 @@ def _aggregatable_dimension_tags(
 
 
 class ExplosionArgs(TypedDict):
-    """Keyword arguments for :func:`exploded_table_asset_factory`."""
+    """Keyword arguments for [`exploded_table_asset_factory`][]."""
 
     root_table: str
     table_names: list[str]
@@ -1206,7 +1206,7 @@ def create_exploded_table_assets() -> list[AssetsDefinition]:
     """Create a list of exploded FERC Form 1 assets.
 
     Returns:
-        A list of :class:`AssetsDefinitions` where each asset is an exploded FERC Form 1
+        A list of `AssetsDefinition` objects where each asset is an exploded FERC Form 1
         table.
     """
     return [exploded_table_asset_factory(**kwargs) for kwargs in EXPLOSION_ARGS]
@@ -1219,7 +1219,7 @@ class Exploder:
     """Get unique, granular datapoints from a set of related, nested FERC1 tables.
 
     The controlling method of this class which executes its primary function is
-    :meth:`boom`.
+    [`boom`][].
     """
 
     def __init__(
@@ -1380,7 +1380,7 @@ class Exploder:
 
     @cached_property
     def exploded_meta(self: Self) -> pd.DataFrame:
-        """Combine a set of interrelated tables' metadata for use in :class:`Exploder`.
+        """Combine a set of interrelated tables' metadata for use in [`Exploder`][].
 
         Any calculations containing components that are part of tables outside the
         set of exploded tables will be converted to reported values with an empty
@@ -1548,15 +1548,15 @@ class Exploder:
 
         There are seven main stages of this process:
 
-        #. Prep all of the individual tables for explosion (via :meth:`prep_table_to_explode`).
-        #. Concatenate all of the tables together (via :meth:`initial_explosion_concatenation`).
-        #. Manage specific calculated values when a sizable minority of utilities report in a
-           non-standard way (via :meth:`add_sizable_minority_corrections`).
-        #. Reconcile the inter-table calculations (via :meth:`reconcile_intertable_calculations`)
-        #. Annotate the data with additional metadata (via:meth:`XbrlCalculationForestFerc1.annotated_forest`).
-        #. Identify the most granular ``xbrl_factoids`` (via
-           :meth:`XbrlCalculationForestFerc1.leafy_meta`).
-        #. Reconcile a calculation of least granular records using the most granular
+        1. Prep all of the individual tables for explosion (via [`prep_table_to_explode`][]).
+        2. Concatenate all of the tables together (via [`initial_explosion_concatenation`][]).
+        3. Manage specific calculated values when a sizable minority of utilities report in a
+           non-standard way (via [`add_sizable_minority_corrections`][]).
+        4. Reconcile the inter-table calculations (via [`reconcile_intertable_calculations`][])
+        5. Annotate the data with additional metadata (via [`XbrlCalculationForestFerc1.annotated_forest`][]).
+        6. Identify the most granular `xbrl_factoids` (via
+           [`XbrlCalculationForestFerc1.leafy_meta`][]).
+        7. Reconcile a calculation of least granular records using the most granular
            records (i.e. the seed to leaves calculation) (not yet implemented).
 
         Args:
@@ -1587,7 +1587,7 @@ class Exploder:
     ) -> pd.DataFrame:
         """Concatenate all of the tables for the explosion.
 
-        Merge in some basic pieces of the each table's metadata and add ``table_name``.
+        Merge in some basic pieces of the each table's metadata and add `table_name`.
         At this point in the explosion, there will be a lot of duplicaiton in the
         output.
         """
@@ -1651,21 +1651,21 @@ class Exploder:
         We noticed that there are a sizable minority of utilities that report some
         calculated values with a different set of child subcomponents. Our tooling for
         these calculation expects all utilities to report in the same manner. So we have
-        identified the handful of worst calculable ``xbrl_factoid`` offenders
-        :attr:`self.off_by_facts`. This method identifies data corrections for those
-        :attr:`self.off_by_facts` and adds them into the exploded data table.
+        identified the handful of worst calculable `xbrl_factoid` offenders in
+        `self.off_by_facts`. This method identifies data corrections for those
+        `self.off_by_facts` and adds them into the exploded data table.
 
         The data corrections are identified by calculating the absolute difference
         between the reported value and calculable value from the standard set of
         subcomponents (via
-        :func:`pudl.transform.ferc1.calculate_values_from_components`) and finding the
+        [`pudl.transform.ferc1.calculate_values_from_components`][]) and finding the
         child factoids that have (approximately) the same value as the absolute
         difference. This indicates that the calculable parent factoid is off by that
         corresponding child fact.
 
         We merge candidates on the report_year and utility_id_ferc1 keys restricting the
         candidate pool to a single utility-year. Then we compare the reported values
-        with :func:`numpy.isclose` using an absolute tolerance of $5. ``np.isclose``'s
+        with [`numpy.isclose`][] using an absolute tolerance of $5. `np.isclose`'s
         default *relative* tolerance is far too loose at the scale of these balances
         (hundreds of thousands to billions of dollars).
 
@@ -1681,8 +1681,8 @@ class Exploder:
         candidate, which would be the expected signature of spurious matches if they
         occurred.
 
-        Relatedly, :meth:`add_sizable_minority_corrections_to_calcs` adds these
-        :attr:`self.off_by_facts` to :attr:`self.exploded_calcs`.
+        Relatedly, [`add_sizable_minority_corrections_to_calcs`][] adds these
+        `self.off_by_facts` to `self.exploded_calcs`.
         """
         if not self.off_by_facts:
             return calculated_df
@@ -1830,8 +1830,8 @@ class XbrlCalculationForestFerc1(BaseModel):
     """A class for manipulating groups of hierarchically nested XBRL calculations.
 
     We expect that the facts reported in less granular FERC tables like
-    :ref:`core_ferc1__yearly_income_statements_sched114` and
-    :ref:`core_ferc1__yearly_balance_sheet_assets_sched110` should be
+    [`core_ferc1__yearly_income_statements_sched114`][] and
+    [`core_ferc1__yearly_balance_sheet_assets_sched110`][] should be
     calculable from many individually reported granular values, based on the
     calculations encoded in the XBRL Metadata, and that these relationships should have
     a hierarchical tree structure. Several individual values from the less granular
@@ -1842,14 +1842,14 @@ class XbrlCalculationForestFerc1(BaseModel):
     several trees) rather than a single tree.
 
     The information required to build a calculation forest is most readily found in the
-    :meth:`Exploder.exploded_calcs`. Seed nodes can be used to indicate which nodes
+    [`Exploder.exploded_calcs`][]. Seed nodes can be used to indicate which nodes
     should be the root(s) of the tree(s) we want to built.This can be used to prune
     irrelevant portions of the overall forest out of the exploded metadata. If no seeds
     are provided, then all of the nodes referenced in the exploded_calcs input dataframe
     will be used as seeds.
 
-    This class makes heavy use of :mod:`networkx` to manage the graph that we build
-    from calculation relationships and relies heavily on :mod:`networkx` terminology.
+    This class makes heavy use of `networkx` to manage the graph that we build
+    from calculation relationships and relies heavily on `networkx` terminology.
     """
 
     # Not sure if dynamically basing this on NodeId is really a good idea here.
@@ -1961,7 +1961,7 @@ class XbrlCalculationForestFerc1(BaseModel):
         self: Self,
         exploded_calcs: pd.DataFrame,
     ) -> nx.DiGraph[NodeId]:
-        """Construct :class:`networkx.DiGraph` of all calculations in exploded_calcs.
+        """Construct [`networkx.DiGraph`][] of all calculations in exploded_calcs.
 
         First we construct a directed graph based on the calculation components. The
         "parent" or "source" nodes are the results of the calculations, and the "child"
@@ -2119,7 +2119,7 @@ class XbrlCalculationForestFerc1(BaseModel):
         """Check for conflicts between ancestor and descendant tags.
 
         This check should be applied before we have propagated tags via
-        :meth:`propagate_node_attributes` so we can check conflicts within the tags
+        [`propagate_node_attributes`][] so we can check conflicts within the tags
         that we've manually compiled.These kinds of conflicts are probably due to
         errors in the tagging metadata, and should be investigated.
         """
@@ -2209,14 +2209,14 @@ class XbrlCalculationForestFerc1(BaseModel):
     def seeded_digraph(self: Self) -> nx.DiGraph[NodeId]:
         """A digraph of all calculations that contribute to the seed values.
 
-        Prune the full digraph to contain only those nodes in the :meth:`full_digraph`
+        Prune the full digraph to contain only those nodes in the [`full_digraph`][]
         that are descendants of the seed nodes -- i.e. that are reachable along the
         directed edges, and thus contribute to the values reported to the XBRL facts
         associated with the seed nodes.
 
-        We compile a list of all the :class:`NodeId` values that should be included in
+        We compile a list of all the [`NodeId`][] values that should be included in
         the pruned graph, and then use that list to select a subset of the exploded
-        metadata to pass to :meth:`exploded_calcs_to_digraph`, so that all of the
+        metadata to pass to [`exploded_calcs_to_digraph`][], so that all of the
         associated metadata is also added to the pruned graph.
         """
         return self.prune_unrooted(self.full_digraph)
@@ -2226,7 +2226,7 @@ class XbrlCalculationForestFerc1(BaseModel):
         """A pruned version of the seeded digraph that should be one or more trees.
 
         This method contains any special logic that's required to convert the
-        :meth:`seeded_digraph` into a collection of trees. The main issue we currently
+        [`seeded_digraph`][] into a collection of trees. The main issue we currently
         have to deal with is passthrough calculations that we've added to avoid having
         duplicated calculations in the graph.
 
@@ -2633,7 +2633,7 @@ def nodes_to_df(calc_forest: nx.DiGraph[NodeId], nodes: list[NodeId]) -> pd.Data
 
     Args:
         calc_forest: A calculation forest made of nodes with "weight" and "tags" data.
-        nodes: List of :class:`NodeId` values to extract from the calculation forest.
+        nodes: List of [`NodeId`][] values to extract from the calculation forest.
 
     Returns:
         A tabular dataframe representation of the nodes, including their tags, extracted
@@ -2745,20 +2745,21 @@ def check_tag_propagation_compared_to_compiled_tags(
 
     Args:
         df: table to check. This should be either the
-            :func:`out_ferc1__yearly_rate_base`, ``exploded_balance_sheet_assets_ferc1``
-            or ``exploded_balance_sheet_liabilities_ferc1``. The
-            ``exploded_income_statement_ferc1`` table does not currently have propagated
+            [`out_ferc1__yearly_rate_base`][], `exploded_balance_sheet_assets_ferc1`
+            or `exploded_balance_sheet_liabilities_ferc1`. The
+            `exploded_income_statement_ferc1` table does not currently have propagated
             tags.
-        propagated_tag: name of tag. Currently ``in_rate_base`` is the only propagated tag.
+        propagated_tag: name of tag. Currently `in_rate_base` is the only propagated
+            tag.
         _out_ferc1__explosion_tags: manually compiled tags. This table includes tags from
             many of the explosion tables so we will filter it before checking if the tag was
             propagated.
 
     Raises:
-        AssertionError: If there are more manually compiled tags for the ``xbrl_factoids``
-            in ``df`` than found in ``_out_ferc1__explosion_tags``.
+        AssertionError: If there are more manually compiled tags for the `xbrl_factoids`
+            in `df` than found in `_out_ferc1__explosion_tags`.
         AssertionError: If there are more manually compiled tags for the correction
-            ``xbrl_factoids`` in ``df`` than found in ``_out_ferc1__explosion_tags``.
+            `xbrl_factoids` in `df` than found in `_out_ferc1__explosion_tags`.
     """
     # the tag df has all tags - not just those in a specific explosion
     # so we need to drop
@@ -2795,14 +2796,15 @@ def check_for_correction_xbrl_factoids_with_tag(
 
     Args:
         df: table to check. This should be either the
-            :func:`out_ferc1__yearly_rate_base`, ``exploded_balance_sheet_assets_ferc1``
-            or ``exploded_balance_sheet_liabilities_ferc1``. The
-            ``exploded_income_statement_ferc1`` table does not currently have propagated
+            [`out_ferc1__yearly_rate_base`][], `exploded_balance_sheet_assets_ferc1`
+            or `exploded_balance_sheet_liabilities_ferc1`. The
+            `exploded_income_statement_ferc1` table does not currently have propagated
             tags.
-        propagated_tag: name of tag. Currently ``in_rate_base`` is the only propagated tag.
+        propagated_tag: name of tag. Currently `in_rate_base` is the only propagated
+            tag.
 
     Raises:
-        AssertionError: If there are zero correction ``xbrl_factoids`` in ``df`` with tags.
+        AssertionError: If there are zero correction `xbrl_factoids` in `df` with tags.
     """
     detailed_tagged_corrections = df[
         df[propagated_tag].notnull() & df.xbrl_factoid.str.endswith("_correction")
@@ -2873,19 +2875,19 @@ def out_ferc1__yearly_rate_base(
 
     This table contains granular data consisting of what utilities can
     include in their rate bases. This information comes from two core
-    inputs: ``out_ferc1__yearly_detailed_balance_sheet_assets`` and
-    ``out_ferc1__yearly_detailed_balance_sheet_liabilities``. These two detailed tables
+    inputs: `out_ferc1__yearly_detailed_balance_sheet_assets` and
+    `out_ferc1__yearly_detailed_balance_sheet_liabilities`. These two detailed tables
     are generated from seven different core_ferc1_* accounting tables with
     nested calculations. We chose only the most granular data from these tables.
-    See :class:`Exploder` for more details.
+    See [`Exploder`][] for more details.
 
     This rate base table also contains one new "cash_working_capital" xbrl_factoid
-    from :ref:`core_ferc1__yearly_operating_expenses_sched320` via
-    :func:`prep_cash_working_capital`.
+    from [`core_ferc1__yearly_operating_expenses_sched320`][] via
+    [`prep_cash_working_capital`][].
 
     We also disaggregate records that have nulls or totals in two of the key
-    columns: ``utility_type`` and ``in_rate_base`` via
-    :func:`disaggregate_null_or_total_tag`.
+    columns: `utility_type` and `in_rate_base` via
+    [`disaggregate_null_or_total_tag`][].
     """
     assets = out_ferc1__yearly_detailed_balance_sheet_assets
     liabilities = out_ferc1__yearly_detailed_balance_sheet_liabilities.assign(
@@ -3027,17 +3029,17 @@ _idx_checks = [make_idx_check(spec) for spec in check_specs]
 def prep_cash_working_capital(
     core_ferc1__yearly_operating_expenses_sched320,
 ) -> pd.DataFrame:
-    """Extract a new ``cash_working_capital`` ``xbrl_factoid`` for the rate base table.
+    """Extract a new `cash_working_capital` `xbrl_factoid` for the rate base table.
 
     In standard ratemaking processes, utilities are allowed to include working
     capital - sometimes referred to as cash on hand or cash reverves - in their rate
     base. A standard ratemaking process considers the available rate-baseable working
     capital to be one eighth of the average operations and maintenance expense. This
-    function grabs that expense and calculated this new ``xbrl_factoid`` in preparation
+    function grabs that expense and calculated this new `xbrl_factoid` in preparation
     to concatenate it with the rest of the assets and liabilities from the detailed rate
     base data.
 
-    ``cash_working_capital`` is a new ``xbrl_factiod`` because it is not reported
+    `cash_working_capital` is a new `xbrl_factiod` because it is not reported
     in the FERC1 data, but it is included in rate base so we had to calculate it.
     """
     # get the factoid name to grab the right part of the table
@@ -3070,17 +3072,17 @@ def disaggregate_null_or_total_tag(
     rate_base_df: pd.DataFrame,
     tag_col: str,
 ) -> pd.DataFrame:
-    """Disaggregate records with an null or total value in the ``tag_col``.
+    """Disaggregate records with an null or total value in the `tag_col`.
 
     We have records in the rate base table with total and/or null values for
     key tag columns which we want to separate into component parts because the
     null or total values does not convey a level of detail we want for the
     rate base table. This is done in two steps:
 
-    * :func:`get_tag_col_ratio` : for each ``report_year`` and ``utility_id_ferc1``,
-      get a ratio of all of the ``ending_balance`` for all of the non-null and
+    * [`get_column_value_ratio`][]: for each `report_year` and `utility_id_ferc1`,
+      get a ratio of all of the `ending_balance` for all of the non-null and
       non-total tags.
-    * use this ratio to disaggregate the ``ending_balance`` from records with total
+    * use this ratio to disaggregate the `ending_balance` from records with total
       and null tag values across the other tag values.
 
     Args:
@@ -3149,16 +3151,17 @@ def disaggregate_null_or_total_tag(
 def get_column_value_ratio(
     rate_base_df: pd.DataFrame, ratio_idx: list[str], column: str
 ) -> pd.DataFrame:
-    """Calculate the percentage of the ``ending_balance`` within each value in the column.
+    """Calculate the percentage of the `ending_balance` within each value in the column.
 
-    Make ratio column with a 0-1 value of the sum of ``ending_balance`` in each
-    of the values in ``column`` within each ``ratio_idx``.
+    Make ratio column with a 0-1 value of the sum of `ending_balance` in each
+    of the values in `column` within each `ratio_idx`.
 
-    In practice, this was built to be used within :func:`disaggregate_null_or_total_tag`.
-    For each ``report_year``, ``utility_id_ferc1`` and value within the ``tag_col`` this
-    function will calculate the ratio of ``ending_balance``. For example, if the tag
-    column is ``utility_type`` and utility X has values of electric and gas, this function will calculate what ratio of that utility's annual
-    ``ending_balance`` is electric and gas.
+    In practice, this was built to be used within [`disaggregate_null_or_total_tag`][].
+    For each `report_year`, `utility_id_ferc1` and value within the `tag_col` this
+    function will calculate the ratio of `ending_balance`. For example, if the tag
+    column is `utility_type` and utility X has values of electric and gas, this function
+    will calculate what ratio of that utility's annual `ending_balance` is electric and
+    gas.
     """
     # get the sum of the balance in each of the values in tag_col
     grouped_df = (

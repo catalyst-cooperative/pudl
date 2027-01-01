@@ -26,14 +26,14 @@ def _fill_sics(df: pd.DataFrame) -> pd.DataFrame:
     """Fill missing SIC IDs and names where possible.
 
     Within the reporting history for each company, as identified by Central Index Key
-    (CIK), fill in missing values of ``industry_id_sic`` when the values reported before
+    (CIK), fill in missing values of `industry_id_sic` when the values reported before
     and after the gap are the same. If the beginning of the series is missing, backfill
     it. If the end of the series is missing, forward fill it. Assign industry groups and
     specific industry names based on the canonical descriptions from the SEC which
     correspond to the reported industry ID.
 
-    This step is deferred until the output table because it requires the ``report_date``
-    column, which is not part of the ``core_sec10k__quarterly_company_information``
+    This step is deferred until the output table because it requires the `report_date`
+    column, which is not part of the `core_sec10k__quarterly_company_information`
     table
     """
     sorted_sics = df.sort_values(by=["central_index_key", "report_date"]).assign(

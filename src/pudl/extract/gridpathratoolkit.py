@@ -57,7 +57,7 @@ def raw_gridpathratoolkit_asset_factory(part: str) -> AssetsDefinition:
     (temporarily) wide-format dataframe.
 
     The stems of the filenames are used as column labels, which are later transformed
-    into the ``aggregation_group`` field, indicating which generators were aggregated to
+    into the `aggregation_group` field, indicating which generators were aggregated to
     produce the time series based on the wind and solar capacity aggregation tables.
     """
     op_tags = (

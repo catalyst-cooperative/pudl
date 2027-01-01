@@ -55,11 +55,11 @@ def denorm_by_gen(
 ) -> pd.DataFrame:
     """Denormalize a table that is reported on a per-generator basis.
 
-    ``unit_id_pudl`` comes from ``scd_gens`` (:ref:`core_eia860__scd_generators`)
-    rather than :ref:`core_eia860__assn_boiler_generator`, because only the former
+    `unit_id_pudl` comes from `scd_gens` ([`core_eia860__scd_generators`][])
+    rather than [`core_eia860__assn_boiler_generator`][], because only the former
     carries it for generators with no boiler, such as the combustion turbines of a
     combined cycle plant. See
-    `#5778 <https://github.com/catalyst-cooperative/pudl/issues/5778>`__.
+    [#5778](https://github.com/catalyst-cooperative/pudl/issues/5778).
     """
     if first_cols is None:
         first_cols = FIRST_COLS + ["generator_id", "unit_id_pudl"]
@@ -188,7 +188,7 @@ def out_eia923__generation(
     _out_eia__plants_utilities: pd.DataFrame,
     core_eia860__scd_generators: pd.DataFrame,
 ) -> pd.DataFrame:
-    """Denormalize the :ref:`core_eia923__monthly_generation` table."""
+    """Denormalize the [`core_eia923__monthly_generation`][] table."""
     return denorm_by_gen(
         core_eia923__monthly_generation,
         pu=_out_eia__plants_utilities,
@@ -205,14 +205,14 @@ def out_eia923__generation_fuel_combined(
 ) -> pd.DataFrame:
     """Denormalize the `generation_fuel_combined_eia923` table.
 
-    This asset first combines the :ref:`core_eia923__monthly_generation_fuel` and
-    :ref:`core_eia923__monthly_generation_fuel_nuclear` into a single table with a
+    This asset first combines the [`core_eia923__monthly_generation_fuel`][] and
+    [`core_eia923__monthly_generation_fuel_nuclear`][] into a single table with a
     uniform primary key (consolidating multiple nuclear unit IDs into a single plant
     record) and then denormalizes it by merging in some addition plant and utility level
     columns.
 
     This table contains the records at their originally reported temporal resolution,
-    so it's outside of :func:`time_aggregated_eia923_asset_factory`.
+    so it's outside of [`time_aggregated_eia923_asset_factory`][].
     """
     primary_key = [
         "report_date",
@@ -281,7 +281,7 @@ def out_eia923__energy_storage(
     _out_eia__plants_utilities: pd.DataFrame,
     core_eia923__scd_prime_mover_energy_sources: pd.DataFrame,
 ) -> pd.DataFrame:
-    """Denormalize the :ref:`core_eia923__monthly_energy_storage` table."""
+    """Denormalize the [`core_eia923__monthly_energy_storage`][] table."""
     return denorm_by_plant(
         core_eia923__monthly_energy_storage,
         pu=_out_eia__plants_utilities,
@@ -298,7 +298,7 @@ def out_eia923__boiler_fuel(
     core_eia860__assn_boiler_generator: pd.DataFrame,
     core_eia860__scd_boilers: pd.DataFrame,
 ) -> pd.DataFrame:
-    """Denormalize the :ref:`core_eia923__monthly_boiler_fuel` table.
+    """Denormalize the [`core_eia923__monthly_boiler_fuel`][] table.
 
     The total heat content is also calculated as it's useful in its own right and
     required later to calculate average heat content per unit of fuel.
@@ -342,7 +342,7 @@ def out_eia923__fuel_receipts_costs(
     core_eia__entity_plants: pd.DataFrame,
     core_eia860__scd_plants: pd.DataFrame,
 ) -> pd.DataFrame:
-    """Denormalize the :ref:`core_eia923__fuel_receipts_costs` table."""
+    """Denormalize the [`core_eia923__fuel_receipts_costs`][] table."""
     core_eia923__entity_coalmine = core_eia923__entity_coalmine.drop(
         columns=["data_maturity"]
     )
@@ -431,7 +431,7 @@ def time_aggregated_eia923_asset_factory(
         out_eia923__energy_storage: pd.DataFrame,
         _out_eia__plants_utilities: pd.DataFrame,
     ) -> pd.DataFrame:
-        """Aggregate :ref:`out_eia923__energy_storage` monthly or annually."""
+        """Aggregate [`out_eia923__energy_storage`][] monthly or annually."""
         return (
             out_eia923__energy_storage.set_index(
                 pd.DatetimeIndex(out_eia923__energy_storage.report_date)
@@ -471,7 +471,7 @@ def time_aggregated_eia923_asset_factory(
         _out_eia__plants_utilities: pd.DataFrame,
         core_eia860__scd_generators: pd.DataFrame,
     ) -> pd.DataFrame:
-        """Aggregate :ref:`out_eia923__generation` monthly or annually."""
+        """Aggregate [`out_eia923__generation`][] monthly or annually."""
         return (
             # Create a date index for grouping based on freq
             out_eia923__generation.set_index(
@@ -500,7 +500,7 @@ def time_aggregated_eia923_asset_factory(
         out_eia923__generation_fuel_combined: pd.DataFrame,
         _out_eia__plants_utilities: pd.DataFrame,
     ) -> pd.DataFrame:
-        """Aggregate :ref:`generation_fuel_combined_eia923` monthly or annually."""
+        """Aggregate `generation_fuel_combined_eia923` monthly or annually."""
         gf_both = (
             # Create a date index for temporal resampling:
             out_eia923__generation_fuel_combined.set_index(
@@ -572,7 +572,7 @@ def time_aggregated_eia923_asset_factory(
         core_eia860__assn_boiler_generator: pd.DataFrame,
         core_eia860__scd_boilers: pd.DataFrame,
     ) -> pd.DataFrame:
-        """Aggregate :ref:`core_eia923__monthly_boiler_fuel` monthly or annually."""
+        """Aggregate [`core_eia923__monthly_boiler_fuel`][] monthly or annually."""
         # In order to calculate the weighted average sulfur
         # content and ash content we need to calculate these totals.
         return (
@@ -634,7 +634,7 @@ def time_aggregated_eia923_asset_factory(
         out_eia923__fuel_receipts_costs: pd.DataFrame,
         _out_eia__plants_utilities: pd.DataFrame,
     ) -> pd.DataFrame:
-        """Aggregate the :ref:`core_eia923__fuel_receipts_costs` table monthly or annually."""
+        """Aggregate the [`core_eia923__fuel_receipts_costs`][] table monthly or annually."""
         return (
             out_eia923__fuel_receipts_costs.set_index(
                 pd.DatetimeIndex(out_eia923__fuel_receipts_costs.report_date)

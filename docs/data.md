@@ -1,17 +1,17 @@
-Data Resources
-==============
+# Data Resources
 
-.. toctree::
-   :maxdepth: 1
+- [PUDL Data Viewer](https://data.catalyst.coop)
 
-   PUDL Data Viewer <https://data.catalyst.coop>
-   data_dictionaries/pudl_db
-.. toctree::
-   :maxdepth: 2
+- [PUDL Data Dictionary](data_dictionaries/pudl_db.md)
 
-   PUDL Data Sources <data_sources/index>
-   data_dictionaries/index
-   data_access
-   methodology/index
-   citations_media/index
-   Licensing <LICENSE>
+- [PUDL Data Sources](data_sources/index.md)
+
+- [Other Data Dictionaries](data_dictionaries/index.md)
+
+- [Data Access](data_access.md)
+
+- [Methodology](methodology/index.md)
+
+- [Citations & Media](citations_media/index.md)
+
+- [Licensing](LICENSE.md)

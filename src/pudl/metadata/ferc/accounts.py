@@ -10,11 +10,11 @@ Each form has its own chart of accounts:
 Form 714 has no chart of accounts.
 
 The eCFR versioner API serves each part as XML.
-Parts 101 and 201 hold their charts in ``<EXTRACT>`` blocks of ``<FP-n>`` lines under
-``<HD1>``/``<HD2>`` headings.
-Part 352 lists accounts as ``<HD5>`` headings plus one property table.
-Part 367 has one ``<DIV8 TYPE="SECTION">`` per account.
-The compact records are written to ``package_data/fercN/accounts.json``, with the eCFR
+Parts 101 and 201 hold their charts in `<EXTRACT>` blocks of `<FP-n>` lines under
+`<HD1>`/`<HD2>` headings.
+Part 352 lists accounts as `<HD5>` headings plus one property table.
+Part 367 has one `<DIV8 TYPE="SECTION">` per account.
+The compact records are written to `package_data/fercN/accounts.json`, with the eCFR
 date they come from.
 """
 
@@ -95,7 +95,7 @@ def text_of(el: ET.Element) -> str:
 
 
 def head_text(el: ET.Element) -> str:
-    """Return the text of an element's ``<HEAD>`` child."""
+    """Return the text of an element's `<HEAD>` child."""
     head = el.find("HEAD")
     if head is None:
         raise ValueError(f"<{el.tag}> has no <HEAD>")
@@ -108,11 +108,11 @@ ACCOUNT_REF_RE = re.compile(r"(\d+)(?:[.-](\d+))?(?:-(\d+)(?:\.(\d+))?)?")
 def account_sort_key(ref: str) -> tuple[int, int, int, int]:
     """Parse an account reference into a key that orders and compares accounts.
 
-    This is the only parser of account numbers. The key is ``(account, sub-account,
-    range end, range end's sub-account)``, with -1 for the parts a reference lacks.
+    This is the only parser of account numbers. The key is `(account, sub-account,
+    range end, range end's sub-account)`, with -1 for the parts a reference lacks.
 
-    The suffix is a sub-account number, not a decimal: ``338.27`` follows ``338.6``.
-    Form 6 writes sub-accounts with a dot or a hyphen, so ``19-5`` equals ``19.5``.
+    The suffix is a sub-account number, not a decimal: `338.27` follows `338.6`.
+    Form 6 writes sub-accounts with a dot or a hyphen, so `19-5` equals `19.5`.
     """
     m = ACCOUNT_REF_RE.fullmatch(ref)
     if not m:
@@ -122,7 +122,7 @@ def account_sort_key(ref: str) -> tuple[int, int, int, int]:
 
 
 def expand_reserved_range(text: str) -> list[str]:
-    """Expand ``"112-113 [Reserved]"`` or ``"111.1-111.2 [Reserved]"`` to accounts."""
+    """Expand `"112-113 [Reserved]"` or `"111.1-111.2 [Reserved]"` to accounts."""
     m = RESERVED_RANGE_RE.match(text)
     if not m:
         return []
@@ -144,7 +144,7 @@ def expand_reserved_range(text: str) -> list[str]:
 def parse_account_line(
     text: str, allow_flags: bool
 ) -> tuple[str, str, bool, bool, bool] | None:
-    """Split ``"101 Electric plant (Major only)."`` into its parts, or None."""
+    """Split `"101 Electric plant (Major only)."` into its parts, or None."""
     m = ACCOUNT_RE.match(text)
     if not m:
         return None
@@ -173,7 +173,7 @@ def record(
 ) -> dict:
     """Assemble one output record with a stable key order.
 
-    ``placement_inferred`` means the CFR does not list the account in a chart, so its
+    `placement_inferred` means the CFR does not list the account in a chart, so its
     chart, section, group and operation type are copied from a related account.
     """
     major, nonmajor, reserved = flags
@@ -222,7 +222,7 @@ class Trail:
         return " / ".join(parts) or None
 
     def heading(self, text: str) -> None:
-        """Update the trail from one ``HD1``/``HD2`` heading inside a chart."""
+        """Update the trail from one `HD1`/`HD2` heading inside a chart."""
         low = text.lower().rstrip(".: ")
         self.items = low == "items"
         if self.items:
@@ -256,10 +256,10 @@ class Trail:
 def definition_only_accounts(
     root: ET.Element, listed: list[dict], cite: str, with_major: bool
 ) -> list[dict]:
-    """Find accounts defined by an ``<HD5>`` heading but absent from the chart lists.
+    """Find accounts defined by an `<HD5>` heading but absent from the chart lists.
 
     Each is placed beside the highest-numbered listed account with the same integer part
-    (``403.1`` beside ``403``).
+    (`403.1` beside `403`).
     Accounts with no such neighbour are reported and omitted.
     """
     have = {r["account"] for r in listed}
@@ -301,7 +301,7 @@ def definition_only_accounts(
 
 
 def parse_extract_form(xml: str, part: str, with_major: bool) -> list[dict]:  # noqa: C901
-    """Parse the chart-of-accounts ``<EXTRACT>`` blocks of Part 101 or Part 201."""
+    """Parse the chart-of-accounts `<EXTRACT>` blocks of Part 101 or Part 201."""
     root = ET.fromstring(xml)  # noqa: S314 (XML from the eCFR API over HTTPS)
     cite = f"18 CFR Part {part}"
     out: list[dict] = []
@@ -318,7 +318,7 @@ def parse_extract_form(xml: str, part: str, with_major: bool) -> list[dict]:  # 
         return True
 
     def own_text(el: ET.Element) -> str:
-        """Title text of a heading, excluding the ``FP`` lines Part 101's ``HED1`` holds."""  # spellchecker:ignore
+        """Title text of a heading, excluding the `FP` lines Part 101's `HED1` holds."""  # spellchecker:ignore
         parts = [el.text or ""]
         for child in el:
             if child.tag.startswith("FP"):
@@ -399,10 +399,10 @@ def form6_chart(account: str) -> tuple[str, str]:
 
 
 def form6_groups(root: ET.Element) -> dict[str, tuple[str | None, str]]:
-    """Map account -> (section, group) from the captions in Part 352's ``<EXTRACT>`` blocks.
+    """Map account -> (section, group) from the captions in Part 352's `<EXTRACT>` blocks.
 
     The balance sheet and income statement lists have no chart-title headings, so the
-    captions (``Investments and Special Funds``, ``current liabilities``...) are the only
+    captions (`Investments and Special Funds`, `current liabilities`...) are the only
     source for groups.
     """
     placement: dict[str, tuple[str | None, str]] = {}
@@ -423,7 +423,7 @@ def form6_groups(root: ET.Element) -> dict[str, tuple[str | None, str]]:
 
 
 def parse_form6(xml: str) -> list[dict]:  # noqa: C901
-    """Parse Part 352: ``<HD5>`` account headings, balance-sheet lines, property table."""
+    """Parse Part 352: `<HD5>` account headings, balance-sheet lines, property table."""
     cite = "18 CFR Part 352"
     root = ET.fromstring(xml)  # noqa: S314 (XML from the eCFR API over HTTPS)
     placement = form6_groups(root)
@@ -484,9 +484,9 @@ FORM60_CHARTS = {
 
 
 def parse_form60(xml: str) -> list[dict]:  # noqa: C901
-    """Parse Part 367: one record per ``Account N, Title`` section.
+    """Parse Part 367: one record per `Account N, Title` section.
 
-    Sections that cover a range of accounts (``Accounts 500-598, ...``) become a single
+    Sections that cover a range of accounts (`Accounts 500-598, ...`) become a single
     range record only if no individual section exists for any account in the range.
     """
     root = ET.fromstring(xml)  # noqa: S314 (XML from the eCFR API over HTTPS)
@@ -544,11 +544,11 @@ HYPHEN_SUB_ACCOUNT_RE = re.compile(r"^(\d+)-\d+$")
 
 
 def add_hierarchy(records: list[dict], form: str) -> list[dict]:
-    """Add ``parent``, ``implied`` and (Form 60) ``uses_form`` to every record.
+    """Add `parent`, `implied` and (Form 60) `uses_form` to every record.
 
-    A sub-account with a dotted suffix (``117.1``) belongs to its parent (``117``).
-    Form 6 also writes sub-accounts with a hyphen (``19-5``).
-    When the CFR lists sub-accounts but never lists the parent, an ``implied`` parent
+    A sub-account with a dotted suffix (`117.1`) belongs to its parent (`117`).
+    Form 6 also writes sub-accounts with a hyphen (`19-5`).
+    When the CFR lists sub-accounts but never lists the parent, an `implied` parent
     record (no description) is added just before its first sub-account, whose placement
     it takes, so that a reference to the parent resolves.
     """
@@ -571,7 +571,7 @@ def add_hierarchy(records: list[dict], form: str) -> list[dict]:
 
 
 def finish(rec: dict, form: str, parent: str | None, implied: bool) -> dict:
-    """Return ``rec`` with the hierarchy fields in the documented key order."""
+    """Return `rec` with the hierarchy fields in the documented key order."""
     keys = ["account", "description", "chart", "section", "group", "operation_type"]
     keys += ["placement_inferred"]
     if "major_only" in rec:
@@ -601,16 +601,16 @@ def compile_accounts(
     out_dir: Path | None = None,
     cache_dir: Path | None = None,
 ) -> None:
-    """Compile ``accounts.json`` for each form from the eCFR text of its chart.
+    """Compile `accounts.json` for each form from the eCFR text of its chart.
 
-    A file is only rewritten if its accounts have changed, so ``ecfr_date`` is the date
+    A file is only rewritten if its accounts have changed, so `ecfr_date` is the date
     of the text they were first compiled from and not of the latest check.
 
     Args:
-        forms: FERC form numbers to compile (``"1"``, ``"2"``, ``"6"``, ``"60"``).
-        date: eCFR date (``YYYY-MM-DD``) to compile. Defaults to the latest.
-        out_dir: Directory containing the ``fercN`` subdirectories to write.
-            Defaults to ``package_data``.
+        forms: FERC form numbers to compile (`"1"`, `"2"`, `"6"`, `"60"`).
+        date: eCFR date (`YYYY-MM-DD`) to compile. Defaults to the latest.
+        out_dir: Directory containing the `fercN` subdirectories to write.
+            Defaults to `package_data`.
         cache_dir: Where to cache downloaded XML. Defaults to a temporary directory.
     """
     out_dir = out_dir or pudl.PUDL_PACKAGE_DATA_PATH

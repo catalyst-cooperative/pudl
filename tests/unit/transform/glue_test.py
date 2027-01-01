@@ -17,12 +17,12 @@ def _crosswalk_row(
     generator_id: str,
     boiler_id: str | None = _UNSET,  # type: ignore[assignment]
 ) -> dict:
-    """Build one crosswalk row, mirroring ``_core_epa__assn_eia_epacamd_unique``.
+    """Build one crosswalk row, mirroring `_core_epa__assn_eia_epacamd_unique`.
 
-    In every test scenario ``plant_id_epa`` equals ``plant_id_eia`` and
-    ``generator_id_epa`` equals ``generator_id``, and ``boiler_id`` usually just
-    equals ``emissions_unit_id_epa`` -- so those are filled in automatically unless
-    a test needs something different (e.g. a null ``boiler_id``).
+    In every test scenario `plant_id_epa` equals `plant_id_eia` and
+    `generator_id_epa` equals `generator_id`, and `boiler_id` usually just
+    equals `emissions_unit_id_epa` -- so those are filled in automatically unless
+    a test needs something different (e.g. a null `boiler_id`).
     """
     return {
         "plant_id_epa": plant_id_eia,
@@ -46,15 +46,16 @@ def _make_subplant_ids(
     only the columns that function actually reads:
 
     * crosswalk_rows: plant_id_epa, emissions_unit_id_epa, generator_id_epa,
-      plant_id_eia, boiler_id, generator_id (mirrors ``_core_epa__assn_eia_epacamd_unique``)
+      plant_id_eia, boiler_id, generator_id (mirrors
+      `_core_epa__assn_eia_epacamd_unique`)
     * generator_rows: plant_id_eia, generator_id (mirrors
-      ``core_eia860__scd_generators``, minus unit_id_pudl)
+      `core_eia860__scd_generators`, minus unit_id_pudl)
     * emissions_unit_rows: plant_id_eia, emissions_unit_id_epa (mirrors
-      ``_core_epacems__emissions_unit_ids``)
+      `_core_epacems__emissions_unit_ids`)
     * bga_rows: plant_id_eia, generator_id, unit_id_pudl -- combined with
       generator_rows (outer, on plant_id_eia/generator_id) to build the
-      ``core_eia860__scd_generators`` stand-in, since that's now where
-      ``unit_id_pudl`` comes from.
+      `core_eia860__scd_generators` stand-in, since that's now where
+      `unit_id_pudl` comes from.
     """
     crosswalk_columns = [
         "plant_id_epa",
@@ -122,8 +123,8 @@ def _assert_single_subplant_id_per_row(
 def _subplant_id_for(actual: pd.DataFrame, plant_id_eia: int, **id_filter: Any) -> int:
     """Look up the subplant_id for a single (plant_id_eia, id_col=id_value) row.
 
-    ``id_filter`` must contain exactly one keyword, naming the id column to filter
-    on (e.g. ``generator_id="G1"`` or ``emissions_unit_id_epa="U1"``).
+    `id_filter` must contain exactly one keyword, naming the id column to filter
+    on (e.g. `generator_id="G1"` or `emissions_unit_id_epa="U1"`).
     """
     [(id_col, id_value)] = id_filter.items()
     matches = actual[
@@ -138,7 +139,7 @@ def test_every_eia_generator_appears_with_a_subplant_id():
     This covers generators that never show up in the EPA crosswalk or CEMS at all
     (e.g. renewables that don't report to CEMS, or generators the crosswalk simply
     missed), which are only introduced into the pipeline via the outer merge in
-    ``augment_crosswalk_with_generators_eia860``.
+    `augment_crosswalk_with_generators_eia860`.
     """
     generator_rows = [
         {"plant_id_eia": 1392, "generator_id": "1A"},
@@ -431,17 +432,17 @@ def test_unit_id_pudl_reconciliation_moves_orphaned_siblings_too(
     """A generator with no BGA match must move with its combustor's other generator.
 
     Whenever EIA-860's boiler-generator association (BGA) table says two generators
-    share a ``unit_id_pudl``, _subplant_ids_from_prepped_crosswalk merges their two
+    share a `unit_id_pudl`, _subplant_ids_from_prepped_crosswalk merges their two
     subplants into one, even though the EPA crosswalk didn't connect them directly.
-    One of the two groups keeps its original ``subplant_id`` (the "target"); the other
+    One of the two groups keeps its original `subplant_id` (the "target"); the other
     is remapped onto it (the "mover").
 
-    Each group here has one generator with a real BGA match (``unit_id_pudl`` is not
-    null) -- these are the two whose shared ``unit_id_pudl`` triggers the merge -- and
+    Each group here has one generator with a real BGA match (`unit_id_pudl` is not
+    null) -- these are the two whose shared `unit_id_pudl` triggers the merge -- and
     optionally a second generator sharing the *same EPA combustor* as the first, but
-    with no BGA match of its own (``unit_id_pudl`` is null, an "orphan"). Because the
+    with no BGA match of its own (`unit_id_pudl` is null, an "orphan"). Because the
     crosswalk graph already groups the orphan with its BGA-matched sibling via their
-    shared combustor, both must land in the same final ``subplant_id`` as everything
+    shared combustor, both must land in the same final `subplant_id` as everything
     else in the merge, regardless of which group is the target and which is the
     mover, and regardless of whether an orphan is present in neither, either, or both
     groups.

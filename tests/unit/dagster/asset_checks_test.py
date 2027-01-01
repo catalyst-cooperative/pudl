@@ -1,31 +1,33 @@
 """Regression tests for Dagster asset-check input typing.
 
-:func:`~pudl.dagster.asset_checks.asset_check_from_schema` is a factory that generates
+`pudl.dagster.asset_checks.asset_check_from_schema` is a factory that generates
 one Dagster asset check per PUDL table. Each generated check function has a single
-parameter, ``asset_value``, whose type annotation Dagster inspects **at runtime** to
+parameter, `asset_value`, whose type annotation Dagster inspects **at runtime** to
 decide which IO manager to use when loading the asset. The annotation must be the exact
 type object appropriate for that specific asset:
 
-* ``pl.LazyFrame`` for normal Parquet-backed assets
-* ``gpd.GeoDataFrame`` for assets containing geometry columns
-* ``ParquetData`` for DuckDB-produced assets
+* `pl.LazyFrame` for normal Parquet-backed assets
+* `gpd.GeoDataFrame` for assets containing geometry columns
+* `ParquetData` for DuckDB-produced assets
 
-The factory stores this in a local variable (``asset_type``) and uses it directly as
-the annotation, which requires a ``# type: ignore[valid-type]`` comment to silence the
+The factory stores this in a local variable (`asset_type`) and uses it directly as
+the annotation, which requires a `# type: ignore[valid-type]` comment to silence the
 static type checker.
 
-The tempting "cleanup" is to replace that computed annotation with a tidy static union::
+The tempting "cleanup" is to replace that computed annotation with a tidy static union:
 
-    def pandera_schema_check(
-        asset_value: pl.LazyFrame | gpd.GeoDataFrame | ParquetData,  # looks fine!
-    ) -> dg.AssetCheckResult:
+```python
+def pandera_schema_check(
+    asset_value: pl.LazyFrame | gpd.GeoDataFrame | ParquetData,  # looks fine!
+) -> dg.AssetCheckResult:
+```
 
-This satisfies the type checker and removes the ``type: ignore``, but it silently breaks
+This satisfies the type checker and removes the `type: ignore`, but it silently breaks
 every generated check: Dagster sees the union and can no longer determine the correct IO
 manager, so it will attempt to load every asset through the wrong path.
 
 The tests below guard against both classes of "cleanup" by asserting that the annotation
-on each generated check is the *exact* expected type object (using ``is``, not ``==``).
+on each generated check is the *exact* expected type object (using `is`, not `==`).
 """
 
 import io
@@ -74,7 +76,7 @@ from pudl.metadata.units import PUDL_UNIT_DEFINITIONS
 def test_default_asset_checks_cover_every_registered_package() -> None:
     """Every table in every registered package that has an asset gets a schema check.
 
-    Regression test: the checks used to be generated from ``PUDL_PACKAGE`` alone, so
+    Regression test: the checks used to be generated from `PUDL_PACKAGE` alone, so
     the FERC EQR tables silently lost their checks when they moved to their own package.
     """
     checked_assets = {
@@ -101,7 +103,7 @@ def test_every_resource_with_a_schema_has_a_schema_check() -> None:
     Iterates over every resource in every registered datapackage, so a new package or
     a resource that falls out of the check-generation code can't silently go
     unchecked. A resource that has no asset at all is also an error, rather than being
-    skipped. Exemptions belong in ``SCHEMA_CHECK_EXEMPTIONS`` with a stated reason.
+    skipped. Exemptions belong in `SCHEMA_CHECK_EXEMPTIONS` with a stated reason.
     """
     asset_names = {
         spec.key.to_user_string()
@@ -131,7 +133,7 @@ def test_every_datapackage_asset_has_the_descriptor_checks() -> None:
     """Each registered datapackage's descriptor asset is validated before use.
 
     The descriptors are published alongside the data, so a malformed one should fail
-    its blocking checks. A package without a ``<name>_datapackage`` asset, or without
+    its blocking checks. A package without a `<name>_datapackage` asset, or without
     both checks on it, is an error.
     """
     asset_names = {
@@ -370,7 +372,7 @@ def test_validate_datapackage_unit_strings_missing_registry() -> None:
 
 
 def _build_check_fn(name: str, fields: list[dict], primary_key: list[str]):
-    """Build the generated ``pandera_schema_check`` function for a synthetic resource.
+    """Build the generated `pandera_schema_check` function for a synthetic resource.
 
     Shared by every synthetic-resource asset-check test below, so each one only
     has to supply what actually varies: the resource name, its fields, and its
@@ -445,14 +447,14 @@ def test_polars_lazyframe_content_checks_errors(
 ) -> None:
     """Content (not just schema) violations should fail with informative detail.
 
-    Checks the actual failure-case content in ``detailed_errors``, not just
-    ``passed=False`` -- that's what would catch a regression where the check
+    Checks the actual failure-case content in `detailed_errors`, not just
+    `passed=False` -- that's what would catch a regression where the check
     fails for the right row but reports the wrong column, or a generic/empty
     error in place of the real failure case.
 
     Regression guard: a failure must also go through the clean SchemaErrors path
-    (populating ``detailed_errors``), not fall through to the generic exception
-    handler -- see ``Resource._duplicate_primary_key_error``'s history.
+    (populating `detailed_errors`), not fall through to the generic exception
+    handler -- see `Resource._duplicate_primary_key_error`'s history.
     """
     fn = _build_check_fn(
         "_test__polars_content_checks",
@@ -551,13 +553,13 @@ _UNIQUENESS_BASE_DATA = {
 }
 """Happy-path column data for the uniqueness-check fixtures below.
 
-Every error case is built from this via :func:`_uniqueness_data`, overriding only
+Every error case is built from this via `_uniqueness_data`, overriding only
 the column(s) it actually violates.
 """
 
 
 def _uniqueness_data(**overrides: list) -> dict[str, list]:
-    """Override columns of :data:`_UNIQUENESS_BASE_DATA` to build a test case."""
+    """Override columns of `_UNIQUENESS_BASE_DATA` to build a test case."""
     return {**_UNIQUENESS_BASE_DATA, **overrides}
 
 
@@ -601,18 +603,18 @@ def test_polars_lazyframe_uniqueness_checks_errors(
 ) -> None:
     """Nullable and uniqueness violations should fail with informative detail.
 
-    This resource's schema doesn't set ``pk_check_chunk_field``, so composite primary-key
-    uniqueness goes through :meth:`Resource.check_primary_key_polars`'s normal,
-    unchunked path (see ``tests/unit/metadata/metadata_test.py`` for the chunked path
+    This resource's schema doesn't set `pk_check_chunk_field`, so composite primary-key
+    uniqueness goes through `Resource.check_primary_key_polars`'s normal,
+    unchunked path (see `tests/unit/metadata/metadata_test.py` for the chunked path
     used by PUDL's few oversized tables).
 
-    Checks the actual failure content in ``detailed_errors``, not just
-    ``passed=False`` -- that's what would catch a regression where the check fails
+    Checks the actual failure content in `detailed_errors`, not just
+    `passed=False` -- that's what would catch a regression where the check fails
     for the right row but reports the wrong column or constraint.
 
     Regression guard: in particular, the "duplicate_primary_key" case must fail via
     the clean SchemaErrors path, not the generic exception handler -- see
-    ``Resource._duplicate_primary_key_error``'s history.
+    `Resource._duplicate_primary_key_error`'s history.
     """
     fn = _build_check_fn(
         "_test__polars_uniqueness_checks",
@@ -630,7 +632,7 @@ def test_polars_lazyframe_uniqueness_checks_errors(
 
 
 def _uniqueness_geodataframe(data: dict[str, list]) -> gpd.GeoDataFrame:
-    """Build the GeoDataFrame counterpart of a :func:`_uniqueness_data` case."""
+    """Build the GeoDataFrame counterpart of a `_uniqueness_data` case."""
     return gpd.GeoDataFrame(
         {
             "id": pd.array(data["id"], dtype="Int64"),
@@ -676,12 +678,12 @@ def test_geopandas_uniqueness_checks_errors(data, expected_metadata_error) -> No
     """Nullable and uniqueness violations are already correctly caught on the
     geopandas/pandas path, with informative detail.
 
-    Checks the actual failure content in ``detailed_errors``, not just
-    ``passed=False`` -- see the equivalent polars test for why. The pandas
+    Checks the actual failure content in `detailed_errors`, not just
+    `passed=False` -- see the equivalent polars test for why. The pandas
     backend's error phrasing ("series ... contains duplicate values") differs
     from the polars backend's ("column ... not unique"), so these expected
     substrings are backend-specific even though the underlying cases are the
-    same as :func:`test_polars_lazyframe_uniqueness_checks_errors`.
+    same as `test_polars_lazyframe_uniqueness_checks_errors`.
     """
     fn = _build_check_fn(
         "_test__geopandas_uniqueness_checks",
@@ -861,7 +863,7 @@ def test_validate_datapackage_descriptor_accepts_valid_descriptor() -> None:
 def test_validate_datapackage_descriptor_rejects_empty_key_lists(key: str) -> None:
     """The Table Schema standard requires keys to be non-empty if present.
 
-    ``frictionless``'s own profile accepts empty lists, so the vendored v2 profile is
+    `frictionless`'s own profile accepts empty lists, so the vendored v2 profile is
     what catches them.
     """
     descriptor = _valid_descriptor()

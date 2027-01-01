@@ -16,17 +16,17 @@ PLANT_OPERATIONS_DETAIL = (
     "includes plant operations data for each plant type reported in multiple ways: with "
     "records corresponding to the portion of plants that borrowers own as well as the "
     "whole plant. We split these records into two tables, "
-    ":ref:`core_rus12__yearly_plant_operations_by_borrower`, which contains records "
+    "`core_rus12__yearly_plant_operations_by_borrower`, which contains records "
     "reported at the borrower level, and  "
-    ":ref:`core_rus12__yearly_plant_operations_by_plant`, which contains records reported "
+    "`core_rus12__yearly_plant_operations_by_plant`, which contains records reported "
     "at the plant level."
     "Records that are wholly owned by one borrower show up in both "
-    ":ref:`core_rus12__yearly_plant_operations_by_borrower` and "
-    ":ref:`core_rus12__yearly_plant_operations_by_plant`.\n\n"
+    "`core_rus12__yearly_plant_operations_by_borrower` and "
+    "`core_rus12__yearly_plant_operations_by_plant`.\n\n"
     "There are two boolean columns used to delineate which records are associated "
     "with the borrowers' share vs the whole plant - which is documented in "
-    "``_OR_PowerSupply Plant File Documentation.rtf`` in the newer years in the "
-    "RUS 12 archive. One of these two fields - ``is_partly_owned_by_borrower`` - "
+    "`_OR_PowerSupply Plant File Documentation.rtf` in the newer years in the "
+    "RUS 12 archive. One of these two fields - `is_partly_owned_by_borrower` - "
     "was not reported before 2009. For the pre-2009 years, we assume that all records "
     "that report TRUE for is_full_ownership_portion should end up in the by-plant table "
     "while all records should end up in the by-borrower portion of the table."
@@ -41,7 +41,7 @@ PLANT_OPERATIONS_DETAIL = (
     "  archive. Luckily this plant has exactly the same records as the other Wisdom steam"
     "  plant that year with more expected ownership labels."
     "* **Replaced two string values for unit_id_rus**: There are two instances from 2018 "
-    "  of unit_id_rus's that have string values in them - ``WSL GT 12`` and ``WSL ST 10``. "
+    "  of unit_id_rus's that have string values in them - `WSL GT 12` and `WSL ST 10`. "
     "  Based on pre-cleaned data, we were able to clearly identify that we can use just "
     "  the numeric values in these bad strings - 12 and 10 respectively. This enables us "
     "  to have an integer type for this unit_id_rus column."
@@ -299,10 +299,10 @@ RESOURCE_METADATA_BASE = {
             ),
             "additional_source_text": "(Part C)",
             "additional_details_text": (
-                "See the ``sources_and_distribution_by_plant_type`` table for "
+                "See the `sources_and_distribution_by_plant_type` table for "
                 "a breakdown of plant-type-specific cost, capacity, plant_num, "
                 "and net_energy_received values. "
-                "Also note that there are several ``source_of_energy`` values "
+                "Also note that there are several `source_of_energy` values "
                 "that don't have a corresponding cost value."
             ),
         },
@@ -371,10 +371,10 @@ RESOURCE_METADATA_BASE = {
             "additional_details_text": (
                 "Note the lack of plant_type pre-2009 leading to a lack of "
                 "reliable primary keys.\n\n"
-                "Plant-level data from :ref:`core_rus12__yearly_plant_operations_by_plant` "
+                "Plant-level data from `core_rus12__yearly_plant_operations_by_plant` "
                 "can be matched to data from this table, but you must also join this data using"
-                "the ``borrower_id_rus`` column as well as the ``report_date`` and ``plant_name``. "
-                "This is because the :ref:`core_rus12__yearly_plant_operations_by_plant` table "
+                "the `borrower_id_rus` column as well as the `report_date` and `plant_name`. "
+                "This is because the `core_rus12__yearly_plant_operations_by_plant` table "
                 "includes records from each plant owner. "
                 "The RUS instructions note that:\n\n"
                 "you should use caution when using total plant data since there are cases where more than one "
@@ -437,12 +437,12 @@ RESOURCE_METADATA_BASE = {
             "additional_source_text": "(Part H - Section F, Sub-section I)",
             "additional_primary_key_text": (
                 "This is a list of all investments or loans in each year and borrowers can have "
-                "multiple records with the same ``investment_description``."
+                "multiple records with the same `investment_description`."
             ),
             "additional_details_text": (
                 "Reporting of investments is required by 7 CFR 1717, Subpart N. Investment "
                 "categories reported on this Part correspond to Balance Sheet items in Part "
-                "A Section B in table :ref:`core_rus12__yearly_balance_sheet_assets`."
+                "A Section B in table `core_rus12__yearly_balance_sheet_assets`."
             ),
             "usage_warnings": ["aggregation_hazard"],
         },
@@ -575,7 +575,7 @@ RESOURCE_METADATA_BASE = {
             ),
             "additional_details_text": (
                 f"{PLANT_OPERATIONS_DETAIL}.\n\n"
-                "Plant-level data can be matched to the :ref:core_rus12__yearly_plant_labor` and forthcoming "
+                "Plant-level data can be matched to the `core_rus12__yearly_plant_labor` and forthcoming "
                 "core_rus12__yearly_plant_factors_and_maximum_demand, which report Section B and C data for "
                 "all plants. The RUS instructions note that:\n\n"
                 "you should use caution when using total plant data since there are cases where more than one "

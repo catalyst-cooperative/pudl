@@ -3,7 +3,7 @@
 This module defines the configurable resources that PUDL assets depend on at runtime,
 such as data configuration, datastore access, and other run-scoped helpers, along with
 the default resource mapping used by the assembled code location. Add
-:class:`dagster.ConfigurableResource` classes and configured singleton instances here
+`dagster.ConfigurableResource` classes and configured singleton instances here
 when they provide external services or shared runtime context to assets and jobs. Keep
 asset logic out of this module; it should focus on dependency injection and default
 resource wiring.
@@ -86,10 +86,11 @@ class ZenodoDoiSettingsResource(dg.ConfigurableResource):
 
     Two configuration paths are supported:
 
-    * **Inline defaults** (``zenodo_dois_path=None``): uses the canonical Zenodo DOIs
-      that are hardcoded as defaults in :class:`~pudl.workspace.datastore.ZenodoDoiSettings`.
-      This is the normal production path — no extra config file is needed.
-    * **Path override** (``zenodo_dois_path="..."``): loads DOIs from an external YAML
+    * **Inline defaults** (`zenodo_dois_path=None`): uses the canonical Zenodo DOIs
+      that are hardcoded as defaults in
+      [`ZenodoDoiSettings`][pudl.workspace.datastore.ZenodoDoiSettings]. This is the
+      normal production path — no extra config file is needed.
+    * **Path override** (`zenodo_dois_path="..."`): loads DOIs from an external YAML
       file, allowing deployments or tests to substitute different DOIs without modifying
       the source code.
     """
@@ -128,25 +129,26 @@ class DatastoreResource(dg.ConfigurableResource):
 class FercEqrArchiveResource(dg.ConfigurableResource):
     """Configure which archived FERC EQR filings are available for extraction.
 
-    The default value of ``path`` points to the published archive of FERC EQR filings on
+    The default value of `path` points to the published archive of FERC EQR filings on
     GCS which is what we use in production. For testing or development, this can be
     overridden to point to a local path with a subset of the archive.
 
     FERC EQR is far too large to archive on Zenodo, so only the Frictionless metadata --
     including a per-quarter md5 checksum -- is archived there. Each downloaded quarterly
     archive is verified against that metadata, giving EQR the same integrity guarantee
-    that Zenodo-hosted datasets get from :meth:`Datastore.get_resources`. Only the hash
-    is checked, not where they came from: developers routinely point ``path`` at a
-    local cache of archives pulled from GCS, which is fine as long as the contents
+    that Zenodo-hosted datasets get from
+    [`Datastore.get_resources`][pudl.workspace.datastore.Datastore.get_resources]. Only
+    the hash is checked, not where they came from: developers routinely point `path` at
+    a local cache of archives pulled from GCS, which is fine as long as the contents
     match.
 
     Downloading from remote storage is gated behind the
-    :data:`FERCEQR_ALLOW_DOWNLOADS_ENV_VAR` environment variable. Extracting every
+    [`FERCEQR_ALLOW_DOWNLOADS_ENV_VAR`][] environment variable. Extracting every
     quarter transfers ~100GB and this resource caches nothing between runs, so opting
     in has to be deliberate. The variable is read each time an archive is opened, so
     the gate applies on every launch path. It must be set in the environment hosting
     the Dagster code server, since run workers inherit their environment from it --
-    exporting it partway through a ``dg dev`` session has no effect until the code
+    exporting it partway through a `dg dev` session has no effect until the code
     server reloads.
     """
 
@@ -200,7 +202,7 @@ class FercEqrArchiveResource(dg.ConfigurableResource):
             tempfile.TemporaryDirectory() as tmp_dir,
         ):
             # Stream the download to disk. Recent quarterly archives are 3-4 GB and many
-            # partition runs start at once, so ``read_bytes()`` (which holds the whole
+            # partition runs start at once, so `read_bytes()` (which holds the whole
             # archive in memory first) can exhaust the VM's RAM.
             local_path = Path(tmp_dir) / zip_name
             remote_path.fs.get_file(
@@ -221,10 +223,10 @@ class FercEqrArchiveResource(dg.ConfigurableResource):
 class FercEqrDeploymentTargetConfig(dg.Config):
     """A single deployment destination for FERC EQR outputs.
 
-    ``path`` is a UPath-compatible string: an absolute local directory path, ``file://``
-    URI, ``gs://`` URI, or ``s3://`` URI.  ``storage_options`` is unpacked as
-    ``**kwargs`` when constructing the :class:`~upath.UPath`, allowing per-target fsspec
-    settings such as ``requester_pays=True`` for requester-pays GCS buckets.
+    `path` is a UPath-compatible string: an absolute local directory path, `file://`
+    URI, `gs://` URI, or `s3://` URI.  `storage_options` is unpacked as
+    `**kwargs` when constructing the `UPath`, allowing per-target fsspec
+    settings such as `requester_pays=True` for requester-pays GCS buckets.
     """
 
     path: str
@@ -287,7 +289,7 @@ class FercEqrDeploymentResource(dg.ConfigurableResource):
     """One or more deployment destinations for FERC EQR outputs.
 
     Deployment targets can be provided directly as structured config or loaded from a
-    YAML file. Direct ``deployment_targets`` take precedence. When neither explicit
+    YAML file. Direct `deployment_targets` take precedence. When neither explicit
     targets nor a deployment config path are provided, deployment is skipped.
     """
 
@@ -319,10 +321,10 @@ class FercEqrDeploymentResource(dg.ConfigurableResource):
         ).deployment_targets
 
     def resolved_targets(self) -> list[UPath]:
-        """Return the list of :class:`~upath.UPath` deployment destinations.
+        """Return the list of `UPath` deployment destinations.
 
-        Each configured target is converted to a :class:`~upath.UPath` using its
-        provided ``storage_options``.
+        Each configured target is converted to a `UPath` using its
+        provided `storage_options`.
         """
         resolved_targets: list[UPath] = []
         for target in self.configured_targets():

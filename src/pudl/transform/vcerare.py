@@ -50,8 +50,8 @@ def _prep_lat_long_fips_df(raw_vcerare__lat_lon_fips: pd.DataFrame) -> pd.DataFr
         raw_vcerare__lat_lon_fips: The raw VCE RARE lat/lon/FIPS mapping table.
 
     Returns:
-        The prepped table with ``county_state_names``, ``county_id_fips`` (nulled
-        for lakes), ``place_name``, ``latitude``, ``longitude``, and ``state``
+        The prepped table with `county_state_names`, `county_id_fips` (nulled
+        for lakes), `place_name`, `latitude`, `longitude`, and `state`
         columns.
     """
     logger.info(
@@ -141,20 +141,20 @@ def _stack_cap_fac_df(
     """Reshape one wide capacity factor table from county columns to county rows.
 
     Each raw capacity factor table has one column per county/subregion. This
-    unpivots those into a single ``county_state_names`` column (cast to
-    Categorical) plus a ``capacity_factor_<lf_name>`` value column, keeping
-    ``hour_of_year`` and ``report_year`` as identifiers. Applying this per table
+    unpivots those into a single `county_state_names` column (cast to
+    Categorical) plus a `capacity_factor_<lf_name>` value column, keeping
+    `hour_of_year` and `report_year` as identifiers. Applying this per table
     rather than to the concatenated table keeps peak memory down.
 
     Args:
-        lf: One raw capacity factor table, wide, with ``hour_of_year`` and
-            ``report_year`` columns plus one column per county/subregion.
-        lf_name: Short table label (e.g. ``"solar_pv"``); names the value column
+        lf: One raw capacity factor table, wide, with `hour_of_year` and
+            `report_year` columns plus one column per county/subregion.
+        lf_name: Short table label (e.g. `"solar_pv"`); names the value column
             and is used for logging.
 
     Returns:
-        The table in long form with columns ``hour_of_year``, ``report_year``,
-        ``county_state_names``, and ``capacity_factor_<lf_name>``.
+        The table in long form with columns `hour_of_year`, `report_year`,
+        `county_state_names`, and `capacity_factor_<lf_name>`.
     """
     logger.info(f"Stacking the county/subregion columns for {lf_name} table.")
 
@@ -175,33 +175,33 @@ def _stack_cap_fac_df(
 
 
 def _add_time_cols(lf: pl.LazyFrame, lf_name: str, year: int) -> pl.LazyFrame:
-    """Add aligned ``datetime_utc`` and integer ``hour_of_year`` columns.
+    """Add aligned `datetime_utc` and integer `hour_of_year` columns.
 
-    The ``datetime_utc`` column matters for merging with other data; the integer
-    ``hour_of_year`` (1-8760) matters for modeling; ``report_year`` is handy for
+    The `datetime_utc` column matters for merging with other data; the integer
+    `hour_of_year` (1-8760) matters for modeling; `report_year` is handy for
     filtering, so all three are kept.
 
-    Older vintages publish an integer ``hour_of_year`` and we reconstruct
-    ``datetime_utc`` from it. Vintages from 2024 on publish an hourly datetime column
-    (arriving as ``hour_of_year``) and we derive the integer ``hour_of_year`` from that
+    Older vintages publish an integer `hour_of_year` and we reconstruct
+    `datetime_utc` from it. Vintages from 2024 on publish an hourly datetime column
+    (arriving as `hour_of_year`) and we derive the integer `hour_of_year` from that
     instead.
 
     On leap years December 31st is excluded so that every year has exactly 8760 hours.
     Older vintages already omit it; newer ones may include it, so it is clipped here
-    based on whether ``year`` is a leap year.
+    based on whether `year` is a leap year.
 
     Args:
-        lf: One capacity factor table, already stacked, with ``report_year`` and
-            ``hour_of_year`` columns.
+        lf: One capacity factor table, already stacked, with `report_year` and
+            `hour_of_year` columns.
         lf_name: Short table label, used for logging.
         year: The report year of this table.
 
     Returns:
-        The table with ``datetime_utc`` (datetime) and ``hour_of_year`` (Int32,
+        The table with `datetime_utc` (datetime) and `hour_of_year` (Int32,
         1-8760) columns, clipped to 8760 hours on leap years.
 
     Raises:
-        AssertionError: For ``year >= 2024``, if the incoming ``hour_of_year`` column
+        AssertionError: For `year >= 2024`, if the incoming `hour_of_year` column
             is not a datetime column as expected.
     """
     logger.info(f"Adding time columns for {lf_name} table")
@@ -251,11 +251,11 @@ def _add_time_cols(lf: pl.LazyFrame, lf_name: str, year: int) -> pl.LazyFrame:
 def _drop_city_cols(lf: pl.LazyFrame, lf_name: str) -> pl.LazyFrame:
     """Drop the two Virginia independent-city rows from a capacity factor table.
 
-    ``bedford_city_virginia`` and ``clifton_forge_city_virginia`` are reported by VCE
+    `bedford_city_virginia` and `clifton_forge_city_virginia` are reported by VCE
     RARE but are not counties, and are excluded from the output.
 
     Args:
-        lf: A stacked capacity factor table with a ``county_state_names`` column.
+        lf: A stacked capacity factor table with a `county_state_names` column.
         lf_name: Short table label, used for logging.
 
     Returns:
@@ -271,12 +271,12 @@ def _make_cap_fac_frac(lf: pl.LazyFrame, lf_name: str) -> pl.LazyFrame:
     """Convert the capacity factor column from a percentage to a fraction.
 
     Args:
-        lf: A stacked capacity factor table with a ``capacity_factor_<lf_name>``
+        lf: A stacked capacity factor table with a `capacity_factor_<lf_name>`
             column expressed as a percentage (0-100).
         lf_name: Short table label; selects the value column and is used for logging.
 
     Returns:
-        The table with ``capacity_factor_<lf_name>`` divided by 100.
+        The table with `capacity_factor_<lf_name>` divided by 100.
     """
     logger.info(f"Converting capacity factor into a fraction for {lf_name} table.")
 
@@ -294,17 +294,17 @@ def _check_for_valid_counties(
 
     Args:
         lf: A wide raw capacity factor table with one column per place name plus
-            the ``HOURLY_ID_COLS`` identifier columns.
-        clean_fips_df: The cleaned lat/lon/FIPS table, whose ``county_state_names``
+            the `HOURLY_ID_COLS` identifier columns.
+        clean_fips_df: The cleaned lat/lon/FIPS table, whose `county_state_names`
             column is the set of expected place names.
         lf_name: Short table label, used for logging and the error message.
 
     Returns:
-        ``lf`` unchanged; this is a validation pass-through.
+        `lf` unchanged; this is a validation pass-through.
 
     Raises:
         AssertionError: If the data contains any place name that is not present in
-            ``clean_fips_df``.
+            `clean_fips_df`.
     """
     logger.info(f"Checking for valid counties in the {lf_name} table.")
 
@@ -351,13 +351,13 @@ def _standardize_census_names(
 
     Args:
         vce_fips_df: The prepped VCE RARE lat/lon/FIPS table from
-            ``_prep_lat_long_fips_df``.
+            `_prep_lat_long_fips_df`.
         census_pep_data: The latest-vintage state-county-level rows of
-            ``_core_censuspep__yearly_geocodes``.
+            `_core_censuspep__yearly_geocodes`.
 
     Returns:
-        ``vce_fips_df`` with ``place_name`` replaced by the Census PEP county name
-        wherever the two differ, and the original VCE ``place_name`` column dropped.
+        `vce_fips_df` with `place_name` replaced by the Census PEP county name
+        wherever the two differ, and the original VCE `place_name` column dropped.
 
     Raises:
         AssertionError: If more than 74 place names would be replaced, suggesting
@@ -442,17 +442,17 @@ def _clip_unexpected_2016_pv_capacity(
     The 2016 solar PV data contains exactly 365 hourly capacity factor values that
     exceed the 110% maximum documented in the data's read-me. Per correspondence with
     the data provider these should be capped at 110%. This only touches the
-    ``solar_pv`` table for ``year == 2016``; every other table/year combination passes
+    `solar_pv` table for `year == 2016`; every other table/year combination passes
     through unchanged.
 
     Args:
         lf: A stacked capacity factor table.
-        lf_name: Short table label; the clip only applies when this is ``"solar_pv"``.
+        lf_name: Short table label; the clip only applies when this is `"solar_pv"`.
         year: Report year; the clip only applies when this is 2016.
 
     Returns:
-        The table with ``capacity_factor_solar_pv`` values above 1.10 clipped to 1.10
-        for 2016 solar PV; otherwise ``lf`` unchanged.
+        The table with `capacity_factor_solar_pv` values above 1.10 clipped to 1.10
+        for 2016 solar PV; otherwise `lf` unchanged.
 
     Raises:
         AssertionError: If the number of 2016 solar PV values exceeding 1.10 is not
@@ -484,18 +484,18 @@ def _clip_unexpected_2016_pv_capacity(
 def _spot_fix_great_lakes_fips(sr: pd.Series) -> pd.Series:
     """Normalize the misspelled Lake Huron place name in the lat/lon/FIPS table.
 
-    VCE RARE spells Lake Huron as ``lake_hurron_michigan`` in the raw
-    ``county_state_names`` values of the lat/lon/FIPS mapping table. This must be
+    VCE RARE spells Lake Huron as `lake_hurron_michigan` in the raw
+    `county_state_names` values of the lat/lon/FIPS mapping table. This must be
     fixed so those values line up with the (separately fixed) capacity factor
-    tables when they are joined on ``county_state_names`` in
-    ``merge_all_vce_tables``. See ``_spot_fix_great_lakes_capacity_factor`` for
+    tables when they are joined on `county_state_names` in
+    `merge_all_vce_tables`. See `_spot_fix_great_lakes_capacity_factor` for
     the equivalent fix applied to the capacity factor data.
 
     Args:
-        sr: The ``county_state_names`` Series from the raw lat/lon/FIPS table.
+        sr: The `county_state_names` Series from the raw lat/lon/FIPS table.
 
     Returns:
-        The Series with ``lake_hurron_michigan`` replaced by ``lake_huron_michigan``.
+        The Series with `lake_hurron_michigan` replaced by `lake_huron_michigan`.
     """
     return sr.replace("lake_hurron_michigan", "lake_huron_michigan")
 
@@ -505,12 +505,12 @@ def _spot_fix_great_lakes_capacity_factor(
 ) -> pl.LazyFrame:
     """Normalize the misspelled Lake Huron place name in a capacity factor table.
 
-    VCE RARE spells Lake Huron as ``lake_hurron_michigan`` in the raw capacity
+    VCE RARE spells Lake Huron as `lake_hurron_michigan` in the raw capacity
     factor data, where each place name is a column. This is the same fix
-    ``_spot_fix_great_lakes_fips`` applies to the lat/lon/FIPS table; both are
+    `_spot_fix_great_lakes_fips` applies to the lat/lon/FIPS table; both are
     needed because the misspelling appears in both raw sources and the two tables
-    are joined on ``county_state_names`` in ``merge_all_vce_tables``. It runs
-    before ``_check_for_valid_counties`` so the corrected name matches the FIPS
+    are joined on `county_state_names` in `merge_all_vce_tables`. It runs
+    before `_check_for_valid_counties` so the corrected name matches the FIPS
     table.
 
     Args:
@@ -518,8 +518,8 @@ def _spot_fix_great_lakes_capacity_factor(
         lf_name: Label for the table, used only for logging by the caller.
 
     Returns:
-        The LazyFrame with any ``lake_hurron_michigan`` column renamed to
-        ``lake_huron_michigan``.
+        The LazyFrame with any `lake_hurron_michigan` column renamed to
+        `lake_huron_michigan`.
     """
     return lf.rename({"lake_hurron_michigan": "lake_huron_michigan"}, strict=False)
 
@@ -536,22 +536,22 @@ def one_year_hourly_available_capacity_factor(
     Runs the same stack-and-clean pipeline over each of the three raw capacity
     factor tables (solar PV, offshore wind, onshore wind) separately rather than
     on a single concatenated table, to keep peak memory down, and writes each
-    result to a partitioned ``_core_vcerare__*`` parquet file.
+    result to a partitioned `_core_vcerare__*` parquet file.
 
     Args:
         year: The report year being processed.
         fips_df_census: The cleaned lat/lon/FIPS table, used to validate place
             names.
         raw_vcerare__fixed_solar_pv_lat_upv: Raw solar PV capacity factors for
-            ``year``.
+            `year`.
         raw_vcerare__offshore_wind_power_140m: Raw offshore wind capacity factors
-            for ``year``.
+            for `year`.
         raw_vcerare__onshore_wind_power_100m: Raw onshore wind capacity factors
-            for ``year``.
+            for `year`.
 
     Returns:
-        A dict mapping each ``_core_vcerare__<table>`` name to the ``ParquetData``
-        describing its written partition for ``year``.
+        A dict mapping each `_core_vcerare__<table>` name to the `ParquetData`
+        describing its written partition for `year`.
     """
 
     def _table_name(lf_name: str) -> str:
@@ -591,24 +591,24 @@ def merge_all_vce_tables(
     table_name: str,
     year: int,
 ) -> ParquetData:
-    """Merge the cleaned VCE capacity factor tables into the final ``out`` table.
+    """Merge the cleaned VCE capacity factor tables into the final `out` table.
 
-    Full-joins the three ``_core_vcerare__*`` tables on the hourly key, fills the
+    Full-joins the three `_core_vcerare__*` tables on the hourly key, fills the
     solar PV capacity factor with 0 where wind-only rows introduced nulls, joins the
-    lat/lon/FIPS metadata on ``county_state_names``, sorts, and writes the result to a
-    partitioned parquet file for ``year``.
+    lat/lon/FIPS metadata on `county_state_names`, sorts, and writes the result to a
+    partitioned parquet file for `year`.
 
     Args:
-        transformed_tables: The ``_core_vcerare__*`` -> ``ParquetData`` mapping
-            returned by ``one_year_hourly_available_capacity_factor``.
-        vce_fips_table: ``ParquetData`` for the cleaned lat/lon/FIPS table. Must
-            carry an ``index`` column (see the note at the ``.drop`` call below).
+        transformed_tables: The `_core_vcerare__*` -> `ParquetData` mapping
+            returned by `one_year_hourly_available_capacity_factor`.
+        vce_fips_table: `ParquetData` for the cleaned lat/lon/FIPS table. Must
+            carry an `index` column (see the note at the `.drop` call below).
         table_name: Name of the partitioned output table to write.
         year: The report year being merged.
 
     Returns:
-        The ``ParquetData`` describing the written ``table_name`` partition for
-        ``year``.
+        The `ParquetData` describing the written `table_name` partition for
+        `year`.
     """
     merge_keys = ["report_year", "datetime_utc", "hour_of_year", "county_state_names"]
 
@@ -635,10 +635,10 @@ def merge_all_vce_tables(
             validate="m:1",
         )
         .sort(by=["state", "place_name", "datetime_utc"])
-        # Note: this depends on ``vce_fips_table`` carrying an ``index`` column, which
-        # is added by the ``reset_index()`` call in
-        # ``out_vcerare__hourly_available_capacity_factor`` before that table is written
-        # to parquet. The ``index`` column is dropped again below.
+        # Note: this depends on `vce_fips_table` carrying an `index` column, which
+        # is added by the `reset_index()` call in
+        # `out_vcerare__hourly_available_capacity_factor` before that table is written
+        # to parquet. The `index` column is dropped again below.
         .drop(["index", "county_state_names"]),
         table_name=table_name,
         partitions={"year": year},
@@ -666,11 +666,11 @@ def out_vcerare__hourly_available_capacity_factor(
 
     Args:
         context: The Dagster asset execution context.
-        raw_vcerare__fixed_solar_pv_lat_upv: Year -> ``ParquetData`` mapping of raw
+        raw_vcerare__fixed_solar_pv_lat_upv: Year -> `ParquetData` mapping of raw
             solar PV capacity factors.
-        raw_vcerare__offshore_wind_power_140m: Year -> ``ParquetData`` mapping of raw
+        raw_vcerare__offshore_wind_power_140m: Year -> `ParquetData` mapping of raw
             offshore wind capacity factors.
-        raw_vcerare__onshore_wind_power_100m: Year -> ``ParquetData`` mapping of raw
+        raw_vcerare__onshore_wind_power_100m: Year -> `ParquetData` mapping of raw
             onshore wind capacity factors.
         raw_vcerare__lat_lon_fips: The raw VCE RARE lat/lon/FIPS mapping table.
         _core_censuspep__yearly_geocodes: Census PEP geocodes, used to standardize
@@ -678,7 +678,7 @@ def out_vcerare__hourly_available_capacity_factor(
 
     Returns:
         A LazyFrame scanning every written year partition of the merged
-        ``out_vcerare__hourly_available_capacity_factor`` table.
+        `out_vcerare__hourly_available_capacity_factor` table.
 
     Raises:
         AssertionError: If the latest available Census PEP vintage predates the

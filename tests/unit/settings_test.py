@@ -45,7 +45,7 @@ class TestGenericDataConfig:
     def test_missing_field_error(self: Self):
         """Test GenericDataConfig throws error if user forgets to add a field.
 
-        In this case, the required ``data_source`` parameter is missing.
+        In this case, the required `data_source` parameter is missing.
         """
         with pytest.raises(ValidationError):
             working_partitions = {"years": [2001]}
@@ -309,7 +309,7 @@ class TestGridPathRaToolkitDataConfig:
     """Test GridPath RA Toolkit data configuration validation and part selection."""
 
     def test_parts_compiled_from_selected_options(self: Self):
-        """Ensure parts are derived even when ``parts`` is omitted from config."""
+        """Ensure parts are derived even when `parts` is omitted from config."""
         data_config = GridPathRaToolkitDataConfig(
             technology_types=["wind"],
             processing_levels=["extended"],
@@ -339,9 +339,9 @@ class TestGridPathRaToolkitDataConfig:
         """GridPathRaToolkitDataConfig must survive a model_dump → reconstruct round-trip.
 
         Regression: model_dump() includes computed fields by default in Pydantic v2,
-        so ``parts`` appeared in the dump. Passing it back to the constructor then raised
-        a ValidationError because ``parts`` is a computed field and the model uses
-        ``extra="forbid"``.
+        so `parts` appeared in the dump. Passing it back to the constructor then raised
+        a ValidationError because `parts` is a computed field and the model uses
+        `extra="forbid"`.
         """
         data_config = GridPathRaToolkitDataConfig()
         dumped = data_config.model_dump()
@@ -419,10 +419,10 @@ class TestPudlPathsResource:
     def test_loads_from_environment(self: Self, monkeypatch, tmp_path) -> None:
         """EnvVar defaults are resolved from process environment by Dagster.
 
-        In production Dagster resolves ``EnvVar("PUDL_INPUT")`` from ``os.environ``
-        at config-resolution time (during ``dg launch`` / ``dg dev``).
-        ``build_init_resource_context`` bypasses that layer, so we read from
-        ``os.environ`` explicitly here to simulate what Dagster does at runtime.
+        In production Dagster resolves `EnvVar("PUDL_INPUT")` from `os.environ`
+        at config-resolution time (during `dg launch` / `dg dev`).
+        `build_init_resource_context` bypasses that layer, so we read from
+        `os.environ` explicitly here to simulate what Dagster does at runtime.
         """
         input_dir = tmp_path / "input"
         output_dir = tmp_path / "output"
@@ -535,8 +535,8 @@ def _all_settings_instances() -> list[BaseModel]:
     excluded. Classes that require non-default arguments are constructed
     explicitly. All remaining classes are constructed with no arguments.
 
-    Any new settings class added to ``pudl.settings`` is automatically included
-    here, so :func:`test_all_settings_model_dump_round_trip` stays comprehensive
+    Any new settings class added to `pudl.settings` is automatically included
+    here, so `test_all_settings_model_dump_round_trip` stays comprehensive
     without manual maintenance.
     """
     # True abstract bases: no data_source / no years default — all concrete
@@ -567,11 +567,11 @@ def _all_settings_instances() -> list[BaseModel]:
 def test_all_data_config_model_dump_round_trip(instance: BaseModel) -> None:
     """Every data config class must survive a model_dump → reconstruct round-trip.
 
-    Verifies that ``model_dump()`` produces a dict that can be passed back to
-    the constructor without raising a ``ValidationError``. This catches accidental
-    use of ``@computed_field``, which includes derived values in ``model_dump()``
+    Verifies that `model_dump()` produces a dict that can be passed back to
+    the constructor without raising a `ValidationError`. This catches accidental
+    use of `@computed_field`, which includes derived values in `model_dump()`
     output that cannot be re-supplied to constructors on models with
-    ``extra="forbid"``.
+    `extra="forbid"`.
     """
     dumped = instance.model_dump()
     type(instance)(**dumped)

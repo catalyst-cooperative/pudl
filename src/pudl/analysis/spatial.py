@@ -186,9 +186,10 @@ def dissolve(
     Args:
         gdf: GeoDataFrame with non-empty (Multi)Polygon geometries.
         by: Names of columns to group features by.
-        func: Aggregation function for data columns (see :meth:`pd.DataFrame.groupby`).
+        func: Aggregation function for data columns (see
+            [`pd.DataFrame.groupby`][pandas.DataFrame.groupby]).
         how: Aggregation function for geometry column.
-            Either 'union' (:meth:`gpd.GeoSeries.union_all()`),
+            Either 'union' ([`gpd.GeoSeries.union_all`][geopandas.GeoSeries.union_all]),
             'first' (first geometry in group),
             or a function aggregating multiple geometries into one.
 
@@ -228,10 +229,10 @@ def overlay(
 
     Args:
         gdfs: GeoDataFrames with non-empty (Multi)Polygon geometries
-            assumed to contain no self-overlaps (see :func:`self_union`).
+            assumed to contain no self-overlaps (see [`self_union`][]).
             Names of (non-geometry) columns cannot be used more than once.
             Any index columns are ignored.
-        how: Spatial overlay method (see :func:`gpd.overlay`).
+        how: Spatial overlay method (see [`gpd.overlay`][geopandas.overlay]).
         ratios: Names of columns to rescale by the area fraction of the split feature
             relative to the original. By default, the original value is used unchanged.
 

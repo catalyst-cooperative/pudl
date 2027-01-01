@@ -1,29 +1,24 @@
-===============================================================================
-Developer Guide
-===============================================================================
+# Developer Guide
 
-.. toctree::
-  :maxdepth: 2
-
-  dev_setup
-  run_the_etl
-  troubleshooting_dagster
-  project_management
-  testing
-  data_validation_quickstart
-  data_validation_reference
-  metadata
-  build_docs
-  pudl_diff
-  datastore
-  clone_ferc1
-  existing_data_updates
-  run_a_release
-  pudl_id_mapping
-  naming_conventions
-  llm_best_practices
-  data_guidelines
-  nightly_data_builds
-  ferceqr_data_builds
-  infrastructure_as_code
-  managing_external_contributions
+- [Development Setup](dev_setup.md)
+- [Running the ETL Pipeline](run_the_etl.md)
+- [Troubleshooting Dagster](troubleshooting_dagster.md)
+- [Project Management](project_management.md)
+- [Testing PUDL](testing.md)
+- [Data validation quickstart](data_validation_quickstart.md)
+- [Data validation reference](data_validation_reference.md)
+- [Metadata editing guide](metadata.md)
+- [Building the Documentation](build_docs.md)
+- [PUDL Diff](pudl_diff.md)
+- [Working with the Datastore](datastore.md)
+- [Converting raw FERC data to SQLite](clone_ferc1.md)
+- [Existing Data Updates](existing_data_updates.md)
+- [Run a Versioned Release](run_a_release.md)
+- [PUDL ID Mapping](pudl_id_mapping.md)
+- [Naming Conventions](naming_conventions.md)
+- [Best practices for working with LLMs](llm_best_practices.md)
+- [Data and ETL Design Guidelines](data_guidelines.md)
+- [Nightly Data Builds](nightly_data_builds.md)
+- [FERC EQR Data Builds](ferceqr_data_builds.md)
+- [Infrastructure as Code](infrastructure_as_code.md)
+- [Managing External Contributions](managing_external_contributions.md)

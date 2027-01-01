@@ -43,7 +43,7 @@ def stub_descriptor(mocker):
     published Zenodo metadata. The stub hashes whatever file it's handed and reports
     it as a match, so the digest it returns is real rather than a hardcoded constant.
     Whether the comparison against the published hash is correct is the job of the
-    ``validate_file_checksum`` tests in ``tests/unit/workspace/datastore_test.py``;
+    `validate_file_checksum` tests in `tests/unit/workspace/datastore_test.py`;
     what's under test here is that the resource invokes it on the right file.
     """
 
@@ -159,8 +159,8 @@ def downloads_disallowed(mocker):
     """Shut the download gate regardless of the developer's own environment.
 
     The gate is read from the process environment, so a developer who has exported
-    ``PUDL_FERCEQR_ALLOW_DOWNLOADS`` to run a real extraction would otherwise see
-    these tests quietly stop testing anything. Patching ``os.environ`` snapshots it
+    `PUDL_FERCEQR_ALLOW_DOWNLOADS` to run a real extraction would otherwise see
+    these tests quietly stop testing anything. Patching `os.environ` snapshots it
     for the duration of the test and restores it afterwards.
     """
     mocker.patch.dict(os.environ)
@@ -211,8 +211,8 @@ def test_allow_downloads_reads_the_environment(
 def memory_quarter_archive():
     """A quarterly archive on fsspec's in-memory filesystem.
 
-    ``memory://`` is a non-local protocol, so it exercises the download gate exactly
-    the way ``gs://`` does, but ``get_file`` copies out of RAM rather than needing
+    `memory://` is a non-local protocol, so it exercises the download gate exactly
+    the way `gs://` does, but `get_file` copies out of RAM rather than needing
     network access or credentials. The filesystem is process-global, so its contents
     are reset afterwards to keep tests independent of each other.
     """
@@ -245,7 +245,7 @@ def test_open_quarter_archive_refuses_remote_download_by_default(
 
     Extracting every quarter pulls ~100GB that this resource never caches, so the
     default has to be refusal. The gate is keyed on the protocol rather than on a
-    ``gs://`` prefix, hence checking more than just GCS: the resource accepts any
+    `gs://` prefix, hence checking more than just GCS: the resource accepts any
     UPath-compatible location. Nothing should be fetched or verified -- the refusal
     happens before the filesystem is ever touched, which is also what keeps this test
     off the network.
@@ -267,7 +267,7 @@ def test_open_quarter_archive_downloads_when_explicitly_allowed(
     """Setting the opt-in environment variable opens an otherwise refused path.
 
     This is what the automated build relies on: the Google Batch container is launched
-    with ``PUDL_FERCEQR_ALLOW_DOWNLOADS=true`` so it can pull from GCS without anyone
+    with `PUDL_FERCEQR_ALLOW_DOWNLOADS=true` so it can pull from GCS without anyone
     confirming it interactively.
     """
     resource = FercEqrArchiveResource(
@@ -294,7 +294,7 @@ def test_open_quarter_archive_does_not_gate_local_paths(
 ):
     """A local archive copies nothing over the network, so the gate must not fire.
 
-    Developers routinely point ``path`` at a hand-pulled local cache of archives;
+    Developers routinely point `path` at a hand-pulled local cache of archives;
     making them set the opt-in variable as well would be friction for no benefit.
     """
     archive_dir = _quarter_archive(tmp_path)

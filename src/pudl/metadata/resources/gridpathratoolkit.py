@@ -45,7 +45,7 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                 "capacity is used to weight the contribution of each generator in the "
                 "resulting aggregated profiles, and is made available in this table for "
                 "convenience and legibility. The resulting aggregated profiles are stored "
-                "in :ref:`out_gridpathratoolkit__hourly_available_capacity_factor`."
+                "in `out_gridpathratoolkit__hourly_available_capacity_factor`."
             ),
             "usage_warnings": ["discontinued_data"],
         },

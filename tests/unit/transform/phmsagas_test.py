@@ -60,7 +60,7 @@ def test_backfill_zero_operator_id_phmsa():
 
 
 def _run_check(raw_df: pd.DataFrame) -> AssetCheckResult:
-    """Invoke the asset check directly, which the decorator types as ``object``."""
+    """Invoke the asset check directly, which the decorator types as `object`."""
     return cast(AssetCheckResult, _check_all_raw_columns_being_transformed(raw_df))
 
 

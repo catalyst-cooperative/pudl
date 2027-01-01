@@ -136,10 +136,11 @@ Negative interchange values indicate net inflows, and positive interchange value
     "out_eia930__hourly_operations": {
         "description": {
             "additional_summary_text": "balancing authority net generation, interchange, and demand with imputed demand.",
-            "additional_details_text": """This table is based on ``core_eia930__hourly_operations``,
+            "additional_details_text": """This table is based on
+                                       `core_eia930__hourly_operations`,
 but adds imputed demand where the original data was missing or anomalous. Codes
 explaining why values have been imputed can be found in the
-``core_pudl__codes_imputation_reasons`` table.
+`core_pudl__codes_imputation_reasons` table.
 """,
             "usage_warnings": ["imputed_values", "experimental_wip"],
         },
@@ -197,7 +198,12 @@ explaining why values have been imputed can be found in the
     "out_eia930__hourly_subregion_demand": {
         "description": {
             "additional_summary_text": "balancing authority subregion demand with imputed demand.",
-            "additional_details_text": """This table is based on ``core_eia930__hourly_subregion_demand``, but adds imputed demand where the original data was missing or anomalous. Codes explaining why values have been imputed can be found in the ``core_pudl__codes_imputation_reasons`` table.""",
+            "additional_details_text": """This table is based on
+                                       `core_eia930__hourly_subregion_demand`, but adds
+                                       imputed demand where the original data was
+                                       missing or anomalous. Codes explaining why values
+                                       have been imputed can be found in the
+                                       `core_pudl__codes_imputation_reasons` table.""",
             "usage_warnings": ["imputed_values", "experimental_wip"],
         },
         "schema": {

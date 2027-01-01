@@ -1,10 +1,10 @@
 """Classes & functions to process FERC Form 1 data before loading into the PUDL DB.
 
 Note that many of the classes/objects here inherit from/are instances of classes defined
-in :mod:`pudl.transform.classes`. Their design and relationships to each other are
+in [`pudl.transform.classes`][]. Their design and relationships to each other are
 documented in that module.
 
-See :mod:`pudl.transform.params.ferc1` for the values that parameterize many of these
+See [`pudl.transform.params.ferc1`][] for the values that parameterize many of these
 transformations.
 """
 
@@ -62,8 +62,8 @@ def _core_ferc1_xbrl__metadata_json(
 ) -> dict[str, dict[str, list[dict[str, Any]]]]:
     """Generate cleaned json xbrl metadata.
 
-    For now, this adds a missing factoid via :func:`add_missing_factoid`
-    and runs :func:`add_source_tables_to_xbrl_metadata`.
+    For now, this adds a missing factoid via [`add_missing_factoid`][]
+    and runs [`add_source_tables_to_xbrl_metadata`][].
     """
     raw_ferc1_xbrl__metadata_json = add_missing_factoid(raw_ferc1_xbrl__metadata_json)
     return add_source_tables_to_xbrl_metadata(raw_ferc1_xbrl__metadata_json)
@@ -74,7 +74,7 @@ def add_missing_factoid(raw_ferc1_xbrl__metadata_json):
 
     We are adding this here instead of within the table transform step because this
     factoid is a calculation component in its table.
-    :func:`add_source_tables_to_xbrl_metadata` adds sources tables to all of the
+    [`add_source_tables_to_xbrl_metadata`][] adds sources tables to all of the
     calculation components and because this factoid was missing from the metadata,
     it was not being assigned a source table which caused several downstream impacts.
     """
@@ -132,7 +132,7 @@ def add_missing_factoid(raw_ferc1_xbrl__metadata_json):
 def add_source_tables_to_xbrl_metadata(
     raw_ferc1_xbrl__metadata_json: dict[str, dict[str, list[dict[str, Any]]]],
 ) -> dict[str, dict[str, list[dict[str, Any]]]]:
-    """Add a ``source_tables`` field into metadata calculation components.
+    """Add a `source_tables` field into metadata calculation components.
 
     When a particular component of a calculation does not originate from the table in
     which the calculated field is being reported, label the source table.
@@ -154,7 +154,7 @@ def add_source_tables_to_xbrl_metadata(
     def label_source_tables(
         calc_component: dict, tables_to_fields: dict[str, list[str]]
     ) -> dict:
-        """Add a ``source_tables`` element to the calculation component."""
+        """Add a `source_tables` element to the calculation component."""
         calc_component["source_tables"] = [
             other_table_name
             for other_table_name, fields in tables_to_fields.items()
@@ -172,7 +172,7 @@ def add_source_tables_to_xbrl_metadata(
     for table_name, table_meta in raw_ferc1_xbrl__metadata_json.items():
         for list_of_facts in table_meta.values():
             for xbrl_fact in list_of_facts:
-                # all facts have ``calculations``, but they are empty lists when null
+                # all facts have `calculations`, but they are empty lists when null
                 for calc_component in xbrl_fact["calculations"]:
                     # does the calc component show up in the table? if not, add a label
                     if calc_component["name"] not in tables_to_fields[table_name]:
@@ -249,8 +249,8 @@ class RenameColumnsFerc1(TransformParams):
 
     This is FERC 1 specific, because we need to store both DBF and XBRL rename
     dictionaries separately. Note that this parameter model does not have its own unique
-    transform function. Like the generic :class:`pudl.transform.classes.RenameColumns`
-    it depends on the build in :meth:`pd.rename` method, which is called with the values
+    transform function. Like the generic [`pudl.transform.classes.RenameColumns`][]
+    it depends on the built in [`pandas.DataFrame.rename`][] method, which is called with the values
     DBF or XBRL parameters depending on the context.
 
     Potential parameters validations that could be implemented
@@ -291,18 +291,20 @@ class WideToTidy(TransformParams):
     """List of names of value types that will end up being the column names.
 
     Some of the FERC tables have multiple data types spread across many different
-    categories.  In the input dataframe given to :func:`wide_to_tidy`, the value types
+    categories.  In the input dataframe given to [`wide_to_tidy`][], the value types
     must be the suffixes of the column names. If the table does not natively have the
     pattern of "{to-be stacked category}_{value_type}", rename the columns using a
-    ``rename_columns.duration_xbrl``, ``rename_columns.instant_xbrl`` or
-    ``rename_columns.dbf`` parameter which will be employed in
-    :meth:`process_duration_xbrl`, :meth:`process_instant_xbrl` or :meth:`process_dbf`.
+    `rename_columns.duration_xbrl`, `rename_columns.instant_xbrl` or
+    `rename_columns.dbf` parameter which will be employed in
+    [`Ferc1AbstractTableTransformer.process_duration_xbrl`][],
+    [`Ferc1AbstractTableTransformer.process_instant_xbrl`][] or
+    [`Ferc1AbstractTableTransformer.process_dbf`][].
     """
 
     expected_drop_cols: int = 0
     """The number of columns that are expected to be dropped.
 
-    :func:`wide_to_tidy_xbrl` will generate a regex pattern assuming the ``value_types``
+    [`wide_to_tidy`][pudl.transform.ferc1.wide_to_tidy] will generate a regex pattern assuming the `value_types`
     are the column name's suffixes. If a column does not conform to that pattern, it
     will be filtered out. This is helpful for us to not include a bunch of columns from
     the input dataframe incorrectly included in the stacking process. We could enumerate
@@ -322,7 +324,7 @@ class WideToTidySourceFerc1(TransformParams):
 
     @property
     def value_types(self) -> list[str]:
-        """Compile a list of all of the ``value_types`` from ``wide_to_tidy``."""
+        """Compile a list of all of the `value_types` from `wide_to_tidy`."""
         # each wtt source could be either a list of WideToTidy or a WideToTidy.
         # so we need to drill in to either grab the value_types
         value_types = []
@@ -352,19 +354,19 @@ def wide_to_tidy(df: pd.DataFrame, params: WideToTidy) -> pd.DataFrame:
     means ~500 columns for some tables.
 
     We tidy this into a long table with one column for each of the value types in
-    ``params.value_types`` and a new column named ``xbrl_factoid`` that contains
+    `params.value_types` and a new column named `xbrl_factoid` that contains
     categories that were previously the XBRL column name stems.
 
-    This allows aggregations of multiple ``xbrl_factoid`` categories in a columnar
+    This allows aggregations of multiple `xbrl_factoid` categories in a columnar
     fashion such as aggregation across groups of rows to total up various hierarchical
     accounting categories (hydraulic turbines -> hydraulic production plant -> all
     production plant -> all electric utility plant) though the categorical columns
     required for that aggregation are added later.
 
     For table that have a internal relationship between the values in the
-    ``params.value_types``, such as the :ref:`core_ferc1__yearly_plant_in_service_sched204` table, this also
-    enables aggregation across columns to calculate the ending balance based on the
-    starting balance and all of the reported changes.
+    `params.value_types`, such as the [`core_ferc1__yearly_plant_in_service_sched204`][]
+    table, this also enables aggregation across columns to calculate the ending balance
+    based on the starting balance and all of the reported changes.
     """
     suffixes = "|".join(params.value_types)
     pat = r"(^.*)_(" + suffixes + r"$)"
@@ -404,11 +406,12 @@ class MergeXbrlMetadata(TransformParams):
     rename_columns: dict[str, str] = {}
     """Dictionary to rename columns in the normalized metadata before merging.
 
-    This dictionary will be passed as :func:`pd.DataFrame.rename` ``columns`` parameter.
+    This dictionary will be passed as [`pd.DataFrame.rename`][pandas.DataFrame.rename]
+    `columns` parameter.
     """
 
     on: str | None = None
-    """Column name to merge on in :func:`merge_xbrl_metadata`."""
+    """Column name to merge on in [`merge_xbrl_metadata`][]."""
 
 
 def merge_xbrl_metadata(
@@ -445,12 +448,12 @@ def drop_duplicate_rows_dbf(
     rows. This function checks to see if all of the duplicate values that have the same
     primary keys have reported the same data or have records with null data in any of
     the data columns while the other record has complete data. If the duplicates have no
-    unique data, the duplicates are dropped with ``keep="first"``. If any duplicates do
+    unique data, the duplicates are dropped with `keep="first"`. If any duplicates do
     not contain the same data or half null data, an assertion will be raised.
 
     Args:
         df: DBF table containing PUDL primary key columns
-        params: an instance of :class:`DropDuplicateRowsDbf`
+        params: an instance of [`DropDuplicateRowsDbf`][]
         return_dupes_w_unique_data: Boolean flag used for debugging only which returns
             the duplicates which contain actually unique data instead of raising
             assertion. Default is False.
@@ -517,14 +520,14 @@ class AlignRowNumbersDbf(TransformParams):
     """Parameters for aligning DBF row numbers with metadata from manual maps."""
 
     dbf_table_names: list[str] | None = None
-    """DBF table to use to grab the row map in :func:`align_row_numbers_dbf`.
+    """DBF table to use to grab the row map in [`align_row_numbers_dbf`][].
 
-    Default is ``None``.
+    Default is `None`.
     """
 
 
 def align_row_numbers_dbf(df: pd.DataFrame, params: AlignRowNumbersDbf) -> pd.DataFrame:
-    """Rename the xbrl_factoid column after :meth:`align_row_numbers_dbf`."""
+    """Rename the xbrl_factoid column after [`align_row_numbers_dbf`][]."""
     if params.dbf_table_names:
         logger.info(
             f"Aligning row numbers from DBF row to XBRL map for {params.dbf_table_names}"
@@ -553,22 +556,22 @@ def align_row_numbers_dbf(df: pd.DataFrame, params: AlignRowNumbersDbf) -> pd.Da
 
 
 class SelectDbfRowsByCategory(TransformParams):
-    """Parameters for :func:`select_dbf_rows_by_category`."""
+    """Parameters for [`select_dbf_rows_by_category`][]."""
 
     column_name: str | None = None
     """The column name containing categories to select by."""
     select_by_xbrl_categories: bool = False
     """Boolean flag to indicate whether or not to use the categories in the XBRL table.
 
-    If True, :func:`select_dbf_rows_by_category` will find the list of categories that
-    exist in the passed in ``processed_xbrl`` to select by.
+    If True, [`select_dbf_rows_by_category`][] will find the list of categories that
+    exist in the passed in `processed_xbrl` to select by.
     """
     additional_categories: list[str] = []
     """List of additional categories to select by.
 
-    If ``select_by_xbrl_categories`` is ``True``, these categories will be added to the
+    If `select_by_xbrl_categories` is `True`, these categories will be added to the
     XBRL categories and both will be used to select rows from the DBF data. If
-    ``select_by_xbrl_categories`` is ``False``, only the "additional" categories will be
+    `select_by_xbrl_categories` is `False`, only the "additional" categories will be
     the used to select rows from the DBF data.
     """
     len_expected_categories_to_drop: int = 0
@@ -593,20 +596,20 @@ def select_dbf_rows_by_category(
     XBRL data is segmented so we need to be able to select only portions of the DBF
     table to be concatenated with the XBRL data.
 
-    In mapping DBF data to XBRL data for the tables that rely on their ``row_number``
-    we map each row to its corresponding ``xbrl_factoid``. The standard use of this
-    transformer is to use the ``column_name`` that corresponds to the ``xbrl_factoid``
-    that was merged into the DBF data via :func:`align_row_numbers_dbf` and was
-    converted into a column in the XBRL data via :func:`wide_to_tidy`.
+    In mapping DBF data to XBRL data for the tables that rely on their `row_number`
+    we map each row to its corresponding `xbrl_factoid`. The standard use of this
+    transformer is to use the `column_name` that corresponds to the `xbrl_factoid`
+    that was merged into the DBF data via [`align_row_numbers_dbf`][] and was
+    converted into a column in the XBRL data via [`wide_to_tidy`][].
 
     Note: Often, the unstructured portion of the DBF table that (possibly) sums up into
-    a single value in structured data has the same ``xbrl_factoid`` name in the XBRL
-    tables. By convention, we are employing a pattern in the ``dbf_to_xbrl.csv`` map
-    that involves adding an ``_unstructed`` suffix to the rows that correspond to the
+    a single value in structured data has the same `xbrl_factoid` name in the XBRL
+    tables. By convention, we are employing a pattern in the `dbf_to_xbrl.csv` map
+    that involves adding an `_unstructed` suffix to the rows that correspond to the
     unstructured portion of the table. This enables a simple selection of the structured
     part of the table. When processing the unstructured table, you can either rename the
-    XBRL data's factoid name to include an ``_unstructed`` suffix or you can specify
-    the categories with ``_unstructed`` suffixes using the ``additional_categories``
+    XBRL data's factoid name to include an `_unstructed` suffix or you can specify
+    the categories with `_unstructed` suffixes using the `additional_categories`
     parameter.
     """
     # compile the list of categories from the possible options.
@@ -638,7 +641,7 @@ def select_dbf_rows_by_category(
 
 
 class UnstackBalancesToReportYearInstantXbrl(TransformParams):
-    """Parameters for :func:`unstack_balances_to_report_year_instant_xbrl`."""
+    """Parameters for [`unstack_balances_to_report_year_instant_xbrl`][]."""
 
     unstack_balances_to_report_year: bool = False
     """If True unstack balances to a single year (the report year)."""
@@ -651,15 +654,15 @@ def unstack_balances_to_report_year_instant_xbrl(
 ) -> pd.DataFrame:
     """Turn start year end year rows into columns for each value type.
 
-    Called in :meth:`Ferc1AbstractTableTransformer.process_instant_xbrl`.
+    Called in [`Ferc1AbstractTableTransformer.process_instant_xbrl`][].
 
     Some instant tables report year-end data, with their datestamps in different years,
     but we want year-start and year-end data within a single report_year (which is
     equivalent) stored in two separate columns for compatibility with the DBF data.
 
-    This function unstacks that table and adds the suffixes ``_starting_balance`` and
-    ``_ending_balance`` to each of the columns. These can then be used as
-    ``value_types`` in :func:`wide_to_tidy` to normalize the table.
+    This function unstacks that table and adds the suffixes `_starting_balance` and
+    `_ending_balance` to each of the columns. These can then be used as
+    `value_types` in [`wide_to_tidy`][] to normalize the table.
 
     There are two checks in place:
 
@@ -677,7 +680,7 @@ def unstack_balances_to_report_year_instant_xbrl(
             and also for unstacking the balance -- these are set to be the index before
             unstack is called. These are typically set by the wrapping method and
             generated automatically based on other class transformation parameters via
-            :meth:`Ferc1AbstractTableTransformer.source_table_primary_key`.
+            [`Ferc1AbstractTableTransformer.source_table_primary_key`][].
     """
     if not params.unstack_balances_to_report_year:
         return df
@@ -716,13 +719,13 @@ def unstack_balances_to_report_year_instant_xbrl(
 
 
 class CombineAxisColumnsXbrl(TransformParams):
-    """Parameters for :func:`combine_axis_columns_xbrl`."""
+    """Parameters for [`combine_axis_columns_xbrl`][]."""
 
     axis_columns_to_combine: list[str] | None = None
     """List of axis columns to combine."""
 
     new_axis_column_name: str | None = None
-    """The name of the combined axis column -- must end with the suffix ``_axis``!."""
+    """The name of the combined axis column -- must end with the suffix `_axis`!."""
 
     @field_validator("new_axis_column_name")
     @classmethod
@@ -740,46 +743,35 @@ def combine_axis_columns_xbrl(
 ) -> pd.DataFrame:
     """Combine axis columns from squished XBRL tables into one column with no NAs.
 
-    Called in :meth:`Ferc1AbstractTableTransformer.process_xbrl`.
+    Called in [`Ferc1AbstractTableTransformer.process_xbrl`][].
 
     There are instances (ex: sales_by_rate_schedule_ferc1) where the DBF table is equal
-    to several concatenated XBRL tables. These XBRL tables are extracted together with
-    the function :func:`extract_xbrl_concat`. Once combined, we need to deal with their
-    axis columns.
+    to several concatenated XBRL tables. Once these XBRL tables are combined, we need to
+    deal with their axis columns.
 
     We use the axis columns (the primary key for the raw XBRL tables) in the creation
-    of ``record_id``s for each of the rows. If each of the concatenated XBRL tables has
+    of `record_id`s for each of the rows. If each of the concatenated XBRL tables has
     the same axis column name then there's no need to fret. However, if the columns have
-    slightly different names (ex: ``residential_sales_axis`` vs.
-    ``industrial_sales_axis``), we'll need to combine them. We combine them to get rid
+    slightly different names (ex: `residential_sales_axis` vs.
+    `industrial_sales_axis`), we'll need to combine them. We combine them to get rid
     of NA values which aren't allowed in primary keys. Otherwise it would look like
     this:
 
-        +-------------------------+-------------------------+
-        | residential_sales_axis  | industrial_sales_axis   |
-        +=========================+=========================+
-        | value1                  | NA                      |
-        +-------------------------+-------------------------+
-        | value2                  | NA                      |
-        +-------------------------+-------------------------+
-        | NA                      | valueA                  |
-        +-------------------------+-------------------------+
-        | NA                      | valueB                  |
-        +-------------------------+-------------------------+
+        | residential_sales_axis | industrial_sales_axis |
+        | ---------------------- | --------------------- |
+        | value1                 | NA                    |
+        | value2                 | NA                    |
+        | NA                     | valueA                |
+        | NA                     | valueB                |
 
     vs. this:
 
-        +-------------------------+
-        | sales_axis              |
-        +=========================+
-        | value1                  |
-        +-------------------------+
-        | value2                  |
-        +-------------------------+
-        | valueA                  |
-        +-------------------------+
-        | valueB                  |
-        +-------------------------+
+        | sales_axis |
+        | ---------- |
+        | value1     |
+        | value2     |
+        | valueA     |
+        | valueB     |
     """
     assert params.axis_columns_to_combine, (
         "combine_axis_columns_xbrl should only be called when "
@@ -825,7 +817,8 @@ def assign_quarterly_data_to_yearly_dbf(
 
     For some reason in the dbf data for this table reported all of the
     balance data as quarterly data between specific years. We already choose
-    the end of the year in :meth:`select_annual_rows_dbf`. This ensures that
+    the end of the year in
+    [`Ferc1AbstractTableTransformer.select_annual_rows_dbf`][]. This ensures that
     by this point, any quarterly data remaining in the input dataframe pertains
     to the 4th quarter.
     """
@@ -857,7 +850,7 @@ class AddColumnsWithUniformValues(TransformParams):
     """Parameters for adding columns to a table with a single value."""
 
     columns_to_add: dict[str, AddColumnWithUniformValue] = {}
-    "Dictionary of column names (keys) with :class:`AddColumnWithUniformValue` (values)"
+    "Dictionary of column names (keys) with [`AddColumnWithUniformValue`][] (values)"
 
     @property
     def assign_cols(self) -> dict[str, str]:
@@ -879,10 +872,10 @@ class IsCloseTolerance(TransformParams):
     """Info for testing a particular check."""
 
     isclose_rtol: Annotated[float, Field(ge=0.0)] = 1e-5
-    """Relative tolerance to use in :func:`np.isclose` for determining equality."""
+    """Relative tolerance to use in [`np.isclose`][numpy.isclose] for determining equality."""
 
     isclose_atol: Annotated[float, Field(ge=0.0, le=0.01)] = 1e-8
-    """Absolute tolerance to use in :func:`np.isclose` for determining equality."""
+    """Absolute tolerance to use in [`np.isclose`][numpy.isclose] for determining equality."""
 
 
 class CalculationIsCloseTolerance(TransformParams):
@@ -999,7 +992,7 @@ class ReconcileTableCalculations(TransformParams):
     column_to_check: str | None = None
     """Name of data column to check.
 
-    This will typically be ``dollar_value`` or ``ending_balance`` column for the income
+    This will typically be `dollar_value` or `ending_balance` column for the income
     statement and the balance sheet tables.
     """
     group_metric_checks: GroupMetricChecks = GroupMetricChecks()
@@ -1007,7 +1000,7 @@ class ReconcileTableCalculations(TransformParams):
 
     subdimension_column: str | None = None
     """Sub-dimension column name (e.g. utility type) to compare calculations against in
-    :func:`reconcile_table_calculations`."""
+    [`reconcile_table_calculations`][]."""
 
     subdimension_calculation_tolerance: float = 0.05
     """Fraction of calculated subdimensions allowed not to match reported values."""
@@ -1033,13 +1026,13 @@ def reconcile_table_calculations(
     of our repaired calculations, this function adds a correction record to the
     dataframe that is included in the calculations so that after the fact the
     calculations match exactly. This is only done when the fraction of records that
-    don't match within the tolerances of :func:`numpy.isclose` is below a set
+    don't match within the tolerances of [`numpy.isclose`][] is below a set
     threshold.
 
     Note that only calculations which are off by a significant amount result in the
     creation of a correction record. Many calculations are off from the reported values
     by exactly one dollar, presumably due to rounding errors. These records typically
-    do not fail the :func:`numpy.isclose()` test and so are not corrected.
+    do not fail the [`numpy.isclose`][] test and so are not corrected.
 
     Args:
         df: processed table containing data values to check.
@@ -1050,15 +1043,15 @@ def reconcile_table_calculations(
             the processed table.
         table_name: name of the PUDL table whose data and metadata is being processed.
             This is necessary so we can ensure the metadata has the same structure as
-            the calculation components, which at a minimum need both ``table_name`` and
-            ``xbrl_factoid`` to identify them.
-        params: :class:`ReconcileTableCalculations` parameters.
+            the calculation components, which at a minimum need both `table_name` and
+            `xbrl_factoid` to identify them.
+        params: [`ReconcileTableCalculations`][] parameters.
 
     Returns:
-        A dataframe that includes new ``*_correction`` records with values that ensure
+        A dataframe that includes new `*_correction` records with values that ensure
         the calculations all match to within the required tolerance. It will also
-        contain columns created by the calculation checking process like ``abs_diff``
-        and ``rel_diff``.
+        contain columns created by the calculation checking process like `abs_diff`
+        and `rel_diff`.
     """
     # If we don't have this value, we aren't doing any calculation checking:
     if params.column_to_check is None:
@@ -1140,16 +1133,16 @@ def reconcile_one_type_of_table_calculations(
 
     Args:
         data: exploded FERC data to apply the calculations to. Primary key should be
-            ``report_year``, ``utility_id_ferc1``, ``table_name``, ``xbrl_factoid``, and
+            `report_year`, `utility_id_ferc1`, `table_name`, `xbrl_factoid`, and
             whatever additional dimensions are relevant to the data.
         calculation_components: Table defining the calculations, with each row defining
             a single component, including its weight. Groups of rows identified by
-            ``table_name_parent`` and ``xbrl_factoid_parent`` indicate the values being
+            `table_name_parent` and `xbrl_factoid_parent` indicate the values being
             calculated.
         calc_idx: primary key columns that uniquely identify a calculation component
-            (not including the ``_parent`` columns).
-        value_col: label of the column in ``data`` that contains the values to apply the
-            calculations to (typically ``dollar_value`` or ``ending_balance``).
+            (not including the `_parent` columns).
+        value_col: label of the column in `data` that contains the values to apply the
+            calculations to (typically `dollar_value` or `ending_balance`).
     """
     if calculation_components.empty:
         return data
@@ -1266,15 +1259,15 @@ def calculate_values_from_components(
     Args:
         calculation_components: Table defining the calculations, with each row defining
             a single component, including its weight. Groups of rows identified by
-            ``table_name_parent`` and ``xbrl_factoid_parent`` indicate the values being
+            `table_name_parent` and `xbrl_factoid_parent` indicate the values being
             calculated.
         data: exploded FERC data to apply the calculations to. Primary key should be
-            ``report_year``, ``utility_id_ferc1``, ``table_name``, ``xbrl_factoid``, and
+            `report_year`, `utility_id_ferc1`, `table_name`, `xbrl_factoid`, and
             whatever additional dimensions are relevant to the data.
         calc_idx: primary key columns that uniquely identify a calculation component
-            (not including the ``_parent`` columns).
-        value_col: label of the column in ``data`` that contains the values to apply the
-            calculations to (typically ``dollar_value`` or ``ending_balance``).
+            (not including the `_parent` columns).
+        value_col: label of the column in `data` that contains the values to apply the
+            calculations to (typically `dollar_value` or `ending_balance`).
     """
     # Merge the reported data and the calculation component metadata to enable
     # validation of calculated values. Here the data table exploded is supplying the
@@ -1482,10 +1475,10 @@ class ErrorMetric(BaseModel):
     """
 
     is_close_tolerance: IsCloseTolerance
-    """Inputs for the metric to determine :meth:`is_not_close`. Instance of :class:`IsCloseTolerance`."""
+    """Inputs for the metric to determine [`is_not_close`][]. Instance of [`IsCloseTolerance`][]."""
 
     metric_tolerance: float
-    """Tolerance for checking the metric within the ``by`` group."""
+    """Tolerance for checking the metric within the `by` group."""
 
     required_cols: list[str] = [
         "table_name",
@@ -1517,7 +1510,7 @@ class ErrorMetric(BaseModel):
     def is_not_close(self, df: pd.DataFrame) -> pd.Series:
         """Flag records where reported and calculated values differ significantly.
 
-        We only want to check this metric when there is a non-null ``abs_diff`` because
+        We only want to check this metric when there is a non-null `abs_diff` because
         we want to avoid the instances in which there are either null reported or
         calculated values.
         """
@@ -1535,7 +1528,7 @@ class ErrorMetric(BaseModel):
         """The list of columns to group by.
 
         We want to default to adding the table_name into all groupby's, but two of our
-        ``by`` options need special treatment.
+        `by` options need special treatment.
         """
         gb_by = ["table_name", self.by]
         if self.by in ["ungrouped", "table_name"]:
@@ -1545,8 +1538,8 @@ class ErrorMetric(BaseModel):
     def apply_metric(self: Self, df: pd.DataFrame) -> pd.Series:
         """Generate the metric values within each group through an apply method.
 
-        This method adds a column ``is_not_close`` into the df before the groupby
-        because that column is used in many of the :meth:`metric`.
+        This method adds a column `is_not_close` into the df before the groupby
+        because that column is used in many of the [`metric`][].
         """
         # return a df instead of a series
         df["is_not_close"] = self.is_not_close(df)
@@ -1666,14 +1659,15 @@ def add_corrections(
     To isolate the sources of error, and ensure that all totals add up as expected in
     later phases of the transformation, we add correction records to the dataframe
     which compensate for any difference between the calculated and reported values. The
-    ``_correction`` factoids that are added here have already been added to the
+    `_correction` factoids that are added here have already been added to the
     calculation components during the metadata processing.
 
     Args:
         calculated_df: DataFrame containing the data to correct. Must already have
-            ``abs_diff`` column that was added by :func:`check_calculation_metrics`
+            `abs_diff` column that was added by [`check_calculation_metrics`][]
         value_col: Label of the column whose values are being calculated.
-        calculation_tolerance: Data structure containing various calculation tolerances.
+        is_close_tolerance: How close the calculated and reported values have to be for
+            a record not to need a correction.
         table_name: Name of the table whose data we are working with. For logging.
         is_subdimension: Indicator of whether or not the correction to add is a total to
             subdimension calculated value.
@@ -1724,7 +1718,7 @@ class Ferc1TableTransformParams(TableTransformParams):
     """A model defining what TransformParams are allowed for FERC Form 1.
 
     This adds additional parameter models beyond the ones inherited from the
-    :class:`pudl.transform.classes.AbstractTableTransformer` class.
+    [`pudl.transform.classes.AbstractTableTransformer`][] class.
     """
 
     rename_columns_ferc1: RenameColumnsFerc1 = RenameColumnsFerc1(
@@ -1754,7 +1748,7 @@ class Ferc1TableTransformParams(TableTransformParams):
 
     @property
     def xbrl_factoid_name(self) -> str:
-        """Access the column name of the ``xbrl_factoid``."""
+        """Access the column name of the `xbrl_factoid`."""
         assert self.merge_xbrl_metadata.on is not None, (
             "merge_xbrl_metadata.on must be set to determine the xbrl_factoid name."
         )
@@ -1767,7 +1761,7 @@ class Ferc1TableTransformParams(TableTransformParams):
 
     @property
     def wide_to_tidy_value_types(self) -> list[str]:
-        """Compile a list of all of the ``value_types`` from ``wide_to_tidy``."""
+        """Compile a list of all of the `value_types` from `wide_to_tidy`."""
         return self.wide_to_tidy.value_types
 
     @property
@@ -1827,18 +1821,18 @@ def sort_xbrl_rows_by_order_number(df: pd.DataFrame) -> pd.DataFrame:
     The XBRL extractor does not preserve the order of the rows in a filing, e.g. the
     rows of the small plants table come out alphabetized by plant name. Some tables
     identify header, note and total rows, and the rows that belong together, by their
-    position, so they need the order recorded in the ``order_number`` column. The total
-    row of a filing goes last, because its ``order_number`` can repeat that of the first
+    position, so they need the order recorded in the `order_number` column. The total
+    row of a filing goes last, because its `order_number` can repeat that of the first
     row, which would put it between a header and the plants below it. Rows with the same
-    ``order_number`` keep their relative order, and rows without one go last, in their
+    `order_number` keep their relative order, and rows without one go last, in their
     original order.
 
     Args:
-        df: XBRL data with ``utility_id_ferc1_xbrl``, ``report_year``, ``order_number``
-            and ``generating_plant_statistics`` columns.
+        df: XBRL data with `utility_id_ferc1_xbrl`, `report_year`, `order_number`
+            and `generating_plant_statistics` columns.
 
     Returns:
-        The rows sorted by utility, year, total row and ``order_number``, with a new
+        The rows sorted by utility, year, total row and `order_number`, with a new
         index.
     """
     # A nullable boolean series indicating which rows are the total row of a filing.
@@ -1869,7 +1863,7 @@ def sort_xbrl_rows_by_order_number(df: pd.DataFrame) -> pd.DataFrame:
 def get_ferc1_dbf_rows_to_map(ferc1_engine: sa.Engine) -> pd.DataFrame:
     """Identify DBF rows that need to be mapped to XBRL columns.
 
-    Select all records in the ``f1_row_lit_tbl`` where the row literal associated with a
+    Select all records in the `f1_row_lit_tbl` where the row literal associated with a
     given combination of table and row number is different from the preceding year.
     This is the smallest set of records which we can use to reproduce the whole table by
     expanding the time series to include all years, and forward filling the row
@@ -1890,7 +1884,7 @@ def get_ferc1_dbf_rows_to_map(ferc1_engine: sa.Engine) -> pd.DataFrame:
 def update_dbf_to_xbrl_map(ferc1_engine: sa.Engine) -> pd.DataFrame:
     """Regenerate the FERC 1 DBF+XBRL glue while retaining existing mappings.
 
-    Reads all rows that need to be mapped out of the ``f1_row_lit_tbl`` and appends
+    Reads all rows that need to be mapped out of the `f1_row_lit_tbl` and appends
     columns containing any previously mapped values, returning the resulting dataframe.
     """
     idx_cols = ["sched_table_name", "row_number", "report_year"]
@@ -1911,12 +1905,13 @@ def read_dbf_to_xbrl_map(dbf_table_names: list[str]) -> pd.DataFrame:
     """Read the manually compiled DBF row to XBRL column mapping for a given table.
 
     Args:
-        dbf_table_name: The original name of the table in the FERC Form 1 DBF database
+        dbf_table_names: The original names of the tables in the FERC Form 1 DBF database
             whose mapping to the XBRL data you want to extract. for example
-            ``f1_plant_in_srvce``.
+            `f1_plant_in_srvce`.
 
     Returns:
-        DataFrame with columns ``[sched_table_name, report_year, row_number, row_type, xbrl_factoid]``
+        DataFrame with columns
+        `[sched_table_name, report_year, row_number, row_type, xbrl_factoid]`
     """
     row_map = pd.read_csv(
         PUDL_PACKAGE_DATA_PATH / "ferc1" / "dbf_to_xbrl.csv",
@@ -1948,18 +1943,18 @@ def fill_dbf_to_xbrl_map(
 
     One complication is that we need to explicitly indicate which DBF rows have headers
     in them (which don't exist in XBRL), to differentiate them from null values in the
-    exhaustive index we create below. We set a ``HEADER_ROW`` sentinel value so we can
+    exhaustive index we create below. We set a `HEADER_ROW` sentinel value so we can
     distinguish between two different reasons that we might find NULL values in the
-    ``xbrl_factoid`` field:
+    `xbrl_factoid` field:
 
     1. It's NULL because it's between two valid mapped values (the NULL was created
        in our filling of the time series) and should thus be filled in, or
 
     2. It's NULL because it was a header row in the DBF data, which means it should
-       NOT be filled in. Without the ``HEADER_ROW`` value, when a row number from year X
+       NOT be filled in. Without the `HEADER_ROW` value, when a row number from year X
        becomes associated with a non-header row in year X+1 the ffill will keep right on
        filling, associating all of the new header rows with the value of
-       ``xbrl_factoid`` that was associated with the old row number.
+       `xbrl_factoid` that was associated with the old row number.
 
     Args:
         df: A dataframe containing a DBF row to XBRL mapping for a single FERC 1 DBF
@@ -1972,7 +1967,7 @@ def fill_dbf_to_xbrl_map(
     Returns:
         A complete mapping of DBF row number to XBRL columns for all years of data
         within a single FERC 1 DBF table. Has columns of
-        ``[report_year, row_number, xbrl_factoid]``
+        `[report_year, row_number, xbrl_factoid]`
     """
     if not dbf_years:
         dbf_years = Ferc1DataConfig().dbf_years
@@ -2098,7 +2093,7 @@ class Ferc1AbstractTableTransformer(
     xbrl_calculations: pd.DataFrame | None = None
     """Dataframe of calculation components.
 
-    If ``None``, the calculations have not been instantiated. If the table has been
+    If `None`, the calculations have not been instantiated. If the table has been
     instantiated but is an empty table, then there are no calculations for that table.
     """
     pudl_paths: PudlPaths | None = None
@@ -2199,7 +2194,7 @@ class Ferc1AbstractTableTransformer(
         processed_xbrl: pd.DataFrame,
         params: SelectDbfRowsByCategory | None = None,
     ) -> pd.DataFrame:
-        """Wrapper method for :func:`select_dbf_rows_by_category`."""
+        """Wrapper method for [`select_dbf_rows_by_category`][]."""
         if not params:
             params = self.params.select_dbf_rows_by_category
         if params.column_name:
@@ -2222,7 +2217,7 @@ class Ferc1AbstractTableTransformer(
         This process concatenates and deduplicates the metadata which is associated with
         the instant and duration tables, since the metadata is only combined with the
         data after the instant and duration (and DBF) tables have been merged. This
-        happens in :meth:`Ferc1AbstractTableTransformer.merge_xbrl_metadata`.
+        happens in [`Ferc1AbstractTableTransformer.merge_xbrl_metadata`][].
         """
         logger.info(f"{self.table_id.value}: Processing XBRL metadata.")
         tbl_meta = (
@@ -2267,14 +2262,14 @@ class Ferc1AbstractTableTransformer(
     ) -> pd.DataFrame:
         """Process XBRL metadata after the calculations have been cleaned.
 
-        Add ``row_type_xbrl`` and ``is_within_table_calc`` columns and create
-        ``xbrl_factoid`` records for the calculation corrections.
+        Add `row_type_xbrl` and `is_within_table_calc` columns and create
+        `xbrl_factoid` records for the calculation corrections.
 
         Args:
             xbrl_metadata_converted: Dataframe of relatively unprocessed metadata.
-                Result of :meth:`convert_xbrl_metadata_json_to_df`.
+                Result of [`convert_xbrl_metadata_json_to_df`][].
             xbrl_calculations: Dataframe of calculation components. Result of
-                :meth:`process_xbrl_metadata_calculations`.
+                [`process_xbrl_metadata_calculations`][].
         """
         # drop the calcs bc we never want to use them again. the xbrl_calculations are
         # now the main source of truth for the calcs. set index so we can easily
@@ -2314,11 +2309,11 @@ class Ferc1AbstractTableTransformer(
     def deduplicate_xbrl_factoid_xbrl_metadata(
         self, tbl_meta: pd.DataFrame
     ) -> pd.DataFrame:
-        """De-duplicate the xbrl_metadata based on ``xbrl_factoid``.
+        """De-duplicate the xbrl_metadata based on `xbrl_factoid`.
 
         Default is to do nothing besides check for duplicate values because almost all
         tables have no deduping. Deduplication needs to be applied before the
-        :meth:`apply_xbrl_calculation_fixes` inside of :meth:`process_xbrl_metadata`.
+        [`apply_xbrl_calculation_fixes`][Ferc1AbstractTableTransformer.apply_xbrl_calculation_fixes] inside of [`process_xbrl_metadata`][Ferc1AbstractTableTransformer.process_xbrl_metadata].
         """
         if tbl_meta.duplicated(subset=["xbrl_factoid"]).any() & (
             self.params.merge_xbrl_metadata.on is not None
@@ -2336,10 +2331,11 @@ class Ferc1AbstractTableTransformer(
 
         There are several transform params that either explicitly or implicitly rename
         columns:
-        * :class:`RenameColumnsFerc1`
-        * :class:`WideToTidySourceFerc1`
-        * :class:`UnstackBalancesToReportYearInstantXbrl`
-        * :class:`ConvertUnits`
+
+        * [`RenameColumnsFerc1`][]
+        * [`WideToTidySourceFerc1`][]
+        * [`UnstackBalancesToReportYearInstantXbrl`][]
+        * [`UnitConversion`][pudl.transform.classes.UnitConversion]
 
         This method attempts to use the table params to translate a column name.
 
@@ -2369,7 +2365,7 @@ class Ferc1AbstractTableTransformer(
         return col_name_new
 
     def rename_xbrl_factoid(self, col: pd.Series) -> pd.Series:
-        """Rename a series of raw to PUDL factoid names via :meth:`raw_xbrl_factoid_to_pudl_name`."""
+        """Rename a series of raw to PUDL factoid names via [`raw_xbrl_factoid_to_pudl_name`][]."""
         xbrl_factoid_name_map = {
             xbrl_factoid_name_og: self.raw_xbrl_factoid_to_pudl_name(
                 xbrl_factoid_name_og
@@ -2406,7 +2402,7 @@ class Ferc1AbstractTableTransformer(
         """Create metadata records for the calculation correction factoids.
 
         Args:
-            tbl_meta: processed metadata table which contains columns ``row_type_xbrl``.
+            tbl_meta: processed metadata table which contains columns `row_type_xbrl`.
         """
         correction_meta = tbl_meta[tbl_meta.row_type_xbrl == "calculated_value"].assign(
             is_within_table_calc=True,
@@ -2446,10 +2442,10 @@ class Ferc1AbstractTableTransformer(
         """Add correction components and parent-only factoids to calculation metadata.
 
         Args:
-            tbl_meta: Partially transformed table metadata in dataframe form.
+            calc_components: Table of calculation components for this table.
 
         Returns:
-            An updated version of the table metadata containing calculation definitions
+            An updated version of the calculation components containing calculation definitions
             that include a correction component.
         """
         # If we haven't provided calculation check parameters, then we can't identify
@@ -2503,13 +2499,13 @@ class Ferc1AbstractTableTransformer(
         Instructions for updating the calculation component fixes file:
 
         * To add a calculation component that is missing from the raw metadata,
-          add a new line in the ``xbrl_calculation_component_fixes.csv`` with a
+          add a new line in the `xbrl_calculation_component_fixes.csv` with a
           the parent and child portion of the calculation and a weight.
         * To remove a calculation component that exists incorrectly in the raw
-          metadata, add a line in the ``xbrl_calculation_component_fixes.csv``
+          metadata, add a line in the `xbrl_calculation_component_fixes.csv`
           with the parent and child portion of the calculation without a weight.
         * To edit the weight of a calculation component that exists in the raw
-          metadata, add a line in the ``xbrl_calculation_component_fixes.csv``
+          metadata, add a line in the `xbrl_calculation_component_fixes.csv`
           with the parent and child portion of the calculation with the corrected
           weight.
 
@@ -2591,20 +2587,20 @@ class Ferc1AbstractTableTransformer(
     ) -> pd.DataFrame:
         """Convert xbrl metadata calculations into a table of calculation components.
 
-        This method extracts the calculations from the ``xbrl_metadata_converted``
-        that are stored as json embedded within the ``calculations``column and convert
+        This method extracts the calculations from the `xbrl_metadata_converted`
+        that are stored as json embedded within the `calculations` column and convert
         those into calculation component records. The resulting table includes columns
         pertaining to both the calculation components and the parent factoid that the
-        components pertain to. The parental columns had suffixes of ``_parent``.
+        components pertain to. The parental columns had suffixes of `_parent`.
 
         This method also adds fixes to the calculations via
-        :meth:`apply_xbrl_calculation_fixes`, adds corrections records via
-        :meth:`add_calculation_corrections` and adds the column
-        ``is_within_table_calc``.
+        [`apply_xbrl_calculation_fixes`][Ferc1AbstractTableTransformer.apply_xbrl_calculation_fixes], adds corrections records via
+        [`add_calculation_corrections`][] and adds the column
+        `is_within_table_calc`.
 
         Args:
             xbrl_metadata_converted: Dataframe of relatively unprocessed metadata.
-                Result of :meth:`convert_xbrl_metadata_json_to_df`.
+                Result of [`convert_xbrl_metadata_json_to_df`][].
         """
         metadata = xbrl_metadata_converted.copy(deep=False)
         # Convert the calculations JSON column to type object. On pandas 3, calculations
@@ -2747,7 +2743,7 @@ class Ferc1AbstractTableTransformer(
     ) -> pd.DataFrame:
         """Drop the DBF rows where the PKs and data columns are duplicated.
 
-        Wrapper function for :func:`drop_duplicate_rows_dbf`.
+        Wrapper function for [`drop_duplicate_rows_dbf`][].
         """
         if params is None:
             params = self.params.drop_duplicate_rows_dbf
@@ -2978,8 +2974,8 @@ class Ferc1AbstractTableTransformer(
         """Merge XBRL instant and duration tables, reshaping instant as needed.
 
         FERC1 XBRL instant period signifies that it is true as of the reported date,
-        while a duration fact pertains to the specified time period. The ``date`` column
-        for an instant fact corresponds to the ``end_date`` column of a duration fact.
+        while a duration fact pertains to the specified time period. The `date` column
+        for an instant fact corresponds to the `end_date` column of a duration fact.
 
         When merging the instant and duration tables, we need to preserve row order.
         For the small generators table, row order is how we label and extract
@@ -2989,7 +2985,7 @@ class Ferc1AbstractTableTransformer(
         sure there are no unique instant df index values. If that passes, we merge the
         instant table into the duration table, and the row order is preserved.
 
-        Note: This should always be applied before :meth:``rename_columns``
+        Note: This should always be applied before [`rename_columns`][]
 
         Args:
             raw_xbrl_instant: table representing XBRL instant facts.
@@ -3193,14 +3189,14 @@ class Ferc1AbstractTableTransformer(
         report_year, utility_id_ferc1_xbrl, and the primary key columns of the XBRL table
 
         Args:
-            df: table to assign ``record_id`` to
+            df: table to assign `record_id` to
             source_ferc1: data source of raw ferc1 database.
 
         Raises:
             ValueError: If any of the primary key columns are missing from the DataFrame
                 being processed.
             ValueError: If there are any null values in the primary key columns.
-            ValueError: If the resulting ``record_id`` column is non-unique.
+            ValueError: If the resulting `record_id` column is non-unique.
         """
         logger.debug(
             f"{self.table_id.value}: Assigning {source_ferc1.value} source record IDs."
@@ -3248,14 +3244,14 @@ class Ferc1AbstractTableTransformer(
         We need to replace the natively reported utility ID from each of the two FERC1
         sources with a PUDL-assigned utility. The mapping between the native ID's and
         these PUDL-assigned ID's can be accessed in the database tables
-        ``utilities_dbf_ferc1`` and ``utilities_xbrl_ferc1``.
+        `utilities_dbf_ferc1` and `utilities_xbrl_ferc1`.
 
         Args:
             df: the input table with the native utility ID column.
             source_ferc1: the
 
         Returns:
-            an augemented version of the input ``df`` with a new column that replaces
+            an augemented version of the input `df` with a new column that replaces
             the natively reported utility ID with the PUDL-assigned utility ID.
         """
         logger.debug(
@@ -3312,7 +3308,7 @@ class Ferc1AbstractTableTransformer(
 
 
 class IdentificationCertificationTableTransformer(Ferc1AbstractTableTransformer):
-    """Transformer class for the :ref:`core_ferc1__yearly_identification_certification` table."""
+    """Transformer class for the [`core_ferc1__yearly_identification_certification`][] table."""
 
     table_id: TableIdFerc1 = TableIdFerc1.IDENTIFICATION_CERTIFICATION
 
@@ -3520,18 +3516,19 @@ class IdentificationCertificationTableTransformer(Ferc1AbstractTableTransformer)
 
 
 class SteamPlantsFuelTableTransformer(Ferc1AbstractTableTransformer):
-    """A table transformer specific to the :ref:`core_ferc1__yearly_steam_plants_fuel_sched402` table.
+    """A table transformer specific to the [`core_ferc1__yearly_steam_plants_fuel_sched402`][] table.
 
-    The :ref:`core_ferc1__yearly_steam_plants_fuel_sched402` table reports data about fuel consumed by large thermal power
-    plants in the :ref:`core_ferc1__yearly_steam_plants_sched402` table. Each record in the steam table is
-    typically associated with several records in the fuel table, with each fuel record
-    reporting data for a particular type of fuel consumed by that plant over the course
-    of a year. The fuel table presents several challenges.
+    The [`core_ferc1__yearly_steam_plants_fuel_sched402`][] table reports data about
+    fuel consumed by large thermal power plants in the
+    [`core_ferc1__yearly_steam_plants_sched402`][] table. Each record in the steam table
+    is typically associated with several records in the fuel table, with each fuel
+    record reporting data for a particular type of fuel consumed by that plant over the
+    course of a year. The fuel table presents several challenges.
 
     The type of fuel, which is part of the primary key for the table, is a freeform
     string with hundreds of different nonstandard values. These strings are categorized
-    manually and converted to ``fuel_type_code_pudl``. Some values cannot be categorized
-    and are set to ``other``. In other string categorizations we set the unidentifiable
+    manually and converted to `fuel_type_code_pudl`. Some values cannot be categorized
+    and are set to `other`. In other string categorizations we set the unidentifiable
     values to NA, but in this table the fuel type is part of the primary key and primary
     keys cannot contain NA values.
 
@@ -3544,10 +3541,10 @@ class SteamPlantsFuelTableTransformer(Ferc1AbstractTableTransformer):
     associated with them. In order for records to be comparable and aggregatable, we
     have to infer and standardize these units.
 
-    In the raw FERC Form 1 data there is a ``fuel_units`` column which describes the
+    In the raw FERC Form 1 data there is a `fuel_units` column which describes the
     units of fuel delivered or consumed. Most commonly this is short tons for solid
     fuels (coal), thousands of cubic feet (Mcf) for gaseous fuels, and barrels (bbl) for
-    liquid fuels.  However, the ``fuel_units`` column is also a freeform string with
+    liquid fuels.  However, the `fuel_units` column is also a freeform string with
     hundreds of nonstandard values which we have to manually categorize, and many of the
     values do not map directly to the most commonly used units for fuel quantities. E.g.
     some solid fuel quantities are reported in pounds, or thousands of pounds, not tons;
@@ -3617,7 +3614,7 @@ class SteamPlantsFuelTableTransformer(Ferc1AbstractTableTransformer):
     def process_xbrl(
         self, raw_xbrl_instant: pd.DataFrame, raw_xbrl_duration: pd.DataFrame
     ) -> pd.DataFrame:
-        """Special pre-concat treatment of the :ref:`core_ferc1__yearly_steam_plants_fuel_sched402` table.
+        """Special pre-concat treatment of the [`core_ferc1__yearly_steam_plants_fuel_sched402`][] table.
 
         We have to do most of the transformation before the DBF and XBRL data have been
         concatenated because the fuel type column is part of the primary key and it is
@@ -3828,7 +3825,7 @@ class SteamPlantsFuelTableTransformer(Ferc1AbstractTableTransformer):
         * DO report a value for MMBTU / MWh (heat rate)
 
         In the case of the core_ferc1__yearly_steam_plants_fuel_sched402 table, we drop any row where all the data columns
-        are null AND there's a non-null value in the ``fuel_mmbtu_per_mwh`` column, as
+        are null AND there's a non-null value in the `fuel_mmbtu_per_mwh` column, as
         it typically indicates a "total" row for a plant. We also require a null value
         for the fuel_units and an "other" value for the fuel type.
         """
@@ -3860,24 +3857,25 @@ class SteamPlantsFuelTableTransformer(Ferc1AbstractTableTransformer):
 
         This method both drops rows in which all required data columns are null (using
         the inherited parameterized method) and then also drops those rows we believe
-        represent plant totals. See :meth:`SteamPlantsFuelTableTransformer.drop_total_rows`.
+        represent plant totals. See
+        [`SteamPlantsFuelTableTransformer.drop_total_rows`][].
         """
         return super().drop_invalid_rows(df, params).pipe(self.drop_total_rows)
 
 
 class SteamPlantsTableTransformer(Ferc1AbstractTableTransformer):
-    """Transformer class for the :ref:`core_ferc1__yearly_steam_plants_sched402` table."""
+    """Transformer class for the [`core_ferc1__yearly_steam_plants_sched402`][] table."""
 
     table_id: TableIdFerc1 = TableIdFerc1.STEAM_PLANTS
 
 
 class HydroelectricPlantsTableTransformer(Ferc1AbstractTableTransformer):
-    """A table transformer specific to the :ref:`core_ferc1__yearly_hydroelectric_plants_sched406` table."""
+    """A table transformer specific to the [`core_ferc1__yearly_hydroelectric_plants_sched406`][] table."""
 
     table_id: TableIdFerc1 = TableIdFerc1.HYDROELECTRIC_PLANTS
 
     def transform_main(self, df):
-        """Standard transform_main, bespoke remove duplicate record & remove ``.`` from project_num column."""
+        """Standard transform_main, bespoke remove duplicate record & remove `.` from project_num column."""
         df = super().transform_main(df).pipe(self.targeted_drop_duplicates)
         # project_num is an integer column but in 2023 some of them have .'s
         # as prefixes
@@ -3887,8 +3885,8 @@ class HydroelectricPlantsTableTransformer(Ferc1AbstractTableTransformer):
     def targeted_drop_duplicates(self, df):
         """Targeted removal of known duplicate record.
 
-        There are two records in 2019 with a ``utility_id_ferc1`` of 200 and a
-        ``plant_name_ferc1`` of "marmet". The records are nearly duplicates of
+        There are two records in 2019 with a `utility_id_ferc1` of 200 and a
+        `plant_name_ferc1` of "marmet". The records are nearly duplicates of
         eachother, except one have nulls in the capex columns. Surgically remove the
         record with the nulls.
         """
@@ -3923,13 +3921,13 @@ class HydroelectricPlantsTableTransformer(Ferc1AbstractTableTransformer):
 
 
 class PumpedStoragePlantsTableTransformer(Ferc1AbstractTableTransformer):
-    """Transformer class for :ref:`core_ferc1__yearly_pumped_storage_plants_sched408` table."""
+    """Transformer class for [`core_ferc1__yearly_pumped_storage_plants_sched408`][] table."""
 
     table_id: TableIdFerc1 = TableIdFerc1.PUMPED_STORAGE_PLANTS
 
 
 class PurchasedPowerAndExchangesTableTransformer(Ferc1AbstractTableTransformer):
-    """Transformer class for :ref:`core_ferc1__yearly_purchased_power_and_exchanges_sched326`.
+    """Transformer class for [`core_ferc1__yearly_purchased_power_and_exchanges_sched326`][].
 
     This table has data about inter-utility power purchases into the PUDL DB. This
     includes how much electricity was purchased, how much it cost, and who it was
@@ -3943,7 +3941,7 @@ class PurchasedPowerAndExchangesTableTransformer(Ferc1AbstractTableTransformer):
 
 
 class PlantInServiceTableTransformer(Ferc1AbstractTableTransformer):
-    """A transformer for the :ref:`core_ferc1__yearly_plant_in_service_sched204` table."""
+    """A transformer for the [`core_ferc1__yearly_plant_in_service_sched204`][] table."""
 
     table_id: TableIdFerc1 = TableIdFerc1.PLANT_IN_SERVICE
     has_unique_record_ids: bool = False
@@ -3961,7 +3959,8 @@ class PlantInServiceTableTransformer(Ferc1AbstractTableTransformer):
         to rename the XBRL metadata categories to conform to the same naming convention
         that we are using in the data itself (since FERC doesn't quite follow their own
         naming conventions...). We use the same rename dictionary, but as an argument to
-        :meth:`pd.Series.replace` instead of :meth:`pd.DataFrame.rename`.
+        [`pd.Series.replace`][pandas.Series.replace] instead of
+        [`pd.DataFrame.rename`][pandas.DataFrame.rename].
         """
         tbl_meta = super().process_xbrl_metadata(
             xbrl_metadata_converted, xbrl_calculations
@@ -3989,20 +3988,20 @@ class PlantInServiceTableTransformer(Ferc1AbstractTableTransformer):
     ) -> pd.DataFrame:
         """De-duplicate the XBLR metadata.
 
-        We deduplicate the metadata on the basis of the ``xbrl_factoid`` name.
-        This table in particular has multiple ``wide_to_tidy`` ``value_types`` because
+        We deduplicate the metadata on the basis of the `xbrl_factoid` name.
+        This table in particular has multiple `wide_to_tidy` `value_types` because
         there are multiple dollar columns embedded (it has both the standard start/end
         balances as well as modifications like transfers/retirements). In the XBRL
         metadata, each xbrl_fact has its own set of metadata and possibly its own set of
-        calculations. Which means that one ``xbrl_factoid`` for this table natively
+        calculations. Which means that one `xbrl_factoid` for this table natively
         could have multiple calculations or other metadata.
 
-        For merging, we need the metadata to have one field per ``xbrl_factoid``.
+        For merging, we need the metadata to have one field per `xbrl_factoid`.
         Because we normally only use the start/end balance in calculations, when there
-        are duplicate renamed ``xbrl_factoid`` s in our processed metadata, we are going
+        are duplicate renamed `xbrl_factoid` s in our processed metadata, we are going
         to prefer the one that refers to the start/end balances. In an ideal world, we
-        would be able to access this metadata based on both the ``xbrl_factoid`` and
-        any column from ``value_types`` but that would require a larger change in
+        would be able to access this metadata based on both the `xbrl_factoid` and
+        any column from `value_types` but that would require a larger change in
         architecture.
         """
         # remove duplication of xbrl_factoid
@@ -4069,7 +4068,7 @@ class PlantInServiceTableTransformer(Ferc1AbstractTableTransformer):
         service records, one of which contains a bunch of null data.
 
         This method is part of the DBF processing because we want to be able to
-        hard-code a specific value of ``utility_id_ferc1_dbf`` and those IDs are no
+        hard-code a specific value of `utility_id_ferc1_dbf` and those IDs are no
         longer available later in the process. I think.
         """
         # A single utility has double reported data in 2018.
@@ -4142,7 +4141,7 @@ class PlantInServiceTableTransformer(Ferc1AbstractTableTransformer):
 
 
 class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
-    """A table transformer specific to the :ref:`core_ferc1__yearly_small_plants_sched410` table."""
+    """A table transformer specific to the [`core_ferc1__yearly_small_plants_sched410`][] table."""
 
     table_id: TableIdFerc1 = TableIdFerc1.SMALL_PLANTS
 
@@ -4190,7 +4189,7 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
 
         The header, note and total rows, and the multi-row plant records, of this table
         are identified by their position in the filing. See
-        :func:`sort_xbrl_rows_by_order_number`.
+        [`sort_xbrl_rows_by_order_number`][].
         """
         return sort_xbrl_rows_by_order_number(
             super().process_xbrl(raw_xbrl_instant, raw_xbrl_duration)
@@ -4223,36 +4222,36 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
         return df
 
     def extract_ferc1_license(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Extract FERC license number from ``plant_name_ferc1``.
+        """Extract FERC license number from `plant_name_ferc1`.
 
-        Many FERC license numbers are embedded in the ``plant_name_ferc1`` column, but
-        not all numbers in the ``plant_name_ferc1`` column are FERC licenses. Some are
+        Many FERC license numbers are embedded in the `plant_name_ferc1` column, but
+        not all numbers in the `plant_name_ferc1` column are FERC licenses. Some are
         dates, dollar amounts, page numbers, or numbers of wind turbines. This function
         extracts valid FERC license numbers and puts them in a new column called
-        ``license_id_ferc1``.
+        `license_id_ferc1`.
 
         Potential FERC license numbers are valid when:
 
         - Two or more integers were found.
         - The found integers were accompanied by key phrases such as:
-          ``["license", "no.", "ferc", "project"]``.
+          `["license", "no.", "ferc", "project"]`.
         - The accompanying name does not contain phrases such as:
-          ``["page", "pg", "$",  "wind", "units"]``.
+          `["page", "pg", "$",  "wind", "units"]`.
         - The found integers don't fall don't fall within the range of a valid year,
           defined as: 1900-2050.
-        - The plant record is categorized as ``hydro`` or not categorized via the
-          ``plant_type`` and ``fuel_type`` columns.
+        - The plant record is categorized as `hydro` or not categorized via the
+          `plant_type` and `fuel_type` columns.
 
-        This function also fills ``other`` fuel types with ``hydro`` for all plants with
+        This function also fills `other` fuel types with `hydro` for all plants with
         valid FERC licenses because only hydro plants have FERC licenses.
 
         Params:
             df: Pre-processed, concatenated XBRL and DBF data.
 
         Returns:
-            The same input DataFrame but with a new column called ``license_id_ferc1``
+            The same input DataFrame but with a new column called `license_id_ferc1`
             that contains FERC 1 license information extracted from
-            ``plant_name_ferc1``.
+            `plant_name_ferc1`.
         """
         logger.info(f"{self.table_id.value}: Extracting FERC license from plant name")
         # Extract all numbers greater than 2 digits from plant_name_ferc1 and put them
@@ -4296,12 +4295,12 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
     def _find_possible_header_or_note_rows(self, df: pd.DataFrame) -> pd.DataFrame:
         """Find and label rows that might be headers or notes.
 
-        Called by the coordinating function :func:`label_row_types`.
+        Called by the coordinating function [`label_row_types`][].
 
-        This function creates a column called ``possible_header_or_note`` that is either
+        This function creates a column called `possible_header_or_note` that is either
         True or False depending on whether a group of columns are all NA. Rows labeled
-        as True will be further scrutinized in the :func:`_label_header_rows` and
-        :func:`_label_note_rows` functions to determine whether they are actually
+        as True will be further scrutinized in the [`_label_header_rows`][] and
+        [`_label_note_rows`][] functions to determine whether they are actually
         headers or notes.
 
         Params:
@@ -4309,7 +4308,7 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
 
         Returns:
             The same input DataFrame but with a new column called
-            ``possible_header_or_note`` that flags rows that might contain useful header
+            `possible_header_or_note` that flags rows that might contain useful header
             or note information.
         """
         # Define header qualifications
@@ -4337,68 +4336,56 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
     ) -> tuple[DataFrameGroupBy, pd.DataFrame]:
         """Find groups of rows likely to be notes.
 
-        Once the :func:`_find_possible_header_or_note_rows` function identifies rows
+        Once the [`_find_possible_header_or_note_rows`][] function identifies rows
         that are either headers or notes, we must determine which one they are. As
-        described in the :func:`_label_note_rows` function, notes rows are usually
+        described in the [`_label_note_rows`][] function, notes rows are usually
         adjacent rows with no content.
 
         This function itentifies instances of two or more adjacent rows where
-        ``possible_header_or_note`` = True. It takes individual utility-year groups as a
+        `possible_header_or_note` = True. It takes individual utility-year groups as a
         parameter as opposed to the entire dataset because adjacent rows are only
         meaningful if they are from the same reporting entity in the same year. If we
         were to run this on the whole dataframe, we would see "note clumps" that are
         actually notes from the end of one utility's report and headers from the
         beginning of another. For this reason, we run this function from within the
-        :func:`_label_note_rows_group` function.
+        [`_label_note_rows_group`][] function.
 
         The output of this function is not a modified version of the original
         utility-year group, rather, it is a DataFrame containing information about the
-        nature of the ``possible_header_or_note`` = True rows that is used to determine
+        nature of the `possible_header_or_note` = True rows that is used to determine
         if that row is a note or not. It also returns the original utility-year-group as
-        groupby objects separated by each time ``possible_header_or_note`` changes from
+        groupby objects separated by each time `possible_header_or_note` changes from
         True to False or vice versa.
 
         If you pass in the following df:
 
-        +-------------------+-------------------------+
         | plant_name_ferc1  | possible_header_or_note |
-        +===================+=========================+
+        | ----------------- | ----------------------- |
         | HYDRO:            | True                    |
-        +-------------------+-------------------------+
         | rainbow falls (b) | False                   |
-        +-------------------+-------------------------+
         | cadyville (a)     | False                   |
-        +-------------------+-------------------------+
         | keuka (c)         | False                   |
-        +-------------------+-------------------------+
         | (a) project #2738 | True                    |
-        +-------------------+-------------------------+
         | (b) project #2835 | True                    |
-        +-------------------+-------------------------+
         | (c) project #2852 | True                    |
-        +-------------------+-------------------------+
 
         You will get the following output (in addition to the groupby objects for each
         clump):
 
-        +----------------+----------------+
         | header_or_note | rows_per_clump |
-        +================+================+
+        | -------------- | -------------- |
         | True           | 1              |
-        +----------------+----------------+
         | False          | 3              |
-        +----------------+----------------+
         | True           | 3              |
-        +----------------+----------------+
 
-        This shows each clump of adjacent records where ``possible_header_or_note`` is
+        This shows each clump of adjacent records where `possible_header_or_note` is
         True or False and how many records are in each clump.
 
         Params:
             group: A utility-year grouping of the concatenated FERC XBRL and DBF tables.
                 This table must have been run through the
-                :func:`_find_possible_header_or_note_rows` function and contain the
-                column ``possible_header_or_note``.
+                [`_find_possible_header_or_note_rows`][] function and contain the
+                column `possible_header_or_note`.
 
         Returns:
             A tuple containing groupby objects for each of the note and non-note clumps
@@ -4424,29 +4411,29 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
         return clump_groups, clump_groups_df
 
     def _label_header_rows(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Label header rows by adding ``header`` to ``row_type`` column.
+        """Label header rows by adding `header` to `row_type` column.
 
-        Called by the coordinating function :func:`label_row_types`.
+        Called by the coordinating function [`label_row_types`][].
 
         Once possible header or notes rows have been identified via the
-        :func:`_find_possible_header_or_note_rows` function, this function sorts out
+        [`_find_possible_header_or_note_rows`][] function, this function sorts out
         which ones are headers. It does this by identifying a list of strings that, when
-        found in the ``plant_name_ferc1`` column, indicate that the row is or is not a
+        found in the `plant_name_ferc1` column, indicate that the row is or is not a
         header.
 
         Sometimes this function identifies a header that is actually a note. For this
         reason, it's important that the function be called before
-        :func:`_label_note_rows` so that the bad header values get overridden by the
-        ``note`` designation.
+        [`_label_note_rows`][] so that the bad header values get overridden by the
+        `note` designation.
 
         Params:
             df: Pre-processed, concatenated XBRL and DBF data that has been run through
-            the :func:`_find_possible_header_or_note_rows` function and contains the
-            column ``possible_header_or_note``.
+                the [`_find_possible_header_or_note_rows`][] function and contains the
+                column `possible_header_or_note`.
 
         Returns:
             The same input DataFrame but with likely headers rows containing the string
-            ``header`` in the ``row_type`` column.
+            `header` in the `row_type` column.
         """
         # Possible headers/note rows that contains these strings are headers
         header_strings = [
@@ -4508,22 +4495,22 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
         return df
 
     def _label_note_rows_group(self, util_year_group: pd.DataFrame) -> pd.DataFrame:
-        """Label note rows by adding ``note`` to ``row_type`` column.
+        """Label note rows by adding `note` to `row_type` column.
 
-        Called within the wrapper function :func:`_label_note_rows`
+        Called within the wrapper function [`_label_note_rows`][]
 
         This function breaks the data down by reporting unit (utility and year) and
-        determines whether a ``possible_header_note`` = True row is a note based on two
+        determines whether a `possible_header_note` = True row is a note based on two
         criteria:
 
-        - Clumps of 2 or more adjacent rows where ``possible_header_or_note`` is True.
+        - Clumps of 2 or more adjacent rows where `possible_header_or_note` is True.
         - Instances where the last row in a utility-year group has
-          ``possible_header_or_note`` as True.
+          `possible_header_or_note` as True.
 
         There are a couple of important exceptions that this function also
         addresses. Utilities often have multiple headers in a single utility-year
-        grouping. You might see something like: ``pd.Series([header, plant1, plant2,
-        note, header, plant3, plant4])``. In this case, a note clump is actually
+        grouping. You might see something like: `pd.Series([header, plant1, plant2,
+        note, header, plant3, plant4])`. In this case, a note clump is actually
         comprised of a note followed by a header. This function will not override the
         header as a note. Unfortunately, there is always the possibility that a header
         row is followed by a plant that had no values reported. This would look like,
@@ -4534,8 +4521,8 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
             util_year_group: A DataFrame containing a single year and utility.
 
         Returns:
-            The same input but with likely note rows containing the string ``note`` in
-            the ``row_type`` column.
+            The same input but with likely note rows containing the string `note` in
+            the `row_type` column.
         """
         # Create mini groups that count pockets of true and false for each
         # utility and year. See _find_note_clumps docstring.
@@ -4585,28 +4572,28 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
         return util_year_group
 
     def _label_note_rows(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Wrapper for :func:`_label_note_rows_group`.
+        """Wrapper for [`_label_note_rows_group`][].
 
         The small plants table has lots of note rows that contain useful information.
         Unfortunately, the notes are in their own row rather than their own column! This
         means that useful information pertaining to plant rows is floating around as a
-        junk row with no other information except the note in the ``plant_name_ferc1``
+        junk row with no other information except the note in the `plant_name_ferc1`
         field. Luckily, the data are reported just like they would be on paper. I.e.,
         The headers are at the top, and the notes are at the bottom. See the table in
-        :func:`label_row_types` for more detail. This function labels note rows.
+        [`label_row_types`][] for more detail. This function labels note rows.
 
         Note rows are determined by row location within a given report, so we must break
         the data into reporting units (utility and year) and then apply note-finding
-        methodology defined in :func:`_label_note_rows_group` to each group.
+        methodology defined in [`_label_note_rows_group`][] to each group.
 
         Params:
             df: Pre-processed, concatenated XBRL and DBF data that has been run through
-            the :func:`_find_possible_header_or_note_rows` function and contains the
-            column ``possible_header_or_note``.
+                the [`_find_possible_header_or_note_rows`][] function and contains the
+                column `possible_header_or_note`.
 
         Returns:
             The same input DataFrame but with likely note rows containing the string
-            ``note`` in the ``row_type`` column.
+            `note` in the `row_type` column.
         """
         logger.info(f"{self.table_id.value}: Labeling notes rows")
 
@@ -4620,19 +4607,19 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
         )
 
     def _label_total_rows(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Label total rows by adding ``total`` to ``row_type`` column.
+        """Label total rows by adding `total` to `row_type` column.
 
-        Called within the wrapper function :func:`_label_note_rows`
+        Called within the wrapper function [`_label_note_rows`][]
 
-        For the most part, when ``plant_name_ferc1`` contains the string ``total``, the
+        For the most part, when `plant_name_ferc1` contains the string `total`, the
         values therein are duplicates of what is already reported, i.e.: a total value.
         However, there are some cases where that's not true. For example, the phrase
-        ``amounts are for the total`` appears when chunks of plants (usually but not
+        `amounts are for the total` appears when chunks of plants (usually but not
         always wind) are reported together. It's a total, but it's not double counting
-        which is the reason for the ``total`` flag.
+        which is the reason for the `total` flag.
 
-        Similar to :func:`_label_header_rows`, it's important that this be called before
-        :func:`_label_note_rows` in :func:`label_row_types` so that not clumps can
+        Similar to [`_label_header_rows`][], it's important that this be called before
+        [`_label_note_rows`][] in [`label_row_types`][] so that not clumps can
         override certain non-totals that are mistakenly labeled as such.
 
         Params:
@@ -4640,7 +4627,7 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
 
         Returns:
             The same input DataFrame but with likely total rows containing the string
-            ``total`` in the ``row_type`` column.
+            `total` in the `row_type` column.
         """
         # Label totals in row_type in case it overwrites any headers
         logger.info(f"{self.table_id.value}: Labeling total rows")
@@ -4655,7 +4642,7 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
         return df
 
     def label_row_types(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Coordinate labeling of ``row_types`` as headers, notes, or totals.
+        """Coordinate labeling of `row_types` as headers, notes, or totals.
 
         The small plants table is more like a digitized PDF than an actual data table.
         The rows contain all sorts of information in addition to what the columns might
@@ -4665,25 +4652,16 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
 
         Here's an example of what you might find in the small plants table:
 
-        +-------------------+------------+-----------------+
-        | plant_name_ferc1  | plant_type | capacity_mw     |
-        +===================+============+=================+
-        | HYDRO:            | NA         | NA              |
-        +-------------------+------------+-----------------+
-        | rainbow falls (b) | NA         | 30              |
-        +-------------------+------------+-----------------+
-        | cadyville (a)     | NA         | 100             |
-        +-------------------+------------+-----------------+
-        | keuka (c)         | NA         | 80              |
-        +-------------------+------------+-----------------+
-        | total plants      | NA         | 310             |
-        +-------------------+------------+-----------------+
-        | (a) project #2738 | NA         | NA              |
-        +-------------------+------------+-----------------+
-        | (b) project #2835 | NA         | NA              |
-        +-------------------+------------+-----------------+
-        | (c) project #2852 | NA         | NA              |
-        +-------------------+------------+-----------------+
+        | plant_name_ferc1  | plant_type | capacity_mw |
+        | ----------------- | ---------- | ----------- |
+        | HYDRO:            | NA         | NA          |
+        | rainbow falls (b) | NA         | 30          |
+        | cadyville (a)     | NA         | 100         |
+        | keuka (c)         | NA         | 80          |
+        | total plants      | NA         | 310         |
+        | (a) project #2738 | NA         | NA          |
+        | (b) project #2835 | NA         | NA          |
+        | (c) project #2852 | NA         | NA          |
 
         Notice how misleading it is to have all this information in one column. The
         goal of this function is to coordinate labeling functions so that we can
@@ -4694,23 +4672,23 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
         counting, extract useful plant or fuel type information from headers, and
         extract useful context or license id information from notes.
 
-        Coordinates :func:`_label_header_rows`, :func:`_label_total_rows`,
-        :func:`_label_note_rows`.
+        Coordinates [`_label_header_rows`][], [`_label_total_rows`][],
+        [`_label_note_rows`][].
 
         Params:
             df: Pre-processed, concatenated XBRL and DBF data that has been run through
-            the :func:`_find_possible_header_or_note_rows` function and contains the
-            column ``possible_header_or_note``.
+                the [`_find_possible_header_or_note_rows`][] function and contains the
+                column `possible_header_or_note`.
 
         Returns:
-            The same input DataFrame but with a column called ``row_type`` containing the
-            strings ``header``, ``note``, ``total``, or NA to indicate what type of row
+            The same input DataFrame but with a column called `row_type` containing the
+            strings `header`, `note`, `total`, or NA to indicate what type of row
             it is.
         """
         # Add a column to show final row type. A scalar pd.NA makes an object column,
         # which can hold the string labels assigned later (np.nan would make a float
         # column that pandas 3 won't assign strings into). Keep it object, not string:
-        # on object, comparisons like ``row_type != "note"`` return plain bools (True
+        # on object, comparisons like `row_type != "note"` return plain bools (True
         # for NA rows), which the .loc masks and cumsum() downstream rely on. On a
         # string dtype they would return NA, and .loc would skip those rows.
         df.insert(3, "row_type", pd.Series(pd.NA, index=df.index, dtype=object))
@@ -4735,86 +4713,69 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
     ) -> pd.DataFrame:
         """Forward fill header rows to prep for fuel and plant type extraction.
 
-        The headers we've identified in :func:`_label_header_rows` can be used to
-        supplement the values in the ``plant_type`` and ``fuel_type`` columns.
+        The headers we've identified in [`_label_header_rows`][] can be used to
+        supplement the values in the `plant_type` and `fuel_type` columns.
 
         This function groups the data by utility, year, and header; extracts the header
         into a new column; and forward fills the headers so that each record in the
         header group is associated with that header. Because the headers map to
-        different fuel types and plant types (ex: ``solar pv`` maps to fuel type
-        ``solar`` and plant type ``photovoltaic``), the new forward-filled header column
-        is duplicated and called ``fuel_type_from_header`` and
-        ``plant_type_from_header``. In :func:`map_header_fuel_and_plant_types`, these
+        different fuel types and plant types (ex: `solar pv` maps to fuel type
+        `solar` and plant type `photovoltaic`), the new forward-filled header column
+        is duplicated and called `fuel_type_from_header` and
+        `plant_type_from_header`. In [`map_header_fuel_and_plant_types`][], these
         columns will be mapped to their respective fuel and plant types, used
-        to fill in blank values in the ``plant_type`` and ``fuel_type``, and then
+        to fill in blank values in the `plant_type` and `fuel_type`, and then
         eventually removed.
 
         Why separate the prep step from the map step?
 
-        We trust the values originally reported in the ``fuel_type`` and ``plant_type``
+        We trust the values originally reported in the `fuel_type` and `plant_type`
         columns more than the extracted and forward filled header values, so we only
-        want to replace ``fuel_type`` and ``plant_type`` values that are labeled as
-        ``pd.NA`` or ``other``. The values reported to those columns are extremely messy
-        and must be cleaned via :func:`pudl.transform.classes.categorize_strings` in
-        order for us to know which are truly ``pd.NA`` or ``other``. Because we also
-        use :func:`pudl.transform.classes.categorize_strings` to map the headers to fuel
+        want to replace `fuel_type` and `plant_type` values that are labeled as
+        `pd.NA` or `other`. The values reported to those columns are extremely messy
+        and must be cleaned via [`pudl.transform.classes.categorize_strings`][] in
+        order for us to know which are truly `pd.NA` or `other`. Because we also
+        use [`pudl.transform.classes.categorize_strings`][] to map the headers to fuel
         and plant types, it makes sense to clean all four columns at once and then
         combine them.
 
         Here's a look at what this function does. It starts with the following table:
 
-        +-------------------+------------+------------+----------+
-        | plant_name_ferc1  | plant_type | fuel_type  | row_type |
-        +===================+============+============+==========+
-        | HYDRO:            | NA         | NA         | header   |
-        +-------------------+------------+------------+----------+
-        | rainbow falls (b) | NA         | NA         | NA       |
-        +-------------------+------------+------------+----------+
-        | cadyville (a)     | NA         | NA         | NA       |
-        +-------------------+------------+------------+----------+
-        | keuka (c)         | NA         | NA         | NA       |
-        +-------------------+------------+------------+----------+
-        | Wind Turbines:    | NA         | NA         | header   |
-        +-------------------+------------+------------+----------+
-        | sunny grove       | NA         | NA         | NA       |
-        +-------------------+------------+------------+----------+
-        | green park wind   | NA         | wind       | NA       |
-        +-------------------+------------+------------+----------+
+        | plant_name_ferc1  | plant_type | fuel_type | row_type |
+        | ----------------- | ---------- | --------- | -------- |
+        | HYDRO:            | NA         | NA        | header   |
+        | rainbow falls (b) | NA         | NA        | NA       |
+        | cadyville (a)     | NA         | NA        | NA       |
+        | keuka (c)         | NA         | NA        | NA       |
+        | Wind Turbines:    | NA         | NA        | header   |
+        | sunny grove       | NA         | NA        | NA       |
+        | green park wind   | NA         | wind      | NA       |
 
         And ends with this:
 
-        +-------------------+---------+---------+----------------+--------------------+
-        | plant_name_ferc1  | plant   | fuel    | plant_type     | fuel_type          |
-        |                   | _type   | _type   | _from_header   | _from_header       |
-        +===================+=========+=========+================+====================+
-        | HYDRO:            | NA      | NA      | HYDRO:         | HYDRO:             |
-        +-------------------+---------+---------+----------------+--------------------+
-        | rainbow falls (b) | NA      | NA      | HYDRO:         | HYDRO:             |
-        +-------------------+---------+---------+----------------+--------------------+
-        | cadyville (a)     | NA      | NA      | HYDRO:         | HYDRO:             |
-        +-------------------+---------+---------+----------------+--------------------+
-        | keuka (c)         | NA      | NA      | HYDRO:         | HYDRO:             |
-        +-------------------+---------+---------+----------------+--------------------+
-        | Wind Turbines:    | NA      | NA      | Wind Turbines: | Wind Turbines:     |
-        +-------------------+---------+---------+----------------+--------------------+
-        | sunny grove       | NA      | NA      | Wind Turbines: | Wind Turbines:     |
-        +-------------------+---------+---------+----------------+--------------------+
-        | green park wind   | NA      | wind    | Wind Turbines: | Wind Turbines:     |
-        +-------------------+---------+---------+----------------+--------------------+
+        | plant_name_ferc1  | plant _type | fuel _type | plant_type _from_header | fuel_type _from_header |
+        | ----------------- | ----------- | ---------- | ----------------------- | ---------------------- |
+        | HYDRO:            | NA          | NA         | HYDRO:                  | HYDRO:                 |
+        | rainbow falls (b) | NA          | NA         | HYDRO:                  | HYDRO:                 |
+        | cadyville (a)     | NA          | NA         | HYDRO:                  | HYDRO:                 |
+        | keuka (c)         | NA          | NA         | HYDRO:                  | HYDRO:                 |
+        | Wind Turbines:    | NA          | NA         | Wind Turbines:          | Wind Turbines:         |
+        | sunny grove       | NA          | NA         | Wind Turbines:          | Wind Turbines:         |
+        | green park wind   | NA          | wind       | Wind Turbines:          | Wind Turbines:         |
 
-        NOTE: If a utility's ``plant_name_ferc1`` values look like this: ``["STEAM",
-        "coal_plant1", "coal_plant2", "wind_turbine1"]``, then this algorithm will
+        NOTE: If a utility's `plant_name_ferc1` values look like this: `["STEAM",
+        "coal_plant1", "coal_plant2", "wind_turbine1"]`, then this algorithm will
         think that last wind turbine is a steam plant. Luckily, when a utility embeds
-        headers in the data it usually includes them for all plant types: ``["STEAM",
-        "coal_plant1", "coal_plant2", "WIND", "wind_turbine"]``.
+        headers in the data it usually includes them for all plant types: `["STEAM",
+        "coal_plant1", "coal_plant2", "WIND", "wind_turbine"]`.
 
         Params:
             df: Pre-processed, concatenated XBRL and DBF data that has been run through
-            :func:`_label_row_type` and contains the columns ``row_type``.
+                [`label_row_types`][] and contains the columns `row_type`.
 
         Returns:
-            The same input DataFrame but with new columns ``plant_type_from_header``
-            and ``fuel_type_from_header`` that forward fill the values in the header
+            The same input DataFrame but with new columns `plant_type_from_header`
+            and `fuel_type_from_header` that forward fill the values in the header
             rows by utility, year, and header group.
         """
         logger.info(
@@ -4843,27 +4804,27 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
         return df
 
     def map_header_fuel_and_plant_types(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Fill ``pd.NA`` and ``other`` plant and fuel types with cleaned headers.
+        """Fill `pd.NA` and `other` plant and fuel types with cleaned headers.
 
-        :func:`prep_header_fuel_and_plant_types` extracted and forward filled the header
-        values; :func:`pudl.transform.params.categorize_strings` cleaned them according
+        [`prep_header_fuel_and_plant_types`][] extracted and forward filled the header
+        values; [`pudl.transform.classes.categorize_strings`][] cleaned them according
         to both the fuel and plant type parameters. This function combines the
-        ``fuel_type_from_header`` with ``fuel_type`` and ``plant_type_from_header`` with
-        ``plant_type`` when the reported, cleaned values are ``pd.NA`` or ``other``.
+        `fuel_type_from_header` with `fuel_type` and `plant_type_from_header` with
+        `plant_type` when the reported, cleaned values are `pd.NA` or `other`.
 
         To understand more about why these steps are necessary read the docstrings for
-        :func:`prep_header_fuel_and_plant_types`.
+        [`prep_header_fuel_and_plant_types`][].
 
         Params:
             df: Pre-processed, concatenated XBRL and DBF data that has been run through
-            :func:`prep_header_fuel_and_plant_types` and contains the columns
-            ``fuel_type_from_header`` and ``plant_type_from_header``.
+                [`prep_header_fuel_and_plant_types`][] and contains the columns
+                `fuel_type_from_header` and `plant_type_from_header`.
 
         Returns:
-            The same input DataFrame but with rows with ``pd.NA`` or ``other`` in the
-            ``fuel_type`` and ``plant_type`` columns filled in with the respective
-            values from ``fuel_type_from_header`` and ``plant_type_from_header`` when
-            available. ``fuel_type_from_header`` and ``plant_type_from_header`` columns
+            The same input DataFrame but with rows with `pd.NA` or `other` in the
+            `fuel_type` and `plant_type` columns filled in with the respective
+            values from `fuel_type_from_header` and `plant_type_from_header` when
+            available. `fuel_type_from_header` and `plant_type_from_header` columns
             removed.
         """
         logger.info(
@@ -4915,21 +4876,21 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
         return df
 
     def map_plant_name_fuel_types(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Supplement ``fuel_type`` with information in ``plant_name_ferc1``.
+        """Supplement `fuel_type` with information in `plant_name_ferc1`.
 
         Sometimes fuel type is embedded in a plant name (not just headers). In this case
         we can identify that what that fuel is from the name and fill in empty
-        ``fuel_type`` values. Right now, this only works for hydro plants because the
+        `fuel_type` values. Right now, this only works for hydro plants because the
         rest are complicated and have a slew of exceptions. This could probably be
-        applied to the ``plant_type`` column in the future too.
+        applied to the `plant_type` column in the future too.
 
         Params:
             df: Pre-processed, concatenated XBRL and DBF data.
 
         Returns:
-            The same input DataFrame but with rows with ``other`` in the
-            ``fuel_type`` column filled in notable fuel types extracted from the the
-            ``plant_name_ferc1`` column.
+            The same input DataFrame but with rows with `other` in the
+            `fuel_type` column filled in notable fuel types extracted from the the
+            `plant_name_ferc1` column.
         """
         logger.info(f"{self.table_id.value}: Getting fuel type (hydro) from plant name")
         df.loc[
@@ -4952,50 +4913,32 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
 
         This function takes this:
 
-        +-------------------+------------+------------------+
-        | plant_name_ferc1  | row_type   | license_id_ferc1 |
-        +===================+============+==================+
-        | HYDRO:            | header     | NA               |
-        +-------------------+------------+------------------+
-        | rainbow falls (b) | NA         | NA               |
-        +-------------------+------------+------------------+
-        | cadyville (a)     | NA         | NA               |
-        +-------------------+------------+------------------+
-        | keuka (c)         | NA         | NA               |
-        +-------------------+------------+------------------+
-        | total plants      | total      | NA               |
-        +-------------------+------------+------------------+
-        | (a) project #2738 | note       | 2738             |
-        +-------------------+------------+------------------+
-        | (b) project #2835 | note       | 2738             |
-        +-------------------+------------+------------------+
-        | (c) project #2852 | note       | 2738             |
-        +-------------------+------------+------------------+
+        | plant_name_ferc1  | row_type | license_id_ferc1 |
+        | ----------------- | -------- | ---------------- |
+        | HYDRO:            | header   | NA               |
+        | rainbow falls (b) | NA       | NA               |
+        | cadyville (a)     | NA       | NA               |
+        | keuka (c)         | NA       | NA               |
+        | total plants      | total    | NA               |
+        | (a) project #2738 | note     | 2738             |
+        | (b) project #2835 | note     | 2738             |
+        | (c) project #2852 | note     | 2738             |
 
         Finds the note rows with footnote indicators, maps the content from the note row
         into a new note column that's associated with the value row, and maps any FERC
-        license extracted from this note column to the ``license_id_ferc1`` column in
+        license extracted from this note column to the `license_id_ferc1` column in
         the value row.
 
-        +-------------------+------------+-------------------+------------------+
-        | plant_name_ferc1  | row_type   | notes             | license_id_ferc1 |
-        +===================+============+===================+==================+
-        | HYDRO:            | header     | NA                | NA               |
-        +-------------------+------------+-------------------+------------------+
-        | rainbow falls (b) | NA         | (b) project #2835 | 2835             |
-        +-------------------+------------+-------------------+------------------+
-        | cadyville (a)     | NA         | (a) project #2738 | 2738             |
-        +-------------------+------------+-------------------+------------------+
-        | keuka (c)         | NA         | (c) project #2852 | 2752             |
-        +-------------------+------------+-------------------+------------------+
-        | total plants      | total      | NA                | NA               |
-        +-------------------+------------+-------------------+------------------+
-        | (a) project #2738 | note       | NA                | 2738             |
-        +-------------------+------------+-------------------+------------------+
-        | (b) project #2835 | note       | NA                | 2835             |
-        +-------------------+------------+-------------------+------------------+
-        | (c) project #2852 | note       | NA                | 2752             |
-        +-------------------+------------+-------------------+------------------+
+        | plant_name_ferc1  | row_type | notes             | license_id_ferc1 |
+        | ----------------- | -------- | ----------------- | ---------------- |
+        | HYDRO:            | header   | NA                | NA               |
+        | rainbow falls (b) | NA       | (b) project #2835 | 2835             |
+        | cadyville (a)     | NA       | (a) project #2738 | 2738             |
+        | keuka (c)         | NA       | (c) project #2852 | 2752             |
+        | total plants      | total    | NA                | NA               |
+        | (a) project #2738 | note     | NA                | 2738             |
+        | (b) project #2835 | note     | NA                | 2835             |
+        | (c) project #2852 | note     | NA                | 2752             |
 
         (Header and note rows are removed later).
 
@@ -5006,12 +4949,12 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
 
         Params:
             df: Pre-processed, concatenated XBRL and DBF data that has been run through
-            :func:`label_row_types` and contains the column ``row_type``.
+                [`label_row_types`][] and contains the column `row_type`.
 
         Returns:
-            The same input DataFrame but with a column called ``notes`` that contains
+            The same input DataFrame but with a column called `notes` that contains
             notes, reported below, in the same row as the plant values they pertain to.
-            Also, any further additions to the ``license_id_ferc1`` field as extracted
+            Also, any further additions to the `license_id_ferc1` field as extracted
             from these newly associated notes.
         """
         logger.info(
@@ -5080,9 +5023,9 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
         """Fix one-off row errors.
 
         In 2004, utility_id_ferc1 251 reports clumps of units together. Each unit clump
-        looks something like this: ``intrepid wind farm (107 units @ 1.5 mw each)`` and
-        is followed by a row that looks like this: ``(amounts are for the total of all
-        107 units)``. For the most part, these rows are useless note rows. However,
+        looks something like this: `intrepid wind farm (107 units @ 1.5 mw each)` and
+        is followed by a row that looks like this: `(amounts are for the total of all
+        107 units)`. For the most part, these rows are useless note rows. However,
         there is one instance where important values are reported in this note row
         rather than in the actual plant row above.
 
@@ -5122,7 +5065,7 @@ class SmallPlantsTableTransformer(Ferc1AbstractTableTransformer):
 
 
 class TransmissionLinesTableTransformer(Ferc1AbstractTableTransformer):
-    """A table transformer for the :ref:`core_ferc1__yearly_transmission_lines_sched422` table."""
+    """A table transformer for the [`core_ferc1__yearly_transmission_lines_sched422`][] table."""
 
     table_id: TableIdFerc1 = TableIdFerc1.TRANSMISSION_LINES
     has_unique_record_ids: bool = False
@@ -5134,7 +5077,7 @@ class TransmissionLinesTableTransformer(Ferc1AbstractTableTransformer):
 
 
 class EnergySourcesTableTransformer(Ferc1AbstractTableTransformer):
-    """Transformer class for :ref:`core_ferc1__yearly_energy_sources_sched401` table.
+    """Transformer class for [`core_ferc1__yearly_energy_sources_sched401`][] table.
 
     The raw DBF and XBRL table will be split up into two tables. This transformer
     generates the sources of electricity for utilities, dropping the information about
@@ -5153,7 +5096,7 @@ class EnergySourcesTableTransformer(Ferc1AbstractTableTransformer):
         """Perform default xbrl metadata processing plus adding 1 new xbrl_factoid.
 
         Note: we should probably parameterize this and add it into the standard
-        :meth:`process_xbrl_metadata`.
+        [`process_xbrl_metadata`][Ferc1AbstractTableTransformer.process_xbrl_metadata].
         """
         tbl_meta = super().convert_xbrl_metadata_json_to_df(xbrl_metadata_json)
         facts_to_add = [
@@ -5173,14 +5116,14 @@ class EnergySourcesTableTransformer(Ferc1AbstractTableTransformer):
 
 
 class EnergyDispositionsTableTransformer(Ferc1AbstractTableTransformer):
-    """Transformer class for :ref:`core_ferc1__yearly_energy_dispositions_sched401` table."""
+    """Transformer class for [`core_ferc1__yearly_energy_dispositions_sched401`][] table."""
 
     table_id: TableIdFerc1 = TableIdFerc1.ENERGY_DISPOSITIONS
     has_unique_record_ids: bool = False
 
 
 class UtilityPlantSummaryTableTransformer(Ferc1AbstractTableTransformer):
-    """Transformer class for :ref:`core_ferc1__yearly_utility_plant_summary_sched200` table."""
+    """Transformer class for [`core_ferc1__yearly_utility_plant_summary_sched200`][] table."""
 
     table_id: TableIdFerc1 = TableIdFerc1.UTILITY_PLANT_SUMMARY
     has_unique_record_ids: bool = False
@@ -5202,7 +5145,7 @@ class UtilityPlantSummaryTableTransformer(Ferc1AbstractTableTransformer):
         """Do the default metadata processing plus add a new factoid.
 
         The new factoid corresponds to the aggregated factoid in
-        :meth:`aggregated_xbrl_factoids`.
+        [`aggregated_xbrl_factoids`][].
         """
         tbl_meta = super().convert_xbrl_metadata_json_to_df(xbrl_metadata_json)
         # things that could be grabbed from a aggregated_xbrl_factoids param
@@ -5248,18 +5191,19 @@ class UtilityPlantSummaryTableTransformer(Ferc1AbstractTableTransformer):
         return df
 
     def aggregated_xbrl_factoids(self: Self, df: pd.DataFrame) -> pd.DataFrame:
-        """Aggregate xbrl_factoids records for linking to :ref:`core_ferc1__yearly_plant_in_service_sched204`.
+        """Aggregate xbrl_factoids records for linking to [`core_ferc1__yearly_plant_in_service_sched204`][].
 
-        This table has two ``xbrl_factoid`` which can be linked via calculations to one
-        ``xbrl_factoid`` in the :ref:`core_ferc1__yearly_plant_in_service_sched204`.
+        This table has two `xbrl_factoid` which can be linked via calculations to one
+        `xbrl_factoid` in the [`core_ferc1__yearly_plant_in_service_sched204`][].
         Doing this 2:1 linkage would be fine in theory. But the
-        :ref:`core_ferc1__yearly_plant_in_service_sched204` is in most senses
+        [`core_ferc1__yearly_plant_in_service_sched204`][] is in most senses
         the table with the more details and of our desire to build tree-link
         relationships between factoids, we need to build a new factoid to link in a 1:1
-        manner between this table and the :ref:`core_ferc1__yearly_plant_in_service_sched204`.
+        manner between this table and the
+        [`core_ferc1__yearly_plant_in_service_sched204`][].
 
-        We'll also add this factoid into the metadata via :meth:`process_xbrl_metadata`
-        and add the linking calculation via :meth:`apply_xbrl_calculation_fixes`.
+        We'll also add this factoid into the metadata via [`process_xbrl_metadata`][Ferc1AbstractTableTransformer.process_xbrl_metadata]
+        and add the linking calculation via [`apply_xbrl_calculation_fixes`][Ferc1AbstractTableTransformer.apply_xbrl_calculation_fixes].
         """
         # these guys could be params
         factoids_to_agg = [
@@ -5439,7 +5383,7 @@ class UtilityPlantSummaryTableTransformer(Ferc1AbstractTableTransformer):
 
 
 class BalanceSheetLiabilitiesTableTransformer(Ferc1AbstractTableTransformer):
-    """Transformer class for :ref:`core_ferc1__yearly_balance_sheet_liabilities_sched110` table."""
+    """Transformer class for [`core_ferc1__yearly_balance_sheet_liabilities_sched110`][] table."""
 
     table_id: TableIdFerc1 = TableIdFerc1.BALANCE_SHEET_LIABILITIES
     has_unique_record_ids: bool = False
@@ -5478,7 +5422,7 @@ class BalanceSheetLiabilitiesTableTransformer(Ferc1AbstractTableTransformer):
         calculations and need to be distinguishable from each other.
 
         Note: we should probably parameterize this and add it into the standard
-        :meth:`process_xbrl_metadata`.
+        [`process_xbrl_metadata`][Ferc1AbstractTableTransformer.process_xbrl_metadata].
         """
         tbl_meta = super().convert_xbrl_metadata_json_to_df(xbrl_metadata_json)
         facts_to_duplicate = [
@@ -5512,7 +5456,7 @@ class BalanceSheetLiabilitiesTableTransformer(Ferc1AbstractTableTransformer):
 
 
 class BalanceSheetAssetsTableTransformer(Ferc1AbstractTableTransformer):
-    """Transformer class for :ref:`core_ferc1__yearly_balance_sheet_assets_sched110` table."""
+    """Transformer class for [`core_ferc1__yearly_balance_sheet_assets_sched110`][] table."""
 
     table_id: TableIdFerc1 = TableIdFerc1.BALANCE_SHEET_ASSETS
     has_unique_record_ids: bool = False
@@ -5551,7 +5495,7 @@ class BalanceSheetAssetsTableTransformer(Ferc1AbstractTableTransformer):
         calculations and need to be distinguishable from each other.
 
         Note: we should probably parameterize this and add it into the standard
-        :meth:`process_xbrl_metadata`.
+        [`process_xbrl_metadata`][Ferc1AbstractTableTransformer.process_xbrl_metadata].
         """
         tbl_meta = super().convert_xbrl_metadata_json_to_df(xbrl_metadata_json)
 
@@ -5588,7 +5532,7 @@ class BalanceSheetAssetsTableTransformer(Ferc1AbstractTableTransformer):
 
 
 class IncomeStatementsTableTransformer(Ferc1AbstractTableTransformer):
-    """Transformer class for the :ref:`core_ferc1__yearly_income_statements_sched114` table."""
+    """Transformer class for the [`core_ferc1__yearly_income_statements_sched114`][] table."""
 
     table_id: TableIdFerc1 = TableIdFerc1.INCOME_STATEMENTS
     has_unique_record_ids: bool = False
@@ -5600,7 +5544,7 @@ class IncomeStatementsTableTransformer(Ferc1AbstractTableTransformer):
         """Perform default xbrl metadata processing plus adding a new xbrl_factoid.
 
         Note: we should probably parameterize this and add it into the standard
-        :meth:`process_xbrl_metadata`.
+        [`process_xbrl_metadata`][Ferc1AbstractTableTransformer.process_xbrl_metadata].
         """
         tbl_meta = super().convert_xbrl_metadata_json_to_df(xbrl_metadata_json)
         facts_to_add = {
@@ -5618,14 +5562,14 @@ class IncomeStatementsTableTransformer(Ferc1AbstractTableTransformer):
     def process_dbf(self: Self, raw_dbf: pd.DataFrame) -> pd.DataFrame:
         """Drop incorrect row numbers from f1_incm_stmnt_2 before standard processing.
 
-        In 2003, two rows were added to the ``f1_income_stmnt`` dbf table, which bumped
-        the starting ``row_number`` of ``f1_incm_stmnt_2`` from 25 to 27. A small
+        In 2003, two rows were added to the `f1_income_stmnt` dbf table, which bumped
+        the starting `row_number` of `f1_incm_stmnt_2` from 25 to 27. A small
         handful of respondents seem to have not gotten the memo about this in
         2003 and have information on these row numbers that shouldn't exist at all for
         this table.
 
         This step necessitates the ability to know which source table each record
-        actually comes from, which required adding a column (``sched_table_name``) in
+        actually comes from, which required adding a column (`sched_table_name`) in
         the extract step before these two dbf input tables were concatenated.
 
         Right now we are just dropping these bad row numbers. Should we actually be
@@ -5668,7 +5612,7 @@ class IncomeStatementsTableTransformer(Ferc1AbstractTableTransformer):
 
 
 class RetainedEarningsTableTransformer(Ferc1AbstractTableTransformer):
-    """Transformer class for :ref:`core_ferc1__yearly_retained_earnings_sched118` table."""
+    """Transformer class for [`core_ferc1__yearly_retained_earnings_sched118`][] table."""
 
     table_id: TableIdFerc1 = TableIdFerc1.RETAINED_EARNINGS
     has_unique_record_ids: bool = False
@@ -5688,7 +5632,7 @@ class RetainedEarningsTableTransformer(Ferc1AbstractTableTransformer):
     ) -> pd.DataFrame:
         """Transform the metadata to reflect the transformed data.
 
-        Beyond the standard :meth:`Ferc1AbstractTableTransformer.process_xbrl_metadata`
+        Beyond the standard [`Ferc1AbstractTableTransformer.process_xbrl_metadata`][]
         processing, add FERC account values for a few known values.
         """
         meta = super().convert_xbrl_metadata_json_to_df(xbrl_metadata_json)
@@ -5736,12 +5680,13 @@ class RetainedEarningsTableTransformer(Ferc1AbstractTableTransformer):
         return pd.concat([meta, new_facts])
 
     def process_dbf(self, raw_dbf: pd.DataFrame) -> pd.DataFrame:
-        """Preform generic :meth:`process_dbf`, plus deal with duplicates.
+        """Preform generic [`process_dbf`][], plus deal with duplicates.
 
         Along with the standard processing in
-        :meth:`Ferc1AbstractTableTransformer.process_dbf`, this method runs:
-        * :meth:`targeted_drop_duplicates_dbf`
-        * :meth:`reconcile_double_year_earnings_types_dbf`
+        [`Ferc1AbstractTableTransformer.process_dbf`][], this method runs:
+
+        * [`targeted_drop_duplicates_dbf`][]
+        * [`reconcile_double_year_earnings_types_dbf`][]
         """
         processed_dbf = (
             super()
@@ -5753,10 +5698,10 @@ class RetainedEarningsTableTransformer(Ferc1AbstractTableTransformer):
 
     @cache_df("main")
     def transform_main(self, df):
-        """Add ``_previous_year`` factoids after standard transform_main.
+        """Add `_previous_year` factoids after standard transform_main.
 
-        Add ``_previous_year`` factoids for ``unappropriated_retained_earnings`` and
-        ``unappropriated_undistributed_subsidiary_earnings`` after standard
+        Add `_previous_year` factoids for `unappropriated_retained_earnings` and
+        `unappropriated_undistributed_subsidiary_earnings` after standard
         transform_main. This should only affect XBRL data, but we do it after merging to
         enable access to DBF data to fill this in as well.
         """
@@ -5764,7 +5709,7 @@ class RetainedEarningsTableTransformer(Ferc1AbstractTableTransformer):
         return df
 
     def transform_end(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Check ``_previous_year`` factoids for consistency after the transformation is done."""
+        """Check `_previous_year` factoids for consistency after the transformation is done."""
         return super().transform_end(df).pipe(self.check_double_year_earnings_types)
 
     def check_double_year_earnings_types(self, df: pd.DataFrame) -> pd.DataFrame:
@@ -5880,7 +5825,7 @@ class RetainedEarningsTableTransformer(Ferc1AbstractTableTransformer):
         starting and ending balance for the current year. The ending balance for the
         previous year should be the same as the starting balance for the current year.
 
-        We need to keep both pieces of data in order to calculate ``ending_balances``,
+        We need to keep both pieces of data in order to calculate `ending_balances`,
         so we want to check these assumptions, extract as much information from these
         two years of data, and keep both records for each of these two earnings
         types for each utility.
@@ -5970,13 +5915,13 @@ class RetainedEarningsTableTransformer(Ferc1AbstractTableTransformer):
         return df
 
     def add_previous_year_factoid(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Create ``*_previous_year`` factoids for XBRL data.
+        """Create `*_previous_year` factoids for XBRL data.
 
         XBRL doesn't include the previous year's data, but DBF does - so we try to
-        check that year X's ``*_current_year`` factoid has the same value as year X+1's
-        ``*_previous_year`` factoid.
+        check that year X's `*_current_year` factoid has the same value as year X+1's
+        `*_previous_year` factoid.
 
-        To do this, we need to add some ``*_previous_year`` factoids to the XBRL data.
+        To do this, we need to add some `*_previous_year` factoids to the XBRL data.
         """
         current_year_facts = df[df.earnings_type.isin(self.current_year_types)]
         previous_year_facts = df[df.earnings_type.isin(self.previous_year_types)]
@@ -6007,20 +5952,20 @@ class RetainedEarningsTableTransformer(Ferc1AbstractTableTransformer):
         return pd.concat([df, inferred_previous_year_facts])
 
     def deduplicate_xbrl_factoid_xbrl_metadata(self, tbl_meta) -> pd.DataFrame:
-        """Deduplicate the xbrl_metadata based on the ``xbrl_factoid``.
+        """Deduplicate the xbrl_metadata based on the `xbrl_factoid`.
 
         The metadata relating to dollar_value column *generally* had the same name as
         the renamed xbrl_factoid. we'll double check that we a) didn't remove too many
         factoid's by doing this AND that we have a fully deduped output below. In an
         ideal world, we would have multiple pieces of metadata information (like
-        calculations and ferc account #'s), for every single :meth:`wide_to_tidy` value
+        calculations and ferc account #'s), for every single [`wide_to_tidy`][] value
         column.
 
         Note: This is **almost** the same as the method for
-        :ref:`core_ferc1__yearly_operating_revenues_sched300`. If we wanted to lean into this
-        version of deduplication more generally this might be a fine way start to an
-        abstraction, but ideally we wouldn't need to dedupe this at all and instead
-        enable metadata for every value column from :meth:`wide_to_tidy`.
+        [`core_ferc1__yearly_operating_revenues_sched300`][]. If we wanted to lean into
+        this version of deduplication more generally this might be a fine way start to
+        an abstraction, but ideally we wouldn't need to dedupe this at all and instead
+        enable metadata for every value column from [`wide_to_tidy`][].
         """
         dupes_masks = tbl_meta.duplicated(subset=["xbrl_factoid"], keep=False)
         non_dupes = tbl_meta[~dupes_masks]
@@ -6044,7 +5989,7 @@ class RetainedEarningsTableTransformer(Ferc1AbstractTableTransformer):
 
 
 class DepreciationSummaryTableTransformer(Ferc1AbstractTableTransformer):
-    """Transformer class for :ref:`core_ferc1__yearly_depreciation_summary_sched336` table."""
+    """Transformer class for [`core_ferc1__yearly_depreciation_summary_sched336`][] table."""
 
     table_id: TableIdFerc1 = TableIdFerc1.DEPRECIATION_SUMMARY
     has_unique_record_ids: bool = False
@@ -6057,7 +6002,7 @@ class DepreciationSummaryTableTransformer(Ferc1AbstractTableTransformer):
     ) -> pd.DataFrame:
         """Transform the metadata to reflect the transformed data.
 
-        Beyond the standard :meth:`Ferc1AbstractTableTransformer.process_xbrl_metadata`
+        Beyond the standard [`Ferc1AbstractTableTransformer.process_xbrl_metadata`][]
         processing, add FERC account values for a few known values.
         """
         meta = super().process_xbrl_metadata(xbrl_metadata_converted, xbrl_calculations)
@@ -6126,7 +6071,7 @@ def convert_pnynmndtnhnmns_to_years(dep_factors: pd.DataFrame, life_col: str):
 
 
 class DepreciationFactorsTransformer(Ferc1AbstractTableTransformer):
-    """Transformer class for :ref:`core_ferc1__yearly_depreciation_factors_sched336` table."""
+    """Transformer class for [`core_ferc1__yearly_depreciation_factors_sched336`][] table."""
 
     table_id: TableIdFerc1 = TableIdFerc1.DEPRECIATION_FACTORS
     has_unique_record_ids: bool = False
@@ -6144,7 +6089,7 @@ class DepreciationFactorsTransformer(Ferc1AbstractTableTransformer):
 
 
 class DepreciationChangesTableTransformer(Ferc1AbstractTableTransformer):
-    """Transformer class for :ref:`core_ferc1__yearly_depreciation_changes_sched219` table."""
+    """Transformer class for [`core_ferc1__yearly_depreciation_changes_sched219`][] table."""
 
     table_id: TableIdFerc1 = TableIdFerc1.DEPRECIATION_CHANGES
     has_unique_record_ids: bool = False
@@ -6186,7 +6131,7 @@ class DepreciationChangesTableTransformer(Ferc1AbstractTableTransformer):
         data is combined with other tables. The DBF data doesn't report this value so
         we are adding it here for consistency across the two data sources.
 
-        Also rename the ``ending_balance_accounts`` to ``ending_balance``
+        Also rename the `ending_balance_accounts` to `ending_balance`
         """
         df = super().process_dbf(raw_df).assign(utility_type="electric")
         df.loc[
@@ -6210,7 +6155,7 @@ class DepreciationChangesTableTransformer(Ferc1AbstractTableTransformer):
 
 
 class DepreciationByFunctionTableTransformer(Ferc1AbstractTableTransformer):
-    """Transformer for :ref:`core_ferc1__yearly_depreciation_by_function_sched219` table."""
+    """Transformer for [`core_ferc1__yearly_depreciation_by_function_sched219`][] table."""
 
     table_id: TableIdFerc1 = TableIdFerc1.DEPRECIATION_BY_FUNCTION
     has_unique_record_ids: bool = False
@@ -6222,9 +6167,9 @@ class DepreciationByFunctionTableTransformer(Ferc1AbstractTableTransformer):
         """Create a metadata table with the one factoid we've assigned to this table.
 
         Instead of adding facts to the metadata like a lot of the other table-specific
-        :meth:`convert_xbrl_metadata_json_to_df`, this method creates a metadata table
-        with one singular ``xbrl_factoid``. We assign that factoid to the table in
-        :meth:`transform_main`.
+        [`convert_xbrl_metadata_json_to_df`][], this method creates a metadata table
+        with one singular `xbrl_factoid`. We assign that factoid to the table in
+        [`transform_main`][].
         """
         fact = "accumulated_depreciation"
         single_table_fact = [
@@ -6247,9 +6192,9 @@ class DepreciationByFunctionTableTransformer(Ferc1AbstractTableTransformer):
     ) -> str:
         """Return the one fact name for this table.
 
-        We've artificially assigned this table to have one ``xbrl_factoid`` during
-        :meth:`transform_main`. Because this table only has one value for its
-        ``xbrl_factoid`` column, all ``col_name_xbrl`` should be converted to
+        We've artificially assigned this table to have one `xbrl_factoid` during
+        [`transform_main`][]. Because this table only has one value for its
+        `xbrl_factoid` column, all `col_name_xbrl` should be converted to
         "accumulated_depreciation".
         """
         return "accumulated_depreciation"
@@ -6273,7 +6218,7 @@ class DepreciationByFunctionTableTransformer(Ferc1AbstractTableTransformer):
         starting / ending balances have been usntacked, but before the instant &
         duration tables are merged. This method reverses the order in which these
         operations happen compared to the inherited method. We also want to strip the
-        ``accumulated_depreciation`` that appears on every plant functional class.
+        `accumulated_depreciation` that appears on every plant functional class.
         """
         df = self.unstack_balances_to_report_year_instant_xbrl(df).pipe(
             self.rename_columns, rename_stage="instant_xbrl"
@@ -6282,13 +6227,13 @@ class DepreciationByFunctionTableTransformer(Ferc1AbstractTableTransformer):
 
     @cache_df("main")
     def transform_main(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Add ``depreciation_type`` then run default :meth:`transform_main`.
+        """Add `depreciation_type` then run default [`transform_main`][].
 
-        We are adding ``depreciation_type`` as the ``xbrl_factoid`` column for this
+        We are adding `depreciation_type` as the `xbrl_factoid` column for this
         table with one value ("accumulated_depreciation") across the whole table. This
-        table has multiple "dimension" columns such as ``utility_type`` and
-        ``plant_function`` which differentiate what slice of a utility's assets each
-        record pertains to. We added this new column as the ``xbrl_factoid`` of the
+        table has multiple "dimension" columns such as `utility_type` and
+        `plant_function` which differentiate what slice of a utility's assets each
+        record pertains to. We added this new column as the `xbrl_factoid` of the
         table instead of using one of the dimensions of the table so that the table can
         conform to the same pattern of treatment for these dimension columns.
         """
@@ -6312,21 +6257,21 @@ class DepreciationByFunctionTableTransformer(Ferc1AbstractTableTransformer):
         return df
 
     def transform_end(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Run standard :meth:`Ferc1AbstractTableTransformer.transform_end` plus a data validation step.
+        """Run standard [`Ferc1AbstractTableTransformer.transform_end`][] plus a data validation step.
 
-        In :func:`infer_intra_factoid_totals`, we restrict the child calculation
+        In [`infer_intra_factoid_totals`][], we restrict the child calculation
         components to only those without "total" in any of the dimension columns (e.g.
-        ``plant_status == "total"``).  Because of this, when there is more than one
+        `plant_status == "total"`).  Because of this, when there is more than one
         dimension with totals in a table, as in this table, records with two totals
-        (e.g. ``plant_status == "total"`` and ``plant_function == "total"``) only get
+        (e.g. `plant_status == "total"` and `plant_function == "total"`) only get
         linked to children with no "totals" in any of their subdimensions. This is fine
         and good because it avoids possible double counting of mixed total and
         sub-dimension calculations. But it means that records with totals in one
-        sub-dimension (e.g. ``plant_status == "in_service"`` and ``plant_function ==
-        "total"``) aren't linked to double-total parent factoids. To ensure that there
+        sub-dimension (e.g. `plant_status == "in_service"` and `plant_function ==
+        "total"`) aren't linked to double-total parent factoids. To ensure that there
         aren't many instances of data where most or all of the data is reported in these
         mixed-total records, we add a validation step to ward against large-scale data
-        loss in :class:`pudl.output.ferc1.Exploder`.
+        loss in [`pudl.output.ferc1.Exploder`][].
         """
         # ONE utility (id 449) added a utility_type == "total" into this table
         # despite the fact that the taxonomy for the table only allows electric
@@ -6400,7 +6345,7 @@ class DepreciationByFunctionTableTransformer(Ferc1AbstractTableTransformer):
 
 
 class OperatingExpensesTableTransformer(Ferc1AbstractTableTransformer):
-    """Transformer class for :ref:`core_ferc1__yearly_operating_expenses_sched320` table."""
+    """Transformer class for [`core_ferc1__yearly_operating_expenses_sched320`][] table."""
 
     table_id: TableIdFerc1 = TableIdFerc1.OPERATING_EXPENSES
     has_unique_record_ids: bool = False
@@ -6427,7 +6372,7 @@ class OperatingExpensesTableTransformer(Ferc1AbstractTableTransformer):
         """Default XBRL metadata processing and add a DBF-only xblr factoid.
 
         Note: we should probably parameterize this and add it into the standard
-        :meth:`process_xbrl_metadata`.
+        [`process_xbrl_metadata`][Ferc1AbstractTableTransformer.process_xbrl_metadata].
         """
         tbl_meta = super().convert_xbrl_metadata_json_to_df(xbrl_metadata_json)
 
@@ -6455,7 +6400,7 @@ class OperatingExpensesTableTransformer(Ferc1AbstractTableTransformer):
 
 
 class OperatingRevenuesTableTransformer(Ferc1AbstractTableTransformer):
-    """Transformer class for :ref:`core_ferc1__yearly_operating_revenues_sched300` table."""
+    """Transformer class for [`core_ferc1__yearly_operating_revenues_sched300`][] table."""
 
     table_id: TableIdFerc1 = TableIdFerc1.OPERATING_REVENUES
     has_unique_record_ids: bool = False
@@ -6466,14 +6411,14 @@ class OperatingRevenuesTableTransformer(Ferc1AbstractTableTransformer):
         """Transform the metadata to reflect the transformed data.
 
         Employ the standard process for processing metadata. Then remove duplication on
-        the basis of the ``xbrl_factoid``. This table used :meth:`wide_to_tidy` with three
-        separate value columns. Which results in one ``xbrl_factoid`` referencing three
+        the basis of the `xbrl_factoid`. This table used [`wide_to_tidy`][] with three
+        separate value columns. Which results in one `xbrl_factoid` referencing three
         separate data columns. This method grabs only one piece of metadata for each
-        renamed ``xbrl_factoid``, preferring the calculated value or the factoid
+        renamed `xbrl_factoid`, preferring the calculated value or the factoid
         referencing the dollar columns.
 
         In an ideal world, we would have multiple pieces of metadata information (like
-        calculations and ferc account #'s), for every single :meth:`wide_to_tidy` value
+        calculations and ferc account #'s), for every single [`wide_to_tidy`][] value
         column. We would probably want to employ that across the board - adding suffixes
         or something like that to stack the metadata in a similar fashion that we stack
         the data.
@@ -6526,7 +6471,7 @@ class OperatingRevenuesTableTransformer(Ferc1AbstractTableTransformer):
 
 
 class CashFlowsTableTransformer(Ferc1AbstractTableTransformer):
-    """Transform class for :ref:`core_ferc1__yearly_cash_flows_sched120` table."""
+    """Transform class for [`core_ferc1__yearly_cash_flows_sched120`][] table."""
 
     table_id: TableIdFerc1 = TableIdFerc1.CASH_FLOWS
     has_unique_record_ids: bool = False
@@ -6559,8 +6504,9 @@ class CashFlowsTableTransformer(Ferc1AbstractTableTransformer):
     def targeted_drop_duplicates(self, df):
         """Drop one duplicate record from 2020, utility_id_ferc1 2037.
 
-        Note: This step could be avoided if we employed a :meth:`drop_invalid_rows`
-        transform step with ``required_valid_cols = ["amount"]``
+        Note: This step could be avoided if we employed a
+        [`drop_invalid_rows`][pudl.transform.classes.drop_invalid_rows] transform step
+        with `required_valid_cols = ["amount"]`
         """
         dupe_mask = (
             (df.utility_id_ferc1 == 237)
@@ -6623,7 +6569,7 @@ class CashFlowsTableTransformer(Ferc1AbstractTableTransformer):
         starting_balance / ending_balance since we pull those two values into their own
         separate labeled rows, each of which should get the original metadata for the
         Instant column. Mirrors the process found in
-        :meth:`DepreciationChangesTableTransformer.convert_xbrl_metadata_json_to_df`
+        [`DepreciationChangesTableTransformer.convert_xbrl_metadata_json_to_df`][]
         """
         new_xbrl_metadata_json = xbrl_metadata_json
         instant = pd.json_normalize(new_xbrl_metadata_json["instant"])
@@ -6636,7 +6582,7 @@ class CashFlowsTableTransformer(Ferc1AbstractTableTransformer):
 
 
 class SalesByRateSchedulesTableTransformer(Ferc1AbstractTableTransformer):
-    """Transform class for :ref:`core_ferc1__yearly_sales_by_rate_schedules_sched304` table."""
+    """Transform class for [`core_ferc1__yearly_sales_by_rate_schedules_sched304`][] table."""
 
     table_id: TableIdFerc1 = TableIdFerc1.SALES_BY_RATE_SCHEDULES
     has_unique_record_ids: bool = False
@@ -6656,11 +6602,11 @@ class SalesByRateSchedulesTableTransformer(Ferc1AbstractTableTransformer):
         Those would be hard to clean. The idea is that if you want the actual totals,
         don't try and sum the sub-components, look at the actual labeled total rows.
 
-        This function relies on the ``sched_table_name`` column, so it must be called
+        This function relies on the `sched_table_name` column, so it must be called
         before that gets dropped.
 
         Args:
-            df: The sales table with a ``sched_table_name`` column.
+            df: The sales table with a `sched_table_name` column.
         """
         logger.info(f"{self.table_id.value}: Labeling total values.")
         df.loc[
@@ -6692,14 +6638,14 @@ class SalesByRateSchedulesTableTransformer(Ferc1AbstractTableTransformer):
 
 
 class OtherRegulatoryLiabilitiesTableTransformer(Ferc1AbstractTableTransformer):
-    """Transformer class for :ref:`core_ferc1__yearly_other_regulatory_liabilities_sched278` table."""
+    """Transformer class for [`core_ferc1__yearly_other_regulatory_liabilities_sched278`][] table."""
 
     table_id: TableIdFerc1 = TableIdFerc1.OTHER_REGULATORY_LIABILITIES
     has_unique_record_ids = False
 
 
 class OtherRegulatoryAssetsTableTransformer(Ferc1AbstractTableTransformer):
-    """Transformer class for :ref:`core_ferc1__yearly_other_regulatory_assets_sched232` table."""
+    """Transformer class for [`core_ferc1__yearly_other_regulatory_assets_sched232`][] table."""
 
     table_id: TableIdFerc1 = TableIdFerc1.OTHER_REGULATORY_ASSETS
     has_unique_record_ids = False
@@ -6714,9 +6660,9 @@ class OtherRegulatoryAssetsTableTransformer(Ferc1AbstractTableTransformer):
         that is a free-text field containing details about what type of asset the record
         pertains to. The second table is a "totals" table which based on the XBRL
         documentation is the total of the other regulatory assets. So we assign the value
-        for the ``other_regulatory_assets_axis`` column as ``totals``. These records are
-        labeled as ``totals`` instead of ``total`` because there are some records (~3%) from
-        the ``other_regulatory_assets_account_182_3_232`` table that are labeled as total
+        for the `other_regulatory_assets_axis` column as `totals`. These records are
+        labeled as `totals` instead of `total` because there are some records (~3%) from
+        the `other_regulatory_assets_account_182_3_232` table that are labeled as total
         and will break the pk expectations.
         """
         raw_xbrl_instant.loc[
@@ -6789,19 +6735,19 @@ def ferc1_transform_asset_factory(
         table_name: The name of the table to create an asset for. Also used to look
             up the raw DBF/XBRL tables this asset depends on.
         tfr_class: A transformer class corresponding to the table_name, or another
-            callable that makes the transformer, such as a :func:`functools.partial` of
+            callable that makes the transformer, such as a [`functools.partial`][] of
             a class with some of its arguments set. It is called with the XBRL metadata
             of the table and the PUDL paths.
         io_manager_key: the dagster io_manager key to use. None defaults
             to the fs_io_manager.
         convert_dtypes: convert dtypes of transformed dataframes.
-        name: Override for the produced asset's name. Defaults to ``table_name``.
+        name: Override for the produced asset's name. Defaults to `table_name`.
             Needed when creating a second, non-canonical asset (e.g. a generic
             transform used only to compile inputs for manual ID mapping) whose
-            upstream dependencies match ``table_name`` but whose asset key must not
-            collide with the real ``table_name`` asset.
+            upstream dependencies match `table_name` but whose asset key must not
+            collide with the real `table_name` asset.
 
-    Return:
+    Returns:
         An asset for the clean table.
     """
     ins: Mapping[str, AssetIn] = {}
@@ -6903,11 +6849,11 @@ def other_dimensions(table_names: list[str]) -> list[str]:
 
 
 def table_to_xbrl_factoid_name() -> dict[str, str]:
-    """Build a dictionary of table name (keys) to ``xbrl_factoid`` column name.
+    """Build a dictionary of table name (keys) to `xbrl_factoid` column name.
 
-    Only includes tables whose ``merge_xbrl_metadata.on`` param is set — not every
+    Only includes tables whose `merge_xbrl_metadata.on` param is set — not every
     FERC1 table participates in the XBRL metadata/calculation reconciliation, so
-    ``xbrl_factoid_name`` is undefined for the rest.
+    `xbrl_factoid_name` is undefined for the rest.
     """
     result: dict[str, str] = {}
     for table_name, transformer in FERC1_TFR_CLASSES.items():
@@ -6940,7 +6886,7 @@ def remove_rare_utility_type_subdimensions_rows(df: pd.DataFrame) -> pd.DataFram
 
     This data isn't incorrect, it just interferes with how we process the calculations
     embedded within these tables. This is why we are applying this within
-    :func:`_core_ferc1__table_dimensions` because that is what we use to build the
+    [`_core_ferc1__table_dimensions`][] because that is what we use to build the
     calculation components table.
     """
     # made these variables so we could generalize to other tables if we desired that.
@@ -7045,18 +6991,18 @@ def _core_ferc1__table_dimensions(**kwargs) -> pd.DataFrame:
     """Build a table of values of dimensions observed in the transformed data tables.
 
     Compile a dataframe indicating what distinct values are observed in the data for
-    each dimension column in association with each unique combination of ``table_name``
-    and ``xbrl_factoid``. E.g. for all factoids found in the
-    :ref:`core_ferc1__yearly_depreciation_by_function_sched219` table,
-    the only value observed for ``utility_type`` is ``electric`` and the values observed
-    for ``plant_status`` include: ``future``, ``in_service``, ``leased`` and ``total``.
+    each dimension column in association with each unique combination of `table_name`
+    and `xbrl_factoid`. E.g. for all factoids found in the
+    [`core_ferc1__yearly_depreciation_by_function_sched219`][] table,
+    the only value observed for `utility_type` is `electric` and the values observed
+    for `plant_status` include: `future`, `in_service`, `leased` and `total`.
 
-    We need to include the ``xbrl_factoid`` column because these dimensions can differ
-    based on the ``xbrl_factoid``. So we first rename all of the columns which
-    contain the ``xbrl_factoid`` using :func:`table_to_xbrl_factoid_name` rename
+    We need to include the `xbrl_factoid` column because these dimensions can differ
+    based on the `xbrl_factoid`. So we first rename all of the columns which
+    contain the `xbrl_factoid` using [`table_to_xbrl_factoid_name`][] rename
     dictionary. Then we concatenate all of the tables together and drop duplicates so
-    we have unique instances of observed ``table_name`` and ``xbrl_factoid`` and the
-    other dimension columns found in :func:`other_dimensions`.
+    we have unique instances of observed `table_name` and `xbrl_factoid` and the
+    other dimension columns found in [`other_dimensions`][].
     """
     table_to_xbrl_factoid_name_dict = table_to_xbrl_factoid_name()
     tbls = {
@@ -7291,8 +7237,8 @@ def unexpected_total_components(
 
     - child components that do not match with parent in non-total dimensions.
 
-      - For example, if utility_type_parent is not "total", then utility_type
-        must be the same as utility_type_parent.
+        - For example, if utility_type_parent is not "total", then utility_type
+          must be the same as utility_type_parent.
 
     - child components, that share table_name/xbrl_factoid with their parent,
       that have "total" for any dimension - these should be represented by
@@ -7355,7 +7301,7 @@ def make_xbrl_factoid_dimensions_explicit(
     dimensions: list[str],
     parent: bool = False,
 ) -> pd.DataFrame:
-    """Fill in null dimensions w/ the values observed in :func:`_core_ferc1__table_dimensions`.
+    """Fill in null dimensions w/ the values observed in [`_core_ferc1__table_dimensions`][].
 
     In the raw XBRL metadata's calculations, there is an implicit assumption that
     calculated values are aggregated within categorical columns called Axes or
@@ -7365,19 +7311,19 @@ def make_xbrl_factoid_dimensions_explicit(
 
     We have extended this calculation system to allow independent calculations to be
     specified for different values within a given dimension. For example, the
-    :ref:`core_ferc1__yearly_utility_plant_summary_sched200` table contains records with a variety of
-    different ``utility_type`` values (gas, electric, etc.). For many combinations of
-    fact and ``utility_type``, no more detailed information about the source of the data
-    is available, but for some, and only in the case of electric utilities, much more
-    detail can be found in the :ref:`core_ferc1__yearly_plant_in_service_sched204` table.
-    In order to use this additional information when it is available, we sometimes
-    explicitly specify different calculations for different values of additional
-    dimension columns.
+    [`core_ferc1__yearly_utility_plant_summary_sched200`][] table contains records with
+    a variety of different `utility_type` values (gas, electric, etc.). For many
+    combinations of fact and `utility_type`, no more detailed information about the
+    source of the data is available, but for some, and only in the case of electric
+    utilities, much more detail can be found in the
+    [`core_ferc1__yearly_plant_in_service_sched204`][] table. In order to use this
+    additional information when it is available, we sometimes explicitly specify
+    different calculations for different values of additional dimension columns.
 
-    This function uses the observed associations between ``table_name``,
-    ``xbrl_factoid`` and the other dimension columns compiled by
-    :func:`_core_ferc1__table_dimensions` to fill in missing (previously implied) dimension
-    values in the calculation components table.
+    This function uses the observed associations between `table_name`,
+    `xbrl_factoid` and the other dimension columns compiled by
+    [`_core_ferc1__table_dimensions`][] to fill in missing (previously implied)
+    dimension values in the calculation components table.
 
     This is often a broadcast merge because many tables contain many values within these
     dimension columns, so it is expected that new calculation component table will have
@@ -7385,14 +7331,15 @@ def make_xbrl_factoid_dimensions_explicit(
 
     Any dimension that was already specified in the calculation fixes will be left
     unchanged. If no value of a particular dimension has ever been observed in
-    association with a given combination of ``table_name`` and ``xbrl_factoid`` it will
+    association with a given combination of `table_name` and `xbrl_factoid` it will
     remain null.
 
     Args:
-        calculation_components: a table of calculation component records which have had
-            some manual calculation fixes applied.
+        df_w_xbrl_factoid: a table with `table_name` and `xbrl_factoid` columns whose
+            dimensions should be filled in. Typically calculation component records which
+            have had some manual calculation fixes applied.
         table_dimensions_ferc1: table with all observed values of
-            :func:`other_dimensions` for each ``table_name`` and ``xbrl_factoid``
+            [`other_dimensions`][] for each `table_name` and `xbrl_factoid`
         dimensions: list of dimension columns to check.
         parent: boolean to indicate whether or not the dimensions to be added are
             the parental dimensions or the child dimensions.
@@ -7449,8 +7396,8 @@ def assign_parent_dimensions(
     Args:
         calc_components: a table of calculation component records which have had some
             manual calculation fixes applied.
-        table_dimensions: table with all observed values of :func:`other_dimensions` for
-            each ``table_name`` and ``xbrl_factoid``.
+        table_dimensions: table with all observed values of [`other_dimensions`][] for
+            each `table_name` and `xbrl_factoid`.
         dimensions: list of dimension columns to check.
     """
     if calc_components.empty:
@@ -7528,14 +7475,14 @@ def infer_intra_factoid_totals(
 
     - parent: "total", "in_service"
 
-      - child: "gas", "in_service" WOULD match.
-      - child: "electric", "in_service" WOULD match.
-      - child: "electric", "future" WOULD NOT match.
+        - child: "gas", "in_service" WOULD match.
+        - child: "electric", "in_service" WOULD match.
+        - child: "electric", "future" WOULD NOT match.
 
     - parent: "total", "total"
 
-      - child: "gas", "in_service" WOULD match.
-      - child: "electric", "future" WOULD match.
+        - child: "gas", "in_service" WOULD match.
+        - child: "electric", "future" WOULD match.
 
     See the unit test in ferc1_test.py for more details.
 
@@ -7546,16 +7493,16 @@ def infer_intra_factoid_totals(
         calc_components: a table of calculation component records which have had some
             manual calculation fixes applied. Passed through unmodified.
         meta_w_dims: metadata table with the dimensions.
-        table_dimensions: table with all observed values of :func:`other_dimensions` for
-            each ``table_name`` and ``xbrl_factoid``.
+        table_dimensions: table with all observed values of [`other_dimensions`][] for
+            each `table_name` and `xbrl_factoid`.
         dimensions: list of dimension columns to check.
 
     Returns:
         An table associating calculation components with the parents they will be
         aggregated into. The components and the parents are each identified by
-        ``table_name``, ``xbrl_factoid``, and columns defining the additional dimensions
-        (``utility_type``, ``plant_status``, ``plant_function``). The parent columns
-        have a ``_parent`` suffix.
+        `table_name`, `xbrl_factoid`, and columns defining the additional dimensions
+        (`utility_type`, `plant_status`, `plant_function`). The parent columns
+        have a `_parent` suffix.
     """
     # grab all of the non-total and non-correction records
     child_candidates = table_dimensions[
@@ -7642,7 +7589,7 @@ def add_calculation_component_corrections(
     calculations should also have correction records. For the core (non-subdimension)
     calculations, all calculation parents require a record with a correction child.
     For the total-to-subdimension calculations, we are assuming we can identify those
-    calculations with the ``is_total_to_subdimensions_calc`` boolean column. All
+    calculations with the `is_total_to_subdimensions_calc` boolean column. All
     total-to-subdimension
 
     All calculaitons will get a correction record in the calculation components table

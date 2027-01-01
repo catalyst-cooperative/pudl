@@ -102,10 +102,10 @@ def convert_form(
         ferc_to_sqlite: Validated data configuration for converting FERC data to SQLite.
         form: FERC form number.
         datastore: Instance of a FERC XBRL datastore for retrieving data.
-        pudl_paths: ``PudlPaths`` resource.
+        pudl_paths: `PudlPaths` resource.
         batch_size: Number of XBRL filings to process in a single CPU process.
         workers: Number of CPU processes to create for processing XBRL filings.
-        loglevel: Log level to pass to ``ferc_xbrl_extractor``.
+        loglevel: Log level to pass to `ferc_xbrl_extractor`.
     """
     output_path = pudl_paths.pudl_output
     sqlite_path = pudl_paths.sqlite_path(f"{form}_xbrl")

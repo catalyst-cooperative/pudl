@@ -160,7 +160,7 @@ def _validate_crosswalk_uniqueness(crosswalk_df: pl.DataFrame) -> None:
 
     Raises:
         AssertionError: If crosswalk has multiple plant_id_eia values for a single EPA
-        identifier.
+            identifier.
     """
     logger.debug("Validating crosswalk uniqueness")
 
@@ -192,7 +192,7 @@ def transform_epacems(
     Args:
         raw_lf: LazyFrame pointing to raw EPA CEMS data.
         core_epa__assn_eia_epacamd: EPA-EIA crosswalk DataFrame.
-        core_eia__entity_plants: EIA plants DataFrame.
+        plant_utc_offset: UTC offset of each plant. See [`_load_plant_utc_offset`][].
 
     Returns:
         A single year_quarter of EPA CEMS data

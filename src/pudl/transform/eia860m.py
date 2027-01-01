@@ -25,7 +25,7 @@ def _append_puerto_rico_generators(
 
     EIA-860M reports Puerto Rico generators on their own spreadsheet tabs, which are
     extracted as separate raw assets. They are combined with the mainland pages in the
-    same way as in :func:`pudl.extract.eia860m.append_eia860m`.
+    same way as in [`pudl.extract.eia860m.append_eia860m`][].
     """
     return pd.concat(
         [generators, puerto_rico_generators],
@@ -55,7 +55,7 @@ def core_eia860m__changelog_generators(
     reported record when any new information about the generator was reported.
 
     We are not putting this table through PUDL's standard normalization process for EIA
-    tables (see :func:`pudl.transform.eia.harvest_entity_tables`). EIA-860M includes
+    tables (see [`pudl.transform.eia.harvest_entity_tables`][]). EIA-860M includes
     provisional data reported monthly so it changes frequently compared to the more
     stable annually reported EIA data. If we fed all of the EIA-860M data into the
     harvesting process, we would get failures because the records from EIA-80m are too

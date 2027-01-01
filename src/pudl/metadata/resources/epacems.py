@@ -14,7 +14,7 @@ power plant emissions from CEMS units stretching back to 1995. The CEMS dataset
 includes hourly gross load, SO2, CO2, and NOx emissions associated with a given
 emissions-unit during startup, shutdown, and instances of malfunction. An EPA CEMS
 emissions-unit or smokestack unit is not the same as an EIA unit. See
-:ref:`core_epa__assn_eia_epacamd` for details about how to connect CEMS data to
+`core_epa__assn_eia_epacamd` for details about how to connect CEMS data to
 corresponding EIA units.
 
 Only fossil-combustion units over 25 MW are required to install and use CEMS, so
@@ -80,7 +80,8 @@ The values are not directly reported to source agencies. They are derived from o
 hourly operations. These variables should be treated as an analytical estimate rather
 than as reported plant characteristics.
 
-For methodological details, see :doc:`/methodology/operational_characteristics`.
+For methodological details, see [Generator Operational
+Characteristics](https://docs.catalyst.coop/pudl/en/latest/methodology/operational_characteristics.html).
 """,
         },
         "schema": {
@@ -106,10 +107,10 @@ For methodological details, see :doc:`/methodology/operational_characteristics`.
         "etl_group": "epacems",
     },
 }
-"""EPA CEMS resource attributes by PUDL identifier (``resource.name``).
+"""EPA CEMS resource attributes by PUDL identifier (`resource.name`).
 
 Keys are in alphabetical order.
 
-See :func:`pudl.metadata.helpers.build_foreign_keys` for the expected format of
-``foreign_key_rules``.
+See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
+`foreign_key_rules`.
 """

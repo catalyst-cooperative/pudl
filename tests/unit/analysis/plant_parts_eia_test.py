@@ -58,8 +58,8 @@ def test_plant_ag():
 def test_plant_ag_does_not_double_count_jointly_owned_generators():
     """The "total" records count each generator once, however many owners it has.
 
-    The owner-describing columns (``utility_id_eia``, ``utility_id_pudl`` and
-    ``utility_name_eia``) differ between the ownership records of a jointly owned
+    The owner-describing columns (`utility_id_eia`, `utility_id_pudl` and
+    `utility_name_eia`) differ between the ownership records of a jointly owned
     generator, so they can't be relied on to collapse a generator's "total" records
     into one before aggregating.
     See https://github.com/catalyst-cooperative/pudl/issues/5651
@@ -487,8 +487,8 @@ def test_scale_by_ownership():
 def test_scale_by_ownership_swaps_owner_utility_columns():
     """Owner records get the owner's utility_id_pudl and utility_name_eia.
 
-    When the generators table carries the operator's ``utility_id_pudl`` and
-    ``utility_name_eia`` and the denormalized ownership table reports the
+    When the generators table carries the operator's `utility_id_pudl` and
+    `utility_name_eia` and the denormalized ownership table reports the
     owner's equivalents, each owner record should describe the owner, not the
     operator. See https://github.com/catalyst-cooperative/pudl/issues/5430
     """
@@ -582,11 +582,11 @@ def test_scale_by_ownership_swaps_owner_utility_columns():
 def test_label_operator_utility_survives_ownership_scaling():
     """The operator's IDs and name are preserved when ownership swaps in the owner's IDs.
 
-    ``label_operator_utility`` stashes the operator's ``utility_id_eia``,
-    ``utility_id_pudl`` and ``utility_name_eia`` before :func:`pudl.helpers.scale_by_ownership` overwrites
-    those columns with the owner's IDs, so every record ends up describing both
-    the owner and the operator of the generator.
-    See https://github.com/catalyst-cooperative/pudl/issues/5550
+    `label_operator_utility` stashes the operator's `utility_id_eia`,
+    `utility_id_pudl` and `utility_name_eia` before `pudl.helpers.scale_by_ownership`
+    overwrites those columns with the owner's IDs, so every record ends up describing
+    both the owner and the operator of the generator. See
+    https://github.com/catalyst-cooperative/pudl/issues/5550
     """
     # Generator "a" is jointly owned by its operator (utility 3) and utility 4.
     # Generator "b" doesn't show up in the ownership table, so its operator is
@@ -944,9 +944,9 @@ def test_one_to_many(test_dir):
 
 
 def test_add_record_id_null_utility():
-    """Records with a null utility_id_eia still get a non-null, unique record ID ending in ``null``.
+    """Records with a null utility_id_eia still get a non-null, unique record ID ending in `null`.
 
-    pandas 3's ``astype(str)`` turns nulls into ``NaN``, which would propagate through
+    pandas 3's `astype(str)` turns nulls into `NaN`, which would propagate through
     the string concatenation and null out the entire record ID.
     """
     part_df = pd.DataFrame(

@@ -1,6 +1,7 @@
 """Module to perform data cleaning functions on EIA861 data tables.
 
 All transformations include:
+
 - Replace . values with NA.
 """
 
@@ -306,7 +307,7 @@ def _pre_process(df: pd.DataFrame, idx_cols: list[str]) -> pd.DataFrame:
     """Pre-processing applied to all EIA-861 dataframes.
 
     * Standardize common NA values found in EIA spreadsheets.
-    * Drop the ``early_release`` column, which only contains non-null values when the
+    * Drop the `early_release` column, which only contains non-null values when the
       data is an early release, and we extract this information from the filenames, as
       it's uniform across the whole dataset.
     * Convert report_year column to report_date.
@@ -343,14 +344,14 @@ def add_backfilled_ba_code_column(df, by_cols: list[str]) -> pd.DataFrame:
     """Make a backfilled Balancing Authority Code column based on codes in later years.
 
     Args:
-        df: table with columns: ``balancing_authority_code_eia``, ``report_date`` and
-            all ``by_cols``
-        by_cols: list of columns to use as ``by`` argument in :meth:`pd.groupby`
+        df: table with columns: `balancing_authority_code_eia`, `report_date` and
+            all `by_cols`
+        by_cols: list of columns to use as `by` argument in [`pandas.DataFrame.groupby`][]
 
 
     Returns:
-        pandas.DataFrame: An altered version of ``df`` with an additional column
-        ``balancing_authority_code_eia_bfilled``
+        pandas.DataFrame: An altered version of `df` with an additional column
+        `balancing_authority_code_eia_bfilled`
     """
     start_len = len(df)
     start_nas = len(df.loc[df.balancing_authority_code_eia.isnull()])
@@ -479,18 +480,18 @@ def _tidy_class_dfs(
         df_name: A string describing the dataframe, for logging.
         idx_cols: The index (primary key) columns of the input dataframe. They must
             identify unique records in the input data.
-        class_list: List of values which will ultimately be found in the ``class_type``
+        class_list: List of values which will ultimately be found in the `class_type`
             column, and which should initially be found as suffixes on the names of the
             columns to be reshaped.
         class_type: The name of the categorical column produced by the reshaping.
         keep_totals: If True, retain total values which are the sum of all the
             categories. If False (the default) these duplicative rows are dropped. In
-            either case the totals are checked using :func:`_compare_totals` and logging
+            either case the totals are checked using [`_compare_totals`][] and logging
             output is generated at the DEBUG level.
 
     Returns:
         A tuple of a tidier long-form version of the input dataframe, and the primary
-        key columns of that dataframe (``idx_cols`` plus ``class_type``).
+        key columns of that dataframe (`idx_cols` plus `class_type`).
     """
     # Replace NA values in the BA code column with "UNK"
     logger.debug(f"Cleaning {df_name} table index columns so we can tidy data.")
@@ -801,9 +802,9 @@ _YN_TO_BOOL = {
 def _make_yn_bool(col: pd.Series) -> pd.Series:
     """Turn Y/N reporting in a series into nullable booleans.
 
-    Codes are matched case-insensitively. ``Y`` and ``X`` (a checked box) are ``True``
-    and ``N`` is ``False``. Existing booleans are kept and nulls stay null. To convert
-    a dataframe, use ``df.apply(_make_yn_bool)``.
+    Codes are matched case-insensitively. `Y` and `X` (a checked box) are `True`
+    and `N` is `False`. Existing booleans are kept and nulls stay null. To convert
+    a dataframe, use `df.apply(_make_yn_bool)`.
 
     Raises:
         AssertionError: if there are non-null values that are not Y, X, N or a boolean.
@@ -823,11 +824,11 @@ def _thousand_to_one(df_object):
 
 
 def _harvest_associations(dfs: list[pd.DataFrame], cols: list[str]) -> pd.DataFrame:
-    """Compile all unique, non-null combinations of values ``cols`` within ``dfs``.
+    """Compile all unique, non-null combinations of values `cols` within `dfs`.
 
-    Find all unique, non-null combinations of the columns ``cols`` in the dataframes
-    ``dfs`` within records that are selected by ``query``. All of ``cols`` must be
-    present in each of the ``dfs``.
+    Find all unique, non-null combinations of the columns `cols` in the dataframes
+    `dfs` within records that are selected by `query`. All of `cols` must be
+    present in each of the `dfs`.
 
     Args:
         dfs: DataFrames to search for unique combinations of values.
@@ -838,7 +839,7 @@ def _harvest_associations(dfs: list[pd.DataFrame], cols: list[str]) -> pd.DataFr
 
     Returns:
         A dataframe containing all the unique, non-null combinations of values found in
-        ``cols``.
+        `cols`.
     """
     assn = pd.DataFrame()
     for df in dfs:
@@ -859,9 +860,9 @@ def _harvest_associations(dfs: list[pd.DataFrame], cols: list[str]) -> pd.DataFr
 def _is_numeric_valued(col: pd.Series) -> bool:
     """Whether a column holds numbers (or nothing but nulls), whatever its dtype.
 
-    The raw EIA-861 spreadsheets mark missing values with placeholders like ``"."``, so
-    columns of numbers are often read as ``object``. Pandas 2 happened to downcast many
-    of them to ``float64`` when the placeholders were replaced, but pandas 3 does not, so
+    The raw EIA-861 spreadsheets mark missing values with placeholders like `"."`, so
+    columns of numbers are often read as `object`. Pandas 2 happened to downcast many
+    of them to `float64` when the placeholders were replaced, but pandas 3 does not, so
     the dtype alone can't be trusted to say whether a column should be summed.
     Booleans (numpy and nullable) are not numeric.
     """
@@ -880,7 +881,7 @@ def _is_numeric_valued(col: pd.Series) -> bool:
 def _combine_88888_values(df: pd.DataFrame, idx_cols: list[str]) -> pd.DataFrame:
     """Combine the data associated with 88888 utility_id_values.
 
-    This function sums the numeric columns (see :func:`_is_numeric_valued`) of rows with
+    This function sums the numeric columns (see [`_is_numeric_valued`][]) of rows with
     a utility_id_eia of 88888 into a single row per primary key. Null values are treated
     as compatible with non-null values: they are ignored when summing numeric columns
     (a column that is null in every row of a group stays null rather than becoming
@@ -892,7 +893,7 @@ def _combine_88888_values(df: pd.DataFrame, idx_cols: list[str]) -> pd.DataFrame
     its numeric values are not summed. This results in a small loss of data, but is
     necessary to ensure that the primary key remains unique.
 
-    There's a similar de-duplication process happening in the ``_tidy_class_dfs``
+    There's a similar de-duplication process happening in the `_tidy_class_dfs`
     function, but the procedure for 88888 has been abstracted out here to avoid
     confusion and the ability to treat these cases differently. The 88888 utility_id_eia
     values are known withholdings whereas the duplicate primary key rows are unknown
@@ -2546,10 +2547,10 @@ def core_eia861__assn_balancing_authority(
     core_eia861__yearly_sales and other data tables.
 
     For the years from 2013 onward, there's explicit BA-Util-State information in the
-    data tables (e.g. :ref:`core_eia861__yearly_sales`). These observed associations can be compiled
-    to give us a picture of which BA-Util-State associations exist. However, we need to
-    merge in the balancing authority IDs since the data tables only contain the
-    balancing authority codes.
+    data tables (e.g. [`core_eia861__yearly_sales`][]). These observed associations can
+    be compiled to give us a picture of which BA-Util-State associations exist. However,
+    we need to merge in the balancing authority IDs since the data tables only contain
+    the balancing authority codes.
 
     Args:
         dfs: A dictionary of transformed EIA 861 dataframes. This must include any
@@ -2560,7 +2561,7 @@ def core_eia861__assn_balancing_authority(
     Returns:
         An association table describing the annual linkages between balancing
         authorities, states, and utilities. Becomes
-        :ref:`core_eia861__assn_balancing_authority`.
+        [`core_eia861__assn_balancing_authority`][].
     """
     # The dataframes from which to compile BA-Util-State associations
     ba_eia861 = dfs.pop("_core_eia861__balancing_authority")
@@ -2636,23 +2637,25 @@ def core_eia861__yearly_balancing_authority(
 ) -> pd.DataFrame:
     """Finish the normalization of the core_eia861__yearly_balancing_authority table.
 
-    The :ref:`core_eia861__assn_balancing_authority` table depends on information that is only
-    available in the UN-normalized form of the :ref:`core_eia861__yearly_balancing_authority` table,
-    and also on having access to a bunch of transformed data tables, so it can compile
-    the observed combinations of report dates, balancing authorities, states, and
-    utilities.  This means that we have to hold off on the final normalization of the
-    :ref:`core_eia861__yearly_balancing_authority` table until the rest of the transform process is
-    over.
+    The [`core_eia861__assn_balancing_authority`][] table depends on information that is
+    only available in the UN-normalized form of the
+    [`core_eia861__yearly_balancing_authority`][] table, and also on having access to a
+    bunch of transformed data tables, so it can compile the observed combinations of
+    report dates, balancing authorities, states, and utilities.  This means that we have
+    to hold off on the final normalization of the
+    [`core_eia861__yearly_balancing_authority`][] table until the rest of the transform
+    process is over.
 
     Args:
         _core_eia861__balancing_authority: A cleaned up version of the originally
             reported balancing authority table.
 
     Returns:
-        The final, normalized version of the :ref:`core_eia861__yearly_balancing_authority` table,
-        linking together balancing authorities and utility IDs by year, but without
-        information about what states they were operating in (which is captured in
-        :ref:`core_eia861__assn_balancing_authority`).
+        The final, normalized version of the
+        [`core_eia861__yearly_balancing_authority`][] table, linking together balancing
+        authorities and utility IDs by year, but without information about what states
+        they were operating in (which is captured in
+        [`core_eia861__assn_balancing_authority`][]).
     """
     logger.info("Completing normalization of core_eia861__yearly_balancing_authority.")
     ba_eia861_normed = _core_eia861__balancing_authority.loc[

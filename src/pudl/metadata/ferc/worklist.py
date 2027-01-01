@@ -1,6 +1,6 @@
 """List the FERC schedules whose hand-written text needs review, and check the edits.
 
-The titles and descriptions in ``package_data/fercN/schedule_text.json`` are written by a
+The titles and descriptions in `package_data/fercN/schedule_text.json` are written by a
 person or an LLM, so rewriting them without a reason buries the real changes in noise.
 A schedule is on the worklist only if something its text describes has changed since a
 base commit:
@@ -39,7 +39,7 @@ from pudl.metadata.ferc.schedules import (
 PACKAGE_DATA = Path("src/pudl/package_data")
 BLANK_FORMS = Path("docs/data_sources")
 WRITTEN_FIELDS = ("title", "description")
-"""Fields of ``schedule_text.json`` that are prose, and so must not change at random."""
+"""Fields of `schedule_text.json` that are prose, and so must not change at random."""
 HEADER_CELLS = {
     "name of respondent",
     "this report is",
@@ -50,17 +50,17 @@ HEADER_CELLS = {
     "end of",
     "resubmission date mo da yr",
 }
-"""Cells of the header on every page, as :func:`form_lines` returns them."""
+"""Cells of the header on every page, as [`form_lines`][] returns them."""
 MAX_LISTED = 8
 """The longest list of accounts, or change of wording in words, to print in full."""
 
 Worklist = dict[tuple[str, str], list[str]]
-"""Map of (form, key in ``schedule_text.json``) to the reasons to review its text."""
+"""Map of (form, key in `schedule_text.json`) to the reasons to review its text."""
 
 
 @contextmanager
 def checkout_base(base: str, repo: Path) -> Generator[Path]:
-    """Extract the FERC metadata and blank forms as of the commit ``base`` branched from.
+    """Extract the FERC metadata and blank forms as of the commit `base` branched from.
 
     Yields a temporary directory laid out like the repository.
     """
@@ -90,7 +90,7 @@ def load(repo: Path, form: str, kind: str) -> dict:
 
 
 def form_text(repo: Path, form: str) -> dict[str, str]:
-    """Map each key of ``schedule_text.json`` to its text in the current blank forms."""
+    """Map each key of `schedule_text.json` to its text in the current blank forms."""
     try:
         paths = blank_forms(repo, form)
     except FileNotFoundError:
@@ -111,7 +111,7 @@ def form_text(repo: Path, form: str) -> dict[str, str]:
 def form_lines(text: str) -> list[str]:
     """Split a page's text into lines to compare, without what changes in every edition.
 
-    Drops the page header and footer (``FERC FORM No. | (REV. 12-05) | Page | 204``),
+    Drops the page header and footer (`FERC FORM No. | (REV. 12-05) | Page | 204`),
     cells that hold only a number, a date or an XBRL element name, punctuation and case.
     Accounts in cells of their own are compared separately, after they are compiled.
     """
@@ -129,7 +129,7 @@ def form_lines(text: str) -> list[str]:
 
 
 def text_key(form: str, record: dict) -> str:
-    """Return the ``schedule_text.json`` key of a record in ``schedules.json``."""
+    """Return the `schedule_text.json` key of a record in `schedules.json`."""
     if form == "714":
         match = re.match(r"Part (\w+) - Schedule (\d+)", record["schedule"] or "")
         return f"{roman_to_int(match[1]):02d}_{match[2]}" if match else "01_0"
@@ -137,7 +137,7 @@ def text_key(form: str, record: dict) -> str:
 
 
 def compiled(repo: Path, form: str) -> dict[str, dict]:
-    """Return a form's compiled schedules by ``schedule_text.json`` key."""
+    """Return a form's compiled schedules by `schedule_text.json` key."""
     records = load(repo, form, "schedules").get("schedules", [])
     return {text_key(form, record): record for record in records}
 
@@ -206,7 +206,7 @@ def account_changes(
 ) -> list[str]:
     """Describe the accounts a schedule gained and lost, by the form that defines them.
 
-    A long list is cut to its first and last accounts, unless ``in_full`` is set.
+    A long list is cut to its first and last accounts, unless `in_full` is set.
     """
     changes = []
     for verb, pairs in (("added", after - before), ("removed", before - after)):
@@ -253,7 +253,7 @@ def build_worklist(
 ) -> Worklist:
     """List the schedules whose text needs review, comparing two repository trees.
 
-    ``in_full`` gives every account a schedule gained or lost, however many there are.
+    `in_full` gives every account a schedule gained or lost, however many there are.
     """
     worklist: Worklist = {}
     old_titles, new_titles = account_titles(old), account_titles(new)
@@ -312,9 +312,9 @@ def form_diffs(old: Path, new: Path, form: str, keys: list[str]) -> dict[str, st
 
 
 def describe_diffs(old: Path, new: Path, which: str, worklist: Worklist) -> str:
-    """Give the reasons and the diff for each schedule that ``which`` selects.
+    """Give the reasons and the diff for each schedule that `which` selects.
 
-    ``which`` is a schedule (``1:204``), a form (``1``) or ``all``. The last two select
+    `which` is a schedule (`1:204`), a form (`1`) or `all`. The last two select
     only schedules on the worklist.
     """
     form, _, key = which.partition(":")

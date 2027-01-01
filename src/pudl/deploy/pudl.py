@@ -51,16 +51,16 @@ class DeploymentPlan(BaseModel):
 
     This is the single source of truth both for what a deployment actually does --
     every other piece of code (path suffixes, which stages run) derives from a
-    ``DeploymentPlan`` instead of independently re-deriving the same rules -- and for
-    which ``git_tag``/``environment`` combinations are valid in the first place.
+    `DeploymentPlan` instead of independently re-deriving the same rules -- and for
+    which `git_tag`/`environment` combinations are valid in the first place.
 
-    ``deploy_type`` is derived from ``git_tag`` (see ``get_deployment_type_from_tag``)
+    `deploy_type` is derived from `git_tag` (see `get_deployment_type_from_tag`)
     rather than accepted as a separate input, so a plan can never be constructed with
-    a ``deploy_type`` that doesn't match its own ``git_tag``.
+    a `deploy_type` that doesn't match its own `git_tag`.
 
-    This intentionally only validates what's knowable from ``git_tag`` and
-    ``environment`` alone -- e.g. it does NOT check that a nightly/stable tag is
-    actually reachable from ``main``, since that requires a git checkout the deploy
+    This intentionally only validates what's knowable from `git_tag` and
+    `environment` alone -- e.g. it does NOT check that a nightly/stable tag is
+    actually reachable from `main`, since that requires a git checkout the deploy
     container doesn't have (that check lives in the GHA workflow instead).
     """
 
@@ -68,15 +68,15 @@ class DeploymentPlan(BaseModel):
 
     git_tag: str
     environment: Literal["staging", "production"]
-    # Overrides for the cloud storage upload targets. ``None`` means "use the default
-    # for this deploy type" (see ``upload_to_gcs``/``upload_to_s3``); an explicit bool
+    # Overrides for the cloud storage upload targets. `None` means "use the default
+    # for this deploy type" (see `upload_to_gcs`/`upload_to_s3`); an explicit bool
     # forces the target on or off regardless of the deploy type default.
     deploy_to_gcs: bool | None = None
     deploy_to_s3: bool | None = None
 
     @property
     def deploy_type(self) -> DeploymentType:
-        """The deploy type implied by ``git_tag``'s shape."""
+        """The deploy type implied by `git_tag`'s shape."""
         return get_deployment_type_from_tag(self.git_tag)
 
     @model_validator(mode="after")
@@ -103,7 +103,7 @@ class DeploymentPlan(BaseModel):
     def upload_to_gcs(self) -> bool:
         """Whether this deployment uploads outputs to GCS.
 
-        Defaults to ``True`` for every deploy type -- GCS has no egress fees and is
+        Defaults to `True` for every deploy type -- GCS has no egress fees and is
         the primary distribution target -- but a build can still explicitly opt out
         (e.g. an S3-only test).
         """
@@ -113,8 +113,8 @@ class DeploymentPlan(BaseModel):
     def upload_to_s3(self) -> bool:
         """Whether this deployment uploads outputs to S3.
 
-        Nightly and stable deploys default to ``True``. Branch builds default to
-        ``False``: S3 egress costs more than a full ETL run, and the nightly build
+        Nightly and stable deploys default to `True`. Branch builds default to
+        `False`: S3 egress costs more than a full ETL run, and the nightly build
         exercises the real S3 deployment every night anyway. A branch build can
         still opt in explicitly when that's the thing being tested.
         """
@@ -165,7 +165,7 @@ class DeploymentPlan(BaseModel):
     def immutable_suffixes(self) -> frozenset[str]:
         """Path suffixes that are permanent and must never be cleared before upload.
 
-        This is also the only path that's protected by ``gcs_temporary_hold``.
+        This is also the only path that's protected by `gcs_temporary_hold`.
         """
         return frozenset({self.git_tag}) if self.gcs_temporary_hold else frozenset()
 
@@ -188,7 +188,7 @@ class DeploymentPlan(BaseModel):
 def _zip_parquet_files(parquet_path: Path, output_path: Path) -> None:
     """Create a zipfile containing parquet files and an associated datapackage JSON file.
 
-    ``parquet_path`` should contain a set of parquet files and exactly one datapackage
+    `parquet_path` should contain a set of parquet files and exactly one datapackage
     JSON file that describes those parquet files.
 
     Args:
@@ -220,7 +220,7 @@ def _compress_sqlite_file(sqlite_file: Path) -> None:
     """Compress a SQLite database into a zip file and remove the original.
 
     Safe to call concurrently across different files -- each call only touches
-    its own independent ``ZipFile`` and path.
+    its own independent `ZipFile` and path.
     """
     logger.info(f"Compressing {sqlite_file.name}")
     zip_path = sqlite_file.parent / f"{sqlite_file.name}.zip"
@@ -244,7 +244,7 @@ def _write_ferc_metadata(local_path: Path) -> None:
 def download_build_outputs(local_path: Path, build_path: UPath) -> None:
     """Download raw ETL build outputs from builds.catalyst.coop to local disk.
 
-    Split out from ``prepare_outputs_for_distribution`` so the network-bound
+    Split out from `prepare_outputs_for_distribution` so the network-bound
     download and the CPU-bound preparation work (zipping, compression) can be
     timed and reported as separate deploy stages.
 
@@ -261,6 +261,7 @@ def prepare_outputs_for_distribution(local_path: Path, build_path: UPath) -> Non
     """Prepare already-downloaded ETL outputs for distribution.
 
     Takes raw ETL output structure and produces distribution-ready outputs:
+
     - Moves parquet files from parquet/ subdirectory to root
     - Copies the compiled FERC accounts and schedules JSON files to root
     - Writes the JSON Schemas that describe those files to root
@@ -274,7 +275,7 @@ def prepare_outputs_for_distribution(local_path: Path, build_path: UPath) -> Non
 
     Args:
         local_path: Path on local filesystem containing raw outputs downloaded by
-            ``download_build_outputs``, which this prepares for distribution in place.
+            `download_build_outputs`, which this prepares for distribution in place.
         build_path: Remote path the raw build outputs came from -- only used here to
             derive the build ID for the provenance marker file.
     """
@@ -367,9 +368,9 @@ def clear_deployment_path(fs, path: str) -> None:
     """Empty a cloud storage prefix before writing fresh deployment outputs.
 
     Cloud storage (GCS, S3) uses virtual prefixes rather than real directories, so we
-    use ``fs.rm(path, recursive=True)`` instead of ``rmdir()``, which would raise
-    ``NotADirectoryError`` -- the same pattern used for FERC EQR staging cleanup in
-    ``pudl.dagster.assets.deploy.ferceqr``.
+    use `fs.rm(path, recursive=True)` instead of `rmdir()`, which would raise
+    `NotADirectoryError` -- the same pattern used for FERC EQR staging cleanup in
+    `pudl.dagster.assets.deploy.ferceqr`.
     """
     if fs.exists(path):
         fs.rm(path, recursive=True)
@@ -378,7 +379,7 @@ def clear_deployment_path(fs, path: str) -> None:
 def _upload_to_path(fs, path: str, source_dir: Path, clear_first: bool) -> None:
     """Clear (if requested) and upload all outputs to one destination path.
 
-    Safe to call concurrently for different ``(fs, path)`` combinations -- gcsfs
+    Safe to call concurrently for different `(fs, path)` combinations -- gcsfs
     and s3fs are both designed to support concurrent use from multiple threads,
     and each call here only touches its own independent bucket/path.
     """
@@ -400,7 +401,7 @@ def _assert_permanent_paths_are_empty(
     """Refuse to deploy to a permanent, version-tagged path that already has content.
 
     Rolling paths (nightly/stable/eel-hole) are cleared before every upload, but a
-    permanent path like ``gs://pudl.catalyst.coop/v2026.7.0/`` deliberately never is
+    permanent path like `gs://pudl.catalyst.coop/v2026.7.0/` deliberately never is
     -- it's meant to be written exactly once. If it already has content, deploying
     again would silently mix old and new files instead of cleanly replacing them,
     which almost always means the same version tag is being deployed a second time.
@@ -438,9 +439,9 @@ def upload_outputs(
     suffixes. Each enabled destination gets every suffix uploaded to
     gs://pudl.catalyst.coop/{suffix}/ and/or s3://pudl.catalyst.coop/{suffix}/. Any
     existing objects at a suffix are removed first, unless that suffix is listed in
-    ``immutable_suffixes`` -- a permanent, hold-protected versioned release path is
+    `immutable_suffixes` -- a permanent, hold-protected versioned release path is
     never cleared, and instead must not exist at all yet (see
-    ``_assert_permanent_paths_are_empty``).
+    `_assert_permanent_paths_are_empty`).
 
     Each (suffix, destination) pair is uploaded concurrently: GCS and S3 are separate
     network destinations, and this is I/O-bound work that releases the GIL.
@@ -456,7 +457,7 @@ def upload_outputs(
             because its egress fees are large and the nightly build tests it anyway.
 
     Raises:
-        ValueError: If neither ``upload_to_gcs`` nor ``upload_to_s3`` is enabled.
+        ValueError: If neither `upload_to_gcs` nor `upload_to_s3` is enabled.
         RuntimeError: If a permanent, immutable path already has content.
     """
     logger.info("Uploading outputs to cloud storage")
@@ -610,16 +611,16 @@ def set_gcs_temporary_hold(gcs_path: str, billing_project: str = "") -> None:
     Args:
         gcs_path: GCS path to objects (e.g., "gs://pudl.catalyst.coop/v2025.2.3/").
         billing_project: which project to bill for Requester Pays access to this
-            bucket. If not given, falls back to whatever ``storage.Client()``
-            resolves via Application Default Credentials -- the ``GOOGLE_CLOUD_
-            PROJECT``/``GCLOUD_PROJECT`` env vars, a service account key file's
-            embedded project, the active ``gcloud config set project``, or GCE/
+            bucket. If not given, falls back to whatever `storage.Client()`
+            resolves via Application Default Credentials -- the `GOOGLE_CLOUD_
+            PROJECT`/`GCLOUD_PROJECT` env vars, a service account key file's
+            embedded project, the active `gcloud config set project`, or GCE/
             Cloud Run instance metadata, in that order. That's the same
-            resolution the ``gcloud`` CLI itself uses, so e.g. a local dev shell
-            with a configured ``gcloud`` project needs no explicit argument.
+            resolution the `gcloud` CLI itself uses, so e.g. a local dev shell
+            with a configured `gcloud` project needs no explicit argument.
 
     Raises:
-        RuntimeError: If no objects are found at ``gcs_path`` or a post-hold
+        RuntimeError: If no objects are found at `gcs_path` or a post-hold
             sweep finds objects still missing the hold.
     """
     logger.info(f"Setting temporary hold on {gcs_path}")
@@ -725,7 +726,7 @@ def get_deployment_type_from_tag(git_tag: str) -> DeploymentType:
 
 @dataclass(frozen=True)
 class ResolvedBuild:
-    """Everything ``pudl_deploy``'s ``main()`` needs after resolving a deployment."""
+    """Everything `pudl_deploy`'s `main()` needs after resolving a deployment."""
 
     plan: DeploymentPlan
     build_path: UPath
@@ -742,7 +743,7 @@ def resolve_build(
 ) -> ResolvedBuild:
     """Resolve the deployment plan, locate the build, and set up local logging.
 
-    Raises if ``git_tag`` doesn't look like a nightly/stable/branch tag, if a
+    Raises if `git_tag` doesn't look like a nightly/stable/branch tag, if a
     branch tag is being deployed to production, if no successful build exists
     for the tag yet, or if both cloud storage upload targets are disabled.
     """
@@ -785,11 +786,11 @@ class DeployStage(Enum):
     """The fixed set of tracked deployment stages.
 
     Members are declared in the order they should appear in the Zulip notification
-    table, and ``DeployStage`` iteration preserves that order -- so this is the
+    table, and `DeployStage` iteration preserves that order -- so this is the
     single source of truth for both the valid stage identifiers (used as dict keys
-    and passed to ``run_stage``) and their display order, rather than an
+    and passed to `run_stage`) and their display order, rather than an
     unconstrained string that's only coincidentally consistent
-    between call sites. ``.value`` gives the human-readable name shown in messages.
+    between call sites. `.value` gives the human-readable name shown in messages.
     """
 
     RESOLVE_BUILD = "Resolve build"
@@ -829,16 +830,16 @@ def run_stage[T](
     fail_hard: bool = True,
     **kwargs,
 ) -> T | None:
-    """Run a deploy stage, recording its status and duration in ``stage_results``.
+    """Run a deploy stage, recording its status and duration in `stage_results`.
 
-    If ``stage_fn`` raises and ``fail_hard`` is True (the default), the exception
+    If `stage_fn` raises and `fail_hard` is True (the default), the exception
     propagates to the caller after the stage is recorded as failed. Pass
-    ``fail_hard=False`` for stages that shouldn't block their siblings -- e.g. a
+    `fail_hard=False` for stages that shouldn't block their siblings -- e.g. a
     failed Zenodo release shouldn't prevent the GCS temporary hold from being
     attempted -- in which case the failure is logged instead of raised.
 
-    Returns whatever ``stage_fn`` returns (``None`` if it failed with
-    ``fail_hard=False``), so stages that produce a result -- e.g. ``resolve_build``
+    Returns whatever `stage_fn` returns (`None` if it failed with
+    `fail_hard=False`), so stages that produce a result -- e.g. `resolve_build`
     -- can be run through the same tracking/reporting machinery as side-effect-only
     stages.
     """
@@ -860,7 +861,7 @@ def run_stage[T](
 
 
 def format_stage_duration(elapsed_seconds: float) -> str:
-    """Format a duration in seconds as ``HH:MM:SS``."""
+    """Format a duration in seconds as `HH:MM:SS`."""
     elapsed_seconds = int(elapsed_seconds)
     hours, remainder = divmod(elapsed_seconds, 3600)
     minutes, seconds = divmod(remainder, 60)
@@ -883,8 +884,8 @@ def build_deploy_logfile_links(
 ) -> str:
     """Build markdown links for reviewing a deployment's logs and outputs.
 
-    Mirrors the "Review PUDL Build Logs" section ``pudl_batch.sh`` appends to the
-    nightly build's own Zulip notification (see ``pudl_logfile_links``).
+    Mirrors the "Review PUDL Build Logs" section `pudl_batch.sh` appends to the
+    nightly build's own Zulip notification (see `pudl_logfile_links`).
 
     Args:
         build_id: The build directory name under gs://builds.catalyst.coop.

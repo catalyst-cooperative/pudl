@@ -39,12 +39,12 @@ def zenodo_client(mocker):
 
 
 def _fake_response(status_code: int, payload: dict | None = None) -> SimpleNamespace:
-    """Lightweight stand-in for ``requests.Response``.
+    """Lightweight stand-in for `requests.Response`.
 
-    Many tests only need deterministic ``status_code`` and ``json()`` accessors.  Using
-    ``SimpleNamespace`` keeps the fixture simple and avoids the internal state a real
-    ``requests.Response`` expects. When a genuine response object is required (e.g.,
-    attaching one to ``requests.HTTPError``) the ``_requests_response`` helper above is
+    Many tests only need deterministic `status_code` and `json()` accessors.  Using
+    `SimpleNamespace` keeps the fixture simple and avoids the internal state a real
+    `requests.Response` expects. When a genuine response object is required (e.g.,
+    attaching one to `requests.HTTPError`) the `_requests_response` helper above is
     used instead.
     """
 
@@ -119,10 +119,10 @@ def test_retry_request_raises_on_non_retryable_status_codes(
 def test_retry_request_errors_after_max_retries(mocker, zenodo_client):
     """Confirm retry_request raises once repeated 502 responses hit max_tries.
 
-    The ``ZenodoCode`` class we're testing here raises its own ``HTTPError`` when a
-    non-success status is returned, so we can use ``return_value=_fake_response(502)``
-    to keep the mock simpler. We don't need a ``side_effect`` or a real
-    ``requests.Response`` object.
+    The `ZenodoCode` class we're testing here raises its own `HTTPError` when a
+    non-success status is returned, so we can use `return_value=_fake_response(502)`
+    to keep the mock simpler. We don't need a `side_effect` or a real
+    `requests.Response` object.
     """
 
     mock_request = mocker.patch(
@@ -142,8 +142,8 @@ def test_retry_request_errors_after_max_retries(mocker, zenodo_client):
 def test_create_bucket_file_reopens_stream(mocker, zenodo_client, tmp_path):
     """Ensure create_bucket_file re-reads the payload for each retry.
 
-    The ``calls`` list captures the bytes returned by ``data.read()`` inside the fake
-    ``requests.request`` implementation; observing identical payloads for each entry
+    The `calls` list captures the bytes returned by `data.read()` inside the fake
+    `requests.request` implementation; observing identical payloads for each entry
     proves the file handle was reopened (and therefore rewound) before every upload
     attempt.
     """
@@ -235,7 +235,7 @@ def test_get_existing_draft_does_not_touch_files(mocker, zenodo_client):
 def test_main_requires_source_dir_unless_metadata_only(mocker):
     """--source-dir should be required, except when --metadata-only is set.
 
-    ``send_zulip_message`` is mocked defensively: this UsageError currently fires
+    `send_zulip_message` is mocked defensively: this UsageError currently fires
     before main() reaches the Zulip-notification code, but mocking it here too means
     a future reordering can't silently turn this into a live-notification-sending
     test.
@@ -259,15 +259,15 @@ def test_main_ignores_source_dir_when_metadata_only(mocker):
     workflow) that would otherwise need extra branching to avoid ever passing
     --source-dir alongside --metadata-only.
 
-    Asserts on a mocked ``logger.warning`` call rather than using ``caplog``: caplog
+    Asserts on a mocked `logger.warning` call rather than using `caplog`: caplog
     depends on logging propagation/handler setup that isn't consistent between
-    invocations (e.g. it's unreliable under ``pytest-unit``'s
-    ``--doctest-modules src/pudl``, which imports every module -- including this
-    one's module-level ``coloredlogs.install()`` -- before tests run), so asserting
+    invocations (e.g. it's unreliable under `pytest-unit`'s
+    `--doctest-modules src/pudl`, which imports every module -- including this
+    one's module-level `coloredlogs.install()` -- before tests run), so asserting
     directly on the mock is the more robust check.
 
-    Doesn't assert an exact call count: main()'s ``finally`` block also logs a
-    warning whenever ``ZULIP_API_KEY`` happens to be unset in the environment, so the
+    Doesn't assert an exact call count: main()'s `finally` block also logs a
+    warning whenever `ZULIP_API_KEY` happens to be unset in the environment, so the
     real call count depends on ambient state outside this test's control (e.g. it
     differs between local dev machines with that key set and CI without it).
     """
@@ -305,8 +305,8 @@ def test_main_checks_git_tag_only_for_production_unless_skipped(mocker):
     production. In both cases we stop the run right after the check (via a mocked
     get_existing_draft) since we don't want to actually hit any Zenodo API here.
 
-    ``send_zulip_message`` is mocked too: main()'s ``finally`` block sends a real
-    Zulip notification whenever ``ZULIP_API_KEY`` is set in the environment, and this
+    `send_zulip_message` is mocked too: main()'s `finally` block sends a real
+    Zulip notification whenever `ZULIP_API_KEY` is set in the environment, and this
     test intentionally makes every invoke() call fail (via the mocked
     get_existing_draft), which would otherwise fire a live notification if a
     developer happens to have that key set locally.
@@ -351,7 +351,7 @@ def test_main_checks_git_tag_only_for_production_unless_skipped(mocker):
 
 
 def _deposition_payload(*, submitted: bool) -> dict:
-    """A minimal but schema-valid ``_LegacyDeposition`` payload."""
+    """A minimal but schema-valid `_LegacyDeposition` payload."""
     return {
         "id": 535155,
         "conceptrecid": 535136,

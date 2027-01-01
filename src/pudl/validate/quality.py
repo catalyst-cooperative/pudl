@@ -31,8 +31,8 @@ def no_null_rows(
 ) -> pd.DataFrame:
     """Check for rows with excessive missing values, usually due to a merge gone wrong.
 
-    Sum up the number of NA values in each row and the columns specified by ``cols``.
-    If the NA values make up more than ``max_null_fraction`` of the columns overall, the
+    Sum up the number of NA values in each row and the columns specified by `cols`.
+    If the NA values make up more than `max_null_fraction` of the columns overall, the
     row is considered Null and the check fails.
 
     Args:
@@ -46,7 +46,7 @@ def no_null_rows(
 
     Raises:
         ExcessiveNullRowsError: If the fraction of NA values in any row is greater than
-        ``max_null_fraction``.
+            `max_null_fraction`.
     """
     if cols == "all":
         cols = list(df.columns)
@@ -67,7 +67,7 @@ def no_null_rows(
 def weighted_quantile(data: pd.Series, weights: pd.Series, quantile: float) -> float:
     """Calculate the weighted quantile of a Series or DataFrame column.
 
-    This function allows us to take two columns from a :class:`pandas.DataFrame` one of
+    This function allows us to take two columns from a [`pandas.DataFrame`][] one of
     which contains an observed value (data) like heat content per unit of fuel, and the
     other of which (weights) contains a quantity like quantity of fuel delivered which
     should be used to scale the importance of the observed value in an overall
@@ -82,7 +82,7 @@ def weighted_quantile(data: pd.Series, weights: pd.Series, quantile: float) -> f
 
     Returns:
         The value in the weighted data corresponding to the given quantile. If there are
-        no values in the data, return :mod:`numpy.nan`.
+        no values in the data, return [`numpy.nan`][].
     """
     if (quantile < 0) or (quantile > 1):
         raise ValueError("quantile must have a value between 0 and 1.")

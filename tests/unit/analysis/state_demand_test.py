@@ -49,7 +49,7 @@ def test_lookup_state_invalid(state: str | int) -> None:
 def _estimate_state_demand(*args, **kwargs) -> pl.LazyFrame:
     """Call the asset function directly, narrowing its type to a LazyFrame."""
     # The @asset decorator wraps the function in an AssetsDefinition, whose call
-    # signature Dagster types as returning ``object``. At runtime a direct call just
+    # signature Dagster types as returning `object`. At runtime a direct call just
     # runs the original function, which is annotated to return a LazyFrame.
     return cast(
         pl.LazyFrame, out_ferc714__hourly_estimated_state_demand(*args, **kwargs)

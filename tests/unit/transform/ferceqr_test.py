@@ -19,7 +19,7 @@ def test_latest_extraction_stats_by_quarter_uses_most_recent_materialization():
     """Re-materializing a partition should replace, not duplicate, its stats.
 
     Uses a real ephemeral Dagster instance and real materialization, since
-    ``fetch_materializations`` correctly threads a run's ``partition_key``
+    `fetch_materializations` correctly threads a run's `partition_key`
     through to the resulting event under this test harness (unlike asset check
     evaluations -- see the mocked test below).
     """
@@ -76,17 +76,17 @@ def _fake_check_evaluation_record(
     passed: bool,
     metadata: dict,
 ):
-    """Build a stand-in for the record shape ``get_event_records`` returns.
+    """Build a stand-in for the record shape `get_event_records` returns.
 
-    ``dg.materialize()``'s single-process test harness doesn't thread a run's
-    ``partition_key`` through to ASSET_CHECK_EVALUATION events the way it does
+    `dg.materialize()`'s single-process test harness doesn't thread a run's
+    `partition_key` through to ASSET_CHECK_EVALUATION events the way it does
     for materializations (confirmed by inspection -- real scheduled/backfill
     runs populate this correctly, as seen in this project's actual Dagster
     history), so a real end-to-end check-evaluation test isn't possible here.
     This fakes just enough of the record structure that
-    ``_latest_check_evaluations_by_quarter`` actually reads. ``evaluation`` itself is
-    a real ``AssetCheckEvaluation``, not a stand-in, since
-    ``_latest_check_evaluations_by_quarter`` narrows to that type with ``isinstance``
+    `_latest_check_evaluations_by_quarter` actually reads. `evaluation` itself is
+    a real `AssetCheckEvaluation`, not a stand-in, since
+    `_latest_check_evaluations_by_quarter` narrows to that type with `isinstance`
     before reading it.
     """
     evaluation = dg.AssetCheckEvaluation(

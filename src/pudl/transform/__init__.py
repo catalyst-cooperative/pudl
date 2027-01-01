@@ -1,17 +1,19 @@
 """Modules implementing the "Transform" step of the PUDL ETL pipeline.
 
 Each module in this subpackage transforms the tabular data associated with a single data
-source from the PUDL :ref:`data-sources`. This process begins with a dictionary of
-"raw" :class:`pandas.DataFrame` objects produced by the corresponding data source
-specific routines from the :mod:`pudl.extract` subpackage, and ends with a dictionary of
-:class:`pandas.DataFrame` objects that are fully normalized, cleaned, and ready to be
-loaded into external databases and Parquet files by the :mod:`pudl.load` subpackage.
+source from the PUDL [Data
+Sources](https://docs.catalyst.coop/pudl/en/latest/data_sources/index.html#data-sources).
+This process begins with a dictionary of "raw" [`pandas.DataFrame`][] objects produced
+by the corresponding data source specific routines from the [`pudl.extract`][]
+subpackage, and ends with a dictionary of [`pandas.DataFrame`][] objects that are fully
+normalized, cleaned, and ready to be written to Parquet files by the IO managers in
+[`pudl.dagster.io_managers`][].
 
 Inputs to the transform functions are a dictionary of dataframes, each of which
 represents a concatenation of records with common column names from across some set of
 years of reported data. The names of those columns are determined by the Excel
 spreadsheet mapping metadata associated with the given dataset in PUDL's
-``package_data``.
+`package_data`.
 
 This raw data is transformed in 3 main steps:
 

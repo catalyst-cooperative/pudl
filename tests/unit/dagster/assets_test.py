@@ -33,7 +33,7 @@ FAKE_BYTES = 4096
 
 @pytest.fixture
 def parquet_dir(tmp_path):
-    """An empty stand-in for ``$PUDL_OUTPUT/parquet``."""
+    """An empty stand-in for `$PUDL_OUTPUT/parquet`."""
     path = tmp_path / "parquet"
     path.mkdir()
     return path
@@ -48,9 +48,9 @@ def asset_resources(mocker, parquet_dir):
 
 
 def _metadata_value(result: object, key: str) -> Any:
-    """Return the raw value of a ``MaterializeResult`` metadata entry.
+    """Return the raw value of a `MaterializeResult` metadata entry.
 
-    Plain Python values are only wrapped in a ``MetadataValue`` when Dagster records
+    Plain Python values are only wrapped in a `MetadataValue` when Dagster records
     the materialization, so entries returned directly may be either.
     """
     assert isinstance(result, dg.MaterializeResult)
@@ -149,7 +149,7 @@ def test_partitioned_datapackage_asset_describes_every_partition(
 
     The Dagster event log holds one materialisation per partition, so aggregating
     it by asset key would describe a single partition as the whole table. The asset
-    must not consult it at all when ``partitioned=True``.
+    must not consult it at all when `partitioned=True`.
     """
     paths_by_resource = declared_paths(FERCEQR_PACKAGE)
     assert any(len(paths) > 1 for paths in paths_by_resource.values()), (
@@ -254,7 +254,7 @@ def test_unpartitioned_asset_definition():
 
 
 def test_partitioned_asset_definition():
-    """Partitioned upstreams get an ``AllPartitionMapping`` on every dep."""
+    """Partitioned upstreams get an `AllPartitionMapping` on every dep."""
     keys = [dg.AssetKey("core_ferceqr__a"), dg.AssetKey("core_ferceqr__b")]
     asset_def = build_datapackage_asset(
         FERCEQR_PACKAGE,
@@ -464,7 +464,7 @@ def test_enrich_resources_ignores_dagster_metadata_for_multi_file_resources(
 
 
 def test_ferceqr_datapackage_asset_depends_on_exactly_the_ferceqr_tables() -> None:
-    """The EQR descriptor's upstream assets are the tables of ``FERCEQR_PACKAGE``."""
+    """The EQR descriptor's upstream assets are the tables of `FERCEQR_PACKAGE`."""
     (asset,) = [
         a
         for a in default_assets

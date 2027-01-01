@@ -116,7 +116,7 @@ class EpaCemsDatastore:
     EpaCems resources are identified by a year and a quarter. Each of these zip files
     contains one csv file. This class implements get_data_frame method that will
     rename columns for a quarterly CSV file. Subclasses (e.g. the MATS extractor)
-    can override ``dataset_name``, ``rename_dict``, and ``dtype_dict`` to reuse the
+    can override `dataset_name`, `rename_dict`, and `dtype_dict` to reuse the
     same zip-reading logic for similarly-structured datasets.
     """
 

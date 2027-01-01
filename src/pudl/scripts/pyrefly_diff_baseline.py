@@ -11,7 +11,7 @@ from pudl.helpers import run_git
 def _load_baseline_entries(
     ref: str | None, baseline_path: Path
 ) -> set[tuple[str, str, str]]:
-    """Load baseline error entries from a git ref, or the working tree if ``ref`` is None."""
+    """Load baseline error entries from a git ref, or the working tree if `ref` is None."""
     if ref is None:
         text = baseline_path.read_text()
     else:
@@ -39,8 +39,8 @@ def _load_baseline_entries(
 def main(ref: str, baseline_path: Path) -> None:
     """Diff a pyrefly baseline against a git ref by (file, code, description).
 
-    Run this after ``pixi run pyrefly-prune-baseline`` and ``pixi run
-    pyrefly-update-baseline`` to sanity-check the regenerated baseline before committing
+    Run this after `pixi run pyrefly-prune-baseline` and `pixi run
+    pyrefly-update-baseline` to sanity-check the regenerated baseline before committing
     it: the "fixed" list should match what you intentionally fixed, and the "newly
     baselined" list should only contain pre-existing issues you're deliberately
     deferring -- not something your own change introduced.

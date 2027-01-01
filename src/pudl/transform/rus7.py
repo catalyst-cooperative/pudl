@@ -125,7 +125,7 @@ def _core_rus7__power_requirements(raw_rus7__power_requirements):
     """Early transform an internal power_requirements table.
 
     This main input gets used serval times in several downstream
-    ``core_rus7__yearly_power_requirements*`` assets. The raw asset needs some
+    `core_rus7__yearly_power_requirements*` assets. The raw asset needs some
     cleaning and dropping of duplicate records so we do it once.
     """
     df = rus.early_transform(

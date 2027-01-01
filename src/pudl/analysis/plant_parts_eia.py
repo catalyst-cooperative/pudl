@@ -18,7 +18,7 @@ slices of EIA plants to other datasets.
 Because generators are often owned by multiple utilities, another dimension of the
 plant-part table involves generating two records for each owner: one for the portion of
 the plant part they own and one for the plant part as a whole. The portion records are
-labeled in the ``ownership_record_type`` column as "owned" and the total records are
+labeled in the `ownership_record_type` column as "owned" and the total records are
 labeled as "total".
 
 This module refers to "true granularities". Many plant parts we cobble together here in
@@ -27,24 +27,25 @@ plant-part list records. For example, if we have a "plant_prime_mover" plant par
 and a "plant_unit" plant part record which were both cobbled together from the same two
 generators. We want to be able to reduce the plant-part list to only unique collections
 of generators, so we label the first unique granularity as a true granularity and label
-the subsequent records as false granularities with the ``true_gran`` column. In order to
+the subsequent records as false granularities with the `true_gran` column. In order to
 choose which plant-part to keep in these instances, we assigned a hierarchy of plant
-parts, the order of the keys in :py:const:`PLANT_PARTS` and label whichever plant-part
+parts, the order of the keys in [`PLANT_PARTS`][] and label whichever plant-part
 comes first as the unique granularity.
 
 **Recipe Book for the plant-part list**
 
-:py:const:`PLANT_PARTS` is the main recipe book for how each of the plant-parts need to
+[`PLANT_PARTS`][] is the main recipe book for how each of the plant-parts need to
 be compiled. These plant-parts represent ways to group generators based on widely
-reported values in EIA. All of these are logical ways to group collections of generators
-- in most cases - but some groupings of generators are more prevalent or relevant than
+reported values in EIA. All of these are logical ways to group collections of
+generators - in most cases - but some groupings of generators are more prevalent or relevant than
 others for certain types of plants.
 
-The canonical example here is the ``plant_unit``. A unit is a collection of generators
+The canonical example here is the `plant_unit`. A unit is a collection of generators
 that operate together - most notably the combined-cycle natural gas plants.
 Combined-cycle units generally consist of a number of gas turbines which feed excess
 steam to a number of steam turbines.
 
+```pycon
 >>> df_gens = pd.DataFrame({
 ...     'plant_id_eia': [1, 1, 1],
 ...     'generator_id': ['a', 'b', 'c'],
@@ -58,11 +59,14 @@ steam to a number of steam turbines.
 1              1               b               1                  CT             50
 2              1               c               1                  CA            100
 
+```
+
 A good example of a plant-part that isn't really logical also comes from a
-combined-cycle unit. Grouping this example plant by the ``prime_mover_code``
+combined-cycle unit. Grouping this example plant by the `prime_mover_code`
 would generate two records that would basically never show up in FERC1.
 This stems from the inseparability of the generators.
 
+```pycon
 >>> df_plant_prime_mover = pd.DataFrame({
 ...     'plant_id_eia': [1, 1],
 ...     'plant_part': ['plant_prime_mover', 'plant_prime_mover'],
@@ -74,8 +78,11 @@ This stems from the inseparability of the generators.
 0              1  plant_prime_mover                  CT            100
 1              1  plant_prime_mover                  CA            100
 
+```
+
 In this case the unit is more relevant:
 
+```pycon
 >>> df_plant_unit = pd.DataFrame({
 ...     'plant_id_eia': [1],
 ...     'plant_part': ['plant_unit'],
@@ -86,11 +93,14 @@ In this case the unit is more relevant:
     plant_id_eia    plant_part    unit_id_pudl    capacity_mw
 0              1    plant_unit               1            200
 
+```
+
 But if this same plant had both this combined-cycle unit and two more
 generators that were self contained "GT" or gas combustion turbine, a logical
 way to group these generators is to have different recprds for the
 combined-cycle unit and the gas-turbine.
 
+```pycon
 >>> df_gens = pd.DataFrame({
 ...     'plant_id_eia': [1, 1, 1, 1, 1],
 ...     'generator_id': ['a', 'b', 'c', 'd', 'e'],
@@ -106,6 +116,9 @@ combined-cycle unit and the gas-turbine.
 3              1               d               2                  GT             75
 4              1               e               3                  GT             75
 
+```
+
+```pycon
 >>> df_plant_part = pd.DataFrame({
 ...     'plant_id_eia': [1, 1],
 ...     'plant_part': ['plant_unit', 'plant_prime_mover'],
@@ -118,49 +131,51 @@ combined-cycle unit and the gas-turbine.
 0              1           plant_unit               1                 NaN            200
 1              1    plant_prime_mover            <NA>                  GT            150
 
-In this case, the ``plant_unit`` record would have a null
-``prime_mover_code`` because the unit contains more than one
-``prime_mover_code``. Same goes for the ``unit_id_pudl`` of the
-``plant_prime_mover`` record. This is handled in the :class:``AddConsistentAttributes``.
+```
+
+In this case, the `plant_unit` record would have a null
+`prime_mover_code` because the unit contains more than one
+`prime_mover_code`. Same goes for the `unit_id_pudl` of the
+`plant_prime_mover` record. This is handled in the [`AddConsistentAttributes`][].
 
 **Overview of flow for generating the plant-part table:**
 
 The two main classes which enable the generation of the plant-part table are:
 
-* :class:`MakeMegaGenTbl`: All of the plant parts are compiled from generators.
+* [`MakeMegaGenTbl`][]: All of the plant parts are compiled from generators.
   So this class generates a big dataframe of generators with any ID and data
   columns we'll need. This is also where we add records regarding utility
   ownership slices. The table includes two records for every generator-owner:
   one for the "total" generator (assuming the owner owns 100% of the generator)
   and one for the report ownership fraction of that generator with all of the
   data columns scaled to the ownership fraction.
-* :class:`MakePlantParts`: This class uses the generator dataframe as well as
-  the information stored in :py:const:`PLANT_PARTS` to know how to aggregate each
+* [`MakePlantParts`][]: This class uses the generator dataframe as well as
+  the information stored in [`PLANT_PARTS`][] to know how to aggregate each
   of the plant parts. Then we have plant part dataframes with the columns which
   identify the plant part and all of the data columns aggregated to the level of
   the plant part. With that compiled plant part dataframe we also add in qualifier
-  columns with :class:`AddConsistentAttributes`. A qualifier column is a column which
+  columns with [`AddConsistentAttributes`][]. A qualifier column is a column which
   contain data that is not endemic to the plant part record (it is not one of
   the identifying columns or aggregated data columns) but the data is still
   useful data that is attributable to each of the plant part records. For more
-  detail on what a qualifier column is, see :meth:`AddConsistentAttributes.execute`.
+  detail on what a qualifier column is, see [`AddConsistentAttributes.execute`][].
 
 **Generating the plant-parts list**
 
 For debugging and development purposes, you can build the plant parts using the classes
 from this module directly in a notebook or script like this:
 
-.. code-block:: python
-
-    gens_mega = MakeMegaGenTbl().execute(
-        mcoe=out_eia__yearly_generators,
-        own_eia860=out_eia860__yearly_ownership,
-    )
-    plant_parts_eia = MakePlantParts().execute(
-        gens_mega=out_eia__yearly_generators_by_ownership,
-        plants_eia860=out_eia__yearly_plants,
-        utils_eia860=out_eia__yearly_utilities,
-    )
+```python
+gens_mega = MakeMegaGenTbl().execute(
+    mcoe=out_eia__yearly_generators,
+    own_eia860=out_eia860__yearly_ownership,
+)
+plant_parts_eia = MakePlantParts().execute(
+    gens_mega=out_eia__yearly_generators_by_ownership,
+    plants_eia860=out_eia__yearly_plants,
+    utils_eia860=out_eia__yearly_utilities,
+)
+```
 """
 
 from collections import OrderedDict
@@ -200,7 +215,7 @@ type PlantPartName = Literal[
     "plant_operating_year",
     "plant_gen",
 ]
-"""Type: the names of the plant parts, which are the keys of :py:const:`PLANT_PARTS`."""
+"""Type: the names of the plant parts, which are the keys of [`PLANT_PARTS`][]."""
 
 PLANT_PARTS: OrderedDict[PlantPartName, dict[str, list]] = OrderedDict(
     {
@@ -243,7 +258,7 @@ contains keys:
 
 IDX_TO_ADD: list[str] = ["report_date", "operational_status_pudl"]
 """
-List of additional columns to add to the id_cols in :py:const:`PLANT_PARTS`.
+List of additional columns to add to the id_cols in [`PLANT_PARTS`][].
 The id_cols are the base columns that we need to aggregate on, but we also need
 to add the report date to keep the records time sensitive and the
 operational_status_pudl to separate the operating plant-parts from the
@@ -252,8 +267,8 @@ non-operating plant-parts.
 
 IDX_OWN_TO_ADD: list[str] = ["utility_id_eia", "ownership_record_type"]
 """
-List of additional columns beyond the :py:const:`IDX_TO_ADD` to add to the
-id_cols in :py:const:`PLANT_PARTS` when we are dealing with plant-part records
+List of additional columns beyond the [`IDX_TO_ADD`][] to add to the
+id_cols in [`PLANT_PARTS`][] when we are dealing with plant-part records
 that have been broken out into "owned" and "total" records for each of their
 owners.
 """
@@ -297,7 +312,7 @@ PRIORITY_ATTRIBUTES_DICT: dict[str, list[str]] = {
 }
 
 type AssignCol = Callable[[pd.DataFrame], pd.Series]
-"""Type: a function that computes a new column from a dataframe, for ``assign()``."""
+"""Type: a function that computes a new column from a dataframe, for `assign()`."""
 
 
 class MaxMinAttribute(TypedDict):
@@ -416,13 +431,14 @@ def out_eia__yearly_plant_parts(
 class MakeMegaGenTbl:
     """Compiler for a MEGA generator table with ownership integrated.
 
-    Examples:
-    ---------
+    Here is how the table is compiled, step by step.
+
     **Input Tables**
 
     Here is an example of one plant with three generators. We will use
-    ``capacity_mw`` as the data column.
+    `capacity_mw` as the data column.
 
+    ```pycon
     >>> mcoe = pd.DataFrame({
     ...     'plant_id_eia': [1, 1, 1],
     ...     'report_date': ['2020-01-01', '2020-01-01','2020-01-01'],
@@ -446,9 +462,12 @@ class MakeMegaGenTbl:
     1 	           1     2020-01-01 	           b              111 	           1 	              CT    Natural Gas Fired Combined Cycle             existing               NaT 	         50
     2 	           1     2020-01-01 	           c              111 	           1 	              CA    Natural Gas Fired Combined Cycle             existing               NaT 	        100
 
-    The ownership table from EIA 860 includes one record for every owner of
-    each generator. In this example generator ``c`` has two owners.
+    ```
 
+    The ownership table from EIA 860 includes one record for every owner of
+    each generator. In this example generator `c` has two owners.
+
+    ```pycon
     >>> df_own_eia860 = pd.DataFrame({
     ...     'plant_id_eia': [1, 1, 1, 1],
     ...     'report_date': ['2020-01-01', '2020-01-01','2020-01-01', '2020-01-01'],
@@ -464,24 +483,26 @@ class MakeMegaGenTbl:
     2 	           1 	 2020-01-01 	         c 	           111 	                 111 	        0.75
     3 	           1 	 2020-01-01 	         c 	           111 	                 888 	        0.25
 
+    ```
+
     **Output Mega Generators Table**
 
-    ``MakeMegaGenTbl().execute(mcoe, df_own_eia860, slice_cols=['capacity_mw'])``
-    produces the output table ``gens_mega`` which includes two main sections:
+    `MakeMegaGenTbl().execute(mcoe, df_own_eia860, slice_cols=['capacity_mw'])`
+    produces the output table `gens_mega` which includes two main sections:
     the generators with a "total" ownership stake for each of their owners and
     the generators with an "owned" ownership stake for each of their
     owners. For the generators that are owned 100% by one utility, the
-    records are identical except the ``ownership_record_type`` column. For the
+    records are identical except the `ownership_record_type` column. For the
     generators that have more than one owner, there are two "total" records
     with 100% of the capacity of that generator - one for each owner - and
     two "owned" records with the capacity scaled to the ownership stake
-    of each of the owner utilities - represented by ``fraction_owned``.
+    of each of the owner utilities - represented by `fraction_owned`.
     """
 
     def __init__(self):
         """Initialize object which creates a MEGA generator table.
 
-        The coordinating function here is :meth:`execute`.
+        The coordinating function here is [`execute`][].
         """
         self.id_cols_list = make_id_cols_list()
 
@@ -496,14 +517,14 @@ class MakeMegaGenTbl:
 
         Args:
             mcoe: generator-based mcoe table with DEFAULT_GENS_COLS generator attributes
-                from :ref:`out_eia__yearly_generators`
-            own_eia860: ownership table from :ref:`out_eia__yearly_generators`
-            scale_cols: list of columns to slice by ownership fraction in
-                :meth:`pudl.helpers.scale_by_ownership`. Default is :py:const:`SUM_COLS`
-            validate_own_merge: how the merge between ``mcoe`` and ``own_eia860``
-                is to be validated via ``pd.merge``. If there should be one
-                record for each plant/generator/date in ``mcoe`` then the default
-                ``one_to_many`` should be used.
+                from [`out_eia__yearly_generators`][]
+            own_eia860: ownership table from [`out_eia__yearly_generators`][]
+            slice_cols: list of columns to slice by ownership fraction in
+                [`pudl.helpers.scale_by_ownership`][]. Default is [`SUM_COLS`][]
+            validate_own_merge: how the merge between `mcoe` and `own_eia860`
+                is to be validated via `pd.merge`. If there should be one
+                record for each plant/generator/date in `mcoe` then the default
+                `one_to_many` should be used.
 
         Returns:
             a table of all of the generators with identifying columns and data
@@ -612,9 +633,9 @@ class MakeMegaGenTbl:
     def label_operator_utility(gen_df: pd.DataFrame) -> pd.DataFrame:
         """Preserve the operator utility's IDs and name before ownership is integrated.
 
-        The ``utility_id_eia``, ``utility_id_pudl`` and ``utility_name_eia`` columns
+        The `utility_id_eia`, `utility_id_pudl` and `utility_name_eia` columns
         of the generators table identify the utility that operates each generator. Once
-        :func:`pudl.helpers.scale_by_ownership` runs, those columns describe each
+        [`pudl.helpers.scale_by_ownership`][] runs, those columns describe each
         generator's owners instead, so we stash the operator's IDs and name in
         dedicated columns first. Jointly owned generators typically have a single operator
         and several owners, and knowing who operates a generator makes it
@@ -624,12 +645,12 @@ class MakeMegaGenTbl:
 
         Args:
             gen_df: annual table of all generators from EIA, with the operator
-                utility's ``utility_id_eia``, ``utility_id_pudl`` and
-                ``utility_name_eia``.
+                utility's `utility_id_eia`, `utility_id_pudl` and
+                `utility_name_eia`.
 
         Returns:
-            The same table with ``operator_utility_id_eia``,
-            ``operator_utility_id_pudl`` and ``operator_utility_name_eia`` columns
+            The same table with `operator_utility_id_eia`,
+            `operator_utility_id_pudl` and `operator_utility_name_eia` columns
             added.
         """
         return gen_df.assign(
@@ -657,11 +678,11 @@ class MakePlantParts:
     categories. Next we add a label for each plant-part record which indicates
     whether or not the record is a unique grouping of generator records.
 
-    The coordinating function here is :meth:`execute`.
+    The coordinating function here is [`execute`][].
     """
 
     def __init__(self):
-        """Initialize instance of :class:`MakePlantParts`."""
+        """Initialize instance of [`MakePlantParts`][]."""
         self.parts_to_ids = make_parts_to_ids_dict()
 
         # get a list of all of the id columns that constitute the primary keys
@@ -737,7 +758,7 @@ class MakePlantParts:
             plant_parts_eia: the master unit list table.
             part_name: should always be "plant_match_ferc1".
             path_to_one_to_many: a Path to the one_to_many csv file in
-                ``src/pudl/package_data/glue``.
+                `src/pudl/package_data/glue`.
 
         Returns:
             The EIA plant parts table with one-to-many matches aggregated as plant
@@ -904,14 +925,15 @@ class MakePlantParts:
 class PlantPart:
     """Plant-part table maker.
 
-    The coordinating method here is :meth:`execute`.
+    The coordinating method here is [`execute`][].
 
     **Examples**
 
     Below are some examples of how the main processing step in this class
-    operates: :meth:`PlantPart.ag_part_by_own_slice`. If we have a plant with
+    operates: [`PlantPart.ag_part_by_own_slice`][]. If we have a plant with
     four generators that looks like this:
 
+    ```pycon
     >>> gens_mega = pd.DataFrame({
     ...     'plant_id_eia': [1, 1, 1, 1],
     ...     'report_date': ['2020-01-01', '2020-01-01', '2020-01-01', '2020-01-01',],
@@ -932,8 +954,10 @@ class PlantPart:
     2 	           1    2020-01-01 	           111 	           c 	              CT 	                  NG 	                total 	              operating 	        125
     3 	           1    2020-01-01 	           111 	           d 	              CA 	                  NG 	                total 	              operating 	         75
 
-    This ``gens_mega`` table can then be aggregated by ``plant``, ``plant_prime_fuel``,
-    ``plant_prime_mover``, or ``plant_gen``.
+    ```
+
+    This `gens_mega` table can then be aggregated by `plant`, `plant_prime_fuel`,
+    `plant_prime_mover`, or `plant_gen`.
     """
 
     def __init__(self, part_name: PlantPartName):
@@ -941,7 +965,7 @@ class PlantPart:
 
         Args:
             part_name: the name of the part to aggregate to. Names can be only those in
-                :py:const:`PLANT_PARTS`
+                [`PLANT_PARTS`][]
 
         """
         self.part_name = part_name
@@ -955,9 +979,9 @@ class PlantPart:
     ) -> pd.DataFrame:
         """Get a table of data aggregated by a specific plant-part.
 
-        This method will take ``gens_mega`` and aggregate the generator records
+        This method will take `gens_mega` and aggregate the generator records
         to the level of the plant-part. This is mostly done via
-        :meth:`ag_part_by_own_slice`. Then several additional columns are added
+        [`ag_part_by_own_slice`][]. Then several additional columns are added
         and the records are labeled as true or false granularities.
 
         Returns:
@@ -1056,7 +1080,7 @@ class PlantPart:
         """Calculate the fraction owned for a plant-part df.
 
         This method takes a dataframe of records that are aggregated to the
-        level of a plant-part (with certain ``id_cols``) and appends a
+        level of a plant-part (with certain `id_cols`) and appends a
         fraction_owned column, which indicates the % ownership that a
         particular utility owner has for each aggregated plant-part record.
 
@@ -1065,7 +1089,7 @@ class PlantPart:
         of the plant. For total owner records (ownership_record_type == "total"), the
         fraction_owned is always 1.
 
-        This method is meant to be run after :meth:`ag_part_by_own_slice`.
+        This method is meant to be run after [`ag_part_by_own_slice`][].
 
         Args:
             part_ag:
@@ -1136,8 +1160,8 @@ class PlantPart:
                 with one plant part (ex: all plant's or  plant_prime_mover's).
 
         Returns:
-            augmented version of ``part_df`` with a new column named
-            ``record_count``
+            augmented version of `part_df` with a new column named
+            `record_count`
         """
         group_cols = ["plant_id_eia"] + IDX_TO_ADD + IDX_OWN_TO_ADD
         # count unique records per plant
@@ -1150,14 +1174,14 @@ class PlantPart:
 class TrueGranLabeler:
     """Label the plant-part table records with their true granularity.
 
-    The coordinating function here is :meth``execute``.
+    The coordinating function here is `execute`.
     """
 
     def execute(self, ppe: pd.DataFrame) -> pd.DataFrame:
         """Merge the true granularity labels onto the plant part df.
 
-        This method will add the columns ``true_gran``, ``appro_part_label``, and
-        ``appro_record_id_eia`` to the plant parts list which denote whether
+        This method will add the columns `true_gran`, `appro_part_label`, and
+        `appro_record_id_eia` to the plant parts list which denote whether
         each plant-part is a true or false granularity.
 
         First the plant part list records are matched to generators. Then
@@ -1245,11 +1269,11 @@ class AddAttribute:
 
         Args:
             attribute_col: name of qualifier record that you want added.
-                Must be in :py:const:`CONSISTENT_ATTRIBUTE_COLS` or a key in
-                :py:const:`PRIORITY_ATTRIBUTES_DICT`
-                or :py:const:`MAX_MIN_ATTRIBUTES_DICT`.
+                Must be in [`CONSISTENT_ATTRIBUTE_COLS`][] or a key in
+                [`PRIORITY_ATTRIBUTES_DICT`][]
+                or [`MAX_MIN_ATTRIBUTES_DICT`][].
             part_name: the name of the part to aggregate to. Names can be
-                only those in :py:const:`PLANT_PARTS` or `plant_match_ferc1`
+                only those in [`PLANT_PARTS`][] or `plant_match_ferc1`
         """
         assert attribute_col in CONSISTENT_ATTRIBUTE_COLS + list(
             PRIORITY_ATTRIBUTES_DICT.keys()
@@ -1283,8 +1307,8 @@ class AddConsistentAttributes(AddAttribute):
         columns and aggregated data columns. The identifying columns for a
         given plant part are only those columns which are required to uniquely
         specify a record of that type of plant part. For example, to uniquely
-        specify a plant_unit record, we need both ``plant_id_eia``,
-        ``unit_id_pudl``, ``report_date`` and nothing else. In other words,
+        specify a plant_unit record, we need both `plant_id_eia`,
+        `unit_id_pudl`, `report_date` and nothing else. In other words,
         the identifying columns for a given plant part would make up a natural
         composite primary key for a table composed entirely of that type of
         plant part. Every plant part is cobbled together from generator
@@ -1356,10 +1380,10 @@ class AddConsistentAttributes(AddAttribute):
 
 
 class AddPriorityAttribute(AddAttribute):
-    """Add Attributes based on a priority sorting from :py:const:`PRIORITY_ATTRIBUTES`.
+    """Add Attributes based on a priority sorting from [`PRIORITY_ATTRIBUTES_DICT`][].
 
     This object associates one attribute from the generators that make up a plant-part
-    based on a sorted list within :py:const:`PRIORITY_ATTRIBUTES`. For example, for
+    based on a sorted list within [`PRIORITY_ATTRIBUTES_DICT`][]. For example, for
     "operational_status" we will grab the highest level of operational status that is
     associated with each records' component generators. The order of operational status
     is defined within the method as: 'existing', 'proposed', then 'retired'. For example
@@ -1420,7 +1444,7 @@ class AddMaxMinAttribute(AddAttribute):
             keep: Whether to keep the first or last record in a sorted
                 grouping of attributes. Passing in "first" indicates the new
                 attribute is a maximum attribute.
-                See :meth:`pandas.DataFrame.drop_duplicates`.
+                See [`pandas.DataFrame.drop_duplicates`][].
         """
         attribute_col = self.attribute_col
         if attribute_col in part_df.columns:
@@ -1454,7 +1478,7 @@ def make_id_cols_list() -> list[Any]:
 
     Returns:
         list: a list of the ID columns for all of the plant-parts, including
-        ``report_date``
+        `report_date`
     """
     return IDX_TO_ADD + pudl.helpers.dedupe_n_flatten_list_of_lists(
         [x["id_cols"] for x in PLANT_PARTS.values()]
@@ -1464,7 +1488,7 @@ def make_id_cols_list() -> list[Any]:
 def make_parts_to_ids_dict() -> dict[PlantPartName, str]:
     """Make dict w/ plant-part names (keys) to the main id column (values).
 
-    All plant-parts have 1 or 2 ID columns in :py:const:`PLANT_PARTS` plant_id_eia and
+    All plant-parts have 1 or 2 ID columns in [`PLANT_PARTS`][] plant_id_eia and
     a secondary column (with the exception of the "plant" plant-part). The
     plant_id_eia column is always first, so we're going to grab the last column.
 
@@ -1544,7 +1568,7 @@ def match_to_single_plant_part(
 ) -> pd.DataFrame:
     """Match data with a variety of granularities to a single plant-part.
 
-    This method merges an input dataframe (``multi_gran_df``) containing data that has a
+    This method merges an input dataframe (`multi_gran_df`) containing data that has a
     heterogeneous set of plant-part granularities with a subset of the EIA plant-part
     list that has a single granularity.  Currently this is only tested where the single
     granularity is generators.  In general this will be a one-to-many merge in which
@@ -1552,10 +1576,10 @@ def match_to_single_plant_part(
     from the plant part list.
 
     First, we select a subset of the full EIA plant-part list corresponding to the plant
-    part specified by the ``part_name`` argument. In theory this could be the plant,
+    part specified by the `part_name` argument. In theory this could be the plant,
     generator, fuel type, etc. Currently only generators are supported. Then, we iterate
     over all the possible plant parts, selecting the subset of records in
-    ``multi_gran_df`` that have that granularity, and merge the homogeneous subset of
+    `multi_gran_df` that have that granularity, and merge the homogeneous subset of
     the plant part list that we selected above onto that subset of the input data. Each
     iteration uses a different set of columns to merge on -- the columns which define
     the primary key for the plant part being merged. Each iteration creates a separate
@@ -1565,20 +1589,20 @@ def match_to_single_plant_part(
     Args:
         multi_gran_df: a data table where all records have been linked to EIA plant-part
             list but they may be heterogeneous in its plant-part granularities (i.e.
-            some records could be of ``plant`` plant-part type while others are
-            ``plant_gen`` or ``plant_prime_mover``).  All of the plant-part list columns
+            some records could be of `plant` plant-part type while others are
+            `plant_gen` or `plant_prime_mover`).  All of the plant-part list columns
             need to be present in this table.
         ppe: the EIA plant-part list.
         part_name: name of the single plant part to match to. Must be a key in
             PLANT_PARTS dictionary.
-        cols_to_keep: columns from the original data ``multi_gran_df`` that you want to
+        cols_to_keep: columns from the original data `multi_gran_df` that you want to
             show up in the output. These should not be columns that show up in the
-            ``ppe``.
+            `ppe`.
         one_to_many: boolean (False by default). If True, add `plant_match_ferc1` into
             plant parts list.
 
     Returns:
-        A dataframe in which records correspond to :attr:`part_name` (in the current
+        A dataframe in which records correspond to `part_name` (in the current
         implementation: the records all correspond to EIA generators!). This is an
         intermediate table that cannot be used directly for analysis because the data
         columns from the original dataset are duplicated and still need to be scaled
@@ -1695,8 +1719,8 @@ def out_eia__yearly_assn_plant_parts_plant_gen(
 
     In order to easily determine what generator records are associated with every
     plant part record, we made this association table. This table associates every plant part
-    record (identified as ``record_id_eia``) to the possibly many 'plant_gen' records
-    (identified as ``record_id_eia_plant_gen``).
+    record (identified as `record_id_eia`) to the possibly many 'plant_gen' records
+    (identified as `record_id_eia_plant_gen`).
     """
     # luckily we already had a function that did the core of the work here to associate
     # a ppe record with all of the associated records of a particular granularity (part_name).

@@ -47,9 +47,9 @@ def test_convert_db_into_parquet_codec(tmp_path: Path) -> None:
 
 
 def test_convert_db_into_parquet_compression_level(tmp_path: Path, mocker) -> None:
-    """The conversion asks DuckDB for the codec and level set centrally in ``pudl``.
+    """The conversion asks DuckDB for the codec and level set centrally in `pudl`.
 
-    The level isn't recorded in the Parquet files, so this checks the ``COPY``
+    The level isn't recorded in the Parquet files, so this checks the `COPY`
     statements that DuckDB is given.
     """
     mocker.patch("pudl.PARQUET_COMPRESSION_LEVEL", 7)

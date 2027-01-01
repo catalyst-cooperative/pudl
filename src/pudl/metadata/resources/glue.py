@@ -11,16 +11,17 @@ PUDL fork of the EPA camd-eia-crosswalk Github repo:
 https://github.com/catalyst-cooperative/camd-eia-crosswalk-latest.
 
 The camd-eia-crosswalk README and our Data Source documentation page on
-:doc:`../data_sources/epacems` depict the complicated relationship between EIA and EPA
-data, specifically the nature of EPA vs. EIA "units" and the level of granularity that
+[Hourly Continuous Emission Monitoring System
+(CEMS)](https://docs.catalyst.coop/pudl/en/latest/data_sources/epacems.html) depict the
+complicated relationship between EIA and EPA data, specifically the nature of EPA vs. EIA "units" and the level of granularity that
 one can connect the two sources.
 
 The original EPA crosswalk runs on 2018 EIA data. We adapted the crosswalk code to run on
 each new year of EIA data, capturing changes in plant information over time.
 
 Our version of the crosswalk clarifies some of the column names and removes unmatched
-rows. The :func:`pudl.dagster.assets.core.glue.core_epa__assn_eia_epacamd` function doc strings explain
-what changes are made from the EPA's version.""",
+rows. The `pudl.dagster.assets.core.glue.core_epa__assn_eia_epacamd` function doc
+strings explain what changes are made from the EPA's version.""",
         },
         "schema": {
             "fields": [
@@ -67,7 +68,7 @@ EPA CAMD IDs ensure there is complete coverage of EPA CAMD reporting units. The 
 table addition ensures there is also complete coverage of those units as well.
 
 For more information about the how this subplant_id is made, see the documentation for
-:func:`pudl.dagster.assets.core.glue.make_subplant_ids`.
+`pudl.dagster.assets.core.glue.make_subplant_ids`.
 
 But by analyzing the relationships between combustors and generators,
 as provided in the core_epa__assn_eia_epacamd crosswalk, we can identify distinct power plants.
@@ -88,10 +89,10 @@ These are the smallest coherent units of aggregation.""",
         "sources": ["epacamd_eia"],
     },
 }
-"""PUDL-specific resource attributes by PUDL identifier (``resource.name``).
+"""PUDL-specific resource attributes by PUDL identifier (`resource.name`).
 
 Keys are in alphabetical order.
 
-See :func:`pudl.metadata.helpers.build_foreign_keys` for the expected format of
-``foreign_key_rules``.
+See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
+`foreign_key_rules`.
 """

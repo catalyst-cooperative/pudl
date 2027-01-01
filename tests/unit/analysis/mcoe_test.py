@@ -1,11 +1,11 @@
 """Unit tests for mcoe_asset_check_factory in pudl.analysis.mcoe.
 
-The factory wraps :func:`~pudl.validate.quality.no_null_rows` inside a Dagster
-``@asset_check`` and converts the :exc:`~pudl.validate.quality.ExcessiveNullRowsError`
-exception into an :class:`~dagster.AssetCheckResult`. These tests exercise that
+The factory wraps `pudl.validate.quality.no_null_rows` inside a Dagster
+`@asset_check` and converts the `pudl.validate.quality.ExcessiveNullRowsError`
+exception into an `dagster.AssetCheckResult`. These tests exercise that
 error-handling conversion directly by extracting the decorated function from the
-generated :class:`~dagster.AssetChecksDefinition` and calling it with a plain
-:class:`~pandas.DataFrame`.
+generated `dagster.AssetChecksDefinition` and calling it with a plain
+`pandas.DataFrame`.
 """
 
 import pandas as pd
@@ -18,7 +18,7 @@ from pudl.analysis.mcoe import McoeCheckSpec, mcoe_asset_check_factory
 def _call_check(spec: McoeCheckSpec, df: pd.DataFrame):
     """Extract and directly call the underlying check function.
 
-    ``mcoe_asset_check_factory`` returns an ``AssetChecksDefinition``. We reach
+    `mcoe_asset_check_factory` returns an `AssetChecksDefinition`. We reach
     through Dagster's wrapping layers to retrieve the original Python function so
     we can call it with a plain DataFrame in a unit-test context, without needing
     a running Dagster instance.

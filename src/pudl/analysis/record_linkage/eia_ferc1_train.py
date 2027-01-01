@@ -1,8 +1,9 @@
 """Create spreadsheets for manually mapping FERC-EIA records and validate matches.
 
-:mod:`pudl.analysis.record_linkage.eia_ferc1_record_linkage` uses machine learning to link records from FERC Form 1
-with records from EIA. While this process is way more efficient and logical
-than a human, it requires a set of hand-compiled training data in order to do it's job.
+[`pudl.analysis.record_linkage.eia_ferc1_record_linkage`][] uses machine learning to
+link records from FERC Form 1 with records from EIA. While this process is way more
+efficient and logical than a human, it requires a set of hand-compiled training data in
+order to do it's job.
 
 The training data also serve as overrides for otherwise bad AI matches. There are
 several examples of plants that require human intuition to make sense of. For instance,
@@ -156,9 +157,9 @@ def _prep_eia_ferc1(
     """Prep FERC-EIA for use in override output sheet pre-utility subgroups.
 
     Args:
-        eia_ferc1: The :ref:`out_pudl__yearly_assn_eia_ferc1_plant_parts` table,
+        eia_ferc1: The [`out_pudl__yearly_assn_eia_ferc1_plant_parts`][] table,
             associating EIA and FERC Form 1 plant records.
-        utils_eia860: The :ref:`out_eia__yearly_utilities` table.
+        utils_eia860: The [`out_eia__yearly_utilities`][] table.
 
     Returns:
         A version of the EIA-FERC1 plant association table that's been modified for the
@@ -325,10 +326,10 @@ def generate_all_override_spreadsheets(
     output directory.
 
     Args:
-        eia_ferc1: The :ref:`out_pudl__yearly_assn_eia_ferc1_plant_parts` table as a
+        eia_ferc1: The [`out_pudl__yearly_assn_eia_ferc1_plant_parts`][] table as a
             dataframe, associating EIA and FERC Form 1 plant records.
-        ppe: The :ref:`out_eia__yearly_plant_parts` table as a dataframe.
-        utils_eia860: The :ref:`out_eia__yearly_utilities` table as a dataframe.
+        ppe: The [`out_eia__yearly_plant_parts`][] table as a dataframe.
+        utils_eia860: The [`out_eia__yearly_utilities`][] table as a dataframe.
         util_dict: A dictionary with keys that are the names of utility
             parent companies and values that are lists of subsidiary utility_id_eia
             values. EIA values are used instead of PUDL in this case because PUDL values
@@ -415,8 +416,8 @@ def validate_override_fixes(
     Args:
         validated_connections: A dataframe in the add_to_training directory that is
             ready to be added to be validated and subsumed into the training data.
-        ppe: The :ref:`out_eia__yearly_plant_parts` table as a dataframe.
-        eia_ferc1: The :ref:`out_pudl__yearly_assn_eia_ferc1_plant_parts` table as a
+        ppe: The [`out_eia__yearly_plant_parts`][] table as a dataframe.
+        eia_ferc1: The [`out_pudl__yearly_assn_eia_ferc1_plant_parts`][] table as a
             dataframe, associating EIA and FERC Form 1 plant records.
         training_data: The current FERC-EIA training data
         expect_override_overrides: Whether you expect the tables to have
@@ -583,7 +584,7 @@ def get_multi_match_df(training_data: pd.DataFrame) -> pd.DataFrame:
 
     Filter the dataframe to only include FERC records with more than one EIA match.
     Melt this dataframe to report all matched EIA records in the
-    ``record_id_eia_override_1`` column.
+    `record_id_eia_override_1` column.
 
     Args:
         training_data: A dataframe in the add_to_training directory that is ready to be
@@ -674,7 +675,7 @@ def validate_and_add_to_training(
     """Validate, combine, and add overrides to the training data.
 
     Validating and combining the records so you only have to loop through the files
-    once. Runs :func:`validate_override_fixes` and :func:`_add_to_training`.
+    once. Runs [`validate_override_fixes`][] and [`_add_to_training`][].
 
     Args:
         input_dir_path: The path to the place where the matched files that you want to

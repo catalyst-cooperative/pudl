@@ -52,9 +52,10 @@ making this table useful for calculating the thermal efficiency (heat rate) of v
 generation units.
 
 This table provides better coverage of the entire fleet of generators than the
-``core_eia923__monthly_generation_fuel`` table, but the fuel consumption reported here is not directly
-associated with a generator. This complicates the heat rate calculation, since the
-associations between individual boilers and generators are incomplete and can be
+`core_eia923__monthly_generation_fuel` table, but the fuel consumption reported here is
+not directly associated with a generator. This complicates the heat rate calculation,
+since the associations between individual boilers and generators are incomplete and can
+be
 complex."""
         ),
     },
@@ -104,7 +105,7 @@ Additional data which we haven't yet integrated is available in a similar format
         ],
         "additional_details_text": (
             """This table is an aggregation of the more detailed data in the
-:ref:`core_eia923__fuel_receipts_costs` table. It provides a tidy timeseries
+`core_eia923__fuel_receipts_costs` table. It provides a tidy timeseries
 of deliveries by fuel type for each plant. However, not all values in the
 original table can be aggregated meaningfully, so this table contains only a
 subset of the source table columns -- primarily numerical values and a
@@ -129,8 +130,8 @@ NA value is treated as NA."""
         "additional_details_text": (
             """This is the most granular information we have about how much electricity individual
 generators are producing, but only about half of all the generation reported in the
-``core_eia923__monthly_generation_fuel`` appears in this table due to the different reporting
-requirements imposed on different types and sizes of generators.
+`core_eia923__monthly_generation_fuel` appears in this table due to the different
+reporting requirements imposed on different types and sizes of generators.
 
 Whenever possible, we use this generator-level net generation to estimate the heat rates
 of generation units and the marginal cost of electricity on a per-generator basis, but
@@ -164,8 +165,9 @@ generation units, but it is provides the most complete coverage
 of fuel consumption and electricity generation for the entire generation fleet. We use
 the primary fuels and prime movers reported for each generator along with their
 capacities to attribute fuel consumption and generation when it isn't directly reported
-in the ``core_eia923__monthly_generation`` and ``core_eia923__monthly_boiler_fuel`` tables in order to calculate
-capacity factors, heat rates, and the marginal cost of electricity.
+in the `core_eia923__monthly_generation` and `core_eia923__monthly_boiler_fuel` tables
+in order to calculate capacity factors, heat rates, and the marginal cost of
+electricity.
 
 The table makes a distinction between all fuel consumed and fuel consumed for
 electricity generation because some units are also combined heat and power (CHP) units,
@@ -201,18 +203,20 @@ different primary key."""
             },
         ],
         "additional_details_text": (
-            """Denormalized, combined data from the ``core_eia923__monthly_generation_fuel`` and
-``core_eia923__monthly_generation_fuel_nuclear`` with nuclear generation aggregated from the nuclear
-generation unit level up to the plant prime mover level, so as to be compatible with
-fossil fuel generation data.
+            """Denormalized, combined data from the
+            `core_eia923__monthly_generation_fuel` and
+`core_eia923__monthly_generation_fuel_nuclear` with nuclear generation aggregated from
+the nuclear generation unit level up to the plant prime mover level, so as to be
+compatible with fossil fuel generation data.
 
 This data can't be easily linked to individual boilers, generators, and
 generation units, but it is provides the most complete coverage
 of fuel consumption and electricity generation for the entire generation fleet. We use
 the primary fuels and prime movers reported for each generator along with their
 capacities to attribute fuel consumption and generation when it isn't directly reported
-in the ``core_eia923__monthly_generation`` and ``core_eia923__monthly_boiler_fuel`` tables in order to calculate
-capacity factors, heat rates, and the marginal cost of electricity.
+in the `core_eia923__monthly_generation` and `core_eia923__monthly_boiler_fuel` tables
+in order to calculate capacity factors, heat rates, and the marginal cost of
+electricity.
 
 The table makes a distinction between all fuel consumed and fuel consumed for
 electricity generation because some units are also combined heat and power (CHP) units,
@@ -1374,10 +1378,10 @@ is for those supplies."""
         "etl_group": "eia923",
     },
 }
-"""EIA-923 resource attributes organized by PUDL identifier (``resource.name``).
+"""EIA-923 resource attributes organized by PUDL identifier (`resource.name`).
 
 Keys are in alphabetical order.
 
-See :func:`pudl.metadata.helpers.build_foreign_keys` for the expected format of
-``foreign_key_rules``.
+See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
+`foreign_key_rules`.
 """

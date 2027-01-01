@@ -83,15 +83,15 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
                         "type": "custom",
                         "description": (
                             "The datetime_utc timestamps have been cleaned due to "
-                            "inconsistent datetime reporting. See :ref:`core_ferc714__hourly_planning_area_demand` for additional details."
+                            "inconsistent datetime reporting. See `core_ferc714__hourly_planning_area_demand` for additional details."
                         ),
                     },
                 ],
                 "additional_details_text": (
-                    "This table is based on :ref:`core_ferc714__hourly_planning_area_demand`, but adds "
+                    "This table is based on `core_ferc714__hourly_planning_area_demand`, but adds "
                     "imputed demand values where the original data was missing or anomalous. "
                     "Codes explaining why values have been imputed can be found in the "
-                    ":ref:`core_pudl__codes_imputation_reasons` table."
+                    "`core_pudl__codes_imputation_reasons` table."
                 ),
             }
         ),
@@ -151,12 +151,12 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
         "description": {
             "additional_summary_text": "Annual summary of demand and other information about FERC-714 respondents.",
             "additional_details_text": """This table differs from
-:ref:`out_ferc714__summarized_demand` in that it also
+`out_ferc714__summarized_demand` in that it also
 includes a geometry column describing the respondent's service territory in each year.
 These service territories are based on the counties that the corresponding EIA-861
 respondent reported serving in that year. There is sometimes ambiguity as to
 whether a FERC-714 respondent should be interpreted as an individual utility or a
-balancing authority. The ``respodent_type`` column indicates which type of entity has
+balancing authority. The `respodent_type` column indicates which type of entity has
 been assumed in determining the service territory from EIA-861 data.""",
         },
         "schema": {
@@ -227,7 +227,7 @@ been assumed in determining the service territory from EIA-861 data.""",
                         "includes data from the pre-2021 CSV raw source as well as the newer 2021 "
                         "through present XBRL raw source. We created the respondent_id_ferc714 "
                         "field to blend disparate IDs from the CSV and XBRL data over time. See "
-                        "the :ref:`core_ferc714__respondent_id` table for links to the original source IDs."
+                        "the `core_ferc714__respondent_id` table for links to the original source IDs."
                     ),
                 },
                 {
@@ -282,7 +282,7 @@ been assumed in determining the service territory from EIA-861 data.""",
     },
     "core_pudl__assn_ferc714_csv_pudl_respondents": {
         "description": {
-            "additional_summary_text": "PUDL-assigned FERC714 respondent IDs and native FERC714 CSV respondent IDs originally reported as ``respondent_id``.",
+            "additional_summary_text": "PUDL-assigned FERC714 respondent IDs and native FERC714 CSV respondent IDs originally reported as `respondent_id`.",
         },
         "schema": {
             "fields": ["respondent_id_ferc714", "respondent_id_ferc714_csv"],
@@ -294,7 +294,7 @@ been assumed in determining the service territory from EIA-861 data.""",
     },
     "core_pudl__assn_ferc714_xbrl_pudl_respondents": {
         "description": {
-            "additional_summary_text": "PUDL-assigned FERC714 respondent IDs and native FERC714 XBRL respondent IDs originally reported as ``entity_id``.",
+            "additional_summary_text": "PUDL-assigned FERC714 respondent IDs and native FERC714 XBRL respondent IDs originally reported as `entity_id`.",
         },
         "schema": {
             "fields": ["respondent_id_ferc714", "respondent_id_ferc714_xbrl"],
@@ -305,8 +305,8 @@ been assumed in determining the service territory from EIA-861 data.""",
         "sources": ["pudl", "ferc714"],
     },
 }
-"""FERC Form 714 resource attributes by PUDL identifier (``resource.name``).
+"""FERC Form 714 resource attributes by PUDL identifier (`resource.name`).
 
-See :func:`pudl.metadata.helpers.build_foreign_keys` for the expected format of
-``foreign_key_rules``.
+See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
+`foreign_key_rules`.
 """

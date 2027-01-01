@@ -30,7 +30,7 @@ def main(
     out_dir: Path | None,
     cache_dir: Path | None,
 ):
-    """Compile ``fercN/accounts.json`` for the given FERC FORMS.
+    """Compile `fercN/accounts.json` for the given FERC FORMS.
 
     The charts of accounts are Part 101 (Form 1), Part 201 (Form 2), Part 352 (Form 6),
     and Part 367 (Form 60) of 18 C.F.R. Form 714 has no chart of accounts.

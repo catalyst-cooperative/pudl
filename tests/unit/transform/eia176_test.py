@@ -146,7 +146,7 @@ def test_core_eia176__numeric_data(df):
         ]
     ].reset_index()
     # The @asset/@multi_asset decorator wraps the function in an AssetsDefinition, whose
-    # call signature Dagster types as returning ``object``. At runtime a direct call
+    # call signature Dagster types as returning `object`. At runtime a direct call
     # just runs the original function, which returns a tuple of two Outputs.
     wide_company, wide_aggregate = (
         o.value

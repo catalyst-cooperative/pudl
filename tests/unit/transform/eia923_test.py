@@ -85,11 +85,11 @@ def test__yearly_to_monthly_records__drops_all_null_months():
 def test__core_eia923__yearly_fuel_stocks():
     """Wide monthly stock columns become tall monthly records in base units.
 
-    Covers the wired asset for issue #5081: the ``early_release`` flag is dropped,
+    Covers the wired asset for issue #5081: the `early_release` flag is dropped,
     region labels are whitespace-stripped, the wide monthly columns are reshaped into
-    one row per populated month with a ``report_date``, and the reported thousand-unit
+    one row per populated month with a `report_date`, and the reported thousand-unit
     stock quantities are converted to base units (with non-numeric placeholders like
-    ``"."`` and the redacted-data marker ``"W"`` becoming NaN).
+    `"."` and the redacted-data marker `"W"` becoming NaN).
     """
     raw = pd.DataFrame(
         {
@@ -106,7 +106,7 @@ def test__core_eia923__yearly_fuel_stocks():
         }
     )
     # The @asset decorator wraps the function in an AssetsDefinition, whose call
-    # signature Dagster types as returning ``object``. At runtime a direct call just
+    # signature Dagster types as returning `object`. At runtime a direct call just
     # runs the original function, which returns a DataFrame.
     out = cast(pd.DataFrame, eia923._core_eia923__yearly_fuel_stocks(raw))
 
@@ -438,8 +438,8 @@ GEN_FUEL_VALUE_COLS = [
 def _object_gen_fuel(rows: list[tuple]) -> pd.DataFrame:
     """Build a generation_fuel frame with object-dtype value columns.
 
-    Each row is ``(plant_id_eia, *values)``, with one value per entry in
-    ``GEN_FUEL_VALUE_COLS``. Under pandas 3 these columns can arrive as object dtype.
+    Each row is `(plant_id_eia, *values)`, with one value per entry in
+    `GEN_FUEL_VALUE_COLS`. Under pandas 3 these columns can arrive as object dtype.
     """
     df = pd.DataFrame(rows, columns=["plant_id_eia", *GEN_FUEL_VALUE_COLS])
     return df.astype(dict.fromkeys(GEN_FUEL_VALUE_COLS, "object")).assign(

@@ -158,7 +158,7 @@ class TestValidateFileChecksum:
     """Stand-in file contents that should fail checksum validation."""
 
     GOOD_MD5 = hashlib.md5(GOOD_BYTES).hexdigest()  # noqa: S324
-    """md5sum of :data:`GOOD_BYTES`, hashed the same way Zenodo does."""
+    """md5sum of `GOOD_BYTES`, hashed the same way Zenodo does."""
 
     @pytest.fixture
     def desc(self) -> datastore.DatapackageDescriptor:

@@ -134,24 +134,24 @@ def test_pyarrow_schemas() -> None:
 def test_datetime_field_sql_check_constraint_accepts_real_values(
     value: str, expected_valid: bool
 ) -> None:
-    """A ``datetime``-typed field's own CHECK constraint must accept real values.
+    """A `datetime`-typed field's own CHECK constraint must accept real values.
 
-    Regression test: ``Field.to_sql()`` validates ``datetime`` columns with a
+    Regression test: `Field.to_sql()` validates `datetime` columns with a
     CHECK constraint that has to accommodate PUDL's microsecond-precision
     datetime strings (matching every other backend) while still rejecting
     malformed values. This can't be done with a plain
-    ``col IS DATETIME(col)`` check, since SQLite's own ``DATETIME()``
-    function only round-trips whole-second precision (even its ``'subsec'``
+    `col IS DATETIME(col)` check, since SQLite's own `DATETIME()`
+    function only round-trips whole-second precision (even its `'subsec'`
     modifier only adds milliseconds, never microseconds) -- so a naive fix
     either breaks on any real value (the bug this guards against) or silently
     truncates precision. This is something only an actual insert against a
     real SQLite connection can catch; a bad CHECK expression is otherwise
     perfectly valid Python/SQL and passes every other unit test.
 
-    Each ``value`` is inserted as a literal string via raw SQL, bypassing
+    Each `value` is inserted as a literal string via raw SQL, bypassing
     SQLAlchemy's Python-side type coercion (which would reject a non-datetime
     Python object before it ever reaches SQLite), so this exercises the CHECK
-    constraint itself rather than the ``bind_processor``.
+    constraint itself rather than the `bind_processor`.
     """
     field = Field(name="some_datetime", type="datetime", description="A timestamp.")
     metadata = sa.MetaData()
@@ -177,8 +177,8 @@ def test_datetime_field_sql_check_constraint_accepts_real_values(
 def test_field_to_sql_duckdb_pattern_uses_regexp_full_match() -> None:
     """DuckDB has no bare REGEXP keyword; Field.to_sql() must emit regexp_full_match().
 
-    Regression test: unlike SQLite, DuckDB's parser rejects ``col REGEXP pattern``
-    outright (a ``Parser Error``, not a runtime failure), so this has to be caught
+    Regression test: unlike SQLite, DuckDB's parser rejects `col REGEXP pattern`
+    outright (a `Parser Error`, not a runtime failure), so this has to be caught
     at CHECK-constraint-construction time, not just when a bad value is inserted.
     """
     field = Field(
@@ -343,10 +343,10 @@ def test_field_definitions() -> None:
 def test_enum_constraint_order_is_deterministic() -> None:
     """An enum constraint's value order must not depend on set-iteration order.
 
-    Some enum constraints (e.g. ``EPACEMS_STATES`` in ``pudl.metadata.enums``) are
-    built from a Python ``set``, whose iteration order depends on per-process hash
-    randomization rather than the values themselves -- so ``list(some_set)`` can
-    differ between two runs of the same code. ``FieldConstraints``' deterministic-
+    Some enum constraints (e.g. `EPACEMS_STATES` in `pudl.metadata.enums`) are
+    built from a Python `set`, whose iteration order depends on per-process hash
+    randomization rather than the values themselves -- so `list(some_set)` can
+    differ between two runs of the same code. `FieldConstraints`' deterministic-
     sort validator makes the order a pure function of the values themselves,
     independent of the input list/set's construction order or process.
     """
@@ -387,7 +387,7 @@ def test_enum_constraint_order_is_deterministic() -> None:
 def test_field_constraints_requires_content_validation(constraints, expected) -> None:
     """Each individual content constraint should independently flip the result.
 
-    ``requires_content_validation`` compares each constraint field against its
+    `requires_content_validation` compares each constraint field against its
     default; asserting only on combinations that set several at once wouldn't
     catch a future edit that broke the comparison for one particular field,
     since the others would still make the check pass. Each constraint is
@@ -400,9 +400,9 @@ def test_field_constraints_requires_content_validation(constraints, expected) ->
 def test_field_constraints_requires_content_validation_covers_new_fields() -> None:
     """A newly added constraint field is automatically treated as content-requiring.
 
-    ``requires_content_validation`` derives the set of fields it checks from
-    ``FieldConstraints.model_fields`` rather than a hand-maintained list, so a
-    constraint type added to ``FieldConstraints`` is picked up automatically
+    `requires_content_validation` derives the set of fields it checks from
+    `FieldConstraints.model_fields` rather than a hand-maintained list, so a
+    constraint type added to `FieldConstraints` is picked up automatically
     instead of being silently ignored. This subclass stands in for that future
     field.
     """
@@ -461,8 +461,8 @@ def test_check_primary_key_reports_duplicates_and_nulls(make_data) -> None:
 def test_enforce_schema_raises_combining_primary_key_violations() -> None:
     """enforce_schema is the caller that wants a hard failure on any PK violation.
 
-    It combines every SchemaError ``check_primary_key`` returns into one
-    ``ValueError`` rather than raising on the first, so both duplicate and null
+    It combines every SchemaError `check_primary_key` returns into one
+    `ValueError` rather than raising on the first, so both duplicate and null
     violations are visible in a single run instead of requiring a fix-and-rerun
     cycle to discover the second one.
     """
@@ -483,14 +483,14 @@ def test_check_primary_key_errors_are_schema_errors_compatible(make_data) -> Non
     """Every backend's SchemaErrors must survive being wrapped in a real SchemaErrors.
 
     Regression test: pandera's backends unconditionally read attributes like
-    ``schema``/``check_output`` off of a SchemaError the moment it's collected
+    `schema`/`check_output` off of a SchemaError the moment it's collected
     into a SchemaErrors, not just when displayed later (see
-    ``failure_cases_metadata`` in ``pandera/backends/{pandas,polars}/base.py``).
-    A manually-built duplicate-PK SchemaError once left both of those ``None``
-    for the polars backend, crashing with an opaque ``AttributeError`` -- as
+    `failure_cases_metadata` in `pandera/backends/{pandas,polars}/base.py`).
+    A manually-built duplicate-PK SchemaError once left both of those `None`
+    for the polars backend, crashing with an opaque `AttributeError` -- as
     first surfaced by a real duplicate-primary-key partition of
-    ``core_ferceqr__quarterly_index_pub``. Constructing a real SchemaErrors
-    here -- not just checking ``len(errors) > 0`` -- is what catches that; a
+    `core_ferceqr__quarterly_index_pub`. Constructing a real SchemaErrors
+    here -- not just checking `len(errors) > 0` -- is what catches that; a
     bare list of errors is not enough, since the crash only happens once
     they're collected into a SchemaErrors.
     """
@@ -616,24 +616,24 @@ def test_check_primary_key_polars_detects_violations(
 ) -> None:
     """Repeated non-key values are not false positives; true duplicates are caught.
 
-    Parametrized over ``chunked`` so that every case runs both with and without
-    ``schema.pk_check_chunk_field`` set on the synthetic resource, on the exact
+    Parametrized over `chunked` so that every case runs both with and without
+    `schema.pk_check_chunk_field` set on the synthetic resource, on the exact
     same input data -- chunking must never change the answer
-    ``check_primary_key`` gives, only how it gets there. Goes through the
-    public ``check_primary_key`` dispatcher, the same entry point every real
-    caller uses, rather than the private ``_check_primary_key_polars``.
+    `check_primary_key` gives, only how it gets there. Goes through the
+    public `check_primary_key` dispatcher, the same entry point every real
+    caller uses, rather than the private `_check_primary_key_polars`.
     """
     errors = resource_fn(chunked=chunked).check_primary_key(pl.LazyFrame(data))
     assert bool(errors) == expect_violation
 
 
 def test_check_primary_key_chunks_temporal_field_by_calendar_year(mocker) -> None:
-    """A date/datetime ``pk_check_chunk_field`` partitions rows by calendar year.
+    """A date/datetime `pk_check_chunk_field` partitions rows by calendar year.
 
     Chunking a temporal field is always annual -- no other granularity is
-    supported (see ``Resource._chunk_filters``). Spies on the private
-    ``Resource._chunk_filters`` rather than calling it directly, so the test
-    still goes through the public ``check_primary_key`` entry point (chunking
+    supported (see `Resource._chunk_filters`). Spies on the private
+    `Resource._chunk_filters` rather than calling it directly, so the test
+    still goes through the public `check_primary_key` entry point (chunking
     is otherwise invisible from the outside, since it's only an internal
     performance detail -- the spy is what makes "we're peeking at an
     implementation detail here" explicit rather than incidental).
@@ -655,10 +655,10 @@ def test_check_primary_key_chunks_temporal_field_by_calendar_year(mocker) -> Non
 
 
 def test_check_primary_key_chunks_categorical_field_by_value(mocker) -> None:
-    """A non-temporal ``pk_check_chunk_field`` partitions rows by exact value.
+    """A non-temporal `pk_check_chunk_field` partitions rows by exact value.
 
-    See ``test_check_primary_key_chunks_temporal_field_by_calendar_year`` for
-    why this spies on ``Resource._chunk_filters`` rather than calling it
+    See `test_check_primary_key_chunks_temporal_field_by_calendar_year` for
+    why this spies on `Resource._chunk_filters` rather than calling it
     directly.
     """
     spy = mocker.spy(Resource, "_chunk_filters")
@@ -678,10 +678,10 @@ def test_check_primary_key_chunks_categorical_field_by_value(mocker) -> None:
 def test_check_primary_key_polars_no_primary_key() -> None:
     """Resources without a primary key are trivially valid.
 
-    Goes through the public ``check_primary_key`` dispatcher rather than
-    ``_check_primary_key_polars`` directly: the "no primary key" guard lives
-    only in the dispatcher (``_check_primary_key_polars`` assumes a non-empty
-    ``primary_key`` -- an empty one breaks ``pl.any_horizontal`` in the null
+    Goes through the public `check_primary_key` dispatcher rather than
+    `_check_primary_key_polars` directly: the "no primary key" guard lives
+    only in the dispatcher (`_check_primary_key_polars` assumes a non-empty
+    `primary_key` -- an empty one breaks `pl.any_horizontal` in the null
     check), so calling the private method directly here would test a
     combination that never happens in practice.
     """
@@ -750,7 +750,7 @@ def test_get_sorted_resources() -> None:
 
 
 def test_resource_sources_carry_the_short_name_and_title() -> None:
-    """A resource lists each source by the package-level ``name`` and its title."""
+    """A resource lists each source by the package-level `name` and its title."""
     resource = PUDL_RESOURCES["core_eia860__scd_generators"].to_frictionless()
     sources = {s["name"]: s["title"] for s in resource.sources}
     assert sources["eia860"] == SOURCES["eia860"]["title"]
@@ -761,7 +761,7 @@ def test_resource_sources_carry_the_short_name_and_title() -> None:
 
 
 def test_ferceqr_descriptor_resource_sources_resolve_at_the_package_level() -> None:
-    """Every resource source name is in the package ``sources`` with the same title."""
+    """Every resource source name is in the package `sources` with the same title."""
     descriptor = json.loads(FERCEQR_PACKAGE.to_frictionless().to_json())
     assert descriptor["resources"]
     assert _validate_datapackage_sources(descriptor) == []
@@ -982,7 +982,7 @@ def test_frictionless_data_package_non_empty():
 
 
 def test_frictionless_schema_omits_empty_primary_and_foreign_keys():
-    """Tables without keys must not write ``primaryKey: []`` / ``foreignKeys: []``.
+    """Tables without keys must not write `primaryKey: []` / `foreignKeys: []`.
 
     The Table Schema standard requires these properties to be non-empty if present, so
     an empty list makes the descriptor fail validation against the Data Package v2
@@ -1192,9 +1192,9 @@ def test_datapackages_registry_is_keyed_by_package_name_and_complete():
 
 
 def test_each_resources_dbt_source_is_a_package_containing_it():
-    """A resource's ``dbt_source`` must name a registered package that has the table.
+    """A resource's `dbt_source` must name a registered package that has the table.
 
-    ``dbt_source`` is set by hand in the resource metadata, and dbt looks for the
+    `dbt_source` is set by hand in the resource metadata, and dbt looks for the
     table's model and Parquet files under it, so it must not drift from the packages.
     """
     for resource in all_resources():
@@ -1431,7 +1431,7 @@ EXPECT_NO_AVAILABILITY = {
 def test_description_compliance() -> None:
     """Migrated resource descriptions comply with all formatting and availability rules.
 
-    Only checks resources where ``description`` has been converted from a string to a
+    Only checks resources where `description` has been converted from a string to a
     dict (i.e. migrated tables).
     """
     # todo: back this off to sorted(PUDL_RESOURCES.keys()) after the migration.

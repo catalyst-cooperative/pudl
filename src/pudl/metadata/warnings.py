@@ -1,9 +1,9 @@
 """Standard usage warnings to reference in dynamic table descriptions.
 
-This is the single source of truth for the warnings. The short ``description`` is
+This is the single source of truth for the warnings. The short `description` is
 embedded in the descriptions of the tables a warning applies to, and
-:func:`pudl.docs.data_dictionary.usage_warnings_to_rst` renders every warning that
-has a ``title`` into the "PUDL Usage Warnings" documentation page.
+[`pudl.docs.data_dictionary.usage_warnings_to_md`][] renders every warning that
+has a `title` into the "PUDL Usage Warnings" documentation page.
 """
 
 from dataclasses import dataclass
@@ -14,7 +14,7 @@ class UsageWarning:
     """A standard usage warning that can be attached to a table."""
 
     description: str
-    """One or two sentences, in RST, embedded in the description of every table the
+    """One or two sentences, in Markdown, embedded in the description of every table the
     warning applies to."""
 
     title: str | None = None
@@ -22,9 +22,9 @@ class UsageWarning:
     title are not listed on that page."""
 
     details: str = ""
-    """Additional RST, shown on the "PUDL Usage Warnings" page below the description.
+    """Additional Markdown, shown on the "PUDL Usage Warnings" page below the description.
     It isn't included in table descriptions. Write it as a self-contained block
-    starting at column zero. It is indented when rendered."""
+    starting at column zero."""
 
 
 USAGE_WARNINGS: dict[str, UsageWarning] = {
@@ -114,7 +114,7 @@ USAGE_WARNINGS: dict[str, UsageWarning] = {
         description=(
             "FERC data is notoriously difficult to extract cleanly, and often contains free-form strings, "
             "non-labeled total rows and lack of IDs. See "
-            "`Notable Irregularities <https://docs.catalyst.coop/pudl/en/latest/data_sources/ferc1.html#notable-irregularities>`__ "
+            "[Notable Irregularities](https://docs.catalyst.coop/pudl/en/latest/data_sources/ferc1.html#notable-irregularities) "
             "for details."
         ),
     ),
@@ -137,9 +137,9 @@ USAGE_WARNINGS: dict[str, UsageWarning] = {
             "Data has been drawn from several EIA sources which are not always consistent with each other, and PUDL chooses "
             "the most consistent or relevant value to facilitate cross-referencing even if that means some values"
             " will differ from the raw sources. See "
-            "`Harvesting <https://docs.catalyst.coop/pudl/en/latest/data_dictionaries/usage_warnings.html#harvested>`__ "
+            "[Harvesting](https://docs.catalyst.coop/pudl/en/latest/data_dictionaries/usage_warnings.html#harvested) "
             "for details, and see "
-            "`Entity Resolution Methodology <https://docs.catalyst.coop/pudl/en/latest/methodology/entity_resolution.html>`__ "
+            "[Entity Resolution Methodology](https://docs.catalyst.coop/pudl/en/latest/methodology/entity_resolution.html) "
             "for a fuller conceptual overview."
         ),
         details="""\
@@ -174,7 +174,7 @@ additional requirements:
         description=(
             "This table is meant for forensic purposes only. It contains all values which were used to "
             "choose canonical or golden-record. "
-            "See `Entity Resolution Methodology <https://docs.catalyst.coop/pudl/en/latest/methodology/entity_resolution.html>`__ "
+            "See [Entity Resolution Methodology](https://docs.catalyst.coop/pudl/en/latest/methodology/entity_resolution.html) "
             "for a fuller conceptual overview."
         ),
     ),

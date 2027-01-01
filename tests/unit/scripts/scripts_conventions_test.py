@@ -43,7 +43,7 @@ def test_no_click_commands_outside_scripts():
 
 
 def test_scripts_call_main_in_module_launcher():
-    """All CLI scripts must use ``if __name__ == "__main__": main()``.
+    """All CLI scripts must use `if __name__ == "__main__": main()`.
 
     See src/pudl/scripts/__init__.py for the conventions that govern this subpackage.
     """
@@ -51,6 +51,6 @@ def test_scripts_call_main_in_module_launcher():
         path for path in _script_files() if not _MAIN_BLOCK.search(path.read_text())
     ]
     assert not violations, (
-        'CLI scripts missing ``if __name__ == "__main__": main()``:\n'
+        'CLI scripts missing `if __name__ == "__main__": main()`:\n'
         + "\n".join(f"  {v.relative_to(_SRC_PUDL.parent.parent)}" for v in violations)
     )

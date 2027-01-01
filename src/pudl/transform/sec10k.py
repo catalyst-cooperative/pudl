@@ -46,12 +46,12 @@ def _compute_fraction_owned(percent_ownership: pd.Series) -> pd.Series:
     """Clean percent ownership, convert to float, then convert percent to ratio.
 
     The percentages were extracted from text tables, so some carry runs of leader dots
-    (e.g. ``"....99"`` or ``"65......"``). The dots are removed, and entries containing
+    (e.g. `"....99"` or `"65......"`). The dots are removed, and entries containing
     nothing but dots are treated as missing.
 
     All the extracted numerical values are treated as percentages, including those below
-    1, since there is no reliable way to tell a reported fraction (``"0.95"``) from a
-    small percentage (``"0.01"`` alongside ``"99.99"``) on a per-row basis. Ratios
+    1, since there is no reliable way to tell a reported fraction (`"0.95"`) from a
+    small percentage (`"0.01"` alongside `"99.99"`) on a per-row basis. Ratios
     outside of 0-1 (e.g. several adjacent percentages that have been run together) are
     set to null.
     """
@@ -773,11 +773,11 @@ def core_sec10k__assn_exhibit_21_subsidiaries_and_filers(
 ) -> pd.DataFrame:
     """Match Ex. 21 subsidiaries to SEC 10k filing companies.
 
-    Create a table associating ``subsidiary_company_id_sec10k`` to that subsidiary
-    company's ``central_index_key`` if that subsidiary also files its own 10-K filing.
+    Create a table associating `subsidiary_company_id_sec10k` to that subsidiary
+    company's `central_index_key` if that subsidiary also files its own 10-K filing.
     The association is created by matching subsidiary companies reported in
-    ``core_sec10k__quarterly_exhibit_21_company_ownership`` to their own filing
-    information in ``core_sec10k__quarterly_company_information``, which contains
+    `core_sec10k__quarterly_exhibit_21_company_ownership` to their own filing
+    information in `core_sec10k__quarterly_company_information`, which contains
     attributes reported in the main body of a 10-K filing.  To infer the match we merge
     the Ex.21 subsidiaries to 10k filers on company name. If there are multiple matches
     with the same company name we choose the pair with the most overlap in location of

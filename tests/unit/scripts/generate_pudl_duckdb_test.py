@@ -16,7 +16,7 @@ PARTITIONED = "core_ferceqr__contracts"
 
 
 def _write_parquet(path: Path, n_rows: int) -> None:
-    """Write a small Parquet file; the views just ``SELECT *`` so contents don't matter."""
+    """Write a small Parquet file; the views just `SELECT *` so contents don't matter."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with duckdb.connect() as conn:
         conn.sql(
@@ -78,7 +78,7 @@ def test_create_views_handles_a_package_mixing_both_layouts(tmp_path: Path) -> N
 def test_main_writes_one_views_database_per_registered_package(
     mocker, tmp_path: Path
 ) -> None:
-    """Every registered datapackage gets its own ``<name>_views.duckdb`` file."""
+    """Every registered datapackage gets its own `<name>_views.duckdb` file."""
     paths = SimpleNamespace(
         parquet_path=lambda: tmp_path / "parquet",
         duckdb_path=lambda name: tmp_path / f"{name}.duckdb",

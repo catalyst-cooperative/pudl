@@ -26,9 +26,9 @@ def _archive_resource(archive_dir: Path, mocker) -> FercEqrArchiveResource:
 
     These archives are built on the fly by the tests and have no counterpart in the
     published Zenodo metadata, so the descriptor lookup is stubbed out; checksum
-    verification itself is covered in ``tests/unit/dagster/resources_test.py``. The
+    verification itself is covered in `tests/unit/dagster/resources_test.py`. The
     datastore is real but inert -- it does no I/O at construction time and is never
-    consulted once ``get_datapackage_descriptor`` is patched.
+    consulted once `get_datapackage_descriptor` is patched.
     """
     mocker.patch.object(
         Datastore, "get_datapackage_descriptor", return_value=mocker.MagicMock()
@@ -49,10 +49,10 @@ def _touch(path: Path) -> Path:
 def _warning_messages(mock_logger) -> str:
     """Join all logger.warning() call messages into one string for substring checks.
 
-    Asserting on the mocked logger directly rather than pytest's ``caplog``
+    Asserting on the mocked logger directly rather than pytest's `caplog`
     fixture: caplog's capture of this project's loggers is unreliable when run
-    as part of the full suite (see the ``# TODO`` in
-    ``tests/unit/dagster/provenance_test.py`` -- a known, pre-existing issue,
+    as part of the full suite (see the `# TODO` in
+    `tests/unit/dagster/provenance_test.py` -- a known, pre-existing issue,
     not specific to these tests).
     """
     return " ".join(str(call.args[0]) for call in mock_logger.warning.call_args_list)
@@ -103,7 +103,7 @@ def test_clean_csv_name_strips_only_unsafe_characters(
 def test_clean_csv_name_does_not_rename_an_already_clean_file(tmp_path, mocker):
     """A filename with nothing to strip is returned as-is, with no filesystem rename.
 
-    Guards against a regression that would call ``.rename()`` unconditionally --
+    Guards against a regression that would call `.rename()` unconditionally --
     harmless for the file itself, but wasteful and a hint the no-op check broke.
     """
     clean_path = _touch(tmp_path / "already_clean_ident.CSV")
@@ -118,12 +118,12 @@ def test_clean_csv_name_does_not_rename_an_already_clean_file(tmp_path, mocker):
 def test_clean_csv_name_prevents_duckdb_glob_misdirection(tmp_path):
     """Without cleaning, a bracket-containing filename gets duckdb to read the wrong file.
 
-    duckdb's ``read_csv`` interprets ``[``/``]`` as a glob character class even when
-    given a single literal path string (not a SQL string) -- ``[ab].csv`` matches
-    ``a.csv`` as a *pattern*, so if a sibling ``a.csv`` happens to exist, duckdb
+    duckdb's `read_csv` interprets `[`/`]` as a glob character class even when
+    given a single literal path string (not a SQL string) -- `[ab].csv` matches
+    `a.csv` as a *pattern*, so if a sibling `a.csv` happens to exist, duckdb
     silently reads its contents instead, with no error at all. This reproduces that
     failure directly against a real duckdb connection, then confirms
-    ``_clean_csv_name`` closes it.
+    `_clean_csv_name` closes it.
     """
     _touch(tmp_path / "a.csv").write_text("company_identifier\nWRONG\n")
     bracket_path = tmp_path / "[ab].csv"
@@ -191,8 +191,8 @@ def test_csvs_to_parquet_processes_remaining_tables_when_ident_missing(
     is real -- see ferceqr-2024q1.zip's filing CSV_2024_Q1_6529361_1746231.ZIP,
     a Public Service Company of New Mexico filing that only included contracts
     and transactions CSVs. This used to crash extraction for the entire quarter
-    with ``ValueError: not enough values to unpack (expected 1, got 0)`` from the
-    old ``[ident_path] = [...]`` unpacking assignment, and an intermediate fix
+    with `ValueError: not enough values to unpack (expected 1, got 0)` from the
+    old `[ident_path] = [...]` unpacking assignment, and an intermediate fix
     skipped the whole filing outright -- neither drops the still-useful
     contracts/transactions data on the floor.
     """
@@ -227,9 +227,9 @@ def test_csvs_to_parquet_processes_remaining_tables_when_ident_has_no_rows(
 ):
     """A filing whose identity CSV parses but has no rows should still extract the rest.
 
-    ``_extract_ident`` returns ``None`` (rather than raising) when the CSV parses
+    `_extract_ident` returns `None` (rather than raising) when the CSV parses
     cleanly but has zero data rows -- a genuinely unparseable CSV instead raises
-    ``duckdb.Error``, covered separately below.
+    `duckdb.Error`, covered separately below.
     """
     _touch(tmp_path / "202403_Some_Company_ident.CSV")
     _touch(tmp_path / "202403_Some_Company_contracts.CSV")
@@ -257,7 +257,7 @@ def test_csvs_to_parquet_skips_unrecognized_csv(tmp_path, mocker):
     """A CSV that doesn't match any known table type is skipped, not fatal.
 
     Regression test for the same class of bug as the missing-ident case above,
-    but for the second, symmetrical ``[table_type] = [...]`` unpacking
+    but for the second, symmetrical `[table_type] = [...]` unpacking
     assignment in the per-file loop.
     """
     _touch(tmp_path / "202403_Some_Company_ident.CSV")
@@ -339,7 +339,7 @@ def test_csvs_to_parquet_raises_on_multiple_matches(
     """Two CSVs matching the same table type raise rather than silently picking one.
 
     Covers both the ident branch and the (structurally separate) non-ident branch of
-    ``_csvs_to_parquet`` -- this filing shape has never been observed in the wild for
+    `_csvs_to_parquet` -- this filing shape has never been observed in the wild for
     either, so there's no established handling strategy -- a warning would be easy to
     miss among the routine ones logged for expected cases, so it raises instead.
     """
@@ -362,7 +362,7 @@ def test_csvs_to_parquet_skips_other_table_that_fails_to_parse(tmp_path, mocker)
 
     Simulates a file that duckdb can't parse at all (e.g. due to quoting
     issues or corruption) rather than one with merely malformed rows, which
-    ``ignore_errors=True`` already tolerates at the row level.
+    `ignore_errors=True` already tolerates at the row level.
     """
     _touch(tmp_path / "202403_Some_Company_ident.CSV")
     _touch(tmp_path / "202403_Some_Company_contracts.CSV")
@@ -438,7 +438,7 @@ def test_csvs_to_parquet_does_not_warn_when_all_other_tables_missing(tmp_path, m
 def test_get_rejected_record_counts(tmp_path):
     """Rejected records are counted by DuckDB's error_type, using a real connection.
 
-    A MagicMock can't validate real DuckDB SQL or the ``error_type`` enum's
+    A MagicMock can't validate real DuckDB SQL or the `error_type` enum's
     actual values, so this uses a real in-memory connection and a CSV with two
     genuinely malformed rows (wrong column count and invalid UTF-8).
     """

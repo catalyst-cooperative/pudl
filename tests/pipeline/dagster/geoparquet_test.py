@@ -33,7 +33,7 @@ _GEO_TABLE_NAMES = [
 def geo_parquet_path(request, prebuilt_outputs, pudl_test_paths: PudlPaths) -> Path:
     """Resolve path to a GeoParquet output file, skipping if absent.
 
-    Depends on ``prebuilt_outputs`` so the ETL runs before the path is checked.
+    Depends on `prebuilt_outputs` so the ETL runs before the path is checked.
     """
     table_name: str = request.param
     path = pudl_test_paths.parquet_path(table_name)
@@ -76,9 +76,9 @@ def test_geoparquet_readable_by_polars(geo_parquet_path: Path) -> None:
 def test_geoparquet_duckdb_geometry_type(geo_parquet_path: Path) -> None:
     """DuckDB >= 1.5 reads the geometry column as GEOMETRY type, not BLOB.
 
-    When DuckDB's spatial extension is loaded, it inspects the ``geo`` key in the
+    When DuckDB's spatial extension is loaded, it inspects the `geo` key in the
     Parquet file-level metadata. If the CRS is stored in PROJJSON format (a dict),
-    the column is exposed as ``GEOMETRY('EPSG:xxxx')``. If it was stored in the old
+    the column is exposed as `GEOMETRY('EPSG:xxxx')`. If it was stored in the old
     WKT string format, DuckDB 1.5 raises "Geoparquet column 'geometry' has invalid
     CRS" instead.
     """

@@ -14,11 +14,11 @@ def unit_pudl_test_paths(
     request,
     pudl_test_paths: PudlPaths,
 ) -> PudlPaths:
-    """Apply unit-test-specific path safety on top of ``pudl_test_paths``.
+    """Apply unit-test-specific path safety on top of `pudl_test_paths`.
 
-    ``pudl_test_paths`` in ``test/conftest.py`` is the canonical path setup fixture.
+    `pudl_test_paths` in `test/conftest.py` is the canonical path setup fixture.
     This unit-test fixture only enforces one additional rule: always use a temporary
-    ``PUDL_OUTPUT`` even when ``--live-pudl-output`` is passed.
+    `PUDL_OUTPUT` even when `--live-pudl-output` is passed.
     """
     if not request.config.getoption("--live-pudl-output"):
         return pudl_test_paths

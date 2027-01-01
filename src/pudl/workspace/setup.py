@@ -19,10 +19,10 @@ class PudlPaths(BaseSettings):
     variables. Other paths of relevance are derived from these.
     """
 
-    # Annotated as plain ``Path`` (not ``Path | str``) because ``normalize_paths``
-    # below runs in ``mode="before"`` and coerces whatever is passed -- string,
-    # relative path, etc. -- into an absolute ``Path`` before validation. Callers
-    # can still pass strings; downstream code always sees a ``Path``.
+    # Annotated as plain `Path` (not `Path | str`) because `normalize_paths`
+    # below runs in `mode="before"` and coerces whatever is passed -- string,
+    # relative path, etc. -- into an absolute `Path` before validation. Callers
+    # can still pass strings; downstream code always sees a `Path`.
     pudl_input: Path
     pudl_output: Path
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
@@ -30,7 +30,7 @@ class PudlPaths(BaseSettings):
     @field_validator("pudl_input", "pudl_output", mode="before")
     @classmethod
     def normalize_paths(cls, value: Any) -> Path:
-        """Normalize configured paths to absolute ``Path`` objects."""
+        """Normalize configured paths to absolute `Path` objects."""
         return Path(value).absolute()
 
     @model_validator(mode="after")

@@ -408,12 +408,12 @@ class Datastore:
         Requires at least one of local_cache_path or cloud_cache_path to be provided.
 
         Args:
-            local_cache_path: if provided, :class:`UPathCache` pointed at Zenodo
+            local_cache_path: if provided, [`UPathCache`][] pointed at Zenodo
                 archives stored in this directory will be used with this Datastore. Can
                 be: a local Path object, a string describing a local path, a file://
                 URL, or a UPath object with file:// scheme.
             cloud_cache_path: if provided, retrieve data from cloud object storage
-                using :class:`UPathCache` with the provided storage path. Can be: a
+                using [`UPathCache`][] with the provided storage path. Can be: a
                 string describing a s3:// or gs:// URL or a UPath object with s3 or gs
                 scheme. The path is expected to have the format:
                 {gs,s3}://bucket[/path_prefix]

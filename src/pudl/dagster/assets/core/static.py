@@ -33,7 +33,7 @@ def _read_static_encoding_tables(
     the list of valid EIA fuel type codes, or the possible state and country codes
     indicating a coal delivery's location of origin. For now these values are primarily
     stored in a large collection of lists, dictionaries, and dataframes which are
-    specified in the :mod:`pudl.metadata` subpackage.  This function uses those data
+    specified in the [`pudl.metadata`][] subpackage.  This function uses those data
     structures to populate a bunch of small infrastructural tables within the PUDL DB.
 
     Args:
@@ -41,7 +41,7 @@ def _read_static_encoding_tables(
 
     Returns:
         a dictionary with table names as keys and dataframes as values for all tables
-        labeled as static tables in their resource ``etl_group``
+        labeled as static tables in their resource `etl_group`
     """
     return {
         r.name: r.encoder.df
@@ -113,8 +113,8 @@ def static_eia_tables(context):
 def static_ferc1_tables(context):
     """Compile static tables for FERC1 for foreign key constraints.
 
-    This function grabs static encoded tables via :func:`_read_static_encoding_tables`
-    as well as two static tables that are non-encoded tables (``ferc_accounts``).
+    This function grabs static encoded tables via [`_read_static_encoding_tables`][]
+    as well as two static tables that are non-encoded tables (`ferc_accounts`).
     """
     static_table_dict = _read_static_encoding_tables("static_ferc1")
     static_table_dict.update(

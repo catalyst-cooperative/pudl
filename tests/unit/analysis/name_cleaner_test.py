@@ -1,4 +1,4 @@
-"""Unit tests for :mod:`pudl.analysis.record_linkage.name_cleaner`."""
+"""Unit tests for `pudl.analysis.record_linkage.name_cleaner`."""
 
 import pandas as pd
 import pandas.testing as pdt

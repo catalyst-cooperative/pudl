@@ -44,7 +44,7 @@ def lookup_state(state: str | int) -> dict:
 
     Args:
         state: State name, two-letter abbreviation, or FIPS code.
-          String matching is case-insensitive.
+            String matching is case-insensitive.
 
     Returns:
         State identifiers.
@@ -175,8 +175,8 @@ def out_ferc714__hourly_estimated_state_demand(
             demand is scaled to match these totals.
 
     Returns:
-        LazyFrame with columns ``state_id_fips``, ``datetime_utc``, ``demand_mwh``, and
-        (if ``state_totals`` was provided) ``scaled_demand_mwh``.
+        LazyFrame with columns `state_id_fips`, `datetime_utc`, `demand_mwh`, and
+        (if `state_totals` was provided) `scaled_demand_mwh`.
     """
 
     def prepare_county_respondents_with_demand(

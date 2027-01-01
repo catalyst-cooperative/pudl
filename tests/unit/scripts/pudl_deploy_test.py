@@ -17,7 +17,7 @@ from pudl.scripts.pudl_deploy import _deploy_outputs
 
 @pytest.fixture
 def deploy_mocks(mocker):
-    """Patch every side-effecting call made by ``_deploy_outputs``."""
+    """Patch every side-effecting call made by `_deploy_outputs`."""
     return {
         "upload_outputs": mocker.patch("pudl.scripts.pudl_deploy.upload_outputs"),
         "redeploy_eel_hole": mocker.patch("pudl.scripts.pudl_deploy.redeploy_eel_hole"),
@@ -83,7 +83,7 @@ def test_deploy_outputs_gates_side_effects_by_deploy_type(
 
 @pytest.fixture
 def mock_deploy_dependencies(mocker, tmp_path):
-    """Patch every external call ``main()`` makes, to exercise its exit code."""
+    """Patch every external call `main()` makes, to exercise its exit code."""
     fake_build_path = mocker.MagicMock()
     fake_build_path.name = "2026-07-04-0600-abc123456-main"
 
@@ -124,7 +124,7 @@ def test_main_exits_nonzero_when_a_best_effort_stage_fails(
 
     Regression test: a Click command body returning a plain int is silently
     discarded by Click's standalone mode, so this previously always exited 0
-    even when a stage failed. ``ctx.exit(1)`` is what actually makes this work.
+    even when a stage failed. `ctx.exit(1)` is what actually makes this work.
     """
     mocker.patch("pudl.deploy.pudl.logger")  # silence the expected logger.exception
     mocker.patch(
@@ -140,10 +140,10 @@ def test_main_exits_nonzero_when_a_best_effort_stage_fails(
 def test_main_sends_zulip_notification_when_build_resolution_fails(mocker):
     """A failure to resolve the build must still notify Zulip and exit nonzero.
 
-    Regression test: ``resolve_build()`` used to run as plain code before the
-    ``try/finally`` that sends the Zulip notification, so a failure there (e.g.
+    Regression test: `resolve_build()` used to run as plain code before the
+    `try/finally` that sends the Zulip notification, so a failure there (e.g.
     no successful build yet for the given tag -- easy to hit with a hand-picked
-    ``workflow_dispatch`` tag) crashed with only a bare traceback and no
+    `workflow_dispatch` tag) crashed with only a bare traceback and no
     notification at all.
     """
     mocker.patch(

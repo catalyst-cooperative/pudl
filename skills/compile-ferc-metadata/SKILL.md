@@ -28,7 +28,7 @@ PUDL publishes two machine-readable indexes for each FERC form it covers:
 They live in `src/pudl/package_data/ferc{N}/`, appear on the data dictionary pages in the docs, and are published beside the raw FERC datapackages as `ferc{N}_accounts.json` and `ferc{N}_schedules.json`.
 Agents and people use them to answer "where is the data for Schedule 204?" and "which schedules cite Account 182.3?", so a wrong entry is worse than a missing one.
 
-Read the "FERC charts of accounts and schedule indexes" section of `docs/dev/metadata.rst` first.
+Read the "FERC charts of accounts and schedule indexes" section of `docs/dev/metadata.md` first.
 This skill covers the work that needs judgement, and how to check it.
 
 ## The annual update
@@ -175,7 +175,7 @@ The four parts have different shapes, so each has its own parser in `accounts.py
 - Part 352 (Form 6): accounts are `<HD5>` headings plus one property table.
 - Part 367 (Form 60): one eCFR section per account.
 
-A form that is not in the list needs a new parser, new tests in `tests/unit/metadata/ferc_accounts_test.py`, and an entry in the form lists in `docs/dev/metadata.rst`.
+A form that is not in the list needs a new parser, new tests in `tests/unit/metadata/ferc_accounts_test.py`, and an entry in the form lists in `docs/dev/metadata.md`.
 Form 714 has no chart of accounts; its regulation is 18 CFR § 141.51.
 
 ## Stage 2: schedule text

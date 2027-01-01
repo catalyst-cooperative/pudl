@@ -46,8 +46,8 @@ class Extractor(CsvExtractor):
             page: pudl name for the dataset contents, eg "boiler_generator_assn" or
                 "data"
             partition: partition to load. Examples:
-                {'year': 2009}
-                {'year_month': '2020-08'}
+                `{'year': 2009}`
+                `{'year_month': '2020-08'}`
 
         Returns:
             pd.DataFrame instance containing CSV data

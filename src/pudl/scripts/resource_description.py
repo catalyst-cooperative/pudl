@@ -22,7 +22,7 @@ def main(ctx: click.Context, name: str) -> None:
     data dictionary, datapackage, and other downstream applications.
 
     Useful when adding a new table, if you have the top-level structure installed in
-    :mod:`pudl.metadata.resources` but don't yet have public documentation written.
+    [`pudl.metadata.resources`][] but don't yet have public documentation written.
 
     """
     # Deferred to keep --help fast; see pudl/scripts/__init__.py for rationale.

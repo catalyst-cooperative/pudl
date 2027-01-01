@@ -13,7 +13,7 @@ includes:
 
 The boiler generator association inference (bga) takes the associations
 provided by the EIA 860, and expands on it using several methods which can be
-found in :func:`pudl.transform.eia._boiler_generator_assn`.
+found in [`pudl.transform.eia._boiler_generator_assn`][].
 """
 
 from collections import namedtuple
@@ -334,7 +334,7 @@ EIA_FIPS_COUNTY_FIXES: pd.DataFrame = pd.DataFrame(
 """Table of fixes to county names to make them more aligned with census names.
 
 This set of fixes was developed for EIA-861 for
-:ref:`core_eia861__yearly_service_territory` and was expanded (slightly) to cover
+[`core_eia861__yearly_service_territory`][] and was expanded (slightly) to cover
 the remaining non-conforming EIA-860 and EIA-923 county names.
 """
 
@@ -364,7 +364,7 @@ def find_timezone(
         lat (int or float in [-90, 90]): Latitude, in decimal degrees
         state (str): Abbreviation for US state or Canadian province
         strict (bool): Raise an error if no timezone is found?
-        tz_finder: A ``timezonefinder.TimezoneFinder`` instance. Required, since
+        tz_finder: A `timezonefinder.TimezoneFinder` instance. Required, since
             constructing one is expensive and callers should reuse a single instance.
 
     Returns:
@@ -758,7 +758,7 @@ class SpecialCaseHarvester(Protocol):
     """The call signature of a function that harvests an entity column specially.
 
     Any extra, per-column harvester-specific arguments should be bound in the
-    :data:`SPECIAL_CASE_HARVESTERS` dispatch mapping using :func:`functools.partial`.
+    [`SPECIAL_CASE_HARVESTERS`][] dispatch mapping using [`functools.partial`][].
     """
 
     def __call__(
@@ -770,7 +770,7 @@ class SpecialCaseHarvester(Protocol):
         col: str,
         cols_to_consit: list[str],
     ) -> pd.DataFrame:
-        """Return ``entity_id_df`` with harvested values for ``col``."""
+        """Return `entity_id_df` with harvested values for `col`."""
         ...
 
 
@@ -800,7 +800,7 @@ def harvest_entity_tables(  # noqa: C901
     the outcome here to be perfect! We choose to pull the most consistent
     record as reported across all the EIA tables and years, but we also
     required a "strictness" level of 70% (this is currently a hard coded
-    argument for :func:`occurrence_consistency`). That means at least 70% of the
+    argument for [`occurrence_consistency`][]). That means at least 70% of the
     records must be the same for us to use that value. So if values for an
     entity haven't been reported 70% consistently, then it will show up as a
     null value. We built in the ability to add special cases for columns where
@@ -815,8 +815,8 @@ def harvest_entity_tables(  # noqa: C901
     the real world.
 
     Args:
-        entity: An :class:`~pudl.metadata.resources.EiaEntity` (plants, generators,
-            boilers, or utilities) or :class:`~pudl.metadata.resources.RusEntity`.
+        entity: An [`EiaEntity`][pudl.metadata.resources.EiaEntity] (plants, generators,
+            boilers, or utilities) or [`RusEntity`][pudl.metadata.resources.RusEntity].
         clean_dfs: A dictionary of table names (keys) and clean dfs (values).
         special_case_strictness: dictionary of column names (keys) and strictness
             values. The default strictness for harvesting consistent records is
@@ -831,7 +831,7 @@ def harvest_entity_tables(  # noqa: C901
 
     Raises:
         AssertionError: If the consistency of any record value is <90% (when
-        debug=False)
+            debug=False)
 
     Todo:
         * Return to role of debug.
@@ -1012,24 +1012,24 @@ def harvest_entity_tables(  # noqa: C901
 def _boiler_generator_assn(context, **clean_dfs) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Creates a set of more complete boiler generator associations.
 
-    Creates a unique ``unit_id_pudl`` for each collection of boilers and generators
+    Creates a unique `unit_id_pudl` for each collection of boilers and generators
     within a plant that have ever been associated with each other, based on the boiler
     generator associations reported in EIA860, or on a shared EIA-reported
-    ``unit_id_eia`` ("Unit Code") even where no boiler association exists at all --
+    `unit_id_eia` ("Unit Code") even where no boiler association exists at all --
     e.g. the boilerless combustion turbines of a combined cycle plant. See
-    :func:`_assign_unit_ids_from_bga_graph` for the graph logic. Unfortunately, this
+    [`_assign_unit_ids_from_bga_graph`][] for the graph logic. Unfortunately, this
     information is not complete for years before 2014, as the gas turbine portion of
     combined cycle power plants in those earlier years were not reporting their fuel
     consumption, or existence as part of the plants.
 
-    For years 2014 and on, EIA860 contains a ``unit_id_eia`` value, allowing the
+    For years 2014 and on, EIA860 contains a `unit_id_eia` value, allowing the
     combined cycle plant components to be associated with each other. For many plants not
     listed in the reported boiler generator associations, it is nonetheless possible to
     associate boilers and generators on a one-to-one basis, as they use identical
     strings to describe the units.
 
     In the end, between the reported BGA table, the string matching, and the
-    ``unit_id_eia`` values, it's possible to create a nearly complete mapping of the
+    `unit_id_eia` values, it's possible to create a nearly complete mapping of the
     generation units, at least for 2014 and later.
 
     Args:
@@ -1038,9 +1038,9 @@ def _boiler_generator_assn(context, **clean_dfs) -> tuple[pd.DataFrame, pd.DataF
 
     Returns:
         A tuple of two dataframes: the boiler generator associations (matching
-        ``core_eia860__assn_boiler_generator``'s schema), and the ``unit_id_pudl``
+        `core_eia860__assn_boiler_generator`'s schema), and the `unit_id_pudl`
         of every generator linked into a unit, including boilerless generators (for
-        ``_core_eia860__generator_unit_ids``, consumed by :func:`harvested_entity`).
+        `_core_eia860__generator_unit_ids`, consumed by `harvested_entity`).
     """
     debug = context.op_config["debug"]
     eia_data_config: EiaDataConfig = context.resources.global_data_config.pudl.eia
@@ -1287,23 +1287,23 @@ def _boiler_generator_assn(context, **clean_dfs) -> tuple[pd.DataFrame, pd.DataF
 
 
 def _assign_unit_ids_from_bga_graph(bga_out: pd.DataFrame) -> pd.DataFrame:
-    """Assign a ``unit_id_pudl`` to each linked generator via graph connectivity.
+    """Assign a `unit_id_pudl` to each linked generator via graph connectivity.
 
     For each plant, builds one graph -- combining all years of data at once --
     connecting generators to each other via two kinds of link:
 
     * A boiler they've ever been associated with in common (an indirect link, via
       a shared boiler node).
-    * A raw EIA-reported ``unit_id_eia`` ("Unit Code") that they share with at least
+    * A raw EIA-reported `unit_id_eia` ("Unit Code") that they share with at least
       one other generator at the same plant, connecting the generators directly to
       each other. This is what lets generators with no boiler at all -- e.g. the
       boilerless combustion turbines of a combined cycle plant -- end up in the same
       unit as their siblings. See
-      `#5778 <https://github.com/catalyst-cooperative/pudl/issues/5778>`__.
+      [#5778](https://github.com/catalyst-cooperative/pudl/issues/5778).
 
     Only generators with at least one of these links become graph nodes. A
     generator with neither -- no boiler, and no unit code shared with another
-    generator -- is left with a null ``unit_id_pudl``, since we have no evidence of
+    generator -- is left with a null `unit_id_pudl`, since we have no evidence of
     which unit it belongs to.
 
     Units are numbered deterministically within each plant, regardless of the
@@ -1312,18 +1312,18 @@ def _assign_unit_ids_from_bga_graph(bga_out: pd.DataFrame) -> pd.DataFrame:
     of the original boiler-only graph. Units made up only of boilerless generators
     are numbered after them, so adding them never renumbers a pre-existing unit.
 
-    Also logs (but does not raise on) a ``unit_id_pudl`` spanning more than one
-    EIA-reported ``unit_id_eia`` code.
+    Also logs (but does not raise on) a `unit_id_pudl` spanning more than one
+    EIA-reported `unit_id_eia` code.
 
     Args:
-        bga_out: must contain ``plant_id_eia``, ``generator_id``, ``boiler_id``,
-            and ``unit_id_eia`` columns, one row per generator (``boiler_id`` and
-            ``unit_id_eia`` may be null).
+        bga_out: must contain `plant_id_eia`, `generator_id`, `boiler_id`,
+            and `unit_id_eia` columns, one row per generator (`boiler_id` and
+            `unit_id_eia` may be null).
 
     Returns:
-        One row per (``plant_id_eia``, ``generator_id``, ``boiler_id``) pair found
-        in ``bga_out``, with its assigned ``unit_id_pudl`` (null for unlinked
-        generators) -- suitable for a left-merge back onto ``bga_out``.
+        One row per (`plant_id_eia`, `generator_id`, `boiler_id`) pair found
+        in `bga_out`, with its assigned `unit_id_pudl` (null for unlinked
+        generators) -- suitable for a left-merge back onto `bga_out`.
     """
     # Sort up front so that nothing below depends on the order of the input rows.
     nodes = (
@@ -1459,12 +1459,12 @@ def map_balancing_authority_names_to_codes(df: pd.DataFrame) -> pd.DataFrame:
     is most likely to be the correct.
 
     Args:
-        df: a data table with columns ``balancing_authority_code_eia`` and
-            ``balancing_authority_name_eia``
+        df: a data table with columns `balancing_authority_code_eia` and
+            `balancing_authority_name_eia`
 
     Returns:
-        a table with a unique index of ``balancing_authority_name_eia`` and a column of
-        ``balancing_authority_code``.
+        a table with a unique index of `balancing_authority_name_eia` and a column of
+        `balancing_authority_code`.
     """
     return (
         # count the unquie combos of BA code and name's.
@@ -1489,14 +1489,14 @@ def fillna_balancing_authority_codes_via_names(
 ) -> pd.DataFrame:
     """Fill null balancing authority (BA) codes via a map of the BA names to codes.
 
-    There are a handful of missing ``balancing_authority_code_eia``'s that are easy to
+    There are a handful of missing `balancing_authority_code_eia`'s that are easy to
     map given the balancing_authority_name_eia. This function fills in null BA codes
     using the BA names. The map of the BA names to codes is generated via
-    :func:`map_balancing_authority_names_to_codes`.
+    [`map_balancing_authority_names_to_codes`][].
 
     Args:
-        df: a data table with columns ``balancing_authority_code_eia`` and
-            ``balancing_authority_name_eia``
+        df: a data table with columns `balancing_authority_code_eia` and
+            `balancing_authority_name_eia`
     """
     pre_len = len(df[df.balancing_authority_code_eia.notnull()])
 
@@ -1527,14 +1527,14 @@ def fix_balancing_authority_codes_with_state(
 ) -> pd.DataFrame:
     """Fix selective balancing_authority_code_eia's based on states.
 
-    There are some known errors in the ``balancing_authority_code_eia`` column that we
+    There are some known errors in the `balancing_authority_code_eia` column that we
     can identify and fix based on the state where the plant is located. Where we update
-    the ``balancing_authority_code_eia`` column, we also update the
-    ``balancing_authority_name_eia`` column using the name generated by
-    :func:`map_balancing_authority_names_to_codes`.
+    the `balancing_authority_code_eia` column, we also update the
+    `balancing_authority_name_eia` column using the name generated by
+    [`map_balancing_authority_names_to_codes`][].
 
-    This function should only be applied post-:func:`harvest_entity_tables`. The
-    ``state`` column is a "static" entity column so the first step in this function is
+    This function should only be applied post-[`harvest_entity_tables`][]. The
+    `state` column is a "static" entity column so the first step in this function is
     merging the static and annually varying plants together. Then we fix known errors in
     the BA codes:
 
@@ -1542,15 +1542,15 @@ def fix_balancing_authority_codes_with_state(
     * reported PACW, but state is UT, code should be PACE
 
     Args:
-        plants: annually harvested plant table with columns: ``plant_id_eia``,
-            ``report_date`` and ``balancing_authority_code_eia``.
-        plants_entity: static harvested plant table with columns: ``plant_id_eia`` and
-            ``state``.
+        plants: annually harvested plant table with columns: `plant_id_eia`,
+            `report_date` and `balancing_authority_code_eia`.
+        plants_entity: static harvested plant table with columns: `plant_id_eia` and
+            `state`.
 
     Returns:
         plants table that has the same set of columns and rows, with cleaned
-        ``balancing_authority_code_eia`` column and an updated corresponding
-        ``balancing_authority_name_eia`` column.
+        `balancing_authority_code_eia` column and an updated corresponding
+        `balancing_authority_name_eia` column.
     """
     # Identify the most common mapping from a BA name to a BA code:
     ba_name_to_code_map = map_balancing_authority_names_to_codes(plants)

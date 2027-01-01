@@ -38,16 +38,16 @@ class TableNormalizer(BaseModel):
     idx: list[str]
     """Primary key columns of normalized subset table."""
     columns: list[str]
-    """Columns reported in raw NREL table that are unique to the :attr:`idx`."""
+    """Columns reported in raw NREL table that are unique to the [`idx`][]."""
 
 
 def transform_normalize(nrelatb: pd.DataFrame, normalizer: TableNormalizer):
     """Normalize a subset of the NREL ATB data into a small table.
 
-    Given a :class:`TableNormalizer` with a set of primary keys (``idx``) and a
-    list of columns (``columns``), build a table with just those primary key and
+    Given a [`TableNormalizer`][] with a set of primary keys (`idx`) and a
+    list of columns (`columns`), build a table with just those primary key and
     data columns from the larger ATB semi-processed table (output of
-    :func:`_core_nrelatb__transform_start`). Ensure that the output table is
+    [`_core_nrelatb__transform_start`][]). Ensure that the output table is
     unique based on the primary keys.
     """
     smol_table = nrelatb[normalizer.idx + normalizer.columns].drop_duplicates()
@@ -64,10 +64,10 @@ def transform_normalize(nrelatb: pd.DataFrame, normalizer: TableNormalizer):
 
 
 class Normalizer(BaseModel):
-    """Class that defines how to normalize all of the NREL tables that get the :func:`transform_normalize` treatment.
+    """Class that defines how to normalize all of the NREL tables that get the [`transform_normalize`][] treatment.
 
     There are several columns in the raw ATB data that are not a part of the primary keys
-    for the tables that get the :func:`transform_unstack` treatment. This class helps us
+    for the tables that get the [`transform_unstack`][] treatment. This class helps us
     build these smaller tables which have a smaller subset of primary key columns.
     """
 
@@ -89,18 +89,19 @@ class Normalizer(BaseModel):
 class TableUnstacker(BaseModel):
     """Info needed to unstack a portion of the NREL ATB table.
 
-    This class defines a portion of the raw ATB table to get the :func:`transform_unstack`
-    treatment. The set of tables which get this treatment are defined in :class:`Unstacker`.
+    This class defines a portion of the raw ATB table to get the [`transform_unstack`][]
+    treatment. The set of tables which get this treatment are defined in
+    [`Unstacker`][].
     """
 
     idx: list[str]
     core_metric_parameters: list[str]
-    """Values from the ``core_metric_parameter`` column to be included in this unstack."""
+    """Values from the `core_metric_parameter` column to be included in this unstack."""
 
     @field_validator("idx")
     @classmethod
     def idx_are_same_or_subset_of_idx_all(cls, idx: list[str]):
-        """Are the :attr:`idx` columns either the same as or a subset of :attr:`IDX_ALL`?"""
+        """Are the [`idx`][] columns either the same as or a subset of [`IDX_ALL`][]?"""
         assert set(idx).issubset(IDX_ALL)
         return idx
 
@@ -108,7 +109,7 @@ class TableUnstacker(BaseModel):
     def idx_unstacked(self: Self) -> list[str]:
         """Primary key columns after the table is unstacked.
 
-        All of the columns in :attr:`idx` except core_metric_parameter.
+        All of the columns in [`idx`][] except core_metric_parameter.
         """
         return [c for c in self.idx if c != "core_metric_parameter"]
 
@@ -118,11 +119,11 @@ def transform_unstack(
 ) -> pd.DataFrame:
     """Generic unstacking function to convert ATB data from a skinny to wider format.
 
-    This function applies :func:`pandas.unstack` to a subset of values
-    for ``core_metric_parameter`` (via :attr:`TableUnstacker.core_metric_parameters`)
-    with different primary keys (via :attr:`TableUnstacker.idx`). If the set of given
-    ``core_metric_parameters`` result in non-unique values for the primary keys,
-    :func:`pandas.unstack` will raise an error.
+    This function applies [`pandas.DataFrame.unstack`][] to a subset of values
+    for `core_metric_parameter` (via [`TableUnstacker.core_metric_parameters`][])
+    with different primary keys (via [`TableUnstacker.idx`][]). If the set of given
+    `core_metric_parameters` result in non-unique values for the primary keys,
+    [`pandas.DataFrame.unstack`][] will raise an error.
 
     """
     nrelatb_unstacked = (
@@ -145,25 +146,25 @@ class Unstacker(BaseModel):
     """Class that defines how to unstack the raw ATB table into all of the tidy core tables.
 
     The ATB data is reported in a very skinny format that enables the raw data to have the
-    same schema over time. The ``core_metric_parameter`` column contains a string which
-    indicates what type of data is being reported in the ``value`` column.
+    same schema over time. The `core_metric_parameter` column contains a string which
+    indicates what type of data is being reported in the `value` column.
 
-    We want the strings in ``core_metric_parameter`` to end up as column names in the
+    We want the strings in `core_metric_parameter` to end up as column names in the
     tables, so that each column represents a unique type of data. In the end, there will
-    be one column containing values from the ``value`` column for each unique
-    ``core_metric_parameter``. A quirk with ATB is that different ``core_metric_parameter``
-    have different set of primary keys. Subsets of the ``core_metric_parameter`` have
+    be one column containing values from the `value` column for each unique
+    `core_metric_parameter`. A quirk with ATB is that different `core_metric_parameter`
+    have different set of primary keys. Subsets of the `core_metric_parameter` have
     unique values across the data given specific primary keys.
 
     The convention for ATB data is to use an asterisk in the key columns as a wildcard.
-    Generally when an asterisk is in one the ``IDX_ALL`` columns, the corresponding
-    ``core_metric_parameter`` should be associated with a table without that column
-    as one of its ``idx`` - thus in effect dropping these asterisks from the data.
+    Generally when an asterisk is in one the `IDX_ALL` columns, the corresponding
+    `core_metric_parameter` should be associated with a table without that column
+    as one of its `idx` - thus in effect dropping these asterisks from the data.
     Once these tables are in their core tidy format, they can be merged back together
     using the primary keys.
 
     This class defines all of the tables in the ATB data that get the
-    :func:`transform_unstack` treatment.
+    [`transform_unstack`][] treatment.
     """
 
     rate_table: TableUnstacker = TableUnstacker(
@@ -231,7 +232,7 @@ class Unstacker(BaseModel):
         """Compilation of all of the parameter values from each of the tables.
 
         Also check if there are no duplicate core_metric_parameters. We expect all of the parameters
-        across the :class:`TableUnstacker` to be unique.
+        across the [`TableUnstacker`][] to be unique.
         """
         core_metric_parameters_all = (
             self.rate_table.core_metric_parameters
@@ -389,7 +390,7 @@ def _core_nrelatb__transform_start(raw_nrelatb__data):
     for params in [params_rename, params_unstacker]:
         if param_differences := params_found.symmetric_difference(params):
             raise AssertionError(
-                "Found different parameters in the NREL ``core_metric_parameter`` column "
+                "Found different parameters in the NREL `core_metric_parameter` column "
                 "compared to the params in the TableUnstackers or core_metric_parameters_rename:\n"
                 f"{param_differences=}"
             )
@@ -418,7 +419,8 @@ def core_nrelatb__yearly_projected_financial_cases_by_scenario(
 ) -> pd.DataFrame:
     """Transform the data defining the assumptions for the ATB financial cases which vary by scenario.
 
-    Right now, this unstacks the table and applies :func:`broadcast_fixed_charge_rate_across_tech_detail`.
+    Right now, this unstacks the table and applies
+    [`broadcast_fixed_charge_rate_across_tech_detail`][].
     """
     unstack_scenario = Unstacker().scenario_table
 
@@ -438,13 +440,13 @@ def core_nrelatb__yearly_projected_financial_cases_by_scenario(
 def broadcast_fixed_charge_rate_across_tech_detail(
     nrelatb_unstacked: pd.DataFrame, idx_broadcast: list[str]
 ) -> pd.DataFrame:
-    """For older years, broadcast the ``fixed_charge_rate`` parameter across the technical detail columns.
+    """For older years, broadcast the `fixed_charge_rate` parameter across the technical detail columns.
 
     We want the table schema to be consistent for all years of ATB data. Mostly the parameters
-    have the same primary keys across all of the years. But the ``fixed_charge_rate`` parameter is the
-    only exception. For the older years (pre-2023), the FCR parameter is not variable
-    based on tech detail so we are going to broadcast the pre-2023 ``fixed_charge_rate`` values across the
-    tech details that exist in the data.
+    have the same primary keys across all of the years. But the `fixed_charge_rate`
+    parameter is the only exception. For the older years (pre-2023), the FCR parameter
+    is not variable based on tech detail so we are going to broadcast the pre-2023
+    `fixed_charge_rate` values across the tech details that exist in the data.
     """
     mask_broadcast = (
         nrelatb_unstacked.fixed_charge_rate.notnull()
@@ -470,21 +472,21 @@ def broadcast_fixed_charge_rate_across_tech_detail(
 def broadcast_asterisk_cost_recovery_period_years(
     nrelatb_unstacked, unstack_scenario: TableUnstacker
 ):
-    """Broadcast the asterisk (wildcard) ``cost_recovery_period_years``.
+    """Broadcast the asterisk (wildcard) `cost_recovery_period_years`.
 
     Most of the records in this unstacked table have values in the
-    ``cost_recovery_period_years`` column, but before broadcasting, about 15% of the
-    table has a null in this column, standing in for the ``*`` wildcard NREL uses in
+    `cost_recovery_period_years` column, but before broadcasting, about 15% of the
+    table has a null in this column, standing in for the `*` wildcard NREL uses in
     the raw data (already converted to null upstream, in
-    :func:`_core_nrelatb__transform_start`). This is a part of the tables primary key
+    [`_core_nrelatb__transform_start`][]). This is a part of the tables primary key
     and because we know a wildcard in a primary key effectively means "applies to
     everything", we want to broadcast these records across the rest of the data.
     Unfortunately, there are still ~5% of records w/ a wildcard that don't have
     associated records in the rest of the data (the are left_only records in
-    :func:`_broadcast_core_metric_parameters`) so they end up with nulls in the
-    ``cost_recovery_period_years`` column.
+    [`_broadcast_core_metric_parameters`][]) so they end up with nulls in the
+    `cost_recovery_period_years` column.
 
-    Probably we could treat ``cost_recovery_period_years`` as a categorical column and/or
+    Probably we could treat `cost_recovery_period_years` as a categorical column and/or
     figure out ways to fill in these nulls with the right set of merge keys.
 
     """
@@ -517,7 +519,7 @@ def _broadcast_core_metric_parameters(
         core_metric_parameters: the list of core_metric_parameter columns in
             nrelatb_unstacked which you want to extract values from the broadcasted
             records.
-        idx_broadcast: the columns to merge ``on``.
+        idx_broadcast: the columns to merge `on`.
     """
     nrelatb_unstacked_broadcast = pd.merge(
         nrelatb_unstacked[~mask_broadcast],
@@ -557,10 +559,10 @@ def core_nrelatb__yearly_projected_cost_performance(
 def _core_nrelatb__yearly_units(
     _core_nrelatb__transform_start: pd.DataFrame,
 ) -> pd.DataFrame:
-    """Transform a table of units by ``core_metric_parameter``.
+    """Transform a table of units by `core_metric_parameter`.
 
     This asset is created mostly to ensure that the input units do not
-    vary within one ``core_metric_parameter``. If they do vary, we will
+    vary within one `core_metric_parameter`. If they do vary, we will
     need to standardize the units of that parameter.
     """
     # clean up the units column so we can verify the units are consistent across the params
