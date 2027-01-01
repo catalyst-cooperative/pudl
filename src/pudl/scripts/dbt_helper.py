@@ -28,6 +28,7 @@ from pudl.validate.dbt import (
     dagster_to_dbt_selection,
 )
 from pudl.validate.quantile_review import format_review, review_quantile_test
+from pudl.validate.quantile_suggestions import DEFAULT_MARGIN, MONEY_MARGIN
 from pudl.validate.quantile_tests import QuantileTest, load_quantile_tests
 from pudl.workspace.setup import PudlPaths
 
@@ -549,6 +550,14 @@ def validate(
     "tail. Can be used more than once. Use '' as the category if there's no --group-by.",
 )
 @click.option(
+    "--margin",
+    type=click.FloatRange(min=0),
+    help="How much room to leave in the suggested limits, as a share of how much the "
+    "quantile varies between random halves of the years. By default, it's "
+    f"{MONEY_MARGIN} for columns in dollars, and {DEFAULT_MARGIN} for others. Use more for "
+    "other things that change a lot.",
+)
+@click.option(
     "--parquet-base-path",
     type=click.Path(exists=True, file_okay=False, path_type=Path),
     help="Directory containing the Parquet files, if it isn't $PUDL_OUTPUT/parquet.",
@@ -564,13 +573,15 @@ def review_quantiles(
     categories: tuple[str, ...],
     entity: str | None,
     ranges: tuple[tuple[str, float, float], ...],
+    margin: float | None,
     parquet_base_path: Path | None,
 ):
-    """Describe a distribution, and check how well some limits on it would work.
+    """Describe a distribution, and suggest or check limits on its quantiles.
 
     This helps to write and review expect_quantile_constraints tests. It uses the full ETL
-    outputs in $PUDL_OUTPUT/parquet. If there are limits to review, it also shows how much
-    room they leave for normal changes, and which errors they would catch.
+    outputs in $PUDL_OUTPUT/parquet. It suggests limits based on how much each quantile
+    varies between years. If there are limits to review, it also shows how much room they
+    leave for normal changes, and which errors they would catch.
 
     Usage examples:
 
@@ -609,6 +620,7 @@ def review_quantiles(
         categories=categories,
         entity_column=entity,
         ranges=[(category or None, low, high) for category, low, high in ranges],
+        margin=margin,
     )
     click.echo(format_review(sections))
 

@@ -131,6 +131,12 @@ def describe_columns(
     )
 
 
+def is_money(resource: Resource | None, column: str) -> bool:
+    """Check whether a column is a price, cost or other amount of money."""
+    fields = resource.schema.fields if resource else []
+    return any(f.name == column and (f.unit or "").startswith("USD") for f in fields)
+
+
 def _find_codes(resource: Resource | None, column: str | None) -> pd.DataFrame | None:
     """Find the table that explains a column's codes, if it refers to one."""
     for key in resource.schema.foreign_keys if resource else []:

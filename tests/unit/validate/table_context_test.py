@@ -96,3 +96,13 @@ def test_conditions_that_hide_errors(outages, tmp_path, row_condition, n_errors)
     test = outages.model_copy(update={"row_condition": row_condition})
     relation = dist.dbt_relation("outages", tmp_path)
     assert len(tc.find_hidden_errors(test, relation, ["a"])) == n_errors
+
+
+def test_is_money():
+    """Our metadata says which columns are in dollars."""
+    table = "out_eia__yearly_generators"
+    resource = tc.find_metadata(table)
+    assert tc.is_money(resource, "fuel_cost_per_mmbtu")
+    assert not tc.is_money(resource, "capacity_factor")
+    assert not tc.is_money(resource, "not_a_column")
+    assert not tc.is_money(None, "fuel_cost_per_mmbtu")

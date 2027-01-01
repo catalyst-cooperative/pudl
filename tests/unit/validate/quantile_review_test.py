@@ -12,7 +12,11 @@ def review_inputs(tmp_path, mocker):
     """A small table, and a place for dbt_helper to find it."""
     pl.DataFrame(
         {
-            "report_year": [2020, 2020, 2021, 2021] * 5,
+            "report_year": [
+                year
+                for start in range(2020, 2030, 2)
+                for year in [start] * 2 + [start + 1] * 2
+            ],
             "plant_id_eia": [1, 2, 1, 2] * 5,
             "fuel": ["gas", "coal", "gas", None] * 5,
             "heat": [1.0, 20.0, 1.1, 0.0] * 5,
@@ -29,9 +33,11 @@ def test_review_quantiles_command(review_inputs):
     result = CliRunner().invoke(dbt_helper.main, command, catch_exceptions=False)
     assert "| gas " in result.output
     assert "Constraints now" not in result.output
+    assert "## Suggested limits" in result.output
+    assert "leave room for 25% of that range" in result.output
 
     command += ["--constraints", "-", "--explain", "gas", "0", "2"]
-    command += ["--row-condition", "heat < 20"]
+    command += ["--row-condition", "heat < 20", "--margin", "0.7"]
     result = CliRunner().invoke(
         dbt_helper.main,
         command,
@@ -41,6 +47,8 @@ def test_review_quantiles_command(review_inputs):
     for expected in (
         "What's in gas from 0 to 2, by plant_id_eia",
         "isn't true: heat < 20",
+        "If each category only had half of its years",
+        "leave room for 70% of that range",
         "| gas      | 0.5      | 1.0            | 0.9       | 1.05      | true   |",
         "| gas      | 0.5      | 1.1            | 0.9       | 1.05      | false  | 2020",
     ):

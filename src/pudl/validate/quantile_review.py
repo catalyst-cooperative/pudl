@@ -3,7 +3,8 @@
 Run ``dbt_helper review-quantiles`` to see it. It combines what we know about a table
 (:mod:`pudl.validate.table_context`), what its data looks like
 (:mod:`pudl.validate.distribution_summaries`), and how well some limits would work
-(:mod:`pudl.validate.quantile_checks`).
+(:mod:`pudl.validate.quantile_checks`). It also suggests limits
+(:mod:`pudl.validate.quantile_suggestions`).
 """
 
 from collections.abc import Sequence
@@ -36,7 +37,14 @@ from pudl.validate.quantile_checks import (
     leave_one_out,
     measure_sensitivity,
     project_forward,
-    sample_parts,
+)
+from pudl.validate.quantile_suggestions import (
+    DEFAULT_MARGIN,
+    MIN_MARGIN,
+    MIN_YEARS,
+    MONEY_MARGIN,
+    any_value,
+    sample_halves,
 )
 from pudl.validate.quantile_tests import QuantileTest
 from pudl.validate.table_context import (
@@ -49,9 +57,12 @@ from pudl.validate.table_context import (
     find_hidden_errors,
     find_metadata,
     find_names,
+    is_money,
 )
 
 MORE_QUANTILES = (0, 0.01, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99, 1)
+SUGGESTED_QUANTILES = (0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95)
+"""Suggest limits for these if there aren't any constraints yet."""
 
 Section = tuple[str, str, pl.DataFrame]
 """The title of part of a review, an explanation of what's in it, and its data."""
@@ -78,6 +89,8 @@ class ReviewData:
     """Like ``by_year``, but without the row condition. None if there isn't one."""
     constraints: Constraints
     """The constraints on those categories, and on any that have no data."""
+    margin: float
+    """How much room to leave. See :data:`~pudl.validate.quantile_suggestions.DEFAULT_MARGIN`."""
 
 
 def _load_data(
@@ -87,6 +100,7 @@ def _load_data(
     categories: Sequence[str],
     n_categories: int,
     entity_column: str | None,
+    margin: float | None,
 ) -> ReviewData:
     """Read the data for a review. See :func:`review_quantile_test`."""
     relation = dbt_relation(test.table, dbt_root, parquet_path)
@@ -95,6 +109,8 @@ def _load_data(
     resource = find_metadata(test.table)
     year = choose_year(column_types)
     entity = entity_column or choose_entity(column_types, resource, test.group_by)
+    if margin is None:
+        margin = MONEY_MARGIN if is_money(resource, test.column) else DEFAULT_MARGIN
 
     def read(split_by: str | None, row_condition: str | None) -> pl.DataFrame:
         return weighted_distribution(
@@ -136,6 +152,7 @@ def _load_data(
             for c, v in test.constraints.items()
             if v and (c in shown or c not in all_categories)
         },
+        margin=margin,
     )
 
 
@@ -275,16 +292,46 @@ def _review_row_condition(test: QuantileTest, data: ReviewData) -> list[Section]
     return sections
 
 
+def _review_halves(data: ReviewData) -> list[Section]:
+    """Show how much quantiles vary between years, and suggest limits that allow that."""
+    if not data.year:
+        return []
+    halves = sample_halves(
+        data.by_year,
+        data.constraints or any_value(data.categories, SUGGESTED_QUANTILES),
+        data.margin,
+    )
+    note = (
+        "Picks half of each category's years at random, tests only those, and repeats that "
+        f"{N_DRAWS} times. lowest to highest is the range of the quantile's values. "
+    )
+    suggestions = (
+        f"The suggested limits leave room for {data.margin:.0%} of that range, and "
+        f"{MIN_MARGIN:.0%} of the value, beyond it. Use --margin to change that: prices, "
+        "and other things that change a lot, need more. There are no suggestions if "
+        f"there are under {MIN_YEARS} years, or if the quantile is 0 or gets too close to "
+        "it. With under 8 years, limits are less likely to last."
+    )
+    if data.constraints:
+        note += "passes is the share of the tries where the constraint passes. "
+        suggestions += " They don't apply to a limit in the dip between two peaks."
+    else:
+        halves = halves.drop("min_value", "max_value", "passes")
+    title = "If each category only had half of its years"
+    return [
+        (title if data.constraints else "Suggested limits", note + suggestions, halves)
+    ]
+
+
 def _review_constraints(data: ReviewData) -> list[Section]:
     """Check how well some limits would work."""
     if not data.constraints:
-        return []
+        return _review_halves(data)
     fails = ~pl.col("passes")
     robustness = [leave_one_out(data.by_year, data.constraints)]
     if data.by_entity is not None:
         robustness.append(leave_one_out(data.by_entity, data.constraints, n_parts=10))
     limits = describe_limits(data.by_year, data.constraints)
-    value = pl.col("quantile_value")
     sections = [
         (
             "Constraints now",
@@ -307,21 +354,7 @@ def _review_constraints(data: ReviewData) -> list[Section]:
                 project_forward(data.by_year), data.constraints
             ),
         ),
-        (
-            "If each category only had half of its years",
-            "Picks half of each category's years at random, tests only those, and repeats "
-            f"that {N_DRAWS} times. lowest to highest is the range of the quantile's values, and "
-            "passes is the share of the tries where the constraint passes.",
-            sample_parts(data.by_year, data.constraints)
-            .group_by("category", "quantile", "min_value", "max_value")
-            .agg(
-                lowest=value.min(),
-                median=value.median(),
-                highest=value.max(),
-                passes=pl.col("passes").mean(),
-            )
-            .sort("category", "quantile"),
-        ),
+        *_review_halves(data),
         (
             "Constraints that fail if one part of the data is missing",
             "Leaves out each year"
@@ -355,12 +388,13 @@ def review_quantile_test(
     n_categories: int = 20,
     entity_column: str | None = None,
     ranges: Sequence[tuple[str | None, float, float]] = (),
+    margin: float | None = None,
 ) -> list[Section]:
     """Calculate everything that's useful for writing or reviewing a quantile test.
 
     Args:
-        test: The test to review. If it has no constraints yet, this only describes the
-            data.
+        test: The test to review. If it has no constraints yet, this describes the data and
+            suggests limits.
         dbt_root: The dbt project directory.
         parquet_path: Directory containing the PUDL Parquet outputs.
         categories: The categories to describe. By default, it's the ones that have
@@ -370,12 +404,14 @@ def review_quantile_test(
             company, facility or place. By default, :func:`choose_entity` picks one.
         ranges: A category, lowest value and highest value for each part of a
             distribution to explain. See :func:`describe_range`.
+        margin: How much room suggested limits should leave, as a share of how much the
+            quantile varies. By default, it's larger for columns that are in dollars.
 
     Returns:
         The title of each section, an explanation of what's in it, and its data.
     """
     data = _load_data(
-        test, dbt_root, parquet_path, categories, n_categories, entity_column
+        test, dbt_root, parquet_path, categories, n_categories, entity_column, margin
     )
     sections = _review_meanings(test, data) + _review_distribution(test, data)
     for value_range in ranges:
