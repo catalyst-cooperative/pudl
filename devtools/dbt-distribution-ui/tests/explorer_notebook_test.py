@@ -5,6 +5,7 @@ import pytest
 from conftest import (
     COLUMN,
     EXPLORER,
+    GROUPED_TEST,
     TABLE,
     TABLE_WITHOUT_YEARS,
     UNGROUPED_TEST,
@@ -12,7 +13,7 @@ from conftest import (
 )
 
 
-def explore(directory, log=False, **location):
+def explore(directory, log=False, choices=None, **location):
     """Run the notebook as if the user had chosen something."""
 
     def ignore(*args):
@@ -21,7 +22,7 @@ def explore(directory, log=False, **location):
     # These have to be all of the names that the ui_memory cell defines.
     return run_notebook(
         directory / EXPLORER,
-        choices={"log": log},
+        choices={"log": log} | (choices or {}),
         get_location=lambda: location,
         get_order=lambda: ("share", True),
         get_presets=lambda: 0,
@@ -65,6 +66,47 @@ def test_all_cells_run(project, location, passes, log):
     assert found["results"]["passes"].to_list() == passes
     assert len(found["years"]) == (0 if location["column"] == "latitude" else 10)
     check_range_slider(found)
+
+
+@pytest.mark.parametrize("n_listed", [5, 10, 30])
+def test_split_by_plant(project, n_listed):
+    """Plants that aren't listed are changed together, even if they get listed later."""
+    split = "plant_id_eia"
+    test_key = (TABLE, COLUMN, "energy_source_code", GROUPED_TEST)
+    found = explore(
+        project.notebooks,
+        choices={
+            ("split", TABLE): split,
+            "n largest": n_listed,
+            ("times", test_key, "BIT", split): {"1 (Plant 1)": 3, "Everything else": 0},
+        },
+        table=TABLE,
+        column=COLUMN,
+        category="BIT",
+    )
+    names = found["parts"]["part"].to_list()
+    assert found["n_parts"] == 12
+    assert len(names) == min(n_listed + 1, 12)
+    assert (names[-1] == "Everything else") == (n_listed < 12)
+    assert found["parts"]["share"].sum() == pytest.approx(1)
+    assert found["listed_data"]["weight"].sum() == pytest.approx(
+        found["by_year"]["weight"].sum()
+    )
+    times = dict(zip(names, found["times_inputs"].value, strict=True))
+    assert times.pop("1 (Plant 1)", 3) == 3
+    assert set(times.values()) == {0}
+
+
+def test_split_by_year(project):
+    """All of the years are listed in order, no matter how the other tables are sorted."""
+    found = explore(project.notebooks, choices={"n largest": 5}, table=TABLE)
+    assert found["parts"]["part"].to_list() == [str(y) for y in range(2016, 2026)]
+
+
+def test_split_without_years(project):
+    """If there aren't any years, split the data by something else."""
+    found = explore(project.notebooks, table=TABLE_WITHOUT_YEARS)
+    assert found["split_picker"].value == "plant_id_eia"
 
 
 def test_fallback_location(project):

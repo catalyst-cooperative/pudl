@@ -1,32 +1,28 @@
 /* What only the notebook for exploring tests needs. The rest is in src/pudl/viz/notebook.css. */
 
 :root {
-  --table-tools: none; /* The table of contributors is only for choosing them. */
+  --table-tools: none; /* The tables are only for choosing what to change. */
 }
 
-/* The companies or places with the most data */
-.ridge-table.contributors tbody th {
-  max-width: 270px;
+/* The years, companies or places that can be left out or repeated */
+.ridge-table.parts tbody th {
+  max-width: 170px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.ridge-table.contributors tbody td:nth-child(n + 3):nth-child(-n + 6),
-.ridge-table.contributors thead th:nth-child(n + 3):nth-child(-n + 6) {
-  padding-right: 20px;
+.ridge-table.parts .number {
   text-align: right;
 }
-.ridge-table.contributors thead th:nth-child(2) {
-  padding-right: 24px;
+.ridge-table.parts .fails {
+  color: var(--viz-fail);
 }
-.fits-contributors {
-  container-type: inline-size;
-}
-.ridge-table.contributors tbody tr:hover :is(th, td) {
+.ridge-table.parts tbody tr:hover :is(th, td:not(.fails)) {
   color: var(--accent-foreground);
 }
 
-/* The headings are buttons that sort the table. */
-.ridge-table thead {
+/* The headings that sort the table, and the buttons in its rows, look like links. */
+.ridge-table thead,
+.ridge-table .only {
   --link-color: var(--muted-foreground);
   --link-display: inline;
   --link-height: auto;
@@ -38,27 +34,48 @@
   --link-line: underline dotted;
 }
 
-/* A ridge for each year, with a control beside it, and a chart that depends on them */
-.years-and-chart {
+/* Don't let the buttons make the rows taller. */
+.ridge-table .only {
+  --link-height: 20px;
+}
+
+/* A ridge in each row, with a control beside it, and a chart that depends on them */
+.table-and-chart {
   display: grid;
   grid-template-columns: minmax(270px, 3fr) minmax(0, 7fr);
   align-items: start;
   gap: 24px;
 }
-.years-and-chart > * {
+.table-and-chart.wide-table {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.table-and-chart > * {
   min-width: 0;
 }
 
-/* Keep the chart in view if there are more years than fit in the window. */
+/* Keep the chart in view if there are more rows than fit in the window. */
 .follow {
   position: sticky;
   top: 8px;
   container-type: inline-size;
 }
 
+/* If there isn't space for both, put the chart below the table. */
+.fits-table {
+  container-type: inline-size;
+}
+@container (max-width: 860px) {
+  .table-and-chart.wide-table {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wide-table .follow {
+    position: static;
+  }
+}
+
 /* Keep the chart in the same place when this changes from one line to two. */
 @container (max-width: 560px) {
-  .years-and-chart .outcome.above-chart {
+  .table-and-chart .outcome.above-chart {
     min-height: 3em;
   }
 }
@@ -73,16 +90,4 @@
 }
 .distribution-facts p {
   margin: 0 0 6px;
-}
-@container (max-width: 760px) {
-  .ridge-table.contributors tbody th {
-    max-width: 150px;
-  }
-  .ridge-table.contributors tr > :nth-child(4):not(:last-child) {
-    display: none; /* The number of records is the least important column. */
-  }
-  .ridge-table.contributors thead th:nth-child(6) {
-    max-width: 70px;
-    white-space: normal;
-  }
 }

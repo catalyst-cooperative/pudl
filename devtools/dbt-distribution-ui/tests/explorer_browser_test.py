@@ -6,7 +6,7 @@ import pytest
 from conftest import COLUMN, TABLE, TABLE_WITHOUT_YEARS
 
 # The tables of ridgelines, from top to bottom
-YEARS, CONTRIBUTORS, MISTAKES = range(3)
+PARTS, MISTAKES = range(2)
 YEAR_NAMES = [str(year) for year in range(2016, 2026)]
 
 
@@ -24,55 +24,89 @@ def button(text: str) -> str:
     return f"find('button', {json.dumps(text)})"
 
 
-def get_copies(page) -> list[str]:
-    """Read how many times each year is included."""
-    return [page.js(f"{in_row(YEARS, year, 'input')}.value") for year in YEAR_NAMES]
+def get_times(page) -> dict[str, str]:
+    """Read how many times each part of the data is included."""
+    return dict(
+        page.js(f"""
+            [...document.querySelectorAll('.ridge-table')[{PARTS}].querySelectorAll('tbody tr')]
+              .map((row) => [row.querySelector('th').textContent.trim(), find('input', '', row).value])
+        """)
+    )
+
+
+def choose_split(page, name: str) -> None:
+    """Choose how to split the data."""
+    page.click("find('button', '', document.querySelector('.group-data'))")
+    page.click(
+        f"findAll('[role=option]').find((e) => e.textContent.trim() === {json.dumps(name)})"
+    )
+    page.settle()
 
 
 def test_change_years(explorer):
     """Leave years out, or repeat them, and see what the test would do."""
-    assert get_copies(explorer) == ["1"] * 10
-    explorer.click(in_row(YEARS, "2016", "button[slot=decrement]"))
+    normal = dict.fromkeys(YEAR_NAMES, "1")
+    assert get_times(explorer) == normal
+    assert list(get_times(explorer)) == YEAR_NAMES, "They should be in order."
+    explorer.click(in_row(PARTS, "2016", "button[slot=decrement]"))
     explorer.settle()
-    explorer.click(in_row(YEARS, "2025", "button[slot=increment]"))
+    explorer.click(in_row(PARTS, "2025", "button[slot=increment]"))
     explorer.settle()
-    assert get_copies(explorer) == ["0", *["1"] * 8, "2"]
+    assert get_times(explorer) == normal | {"2016": "0", "2025": "2"}
     explorer.click(button("Start over"))
     explorer.settle()
-    assert get_copies(explorer) == ["1"] * 10
+    assert get_times(explorer) == normal
     explorer.click(button("Repeat the last"))
     explorer.settle()
-    assert get_copies(explorer) == [*["1"] * 7, *["2"] * 3]
+    assert get_times(explorer) == normal | dict.fromkeys(YEAR_NAMES[-3:], "2")
 
 
-GET_CHECKED = f"""
-[...document.querySelectorAll('.ridge-table')[{CONTRIBUTORS}].querySelectorAll('tbody tr')]
-  .filter((row) => find('[role=checkbox]', '', row).dataset.state === 'checked')
-  .map((row) => row.querySelector('th').textContent.trim())
-"""
+def test_change_plants(explorer):
+    """Plants can be isolated, left out or repeated too, and each box only changes its own row.
 
-
-def test_contributor_checkboxes(explorer):
-    """Each box only changes its own row, even after the table has been sorted.
-
-    marimo can reuse a box for another row, and then clicking on one of them checked both.
+    marimo can reuse a box for another row, and then changing one of them changed both.
     """
-    names = explorer.js(
-        f"[...document.querySelectorAll('.ridge-table')[{CONTRIBUTORS}]"
-        ".querySelectorAll('tbody th')].map((e) => e.textContent.trim())"
-    )
-    assert len(names) > 3
-    first, *_, last = names
-    explorer.click(in_row(CONTRIBUTORS, first, "[role=checkbox]"))
+    choose_split(explorer, "plant_id_eia")
+    names = list(get_times(explorer))
+    assert len(names) == 11
+    assert names[-1] == "2 others"
+    first, second, *_ = names
+    explorer.click(in_row(PARTS, first, "button:not([slot])"))
     explorer.settle()
-    assert explorer.js(GET_CHECKED) == [first]
-    table = "document.querySelector('.ridge-table.contributors')"
+    only_first = dict.fromkeys(names, "0") | {first: "1"}
+    assert get_times(explorer) == only_first
+    assert explorer.js(f"!!find('.legendtext', {json.dumps('Only ' + first)})")
+
+    table = "document.querySelector('.ridge-table.parts')"
     explorer.click(f"find('button', 'Median', {table})")
     explorer.settle()
-    assert explorer.js(GET_CHECKED) == [first], "It should move with its row."
-    explorer.click(in_row(CONTRIBUTORS, last, "[role=checkbox]"))
+    assert list(get_times(explorer)) != names
+    assert list(get_times(explorer))[-1] == names[-1], "The rest stays at the end."
+    assert get_times(explorer) == only_first, "It should move with its row."
+    explorer.click(in_row(PARTS, second, "button[slot=increment]"))
     explorer.settle()
-    assert set(explorer.js(GET_CHECKED)) == {first, last}
+    assert get_times(explorer) == only_first | {second: "1"}
+
+    # Each way to split the data remembers its own changes.
+    choose_split(explorer, "Year")
+    assert set(get_times(explorer).values()) == {"1"}
+    choose_split(explorer, "plant_id_eia")
+    assert get_times(explorer) == only_first | {second: "1"}
+
+
+@pytest.mark.parametrize("width", [1680, 1100])
+def test_chart_does_not_cover_table(explorer, width):
+    """The chart is beside the table if there's space, or below it if there isn't."""
+    explorer.resize(width, 1000)
+    choose_split(explorer, "plant_id_eia")
+    table, chart = explorer.js("""(() => {
+        const both = document.querySelector('.table-and-chart');
+        return [...both.children].map((e) => {
+            const { left, right, top, bottom } = e.getBoundingClientRect();
+            return { left, right, top, bottom };
+        });
+    })()""")
+    assert table["right"] <= chart["left"] or table["bottom"] <= chart["top"]
 
 
 # What the last chart says about the mistakes that were chosen
@@ -125,7 +159,7 @@ def test_change_all_years(explorer):
 def test_chart_stays_in_place(explorer):
     """The chart beside the table doesn't move or change its size when its text changes."""
     get_place = """(() => {
-        const row = document.querySelectorAll('.years-and-chart')[1];
+        const row = document.querySelectorAll('.table-and-chart')[1];
         const plot = find('rect.nsewdrag[data-subplot=xy]', '', row).getBoundingClientRect();
         const around = row.getBoundingClientRect();
         return [plot.x - around.x, plot.width, plot.height].map(Math.round);

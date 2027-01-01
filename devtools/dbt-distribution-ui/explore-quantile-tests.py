@@ -527,9 +527,9 @@ def show_contents(log_switch, mo, reload_button):
     SECTIONS = {
         "distribution": "The distribution",
         "history": "How it changed over time",
-        "years": "Leave out or repeat years",
+        "parts": "Leave out or repeat part of it",
         "random": "Try some of the years",
-        "contributors": "Who it comes from",
+        "contributors": "Who is behind a tail or peak",
         "errors": "Pretend there's a mistake",
         "filter": "What the row filter leaves out",
     }
@@ -890,171 +890,369 @@ def show_history(
 
 
 @app.cell(column=1, hide_code=True)
-def choose_year_copies(
+def choose_split(
+    choices,
+    column_types,
+    group_by,
+    mo,
+    remember,
+    table,
+    tc,
+    years,
+):
+    BY_YEAR = "Year"
+    entities = tc.list_entities(column_types, tc.find_metadata(table), group_by)
+    _splits = [*([BY_YEAR] if len(years) > 1 else []), *entities]
+    _name = ("split", table)
+    _chosen = choices.get(_name)
+    split_picker = (
+        mo.ui.dropdown(
+            _splits,
+            value=_chosen if _chosen in _splits else _splits[0],
+            allow_select_none=False,
+            searchable=True,
+            on_change=remember(_name),
+        )
+        if _splits
+        else None
+    )
+    n_largest_slider = mo.ui.slider(
+        5,
+        30,
+        value=choices.get("n largest", 10),
+        show_value=True,
+        label="How many to list",
+        on_change=remember("n largest"),
+    )
+    return BY_YEAR, entities, n_largest_slider, split_picker
+
+
+@app.cell(column=1, hide_code=True)
+def read_split(
+    BY_YEAR,
+    by_year,
+    mo,
+    outcome,
+    read,
+    section_heading,
+    split_picker,
+):
+    _heading = section_heading(
+        "parts",
+        "Good limits shouldn't depend on any one year, company or place, and should still work "
+        "after a few more normal years. Set something to 0 to leave it out, or to 2 or more to "
+        "count it that many times. <b>Only</b> leaves out everything else.",
+    )
+    mo.stop(
+        split_picker is None,
+        mo.vstack(
+            [
+                _heading,
+                outcome(
+                    None,
+                    "This table doesn't have at least two years of data, or a column that says "
+                    "who or where it comes from.",
+                ),
+            ]
+        ),
+    )
+    is_by_year = split_picker.value == BY_YEAR
+    by_part = by_year if is_by_year else read(split_picker.value)
+    mo.vstack(
+        [
+            _heading,
+            mo.Html(
+                "<div class='breadcrumbs group-data'><span>Split the data by</span>"
+                "<span data-tooltip='Choose years, or any column that says who or where the data "
+                f"comes from'>{split_picker}</span></div>"
+            ),
+        ]
+    )
+    return by_part, is_by_year
+
+
+@app.cell(column=1, hide_code=True)
+def list_parts(
+    by_part,
+    constraints,
+    ds,
+    is_by_year,
+    n_largest_slider,
+    pl,
+    qc,
+    results,
+):
+    REST = "Everything else"
+    _named = by_part.with_columns(pl.col("part").fill_null("Unknown"))
+    _sizes = ds.quantiles_by_part(_named, []).sort(
+        ["share", "part"], descending=[True, False]
+    )
+    n_parts = len(_sizes)
+    _largest = _sizes["part"].head(n_parts if is_by_year else n_largest_slider.value)
+    # Combine the ones that aren't listed, so that they can be changed together.
+    listed_data = _named.with_columns(
+        part=pl.when(pl.col("part").is_in(_largest.to_list()))
+        .then("part")
+        .otherwise(pl.lit(REST))
+    )
+    without_one = qc.leave_one_out(listed_data, constraints).filter(
+        pl.col("left_out") != REST
+    )
+    _failures = (
+        without_one.filter(~pl.col("passes"))
+        .group_by("left_out")
+        .agg(fails=pl.col("quantile").sort().cast(pl.String).str.join(", "))
+    )
+    unsorted_parts = ds.quantiles_by_part(
+        listed_data, sorted({*results["quantile"], 0.5})
+    ).join(_failures, left_on="part", right_on="left_out", how="left")
+    return REST, listed_data, n_parts, unsorted_parts, without_one
+
+
+@app.cell(column=1, hide_code=True)
+def choose_times(
+    REST,
     by_year,
     category,
     choices,
+    get_order,
     get_presets,
+    is_by_year,
     mo,
+    pl,
     qc,
     set_presets,
+    split_picker,
     test_key,
-    years,
+    unsorted_parts,
 ):
-    get_presets()  # Make these again if a button changes them.
-    _name = ("copies", test_key, category)
-    _saved = choices.get(_name, {})
-    copies_inputs = mo.ui.array(
-        [mo.ui.number(0, 9, 1, value=_saved.get(y, 1)) for y in years],
-        on_change=lambda values: choices.update({_name: dict(zip(years, values))}),
+    # Make new controls whenever a button changes them, or the order changes. If the old ones moved
+    # to other rows, marimo would connect them to each other, and changing one would change both.
+    get_presets()
+    _order, _descending = ("part", False) if is_by_year else get_order()
+    _is_rest = pl.col("part") == REST
+    parts = pl.concat(
+        [
+            unsorted_parts.filter(~_is_rest).sort(
+                _order, "part", descending=[_descending, False], nulls_last=True
+            ),
+            unsorted_parts.filter(_is_rest),
+        ]
     )
+    _names = parts["part"].to_list()
+    _key = ("times", test_key, category, split_picker.value)
+    _saved = choices.get(_key, {})
 
-    def _set_copies(copies):
-        choices[_name] = copies
+    def _set_times(times):
+        choices[_key] = times
         set_presets(lambda n: n + 1)
 
-    _recent = qc.recent_full_years(by_year) if years else []
+    times_inputs = mo.ui.array(
+        [
+            # If more of them get listed, they were part of the rest before.
+            mo.ui.number(0, 9, 1, value=_saved.get(name, _saved.get(REST, 1)))
+            for name in _names
+        ],
+        on_change=lambda values: choices.update(
+            {_key: choices.get(_key, {}) | dict(zip(_names, values))}
+        ),
+    )
+
+    def _make_only_button(name):
+        return mo.ui.button(
+            label="Only",
+            tooltip="Leave out everything else",
+            on_change=lambda _: _set_times(
+                dict.fromkeys([*_names, REST], 0) | {name: 1}
+            ),
+        )
+
+    only_buttons = mo.ui.array([_make_only_button(name) for name in _names])
+    _recent = qc.recent_full_years(by_year) if is_by_year else []
     repeat_button = mo.ui.button(
         label=f"Repeat the last {len(_recent)} full years",
         tooltip="What if the next few years are like these?",
-        on_change=lambda _: _set_copies(dict.fromkeys(_recent, 2)),
+        on_change=lambda _: _set_times(dict.fromkeys(_recent, 2)),
     )
-    reset_copies_button = mo.ui.button(
-        label="Start over", on_change=lambda _: _set_copies({})
+    reset_times_button = mo.ui.button(
+        label="Start over", on_change=lambda _: _set_times({})
     )
-    return copies_inputs, repeat_button, reset_copies_button
+    return only_buttons, parts, repeat_button, reset_times_button, times_inputs
 
 
 @app.cell(column=1, hide_code=True)
-def small_ridges(
-    axis,
-    by_year,
-    ds,
-    format_share,
-    mo,
-    pl,
-    rr,
-    small_edges,
-    units,
-    years,
-):
-    year_curves = ds.smooth_parts(
-        by_year if not years else by_year.drop_nulls("part"), small_edges, sigma=2
+def choose_order(get_order, mo, set_order):
+    _order, _descending = get_order()
+
+    def _make_heading(name, text):
+        """Make a heading that sorts the table when it's clicked."""
+        arrow = (" ↓" if _descending else " ↑") if name == _order else ""
+        return mo.ui.button(
+            label=f"{text}{arrow}",
+            tooltip="Sort by this",
+            # Start with the largest numbers, but the first names.
+            on_change=lambda _: set_order(
+                (name, not _descending if name == _order else name != "part")
+            ),
+        )
+
+    order_buttons = mo.ui.dictionary(
+        {
+            name: _make_heading(name, text)
+            for name, text in {
+                "part": "Name",
+                "share": "Share",
+                "q0.5": "Median",
+            }.items()
+        }
     )
-    year_shares = dict(ds.quantiles_by_part(by_year, []).select("part", "share").rows())
-
-    year_ticks = axis.ends()
-
-    def show_year_ridges(controls, headings, make_ridge):
-        """Put a control and a ridge in each year's row."""
-        tallest = rr.find_tallest(year_curves)
-        rows = "".join(
-            f"<tr><th>{year}</th><td>{control}</td>"
-            f"<td>{make_ridge(year, tallest)}</td></tr>"
-            for year, control in controls.items()
-        )
-        head = "".join(f"<th>{name}</th>" for name in headings)
-        return mo.Html(
-            f"<table class='ridge-table'><thead><tr>{head}</tr></thead>"
-            f"<tbody>{rows}</tbody><tfoot><tr><td colspan='2'></td>"
-            f"<td>{rr.draw_axis(axis, year_ticks)}</td></tr></tfoot></table>"
-        )
-
-    def get_curve(year, curves=year_curves):
-        return curves.filter(pl.col("part") == year)
-
-    def describe_year(year):
-        return f"{year} has {format_share(year_shares.get(year))} of the {units}"
-
-    return describe_year, get_curve, show_year_ridges, year_shares, year_ticks
+    return (order_buttons,)
 
 
 @app.cell(column=1, hide_code=True)
-def show_year_copies(
+def show_parts(
     COLORS,
+    REST,
     axis,
     by_year,
     compare,
-    constraints,
-    copies_inputs,
     dc,
-    describe_year,
+    ds,
     edges,
-    get_curve,
+    format_number,
+    format_share,
+    html,
+    is_by_year,
+    listed_data,
     log_scale,
     mo,
+    n_largest_slider,
+    n_parts,
+    only_buttons,
+    order_buttons,
     outcome,
+    parts,
     pl,
     qc,
     repeat_button,
-    reset_copies_button,
+    reset_times_button,
     results,
     rr,
-    section_heading,
     share_beyond,
     shares,
     show_figure,
-    show_year_ridges,
+    small_edges,
+    times_inputs,
     units,
+    without_one,
     x_title,
-    year_ticks,
-    years,
 ):
-    _heading = section_heading(
-        "years",
-        "Good limits shouldn't depend on any one year, and should still work after a few more "
-        "normal years. Set a year to 0 to leave it out, or to 2 or more to count it that many "
-        "times.",
-    )
-    mo.stop(
-        len(years) < 2,
-        mo.vstack([_heading, outcome(None, "This needs at least two years of data.")]),
-    )
     # A box can be blank while someone is typing.
-    _copies = {
-        year: 1 if n is None else n for year, n in zip(years, copies_inputs.value)
+    _times = {
+        name: 1 if n is None else n
+        for name, n in zip(parts["part"].to_list(), times_inputs.value)
     }
-    _changes = {year: n for year, n in _copies.items() if n != 1}
+    _listed = [name for name in _times if name != REST]
+    _labels = {name: name for name in _listed} | {
+        REST: f"{n_parts - len(_listed):,} others"
+    }
+    _curves = ds.smooth_parts(listed_data, small_edges, sigma=2)
+    _tallest = rr.find_tallest(_curves)
+    _ticks = axis.ends()
 
-    def _make_ridge(year, tallest):
-        n = _copies[year]
-        return rr.draw_ridge(
-            get_curve(year),
+    def _make_row(row, number, button):
+        name, n = row["part"], _times[row["part"]]
+        label = html.escape(_labels[name], quote=True)
+        quantiles = "".join(
+            f"\nQuantile {key[1:]}: {format_number(row[key])}"
+            for key in row
+            if key.startswith("q")
+        )
+        ridge = rr.draw_ridge(
+            _curves.filter(pl.col("part") == name),
             axis,
-            tallest,
+            _tallest,
             COLORS["part"],
             # More copies are more intense.
             opacity=min(0.3 + 0.2 * (n - 1), 1) if n else 0,
-            tooltip=f"{describe_year(year)} now",
-            ticks=year_ticks,
+            tooltip=f"{_labels[name]} now: {format_share(row['share'])} of the {units}, from "
+            f"{row['records']:,} records{quantiles}",
+            ticks=_ticks,
+        )
+        failing = (
+            f"<td class='fails' data-tooltip='Without this, quantile {row['fails']} would fail'>"
+            "✗</td>"
+            if row["fails"] and name != REST
+            else "<td></td>"
+        )
+        numbers = (
+            ""
+            if is_by_year
+            else f"<td class='number'>{format_share(row['share'])}</td>"
+            f"<td class='number'>{format_number(row['q0.5'])}</td>"
+        )
+        return (
+            f"<tr><th data-tooltip='{label}'>{label}</th><td>{number}</td>"
+            f"<td class='only'>{button}</td>{failing}{numbers}<td>{ridge}</td></tr>"
         )
 
-    if _changes:
-        _names = [
-            f"{'without' if n == 0 else f'{n:g} ×'} {year}"
-            for year, n in _changes.items()
+    _rows = "".join(
+        _make_row(*row)
+        for row in zip(parts.iter_rows(named=True), times_inputs, only_buttons)
+    )
+    _name_heading = "Year" if is_by_year else order_buttons["part"]
+    _number_headings = (
+        ""
+        if is_by_year
+        else f"<th class='number'>{order_buttons['share']}</th>"
+        f"<th class='number'>{order_buttons['q0.5']}</th>"
+    )
+    _table = (
+        "<table class='ridge-table parts'>"
+        f"<thead><tr><th>{_name_heading}</th><th>Times</th><th></th><th></th>"
+        f"{_number_headings}<th>Its shape</th></tr></thead><tbody>{_rows}</tbody>"
+        f"<tfoot><tr><td colspan='{4 if is_by_year else 6}'></td>"
+        f"<td>{rr.draw_axis(axis, _ticks)}</td></tr></tfoot></table>"
+    )
+
+    def _list_names(names, n_most=2, longest=24):
+        """Name a few of them, and count the others."""
+        short = [
+            label if len(label) <= longest else f"{label[: longest - 2].rstrip()}…"
+            for label in (_labels[name] for name in names[:n_most])
         ]
-        _name = (
-            ", ".join(_names) if len(_names) <= 3 else f"{len(_names)} years changed"
-        )
-        _chart = compare(
-            qc.reweight_parts(by_year, _changes), _name[0].upper() + _name[1:]
-        )
+        more = len(names) - len(short)
+        return ", ".join(short) + (f" and {more} more" if more else "")
+
+    _changes = {name: n for name, n in _times.items() if n != 1}
+    _kept = [name for name, n in _times.items() if n]
+    if _changes:
+        if set(_changes.values()) == {0}:
+            _removed = list(_changes)
+            _name = (
+                f"Only {_list_names(_kept)}"
+                if len(_kept) < len(_removed)
+                else f"Without {_list_names(_removed)}"
+            )
+        elif len(_changes) <= 2:
+            _name = ", ".join(
+                f"{n:g} × {_list_names([name])}" for name, n in _changes.items()
+            )
+        else:
+            _name = f"{len(_changes)} rows changed"
+        _chart = compare(qc.reweight_parts(listed_data, _changes), _name)
     else:
-        _single = qc.leave_one_out(by_year, constraints).with_columns(
-            label="Without " + pl.col("left_out")
-        )
-        _failing = (
-            _single.filter(~pl.col("passes"))["left_out"].unique().sort().to_list()
-        )
+        _failing = parts.filter(
+            pl.col("fails").is_not_null() & (pl.col("part") != REST)
+        )["part"].to_list()
+        _one = "single year" if is_by_year else "one of these"
         _chart = mo.vstack(
             [
                 outcome(
                     not _failing,
-                    "Some constraints would fail without one of these years: "
-                    f"{', '.join(_failing)}."
+                    f"Some constraints would fail without {_list_names(_failing, 3, 60)}."
                     if _failing
-                    else "All of the constraints would still pass without any single year.",
+                    else f"All of the constraints would still pass without any {_one}.",
                     "above-chart",
                 ),
                 show_figure(
@@ -1064,8 +1262,10 @@ def show_year_copies(
                         results,
                         x_title,
                         log_scale,
-                        draws=_single,
-                        draws_name="Without one year",
+                        draws=without_one.with_columns(
+                            label="Without " + pl.col("left_out")
+                        ),
+                        draws_name=f"Without one {'year' if is_by_year else 'of these'}",
                         units=units,
                         beyond=share_beyond(by_year),
                         is_adjustable=True,
@@ -1073,14 +1273,28 @@ def show_year_copies(
                 ),
             ]
         )
+    _largest = parts.filter(pl.col("part") != REST)
+    _tools = (
+        [repeat_button, reset_times_button]
+        if is_by_year
+        else [
+            reset_times_button,
+            n_largest_slider,
+            outcome(
+                None,
+                f"The largest {len(_largest)} of {n_parts:,} have "
+                f"{format_share(_largest['share'].sum())} of the {units}."
+                if len(_largest) < n_parts
+                else f"All {n_parts} of them are listed.",
+            ),
+        ]
+    )
     mo.vstack(
         [
-            _heading,
-            mo.hstack([repeat_button, reset_copies_button], justify="start", gap=1),
+            mo.hstack(_tools, justify="start", gap=1, wrap=True),
             mo.Html(
-                "<div class='years-and-chart'>"
-                f"{show_year_ridges(dict(zip(years, copies_inputs)), ('Year', 'Times', 'Its shape'), _make_ridge)}"
-                f"<div class='follow'>{_chart}</div></div>"
+                f"<div class='fits-table'><div class='table-and-chart {'' if is_by_year else 'wide-table'}'>"
+                f"{_table}<div class='follow'>{_chart}</div></div></div>"
             ),
         ]
     )
@@ -1192,53 +1406,29 @@ def show_random_years(
 
 
 @app.cell(column=1, hide_code=True)
-def choose_contributors(
-    choices,
-    column_types,
-    group_by,
-    mo,
-    remember,
-    table,
-    tc,
-):
-    _entities = tc.list_entities(column_types, tc.find_metadata(table), group_by)
+def choose_contributors(choices, entities, mo, remember, table):
     _name = ("entity", table)
+    _chosen = choices.get(_name)
     entity_picker = (
         mo.ui.dropdown(
-            _entities,
-            value=choices.get(_name, _entities[0])
-            if choices.get(_name, _entities[0]) in _entities
-            else _entities[0],
+            entities,
+            value=_chosen if _chosen in entities else entities[0],
             allow_select_none=False,
             searchable=True,
             on_change=remember(_name),
         )
-        if _entities
+        if entities
         else None
     )
-    n_largest_slider = mo.ui.slider(
-        5,
-        30,
-        value=choices.get("n largest", 10),
-        show_value=True,
-        label="How many to list",
-        on_change=remember("n largest"),
-    )
-    keep_picker = mo.ui.radio(
-        ["Leave them out", "Only include them"],
-        value=choices.get("keep", "Leave them out"),
-        inline=True,
-        on_change=remember("keep"),
-    )
-    return entity_picker, keep_picker, n_largest_slider
+    return (entity_picker,)
 
 
 @app.cell(column=1, hide_code=True)
 def read_contributors(entity_picker, mo, outcome, read, section_heading):
     _heading = section_heading(
         "contributors",
-        "If a few contributors have most of the weight, then the constraints are mostly testing "
-        "those, and could fail when one of them changes or stops reporting.",
+        "Drag the ends of the slider to highlight a tail or a peak, and see who and which years are "
+        "behind it. If they're all the way at the edge, outliers that aren't shown are included too.",
     )
     mo.stop(
         entity_picker is None,
@@ -1263,220 +1453,6 @@ def read_contributors(entity_picker, mo, outcome, read, section_heading):
         ]
     )
     return (by_entity,)
-
-
-@app.cell(column=1, hide_code=True)
-def list_contributors(
-    by_entity,
-    constraints,
-    ds,
-    n_largest_slider,
-    pl,
-    qc,
-    results,
-):
-    _failures = (
-        qc.leave_one_out(by_entity, constraints, n_largest_slider.value)
-        .filter(~pl.col("passes"))
-        .group_by("left_out")
-        .agg(fails=pl.col("quantile").sort().cast(pl.String).str.join(", "))
-    )
-    unsorted_largest = (
-        ds.quantiles_by_part(by_entity, sorted({*results["quantile"], 0.5}))
-        .sort("share", "part", descending=[True, False])
-        .head(n_largest_slider.value)
-        .join(_failures, left_on="part", right_on="left_out", how="left")
-        .with_columns(pl.col("part").fill_null("Unknown"))
-    )
-    n_entities = by_entity["part"].n_unique()
-    return n_entities, unsorted_largest
-
-
-@app.cell(column=1, hide_code=True)
-def choose_contributors_to_change(
-    category,
-    choices,
-    entity_picker,
-    get_order,
-    mo,
-    test_key,
-    unsorted_largest,
-):
-    # Make new boxes whenever the order changes. If the old ones moved to other rows, marimo
-    # would connect them to each other, and checking one would check another one too.
-    _order, _descending = get_order()
-    largest = unsorted_largest.sort(
-        _order, "part", descending=[_descending, False], nulls_last=True
-    )
-    _parts = largest["part"].to_list()
-    _name = ("contributors", test_key, category, entity_picker.value)
-    _saved = choices.get(_name, [])
-    contributor_boxes = mo.ui.array(
-        [mo.ui.checkbox(value=part in _saved) for part in _parts],
-        on_change=lambda values: choices.update(
-            {_name: [part for part, chosen in zip(_parts, values) if chosen]}
-        ),
-    )
-    return contributor_boxes, largest
-
-
-@app.cell(column=1, hide_code=True)
-def choose_order(get_order, mo, set_order, units):
-    _order, _descending = get_order()
-
-    def _make_heading(name, text):
-        """Make a heading that sorts the table when it's clicked."""
-        arrow = (" ↓" if _descending else " ↑") if name == _order else ""
-        return mo.ui.button(
-            label=f"{text}{arrow}",
-            tooltip="Sort by this",
-            # Start with the largest numbers, but the first names.
-            on_change=lambda _: set_order(
-                (name, not _descending if name == _order else name != "part")
-            ),
-        )
-
-    order_buttons = mo.ui.dictionary(
-        {
-            name: _make_heading(name, text)
-            for name, text in {
-                "part": "Contributor",
-                "share": f"% of {units}",
-                "records": "Records",
-                "q0.5": "Median",
-            }.items()
-        }
-    )
-    return (order_buttons,)
-
-
-@app.cell(column=1, hide_code=True)
-def show_contributors(
-    COLORS,
-    axis,
-    by_entity,
-    contributor_boxes,
-    ds,
-    format_number,
-    format_share,
-    html,
-    largest,
-    mo,
-    n_entities,
-    n_largest_slider,
-    order_buttons,
-    outcome,
-    pl,
-    rr,
-    small_edges,
-    units,
-    x_title,
-):
-    _curves = ds.smooth_parts(
-        by_entity.with_columns(pl.col("part").fill_null("Unknown")).filter(
-            pl.col("part").is_in(largest["part"].to_list())
-        ),
-        small_edges,
-        sigma=1.5,
-    )
-    _tallest = rr.find_tallest(_curves)
-    _ticks = axis.ticks(4)
-
-    def _make_row(row, box):
-        name = row["part"]
-        quantiles = "".join(
-            f"\nQuantile {name[1:]}: {format_number(row[name])}"
-            for name in row
-            if name.startswith("q")
-        )
-        ridge = rr.draw_ridge(
-            _curves.filter(pl.col("part") == name),
-            axis,
-            _tallest,
-            COLORS["part"],
-            tooltip=f"{name}{quantiles}",
-            ticks=_ticks,
-        )
-        return (
-            f"<tr><td>{box}</td>"
-            f"<th data-tooltip='{html.escape(name, quote=True)}'>{html.escape(name)}</th>"
-            f"<td>{format_share(row['share'])}</td><td>{row['records']:,}</td>"
-            f"<td>{format_number(row['q0.5'])}</td>"
-            f"<td>{row['fails'] or '–'}</td><td>{ridge}</td></tr>"
-        )
-
-    _rows = "".join(
-        _make_row(row, box)
-        for row, box in zip(largest.iter_rows(named=True), contributor_boxes)
-    )
-    _headings = "".join(f"<th>{button}</th>" for button in order_buttons.values())
-    mo.vstack(
-        [
-            mo.hstack(
-                [
-                    outcome(
-                        None,
-                        f"The largest {len(largest)} of {n_entities:,} have "
-                        f"{format_share(largest['share'].sum())} of the {units}.",
-                    ),
-                    n_largest_slider,
-                ],
-                justify="space-between",
-                wrap=True,
-            ),
-            mo.Html(
-                "<div class='fits-contributors'><table class='ridge-table contributors'><thead><tr><th></th>"
-                f"{_headings}<th data-tooltip='Quantiles that would fail if this contributor "
-                "were missing'>Fails without it</th><th>Shape</th></tr></thead>"
-                f"<tbody>{_rows}</tbody><tfoot><tr>{'<td></td>' * 6}"
-                f"<td>{rr.draw_axis(axis, _ticks, x_title)}</td></tr></tfoot></table></div>"
-            ),
-        ]
-    )
-
-
-@app.cell(column=1, hide_code=True)
-def show_without_contributors(
-    by_entity,
-    compare,
-    contributor_boxes,
-    keep_picker,
-    largest,
-    mo,
-    qc,
-):
-    _chosen = [
-        None if name == "Unknown" else name
-        for name, is_chosen in zip(largest["part"], contributor_boxes.value)
-        if is_chosen
-    ]
-    _others = [
-        part for part in by_entity["part"].unique().to_list() if part not in _chosen
-    ]
-    _is_removed = keep_picker.value == "Leave them out"
-    _count = f"{len(_chosen)} contributor{'' if len(_chosen) == 1 else 's'}"
-    mo.vstack(
-        [
-            mo.Html(
-                "<h3 class='subsection'>What if some of these were missing?</h3>"
-                "<p>Check their boxes in the table above.</p>"
-            ),
-            *(
-                [
-                    keep_picker,
-                    compare(
-                        qc.reweight_parts(
-                            by_entity,
-                            dict.fromkeys(_chosen if _is_removed else _others, 0),
-                        ),
-                        f"{'Without' if _is_removed else 'Only'} {_count}",
-                    ),
-                ]
-                if _chosen
-                else []
-            ),
-        ]
-    )
 
 
 @app.cell(column=1, hide_code=True)
@@ -1524,7 +1500,6 @@ def show_range(
     log_scale,
     make_table,
     mo,
-    n_largest_slider,
     outcome,
     pl,
     range_slider,
@@ -1542,9 +1517,9 @@ def show_range(
     # 1.03 could be left out when the slider says that it ends at 1.03.
     _low = float("-inf") if _ends[0] else float(f"{_low:.4g}")
     _high = float("inf") if _ends[1] else float(f"{_high:.4g}")
-    _parts = ds.describe_range(
-        by_entity, category, _low, _high, n_largest_slider.value
-    ).with_columns(pl.col("part").fill_null("Unknown"))
+    _parts = ds.describe_range(by_entity, category, _low, _high).with_columns(
+        pl.col("part").fill_null("Unknown")
+    )
     _table = make_table(
         [
             (
@@ -1597,18 +1572,57 @@ def show_range(
     )
     mo.vstack(
         [
-            mo.Html(
-                "<h3 class='subsection'>Who is behind one part of the distribution?</h3>"
-                "<p>Drag the ends of the slider to highlight a tail or a peak. If they're all the way at "
-                "the edge, outliers that aren't shown are included too.</p>"
-                f"{_picker}"
-            ),
+            mo.Html(_picker),
             mo.Html(
                 "<div class='side-by-side'><div><h3>Who has the highlighted part?</h3>"
                 f"{_table}{_example}</div>{_yearly}</div>"
             ),
         ]
     )
+
+
+@app.cell(column=1, hide_code=True)
+def small_ridges(
+    axis,
+    by_year,
+    ds,
+    format_share,
+    mo,
+    pl,
+    rr,
+    small_edges,
+    units,
+    years,
+):
+    year_curves = ds.smooth_parts(
+        by_year if not years else by_year.drop_nulls("part"), small_edges, sigma=2
+    )
+    year_shares = dict(ds.quantiles_by_part(by_year, []).select("part", "share").rows())
+
+    year_ticks = axis.ends()
+
+    def show_year_ridges(controls, headings, make_ridge):
+        """Put a control and a ridge in each year's row."""
+        tallest = rr.find_tallest(year_curves)
+        rows = "".join(
+            f"<tr><th>{year}</th><td>{control}</td>"
+            f"<td>{make_ridge(year, tallest)}</td></tr>"
+            for year, control in controls.items()
+        )
+        head = "".join(f"<th>{name}</th>" for name in headings)
+        return mo.Html(
+            f"<table class='ridge-table'><thead><tr>{head}</tr></thead>"
+            f"<tbody>{rows}</tbody><tfoot><tr><td colspan='2'></td>"
+            f"<td>{rr.draw_axis(axis, year_ticks)}</td></tr></tfoot></table>"
+        )
+
+    def get_curve(year, curves=year_curves):
+        return curves.filter(pl.col("part") == year)
+
+    def describe_year(year):
+        return f"{year} has {format_share(year_shares.get(year))} of the {units}"
+
+    return describe_year, get_curve, show_year_ridges, year_shares, year_ticks
 
 
 @app.cell(column=1, hide_code=True)
@@ -1828,7 +1842,7 @@ def show_errors(
             ),
             error_share_slider,
             mo.Html(
-                "<div class='years-and-chart'>"
+                "<div class='table-and-chart'>"
                 f"{show_year_ridges(_controls, ('Year', 'Values are', 'Its shape'), _make_row)}"
                 f"<div class='follow'>{mo.vstack([_chart, *_facts])}</div></div>"
             ),
