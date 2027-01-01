@@ -174,6 +174,7 @@ It shows:
 - How many values are null, zero, negative or infinite.
 - Possible peaks, how many years they appear in, and the most common values.
 - What a row condition leaves out, and whether it could hide errors.
+- How much each quantile normally varies, and suggested limits that allow for it.
 
 It uses the full ETL outputs in `$PUDL_OUTPUT/parquet`. To use other files, add
 `--parquet-base-path`.
@@ -218,6 +219,8 @@ Start with three constraints for each category:
 Use 0.05, 0.5 and 0.95 if they suit the distribution. Often they don't, so choose
 quantiles that fit its shape:
 
+- **Anywhere:** prefer quantiles that don't vary much. In "Suggested limits", `lowest` and
+  `highest` are close together for those.
 - **Tails:** use a quantile where the values change slowly. If 0.05 or 0.95 is next to a
   gap, where a small change could make it jump, move to one side of it, such as 0.9.
 - **Middle:** if the median is in a sparse or unstable part of the distribution, use a
@@ -253,45 +256,48 @@ room in the direction of the drift, and describe it.
 
 ## SETTING LIMITS
 
-- Use round numbers that are easy to read.
-- Leave room for normal variation between years, but keep limits tight enough to
-  catch a plausible error for this column. For physical properties, that's
-  usually all values being 1.5x too big or too small. Prices need looser limits.
+**Start with the limits in "Suggested limits".** They're a little outside of the range that
+each quantile has in 100 random halves of the category's years. Limits like these usually
+last for at least three more years, and are about as narrow as is safe. Use them unless
+you have a reason not to:
 
-**Always check your limits** by adding `--constraints FILE` to the same command. The file
+- **The values change a lot, but aren't in dollars**, like outages caused by storms. Use
+  `--margin 0.5`. Columns in dollars get that by default, unless they're in a dbt model, which
+  has no metadata. Then you have to add it.
+- **There's a trend.** Leave more room in that direction, and describe it. Don't try to make
+  limits last forever. It's fine if a test has to be updated every few years.
+- **There are under 8 years of data.** The suggestions are less reliable, so leave more room,
+  or don't test the category.
+- **The range is wide because some of the data looks wrong.** Report it. Don't write limits
+  around it.
+- **The limits would miss an obvious problem.** For physical properties, they should
+  usually notice if all values are 1.5x too big or too small. Prices can be looser. Try a
+  quantile that varies less, or a group that separates different distributions. If that
+  doesn't help, tell the user.
+- **There's a real boundary**, like an efficiency of 100%. Don't go past it.
+- **It's a split pair.** Put the shared limit in the dip between the peaks.
+
+**Then check your limits** by adding `--constraints FILE` to the same command. The file
 has the constraints, written as they would be in the test. `-` reads standard input:
 
 ```yaml
 residential:
   - quantile: 0.05
-    min_value: 3
+    min_value: 4.5
   - quantile: 0.95
-    max_value: 25
+    max_value: 20
 ```
 
 - **They must all pass now.** If one doesn't, you may have written it for different
   settings than the ones in the test.
+- **They should pass for at least 90% of the random halves of the years.** If one doesn't,
+  use "Quantiles by year" to find out which years cause that.
 - **Each limit must be able to fail.** For example, a minimum of 0 does nothing in a column
   that's never negative. "What each limit does by itself" shows which errors make each one
-  fail.
-- They should pass after three more years like the last three. They don't have to last
-  longer than that. Real changes are hard to predict, and it's fine if a test has to be
-  updated every few years, so don't loosen limits just in case.
-- They should pass if any one year is missing. It's OK if losing one of the largest
-  entities would cause a failure, if the description says so.
-- **They should pass for most random halves of the years.** "If the table only had half of
-  its years" picks half of the years at random, 100 times, and shows the lowest and highest
-  value of each quantile. This is the best measure of how much normal variation to allow:
-  - If `lowest` to `highest` is wide, the years are very different from each other, so narrow
-    limits won't last. Loosen them, or use a quantile that varies less.
-  - If it's narrow and far from the limits, they can probably be tighter.
-  - If a constraint passes in less than about 90% of the tries, find out which years cause
-    that with "Quantiles by year". If it's a trend or a data problem, describe or report it.
-- The smallest errors that would be caught should be about what you intended. If the
-  limits would miss an obvious problem, tighten them, or tell the user why you can't.
-- The errors are factors like 1.5x and 10x. For percentages, temperatures, or values
-  that can be negative, also think about errors like 0-1 vs. 0-100, °C vs. °F, or the
-  wrong sign.
+  fail. Those are factors like 1.5x and 10x. For percentages, temperatures, or values that
+  can be negative, also think about errors like 0-1 vs. 0-100, °C vs. °F, or the wrong sign.
+- It's OK if losing one of the largest entities would cause a failure, if the description
+  says so.
 
 ## DESCRIPTIONS
 
@@ -368,7 +374,7 @@ residential:
 ## WHEN YOU'RE DONE
 
 Summarize the constraints in a short table by category with the reasoning for each. Then
-list any departures from the default, categories that you didn't test, errors that
-wouldn't be caught, and suspected data problems.
+list any departures from the default or the suggested limits, categories that you didn't
+test, errors that wouldn't be caught, and suspected data problems.
 
 Don't commit or push unless the user asks.
