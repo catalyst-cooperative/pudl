@@ -22,7 +22,9 @@ WITH test_data AS (
         ('b''s', 3, 1),
         ('b''s', 4, 1),
         -- Isn't listed in any of the constraints, so it should be ignored.
-        ('unlisted', 100, 100)
+        ('unlisted', 100, 100),
+        -- Isn't finite, so it should be ignored, even if a row_condition selects it.
+        ('a', 'inf'::DOUBLE, 1)
     ) AS t(category_col, column_name, weight_col)
 ),
 
@@ -74,7 +76,7 @@ actual AS (
         "column_name",
         {"a": [{"quantile": 1.0, "min_value": 3, "max_value": 3}]},
         "weight_col",
-        row_condition="column_name = 3 OR column_name = 100",
+        row_condition="column_name = 3 OR column_name > 4",
         group_by="category_col"
     ) }})
 ),
