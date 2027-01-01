@@ -309,10 +309,12 @@ def core_epa__assn_eia_epacamd_subplant_ids(
 ) -> pd.DataFrame:
     """Groups units and generators into unique subplant groups.
 
-    This takes [`_core_epa__assn_eia_epacamd_unique`][] as an input so this asset
-    doesn't have to deal with duplicate matches that may be present in the
-    [`core_epa__assn_eia_epacamd`][] asset due to its use of multiple years of raw
-    crosswalk outputs.
+    This takes
+    [`_core_epa__assn_eia_epacamd_unique`][pudl.dagster.assets.core.glue._core_epa__assn_eia_epacamd_unique]
+    as an input so this asset doesn't have to deal with duplicate matches that may be
+    present in the
+    [`core_epa__assn_eia_epacamd`][pudl.dagster.assets.core.glue.core_epa__assn_eia_epacamd]
+    asset due to its use of multiple years of raw crosswalk outputs.
 
     This function consists of two primary parts:
 
@@ -323,9 +325,10 @@ def core_epa__assn_eia_epacamd_subplant_ids(
         subplant crosswalk, the crosswalk must be completed with all generators by outer
         merging in the complete list of generators from EIA-860. This dataframe also
         contains the complete list of `unit_id_pudl` mappings that will be necessary.
-    2. [`make_subplant_ids`][]: Use graph analysis to identify distinct groupings of
-        EPA units, EIA generators, and EIA-860 boiler-generator `unit_id_pudl`
-        associations, based on 1:1, 1:m, m:1, or m:m relationships.
+    2. [`make_subplant_ids`][pudl.dagster.assets.core.glue.make_subplant_ids]: Use graph
+        analysis to identify distinct groupings of EPA units, EIA generators, and
+        EIA-860 boiler-generator `unit_id_pudl` associations, based on 1:1, 1:m, m:1, or
+        m:m relationships.
 
     Returns:
         table of cems_ids and with subplant_id added
@@ -467,7 +470,8 @@ def _prep_for_networkx(crosswalk: pd.DataFrame) -> pd.DataFrame:
 
     Args:
         crosswalk: The [`core_epa__assn_eia_epacamd`][] crosswalk, augmented with
-            `unit_id_pudl` (see [`augment_crosswalk_with_bga_eia860`][]).
+            `unit_id_pudl` (see
+            [`augment_crosswalk_with_bga_eia860`][pudl.dagster.assets.core.glue.augment_crosswalk_with_bga_eia860]).
 
     Returns:
         A copy of [`core_epa__assn_eia_epacamd`][] crosswalk with new node-identity
@@ -511,14 +515,15 @@ def _subplant_ids_from_prepped_crosswalk(prepped: pd.DataFrame) -> pd.DataFrame:
 
     Args:
         prepped: `core_epa__assn_eia_epacamd` crosswalk passed through
-            [`_prep_for_networkx`][]
+            [`_prep_for_networkx`][pudl.dagster.assets.core.glue._prep_for_networkx]
 
     Returns:
         A copy of `core_epa__assn_eia_epacamd` crosswalk plus a new `subplant_id`
         column. `subplant_id` is already 0-indexed and contiguous within each
         `plant_id_eia` -- no separate global-to-composite-ID conversion step is
         needed, since node identities already embed `plant_id_eia` (see
-        [`_prep_for_networkx`][]) and crosswalk edges never connect two plants.
+        [`_prep_for_networkx`][pudl.dagster.assets.core.glue._prep_for_networkx]) and
+        crosswalk edges never connect two plants.
     """
     graph = nx.from_pandas_edgelist(
         prepped,
@@ -586,7 +591,8 @@ def make_subplant_ids(crosswalk: pd.DataFrame) -> pd.DataFrame:
     emissions units and EIA generators) in a bipartite graph. A third node type, EIA-860
     boiler-generator `unit_id_pudl` groupings, is folded into the same graph as well,
     connecting generators that share a `unit_id_pudl` even where the EPA crosswalk
-    doesn't connect them directly (see [`_subplant_ids_from_prepped_crosswalk`][]).
+    doesn't connect them directly (see
+    [`_subplant_ids_from_prepped_crosswalk`][pudl.dagster.assets.core.glue._subplant_ids_from_prepped_crosswalk]).
     The networkx python package provides functions to analyze this graph and extract
     disjoint subgraphs (groups of units, generators, and unit_id_pudl groupings that are
     connected to each other). These are the distinct power plants. To avoid a name
@@ -603,7 +609,9 @@ def make_subplant_ids(crosswalk: pd.DataFrame) -> pd.DataFrame:
     crosswalk rows that only differ in `generator_id_epa` or `boiler_id`, neither
     of which appears in the output -- are collapsed here explicitly, since silently
     leaving that to the graph construction below would make its row-count guarantee
-    (see [`_subplant_ids_from_prepped_crosswalk`][]) fail on real data.
+    (see
+    [`_subplant_ids_from_prepped_crosswalk`][pudl.dagster.assets.core.glue._subplant_ids_from_prepped_crosswalk])
+    fail on real data.
 
     Note that sub-plant ids should be used in conjunction with `plant_id_eia` rather
     than `plant_id_epa` because the former is more granular and integrated into CEMS

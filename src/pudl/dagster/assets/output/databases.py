@@ -1,12 +1,16 @@
 r"""Dagster assets that assemble pudl.sqlite and pudl.duckdb from the Parquet outputs.
 
-Once the ETL has written every table to Parquet, [`build_pudl_sqlite_asset`][] and
-[`build_pudl_duckdb_asset`][] each define a Dagster asset that rebuilds one all-in-one
-relational database from those files. [`_write_pudl_sqlite`][] and
-[`_write_pudl_duckdb`][] do the actual work. They are deliberately two separate
-functions rather than one parametrized one: the formats differ in schema, connection
-handling, and which constraints get enforced on write, and the `pudl.sqlite` path is
-expected to be deleted wholesale once its deprecation period ends.
+Once the ETL has written every table to Parquet,
+[`build_pudl_sqlite_asset`][pudl.dagster.assets.output.databases.build_pudl_sqlite_asset]
+and
+[`build_pudl_duckdb_asset`][pudl.dagster.assets.output.databases.build_pudl_duckdb_asset]
+each define a Dagster asset that rebuilds one all-in-one relational database from those
+files. [`_write_pudl_sqlite`][pudl.dagster.assets.output.databases._write_pudl_sqlite]
+and [`_write_pudl_duckdb`][pudl.dagster.assets.output.databases._write_pudl_duckdb] do
+the actual work. They are deliberately two separate functions rather than one
+parametrized one: the formats differ in schema, connection handling, and which
+constraints get enforced on write, and the `pudl.sqlite` path is expected to be deleted
+wholesale once its deprecation period ends.
 """
 
 from collections.abc import Callable, Sequence
@@ -58,7 +62,7 @@ class TableWriteReport:
     row_counts: dict[str, int] = field(default_factory=dict)
     """Mapping of table name to number of rows written, per successfully written table."""
     errors: list[TableWriteErrorInfo] = field(default_factory=list)
-    """One [`TableWriteErrorInfo`][] per failed table, in the order they failed."""
+    """One [`TableWriteErrorInfo`][pudl.dagster.assets.output.databases.TableWriteErrorInfo] per failed table, in the order they failed."""
 
     @property
     def failed_tables(self) -> list[str]:
@@ -178,10 +182,12 @@ def _has_integer_rowid_alias_pk(resource: Resource) -> bool:
 def _validate_primary_key(resource: Resource, paths: PudlPaths) -> None:
     """Check a table's Parquet data against its own primary key before writing.
 
-    Only active when [`_has_integer_rowid_alias_pk`][] is True, since that is the only
-    kind of primary key SQLite doesn't already enforce `NOT NULL` / `UNIQUE` on
-    correctly. For all other cases SQLite's own constraint enforcement at insert time is
-    sufficient, and this returns immediately without reading the Parquet file.
+    Only active when
+    [`_has_integer_rowid_alias_pk`][pudl.dagster.assets.output.databases._has_integer_rowid_alias_pk]
+    is True, since that is the only kind of primary key SQLite doesn't already enforce
+    `NOT NULL` / `UNIQUE` on correctly. For all other cases SQLite's own constraint
+    enforcement at insert time is sufficient, and this returns immediately without
+    reading the Parquet file.
 
     Args:
         resource: Metadata Resource for the table to check.
@@ -223,8 +229,10 @@ def _write_pudl_sqlite(
             parent directories are created as needed.
 
     Returns:
-        A [`TableWriteReport`][] with a row count per table written and a
-        [`TableWriteErrorInfo`][] per table that failed.
+        A [`TableWriteReport`][pudl.dagster.assets.output.databases.TableWriteReport]
+        with a row count per table written and a
+        [`TableWriteErrorInfo`][pudl.dagster.assets.output.databases.TableWriteErrorInfo]
+        per table that failed.
     """
     attach_alias = "pudl_sqlite"
     db_path = paths.sqlite_path("pudl")
@@ -288,8 +296,10 @@ def _write_pudl_duckdb(
             parent directories are created as needed.
 
     Returns:
-        A [`TableWriteReport`][] with a row count per table written and a
-        [`TableWriteErrorInfo`][] per table that failed.
+        A [`TableWriteReport`][pudl.dagster.assets.output.databases.TableWriteReport]
+        with a row count per table written and a
+        [`TableWriteErrorInfo`][pudl.dagster.assets.output.databases.TableWriteErrorInfo]
+        per table that failed.
     """
     db_path = paths.duckdb_path("pudl")
     db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -348,9 +358,13 @@ def build_pudl_db_asset(
     Args:
         name: Asset name (`"pudl_sqlite"` / `"pudl_duckdb"`).
         description: Dagster asset description.
-        write_db: The per-format writer ([`_write_pudl_sqlite`][] /
-            [`_write_pudl_duckdb`][]). It resolves its own destination path from the
-            workspace paths and reports it back on the [`TableWriteReport`][].
+        write_db: The per-format writer
+            ([`_write_pudl_sqlite`][pudl.dagster.assets.output.databases._write_pudl_sqlite]
+            /
+            [`_write_pudl_duckdb`][pudl.dagster.assets.output.databases._write_pudl_duckdb]).
+            It resolves its own destination path from the workspace paths and reports it
+            back on the
+            [`TableWriteReport`][pudl.dagster.assets.output.databases.TableWriteReport].
         asset_keys: Keys of the Parquet-writing assets whose tables to include; used
             both as the asset's deps and as the ordered list of tables to insert.
 

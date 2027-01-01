@@ -96,7 +96,8 @@ def _canonicalize_plant_ids(labeled_df: pd.DataFrame) -> pd.Series:
     The labels assigned by the clustering models are numbered by the internals of the
     algorithm, so they get permuted by tiny changes in the inputs even when the plants
     they describe are identical. Instead, give every cluster the position of its
-    earliest record when all records are sorted by [`_CANONICAL_RECORD_ORDER`][].
+    earliest record when all records are sorted by
+    [`_CANONICAL_RECORD_ORDER`][pudl.analysis.record_linkage.classify_plants_ferc1._CANONICAL_RECORD_ORDER].
     Because that only depends on the members of a cluster, splitting, merging, or adding
     a plant does not change the IDs of unrelated plants, and diffs between runs
     highlight real changes to the clusters.
@@ -104,7 +105,7 @@ def _canonicalize_plant_ids(labeled_df: pd.DataFrame) -> pd.Series:
     Args:
         labeled_df: The records that were clustered, with their cluster label in a
             `record_label` column. Must also contain the columns in
-            [`_CANONICAL_RECORD_ORDER`][].
+            [`_CANONICAL_RECORD_ORDER`][pudl.analysis.record_linkage.classify_plants_ferc1._CANONICAL_RECORD_ORDER].
 
     Returns:
         A series of plant IDs, indexed like `labeled_df`.

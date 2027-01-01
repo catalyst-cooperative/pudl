@@ -1889,7 +1889,8 @@ def _core_eia923__yearly_fuel_stocks(
     * standardizes null values,
     * drops the `early_release` flag (dropped from all EIA-923 tables),
     * reshapes the wide monthly stock columns into tall monthly records via
-      [`_yearly_to_monthly_records`][], keeping one column per fuel type,
+      [`_yearly_to_monthly_records`][pudl.transform.eia923._yearly_to_monthly_records],
+      keeping one column per fuel type,
     * builds a `report_date` from `report_year` and the reshaped month,
     * strips the `census_division_and_state` labels (the raw values contain
       trailing whitespace), and

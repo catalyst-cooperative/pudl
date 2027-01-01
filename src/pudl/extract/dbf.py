@@ -274,7 +274,8 @@ combination of the dbfread example program dbf2sqlite and this DBF file format
 documentation page:
 http://www.dbase.com/KnowledgeBase/int/db7_file_fmt.htm
 
-Field types that are not mapped are in [`UNSUPPORTED_DBF_TYPES`][].
+Field types that are not mapped are in
+[`UNSUPPORTED_DBF_TYPES`][pudl.extract.dbf.UNSUPPORTED_DBF_TYPES].
 """
 
 UNSUPPORTED_DBF_TYPES: dict[str, str] = {
@@ -355,7 +356,8 @@ class FercDbfReader:
 
         Archives are cached per reader instance, by their filters. The cache is a
         plain dict rather than [`functools.lru_cache`][] so that this stays an
-        ordinary method, as [`AbstractFercDbfReader`][] declares it.
+        ordinary method, as
+        [`AbstractFercDbfReader`][pudl.extract.dbf.AbstractFercDbfReader] declares it.
 
         Args:
             filters: The partition of the archive. It must include `year`, which

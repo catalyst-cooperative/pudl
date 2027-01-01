@@ -1071,6 +1071,6 @@ into a `core` table.""",
 
 Keys are in alphabetical order.
 
-See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
+See [`pudl.metadata.helpers.build_foreign_keys`][] for the expected format of
 `foreign_key_rules`.
 """

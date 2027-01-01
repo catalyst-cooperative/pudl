@@ -3,7 +3,7 @@
 This module defines the IO-manager implementations that translate between Dagster asset
 execution and PUDL's storage formats, including Parquet (with native GeoParquet support
 for assets that return a [`geopandas.GeoDataFrame`][]) and the FERC prerequisite
-SQLite databases. Put `dagster.IOManager` and `dagster.ConfigurableIOManager`
+SQLite databases. Put [`dagster.IOManager`][] and [`dagster.ConfigurableIOManager`][]
 classes here, along with configured singleton instances that the default code location
 reuses. Keep data-processing logic out of this module; it should focus on persistence,
 loading, and storage-compatibility concerns.
@@ -398,7 +398,7 @@ class FercXbrlSqliteIOManager(FercSqliteIOManagerBase):
             table_name: Name of the table to query (without the `raw_<db_name>__`
                 prefix).
             years: Years to include in the result set (passed to
-                [`refine_report_year`][]).
+                [`refine_report_year`][pudl.dagster.io_managers.FercXbrlSqliteIOManager.refine_report_year]).
         """
         # TODO (bendnorman): Figure out a better way to handle tables that
         # don't have duration and instant variants.

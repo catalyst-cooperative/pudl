@@ -13,12 +13,12 @@ catalog. Do not refactor these to chains of `@asset`.
 
 ## The `@pudl_model` decorator
 
-[`pudl_model`][] is a decorator factory that wraps a Dagster `@graph` and
-converts it into a `graph_asset`. Applying it to a `@graph` function does
-three things:
+[`pudl_model`][pudl.analysis.ml_tools.models.pudl_model] is a decorator factory that
+wraps a Dagster `@graph` and converts it into a `graph_asset`. Applying it to a `@graph`
+function does three things:
 
 1. **Collects configuration.** It walks the graph's op tree, harvesting default
-   config values from each op's `Config` subclass. If
+   config values from each op's [`Config`][dagster.Config] subclass. If
    `config_from_yaml=True`, it also merges overrides from
    `src/pudl/package_data/settings/pudl_models.yml`. The merged config is stored
    in the module-level `MODEL_CONFIGURATION` dict, which

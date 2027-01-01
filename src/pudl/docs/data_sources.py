@@ -77,9 +77,9 @@ def _source_resource_groups(
 def data_source_page_paths(docs_dir: Path = PUDL_DOCS_PATH) -> list[Path]:
     """Return the paths of all generated data source pages.
 
-    There is one page per name in [`INCLUDED_SOURCES`][], in the same order.
-    This is the single source of truth for where those pages are written and
-    removed.
+    There is one page per name in
+    [`INCLUDED_SOURCES`][pudl.docs.data_sources.INCLUDED_SOURCES], in the same order.
+    This is the single source of truth for where those pages are written and removed.
 
     Args:
         docs_dir: The documentation source directory.
@@ -157,12 +157,13 @@ def data_source_to_md(
 def data_sources_to_md(
     docs_dir: Path = PUDL_DOCS_PATH, datastore: Datastore | None = None
 ) -> None:
-    """Write a documentation page for every source in [`INCLUDED_SOURCES`][].
+    """Write a documentation page for every source in [`INCLUDED_SOURCES`][pudl.docs.data_sources.INCLUDED_SOURCES].
 
     Each page lists the tables from
     [`all_resources`][pudl.metadata.classes.all_resources] that cite the source, and is
-    written to its path from [`data_source_page_paths`][]. Existing pages are
-    overwritten. A single datastore is shared across all sources.
+    written to its path from
+    [`data_source_page_paths`][pudl.docs.data_sources.data_source_page_paths]. Existing
+    pages are overwritten. A single datastore is shared across all sources.
 
     Args:
         docs_dir: The documentation source directory. It must contain a child

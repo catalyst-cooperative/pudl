@@ -288,9 +288,10 @@ EIA_CODE_FIXES: dict[Literal["combined", "csv", "xbrl"], dict[int | str, int]] =
 }
 """Overrides of FERC 714 respondent IDs with wrong or missing EIA Codes.
 
-This is used in [`RespondentId.spot_fix_eia_codes`][]. The dictionary
-is organized by "source" keys ("combined", "csv", or "xbrl"). Each source's
-value is a secondary dictionary which contains source respondent ID's as keys
+This is used in
+[`RespondentId.spot_fix_eia_codes`][pudl.transform.ferc714.RespondentId.spot_fix_eia_codes].
+The dictionary is organized by "source" keys ("combined", "csv", or "xbrl"). Each
+source's value is a secondary dictionary which contains source respondent ID's as keys
 and fixes for EIA codes as values.
 
 We separated these fixes by either coming directly from the CSV data, the XBRL
@@ -441,13 +442,14 @@ def _fillna_respondent_id_ferc714_source(
     """Fill missing CSV or XBRL respondent id.
 
     The source (CSV or XBRL) tables get assigned a PUDL-derived
-    `respondent_id_ferc714` ID column (via [`_assign_respondent_id_ferc714`][]).
-    After we concatenate the source tables, we sometimes backfill and
-    forward-fill the source IDs (`respondent_id_ferc714_csv` and
-    `respondent_id_ferc714_xbrl`). This way the older records from the CSV years
-    will also have the XBRL ID's and vice versa. This will enable users to find
-    the full timeseries of a respondent that given either source ID (instead of
-    using the source ID to find the PUDL-derived ID and then finding the records).
+    `respondent_id_ferc714` ID column (via
+    [`_assign_respondent_id_ferc714`][pudl.transform.ferc714._assign_respondent_id_ferc714]).
+    After we concatenate the source tables, we sometimes backfill and forward-fill the
+    source IDs (`respondent_id_ferc714_csv` and `respondent_id_ferc714_xbrl`). This way
+    the older records from the CSV years will also have the XBRL ID's and vice versa.
+    This will enable users to find the full timeseries of a respondent that given either
+    source ID (instead of using the source ID to find the PUDL-derived ID and then
+    finding the records).
     """
     respondent_map_ferc714 = pd.read_csv(
         PUDL_PACKAGE_DATA_PATH / "glue" / "respondent_id_ferc714.csv"
@@ -499,12 +501,13 @@ class RespondentId:
           years that we have. There are a small number of eia_code's we needed to clean
           up, but besides that it was static. We then convert the XBRL data into a static
           table, then we concat-ed the tables and checked the static-ness again via
-          [`ensure_eia_code_uniqueness`][].
+          [`ensure_eia_code_uniqueness`][pudl.transform.ferc714.RespondentId.ensure_eia_code_uniqueness].
         * eia_code cleaning: Clean up FERC-714 respondent names and manually assign EIA
           utility IDs to a few FERC Form 714 respondents that report planning area demand,
           but which don't have their corresponding EIA utility IDs provided by FERC for
-          some reason (including PacifiCorp). Done all via [`spot_fix_eia_codes`][] &
-          EIA_CODE_FIXES.
+          some reason (including PacifiCorp). Done all via
+          [`spot_fix_eia_codes`][pudl.transform.ferc714.RespondentId.spot_fix_eia_codes]
+          & EIA_CODE_FIXES.
 
         """
         table_name = "core_ferc714__respondent_id"
@@ -561,7 +564,8 @@ class RespondentId:
         """Spot fix the eia_codes.
 
         Using the manually compiled fixes to the `eia_code` column stored in
-        [`EIA_CODE_FIXES`][], replace the reported values by respondent.
+        [`EIA_CODE_FIXES`][pudl.transform.ferc714.EIA_CODE_FIXES], replace the reported
+        values by respondent.
         """
         df.loc[df.eia_code == 0, "eia_code"] = pd.NA
         suffix = "" if source == "combined" else f"_{source}"
@@ -668,9 +672,10 @@ class RespondentId:
         We know that the names are different in the CSV vs the XBRL source.
         We are going to grab the XBRL names because they are more recent.
 
-        NOTE: We could have merged the data in [`run`][] instead of concatenating
-        along the index. We would have had to develop different methods for
-        [`ensure_eia_code_uniqueness`][].
+        NOTE: We could have merged the data in
+        [`run`][pudl.transform.ferc714.RespondentId.run] instead of concatenating along
+        the index. We would have had to develop different methods for
+        [`ensure_eia_code_uniqueness`][pudl.transform.ferc714.RespondentId.ensure_eia_code_uniqueness].
         """
         return df.sort_values(["source"], ascending=False).drop_duplicates(
             subset=["respondent_id_ferc714", "eia_code"], keep="first"
@@ -703,8 +708,8 @@ def core_ferc714__respondent_id(
 ) -> pd.DataFrame:
     """Transform the FERC 714 respondent IDs, names, and EIA utility IDs.
 
-    This is a light wrapper around [`RespondentId`][] because you need to
-    build an asset from a function - not a staticmethod of a class.
+    This is a light wrapper around [`RespondentId`][pudl.transform.ferc714.RespondentId]
+    because you need to build an asset from a function - not a staticmethod of a class.
 
     Args:
         raw_csv: Raw table describing the FERC 714 Respondents from the CSV years.
@@ -980,9 +985,9 @@ class HourlyPlanningAreaDemand:
 
         There are a small amount of records which report the last "hour" of the day
         as last second of the day, as opposed to T24 cleaned in
-        [`convert_dates_to_zero_offset_hours_xbrl`][] or T00 which is standard for a
-        datetime. This function finds these records and adds one second to them and
-        then ensures all of the records has 0's for seconds.
+        [`convert_dates_to_zero_offset_hours_xbrl`][pudl.transform.ferc714.HourlyPlanningAreaDemand.convert_dates_to_zero_offset_hours_xbrl]
+        or T00 which is standard for a datetime. This function finds these records and
+        adds one second to them and then ensures all of the records has 0's for seconds.
         """
         last_second_mask = xbrl.report_date.dt.second == 59
 
@@ -1169,8 +1174,9 @@ def core_ferc714__hourly_planning_area_demand(
 ) -> pd.DataFrame:
     """Build the [`core_ferc714__hourly_planning_area_demand`][].
 
-    This is a light wrapper around [`HourlyPlanningAreaDemand`][] because
-    it seems you need to build an asset from a function - not a staticmethod of
+    This is a light wrapper around
+    [`HourlyPlanningAreaDemand`][pudl.transform.ferc714.HourlyPlanningAreaDemand]
+    because it seems you need to build an asset from a function - not a staticmethod of
     a class.
     """
     return HourlyPlanningAreaDemand.run(
@@ -1206,8 +1212,9 @@ class YearlyPlanningAreaDemandForecast:
         process the combined datasets.
 
         The main transforms include spot-fixing forecast years with
-        [`spot_fix_forecast_years_xbrl`][] and averaging out duplicate forecast values
-        for duplicate primary key rows in the CSV table.
+        [`spot_fix_forecast_years_xbrl`][pudl.transform.ferc714.YearlyPlanningAreaDemandForecast.spot_fix_forecast_years_xbrl]
+        and averaging out duplicate forecast values for duplicate primary key rows in
+        the CSV table.
 
         """
         table_name = "core_ferc714__yearly_planning_area_demand_forecast"
@@ -1403,8 +1410,9 @@ def core_ferc714__yearly_planning_area_demand_forecast(
 ) -> pd.DataFrame:
     """Build the [`core_ferc714__yearly_planning_area_demand_forecast`][].
 
-    This is a light wrapper around [`YearlyPlanningAreaDemandForecast`][] because
-    it seems you need to build an asset from a function - not a staticmethod of
+    This is a light wrapper around
+    [`YearlyPlanningAreaDemandForecast`][pudl.transform.ferc714.YearlyPlanningAreaDemandForecast]
+    because it seems you need to build an asset from a function - not a staticmethod of
     a class.
     """
     return YearlyPlanningAreaDemandForecast.run(

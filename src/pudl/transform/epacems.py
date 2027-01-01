@@ -192,7 +192,8 @@ def transform_epacems(
     Args:
         raw_lf: LazyFrame pointing to raw EPA CEMS data.
         core_epa__assn_eia_epacamd: EPA-EIA crosswalk DataFrame.
-        plant_utc_offset: UTC offset of each plant. See [`_load_plant_utc_offset`][].
+        plant_utc_offset: UTC offset of each plant. See
+            [`_load_plant_utc_offset`][pudl.transform.epacems._load_plant_utc_offset].
 
     Returns:
         A single year_quarter of EPA CEMS data

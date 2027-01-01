@@ -204,10 +204,11 @@ class ExcelExtractor(GenericExtractor[ExcelMetadata]):
         """Specify the partitions used for returning a zipfile from the datastore.
 
         By default, this method appends any page to partition mapping in
-        [`ExcelMetadata.get_page_partitions`][]. Most datasets do not have page to
-        part maps and just return the same partition that is passed in. If you have
-        dataset-specific partition mappings that are needed to return a zipfile from the
-        datastore, override this method to return the desired partitions.
+        [`ExcelMetadata.get_page_partitions`][pudl.extract.excel.ExcelMetadata.get_page_partitions].
+        Most datasets do not have page to part maps and just return the same partition
+        that is passed in. If you have dataset-specific partition mappings that are
+        needed to return a zipfile from the datastore, override this method to return
+        the desired partitions.
         """
         partition.update(self._metadata.get_page_partitions(page))
         return partition

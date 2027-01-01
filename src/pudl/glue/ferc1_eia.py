@@ -261,9 +261,11 @@ GENERIC_FERC1_PLANT_TABLES: tuple[str, ...] = (
 )
 """FERC1 tables used to compile the full raw list of FERC1 plants for ID mapping.
 
-Transformed using [`GenericPlantFerc1TableTransformer`][] rather than the real
-per-table transformers, since plants that haven't been manually assigned a
-`plant_id_pudl` yet would otherwise fail the real transformers' FK/validity checks.
+Transformed using
+[`GenericPlantFerc1TableTransformer`][pudl.glue.ferc1_eia.GenericPlantFerc1TableTransformer]
+rather than the real per-table transformers, since plants that haven't been manually
+assigned a `plant_id_pudl` yet would otherwise fail the real transformers' FK/validity
+checks.
 """
 
 
@@ -271,8 +273,10 @@ def compile_plants_ferc1_raw(plant_dfs: list[pd.DataFrame]) -> pd.DataFrame:
     """Compile a full list of raw FERC1 plants for manual ID mapping.
 
     Args:
-        plant_dfs: one dataframe per table in [`GENERIC_FERC1_PLANT_TABLES`][],
-            each produced by [`GenericPlantFerc1TableTransformer`][].
+        plant_dfs: one dataframe per table in
+            [`GENERIC_FERC1_PLANT_TABLES`][pudl.glue.ferc1_eia.GENERIC_FERC1_PLANT_TABLES],
+            each produced by
+            [`GenericPlantFerc1TableTransformer`][pudl.glue.ferc1_eia.GenericPlantFerc1TableTransformer].
     """
     all_plants = pd.concat(plant_dfs)
     # add the utility_name_ferc1
@@ -439,7 +443,7 @@ def get_core_eia923_plant_ids(eia923_dfs: dict[str, pd.DataFrame]) -> set:
 
     Args:
         eia923_dfs: mapping of table name to DataFrame for every table named by
-            [`get_core_eia923_plant_id_tables`][].
+            [`get_core_eia923_plant_id_tables`][pudl.glue.ferc1_eia.get_core_eia923_plant_id_tables].
     """
     all_plant_ids = set()
     for df in eia923_dfs.values():
@@ -469,9 +473,11 @@ def get_util_ids_eia_unmapped(
         out_eia__yearly_generators: the output EIA generators table.
         utilities_eia_mapped: the core_pudl__assn_eia_pudl_utilities glue table.
         eia923_plant_ids: set of all plant_id_eia values that appear in the core
-            EIA-923 tables, from [`get_core_eia923_plant_ids`][].
+            EIA-923 tables, from
+            [`get_core_eia923_plant_ids`][pudl.glue.ferc1_eia.get_core_eia923_plant_ids].
         util_recent_cap: total generation capacity by utility in the most recent
-            reported year, from [`get_utility_most_recent_capacity`][].
+            reported year, from
+            [`get_utility_most_recent_capacity`][pudl.glue.ferc1_eia.get_utility_most_recent_capacity].
     """
     utilities_eia_db = out_eia__yearly_utilities[
         ["utility_id_eia", "utility_name_eia"]

@@ -94,7 +94,9 @@ class UTCTimeseriesDataFrame(pa.DataFrameModel):
 
     This model defines the expected structure of an input dataframe to the timeseries
     imputation process. It will be be immediately converted to a
-    [`AlignedTimeseriesDataFrame`][], then pivoted to a [`TimeseriesMatrix`][].
+    [`AlignedTimeseriesDataFrame`][pudl.analysis.timeseries_cleaning.AlignedTimeseriesDataFrame],
+    then pivoted to a
+    [`TimeseriesMatrix`][pudl.analysis.timeseries_cleaning.TimeseriesMatrix].
     """
 
     id_col: Series[Any]
@@ -709,8 +711,9 @@ def impute_latc_tubal(  # noqa: C901
     """Impute tensor values with LATC-Tubal method by Chen, Chen and Sun (2020).
 
     Uses low-tubal-rank autoregressive tensor completion (LATC-Tubal).
-    It is much faster than [`impute_latc_tnn`][] for very large datasets,
-    with comparable accuracy.
+    It is much faster than
+    [`impute_latc_tnn`][pudl.analysis.timeseries_cleaning.impute_latc_tnn] for very
+    large datasets, with comparable accuracy.
 
     * description: https://arxiv.org/abs/2008.03194
     * code: https://github.com/xinychen/tensor-learning/blob/master/mats
@@ -916,9 +919,10 @@ def median_of_rolling_median_offset(
 ) -> np.ndarray:
     """Median of the offset from the rolling median.
 
-    Calculated by shifting the rolling median offset ([`rolling_median_offset`][])
-    by different numbers of values, then taking the median at each position.
-    Estimates the typical local cycle in cyclical data.
+    Calculated by shifting the rolling median offset
+    ([`rolling_median_offset`][pudl.analysis.timeseries_cleaning.rolling_median_offset])
+    by different numbers of values, then taking the median at each position. Estimates
+    the typical local cycle in cyclical data.
 
     Args:
         window: Number of values in the moving window for the rolling median.
@@ -1000,8 +1004,10 @@ def flag_local_outlier(
 ) -> FlaggedTimeseries:
     """Flag local outliers (LOCAL_OUTLIER_HIGH, LOCAL_OUTLIER_LOW).
 
-    Flags values which are above or below the [`median_prediction`][] by more than
-    a `multiplier` times the [`rolling_iqr_of_rolling_median_offset`][].
+    Flags values which are above or below the
+    [`median_prediction`][pudl.analysis.timeseries_cleaning.median_prediction] by more
+    than a `multiplier` times the
+    [`rolling_iqr_of_rolling_median_offset`][pudl.analysis.timeseries_cleaning.rolling_iqr_of_rolling_median_offset].
 
     Args:
         window: Number of values in the moving window for the local rolling median.
@@ -1011,9 +1017,11 @@ def flag_local_outlier(
             for the regional (long) rolling median.
         iqr_window: Number of values in the moving window
             for the rolling interquartile range (IQR).
-        multiplier: Number of times the [`rolling_iqr_of_rolling_median_offset`][]
-            the value must be above (HIGH) and below (LOW)
-            the [`median_prediction`][] to be flagged.
+        multiplier: Number of times the
+            [`rolling_iqr_of_rolling_median_offset`][pudl.analysis.timeseries_cleaning.rolling_iqr_of_rolling_median_offset]
+            the value must be above (HIGH) and below (LOW) the
+            [`median_prediction`][pudl.analysis.timeseries_cleaning.median_prediction]
+            to be flagged.
     """
     # Compute constants
     prediction = median_prediction(
@@ -1081,7 +1089,8 @@ def relative_median_prediction(ts: FlaggedTimeseries, **kwargs: Any) -> np.ndarr
     """Values divided by their value predicted from medians.
 
     Args:
-        kwargs: Arguments to [`median_prediction`][].
+        kwargs: Arguments to
+            [`median_prediction`][pudl.analysis.timeseries_cleaning.median_prediction].
     """
     # RUGGLES: dem_rel_diff_wrt_hourly, dem_rel_diff_wrt_hourly_long (window=480)
     return ts.x / median_prediction(ts, **kwargs)
@@ -1095,7 +1104,8 @@ def iqr_of_diff_of_relative_median_prediction(
     Args:
         shift: Positions to shift for calculating the difference.
             Positive values select a preceding (left) neighbor.
-        kwargs: Arguments to [`relative_median_prediction`][].
+        kwargs: Arguments to
+            [`relative_median_prediction`][pudl.analysis.timeseries_cleaning.relative_median_prediction].
     """
     # RUGGLES: iqr_relative_deltas
     d = array_diff(relative_median_prediction(ts, **kwargs), shift)
@@ -1186,8 +1196,10 @@ def flag_single_delta(
     with respect to value and relative median prediction,
     differ by less than a multiplier times the rolling interquartile range (IQR)
     of the difference -
-    `multiplier` times [`rolling_iqr_of_diff`][] and
-    `rel_multiplier` times [`iqr_of_diff_of_relative_median_prediction`][],
+    `multiplier` times
+    [`rolling_iqr_of_diff`][pudl.analysis.timeseries_cleaning.rolling_iqr_of_diff] and
+    `rel_multiplier` times
+    [`iqr_of_diff_of_relative_median_prediction`][pudl.analysis.timeseries_cleaning.iqr_of_diff_of_relative_median_prediction],
     respectively.
 
     Args:
@@ -1303,7 +1315,8 @@ def flag_bad_years(
     even if the rest of the year is NULL, then it will still be included for imputation.
 
     Args:
-        ts: Timeseries matrix as described in [`FlaggedTimeseries`][].
+        ts: Timeseries matrix as described in
+            [`FlaggedTimeseries`][pudl.analysis.timeseries_cleaning.FlaggedTimeseries].
         min_data: Minimum number of non-null hours in a year.
         min_data_fraction: Minimum fraction of non-null hours between the first and last
             non-null hour in a year.
@@ -1444,7 +1457,8 @@ def simulate_nulls(
 
     Args:
         x: Timeseries matrix as described in `_prepare_timeseries_matrix`
-            defined within [`impute_timeseries_asset_factory`][].
+            defined within
+            [`impute_timeseries_asset_factory`][pudl.analysis.timeseries_cleaning.impute_timeseries_asset_factory].
         lengths: Length of null runs to simulate for each series.
             By default, uses the run lengths of null values in each series.
         padding: Minimum number of non-null values between simulated null runs
@@ -1524,7 +1538,8 @@ def fold_tensor(x: np.ndarray, periods: int = 24) -> np.ndarray:
 def unfold_tensor(tensor: np.ndarray, shape) -> np.ndarray:
     """Unfold a 3-dimensional tensor representation.
 
-    Performs the reverse of [`fold_tensor`][].
+    Performs the reverse of
+    [`fold_tensor`][pudl.analysis.timeseries_cleaning.fold_tensor].
     """
     return tensor.T.reshape(shape, order="F")
 
@@ -1549,12 +1564,15 @@ def impute(
             any null values in
             [`x`][pudl.analysis.timeseries_cleaning.FlaggedTimeseries.x].
         periods: Number of consecutive values in each series to fold into a group.
-            See [`fold_tensor`][]. Default of 24 is meant for hourly data with a
-            diurnal periodicity.
+            See [`fold_tensor`][pudl.analysis.timeseries_cleaning.fold_tensor]. Default
+            of 24 is meant for hourly data with a diurnal periodicity.
         blocks: Number of blocks into which to split the series for imputation.
             This has been found to reduce processing time for `method='tnn'`.
         method: Imputation method to use
-            ('tubal': [`impute_latc_tubal`][], 'tnn': [`impute_latc_tnn`][]).
+            ('tubal':
+            [`impute_latc_tubal`][pudl.analysis.timeseries_cleaning.impute_latc_tubal],
+            'tnn':
+            [`impute_latc_tnn`][pudl.analysis.timeseries_cleaning.impute_latc_tnn]).
         kwargs: Optional arguments to `method`.
 
     Returns:
@@ -1602,9 +1620,9 @@ def summarize_imputed(
     Args:
         matrix: Timeseries matrix of actual values.
         imputed_matrix: Timeseries matrix of the same shape as `matrix` with imputed
-            values. See [`impute`][].
+            values. See [`impute`][pudl.analysis.timeseries_cleaning.impute].
         mask: Boolean mask of imputed values that were not null in `matrix`. See
-            [`simulate_nulls`][].
+            [`simulate_nulls`][pudl.analysis.timeseries_cleaning.simulate_nulls].
 
     Returns:
         Table of imputed value statistics for each series.
@@ -1649,14 +1667,17 @@ def impute_flagged_values(
 
     Args:
         df: Timeseries matrix as described in `_prepare_timeseries_matrix`
-            defined within [`impute_timeseries_asset_factory`][].
+            defined within
+            [`impute_timeseries_asset_factory`][pudl.analysis.timeseries_cleaning.impute_timeseries_asset_factory].
         years: list of years to input
         periods: Number of consecutive values in each series to fold into a group. See
-            [`fold_tensor`][].
+            [`fold_tensor`][pudl.analysis.timeseries_cleaning.fold_tensor].
         blocks: Number of blocks into which to split the series for imputation.
             This has been found to reduce processing time for the tnn method.
         method: Maps each year to the appropriate imputation method. "tubal" uses
-            [`impute_latc_tubal`][] and  "tnn" uses [`impute_latc_tnn`][].
+            [`impute_latc_tubal`][pudl.analysis.timeseries_cleaning.impute_latc_tubal]
+            and  "tnn" uses
+            [`impute_latc_tnn`][pudl.analysis.timeseries_cleaning.impute_latc_tnn].
 
     Returns:
         Copy of `df` with imputed values.
@@ -1940,16 +1961,18 @@ class ImputeTimeseriesSettings:
     periods: int = 24
     """Number of consecutive values in each series to fold into a group.
 
-    See [`fold_tensor`][]. The default of 24 is meant for hourly data with a diurnal
-    periodicity.
+    See [`fold_tensor`][pudl.analysis.timeseries_cleaning.fold_tensor]. The default of
+    24 is meant for hourly data with a diurnal periodicity.
     """
     blocks: int = 1
     """Split timeseries matrix into equal sized blocks before running imputation."""
     method: Literal["tubal", "tnn"] = "tubal"
     """Imputation method to use.
 
-    * tubal indicates [`impute_latc_tubal`][]
-    * tnn indicates [`impute_latc_tnn`][]
+    * tubal indicates
+      [`impute_latc_tubal`][pudl.analysis.timeseries_cleaning.impute_latc_tubal]
+    * tnn indicates
+      [`impute_latc_tnn`][pudl.analysis.timeseries_cleaning.impute_latc_tnn]
     """
     method_overrides: dict[int, Literal["tubal", "tnn"]] = field(default_factory=dict)
     """Override stated imputation method for specific years."""
@@ -2034,7 +2057,8 @@ def impute_timeseries_asset_factory(  # noqa: C901
             `{"dagster/priority": N}` to raise scheduling priority for assets on
             the critical execution path.
         settings: Configurable options for imputation
-            (see [`ImputeTimeseriesSettings`][]).
+            (see
+            [`ImputeTimeseriesSettings`][pudl.analysis.timeseries_cleaning.ImputeTimeseriesSettings]).
     """
     # Create an asset prefix from `output_asset_name` so we can create unique asset
     # Names for all intermediate assets in the imputation.
@@ -2276,7 +2300,7 @@ def impute_timeseries_asset_factory(  # noqa: C901
         matrix: pd.DataFrame,
         flags: pd.DataFrame,
     ) -> pd.DataFrame:
-        """Perform imputation on asset with simulated flags and return [`TimeseriesMatrix`][] with imputed values."""
+        """Perform imputation on asset with simulated flags and return [`TimeseriesMatrix`][pudl.analysis.timeseries_cleaning.TimeseriesMatrix] with imputed values."""
         # Impute flagged/missing values
         years = years_from_context(context)
         method = _resolve_imputation_methods(years, settings)

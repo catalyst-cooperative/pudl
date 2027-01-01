@@ -1,7 +1,8 @@
 """Generate and clean up all dynamically generated documentation files.
 
-The `docs-*` pixi tasks call [`generate_all`][] before building the documentation, and
-[`remove_generated_files`][] to clean up.
+The `docs-*` pixi tasks call [`generate_all`][pudl.docs.build.generate_all] before
+building the documentation, and
+[`remove_generated_files`][pudl.docs.build.remove_generated_files] to clean up.
 """
 
 from pathlib import Path
@@ -23,8 +24,9 @@ from pudl.docs.markdown import DATA_DICTIONARY_PAGE
 def generate_all(docs_dir: Path = PUDL_DOCS_PATH) -> None:
     """Generate all dynamic documentation content under `docs_dir`.
 
-    Everything written here is listed by [`generated_files`][], so a new generator must
-    be added to both functions. Existing generated files are overwritten.
+    Everything written here is listed by
+    [`generated_files`][pudl.docs.build.generated_files], so a new generator must be
+    added to both functions. Existing generated files are overwritten.
 
     Args:
         docs_dir: The documentation source directory.
@@ -43,7 +45,7 @@ def generate_all(docs_dir: Path = PUDL_DOCS_PATH) -> None:
 
 
 def generated_files(docs_dir: Path = PUDL_DOCS_PATH) -> list[Path]:
-    """List every page that [`generate_all`][] writes under `docs_dir`.
+    """List every page that [`generate_all`][pudl.docs.build.generate_all] writes under `docs_dir`.
 
     Args:
         docs_dir: The documentation source directory.
@@ -62,7 +64,7 @@ def generated_files(docs_dir: Path = PUDL_DOCS_PATH) -> list[Path]:
 
 
 def remove_generated_files(docs_dir: Path = PUDL_DOCS_PATH) -> None:
-    """Remove everything [`generate_all`][] creates under `docs_dir`.
+    """Remove everything [`generate_all`][pudl.docs.build.generate_all] creates under `docs_dir`.
 
     Hand-written files are left alone. Anything already absent is skipped, so this is
     safe to call on a clean tree and more than once.

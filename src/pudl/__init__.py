@@ -63,7 +63,7 @@ and read time is independent of compression level. This list only includes codes
 are supported by all of Pandas, Polars, DuckDB, and PyArrow.
 """
 PARQUET_COMPRESSION_LEVEL: int = 3
-"""The compression level for [`PARQUET_COMPRESSION`][], for most Parquet outputs.
+"""The compression level for [`PARQUET_COMPRESSION`][pudl.PARQUET_COMPRESSION], for most Parquet outputs.
 
 Higher levels will typically write more slowly, and use more memory. Depending on the
 algorithm, higher compression levels may also impact the time and resources required to

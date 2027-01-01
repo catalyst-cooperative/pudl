@@ -374,7 +374,7 @@ def build_datapackage_asset(
         asset_name: Name of the generated Dagster asset.
         group_name: Dagster asset group the generated asset belongs to.
         partitioned: Whether the upstream parquet assets are partitioned. When
-            `True`, each dependency uses a `dagster.AllPartitionMapping`
+            `True`, each dependency uses a [`dagster.AllPartitionMapping`][]
             so the descriptor is only written once all partitions of every
             upstream asset have been materialised.
     """

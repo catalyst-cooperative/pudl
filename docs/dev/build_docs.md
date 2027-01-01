@@ -72,8 +72,8 @@ pages, and check them for common mistakes. A few things are specific to PUDL:
     `[Testing PUDL](testing.md#running-the-tests)`.
 - Link to a Python object with its full import path: `` [`pudl.helpers`][] `` or
     `` [`Resource`][pudl.metadata.classes.Resource] ``. This also works for the other
-    projects listed under `inventories` in `zensical.toml`. In a docstring, you can leave
-    out the part of the path that's the same as where you're writing.
+    projects listed under `inventories` in `zensical.toml`. Docstrings need the full path
+    too, even for objects in the same module.
 - Link to a table by its name: `` [`core_eia860__scd_ownership`][] ``. In our metadata and
     templates, put the name in backticks and it will become a link.
 - Refer to issues as `#1234`, to pull requests as `!1234`, and to GitHub users as

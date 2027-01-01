@@ -29,16 +29,17 @@ generators. We want to be able to reduce the plant-part list to only unique coll
 of generators, so we label the first unique granularity as a true granularity and label
 the subsequent records as false granularities with the `true_gran` column. In order to
 choose which plant-part to keep in these instances, we assigned a hierarchy of plant
-parts, the order of the keys in [`PLANT_PARTS`][] and label whichever plant-part
-comes first as the unique granularity.
+parts, the order of the keys in
+[`PLANT_PARTS`][pudl.analysis.plant_parts_eia.PLANT_PARTS] and label whichever
+plant-part comes first as the unique granularity.
 
 **Recipe Book for the plant-part list**
 
-[`PLANT_PARTS`][] is the main recipe book for how each of the plant-parts need to
-be compiled. These plant-parts represent ways to group generators based on widely
-reported values in EIA. All of these are logical ways to group collections of
-generators - in most cases - but some groupings of generators are more prevalent or relevant than
-others for certain types of plants.
+[`PLANT_PARTS`][pudl.analysis.plant_parts_eia.PLANT_PARTS] is the main recipe book for
+how each of the plant-parts need to be compiled. These plant-parts represent ways to
+group generators based on widely reported values in EIA. All of these are logical ways
+to group collections of generators - in most cases - but some groupings of generators
+are more prevalent or relevant than others for certain types of plants.
 
 The canonical example here is the `plant_unit`. A unit is a collection of generators
 that operate together - most notably the combined-cycle natural gas plants.
@@ -136,29 +137,33 @@ combined-cycle unit and the gas-turbine.
 In this case, the `plant_unit` record would have a null
 `prime_mover_code` because the unit contains more than one
 `prime_mover_code`. Same goes for the `unit_id_pudl` of the
-`plant_prime_mover` record. This is handled in the [`AddConsistentAttributes`][].
+`plant_prime_mover` record. This is handled in the
+[`AddConsistentAttributes`][pudl.analysis.plant_parts_eia.AddConsistentAttributes].
 
 **Overview of flow for generating the plant-part table:**
 
 The two main classes which enable the generation of the plant-part table are:
 
-* [`MakeMegaGenTbl`][]: All of the plant parts are compiled from generators.
-  So this class generates a big dataframe of generators with any ID and data
-  columns we'll need. This is also where we add records regarding utility
-  ownership slices. The table includes two records for every generator-owner:
-  one for the "total" generator (assuming the owner owns 100% of the generator)
-  and one for the report ownership fraction of that generator with all of the
+* [`MakeMegaGenTbl`][pudl.analysis.plant_parts_eia.MakeMegaGenTbl]: All of the plant
+  parts are compiled from generators. So this class generates a big dataframe of
+  generators with any ID and data columns we'll need. This is also where we add records
+  regarding utility ownership slices. The table includes two records for every
+  generator-owner: one for the "total" generator (assuming the owner owns 100% of the
+  generator) and one for the report ownership fraction of that generator with all of the
   data columns scaled to the ownership fraction.
-* [`MakePlantParts`][]: This class uses the generator dataframe as well as
-  the information stored in [`PLANT_PARTS`][] to know how to aggregate each
-  of the plant parts. Then we have plant part dataframes with the columns which
-  identify the plant part and all of the data columns aggregated to the level of
-  the plant part. With that compiled plant part dataframe we also add in qualifier
-  columns with [`AddConsistentAttributes`][]. A qualifier column is a column which
-  contain data that is not endemic to the plant part record (it is not one of
-  the identifying columns or aggregated data columns) but the data is still
-  useful data that is attributable to each of the plant part records. For more
-  detail on what a qualifier column is, see [`AddConsistentAttributes.execute`][].
+* [`MakePlantParts`][pudl.analysis.plant_parts_eia.MakePlantParts]: This class uses the
+  generator dataframe as well as the information stored in
+  [`PLANT_PARTS`][pudl.analysis.plant_parts_eia.PLANT_PARTS] to know how to aggregate
+  each of the plant parts. Then we have plant part dataframes with the columns which
+  identify the plant part and all of the data columns aggregated to the level of the
+  plant part. With that compiled plant part dataframe we also add in qualifier columns
+  with
+  [`AddConsistentAttributes`][pudl.analysis.plant_parts_eia.AddConsistentAttributes]. A
+  qualifier column is a column which contain data that is not endemic to the plant part
+  record (it is not one of the identifying columns or aggregated data columns) but the
+  data is still useful data that is attributable to each of the plant part records. For
+  more detail on what a qualifier column is, see
+  [`AddConsistentAttributes.execute`][pudl.analysis.plant_parts_eia.AddConsistentAttributes.execute].
 
 **Generating the plant-parts list**
 
@@ -215,7 +220,7 @@ type PlantPartName = Literal[
     "plant_operating_year",
     "plant_gen",
 ]
-"""Type: the names of the plant parts, which are the keys of [`PLANT_PARTS`][]."""
+"""Type: the names of the plant parts, which are the keys of [`PLANT_PARTS`][pudl.analysis.plant_parts_eia.PLANT_PARTS]."""
 
 PLANT_PARTS: OrderedDict[PlantPartName, dict[str, list]] = OrderedDict(
     {
@@ -258,19 +263,20 @@ contains keys:
 
 IDX_TO_ADD: list[str] = ["report_date", "operational_status_pudl"]
 """
-List of additional columns to add to the id_cols in [`PLANT_PARTS`][].
-The id_cols are the base columns that we need to aggregate on, but we also need
-to add the report date to keep the records time sensitive and the
-operational_status_pudl to separate the operating plant-parts from the
-non-operating plant-parts.
+List of additional columns to add to the id_cols in
+[`PLANT_PARTS`][pudl.analysis.plant_parts_eia.PLANT_PARTS]. The id_cols are the base
+columns that we need to aggregate on, but we also need to add the report date to keep
+the records time sensitive and the operational_status_pudl to separate the operating
+plant-parts from the non-operating plant-parts.
 """
 
 IDX_OWN_TO_ADD: list[str] = ["utility_id_eia", "ownership_record_type"]
 """
-List of additional columns beyond the [`IDX_TO_ADD`][] to add to the
-id_cols in [`PLANT_PARTS`][] when we are dealing with plant-part records
-that have been broken out into "owned" and "total" records for each of their
-owners.
+List of additional columns beyond the
+[`IDX_TO_ADD`][pudl.analysis.plant_parts_eia.IDX_TO_ADD] to add to the id_cols in
+[`PLANT_PARTS`][pudl.analysis.plant_parts_eia.PLANT_PARTS] when we are dealing with
+plant-part records that have been broken out into "owned" and "total" records for each
+of their owners.
 """
 
 SUM_COLS: list[str] = [
@@ -502,7 +508,8 @@ class MakeMegaGenTbl:
     def __init__(self):
         """Initialize object which creates a MEGA generator table.
 
-        The coordinating function here is [`execute`][].
+        The coordinating function here is
+        [`execute`][pudl.analysis.plant_parts_eia.MakeMegaGenTbl.execute].
         """
         self.id_cols_list = make_id_cols_list()
 
@@ -520,7 +527,8 @@ class MakeMegaGenTbl:
                 from [`out_eia__yearly_generators`][]
             own_eia860: ownership table from [`out_eia__yearly_generators`][]
             slice_cols: list of columns to slice by ownership fraction in
-                [`pudl.helpers.scale_by_ownership`][]. Default is [`SUM_COLS`][]
+                [`pudl.helpers.scale_by_ownership`][]. Default is
+                [`SUM_COLS`][pudl.analysis.plant_parts_eia.SUM_COLS]
             validate_own_merge: how the merge between `mcoe` and `own_eia860`
                 is to be validated via `pd.merge`. If there should be one
                 record for each plant/generator/date in `mcoe` then the default
@@ -678,11 +686,12 @@ class MakePlantParts:
     categories. Next we add a label for each plant-part record which indicates
     whether or not the record is a unique grouping of generator records.
 
-    The coordinating function here is [`execute`][].
+    The coordinating function here is
+    [`execute`][pudl.analysis.plant_parts_eia.MakePlantParts.execute].
     """
 
     def __init__(self):
-        """Initialize instance of [`MakePlantParts`][]."""
+        """Initialize instance of [`MakePlantParts`][pudl.analysis.plant_parts_eia.MakePlantParts]."""
         self.parts_to_ids = make_parts_to_ids_dict()
 
         # get a list of all of the id columns that constitute the primary keys
@@ -925,13 +934,15 @@ class MakePlantParts:
 class PlantPart:
     """Plant-part table maker.
 
-    The coordinating method here is [`execute`][].
+    The coordinating method here is
+    [`execute`][pudl.analysis.plant_parts_eia.PlantPart.execute].
 
     **Examples**
 
     Below are some examples of how the main processing step in this class
-    operates: [`PlantPart.ag_part_by_own_slice`][]. If we have a plant with
-    four generators that looks like this:
+    operates:
+    [`PlantPart.ag_part_by_own_slice`][pudl.analysis.plant_parts_eia.PlantPart.ag_part_by_own_slice].
+    If we have a plant with four generators that looks like this:
 
     ```pycon
     >>> gens_mega = pd.DataFrame({
@@ -965,7 +976,7 @@ class PlantPart:
 
         Args:
             part_name: the name of the part to aggregate to. Names can be only those in
-                [`PLANT_PARTS`][]
+                [`PLANT_PARTS`][pudl.analysis.plant_parts_eia.PLANT_PARTS]
 
         """
         self.part_name = part_name
@@ -981,8 +992,9 @@ class PlantPart:
 
         This method will take `gens_mega` and aggregate the generator records
         to the level of the plant-part. This is mostly done via
-        [`ag_part_by_own_slice`][]. Then several additional columns are added
-        and the records are labeled as true or false granularities.
+        [`ag_part_by_own_slice`][pudl.analysis.plant_parts_eia.PlantPart.ag_part_by_own_slice].
+        Then several additional columns are added and the records are labeled as true or
+        false granularities.
 
         Returns:
             a table with records that have been aggregated to a plant-part.
@@ -1089,7 +1101,8 @@ class PlantPart:
         of the plant. For total owner records (ownership_record_type == "total"), the
         fraction_owned is always 1.
 
-        This method is meant to be run after [`ag_part_by_own_slice`][].
+        This method is meant to be run after
+        [`ag_part_by_own_slice`][pudl.analysis.plant_parts_eia.PlantPart.ag_part_by_own_slice].
 
         Args:
             part_ag:
@@ -1269,11 +1282,15 @@ class AddAttribute:
 
         Args:
             attribute_col: name of qualifier record that you want added.
-                Must be in [`CONSISTENT_ATTRIBUTE_COLS`][] or a key in
-                [`PRIORITY_ATTRIBUTES_DICT`][]
-                or [`MAX_MIN_ATTRIBUTES_DICT`][].
+                Must be in
+                [`CONSISTENT_ATTRIBUTE_COLS`][pudl.analysis.plant_parts_eia.CONSISTENT_ATTRIBUTE_COLS]
+                or a key in
+                [`PRIORITY_ATTRIBUTES_DICT`][pudl.analysis.plant_parts_eia.PRIORITY_ATTRIBUTES_DICT]
+                or
+                [`MAX_MIN_ATTRIBUTES_DICT`][pudl.analysis.plant_parts_eia.MAX_MIN_ATTRIBUTES_DICT].
             part_name: the name of the part to aggregate to. Names can be
-                only those in [`PLANT_PARTS`][] or `plant_match_ferc1`
+                only those in [`PLANT_PARTS`][pudl.analysis.plant_parts_eia.PLANT_PARTS]
+                or `plant_match_ferc1`
         """
         assert attribute_col in CONSISTENT_ATTRIBUTE_COLS + list(
             PRIORITY_ATTRIBUTES_DICT.keys()
@@ -1380,15 +1397,17 @@ class AddConsistentAttributes(AddAttribute):
 
 
 class AddPriorityAttribute(AddAttribute):
-    """Add Attributes based on a priority sorting from [`PRIORITY_ATTRIBUTES_DICT`][].
+    """Add Attributes based on a priority sorting from [`PRIORITY_ATTRIBUTES_DICT`][pudl.analysis.plant_parts_eia.PRIORITY_ATTRIBUTES_DICT].
 
     This object associates one attribute from the generators that make up a plant-part
-    based on a sorted list within [`PRIORITY_ATTRIBUTES_DICT`][]. For example, for
-    "operational_status" we will grab the highest level of operational status that is
-    associated with each records' component generators. The order of operational status
-    is defined within the method as: 'existing', 'proposed', then 'retired'. For example
-    if a plant_unit is composed of two generators, and one of them is "existing" and
-    another is "retired" the entire plant_unit will be considered "existing".
+    based on a sorted list within
+    [`PRIORITY_ATTRIBUTES_DICT`][pudl.analysis.plant_parts_eia.PRIORITY_ATTRIBUTES_DICT].
+    For example, for "operational_status" we will grab the highest level of operational
+    status that is associated with each records' component generators. The order of
+    operational status is defined within the method as: 'existing', 'proposed', then
+    'retired'. For example if a plant_unit is composed of two generators, and one of
+    them is "existing" and another is "retired" the entire plant_unit will be considered
+    "existing".
     """
 
     def execute(self, part_df, gens_mega):
@@ -1488,9 +1507,10 @@ def make_id_cols_list() -> list[Any]:
 def make_parts_to_ids_dict() -> dict[PlantPartName, str]:
     """Make dict w/ plant-part names (keys) to the main id column (values).
 
-    All plant-parts have 1 or 2 ID columns in [`PLANT_PARTS`][] plant_id_eia and
-    a secondary column (with the exception of the "plant" plant-part). The
-    plant_id_eia column is always first, so we're going to grab the last column.
+    All plant-parts have 1 or 2 ID columns in
+    [`PLANT_PARTS`][pudl.analysis.plant_parts_eia.PLANT_PARTS] plant_id_eia and a
+    secondary column (with the exception of the "plant" plant-part). The plant_id_eia
+    column is always first, so we're going to grab the last column.
 
     Returns:
         Dictionary with plant-part names (keys) corresponding to the main ID column

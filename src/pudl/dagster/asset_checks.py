@@ -14,9 +14,10 @@ defined using SQL and executed across our Parquet outputs using `duckdb`.
 
 We primarily use Dagster asset checks to validate the schemas of PUDL tables throughout
 the pipeline. We use `pandera` to programmatically define dataframe schemas based
-on the PUDL metadata with the asset check factory [`asset_check_from_schema`][]
-defined below. A handful of asset checks that were particularly difficult to translate
-to SQL/dbt data tests are also defined here, but in general all data validation tests
+on the PUDL metadata with the asset check factory
+[`asset_check_from_schema`][pudl.dagster.asset_checks.asset_check_from_schema] defined
+below. A handful of asset checks that were particularly difficult to translate to
+SQL/dbt data tests are also defined here, but in general all data validation tests
 should go in dbt.
 """
 
@@ -320,10 +321,11 @@ def _process_schema_errors(schema_errors: SchemaErrors) -> dict[str, Any]:
 def summarize_check_failures(evaluation: dg.AssetCheckEvaluation) -> str:
     """Return a short human-readable summary of a failed check, or "" if it passed.
 
-    Reads the `detailed_errors` metadata that [`_process_schema_errors`][]
-    attaches to a `pandera_schema_check` evaluation, so this only produces a
-    useful summary for that check -- other asset checks that don't populate
-    `detailed_errors` in this shape fall back to a generic failure message.
+    Reads the `detailed_errors` metadata that
+    [`_process_schema_errors`][pudl.dagster.asset_checks._process_schema_errors]
+    attaches to a `pandera_schema_check` evaluation, so this only produces a useful
+    summary for that check -- other asset checks that don't populate `detailed_errors`
+    in this shape fall back to a generic failure message.
     """
     if evaluation.passed:
         return ""
@@ -450,8 +452,8 @@ SCHEMA_CHECK_NAME = "pandera_schema_check"
 """Name of the schema check attached to every asset that has a defined schema.
 
 Other code reads these check results by name (see `pudl.transform.ferceqr`), and
-[`asset_check_from_schema`][] sets it explicitly so it can't change by accident when
-the underlying function is renamed.
+[`asset_check_from_schema`][pudl.dagster.asset_checks.asset_check_from_schema] sets it
+explicitly so it can't change by accident when the underlying function is renamed.
 """
 
 
@@ -665,7 +667,7 @@ def _validate_datapackage_descriptor(descriptor: dict) -> list[str]:
       ensures list[str] output whether an error occurs or not.
 
     The resources' sources are also checked against the package-level `sources`; see
-    [`_validate_datapackage_sources`][].
+    [`_validate_datapackage_sources`][pudl.dagster.asset_checks._validate_datapackage_sources].
     """
     errors = [
         f"/{'/'.join(str(part) for part in error.absolute_path)}: {error.message}"

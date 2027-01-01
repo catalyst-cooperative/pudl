@@ -408,15 +408,17 @@ class Datastore:
         Requires at least one of local_cache_path or cloud_cache_path to be provided.
 
         Args:
-            local_cache_path: if provided, [`UPathCache`][] pointed at Zenodo
-                archives stored in this directory will be used with this Datastore. Can
+            local_cache_path: if provided,
+                [`UPathCache`][pudl.workspace.resource_cache.UPathCache] pointed at
+                Zenodo archives stored in this directory will be used with this
+                Datastore. Can
                 be: a local Path object, a string describing a local path, a file://
                 URL, or a UPath object with file:// scheme.
             cloud_cache_path: if provided, retrieve data from cloud object storage
-                using [`UPathCache`][] with the provided storage path. Can be: a
-                string describing a s3:// or gs:// URL or a UPath object with s3 or gs
-                scheme. The path is expected to have the format:
-                {gs,s3}://bucket[/path_prefix]
+                using [`UPathCache`][pudl.workspace.resource_cache.UPathCache] with the
+                provided storage path. Can be: a string describing a s3:// or gs:// URL
+                or a UPath object with s3 or gs scheme. The path is expected to have the
+                format: {gs,s3}://bucket[/path_prefix]
             timeout: connection timeouts (in seconds) to use when connecting to Zenodo
                 servers.
             zenodo_dois: canonical DOI settings to use when resolving dataset

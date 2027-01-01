@@ -155,8 +155,10 @@ class InputManager:
         that we have in our training data.
 
         Args:
-            dataset_df: either FERC1 plants table (result of [`get_plants_ferc1`][]) or
-                EIA plant-parts (result of [`get_plant_parts_eia_true`][]).
+            dataset_df: either FERC1 plants table (result of
+                [`get_plants_ferc1`][pudl.analysis.record_linkage.eia_ferc1_inputs.InputManager.get_plants_ferc1])
+                or EIA plant-parts (result of
+                [`get_plant_parts_eia_true`][pudl.analysis.record_linkage.eia_ferc1_inputs.InputManager.get_plant_parts_eia_true]).
             dataset_id_col: Identifying column name. Either `record_id_eia` for
                 `plant_parts_eia_true` or `record_id_ferc1` for `plants_ferc1`.
         """
@@ -195,9 +197,10 @@ class InputManager:
         """Compile all the inputs.
 
         This method is only run if/when you want to ensure all of the inputs are
-        generated all at once. While using [`InputManager`][], it is preferred to
-        access each input dataframe or index via their `get_` method instead of
-        accessing the attribute.
+        generated all at once. While using
+        [`InputManager`][pudl.analysis.record_linkage.eia_ferc1_inputs.InputManager], it
+        is preferred to access each input dataframe or index via their `get_` method
+        instead of accessing the attribute.
         """
         # grab the FERC table we are trying
         # to connect to self.plant_parts_eia_true

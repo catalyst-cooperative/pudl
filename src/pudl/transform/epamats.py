@@ -49,7 +49,8 @@ HF_COLUMNS: list[str] = [
 
 MATS does not require reporting of hydrogen fluoride (HF) emissions, so these
 columns are expected to be entirely null. They are dropped from the core table;
-see [`_validate_and_drop_hf_columns`][].
+see
+[`_validate_and_drop_hf_columns`][pudl.transform.epamats._validate_and_drop_hf_columns].
 """
 
 

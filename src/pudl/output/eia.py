@@ -469,10 +469,11 @@ def _out_eia__plants_utilities(
 def add_consistent_ba_code_column(plants: pd.DataFrame) -> pd.DataFrame:
     """Make a column containing each plant's most consistently reported BA code.
 
-    Employ the harvesting function [`occurrence_consistency`][] which determines how
-    consistent the values in a table are across all records within each plant. This
-    function grabs only the values determined to be at least 70% consistent and merges
-    them onto the plants table as a new column:
+    Employ the harvesting function
+    [`occurrence_consistency`][pudl.transform.eia.occurrence_consistency] which
+    determines how consistent the values in a table are across all records within each
+    plant. This function grabs only the values determined to be at least 70% consistent
+    and merges them onto the plants table as a new column:
     `balancing_authority_code_eia_consistent`
     """
     ba_code_consistent = occurrence_consistency(
@@ -518,7 +519,9 @@ def fill_in_missing_ba_codes(plants: pd.DataFrame) -> pd.DataFrame:
     * Backfilling with the most frequently reported BA code for each plant.
 
     We add a column to represent each of these two methodologies via
-    [`add_backfilled_ba_code_column`][] and [`add_consistent_ba_code_column`][].
+    [`add_backfilled_ba_code_column`][pudl.transform.eia861.add_backfilled_ba_code_column]
+    and
+    [`add_consistent_ba_code_column`][pudl.output.eia.add_consistent_ba_code_column].
 
     We know that the BA codes do change over time and are incorrectly reported at times.
     This means we can't simply use [`pandas.DataFrame.fillna`][] with either the oldest or most

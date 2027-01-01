@@ -212,7 +212,8 @@ def out_eia923__generation_fuel_combined(
     columns.
 
     This table contains the records at their originally reported temporal resolution,
-    so it's outside of [`time_aggregated_eia923_asset_factory`][].
+    so it's outside of
+    [`time_aggregated_eia923_asset_factory`][pudl.output.eia923.time_aggregated_eia923_asset_factory].
     """
     primary_key = [
         "report_date",

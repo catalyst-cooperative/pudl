@@ -38,17 +38,18 @@ class TableNormalizer(BaseModel):
     idx: list[str]
     """Primary key columns of normalized subset table."""
     columns: list[str]
-    """Columns reported in raw NREL table that are unique to the [`idx`][]."""
+    """Columns reported in raw NREL table that are unique to the [`idx`][pudl.transform.nrelatb.TableNormalizer.idx]."""
 
 
 def transform_normalize(nrelatb: pd.DataFrame, normalizer: TableNormalizer):
     """Normalize a subset of the NREL ATB data into a small table.
 
-    Given a [`TableNormalizer`][] with a set of primary keys (`idx`) and a
-    list of columns (`columns`), build a table with just those primary key and
-    data columns from the larger ATB semi-processed table (output of
-    [`_core_nrelatb__transform_start`][]). Ensure that the output table is
-    unique based on the primary keys.
+    Given a [`TableNormalizer`][pudl.transform.nrelatb.TableNormalizer] with a set of
+    primary keys (`idx`) and a list of columns (`columns`), build a table with just
+    those primary key and data columns from the larger ATB semi-processed table (output
+    of
+    [`_core_nrelatb__transform_start`][pudl.transform.nrelatb._core_nrelatb__transform_start]).
+    Ensure that the output table is unique based on the primary keys.
     """
     smol_table = nrelatb[normalizer.idx + normalizer.columns].drop_duplicates()
     if not (
@@ -64,11 +65,13 @@ def transform_normalize(nrelatb: pd.DataFrame, normalizer: TableNormalizer):
 
 
 class Normalizer(BaseModel):
-    """Class that defines how to normalize all of the NREL tables that get the [`transform_normalize`][] treatment.
+    """Class that defines how to normalize all of the NREL tables that get the [`transform_normalize`][pudl.transform.nrelatb.transform_normalize] treatment.
 
     There are several columns in the raw ATB data that are not a part of the primary keys
-    for the tables that get the [`transform_unstack`][] treatment. This class helps us
-    build these smaller tables which have a smaller subset of primary key columns.
+    for the tables that get the
+    [`transform_unstack`][pudl.transform.nrelatb.transform_unstack] treatment. This
+    class helps us build these smaller tables which have a smaller subset of primary key
+    columns.
     """
 
     units: TableNormalizer = TableNormalizer(
@@ -89,9 +92,10 @@ class Normalizer(BaseModel):
 class TableUnstacker(BaseModel):
     """Info needed to unstack a portion of the NREL ATB table.
 
-    This class defines a portion of the raw ATB table to get the [`transform_unstack`][]
-    treatment. The set of tables which get this treatment are defined in
-    [`Unstacker`][].
+    This class defines a portion of the raw ATB table to get the
+    [`transform_unstack`][pudl.transform.nrelatb.transform_unstack] treatment. The set
+    of tables which get this treatment are defined in
+    [`Unstacker`][pudl.transform.nrelatb.Unstacker].
     """
 
     idx: list[str]
@@ -101,7 +105,7 @@ class TableUnstacker(BaseModel):
     @field_validator("idx")
     @classmethod
     def idx_are_same_or_subset_of_idx_all(cls, idx: list[str]):
-        """Are the [`idx`][] columns either the same as or a subset of [`IDX_ALL`][]?"""
+        """Are the [`idx`][pudl.transform.nrelatb.TableUnstacker.idx] columns either the same as or a subset of [`IDX_ALL`][pudl.transform.nrelatb.IDX_ALL]?"""
         assert set(idx).issubset(IDX_ALL)
         return idx
 
@@ -109,7 +113,8 @@ class TableUnstacker(BaseModel):
     def idx_unstacked(self: Self) -> list[str]:
         """Primary key columns after the table is unstacked.
 
-        All of the columns in [`idx`][] except core_metric_parameter.
+        All of the columns in [`idx`][pudl.transform.nrelatb.TableUnstacker.idx] except
+        core_metric_parameter.
         """
         return [c for c in self.idx if c != "core_metric_parameter"]
 
@@ -120,9 +125,11 @@ def transform_unstack(
     """Generic unstacking function to convert ATB data from a skinny to wider format.
 
     This function applies [`pandas.DataFrame.unstack`][] to a subset of values
-    for `core_metric_parameter` (via [`TableUnstacker.core_metric_parameters`][])
-    with different primary keys (via [`TableUnstacker.idx`][]). If the set of given
-    `core_metric_parameters` result in non-unique values for the primary keys,
+    for `core_metric_parameter` (via
+    [`TableUnstacker.core_metric_parameters`][pudl.transform.nrelatb.TableUnstacker.core_metric_parameters])
+    with different primary keys (via
+    [`TableUnstacker.idx`][pudl.transform.nrelatb.TableUnstacker.idx]). If the set of
+    given `core_metric_parameters` result in non-unique values for the primary keys,
     [`pandas.DataFrame.unstack`][] will raise an error.
 
     """
@@ -164,7 +171,7 @@ class Unstacker(BaseModel):
     using the primary keys.
 
     This class defines all of the tables in the ATB data that get the
-    [`transform_unstack`][] treatment.
+    [`transform_unstack`][pudl.transform.nrelatb.transform_unstack] treatment.
     """
 
     rate_table: TableUnstacker = TableUnstacker(
@@ -232,7 +239,8 @@ class Unstacker(BaseModel):
         """Compilation of all of the parameter values from each of the tables.
 
         Also check if there are no duplicate core_metric_parameters. We expect all of the parameters
-        across the [`TableUnstacker`][] to be unique.
+        across the [`TableUnstacker`][pudl.transform.nrelatb.TableUnstacker] to be
+        unique.
         """
         core_metric_parameters_all = (
             self.rate_table.core_metric_parameters
@@ -420,7 +428,7 @@ def core_nrelatb__yearly_projected_financial_cases_by_scenario(
     """Transform the data defining the assumptions for the ATB financial cases which vary by scenario.
 
     Right now, this unstacks the table and applies
-    [`broadcast_fixed_charge_rate_across_tech_detail`][].
+    [`broadcast_fixed_charge_rate_across_tech_detail`][pudl.transform.nrelatb.broadcast_fixed_charge_rate_across_tech_detail].
     """
     unstack_scenario = Unstacker().scenario_table
 
@@ -478,13 +486,14 @@ def broadcast_asterisk_cost_recovery_period_years(
     `cost_recovery_period_years` column, but before broadcasting, about 15% of the
     table has a null in this column, standing in for the `*` wildcard NREL uses in
     the raw data (already converted to null upstream, in
-    [`_core_nrelatb__transform_start`][]). This is a part of the tables primary key
-    and because we know a wildcard in a primary key effectively means "applies to
-    everything", we want to broadcast these records across the rest of the data.
-    Unfortunately, there are still ~5% of records w/ a wildcard that don't have
-    associated records in the rest of the data (the are left_only records in
-    [`_broadcast_core_metric_parameters`][]) so they end up with nulls in the
-    `cost_recovery_period_years` column.
+    [`_core_nrelatb__transform_start`][pudl.transform.nrelatb._core_nrelatb__transform_start]).
+    This is a part of the tables primary key and because we know a wildcard in a primary
+    key effectively means "applies to everything", we want to broadcast these records
+    across the rest of the data. Unfortunately, there are still ~5% of records w/ a
+    wildcard that don't have associated records in the rest of the data (the are
+    left_only records in
+    [`_broadcast_core_metric_parameters`][pudl.transform.nrelatb._broadcast_core_metric_parameters])
+    so they end up with nulls in the `cost_recovery_period_years` column.
 
     Probably we could treat `cost_recovery_period_years` as a categorical column and/or
     figure out ways to fill in these nulls with the right set of merge keys.

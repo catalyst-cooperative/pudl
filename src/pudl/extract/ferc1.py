@@ -376,7 +376,7 @@ class Ferc1DbfExtractor(FercDbfExtractor):
 def create_raw_ferc1_assets() -> list[AssetSpec]:
     """Create AssetSpecs for raw ferc1 tables.
 
-    An `dagster.AssetSpec` allows you to access assets that are generated
+    An [`dagster.AssetSpec`][] allows you to access assets that are generated
     elsewhere.  In our case, the xbrl and dbf database are created in a separate dagster
     Definition.
 

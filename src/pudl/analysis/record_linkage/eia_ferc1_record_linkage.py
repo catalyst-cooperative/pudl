@@ -18,15 +18,17 @@ correspond to an actually reported FERC Form 1 plant record. This is done with
 
 We train the parameters of the `splink` model using manually labeled training data
 that links together several thousand EIA and FERC plant records. This trained model is
-used to predict matches on the full dataset (see [`get_model_predictions`][]) using a
-threshold match probability to predict if records are a match or not.
+used to predict matches on the full dataset (see
+[`get_model_predictions`][pudl.analysis.record_linkage.eia_ferc1_record_linkage.get_model_predictions])
+using a threshold match probability to predict if records are a match or not.
 
 The model can return multiple EIA match options for each FERC1 record, so we rank the
 matches and choose the one with the highest score. Any matches identified by the model
 which are in conflict with our training data are overwritten with the manually
-assigned associations (see [`override_bad_predictions`][]). The final match results
-are the connections we keep as the matches between FERC1 plant records and EIA
-plant-parts.
+assigned associations (see
+[`override_bad_predictions`][pudl.analysis.record_linkage.eia_ferc1_record_linkage.override_bad_predictions]).
+The final match results are the connections we keep as the matches between FERC1 plant
+records and EIA plant-parts.
 """
 
 from typing import Literal

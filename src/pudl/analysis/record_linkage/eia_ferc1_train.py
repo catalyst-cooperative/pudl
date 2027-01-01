@@ -675,7 +675,10 @@ def validate_and_add_to_training(
     """Validate, combine, and add overrides to the training data.
 
     Validating and combining the records so you only have to loop through the files
-    once. Runs [`validate_override_fixes`][] and [`_add_to_training`][].
+    once. Runs
+    [`validate_override_fixes`][pudl.analysis.record_linkage.eia_ferc1_train.validate_override_fixes]
+    and
+    [`_add_to_training`][pudl.analysis.record_linkage.eia_ferc1_train._add_to_training].
 
     Args:
         input_dir_path: The path to the place where the matched files that you want to

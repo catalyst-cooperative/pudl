@@ -307,6 +307,6 @@ been assumed in determining the service territory from EIA-861 data.""",
 }
 """FERC Form 714 resource attributes by PUDL identifier (`resource.name`).
 
-See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
+See [`pudl.metadata.helpers.build_foreign_keys`][] for the expected format of
 `foreign_key_rules`.
 """

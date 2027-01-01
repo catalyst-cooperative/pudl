@@ -11,7 +11,7 @@ objects and are composed together inside each Dagster asset definition.
 
 Private expression factory functions that accept a column name (and optional parameters)
 and return a [`duckdb.Expression`][] suitable for use inside
-[`apply_column_transforms`][].
+[`apply_column_transforms`][pudl.transform.ferceqr.apply_column_transforms].
 
 Dagster assets apply these helpers to produce four core FERC EQR tables, each of which
 is partitioned by `year_quarter`:
@@ -638,7 +638,7 @@ def ferceqr_pipeline_diagnostics(
     other schema check failures).
 
     Depending on *all* partitions of several partitioned upstream assets via
-    `dagster.AllPartitionMapping` means materializing this asset re-scans
+    [`dagster.AllPartitionMapping`][] means materializing this asset re-scans
     the full history already recorded in this Dagster instance's event log each
     time -- cheap, since it only reads metadata, never the underlying Parquet
     data.

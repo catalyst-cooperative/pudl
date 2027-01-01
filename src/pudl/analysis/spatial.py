@@ -229,9 +229,9 @@ def overlay(
 
     Args:
         gdfs: GeoDataFrames with non-empty (Multi)Polygon geometries
-            assumed to contain no self-overlaps (see [`self_union`][]).
-            Names of (non-geometry) columns cannot be used more than once.
-            Any index columns are ignored.
+            assumed to contain no self-overlaps (see
+            [`self_union`][pudl.analysis.spatial.self_union]). Names of (non-geometry)
+            columns cannot be used more than once. Any index columns are ignored.
         how: Spatial overlay method (see [`gpd.overlay`][geopandas.overlay]).
         ratios: Names of columns to rescale by the area fraction of the split feature
             relative to the original. By default, the original value is used unchanged.

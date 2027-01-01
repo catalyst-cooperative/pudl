@@ -5,19 +5,21 @@ The algorithm we're using assumes the following about the reported data:
 * The [`core_eia923__monthly_generation_fuel`][] table is the authoritative source of
   information about how much generation and fuel consumption is attributable to an
   entire plant. This table has the most complete data coverage, but it is not the most
-  granular data reported. It's primary keys are [`IDX_PM_ESC`][].
+  granular data reported. It's primary keys are
+  [`IDX_PM_ESC`][pudl.analysis.allocate_gen_fuel.IDX_PM_ESC].
 * The [`core_eia923__monthly_generation`][] table contains the most granular net
   generation data. It is reported at the generator level with primary keys
-  [`IDX_GENS`][]. This table includes only ~39% of the total MWhs reported in the
-  [`core_eia923__monthly_generation_fuel`][] table.
+  [`IDX_GENS`][pudl.analysis.allocate_gen_fuel.IDX_GENS]. This table includes only ~39%
+  of the total MWhs reported in the [`core_eia923__monthly_generation_fuel`][] table.
 * The [`core_eia923__monthly_boiler_fuel`][] table contains the most granular fuel
   consumption data.  It is reported at the boiler/prime mover/energy source level with
-  primary keys [`IDX_B_PM_ESC`][]. This table includes only ~38% of the total
-  MMBTUs reported in the [`core_eia923__monthly_generation_fuel`][] table.
+  primary keys [`IDX_B_PM_ESC`][pudl.analysis.allocate_gen_fuel.IDX_B_PM_ESC]. This
+  table includes only ~38% of the total MMBTUs reported in the
+  [`core_eia923__monthly_generation_fuel`][] table.
 * The [`core_eia860__scd_generators`][] table provides an exhaustive list of all
   generators whose generation is being reported in the
   [`core_eia923__monthly_generation_fuel`][] table - with primary keys
-  [`IDX_GENS`][].
+  [`IDX_GENS`][pudl.analysis.allocate_gen_fuel.IDX_GENS].
 
 This module allocates the total net electricity generation and fuel consumption reported
 in the [`core_eia923__monthly_generation_fuel`][] table to individual generators, based
@@ -29,13 +31,13 @@ on more granular data reported in the [`core_eia923__monthly_generation`][] and
 associations between boilers and generators found in the
 [`core_eia860__assn_boiler_generator`][] table to aggregate data
 [`core_eia923__monthly_boiler_fuel`][] tables. The main coordinating functions here are
-[`allocate_gen_fuel_by_generator_energy_source`][] and
-[`agg_by_generator`][].
+[`allocate_gen_fuel_by_generator_energy_source`][pudl.analysis.allocate_gen_fuel.allocate_gen_fuel_by_generator_energy_source]
+and [`agg_by_generator`][pudl.analysis.allocate_gen_fuel.agg_by_generator].
 
 Some definitions:
 
 * **Data columns** refers to the net generation and fuel consumption - the specific
-  columns are defined in [`DATA_COLUMNS`][].
+  columns are defined in [`DATA_COLUMNS`][pudl.analysis.allocate_gen_fuel.DATA_COLUMNS].
 * **Granular tables** refers to [`core_eia923__monthly_generation`][] and
   [`core_eia923__monthly_boiler_fuel`][], which report granular data but do not have
   complete coverage.
@@ -43,32 +45,42 @@ Some definitions:
 There are six main stages of the allocation process in this module:
 
 1. **Read inputs**: Read denormalized net generation and fuel consumption data from the
-   PUDL DB and standardize data reporting frequency. (See [`select_input_data`][]
-   and [`standardize_input_frequency`][]).
+   PUDL DB and standardize data reporting frequency. (See
+   [`select_input_data`][pudl.analysis.allocate_gen_fuel.select_input_data] and
+   [`standardize_input_frequency`][pudl.analysis.allocate_gen_fuel.standardize_input_frequency]).
 2. **Associate inputs**: Merge data columns from the input tables described above on the
    basis of their shared primary key columns, producing an output with primary key
-   [`IDX_GENS_PM_ESC`][]. This broadcasts many data values across multiple rows
-   for use in the allocation process below (see [`associate_generator_tables`][]).
+   [`IDX_GENS_PM_ESC`][pudl.analysis.allocate_gen_fuel.IDX_GENS_PM_ESC]. This broadcasts
+   many data values across multiple rows for use in the allocation process below (see
+   [`associate_generator_tables`][pudl.analysis.allocate_gen_fuel.associate_generator_tables]).
 3. **Flag associated inputs**: For each record in the associated inputs, add boolean
    flags that separately indicate whether the generation and fuel consumption in that
    record are directly reported in the granular tables. This lets us choose an
    appropriate data allocation method based on how complete the granular data coverage
-   is for a given value of [`IDX_PM_ESC`][], which is the original primary key of
-   the [`core_eia923__monthly_generation_fuel`][] table. (See
-   [`prep_allocation_fraction`][]).
+   is for a given value of [`IDX_PM_ESC`][pudl.analysis.allocate_gen_fuel.IDX_PM_ESC],
+   which is the original primary key of the [`core_eia923__monthly_generation_fuel`][]
+   table. (See
+   [`prep_allocation_fraction`][pudl.analysis.allocate_gen_fuel.prep_allocation_fraction]).
 4. **Allocate**: Allocate the net generation and fuel consumption reported in the less
    granular [`core_eia923__monthly_generation_fuel`][] table to the
-   [`IDX_GENS_PM_ESC`][] level. More details on the allocation process are below
-   (see [`allocate_gen_fuel_by_gen_esc`][] and [`allocate_fuel_by_gen_esc`][]).
+   [`IDX_GENS_PM_ESC`][pudl.analysis.allocate_gen_fuel.IDX_GENS_PM_ESC] level. More
+   details on the allocation process are below (see
+   [`allocate_gen_fuel_by_gen_esc`][pudl.analysis.allocate_gen_fuel.allocate_gen_fuel_by_gen_esc]
+   and
+   [`allocate_fuel_by_gen_esc`][pudl.analysis.allocate_gen_fuel.allocate_fuel_by_gen_esc]).
 5. **Sanity check allocation**: Warn if assumptions about the data and the outputs
-   aren't met (see [`_warn_if_missing_pms`][], [`_test_frac`][] and
-   [`test_gen_fuel_allocation`][]). Verifying that the total allocated net generation
-   and fuel consumption within each plant equals the originally reported values within
-   tolerance is handled by the `validate_eia923__generation_fuel_allocation` dbt
-   models.
+   aren't met (see
+   [`_warn_if_missing_pms`][pudl.analysis.allocate_gen_fuel._warn_if_missing_pms],
+   [`_test_frac`][pudl.analysis.allocate_gen_fuel._test_frac] and
+   [`test_gen_fuel_allocation`][pudl.analysis.allocate_gen_fuel.test_gen_fuel_allocation]).
+   Verifying that the total allocated net generation and fuel consumption within each
+   plant equals the originally reported values within tolerance is handled by the
+   `validate_eia923__generation_fuel_allocation` dbt models.
 6. **Aggregate outputs**: Aggregate the allocated net generation and fuel consumption to
-   the generator level, going from having primary keys of [`IDX_GENS_PM_ESC`][] to
-   [`IDX_GENS`][] (see [`agg_by_generator`][]).
+   the generator level, going from having primary keys of
+   [`IDX_GENS_PM_ESC`][pudl.analysis.allocate_gen_fuel.IDX_GENS_PM_ESC] to
+   [`IDX_GENS`][pudl.analysis.allocate_gen_fuel.IDX_GENS] (see
+   [`agg_by_generator`][pudl.analysis.allocate_gen_fuel.agg_by_generator]).
 
 **High-level description about the allocation step**:
 
@@ -76,12 +88,13 @@ We allocate the data columns reported in the [`core_eia923__monthly_generation_f
 table on the basis of plant, prime mover, and energy source among the generators in each
 plant that have matching energy sources.
 
-We group the associated data columns by [`IDX_PM_ESC`][] and categorize
-each resulting group of generators based on whether  **ALL**, **SOME**, or **NONE** of
-them reported data in the granular tables. This is done for both the net generation and
-fuel consumption since the same generator may have reported differently in its
-respective granular table. This is done for both the net generation and fuel consumption
-since the same generator may have reported differently in its respective granular table.
+We group the associated data columns by
+[`IDX_PM_ESC`][pudl.analysis.allocate_gen_fuel.IDX_PM_ESC] and categorize each resulting
+group of generators based on whether  **ALL**, **SOME**, or **NONE** of them reported
+data in the granular tables. This is done for both the net generation and fuel
+consumption since the same generator may have reported differently in its respective
+granular table. This is done for both the net generation and fuel consumption since the
+same generator may have reported differently in its respective granular table.
 
 In more detail, within each reporting period, we split the plants into three groups:
 
@@ -189,18 +202,23 @@ MISSING_SENTINEL = 0.00001
 """A sentinel value for dealing with null or zero values.
 
 1. Zeroes in the relevant data columns get filled in with the sentinel value in
-   [`associate_generator_tables`][]. At this stage all of the zeros from the original
-   data that are now associated with generators, prime mover codes and energy source
-   codes.
+   [`associate_generator_tables`][pudl.analysis.allocate_gen_fuel.associate_generator_tables].
+   At this stage all of the zeros from the original data that are now associated with
+   generators, prime mover codes and energy source codes.
 2. All of the nulls in the relevant data columns are filled with the sentinel value in
-   [`prep_allocation_fraction`][]. (Could this also be done in
-   [`associate_generator_tables`][]?)
-3. After the allocation of net generation (within [`allocate_gen_fuel_by_gen_esc`][]
-   and [`allocate_fuel_by_gen_esc`][] via [`remove_aggregated_sentinel_value`][]),
+   [`prep_allocation_fraction`][pudl.analysis.allocate_gen_fuel.prep_allocation_fraction].
+   (Could this also be done in
+   [`associate_generator_tables`][pudl.analysis.allocate_gen_fuel.associate_generator_tables]?)
+3. After the allocation of net generation (within
+   [`allocate_gen_fuel_by_gen_esc`][pudl.analysis.allocate_gen_fuel.allocate_gen_fuel_by_gen_esc]
+   and
+   [`allocate_fuel_by_gen_esc`][pudl.analysis.allocate_gen_fuel.allocate_fuel_by_gen_esc]
+   via
+   [`remove_aggregated_sentinel_value`][pudl.analysis.allocate_gen_fuel.remove_aggregated_sentinel_value]),
    convert all of the aggregated values that are between 0 and twenty times this
    sentinel value back to zero's. This is meant to find all instances of aggregated
-   sentinel values. We avoid any negative values because there are instances of
-   negative original values - especially negative net generation.
+   sentinel values. We avoid any negative values because there are instances of negative
+   original values - especially negative net generation.
 """
 
 
@@ -346,15 +364,17 @@ def allocate_gen_fuel_by_generator_energy_source(
     * associate `core_eia923__monthly_generation_fuel` table data w/ generators
     * allocate `core_eia923__monthly_generation_fuel` table data proportionally
 
-    The association process happens via [`associate_generator_tables`][].
+    The association process happens via
+    [`associate_generator_tables`][pudl.analysis.allocate_gen_fuel.associate_generator_tables].
 
-    The allocation process (via [`allocate_gen_fuel_by_gen_esc`][]) entails
-    generating a fraction for each record within a `IDX_PM_ESC` group. We
-    have two data points for generating this ratio: the net generation in the
-    core_eia923__monthly_generation table and the capacity from the core_eia860__scd_generators table.
-    The end result is a `frac` column which is unique for each combination of
-    generator, prime_mover, and fuel and is used to allocate the associated
-    net generation from the [`core_eia923__monthly_generation_fuel`][] table.
+    The allocation process (via
+    [`allocate_gen_fuel_by_gen_esc`][pudl.analysis.allocate_gen_fuel.allocate_gen_fuel_by_gen_esc])
+    entails generating a fraction for each record within a `IDX_PM_ESC` group. We have
+    two data points for generating this ratio: the net generation in the
+    core_eia923__monthly_generation table and the capacity from the
+    core_eia860__scd_generators table. The end result is a `frac` column which is unique
+    for each combination of generator, prime_mover, and fuel and is used to allocate the
+    associated net generation from the [`core_eia923__monthly_generation_fuel`][] table.
 
     Args:
         gf: Temporally aggregated [`out_eia923__generation_fuel_combined`][] dataframe.
@@ -497,8 +517,9 @@ def standardize_input_frequency(
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Standardize the frequency of the input tables.
 
-    Employ [`distribute_annually_reported_data_to_months_if_annual`][] on the
-    boiler fuel and generation table. Employ [`pudl.helpers.expand_timeseries`][]
+    Employ
+    [`distribute_annually_reported_data_to_months_if_annual`][pudl.analysis.allocate_gen_fuel.distribute_annually_reported_data_to_months_if_annual]
+    on the boiler fuel and generation table. Employ [`pudl.helpers.expand_timeseries`][]
     on the generators table. Also use the expanded generators table to ensure the
     generation table has all of the generators present.
 
@@ -557,9 +578,9 @@ def scale_allocated_net_gen_fuel_by_ownership(
 
     It can be helpful to have a table of net generation and fuel consumption at the
     generator/fuel-type level (i.e. the result of
-    [`allocate_gen_fuel_by_generator_energy_source`][]) to be associated and scaled
-    with all of the owners of those generators.  This allows the aggregation of fuel use
-    to the utility level.
+    [`allocate_gen_fuel_by_generator_energy_source`][pudl.analysis.allocate_gen_fuel.allocate_gen_fuel_by_generator_energy_source])
+    to be associated and scaled with all of the owners of those generators.  This allows
+    the aggregation of fuel use to the utility level.
 
     This function uses the allocated net generation at the generator/fuel-type level,
     merges that with a generators table to ensure all necessary columns are available,
@@ -570,9 +591,11 @@ def scale_allocated_net_gen_fuel_by_ownership(
     Args:
         net_gen_fuel_alloc: table of allocated generation and fuel consumption
             at the generator, prime mover, and energy source.
-            From [`allocate_gen_fuel_by_generator_energy_source`][]
-        gens: `core_eia860__scd_generators` table with cols: [`IDX_GENS`][],
-            `capacity_mw` and `utility_id_eia`
+            From
+            [`allocate_gen_fuel_by_generator_energy_source`][pudl.analysis.allocate_gen_fuel.allocate_gen_fuel_by_generator_energy_source]
+        gens: `core_eia860__scd_generators` table with cols:
+            [`IDX_GENS`][pudl.analysis.allocate_gen_fuel.IDX_GENS], `capacity_mw` and
+            `utility_id_eia`
         own_eia860: `core_eia860__scd_ownership` table.
     """
     return pudl.helpers.scale_by_ownership(
@@ -603,7 +626,8 @@ def agg_by_generator(
     """Aggregate the allocated gen fuel data to the generator level.
 
     Args:
-        net_gen_fuel_alloc: result of [`allocate_gen_fuel_by_generator_energy_source`][]
+        net_gen_fuel_alloc: result of
+            [`allocate_gen_fuel_by_generator_energy_source`][pudl.analysis.allocate_gen_fuel.allocate_gen_fuel_by_generator_energy_source]
         by_cols: list of columns to use as `pandas.groupby` arg `by`
         sum_cols: Data columns from that are being aggregated via a
             `pandas.groupby.sum()`
@@ -625,7 +649,8 @@ def stack_generators(
     """Stack the generator table with a set of columns.
 
     Args:
-        gens: core_eia860__scd_generators table with cols: [`IDX_GENS`][] and all of the
+        gens: core_eia860__scd_generators table with cols:
+            [`IDX_GENS`][pudl.analysis.allocate_gen_fuel.IDX_GENS] and all of the
             `energy_source_code` columns
         cat_col: name of category column which will end up having the column names of
             `cols_to_stack`
@@ -682,13 +707,14 @@ def associate_generator_tables(
     """Associate the three tables needed to assign net gen and fuel to generators.
 
     The [`core_eia923__monthly_generation_fuel`][] table's data is reported at the
-    [`IDX_PM_ESC`][] granularity. Each generator in the
-    [`core_eia860__scd_generators`][] has one `prime_mover_code`, but potentially
-    several `energy_source_code`s that are reported in several columns. We need to
-    reshape the generators table such that each generator has a separate record
+    [`IDX_PM_ESC`][pudl.analysis.allocate_gen_fuel.IDX_PM_ESC] granularity. Each
+    generator in the [`core_eia860__scd_generators`][] has one `prime_mover_code`, but
+    potentially several `energy_source_code`s that are reported in several columns. We
+    need to reshape the generators table such that each generator has a separate record
     corresponding to each of its reported energy_source_codes, so it can be merged with
     the [`core_eia923__monthly_generation_fuel`][] table. We do this using
-    [`stack_generators`][] employing [`pd.DataFrame.stack`][pandas.DataFrame.stack].
+    [`stack_generators`][pudl.analysis.allocate_gen_fuel.stack_generators] employing
+    [`pd.DataFrame.stack`][pandas.DataFrame.stack].
 
     The stacked generators table has a primary key of
     `["plant_id_eia", "generator_id", "report_date", "energy_source_code"]`. The table
@@ -704,23 +730,29 @@ def associate_generator_tables(
     process.
 
     This function also removes inactive generators so that we don't associate any net
-    generation or fuel to those generators. See [`remove_inactive_generators`][] for
-    more details.
+    generation or fuel to those generators. See
+    [`remove_inactive_generators`][pudl.analysis.allocate_gen_fuel.remove_inactive_generators]
+    for more details.
 
     There are some records in the data tables that have either `prime_mover_code`s or
     `energy_source_code`s that do no appear in the [`core_eia860__scd_generators`][]
-    table. We employ [`_allocate_unassociated_pm_records`][] to make sure those records are
-    associated.
+    table. We employ
+    [`_allocate_unassociated_pm_records`][pudl.analysis.allocate_gen_fuel._allocate_unassociated_pm_records]
+    to make sure those records are associated.
 
     Args:
-        gens_at_freq: [`core_eia860__scd_generators`][] table with cols: [`IDX_GENS`][] and all
-            of the `energy_source_code` columns and expanded to the same frequency.
+        gens_at_freq: [`core_eia860__scd_generators`][] table with cols:
+            [`IDX_GENS`][pudl.analysis.allocate_gen_fuel.IDX_GENS] and all of the
+            `energy_source_code` columns and expanded to the same frequency.
         gf: [`core_eia923__monthly_generation_fuel`][] table with columns:
-            [`IDX_PM_ESC`][] and `net_generation_mwh` and `fuel_consumed_mmbtu`.
-        gen: [`core_eia923__monthly_generation`][] table with columns: [`IDX_GENS`][]
-            and `net_generation_mwh`.
+            [`IDX_PM_ESC`][pudl.analysis.allocate_gen_fuel.IDX_PM_ESC] and
+            `net_generation_mwh` and `fuel_consumed_mmbtu`.
+        gen: [`core_eia923__monthly_generation`][] table with columns:
+            [`IDX_GENS`][pudl.analysis.allocate_gen_fuel.IDX_GENS] and
+            `net_generation_mwh`.
         bf: [`core_eia923__monthly_boiler_fuel`][] table with columns:
-            [`IDX_B_PM_ESC`][] and fuel consumption columns.
+            [`IDX_B_PM_ESC`][pudl.analysis.allocate_gen_fuel.IDX_B_PM_ESC] and fuel
+            consumption columns.
         bga: [`core_eia860__assn_boiler_generator`][] table.
 
     Returns:
@@ -728,7 +760,9 @@ def associate_generator_tables(
         and fuel data from the [`core_eia923__monthly_generation`][] and
         [`core_eia923__monthly_generation_fuel`][] tables. There are many duplicate
         values in this output which will later be used in the allocation process in
-        [`allocate_gen_fuel_by_gen_esc`][] and [`allocate_fuel_by_gen_esc`][].
+        [`allocate_gen_fuel_by_gen_esc`][pudl.analysis.allocate_gen_fuel.allocate_gen_fuel_by_gen_esc]
+        and
+        [`allocate_fuel_by_gen_esc`][pudl.analysis.allocate_gen_fuel.allocate_fuel_by_gen_esc].
     """
     stack_gens = stack_generators(
         gens_at_freq, cat_col="energy_source_code_num", stacked_col="energy_source_code"
@@ -813,7 +847,8 @@ def _label_gf_unique_to_gen(gen_assoc: pd.DataFrame) -> pd.DataFrame:
 
     Args:
         gen_assoc: table of generators with stacked energy sources and broadcasted
-            net generation data. Output of [`associate_generator_tables`][].
+            net generation data. Output of
+            [`associate_generator_tables`][pudl.analysis.allocate_gen_fuel.associate_generator_tables].
 
     Returns:
         `gen_assoc` with a new boolean `gf_unique_to_gen` column, True for rows
@@ -839,8 +874,10 @@ def remove_inactive_generators(gen_assoc: pd.DataFrame) -> pd.DataFrame:
     statuses other than `existing` but which report non-zero data despite being
     `retired` or `proposed`. This includes several categories of generators/plants,
     which come in mirror-image pairs -- retiring/retired vs. newly operating/proposed --
-    built from shared logic ([`_identify_transitioning_generators`][] and
-    [`_identify_entirely_transitioned_groups`][]):
+    built from shared logic
+    ([`_identify_transitioning_generators`][pudl.analysis.allocate_gen_fuel._identify_transitioning_generators]
+    and
+    [`_identify_entirely_transitioned_groups`][pudl.analysis.allocate_gen_fuel._identify_entirely_transitioned_groups]):
 
     * `retiring_generators`: generators that retire mid-year, or report data on or
       after their retirement date despite being labeled "retired" for the whole year.
@@ -872,13 +909,14 @@ def remove_inactive_generators(gen_assoc: pd.DataFrame) -> pd.DataFrame:
     the retiring/newly-operating generator, we can identify it at the generator level.
 
     We also want to keep unassociated plants that have no `generator_id` which will
-    be associated via [`_allocate_unassociated_pm_records`][].
+    be associated via
+    [`_allocate_unassociated_pm_records`][pudl.analysis.allocate_gen_fuel._allocate_unassociated_pm_records].
 
     Args:
         gen_assoc: table of generators with stacked energy sources and broadcasted net
             generation data from the core_eia923__monthly_generation and
             core_eia923__monthly_generation_fuel tables. Output of
-            [`associate_generator_tables`][].
+            [`associate_generator_tables`][pudl.analysis.allocate_gen_fuel.associate_generator_tables].
 
     Returns:
         `gen_assoc` filtered down to existing generators, unassociated plants, and
@@ -919,8 +957,10 @@ def _identify_transitioning_generators(
 ) -> pd.DataFrame:
     """Identify generators whose annual status is empirically inaccurate.
 
-    Shared by [`identify_retiring_generators`][] (retiring, keyed on
-    `generator_retirement_date`) and [`identify_newly_operating_generators`][]
+    Shared by
+    [`identify_retiring_generators`][pudl.analysis.allocate_gen_fuel.identify_retiring_generators]
+    (retiring, keyed on `generator_retirement_date`) and
+    [`identify_newly_operating_generators`][pudl.analysis.allocate_gen_fuel.identify_newly_operating_generators]
     (newly operating, keyed on `generator_operating_date`), so the two mirror-image
     cases can't silently drift out of sync with each other.
 
@@ -946,12 +986,14 @@ def _identify_transitioning_generators(
 
     Args:
         gen_assoc: table of generators with stacked energy sources and broadcasted
-            net generation data. Output of [`associate_generator_tables`][].
+            net generation data. Output of
+            [`associate_generator_tables`][pudl.analysis.allocate_gen_fuel.associate_generator_tables].
         operational_status: the `operational_status` value identifying candidate
             generators (`"retired"` or `"proposed"`). Determines both the
-            transition-date column ([`_TRANSITION_DATE_COL`][]) and the comparison
-            used to detect condition A above ([`operator.le`][] for `"retired"`,
-            [`operator.ge`][] for `"proposed"`).
+            transition-date column
+            ([`_TRANSITION_DATE_COL`][pudl.analysis.allocate_gen_fuel._TRANSITION_DATE_COL])
+            and the comparison used to detect condition A above ([`operator.le`][] for
+            `"retired"`, [`operator.ge`][] for `"proposed"`).
 
     Returns:
         The subset of `gen_assoc` rows belonging to qualifying generators, with
@@ -1002,14 +1044,16 @@ def _identify_transitioning_generators(
 def identify_retiring_generators(gen_assoc: pd.DataFrame) -> pd.DataFrame:
     """Identify any generators whose annual "retired" label doesn't match other reporting.
 
-    Thin wrapper around [`_identify_transitioning_generators`][] for the
-    `"retired"` direction (keyed on `generator_retirement_date`). See that
+    Thin wrapper around
+    [`_identify_transitioning_generators`][pudl.analysis.allocate_gen_fuel._identify_transitioning_generators]
+    for the `"retired"` direction (keyed on `generator_retirement_date`). See that
     function for the qualifying conditions, the date comparison used, and the
     month-retention behavior.
 
     Args:
         gen_assoc: table of generators with stacked energy sources and broadcasted
-            net generation data. Output of [`associate_generator_tables`][].
+            net generation data. Output of
+            [`associate_generator_tables`][pudl.analysis.allocate_gen_fuel.associate_generator_tables].
 
     Returns:
         The subset of `gen_assoc` rows belonging to retiring generators.
@@ -1020,14 +1064,16 @@ def identify_retiring_generators(gen_assoc: pd.DataFrame) -> pd.DataFrame:
 def identify_newly_operating_generators(gen_assoc: pd.DataFrame) -> pd.DataFrame:
     """Identify any generators whose annual "proposed" label doesn't match other reporting.
 
-    Thin wrapper around [`_identify_transitioning_generators`][] for the
-    `"proposed"` direction (keyed on `generator_operating_date`). See that
+    Thin wrapper around
+    [`_identify_transitioning_generators`][pudl.analysis.allocate_gen_fuel._identify_transitioning_generators]
+    for the `"proposed"` direction (keyed on `generator_operating_date`). See that
     function for the qualifying conditions, the date comparison used, and the
     month-retention behavior.
 
     Args:
         gen_assoc: table of generators with stacked energy sources and broadcasted
-            net generation data. Output of [`associate_generator_tables`][].
+            net generation data. Output of
+            [`associate_generator_tables`][pudl.analysis.allocate_gen_fuel.associate_generator_tables].
 
     Returns:
         The subset of `gen_assoc` rows belonging to newly operating generators.
@@ -1083,8 +1129,11 @@ def _identify_entirely_transitioned_groups(
 ) -> pd.DataFrame:
     """Identify anomalously reporting PM/ESC groups with uniform `operational_status`.
 
-    Used by [`identify_retired_groups`][] and [`identify_proposed_groups`][] so the
-    two mirror-image cases are guaranteed to use the same process.
+    Used by
+    [`identify_retired_groups`][pudl.analysis.allocate_gen_fuel.identify_retired_groups]
+    and
+    [`identify_proposed_groups`][pudl.analysis.allocate_gen_fuel.identify_proposed_groups]
+    so the two mirror-image cases are guaranteed to use the same process.
 
     The "entirely `operational_status`" check is applied by `(plant_id_eia,
     prime_mover_code, energy_source_code, report_year)` -- a PM/ESC *group*-year
@@ -1102,24 +1151,29 @@ def _identify_entirely_transitioned_groups(
       date, or a proposed plant reporting *before* its operating date), whose generation
       fuel table generation is reported (notnull, nonzero), and whose generation table
       generation is *not* reported (since unambiguous generator-level reporting is
-      handled by [`_identify_transitioning_generators`][]);
+      handled by
+      [`_identify_transitioning_generators`][pudl.analysis.allocate_gen_fuel._identify_transitioning_generators]);
     * every generator reported for that PM/ESC-group-year shares `operational_status`
       (no mixed status);
     * none of those generators' transition-date column falls within the report_year
-      (mid-year transitions are handled by [`_identify_transitioning_generators`][]).
+      (mid-year transitions are handled by
+      [`_identify_transitioning_generators`][pudl.analysis.allocate_gen_fuel._identify_transitioning_generators]).
 
     The final output is filtered to months with non-null generation fuel table
     generation, since there's nothing to allocate in months where nothing was reported.
 
     Args:
         gen_assoc: table of generators with stacked energy sources and broadcasted net
-            generation data. Output of [`associate_generator_tables`][].
+            generation data. Output of
+            [`associate_generator_tables`][pudl.analysis.allocate_gen_fuel.associate_generator_tables].
         operational_status: the `operational_status` value identifying candidate
             PM/ESC-group-years (`"retired"` or `"proposed"`). Determines the name of
-            the transition-date column ([`_TRANSITION_DATE_COL`][]), the comparison
-            used to detect an anomalous report ([`operator.gt`][] for `"retired"`,
-            [`operator.lt`][] for `"proposed"`), and the within-report-year
-            transition check ([`_transition_date_in_report_year`][]).
+            the transition-date column
+            ([`_TRANSITION_DATE_COL`][pudl.analysis.allocate_gen_fuel._TRANSITION_DATE_COL]),
+            the comparison used to detect an anomalous report ([`operator.gt`][] for
+            `"retired"`, [`operator.lt`][] for `"proposed"`), and the within-report-year
+            transition check
+            ([`_transition_date_in_report_year`][pudl.analysis.allocate_gen_fuel._transition_date_in_report_year]).
 
     Returns:
         The subset of `gen_assoc` rows belonging to entirely-`operational_status`
@@ -1231,11 +1285,14 @@ def _identify_entirely_transitioned_groups(
 def identify_retired_groups(gen_assoc: pd.DataFrame) -> pd.DataFrame:
     """Identify entire PM/ESC groups that have previously retired but are reporting data.
 
-    See [`_identify_entirely_transitioned_groups`][] for the shared logic.
+    See
+    [`_identify_entirely_transitioned_groups`][pudl.analysis.allocate_gen_fuel._identify_entirely_transitioned_groups]
+    for the shared logic.
 
     Args:
         gen_assoc: table of generators with stacked energy sources and broadcasted
-            net generation data. Output of [`associate_generator_tables`][].
+            net generation data. Output of
+            [`associate_generator_tables`][pudl.analysis.allocate_gen_fuel.associate_generator_tables].
 
     Returns:
         The subset of `gen_assoc` rows belonging to entirely-retired PM/ESC-
@@ -1250,11 +1307,14 @@ def identify_retired_groups(gen_assoc: pd.DataFrame) -> pd.DataFrame:
 def identify_proposed_groups(gen_assoc: pd.DataFrame) -> pd.DataFrame:
     """Identify entirely new PM/ESC groups that are proposed but already reporting data.
 
-    See [`_identify_entirely_transitioned_groups`][] for the shared logic.
+    See
+    [`_identify_entirely_transitioned_groups`][pudl.analysis.allocate_gen_fuel._identify_entirely_transitioned_groups]
+    for the shared logic.
 
     Args:
         gen_assoc: table of generators with stacked energy sources and broadcasted
-            net generation data. Output of [`associate_generator_tables`][].
+            net generation data. Output of
+            [`associate_generator_tables`][pudl.analysis.allocate_gen_fuel.associate_generator_tables].
 
     Returns:
         The subset of `gen_assoc` rows belonging to entirely-proposed PM/ESC-
@@ -1373,16 +1433,22 @@ def _allocate_unassociated_pm_records(
 def prep_allocation_fraction(gen_assoc: pd.DataFrame) -> pd.DataFrame:
     """Prepare the associated generators for allocation.
 
-    Make flags and aggregations to prepare for the [`allocate_gen_fuel_by_gen_esc`][]
-    and [`allocate_fuel_by_gen_esc`][] functions.
+    Make flags and aggregations to prepare for the
+    [`allocate_gen_fuel_by_gen_esc`][pudl.analysis.allocate_gen_fuel.allocate_gen_fuel_by_gen_esc]
+    and
+    [`allocate_fuel_by_gen_esc`][pudl.analysis.allocate_gen_fuel.allocate_fuel_by_gen_esc]
+    functions.
 
-    In [`allocate_gen_fuel_by_gen_esc`][], we will break the generators out into four
-    types - see [`allocate_gen_fuel_by_gen_esc`][] docs for details. This function adds
-    flags for splitting the generators.
+    In
+    [`allocate_gen_fuel_by_gen_esc`][pudl.analysis.allocate_gen_fuel.allocate_gen_fuel_by_gen_esc],
+    we will break the generators out into four types - see
+    [`allocate_gen_fuel_by_gen_esc`][pudl.analysis.allocate_gen_fuel.allocate_gen_fuel_by_gen_esc]
+    docs for details. This function adds flags for splitting the generators.
 
     Args:
         gen_assoc: a table of generators that have associated w/ energy sources, prime
-            movers and boilers - result of [`associate_generator_tables`][]
+            movers and boilers - result of
+            [`associate_generator_tables`][pudl.analysis.allocate_gen_fuel.associate_generator_tables]
     """
     # flag whether the generator exists in the generation table (this will be used
     # later on) for calculating ratios to use to allocate net generation
@@ -1534,7 +1600,8 @@ def allocate_gen_fuel_by_gen_esc(gen_pm_fuel: pd.DataFrame) -> pd.DataFrame:
     the `net_generation_mwh_gf_tbl`.
 
     Args:
-        gen_pm_fuel: output of [`prep_allocation_fraction`][].
+        gen_pm_fuel: output of
+            [`prep_allocation_fraction`][pudl.analysis.allocate_gen_fuel.prep_allocation_fraction].
     """
     # break out the table into these four different generator types and assign a category
     all_mask = gen_pm_fuel.in_g_tbl_all | gen_pm_fuel.more_mwh_in_g_than_gf_tbl_any
@@ -1658,7 +1725,8 @@ def allocate_fuel_by_gen_esc(gen_pm_fuel: pd.DataFrame) -> pd.DataFrame:
     the `fuel_consumed_mmbtu_gf_tbl`.
 
     Args:
-        gen_pm_fuel: output of [`prep_allocation_fraction`][].
+        gen_pm_fuel: output of
+            [`prep_allocation_fraction`][pudl.analysis.allocate_gen_fuel.prep_allocation_fraction].
     """
     # break out the table into these four different generator types.
     all_bf = gen_pm_fuel.loc[gen_pm_fuel.in_bf_tbl_all]
@@ -2301,7 +2369,8 @@ def _test_frac(gen_pm_fuel: pd.DataFrame) -> pd.DataFrame:
 
     Args:
         gen_pm_fuel: table of generators with an allocation `frac` column, grouped
-            by `IDX_PM_ESC`. Output of [`allocate_gen_fuel_by_gen_esc`][].
+            by `IDX_PM_ESC`. Output of
+            [`allocate_gen_fuel_by_gen_esc`][pudl.analysis.allocate_gen_fuel.allocate_gen_fuel_by_gen_esc].
 
     Returns:
         The subset of `IDX_PM_ESC` groups whose `frac` values don't sum to 1
@@ -2334,7 +2403,8 @@ def test_gen_fuel_allocation(
 
     Args:
         gen: the `core_eia923__monthly_generation` table.
-        net_gen_alloc: the allocated net generation at the [`IDX_PM_ESC`][] level
+        net_gen_alloc: the allocated net generation at the
+            [`IDX_PM_ESC`][pudl.analysis.allocate_gen_fuel.IDX_PM_ESC] level
         ratio: the tolerance
     """
     net_gen_alloc[net_gen_alloc.more_mwh_in_g_than_gf_tbl]

@@ -50,7 +50,7 @@ HEADER_CELLS = {
     "end of",
     "resubmission date mo da yr",
 }
-"""Cells of the header on every page, as [`form_lines`][] returns them."""
+"""Cells of the header on every page, as [`form_lines`][pudl.metadata.ferc.worklist.form_lines] returns them."""
 MAX_LISTED = 8
 """The longest list of accounts, or change of wording in words, to print in full."""
 

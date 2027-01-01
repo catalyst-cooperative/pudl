@@ -18,7 +18,8 @@ logger = pudl.logging_helpers.get_logger(__name__)
 class YearDescendingSortingStyle(BaseSortingStyle):
     """Sort bibliography entries by descending year.
 
-    See [`sorting_key`][] for how ties and undated entries are handled.
+    See [`sorting_key`][pudl.docs.citations.YearDescendingSortingStyle.sorting_key] for
+    how ties and undated entries are handled.
     """
 
     def sorting_key(self, entry):
@@ -121,10 +122,11 @@ CITATION_TYPE_LABELS = {
 def citations_media_page_paths(docs_dir: Path = PUDL_DOCS_PATH) -> list[Path]:
     """Return the paths of all generated Citations & Media pages.
 
-    There is one page per entry in [`CITATIONS_MEDIA_PAGES`][], in the same
-    order. This is the single source of truth for where those pages are written
-    and removed, so `citations_media_to_md` and the cleanup in
-    [`pudl.docs.build`][] can't disagree about it.
+    There is one page per entry in
+    [`CITATIONS_MEDIA_PAGES`][pudl.docs.citations.CITATIONS_MEDIA_PAGES], in the same
+    order. This is the single source of truth for where those pages are written and
+    removed, so `citations_media_to_md` and the cleanup in [`pudl.docs.build`][] can't
+    disagree about it.
 
     Args:
         docs_dir: The documentation source directory.
@@ -157,8 +159,9 @@ def _bibtex_entry_heading(entry) -> str:
 
     Returns:
         The section heading for the entry. This is the cleaned `type` field if
-        present, else the label in [`CITATION_TYPE_LABELS`][] for the entry's
-        kind, else the kind itself with underscores replaced by spaces and
+        present, else the label in
+        [`CITATION_TYPE_LABELS`][pudl.docs.citations.CITATION_TYPE_LABELS] for the
+        entry's kind, else the kind itself with underscores replaced by spaces and
         title-cased.
     """
     type_field = entry.fields.get("type", "").replace("{", "").replace("}", "").strip()
@@ -199,7 +202,8 @@ def citations_media_to_md(docs_dir: Path = PUDL_DOCS_PATH) -> None:
 
     Args:
         docs_dir: The documentation source directory. It must contain every .bib
-            file named in [`CITATIONS_MEDIA_PAGES`][].
+            file named in
+            [`CITATIONS_MEDIA_PAGES`][pudl.docs.citations.CITATIONS_MEDIA_PAGES].
 
     Raises:
         FileNotFoundError: If a .bib file or the `citations_media` output

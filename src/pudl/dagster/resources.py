@@ -3,7 +3,7 @@
 This module defines the configurable resources that PUDL assets depend on at runtime,
 such as data configuration, datastore access, and other run-scoped helpers, along with
 the default resource mapping used by the assembled code location. Add
-`dagster.ConfigurableResource` classes and configured singleton instances here
+[`dagster.ConfigurableResource`][] classes and configured singleton instances here
 when they provide external services or shared runtime context to assets and jobs. Keep
 asset logic out of this module; it should focus on dependency injection and default
 resource wiring.
@@ -143,13 +143,13 @@ class FercEqrArchiveResource(dg.ConfigurableResource):
     match.
 
     Downloading from remote storage is gated behind the
-    [`FERCEQR_ALLOW_DOWNLOADS_ENV_VAR`][] environment variable. Extracting every
-    quarter transfers ~100GB and this resource caches nothing between runs, so opting
-    in has to be deliberate. The variable is read each time an archive is opened, so
-    the gate applies on every launch path. It must be set in the environment hosting
-    the Dagster code server, since run workers inherit their environment from it --
-    exporting it partway through a `dg dev` session has no effect until the code
-    server reloads.
+    [`FERCEQR_ALLOW_DOWNLOADS_ENV_VAR`][pudl.dagster.resources.FERCEQR_ALLOW_DOWNLOADS_ENV_VAR]
+    environment variable. Extracting every quarter transfers ~100GB and this resource
+    caches nothing between runs, so opting in has to be deliberate. The variable is read
+    each time an archive is opened, so the gate applies on every launch path. It must be
+    set in the environment hosting the Dagster code server, since run workers inherit
+    their environment from it -- exporting it partway through a `dg dev` session has no
+    effect until the code server reloads.
     """
 
     datastore: dg.ResourceDependency[Datastore]

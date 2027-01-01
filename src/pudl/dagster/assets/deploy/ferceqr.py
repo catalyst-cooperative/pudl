@@ -78,7 +78,7 @@ FERCEQR_DBT_SOURCE = "ferceqr"
 
 
 class ValidationStage(NamedTuple):
-    """The [`BuildResult`][] of one named dbt validation stage."""
+    """The [`BuildResult`][pudl.validate.dbt.BuildResult] of one named dbt validation stage."""
 
     name: str
     result: BuildResult
@@ -185,7 +185,7 @@ class _DeploymentTarget:
 
 
 def _deployment_targets(resolved_targets: list[UPath]) -> list[_DeploymentTarget]:
-    """Turn resolved deployment UPaths into [`_DeploymentTarget`][] records.
+    """Turn resolved deployment UPaths into [`_DeploymentTarget`][pudl.dagster.assets.deploy.ferceqr._DeploymentTarget] records.
 
     The staging and previous-build prefixes are siblings of the final target so
     their key namespaces never overlap it. The staging suffix ties the scratch

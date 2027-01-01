@@ -134,7 +134,8 @@ def _traverse_foreign_key_tree(
     """Traverse foreign key tree.
 
     Args:
-        tree: Foreign key tree (see [`_build_foreign_key_tree`][]).
+        tree: Foreign key tree (see
+            [`_build_foreign_key_tree`][pudl.metadata.helpers._build_foreign_key_tree]).
         name: Local resource name.
         fields: Local resource fields.
 
@@ -284,7 +285,8 @@ def expand_periodic_column_names(names: Iterable[str]) -> list[str]:
 All take a [`pandas.Series`][] as input (and any optional keyword arguments).
 They may either return a single value (ideally of the same data type as the input),
 null ([`numpy.nan`][]),
-or raise a [`AggregationError`][] if the input does not meet requirements.
+or raise a [`AggregationError`][pudl.metadata.helpers.AggregationError] if the input
+does not meet requirements.
 """
 
 
@@ -353,7 +355,8 @@ def try_aggfunc(
 
     Args:
         func: Aggregate function.
-        raised: Whether [`AggregationError`][] errors are raised or returned.
+        raised: Whether [`AggregationError`][pudl.metadata.helpers.AggregationError]
+            errors are raised or returned.
         error: Error value, whose type and format depends on `raise`.
             Below, `x` is the original input and `e` is the original error.
 
@@ -433,8 +436,8 @@ def groupby_apply(
         df: Dataframe to aggregate.
         by: Columns names to use to group rows (see [`pandas.DataFrame.groupby`][]).
         aggfuncs: Aggregation functions for columns not in `by`.
-        raised: Whether [`AggregationError`][] errors are raised or
-            replaced with `np.nan` and returned in an error report.
+        raised: Whether [`AggregationError`][pudl.metadata.helpers.AggregationError]
+            errors are raised or replaced with `np.nan` and returned in an error report.
         error: A function with signature `f(x, e) -> Tuple[Any, Any]`,
             where `x` is the original input and `e` is the original error,
             used when `raised=False`.
@@ -515,7 +518,8 @@ def groupby_aggregate(
 ) -> tuple[pd.DataFrame, dict[Any, pd.Series]]:
     """Aggregate dataframe and capture errors (using aggregate).
 
-    Although faster than [`groupby_apply`][], it has some limitations:
+    Although faster than [`groupby_apply`][pudl.metadata.helpers.groupby_apply], it has
+    some limitations:
 
     * Raised errors cannot access the group index.
     * Aggregation functions must return a scalar (must 'reduce').
@@ -525,8 +529,8 @@ def groupby_aggregate(
         df: Dataframe to aggregate.
         by: Columns names to use to group rows (see [`pandas.DataFrame.groupby`][]).
         aggfuncs: Aggregation functions for columns not in `by`.
-        raised: Whether [`AggregationError`][] errors are raised or
-            replaced with `np.nan` and returned in an error report.
+        raised: Whether [`AggregationError`][pudl.metadata.helpers.AggregationError]
+            errors are raised or replaced with `np.nan` and returned in an error report.
         error: A function with signature `f(x, e) -> Any`,
             where `x` is the original input and `e` is the original error,
             used when `raised=False`.

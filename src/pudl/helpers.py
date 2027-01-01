@@ -60,7 +60,7 @@ type AggregationFreq = Literal["YS", "MS"]
 """Pandas frequency aliases for annual (year start) and monthly (month start) data."""
 
 AGGREGATION_FREQS: tuple[AggregationFreq, ...] = get_args(AggregationFreq.__value__)
-"""All of the [`AggregationFreq`][] values, for iterating over."""
+"""All of the [`AggregationFreq`][pudl.helpers.AggregationFreq] values, for iterating over."""
 
 logger = pudl.logging_helpers.get_logger(__name__)
 
@@ -560,7 +560,7 @@ def oob_to_nan_with_dependent_cols(
     lb: float | None = None,
     ub: float | None = None,
 ) -> pd.DataFrame:
-    """Call [`oob_to_nan`][] and additionally nullify any derived columns.
+    """Call [`oob_to_nan`][pudl.helpers.oob_to_nan] and additionally nullify any derived columns.
 
     Set values in `cols` to NaN if values are non-numeric or outside of a
     given range. The corresponding values in `dependent_cols` are then set
@@ -1898,7 +1898,7 @@ def sum_and_weighted_average_agg(
     different aggregation methods. This function combines two of our most common
     aggregation methods (summing and applying a weighted average) into one function.
     Because pandas does not have a built-in weighted average method for groupby we use
-    [`weighted_average`][].
+    [`weighted_average`][pudl.helpers.weighted_average].
 
     Args:
         df_in: input table to aggregate. Must have columns in `id_cols`, `sum_cols`
@@ -2361,9 +2361,9 @@ def get_parquet_table_polars(
     Args:
         table_name: Name of the table to read.
         partitions: Optional dictionary of partitions to filter the data. See
-            [`ParquetData`][] definition for details.
-        paths: optional [`PudlPaths`][]. By default, the default
-            [`PudlPaths`][] will be used.
+            [`ParquetData`][pudl.helpers.ParquetData] definition for details.
+        paths: optional [`PudlPaths`][pudl.workspace.setup.PudlPaths]. By default, the
+            default [`PudlPaths`][pudl.workspace.setup.PudlPaths] will be used.
 
     Returns:
         A polars LazyFrame representing the table.

@@ -2,8 +2,9 @@
 
 Table and column descriptions are plain Markdown that makes sense anywhere, so they name
 other tables like this: `core_eia860__scd_ownership`. In the docs those names should
-be links, which [`link_names`][] takes care of when a page is written. That way nobody
-has to know the address of a table's documentation to write a description.
+be links, which [`link_names`][pudl.docs.markdown.link_names] takes care of when a page
+is written. That way nobody has to know the address of a table's documentation to write
+a description.
 """
 
 import os.path

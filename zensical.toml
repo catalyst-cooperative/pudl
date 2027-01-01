@@ -237,9 +237,6 @@ show_if_no_docstring = true
 show_root_heading = true
 show_root_full_path = true
 show_source = true
-# Let docstrings refer to objects by a name relative to their own scope.
-relative_crossrefs = true
-scoped_crossrefs = true
 # Types are optional in PUDL, so only report docstrings that contradict the code.
 # Our functions return one thing, which can take several lines to describe.
 docstring_options = { warn_missing_types = false, returns_multiple_items = false }

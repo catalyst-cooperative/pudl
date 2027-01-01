@@ -70,7 +70,8 @@ def append_eia860m(
     Args:
         eia860_raw_dfs: EIA 860 raw tables. Result of
             [`pudl.extract.eia860.Extractor.extract`][]
-        eia860m_raw_dfs: EIA 860M raw tables. Result of [`Extractor.extract`][]
+        eia860m_raw_dfs: EIA 860M raw tables. Result of
+            [`Extractor.extract`][pudl.extract.eia860m.Extractor.extract]
 
     Returns:
         Augmented version of eia860_raw_dfs. Each raw page stored in eia860m_raw_dfs

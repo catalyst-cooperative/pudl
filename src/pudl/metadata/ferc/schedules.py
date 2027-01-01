@@ -108,7 +108,8 @@ def blank_form_editions(
 ) -> list[Path]:
     """Return every HTML edition of a blank form, latest first.
 
-    Takes the same arguments as [`latest_blank_form`][].
+    Takes the same arguments as
+    [`latest_blank_form`][pudl.metadata.ferc.schedules.latest_blank_form].
     """
     stem = stem or f"{form}_blank"
     files = sorted((pudl_repo / "docs/data_sources" / form).glob(f"{stem}_*.html"))
@@ -601,7 +602,7 @@ def blank_forms(pudl_repo: Path, form_num: str) -> list[Path]:
 
 
 def older_blank_forms(pudl_repo: Path, form_num: str) -> list[Path]:
-    """Return the HTML editions that the ones in [`blank_forms`][] replaced."""
+    """Return the HTML editions that the ones in [`blank_forms`][pudl.metadata.ferc.schedules.blank_forms] replaced."""
     form = f"ferc{form_num}"
     paths = blank_form_editions(pudl_repo, form)[1:]
     if form_num in QUARTERLY_FORMS:

@@ -5,7 +5,8 @@ for every plant-unit, a single trailing-window snapshot of: minimum stable load,
 minimum up/down time, heat rate at maximum and minimum stable load, and ramp-up/-down
 rate. These are derived by combining several independent per-unit calculations --
 load-factor binning, run-length detection, and ramp-rate summarization -- into one
-output row per unit via [`estimate_operational_characteristics_by_unit`][].
+output row per unit via
+[`estimate_operational_characteristics_by_unit`][pudl.analysis.operational_characteristics.estimate_operational_characteristics_by_unit].
 
 See [Generator Operational
 Characteristics](https://docs.catalyst.coop/pudl/en/latest/methodology/operational_characteristics.html)
@@ -106,7 +107,9 @@ def _select_target_year_quarters(
     calendar year that both:
 
     - has its Q4 present in `year_quarters` (considering only quarters at or
-      after [`EARLIEST_USABLE_YEAR_QUARTER`][] as available at all), and
+      after
+      [`EARLIEST_USABLE_YEAR_QUARTER`][pudl.analysis.operational_characteristics.EARLIEST_USABLE_YEAR_QUARTER]
+      as available at all), and
     - has all `num_quarters` quarters of its trailing window available.
 
     In production, with a 12-quarter window and EPA CEMS data reaching back to
@@ -135,9 +138,9 @@ def _select_target_year_quarters(
 
     Raises:
         ValueError: if no configured year-quarter is at or after
-            [`EARLIEST_USABLE_YEAR_QUARTER`][], or if no candidate
-            year-quarter has its full trailing window available -- e.g.
-            `num_quarters` is larger than the usable EPA CEMS history.
+            [`EARLIEST_USABLE_YEAR_QUARTER`][pudl.analysis.operational_characteristics.EARLIEST_USABLE_YEAR_QUARTER],
+            or if no candidate year-quarter has its full trailing window available --
+            e.g. `num_quarters` is larger than the usable EPA CEMS history.
     """
     usable_year_quarters = [
         year_quarter
@@ -606,9 +609,10 @@ def calculate_min_up_or_down_times(
     """Calculate minimum up or down times.
 
     Hourly data points are considered "up" when the `load_factor_bin` is greater than
-    the `min_stable_bin` (calculated in [`compute_minimum_stable_bin`][]). Runs are
-    considered "down" when there is no load_factor_bin (which is equivalent to having no
-    load during that hour).
+    the `min_stable_bin` (calculated in
+    [`compute_minimum_stable_bin`][pudl.analysis.operational_characteristics.compute_minimum_stable_bin]).
+    Runs are considered "down" when there is no load_factor_bin (which is equivalent to
+    having no load during that hour).
     """
     if up_or_down == "up":
         # up times are considered up when the load_factor_bin is greater than the
@@ -643,10 +647,11 @@ def estimate_operational_characteristics_by_unit(
     """Estimate operational characteristics for every EPA CEMS plant-unit pair.
 
     Everything through the initial load-factor binning step is lazily evaluated
-    (see [`assign_groupwise_load_factor_bins`][]). Everything after that operates
-    on the resulting eager `DataFrame`, in a fully vectorized manner across every
-    unit at once -- there's no per-unit or per-batch Python looping, and no
-    `pandas` fallback.
+    (see
+    [`assign_groupwise_load_factor_bins`][pudl.analysis.operational_characteristics.assign_groupwise_load_factor_bins]).
+    Everything after that operates on the resulting eager `DataFrame`, in a fully
+    vectorized manner across every unit at once -- there's no per-unit or per-batch
+    Python looping, and no `pandas` fallback.
     """
     # Filter and pre-process CEMS based on adjustment boolean
     unit_cols = ["plant_id_epa", "emissions_unit_id_epa"]
@@ -784,12 +789,12 @@ def out_epacems__yearly_operational_characteristics(
 
     Computes one set of characteristics per state per calendar year that has a
     full trailing window of EPA CEMS data available (see
-    [`_select_target_year_quarters`][]), looping over states within each year.
-    Each `(year, state)` pair's hourly CEMS data is filtered, reduced down to a
-    handful of per-unit summary rows, and immediately discarded, so peak memory
-    stays bounded by a single state's window (observed ~16 GB for CA or TX) no
-    matter how many years get processed. All of the resulting per-unit summary
-    rows -- on the order of 100,000 total across every year and state, versus
+    [`_select_target_year_quarters`][pudl.analysis.operational_characteristics._select_target_year_quarters]),
+    looping over states within each year. Each `(year, state)` pair's hourly CEMS data
+    is filtered, reduced down to a handful of per-unit summary rows, and immediately
+    discarded, so peak memory stays bounded by a single state's window (observed ~16 GB
+    for CA or TX) no matter how many years get processed. All of the resulting per-unit
+    summary rows -- on the order of 100,000 total across every year and state, versus
     billions of hourly input records -- are concatenated once at the very end.
     """
     heat_rate_config = _get_heat_rate_analysis_config(context)

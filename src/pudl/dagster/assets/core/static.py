@@ -113,7 +113,8 @@ def static_eia_tables(context):
 def static_ferc1_tables(context):
     """Compile static tables for FERC1 for foreign key constraints.
 
-    This function grabs static encoded tables via [`_read_static_encoding_tables`][]
+    This function grabs static encoded tables via
+    [`_read_static_encoding_tables`][pudl.dagster.assets.core.static._read_static_encoding_tables]
     as well as two static tables that are non-encoded tables (`ferc_accounts`).
     """
     static_table_dict = _read_static_encoding_tables("static_ferc1")

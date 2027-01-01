@@ -38,8 +38,10 @@ class FercSqliteProvenance:
 
     Computed from `data_config` and `zenodo_dois` to describe what a
     compatible FERC SQLite prerequisite must contain. Used by
-    [`ferc_sqlite_provenance_is_compatible`][] to compare against the stored
-    [`FercSqliteProvenanceRecord`][] that was written when the DB was built.
+    [`ferc_sqlite_provenance_is_compatible`][pudl.dagster.provenance.ferc_sqlite_provenance_is_compatible]
+    to compare against the stored
+    [`FercSqliteProvenanceRecord`][pudl.dagster.provenance.FercSqliteProvenanceRecord]
+    that was written when the DB was built.
     """
 
     dataset: str

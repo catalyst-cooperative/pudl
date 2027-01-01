@@ -16,7 +16,7 @@ for module_info in pkgutil.iter_modules(__path__):
 FOREIGN_KEYS: dict[str, list[dict]] = build_foreign_keys(RESOURCE_METADATA)
 """Generated foreign key constraints by resource name.
 
-See `pudl.metadata.helpers.build_foreign_keys`.
+See [`pudl.metadata.helpers.build_foreign_keys`][].
 """
 
 
@@ -37,7 +37,7 @@ class RusEntity(StrEnum):
 
 
 type HarvestableEntity = EiaEntity | RusEntity
-"""An entity that can be harvested, which is a key of [`ENTITIES`][]."""
+"""An entity that can be harvested, which is a key of [`ENTITIES`][pudl.metadata.resources.ENTITIES]."""
 
 
 class EntitySpec(TypedDict):

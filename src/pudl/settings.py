@@ -199,11 +199,11 @@ class PhmsaGasDataConfig(GenericDataConfig):
     def extraction_years(self) -> list[int]:
         """The list of years to extract.
 
-        These are different from the standard [`years`][] because
-        the oldest years (1970 - 1989) are published with multiple years
-        in each tab. Instead of running the extraction step on each year
-        and filtering on the year from each tab, we extract the whole tab
-        all at once using the first year in the tab as the partition.
+        These are different from the standard
+        [`years`][pudl.settings.PhmsaGasDataConfig.years] because the oldest years (1970
+        - 1989) are published with multiple years in each tab. Instead of running the
+        extraction step on each year and filtering on the year from each tab, we extract
+        the whole tab all at once using the first year in the tab as the partition.
         """
         old_years = range(1970, 1990)
         first_year_tabs = [1970, 1980, 1982, 1984]
@@ -753,7 +753,8 @@ class FercDbfToSqliteDataConfig(GenericDataConfig):
 
     Declares the `years` and `refyear` attributes shared by every FERC DBF
     form so that [`FercDbfExtractor`][pudl.extract.dbf.FercDbfExtractor] can be typed
-    against this base rather than the looser [`GenericDataConfig`][].
+    against this base rather than the looser
+    [`GenericDataConfig`][pudl.settings.GenericDataConfig].
     """
 
     years: list[int] = []

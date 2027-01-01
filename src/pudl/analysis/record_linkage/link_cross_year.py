@@ -259,7 +259,7 @@ def split_clusters(
 
 
 class MatchOrphanedRecordsConfig(Config):
-    """Configuration for [`match_orphaned_records`][] op."""
+    """Configuration for [`match_orphaned_records`][pudl.analysis.record_linkage.link_cross_year.match_orphaned_records] op."""
 
     distance_threshold: float = 0.5
     """See [`sklearn.cluster.AgglomerativeClustering`][] for details."""

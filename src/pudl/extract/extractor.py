@@ -43,7 +43,8 @@ TIME_PARTITION_KEYS = (
 def working_time_partitions(dataset_name: str) -> list[str]:
     """Return the sorted time partitions that a data source is processed for.
 
-    These are the values of the time-like keys (see [`TIME_PARTITION_KEYS`][]) of the
+    These are the values of the time-like keys (see
+    [`TIME_PARTITION_KEYS`][pudl.extract.extractor.TIME_PARTITION_KEYS]) of the
     `working_partitions` of the data source in [`pudl.metadata.sources.SOURCES`][].
     Datasets that are not data sources, such as the test datasets, have none.
 
@@ -122,9 +123,9 @@ class GenericMetadata:
     need a row for the partitions in which that structure is different from the
     partition before it, like a change log. When they are loaded, each row is carried
     forward to the later working partitions of the data source that do not have a row
-    (see [`expand_partitions`][]). Only working partitions are filled in, and only
-    from rows of working partitions: nothing extracts the others, so nothing would
-    check what they were filled in with.
+    (see [`expand_partitions`][pudl.extract.extractor.expand_partitions]). Only working
+    partitions are filled in, and only from rows of working partitions: nothing extracts
+    the others, so nothing would check what they were filled in with.
 
     `file_map.csv` is never filled in. It needs a row for every partition that has
     been mapped, including any that are not working partitions, and is the
@@ -274,8 +275,9 @@ class GenericExtractor[MetadataT: GenericMetadata](ABC):
     use its methods with type checking.
 
     `MetadataT` is the conventional name for a type variable (the `T` stands for
-    "Type"): a placeholder, limited here to [`GenericMetadata`][], that each
-    subclass fills in, e.g. `GenericExtractor[ExcelMetadata]`.
+    "Type"): a placeholder, limited here to
+    [`GenericMetadata`][pudl.extract.extractor.GenericMetadata], that each subclass
+    fills in, e.g. `GenericExtractor[ExcelMetadata]`.
     """
 
     BLACKLISTED_PAGES = []

@@ -30,10 +30,10 @@ FercEqrTableType = Literal["ident", "contracts", "transactions", "indexPub"]
 """The four raw table types present in each FERC EQR filing."""
 
 _ALL_TABLE_TYPES: tuple[FercEqrTableType, ...] = get_args(FercEqrTableType)
-"""Canonical list of all [`FercEqrTableType`][] values, in extraction order.
+"""Canonical list of all [`FercEqrTableType`][pudl.extract.ferceqr.FercEqrTableType] values, in extraction order.
 
 `ident` is extracted first so its CID can be attached to the other tables; see
-[`_extract_ident`][].
+[`_extract_ident`][pudl.extract.ferceqr._extract_ident].
 """
 
 

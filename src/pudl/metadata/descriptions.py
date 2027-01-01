@@ -185,7 +185,7 @@ class ResolvedResourceDescription:
     """The fully-resolved components of a resource description.
 
     This class stores the different components of a resource description, as computed by
-    [`ResourceDescriptionBuilder`][].
+    [`ResourceDescriptionBuilder`][pudl.metadata.descriptions.ResourceDescriptionBuilder].
 
     There are seven description components:
 
@@ -197,8 +197,9 @@ class ResolvedResourceDescription:
     * details
     * usage_warnings
 
-    Each takes the form of a [`ResourceTrait`][] (or list of [`ResourceTrait`][], in the
-    case of usage_warnings), which include the description text along with any
+    Each takes the form of a [`ResourceTrait`][pudl.metadata.descriptions.ResourceTrait]
+    (or list of [`ResourceTrait`][pudl.metadata.descriptions.ResourceTrait], in the case
+    of usage_warnings), which include the description text along with any
     types/categories extracted along the way.
 
     This object serves as the input to the resource_description template, which assembles the components into a static text block
@@ -254,20 +255,23 @@ class ResourceDescriptionBuilder:
     Information for deciding what descriptive text to display in a resource description comes from several places:
 
     * The resource metadata dictionary, containing manually-specified description codes and text in the "description" section
-    * [`ResourceNameComponents`][], which automatically extracts appropriate description
-      codes from the resource id
+    * [`ResourceNameComponents`][pudl.metadata.descriptions.ResourceNameComponents],
+      which automatically extracts appropriate description codes from the resource id
     * The \*_descriptions and \*_fragments dictionaries in this file, which set standardized text for each code
     * Some limited logic in this class which detects automatic usage warnings and primary key information
 
     In order to keep manually-specified and -maintained components to a minimum, most keys in the
     resource metadata dictionary's description section are optional. Keys which have not been manually specified are filled
-    in using [`ResourceNameComponents`][] or left blank. See
+    in using
+    [`ResourceNameComponents`][pudl.metadata.descriptions.ResourceNameComponents] or
+    left blank. See
     [`PudlDescriptionComponents`][pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents]
     for complete documentation on manually-specifiable keys.
 
     This class computes "final" description components from all available inputs, and
-    outputs a [`ResolvedResourceDescription`][] which may be rendered in one or more
-    ways.
+    outputs a
+    [`ResolvedResourceDescription`][pudl.metadata.descriptions.ResolvedResourceDescription]
+    which may be rendered in one or more ways.
     """
 
     def __init__(self, resource_id: str, settings: dict):
@@ -407,7 +411,8 @@ class ResourceDescriptionBuilder:
         partitions, use the most recent source partition, optionally offset by
         [`availability_offset`][pudl.metadata.classes.PudlResourceDescriptor.PudlDescriptionComponents.availability_offset].
 
-        Otherwise, use "Unknown" and set [`ResourceTrait.type`][]=`False` to
+        Otherwise, use "Unknown" and set
+        [`ResourceTrait.type`][pudl.metadata.descriptions.ResourceTrait.type]=`False` to
         permit display logics to hide this component.
         """
         # go ahead and compute all of these; there are never more than 3
@@ -454,11 +459,14 @@ class ResourceDescriptionBuilder:
 
         Args:
             attr: name of the key (exclude the _code suffix) for the category code for
-                this component (shared with [`ResourceNameComponents`][])
+                this component (shared with
+                [`ResourceNameComponents`][pudl.metadata.descriptions.ResourceNameComponents])
             lookup: dictionary containing the mapping from the category code to the corresponding display text
             settings: a dictionary of resource metadata, lightly-processed by the constructor to make description keys easier to access
-            defaults: a [`ResourceNameComponents`][] instance for this resource,
-                containing the default category codes as extracted from the resource id
+            defaults: a
+                [`ResourceNameComponents`][pudl.metadata.descriptions.ResourceNameComponents]
+                instance for this resource, containing the default category codes as
+                extracted from the resource id
         """
         attr_value = first_non_none(
             settings.get(f"{attr}_code"), getattr(defaults, f"{attr}_code")

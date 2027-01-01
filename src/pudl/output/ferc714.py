@@ -43,13 +43,13 @@ class BaFix(BaseModel):
 
 
 class BaFixMap(RootModel[dict[int, list[BaFix]]]):
-    """Validated mapping of target years to lists of [`BaFix`][] repair entries.
+    """Validated mapping of target years to lists of [`BaFix`][pudl.output.ferc714.BaFix] repair entries.
 
     Raises `pydantic.ValidationError` for malformed entries (wrong types,
     unknown keys) and `ValueError` for cross-entry constraint violations:
     duplicate BA IDs within the same target year, and self-referential fixes
     where `source_year == target_year`.  Instantiated once at module load as
-    the [`BA_FIXES`][] constant.
+    the [`BA_FIXES`][pudl.output.ferc714.BA_FIXES] constant.
     """
 
     @model_validator(mode="after")
@@ -204,15 +204,17 @@ BA_FIXES = BaFixMap.model_validate(
 """Explicit year-to-year repair instructions for EIA-861 balancing authority data.
 
 Each key is a target year that requires a manual repair for one or more balancing
-authorities. Each value is a list of [`BaFix`][] entries describing which BA to
-repair and which single `source_year` should be treated as the authoritative template
-for that specific target year.
+authorities. Each value is a list of [`BaFix`][pudl.output.ferc714.BaFix] entries
+describing which BA to repair and which single `source_year` should be treated as the
+authoritative template for that specific target year.
 
 The fixes are consumed by three functions:
-[`filled_core_eia861__yearly_balancing_authority`][],
-[`filled_core_eia861__assn_balancing_authority`][], and
-[`filled_core_eia861__yearly_service_territory`][]. They all use the same explicit
-`source_year -> target_year` mappings, but apply them differently:
+[`filled_core_eia861__yearly_balancing_authority`][pudl.output.ferc714.filled_core_eia861__yearly_balancing_authority],
+[`filled_core_eia861__assn_balancing_authority`][pudl.output.ferc714.filled_core_eia861__assn_balancing_authority],
+and
+[`filled_core_eia861__yearly_service_territory`][pudl.output.ferc714.filled_core_eia861__yearly_service_territory].
+They all use the same explicit `source_year -> target_year` mappings, but apply them
+differently:
 
 * `filled_core_eia861__yearly_balancing_authority` fills missing BA id rows for a
   target year without overwriting any existing target rows.
@@ -381,19 +383,20 @@ def filled_core_eia861__yearly_balancing_authority(
 ) -> pd.DataFrame:
     """Modified core_eia861__yearly_balancing_authority table.
 
-    Applies the explicit year-to-year repairs described in [`BA_FIXES`][] to the
-    BA identity table.
+    Applies the explicit year-to-year repairs described in
+    [`BA_FIXES`][pudl.output.ferc714.BA_FIXES] to the BA identity table.
 
-    Each entry in [`BA_FIXES`][] names one `source_year` and one
-    `target_year` for a given balancing authority. If that BA already has a
-    row for the target year, nothing changes. Otherwise, its source-year row
-    is copied and relabeled with the target year's date. No other years are
-    affected, and no values are interpolated or extrapolated.
+    Each entry in [`BA_FIXES`][pudl.output.ferc714.BA_FIXES] names one `source_year` and
+    one `target_year` for a given balancing authority. If that BA already has a row for
+    the target year, nothing changes. Otherwise, its source-year row is copied and
+    relabeled with the target year's date. No other years are affected, and no values
+    are interpolated or extrapolated.
 
     Silently skips any target year absent from the data. Logs a warning and
     skips if the target year is present but the source year, or the specific
     BA row within that source year, is not. Also removes balancing authorities
-    that are manually categorised as utilities via [`UTILITIES`][].
+    that are manually categorised as utilities via
+    [`UTILITIES`][pudl.output.ferc714.UTILITIES].
     """
     df = core_eia861__yearly_balancing_authority
     index = ["balancing_authority_id_eia", "report_date"]
@@ -449,21 +452,22 @@ def filled_core_eia861__assn_balancing_authority(  # noqa: C901
 ) -> pd.DataFrame:
     """Modified core_eia861__assn_balancing_authority table.
 
-    Applies the explicit year-to-year repairs described in [`BA_FIXES`][] to the
-    BA-utility association table.
+    Applies the explicit year-to-year repairs described in
+    [`BA_FIXES`][pudl.output.ferc714.BA_FIXES] to the BA-utility association table.
 
     For each `source_year -> target_year` mapping, replaces all existing rows
     for the `(BA, target_year)` pair with rows copied from the source year,
-    optionally filtered by [`BaFix.exclude_states`][]. This is an explicit
-    year-to-year rewrite of known-bad associations, not a general forward-fill
+    optionally filtered by
+    [`BaFix.exclude_states`][pudl.output.ferc714.BaFix.exclude_states]. This is an
+    explicit year-to-year rewrite of known-bad associations, not a general forward-fill
     or backward-fill across a range of years.
 
     Silently skips target years absent from the data; logs a warning when the
     target year is present but the source year is not, or when that BA has no
     source-year rows to copy. In those cases the target-year rows are left
     unchanged because the repair cannot be applied correctly. Also removes
-    balancing authorities listed in [`UTILITIES`][] and, when
-    `reassign=True`, re-parents their child utilities to the grandparent BAs.
+    balancing authorities listed in [`UTILITIES`][pudl.output.ferc714.UTILITIES] and,
+    when `reassign=True`, re-parents their child utilities to the grandparent BAs.
     """
     df = core_eia861__assn_balancing_authority
     if (eia861_years := set(df["report_date"].dt.year)) == set():
@@ -571,26 +575,27 @@ def filled_core_eia861__yearly_service_territory(
 ) -> pd.DataFrame:
     """Modified core_eia861__yearly_service_territory table.
 
-    Applies county-level service territory repairs implied by [`BA_FIXES`][].
+    Applies county-level service territory repairs implied by
+    [`BA_FIXES`][pudl.output.ferc714.BA_FIXES].
 
     Selects utility-state-year combinations that are relevant to the explicit
-    `source_year -> target_year` BA repairs in [`BA_FIXES`][], covering
-    both the listed target years and the source years used to repair them. It
-    then merges those rows with the service territory to obtain county FIPS
-    data, drops utility-state pairs that have no county data in *any*
-    explicitly implicated year, and copies county rows onto missing years from
-    the closest other explicitly implicated year for that same utility-state
-    pair.
+    `source_year -> target_year` BA repairs in
+    [`BA_FIXES`][pudl.output.ferc714.BA_FIXES], covering both the listed target years
+    and the source years used to repair them. It then merges those rows with the service
+    territory to obtain county FIPS data, drops utility-state pairs that have no county
+    data in *any* explicitly implicated year, and copies county rows onto missing years
+    from the closest other explicitly implicated year for that same utility-state pair.
 
     This is not a traditional forward-fill or backward-fill across all years in
     the dataset. County rows are only copied between years when those years are
     explicitly implicated by the `source_year -> target_year` mappings in
-    [`BA_FIXES`][], and the copy is only used to support those explicit
-    repairs.
+    [`BA_FIXES`][pudl.output.ferc714.BA_FIXES], and the copy is only used to support
+    those explicit repairs.
 
     Args:
         filled_assn: The already-repaired BA-utility association table, as
-            returned by [`filled_core_eia861__assn_balancing_authority`][].
+            returned by
+            [`filled_core_eia861__assn_balancing_authority`][pudl.output.ferc714.filled_core_eia861__assn_balancing_authority].
         core_eia861__yearly_service_territory: The raw service territory table.
     """
     index = ["utility_id_eia", "state", "report_date"]

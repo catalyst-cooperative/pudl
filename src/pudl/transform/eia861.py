@@ -486,7 +486,8 @@ def _tidy_class_dfs(
         class_type: The name of the categorical column produced by the reshaping.
         keep_totals: If True, retain total values which are the sum of all the
             categories. If False (the default) these duplicative rows are dropped. In
-            either case the totals are checked using [`_compare_totals`][] and logging
+            either case the totals are checked using
+            [`_compare_totals`][pudl.transform.eia861._compare_totals] and logging
             output is generated at the DEBUG level.
 
     Returns:
@@ -881,17 +882,17 @@ def _is_numeric_valued(col: pd.Series) -> bool:
 def _combine_88888_values(df: pd.DataFrame, idx_cols: list[str]) -> pd.DataFrame:
     """Combine the data associated with 88888 utility_id_values.
 
-    This function sums the numeric columns (see [`_is_numeric_valued`][]) of rows with
-    a utility_id_eia of 88888 into a single row per primary key. Null values are treated
-    as compatible with non-null values: they are ignored when summing numeric columns
-    (a column that is null in every row of a group stays null rather than becoming
-    zero), and they don't conflict with the single non-null value of a non-numeric
-    column (which includes booleans).
-    If a non-numeric column has more than one distinct non-null value within a primary
-    key, the rows are impossible to combine. E.g.: boolean columns where one value is
-    Y and the other is N. In that case only the first row (after sorting) is kept and
-    its numeric values are not summed. This results in a small loss of data, but is
-    necessary to ensure that the primary key remains unique.
+    This function sums the numeric columns (see
+    [`_is_numeric_valued`][pudl.transform.eia861._is_numeric_valued]) of rows with a
+    utility_id_eia of 88888 into a single row per primary key. Null values are treated
+    as compatible with non-null values: they are ignored when summing numeric columns (a
+    column that is null in every row of a group stays null rather than becoming zero),
+    and they don't conflict with the single non-null value of a non-numeric column
+    (which includes booleans). If a non-numeric column has more than one distinct
+    non-null value within a primary key, the rows are impossible to combine. E.g.:
+    boolean columns where one value is Y and the other is N. In that case only the first
+    row (after sorting) is kept and its numeric values are not summed. This results in a
+    small loss of data, but is necessary to ensure that the primary key remains unique.
 
     There's a similar de-duplication process happening in the `_tidy_class_dfs`
     function, but the procedure for 88888 has been abstracted out here to avoid

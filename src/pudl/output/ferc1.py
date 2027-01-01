@@ -995,7 +995,7 @@ def _aggregatable_dimension_tags(
 
 
 class ExplosionArgs(TypedDict):
-    """Keyword arguments for [`exploded_table_asset_factory`][]."""
+    """Keyword arguments for [`exploded_table_asset_factory`][pudl.output.ferc1.exploded_table_asset_factory]."""
 
     root_table: str
     table_names: list[str]
@@ -1219,7 +1219,7 @@ class Exploder:
     """Get unique, granular datapoints from a set of related, nested FERC1 tables.
 
     The controlling method of this class which executes its primary function is
-    [`boom`][].
+    [`boom`][pudl.output.ferc1.Exploder.boom].
     """
 
     def __init__(
@@ -1380,7 +1380,7 @@ class Exploder:
 
     @cached_property
     def exploded_meta(self: Self) -> pd.DataFrame:
-        """Combine a set of interrelated tables' metadata for use in [`Exploder`][].
+        """Combine a set of interrelated tables' metadata for use in [`Exploder`][pudl.output.ferc1.Exploder].
 
         Any calculations containing components that are part of tables outside the
         set of exploded tables will be converted to reported values with an empty
@@ -1548,14 +1548,19 @@ class Exploder:
 
         There are seven main stages of this process:
 
-        1. Prep all of the individual tables for explosion (via [`prep_table_to_explode`][]).
-        2. Concatenate all of the tables together (via [`initial_explosion_concatenation`][]).
+        1. Prep all of the individual tables for explosion (via
+           [`prep_table_to_explode`][pudl.output.ferc1.Exploder.prep_table_to_explode]).
+        2. Concatenate all of the tables together (via
+           [`initial_explosion_concatenation`][pudl.output.ferc1.Exploder.initial_explosion_concatenation]).
         3. Manage specific calculated values when a sizable minority of utilities report in a
-           non-standard way (via [`add_sizable_minority_corrections`][]).
-        4. Reconcile the inter-table calculations (via [`reconcile_intertable_calculations`][])
-        5. Annotate the data with additional metadata (via [`XbrlCalculationForestFerc1.annotated_forest`][]).
+           non-standard way (via
+           [`add_sizable_minority_corrections`][pudl.output.ferc1.Exploder.add_sizable_minority_corrections]).
+        4. Reconcile the inter-table calculations (via
+           [`reconcile_intertable_calculations`][pudl.output.ferc1.Exploder.reconcile_intertable_calculations])
+        5. Annotate the data with additional metadata (via
+           [`XbrlCalculationForestFerc1.annotated_forest`][pudl.output.ferc1.XbrlCalculationForestFerc1.annotated_forest]).
         6. Identify the most granular `xbrl_factoids` (via
-           [`XbrlCalculationForestFerc1.leafy_meta`][]).
+           [`XbrlCalculationForestFerc1.leafy_meta`][pudl.output.ferc1.XbrlCalculationForestFerc1.leafy_meta]).
         7. Reconcile a calculation of least granular records using the most granular
            records (i.e. the seed to leaves calculation) (not yet implemented).
 
@@ -1681,8 +1686,9 @@ class Exploder:
         candidate, which would be the expected signature of spurious matches if they
         occurred.
 
-        Relatedly, [`add_sizable_minority_corrections_to_calcs`][] adds these
-        `self.off_by_facts` to `self.exploded_calcs`.
+        Relatedly,
+        [`add_sizable_minority_corrections_to_calcs`][pudl.output.ferc1.Exploder.add_sizable_minority_corrections_to_calcs]
+        adds these `self.off_by_facts` to `self.exploded_calcs`.
         """
         if not self.off_by_facts:
             return calculated_df
@@ -1842,11 +1848,11 @@ class XbrlCalculationForestFerc1(BaseModel):
     several trees) rather than a single tree.
 
     The information required to build a calculation forest is most readily found in the
-    [`Exploder.exploded_calcs`][]. Seed nodes can be used to indicate which nodes
-    should be the root(s) of the tree(s) we want to built.This can be used to prune
-    irrelevant portions of the overall forest out of the exploded metadata. If no seeds
-    are provided, then all of the nodes referenced in the exploded_calcs input dataframe
-    will be used as seeds.
+    [`Exploder.exploded_calcs`][pudl.output.ferc1.Exploder.exploded_calcs]. Seed nodes
+    can be used to indicate which nodes should be the root(s) of the tree(s) we want to
+    built.This can be used to prune irrelevant portions of the overall forest out of the
+    exploded metadata. If no seeds are provided, then all of the nodes referenced in the
+    exploded_calcs input dataframe will be used as seeds.
 
     This class makes heavy use of `networkx` to manage the graph that we build
     from calculation relationships and relies heavily on `networkx` terminology.
@@ -2119,9 +2125,10 @@ class XbrlCalculationForestFerc1(BaseModel):
         """Check for conflicts between ancestor and descendant tags.
 
         This check should be applied before we have propagated tags via
-        [`propagate_node_attributes`][] so we can check conflicts within the tags
-        that we've manually compiled.These kinds of conflicts are probably due to
-        errors in the tagging metadata, and should be investigated.
+        [`propagate_node_attributes`][pudl.output.ferc1.XbrlCalculationForestFerc1.propagate_node_attributes]
+        so we can check conflicts within the tags that we've manually compiled.These
+        kinds of conflicts are probably due to errors in the tagging metadata, and
+        should be investigated.
         """
         nodes = annotated_forest.nodes
         for ancestor in nodes:
@@ -2209,15 +2216,17 @@ class XbrlCalculationForestFerc1(BaseModel):
     def seeded_digraph(self: Self) -> nx.DiGraph[NodeId]:
         """A digraph of all calculations that contribute to the seed values.
 
-        Prune the full digraph to contain only those nodes in the [`full_digraph`][]
-        that are descendants of the seed nodes -- i.e. that are reachable along the
-        directed edges, and thus contribute to the values reported to the XBRL facts
-        associated with the seed nodes.
+        Prune the full digraph to contain only those nodes in the
+        [`full_digraph`][pudl.output.ferc1.XbrlCalculationForestFerc1.full_digraph] that
+        are descendants of the seed nodes -- i.e. that are reachable along the directed
+        edges, and thus contribute to the values reported to the XBRL facts associated
+        with the seed nodes.
 
-        We compile a list of all the [`NodeId`][] values that should be included in
-        the pruned graph, and then use that list to select a subset of the exploded
-        metadata to pass to [`exploded_calcs_to_digraph`][], so that all of the
-        associated metadata is also added to the pruned graph.
+        We compile a list of all the [`NodeId`][pudl.output.ferc1.NodeId] values that
+        should be included in the pruned graph, and then use that list to select a
+        subset of the exploded metadata to pass to
+        [`exploded_calcs_to_digraph`][pudl.output.ferc1.XbrlCalculationForestFerc1.exploded_calcs_to_digraph],
+        so that all of the associated metadata is also added to the pruned graph.
         """
         return self.prune_unrooted(self.full_digraph)
 
@@ -2226,9 +2235,10 @@ class XbrlCalculationForestFerc1(BaseModel):
         """A pruned version of the seeded digraph that should be one or more trees.
 
         This method contains any special logic that's required to convert the
-        [`seeded_digraph`][] into a collection of trees. The main issue we currently
-        have to deal with is passthrough calculations that we've added to avoid having
-        duplicated calculations in the graph.
+        [`seeded_digraph`][pudl.output.ferc1.XbrlCalculationForestFerc1.seeded_digraph]
+        into a collection of trees. The main issue we currently have to deal with is
+        passthrough calculations that we've added to avoid having duplicated
+        calculations in the graph.
 
         In practice this method will probably return a single tree rather than a forest,
         but a forest with several root nodes might also be appropriate, since the root
@@ -2633,7 +2643,8 @@ def nodes_to_df(calc_forest: nx.DiGraph[NodeId], nodes: list[NodeId]) -> pd.Data
 
     Args:
         calc_forest: A calculation forest made of nodes with "weight" and "tags" data.
-        nodes: List of [`NodeId`][] values to extract from the calculation forest.
+        nodes: List of [`NodeId`][pudl.output.ferc1.NodeId] values to extract from the
+            calculation forest.
 
     Returns:
         A tabular dataframe representation of the nodes, including their tags, extracted
@@ -2745,8 +2756,9 @@ def check_tag_propagation_compared_to_compiled_tags(
 
     Args:
         df: table to check. This should be either the
-            [`out_ferc1__yearly_rate_base`][], `exploded_balance_sheet_assets_ferc1`
-            or `exploded_balance_sheet_liabilities_ferc1`. The
+            [`out_ferc1__yearly_rate_base`][pudl.output.ferc1.out_ferc1__yearly_rate_base],
+            `exploded_balance_sheet_assets_ferc1` or
+            `exploded_balance_sheet_liabilities_ferc1`. The
             `exploded_income_statement_ferc1` table does not currently have propagated
             tags.
         propagated_tag: name of tag. Currently `in_rate_base` is the only propagated
@@ -2796,8 +2808,9 @@ def check_for_correction_xbrl_factoids_with_tag(
 
     Args:
         df: table to check. This should be either the
-            [`out_ferc1__yearly_rate_base`][], `exploded_balance_sheet_assets_ferc1`
-            or `exploded_balance_sheet_liabilities_ferc1`. The
+            [`out_ferc1__yearly_rate_base`][pudl.output.ferc1.out_ferc1__yearly_rate_base],
+            `exploded_balance_sheet_assets_ferc1` or
+            `exploded_balance_sheet_liabilities_ferc1`. The
             `exploded_income_statement_ferc1` table does not currently have propagated
             tags.
         propagated_tag: name of tag. Currently `in_rate_base` is the only propagated
@@ -2879,15 +2892,15 @@ def out_ferc1__yearly_rate_base(
     `out_ferc1__yearly_detailed_balance_sheet_liabilities`. These two detailed tables
     are generated from seven different core_ferc1_* accounting tables with
     nested calculations. We chose only the most granular data from these tables.
-    See [`Exploder`][] for more details.
+    See [`Exploder`][pudl.output.ferc1.Exploder] for more details.
 
     This rate base table also contains one new "cash_working_capital" xbrl_factoid
     from [`core_ferc1__yearly_operating_expenses_sched320`][] via
-    [`prep_cash_working_capital`][].
+    [`prep_cash_working_capital`][pudl.output.ferc1.prep_cash_working_capital].
 
     We also disaggregate records that have nulls or totals in two of the key
     columns: `utility_type` and `in_rate_base` via
-    [`disaggregate_null_or_total_tag`][].
+    [`disaggregate_null_or_total_tag`][pudl.output.ferc1.disaggregate_null_or_total_tag].
     """
     assets = out_ferc1__yearly_detailed_balance_sheet_assets
     liabilities = out_ferc1__yearly_detailed_balance_sheet_liabilities.assign(
@@ -3079,9 +3092,9 @@ def disaggregate_null_or_total_tag(
     null or total values does not convey a level of detail we want for the
     rate base table. This is done in two steps:
 
-    * [`get_column_value_ratio`][]: for each `report_year` and `utility_id_ferc1`,
-      get a ratio of all of the `ending_balance` for all of the non-null and
-      non-total tags.
+    * [`get_column_value_ratio`][pudl.output.ferc1.get_column_value_ratio]: for each
+      `report_year` and `utility_id_ferc1`, get a ratio of all of the `ending_balance`
+      for all of the non-null and non-total tags.
     * use this ratio to disaggregate the `ending_balance` from records with total
       and null tag values across the other tag values.
 
@@ -3156,7 +3169,8 @@ def get_column_value_ratio(
     Make ratio column with a 0-1 value of the sum of `ending_balance` in each
     of the values in `column` within each `ratio_idx`.
 
-    In practice, this was built to be used within [`disaggregate_null_or_total_tag`][].
+    In practice, this was built to be used within
+    [`disaggregate_null_or_total_tag`][pudl.output.ferc1.disaggregate_null_or_total_tag].
     For each `report_year`, `utility_id_ferc1` and value within the `tag_col` this
     function will calculate the ratio of `ending_balance`. For example, if the tag
     column is `utility_type` and utility X has values of electric and gas, this function

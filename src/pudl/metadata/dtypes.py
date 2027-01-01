@@ -9,10 +9,10 @@ This module serves two related purposes:
     field metadata or a concrete PUDL resource schema, and apply them to pandas or
     Polars dataframes.
 
-When a concrete `resource` is provided to [`get_pudl_dtypes`][], the resource
-schema is authoritative. That means resource-specific field typing and enum/category
-information already encoded in the registered datapackages will be used directly where
-possible.
+When a concrete `resource` is provided to
+[`get_pudl_dtypes`][pudl.metadata.dtypes.get_pudl_dtypes], the resource schema is
+authoritative. That means resource-specific field typing and enum/category information
+already encoded in the registered datapackages will be used directly where possible.
 
 Not every backend supports every canonical PUDL field type. In particular, some
 backends do not yet support PUDL's `geometry` fields. In those cases the dtype
@@ -109,7 +109,7 @@ FIELD_DTYPES_SQLALCHEMY: dict[str, type[SATypeEngine] | SATypeEngine] = {
 For use with any dialect where SQLAlchemy itself compiles the DDL from these generic
 types via `metadata.create_all()` -- currently DuckDB, via
 [`pudl.metadata.classes.Field._to_sql_duckdb`][]. Not used for SQLite; see
-[`FIELD_DTYPES_SQLITE`][] for that.
+[`FIELD_DTYPES_SQLITE`][pudl.metadata.dtypes.FIELD_DTYPES_SQLITE] for that.
 
 `BigInteger`/`Double` are used here (rather than `Integer`/`Float`) so that a
 dialect enforcing the declared column width -- unlike SQLite, which stores every
@@ -123,11 +123,11 @@ FIELD_DTYPES_SQLITE: dict[str, type[SATypeEngine] | SATypeEngine] = (
 )
 """SQLAlchemy column types for the SQLite dialect specifically.
 
-Identical to [`FIELD_DTYPES_SQLALCHEMY`][] except for `datetime`: SQLite has no
-native timestamp storage type, so datetimes are stored as text, and
-`SQLITE_DATETIME` is a custom decorator (see `to_sqlite_dtype()`) needed to
-get microsecond precision out of that text column. DuckDB has a native `TIMESTAMP`
-type that already stores microseconds, so `FIELD_DTYPES_SQLALCHEMY`'s plain
+Identical to [`FIELD_DTYPES_SQLALCHEMY`][pudl.metadata.dtypes.FIELD_DTYPES_SQLALCHEMY]
+except for `datetime`: SQLite has no native timestamp storage type, so datetimes are
+stored as text, and `SQLITE_DATETIME` is a custom decorator (see `to_sqlite_dtype()`)
+needed to get microsecond precision out of that text column. DuckDB has a native
+`TIMESTAMP` type that already stores microseconds, so `FIELD_DTYPES_SQLALCHEMY`'s plain
 `sa.DateTime` is correct for it as-is.
 """
 
