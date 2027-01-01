@@ -120,7 +120,7 @@ def title(CAUSES, Counter, data, main_causes, mo):
             f"pages or docstrings got worse, but old links to {_headings} headings no longer scroll to them",
         ),
         (_by_kind["better"], "pages or docstrings got better"),
-        ("42 s", "to build the whole site, instead of 3 min 14 s"),
+        ("29 s", "to build the whole site, instead of 3 min 2 s"),
     ]
     mo.vstack(
         [
@@ -284,17 +284,17 @@ def causes_chart(CAUSES, Counter, KINDS, html, main_causes, mo, squares):
 @app.cell(hide_code=True)
 def build_time_chart(mo):
     _rows = "".join(
-        f'<div class="row"><span>{name}</span><div class="bar" style="width: {seconds / 194 * 600:.0f}px"></div><b>{label}</b></div>'
+        f'<div class="row"><span>{name}</span><div class="bar" style="width: {seconds / 182 * 600:.0f}px"></div><b>{label}</b></div>'
         for name, seconds, label in (
-            ("Sphinx", 194, "3 min 14 s"),
-            ("Zensical", 42, "42 s"),
+            ("Sphinx", 182, "3 min 2 s"),
+            ("Zensical", 29, "29 s"),
         )
     )
     mo.Html(
         f"""
         <div class="units">
-        <h2>The site builds in less than a quarter of the time</h2>
-        <p>Both builds include the API reference, and were measured once, on the same laptop, on December 26.
+        <h2>The site builds in less than a sixth of the time</h2>
+        <p>Medians of three clean builds each, on the same laptop, on January 1, 2027. The runs of each were within 6 seconds. Both include the API reference.
         While writing, an edited page now appears in the browser after about 3 seconds. We had no live preview before.</p>
         <section>{_rows}</section>
         </div>
@@ -327,7 +327,7 @@ def how_it_was_done(mo):
 
     ## What worked well
 
-    - **Speed.** The build takes less than a quarter of the time, and there's a live preview.
+    - **Speed.** The build takes less than a sixth of the time, and there's a live preview.
     - **Existing links still work.** Pages keep their addresses, and those that moved redirect. So do links to
       individual tables in the data dictionary.
     - **Links to other projects.** Names such as `pandas.DataFrame` still become links to their documentation.
