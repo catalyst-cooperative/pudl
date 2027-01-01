@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 import pandas as pd
+import polars as pl
 from dagster import (
     AssetCheckResult,
     AssetChecksDefinition,
@@ -257,6 +258,8 @@ class McoeCheckSpec:
     asset: str
     max_null_fraction: float = 0.8
     blocking: bool = True
+    frame_type: type[pd.DataFrame | pl.LazyFrame] = pl.LazyFrame
+    """How to load the table. Only the Parquet IO manager can provide a LazyFrame."""
 
 
 mcoe_asset_check_specs = [
@@ -271,10 +274,12 @@ mcoe_asset_check_specs = [
     McoeCheckSpec(
         asset="_out_eia__yearly_derived_generator_attributes",
         max_null_fraction=0.8,
+        frame_type=pd.DataFrame,
     ),
     McoeCheckSpec(
         asset="_out_eia__monthly_derived_generator_attributes",
         max_null_fraction=0.8,
+        frame_type=pd.DataFrame,
     ),
 ]
 
@@ -283,7 +288,7 @@ def mcoe_asset_check_factory(spec: McoeCheckSpec) -> AssetChecksDefinition:
     """Turn a MCOE check spec into an AssetChecksDefinition."""
 
     @asset_check(asset=spec.asset, blocking=spec.blocking)
-    def excessively_null_rows(df: pd.DataFrame) -> AssetCheckResult:
+    def excessively_null_rows(df: spec.frame_type) -> AssetCheckResult:
         """Check that the MCOE dataframe has no excessively null rows."""
         try:
             _ = pv.no_null_rows(

@@ -372,6 +372,32 @@ def test_report_year_fixing_bad_values(df, match):
         FercXbrlSqliteIOManager.refine_report_year(df, xbrl_years=[2021, 2022])
 
 
+@pytest.mark.parametrize("frame_type", [pd.DataFrame, pl.LazyFrame])
+def test_parquet_io_manager_row_group_size(tmp_path: Path, mocker, frame_type) -> None:
+    """Pandas and Polars outputs should both have at most 100,000 rows per row group."""
+    resource = Resource(
+        name="test_table",
+        schema={
+            "fields": [{"name": "x", "type": "integer", "description": "x"}],
+            "primary_key": ["x"],
+        },
+        description="Test resource",
+    )
+    mocker.patch("pudl.dagster.io_managers.Resource.from_id", return_value=resource)
+    mock_paths = mocker.MagicMock()
+    mock_paths.parquet_path.return_value = tmp_path / "test_table.parquet"
+
+    PudlParquetIOManager(pudl_paths=mock_paths).handle_output(
+        build_output_context(asset_key=AssetKey("test_table")),
+        frame_type({"x": range(250_000)}),
+    )
+
+    metadata = pq.read_metadata(tmp_path / "test_table.parquet")
+    n_rows = [metadata.row_group(i).num_rows for i in range(metadata.num_row_groups)]
+    assert sum(n_rows) == 250_000
+    assert max(n_rows) <= 100_000
+
+
 # ---------------------------------------------------------------------------
 # GeoDataFrame / GeoParquet tests for PudlParquetIOManager
 # ---------------------------------------------------------------------------
