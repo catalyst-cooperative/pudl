@@ -602,6 +602,26 @@ Some things to keep in mind when interpreting the results:
 * If there's no data to check, the test fails and the value is shown as ``None``. This
   usually means that the ``row_condition`` doesn't match any records.
 
+To see how a column's distribution varies between years, and how sensitive the
+constraints are to errors and missing data, use ``dbt_helper review-quantiles``. It
+prints statistics for each category in the group, or for the ones you choose. It also
+warns about limits that can't fail, and row conditions that could hide errors:
+
+.. code-block:: console
+
+    $ dbt_helper review-quantiles core_eia861__yearly_energy_efficiency \
+        weighted_average_life_years --group-by customer_class \
+        --weight-column incremental_life_cycle_energy_savings_mwh --category residential
+
+It also suggests limits for each quantile. To find out how much the quantile normally
+varies, it's calculated for 100 random selections of half of the category's years. The
+limits are a little outside of the range of those values. Prices and costs get a larger
+margin, because they change more. Use ``--margin`` to choose a different one. These are
+only a starting point: you still have to decide which quantiles to test, and whether the
+data is right.
+
+See ``dbt_helper review-quantiles --help`` for its other options.
+
 In this example, we're running quantile checks for ``out_eia__yearly_generators``.
 
 .. code-block:: console

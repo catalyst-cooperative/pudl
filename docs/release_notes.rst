@@ -96,6 +96,10 @@ Developer Experience
   each with its own constraints and metadata. Failures are easier to read, and unit
   tests check that the constraints are valid and that test names are unique. See
   :ref:`quantile_constraints` and PR :pr:`5912`.
+* Added ``dbt_helper review-quantiles``, which describes the distribution of a column,
+  how it changes from year to year, and where unusual values come from. It also shows
+  which errors some quantile constraints would catch, and suggests limits that leave
+  enough room for normal changes. See issue :issue:`5945` and PR :pr:`5971`.
 
 .. _release-v2026.12.0:
 
