@@ -5,6 +5,10 @@ import pytest
 from click.testing import CliRunner
 
 from pudl.scripts import dbt_helper
+from pudl.validate import quantile_review as qr
+
+# Pyrefly only looks for modules in src.
+from .conftest import limits  # type: ignore[missing-import]
 
 
 @pytest.fixture
@@ -61,3 +65,14 @@ def test_review_unknown_test(review_inputs):
     result = CliRunner().invoke(dbt_helper.main, command)
     assert result.exit_code == 2
     assert "fuel.heat has no test named wrong." in result.output
+
+
+def test_check_new_test(outages, tmp_path):
+    """Report limits that don't work with the settings of the test."""
+    test = outages.model_copy(update={"constraints": {"a": limits((0.5, 80, None))}})
+    problems, _ = qr.check_new_test(test, tmp_path)
+    assert "already fails" in problems[0]
+    test = test.model_copy(update={"row_condition": "minutes > 0"})
+    assert qr.check_new_test(test, tmp_path) == ([], [])
+    test = test.model_copy(update={"row_condition": "minutes > 50"})
+    assert len(qr.check_new_test(test, tmp_path)[1]) == 1  # This could hide errors.
