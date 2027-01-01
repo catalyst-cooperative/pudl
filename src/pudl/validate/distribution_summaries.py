@@ -233,6 +233,44 @@ def find_peaks(distribution: pl.DataFrame, n_bins: int = 128) -> pl.DataFrame:
     )
 
 
+def smooth_parts(
+    distribution: pl.DataFrame,
+    bin_edges: Sequence[float] | np.ndarray,
+    sigma: float = 3,
+) -> pl.DataFrame:
+    """Calculate a smooth curve for each part of one category, to compare their shapes.
+
+    Args:
+        distribution: One category of a distribution that's split into parts.
+        bin_edges: The edges of the bins to count values in before smoothing.
+        sigma: How much to smooth the curves, as a number of bins.
+
+    Returns:
+        A dataframe with one row per part and bin, containing the ``value`` in the middle of
+        the bin, and the smoothed ``share`` of the part's weight that's there. Weight that
+        isn't in any of the bins still counts, so the shares can add up to less than 1.
+    """
+    edges = np.asarray(bin_edges, dtype=float)
+    curves = [
+        pl.DataFrame(
+            {
+                "value": (edges[1:] + edges[:-1]) / 2,
+                "share": gaussian_filter1d(
+                    weighted_histogram(data, edges), sigma=sigma, mode="constant"
+                ),
+            }
+        ).select(pl.lit(part, pl.String).alias("part"), "value", "share")
+        for (part,), data in distribution.sort("part", maintain_order=True).group_by(
+            "part", maintain_order=True
+        )
+    ]
+    if curves:
+        return pl.concat(curves)
+    return pl.DataFrame(
+        schema={"part": pl.String, "value": pl.Float64, "share": pl.Float64}
+    )
+
+
 def common_values(
     distribution: pl.DataFrame, min_share: float = 0.03, n_values: int = 5
 ) -> pl.DataFrame:
