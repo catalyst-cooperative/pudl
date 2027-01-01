@@ -113,7 +113,7 @@ The text names Sphinx, RST or an `.rst` file.
 | --- | --- |
 | ``` ``code`` ``` | `` `code` `` |
 | `` :func:`pudl.a.b` `` | ``[`pudl.a.b`][]`` |
-| `` :func:`~pudl.a.b` ``, or a short name | ``[`b`][pudl.a.b]`` |
+| `` :func:`~pudl.a.b` ``, or a short name | ``[`b`][pudl.a.b]``, always with the full name |
 | `` :ref:`table_name` `` | ``[`table_name`][]`` |
 | `` :doc:`page` ``, `` :ref:`label` `` in a page | a Markdown link to `page.md` or `page.md#label`, relative to the page |
 | the same in a docstring | `[title](https://docs.catalyst.coop/pudl/en/latest/page.html#label)` |

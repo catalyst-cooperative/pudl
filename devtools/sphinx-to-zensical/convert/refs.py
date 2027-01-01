@@ -3,6 +3,7 @@
 `run.py refs` makes that file, from a Sphinx build of the RST docs.
 """
 
+import collections
 import gzip
 import json
 import re
@@ -52,3 +53,48 @@ def pudl_objects(src: Path) -> set[str]:
 
     walk(griffe.load("pudl", search_paths=[src], allow_inspection=False), "pudl")
     return found
+
+
+class Resolver:
+    """Finds the full names of Python objects, in the same places that Sphinx looks."""
+
+    ALIASES = {"pd": "pandas", "np": "numpy", "gpd": "geopandas", "pl": "polars"}
+
+    def __init__(self, refs: dict):
+        self.objects = set(refs["objects"])
+        self.own = {o for o in self.objects if o.startswith("pudl")}
+        self.by_name = collections.defaultdict(set)
+        for o in self.own:
+            self.by_name[o.rsplit(".", 1)[-1]].add(o)
+
+    def find(self, name: str, scope: str, module: str) -> tuple[str | None, bool]:
+        """Return the full name, and whether it's a guess.
+
+        `scope` is the full name of the object whose docstring mentions this one. A leading
+        dot means that the name is probably a member of the same class.
+        """
+        name, in_class = name.lstrip("."), name.startswith(".")
+        classes = []
+        while scope != module and "." in scope:
+            classes.append(f"{scope}.{name}")
+            scope = scope.rpartition(".")[0]
+        nearby = [*classes, f"{module}.{name}"]
+        if not in_class:  # Names in the module come before those in the class.
+            nearby = [name, nearby.pop(), *nearby]
+        for full in nearby:
+            if full in self.own:
+                return full, False
+        alias, dot, rest = name.partition(".")
+        for full in (name, f"{self.ALIASES.get(alias, alias)}{dot}{rest}"):
+            if full in self.objects:
+                return full, False
+        while "." in module:
+            module = module.rpartition(".")[0]
+            if (full := f"{module}.{name}") in self.own:
+                return full, False
+        if len(found := [o for o in self.own if o.endswith(f".{name}")]) == 1:
+            return found[0], False
+        found = self.by_name.get(name.rpartition(".")[2], ())
+        if name.startswith("pudl.") and len(found) == 1:
+            return next(iter(found)), True
+        return None, False

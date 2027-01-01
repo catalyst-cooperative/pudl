@@ -4,7 +4,7 @@
 base = "8ef54045cd36" # pragma: allowlist secret
 # The commit to take hand-written files from. They have to include everything that changed in
 # `base`: either a conversion of it, or the commit made after `convert --merge-only`.
-design = "1e03e293c356" # pragma: allowlist secret
+design = "63d49d602d33" # pragma: allowlist secret
 
 # Hand-written files. If the source hasn't changed one since `base`, it's copied from `design`.
 # Otherwise the two sets of changes are merged. Everything that isn't listed here is converted

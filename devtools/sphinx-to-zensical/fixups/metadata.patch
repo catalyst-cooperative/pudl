@@ -1,5 +1,5 @@
 diff --git a/src/pudl/metadata/descriptions.py b/src/pudl/metadata/descriptions.py
-index 8597c78f11..9e4e553780 100644
+index 2a63c95127..7095810521 100644
 --- a/src/pudl/metadata/descriptions.py
 +++ b/src/pudl/metadata/descriptions.py
 @@ -88,17 +88,13 @@ information.
@@ -74,7 +74,7 @@ index 07583cd03f..f289cfd2aa 100644
          "constraints": {"enum": ["Advanced", "Moderate", "Conservative"]},
      },
 diff --git a/src/pudl/metadata/helpers.py b/src/pudl/metadata/helpers.py
-index a16cde8c8f..c27d96aa8c 100644
+index 3bd8bd4e5a..e1fb6913a2 100644
 --- a/src/pudl/metadata/helpers.py
 +++ b/src/pudl/metadata/helpers.py
 @@ -64,7 +64,7 @@ def _parse_foreign_key_rule(rule: dict, name: str, key: list[str]) -> list[dict]
@@ -86,12 +86,13 @@ index a16cde8c8f..c27d96aa8c 100644
          name: Resource name.
          key: Resource primary key.
 
-@@ -434,16 +434,16 @@ def groupby_apply(
+@@ -437,17 +437,16 @@ def groupby_apply(
          by: Columns names to use to group rows (see [`pandas.DataFrame.groupby`][]).
          aggfuncs: Aggregation functions for columns not in `by`.
-         raised: Whether [`AggregationError`][] errors are raised or
--          replaced with [`np.nan`][numpy.nan] and returned in an error report.
-+            replaced with `np.nan` and returned in an error report.
+         raised: Whether [`AggregationError`][pudl.metadata.helpers.AggregationError]
+-          errors are raised or replaced with [`np.nan`][numpy.nan] and returned in an
+-          error report.
++            errors are raised or replaced with `np.nan` and returned in an error report.
          error: A function with signature `f(x, e) -> Tuple[Any, Any]`,
 -          where `x` is the original input and `e` is the original error,
 -          used when `raised=False`.
@@ -112,12 +113,13 @@ index a16cde8c8f..c27d96aa8c 100644
 
      Returns:
          Aggregated dataframe with `by` columns set as the index and
-@@ -526,7 +526,7 @@ def groupby_aggregate(
+@@ -531,8 +530,7 @@ def groupby_aggregate(
          by: Columns names to use to group rows (see [`pandas.DataFrame.groupby`][]).
          aggfuncs: Aggregation functions for columns not in `by`.
-         raised: Whether [`AggregationError`][] errors are raised or
--          replaced with [`np.nan`][numpy.nan] and returned in an error report.
-+            replaced with `np.nan` and returned in an error report.
+         raised: Whether [`AggregationError`][pudl.metadata.helpers.AggregationError]
+-          errors are raised or replaced with [`np.nan`][numpy.nan] and returned in an
+-          error report.
++            errors are raised or replaced with `np.nan` and returned in an error report.
          error: A function with signature `f(x, e) -> Any`,
              where `x` is the original input and `e` is the original error,
              used when `raised=False`.
@@ -133,19 +135,6 @@ index 4cf011cbd6..59fe8834ae 100644
 +`core_eia{"860" if is_static else ""}__{"scd" if is_static else "entity"}_{entities}` contains those {"which may vary from year to year" if is_static else "expected to remain fixed"}.
  {HARVESTING_DETAIL_TEXT_EIA}
  All tables downstream of this one inherit the canonical values established here."""
-
-diff --git a/src/pudl/metadata/resources/__init__.py b/src/pudl/metadata/resources/__init__.py
-index 43ac9e37b2..de672fa496 100644
---- a/src/pudl/metadata/resources/__init__.py
-+++ b/src/pudl/metadata/resources/__init__.py
-@@ -16,7 +16,7 @@ for module_info in pkgutil.iter_modules(__path__):
- FOREIGN_KEYS: dict[str, list[dict]] = build_foreign_keys(RESOURCE_METADATA)
- """Generated foreign key constraints by resource name.
-
--See [`pudl.metadata.helpers.build_foreign_keys`][].
-+See `pudl.metadata.helpers.build_foreign_keys`.
- """
-
 
 diff --git a/src/pudl/metadata/resources/allocate_gen_fuel.py b/src/pudl/metadata/resources/allocate_gen_fuel.py
 index 96e87e71a1..21bcf4cff5 100644
@@ -163,7 +152,7 @@ index 96e87e71a1..21bcf4cff5 100644
                      f"{KNOWN_DRAWBACKS_DESCRIPTION}"
                      f"\n\n{inherits_harvested_values_details('generators, plants, and utilities')}"
 diff --git a/src/pudl/metadata/resources/eia.py b/src/pudl/metadata/resources/eia.py
-index df3c69949f..9fc94e4dc3 100644
+index df3c69949f..8bf4b63c4b 100644
 --- a/src/pudl/metadata/resources/eia.py
 +++ b/src/pudl/metadata/resources/eia.py
 @@ -1417,7 +1417,7 @@ you are most interested in.
@@ -175,16 +164,8 @@ index df3c69949f..9fc94e4dc3 100644
 
  Heat rates by generator-{freq} are estimated by using
  allocated estimates for per-generator net generation and fuel consumption as well as the
-@@ -1575,6 +1575,6 @@ estimates.
- }
- """Generic EIA resource attributes organized by PUDL identifier (`resource.name`).
-
--See [`pudl.metadata.helpers.build_foreign_keys`][] for the expected format of
-+See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
- `foreign_key_rules`.
- """
 diff --git a/src/pudl/metadata/resources/eia860.py b/src/pudl/metadata/resources/eia860.py
-index 999b2f80de..501cebed07 100644
+index 999b2f80de..191d1efb00 100644
 --- a/src/pudl/metadata/resources/eia860.py
 +++ b/src/pudl/metadata/resources/eia860.py
 @@ -729,7 +729,7 @@ generators.
@@ -196,26 +177,6 @@ index 999b2f80de..501cebed07 100644
          },
          "schema": {
              "fields": [
-@@ -1071,6 +1071,6 @@ into a`core` table.""",
-
- Keys are in alphabetical order.
-
--See [`pudl.metadata.helpers.build_foreign_keys`][] for the expected format of
-+See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
- `foreign_key_rules`.
- """
-diff --git a/src/pudl/metadata/resources/eia923.py b/src/pudl/metadata/resources/eia923.py
-index d97840681b..cfee8bfdeb 100644
---- a/src/pudl/metadata/resources/eia923.py
-+++ b/src/pudl/metadata/resources/eia923.py
-@@ -1382,6 +1382,6 @@ is for those supplies."""
-
- Keys are in alphabetical order.
-
--See [`pudl.metadata.helpers.build_foreign_keys`][] for the expected format of
-+See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
- `foreign_key_rules`.
- """
 diff --git a/src/pudl/metadata/resources/eia930.py b/src/pudl/metadata/resources/eia930.py
 index 796e409d44..26eb579177 100644
 --- a/src/pudl/metadata/resources/eia930.py
@@ -234,44 +195,8 @@ index 796e409d44..26eb579177 100644
              "usage_warnings": ["imputed_values", "experimental_wip"],
          },
          "schema": {
-diff --git a/src/pudl/metadata/resources/epacems.py b/src/pudl/metadata/resources/epacems.py
-index af66af1804..f7b16ff609 100644
---- a/src/pudl/metadata/resources/epacems.py
-+++ b/src/pudl/metadata/resources/epacems.py
-@@ -111,6 +111,6 @@ Characteristics](https://docs.catalyst.coop/pudl/en/latest/methodology/operation
-
- Keys are in alphabetical order.
-
--See [`pudl.metadata.helpers.build_foreign_keys`][] for the expected format of
-+See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
- `foreign_key_rules`.
- """
-diff --git a/src/pudl/metadata/resources/ferc1.py b/src/pudl/metadata/resources/ferc1.py
-index 2e196a81f7..4073b2f08f 100644
---- a/src/pudl/metadata/resources/ferc1.py
-+++ b/src/pudl/metadata/resources/ferc1.py
-@@ -2331,6 +2331,6 @@ RESOURCE_METADATA: dict[str, dict[str, Any]] = {
-
- Keys are in alphabetical order.
-
--See [`pudl.metadata.helpers.build_foreign_keys`][] for the expected format of
-+See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
- `foreign_key_rules`.
- """
-diff --git a/src/pudl/metadata/resources/ferc714.py b/src/pudl/metadata/resources/ferc714.py
-index 6f12baea4c..1c83533246 100644
---- a/src/pudl/metadata/resources/ferc714.py
-+++ b/src/pudl/metadata/resources/ferc714.py
-@@ -307,6 +307,6 @@ been assumed in determining the service territory from EIA-861 data.""",
- }
- """FERC Form 714 resource attributes by PUDL identifier (`resource.name`).
-
--See [`pudl.metadata.helpers.build_foreign_keys`][] for the expected format of
-+See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
- `foreign_key_rules`.
- """
 diff --git a/src/pudl/metadata/resources/glue.py b/src/pudl/metadata/resources/glue.py
-index 8ba265c99c..c8f5bf01a2 100644
+index 8ba265c99c..78c244b7d6 100644
 --- a/src/pudl/metadata/resources/glue.py
 +++ b/src/pudl/metadata/resources/glue.py
 @@ -11,8 +11,9 @@ PUDL fork of the EPA camd-eia-crosswalk Github repo:
@@ -296,26 +221,6 @@ index 8ba265c99c..c8f5bf01a2 100644
          },
          "schema": {
              "fields": [
-@@ -93,6 +93,6 @@ These are the smallest coherent units of aggregation.""",
-
- Keys are in alphabetical order.
-
--See [`pudl.metadata.helpers.build_foreign_keys`][] for the expected format of
-+See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
- `foreign_key_rules`.
- """
-diff --git a/src/pudl/metadata/resources/pudl.py b/src/pudl/metadata/resources/pudl.py
-index ca1daba858..ff79416963 100644
---- a/src/pudl/metadata/resources/pudl.py
-+++ b/src/pudl/metadata/resources/pudl.py
-@@ -154,6 +154,6 @@ additional information about FIPS state codes.
-
- Keys are in alphabetical order.
-
--See [`pudl.metadata.helpers.build_foreign_keys`][] for the expected format of
-+See `pudl.metadata.helpers.build_foreign_keys` for the expected format of
- `foreign_key_rules`.
- """
 diff --git a/src/pudl/metadata/resources/rus12.py b/src/pudl/metadata/resources/rus12.py
 index 621344ab81..f85bd2292c 100644
 --- a/src/pudl/metadata/resources/rus12.py

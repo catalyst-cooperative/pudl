@@ -15,20 +15,15 @@ import sys
 import textwrap
 import tokenize
 
-from refs import load
+from refs import Resolver, load
 
 refs = load(sys.argv[1])
 repo = pathlib.Path(sys.argv[2])
-objects = set(refs["objects"])
-own = {o for o in objects if o.startswith("pudl")}
-by_name = collections.defaultdict(set)
-for o in own:
-    by_name[o.rsplit(".", 1)[-1]].add(o)
+resolver = Resolver(refs)
 tables = set(refs["tables"].values())
 BASE = "https://docs.catalyst.coop/pudl/en/latest/"
 stats = collections.Counter()
 warnings = []
-ALIASES = {"pd": "pandas", "np": "numpy", "gpd": "geopandas", "pl": "polars"}
 PY = "func class meth mod attr data const exc obj function".split()
 
 
@@ -44,41 +39,14 @@ def role(m, mode, scope, where):
     if kind in PY:
         short = target.startswith("~")
         target = re.sub(r"\s", "", target.lstrip("~!"))
-        target = target.lstrip(".")
-        name = title or (target.rsplit(".", 1)[-1] if short else target)
-        bare = target.removesuffix("()")
+        bare = target.lstrip(".").removesuffix("()")
+        name = title or (bare.rsplit(".", 1)[-1] if short else bare)
         if mode != "doc":
             return f"`{title or bare}`"
-        if not title:
-            name = name.removesuffix("()")
-        found = None
-        parts = scope.split(".")
-        for i in range(len(parts), 0, -1):  # innermost scope first
-            c = ".".join([*parts[:i], bare])
-            if c in own:
-                found = c
-                break
-        if found:
-            # Resolvable from where it's written, so the short name is enough.
-            return (
-                f"[`{name}`][{'' if name == bare else bare}]"
-                if title is None or name == bare
-                else f"[`{name}`][{bare}]"
-            )
-        if bare in objects:
-            found = bare
-        elif (
-            full := re.sub(r"^(pd|np|gpd|pl)\.", lambda a: ALIASES[a[1]] + ".", bare)
-        ) in objects:
-            found = full
-        elif len(c := [o for o in own if o.endswith("." + bare)]) == 1:
-            found = c[0]
-        elif (
-            bare.startswith("pudl.")
-            and kind != "mod"  # A module that's gone hasn't become a function.
-            and len(c := by_name.get(bare.rsplit(".", 1)[-1], ())) == 1
-        ):
-            found = next(iter(c))
+        found, guessed = resolver.find(target.removesuffix("()"), *scope)
+        if guessed and kind == "mod":  # A module that's gone hasn't become a function.
+            found = None
+        elif guessed:
             warnings.append(f"{where}: guessed {bare} -> {found}")
         if found:
             return f"[`{name}`][{'' if name == found else found}]"
@@ -318,7 +286,7 @@ def convert(p):
         new = inline(
             old,
             "doc" if is_doc and linked else "plain",
-            docs.get((tok.start[0], col), module),
+            (docs.get((tok.start[0], col), module), module),
             where,
         )
         if is_doc:
