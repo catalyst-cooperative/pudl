@@ -6,8 +6,7 @@
    and whether it passes.
 
    A weighted quantile is the smallest value for which at least that fraction of the
-   total weight is at or below it. This has to stay consistent with the Python version in
-   pudl.validate.quality.weighted_quantile().
+   total weight is at or below it.
 
    This doesn't check that the constraints make sense. Our Python unit tests do that.
 #}

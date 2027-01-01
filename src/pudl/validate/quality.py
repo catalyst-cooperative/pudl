@@ -6,7 +6,6 @@ context. Add validation functions here when they are meant to be reused across m
 asset checks, or when they don't cleanly apply to an individual asset.
 """
 
-import numpy as np
 import pandas as pd
 
 import pudl.logging_helpers
@@ -62,51 +61,3 @@ def no_null_rows(
         )
 
     return df
-
-
-def weighted_quantile(data: pd.Series, weights: pd.Series, quantile: float) -> float:
-    """Calculate the weighted quantile of a Series or DataFrame column.
-
-    This function allows us to take two columns from a :class:`pandas.DataFrame` one of
-    which contains an observed value (data) like heat content per unit of fuel, and the
-    other of which (weights) contains a quantity like quantity of fuel delivered which
-    should be used to scale the importance of the observed value in an overall
-    distribution, and calculate the values that the scaled distribution will have at
-    various quantiles.
-
-    The weighted quantile is the smallest value in the data for which at least a fraction
-    ``quantile`` of the total weight is at or below that value. This means the result is
-    always a value which appears in the data. Records with null or infinite data or
-    weights are ignored, as are records whose weights aren't positive.
-
-    This needs to stay consistent with the ``weighted_quantile`` dbt macro in
-    ``dbt/macros/weighted_quantile.sql``, which is what our data validation tests use.
-
-    Args:
-        data: A series containing numeric data.
-        weights: Weights to use in scaling the data. Must have the same length as data.
-        quantile: A number between 0 and 1, representing the quantile at which we want
-            to find the value of the weighted data.
-
-    Returns:
-        The value in the weighted data corresponding to the given quantile. If there are
-        no values in the data, return :mod:`numpy.nan`.
-    """
-    if (quantile < 0) or (quantile > 1):
-        raise ValueError("quantile must have a value between 0 and 1.")
-    if len(data) != len(weights):
-        raise ValueError("data and weights must have the same length")
-    df = (
-        pd.DataFrame({"data": data, "weights": weights})
-        .replace([np.inf, -np.inf], np.nan)
-        .dropna()
-        .query("weights > 0")
-        .sort_values(by="data")
-    )
-    if df.empty:
-        return np.nan
-
-    cumulative_weight = df["weights"].to_numpy(dtype=float).cumsum()
-    idx = np.searchsorted(cumulative_weight, quantile * cumulative_weight[-1])
-    # Floating point error can put the threshold just beyond the last record.
-    return float(df["data"].iloc[min(idx, len(df) - 1)])
