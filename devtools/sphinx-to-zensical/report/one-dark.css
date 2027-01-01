@@ -20,12 +20,11 @@
 }
 :root {
   --marimo-heading-font: "PT Sans", sans-serif;
-  /* What a difference means, in the same colors as the charts. Marimo includes Tailwind, whose
-     class names (like "fixed") would also apply here, so ours start with "is-". */
-  --worse: #d9662a;
-  --better: #6d9e4d;
-  --edited: #3b8fd9;
-  --form: #6f7888;
+  /* What a difference means. Marimo includes Tailwind, whose class names (like "fixed")
+     would also apply here, so ours start with "is-". */
+  --worse: #e0703a;
+  --better: #4a9ae0;  /* Orange and blue also differ to color-blind readers */
+  --form: #a3abb9;  /* Neither: what we edited, and what's only shown differently */
 }
 .markdown { overflow-wrap: anywhere; }
 .markdown h2 {
@@ -34,6 +33,26 @@
   border-bottom: 1px solid var(--border);
 }
 .markdown a { color: var(--primary); }
+
+/* Charts */
+.units h2 { margin: 0 0 6px; color: var(--accent-foreground); font: 600 24px/1.3 "PT Sans", sans-serif; }
+.units h3 { margin: 22px 0 10px; color: var(--accent-foreground); font: 600 16px/1.3 "PT Sans", sans-serif; }
+.units > p { max-width: 75ch; margin: 0 0 14px; color: var(--muted-foreground); }
+.units svg { display: block; max-width: 100%; }
+.units .is-same { fill: #353c48; background: #353c48; }
+.units .is-worse { fill: var(--worse); background: var(--worse); }
+.units .is-better { fill: var(--better); background: var(--better); }
+.units .is-edited { fill: var(--form); background: var(--form); }
+.units .is-form { fill: var(--form); background: var(--form); }
+.units rect:hover { stroke: #fff; stroke-width: 1.5; }
+.units i { display: inline-block; width: 11px; height: 11px; margin-right: 7px; border-radius: 2px; }
+.units .legend { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 14px; }
+.units .blocks { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px 24px; }
+.units figure { margin: 0; }
+.units figcaption { margin-bottom: 6px; color: var(--muted-foreground); font-size: 14px; white-space: nowrap; }
+.units figcaption b { color: var(--foreground); }
+.units .row { display: grid; grid-template-columns: 250px auto 1fr; gap: 14px; align-items: center; margin: 7px 0; font-size: 14px; }
+.units .bar { height: 14px; border-radius: 2px; background: var(--foreground); }
 
 /* Headline numbers */
 .tiles {
@@ -82,7 +101,7 @@
 .report .body > p { margin: 6px 0; }
 .report .is-worse { border-left-color: var(--worse); }
 .report .is-better { border-left-color: var(--better); }
-.report .is-edited { border-left-color: var(--edited); }
+.report .is-edited { border-left-color: var(--form); }
 .report .is-form { border-left-color: var(--form); }
 
 .tag {
@@ -96,7 +115,6 @@
 }
 .tag.is-worse { --tag: var(--worse); }
 .tag.is-better { --tag: var(--better); }
-.tag.is-edited { --tag: var(--edited); }
 
 /* Old and new text side by side */
 .report .diff {

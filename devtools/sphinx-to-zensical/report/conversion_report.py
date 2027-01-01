@@ -22,9 +22,8 @@ def imports():
     from collections import Counter, defaultdict
 
     import marimo as mo
-    import plotly.graph_objects as go
 
-    return Counter, defaultdict, go, html, json, mo, re, tomllib
+    return Counter, defaultdict, html, json, mo, re, tomllib
 
 
 @app.cell(hide_code=True)
@@ -38,10 +37,10 @@ def load_data(json, mo, tomllib):
 @app.cell(hide_code=True)
 def define_causes():
     KINDS = {
-        "worse": ("Worse in the new site", "#d9662a"),
-        "better": ("Better in the new site", "#6d9e4d"),
-        "edited": ("We changed the content", "#3b8fd9"),
-        "form": ("Same content, shown differently", "#6f7888"),
+        "worse": "Worse in the new site",
+        "better": "Better in the new site",
+        "edited": "We changed the content",
+        "form": "Same content, shown differently",
     }
     # Kind, name and explanation of each cause that prepare_data.py assigns.
     CAUSES = {
@@ -69,7 +68,7 @@ def define_causes():
 
 
 @app.cell(hide_code=True)
-def count_differences(Counter, data, defaultdict):
+def count_differences(CAUSES, Counter, KINDS, data, defaultdict):
     def section(page):
         for prefix, name in (
             ("autoapi/", "Python API"),
@@ -94,29 +93,26 @@ def count_differences(Counter, data, defaultdict):
     for _page, _objects in data["compared"].items():
         compared[section(_page)] += _objects if _page.startswith("autoapi/") else 1
     differing = Counter(section(page) for page, _ in item_causes)
-    return affected, compared, differing, item_causes, section
+
+    # Each page or docstring counts once in the charts, under the first kind that applies.
+    def main_cause(causes):
+        return min(
+            causes, key=lambda c: (list(KINDS).index(CAUSES[c][0]), -affected[c])
+        )
+
+    main_causes = {k: main_cause(causes) for k, causes in item_causes.items() if causes}
+    return affected, compared, differing, item_causes, main_causes, section
 
 
 @app.cell(hide_code=True)
-def title(compared, data, differing, mo):
-    _pages = sum(n for s, n in compared.items() if s != "Python API")
-    _same_pages = _pages - sum(n for s, n in differing.items() if s != "Python API")
-    _objects = compared["Python API"]
-    _same = _objects - differing["Python API"]
+def title(CAUSES, Counter, data, main_causes, mo):
+    _by_kind = Counter(CAUSES[c][0] for c in main_causes.values())
+    _lost = len([p for p in data["missing_pages"] if "_version" not in p])
     _tiles = [
-        ("42 s", "to build the whole site, down from 3 min 14 s"),
-        (
-            f"{len([p for p in data['missing_pages'] if '_version' not in p])}",
-            f"pages of content lost, out of {len(data['compared'])}",
-        ),
-        (
-            f"{_same / _objects:.0%}",
-            f"of {_objects:,} Python docstrings and their links are identical",
-        ),
-        (
-            f"{_same_pages} of {_pages}",
-            "other pages are identical. We've explained the differences in the rest.",
-        ),
+        (_lost, f"pages of content lost, out of {len(data['compared'])}"),
+        (_by_kind["worse"], "pages or docstrings got worse, all because of links"),
+        (_by_kind["better"], "pages or docstrings got better"),
+        ("42 s", "to build the whole site, instead of 3 min 14 s"),
     ]
     mo.vstack(
         [
@@ -145,189 +141,153 @@ def title(compared, data, differing, mo):
 
 
 @app.cell(hide_code=True)
-def chart_style(go):
-    def bar_chart(traces, height, **layout):
-        figure = go.Figure(traces)
-        figure.update_layout(
-            template="plotly_dark",
-            barmode="stack",
-            bargap=0.45,
-            height=height,
-            margin={"l": 8, "r": 24, "t": 40, "b": 8},
-            paper_bgcolor="#181b20",
-            plot_bgcolor="#181b20",
-            font={"family": "PT Sans, sans-serif", "size": 14, "color": "#c5cbd6"},
-            hoverlabel={
-                "bgcolor": "#282c34",
-                "bordercolor": "#3b424e",
-                "font": {"color": "#eceff4"},
-            },
-            legend={
-                "orientation": "h",
-                "x": 0,
-                "y": 1.02,
-                "yanchor": "bottom",
-                "traceorder": "normal",
-            },
-            dragmode=False,
+def chart_style(html):
+    def squares(items, per_row, label, pitch=9, height=7):
+        """Draw one mark for each (CSS class, tooltip). Items without a tooltip share a path."""
+        width = pitch - 2
+        plain, marks = [], []
+        for n, (css, tip) in enumerate(items):
+            x, y = n % per_row * pitch, n // per_row * (height + 2)
+            if tip:
+                marks.append(
+                    f'<rect class="{css}" x="{x}" y="{y}" width="{width}" height="{height}" rx="1"><title>{html.escape(tip)}</title></rect>'
+                )
+            else:
+                plain.append(f"M{x} {y}h{width}v{height}h-{width}z")
+        w = min(len(items), per_row) * pitch - 2
+        h = -(-len(items) // per_row) * (height + 2) - 2
+        return (
+            f'<svg role="img" aria-label="{html.escape(label)}" width="{w}" height="{h}" viewBox="0 0 {w} {h}">'
+            f'<path class="is-same" d="{"".join(plain)}"/>{"".join(marks)}</svg>'
         )
-        figure.update_xaxes(gridcolor="#282c34", zeroline=False, fixedrange=True)
-        figure.update_yaxes(
-            automargin=True,
-            ticks="outside",
-            ticklen=8,
-            tickcolor="#181b20",
-            fixedrange=True,
-        )
-        figure.update_layout(**layout)
-        return figure
 
-    BLANK = {"config": {"displayModeBar": False}}
-    return BLANK, bar_chart
+    return (squares,)
 
 
 @app.cell(hide_code=True)
-def build_time_chart(BLANK, bar_chart, go, mo):
-    _chart = bar_chart(
-        go.Bar(
-            y=["Zensical", "Sphinx"],
-            x=[42, 194],
-            orientation="h",
-            width=0.5,
-            marker={"color": ["#3b8fd9", "#6f7888"], "cornerradius": 4},
-            text=["42 s", "3 min 14 s"],
-            textposition="outside",
-            cliponaxis=False,
-            hovertemplate="%{y}: %{x} seconds<extra></extra>",
-        ),
-        height=170,
-        margin={"l": 8, "r": 90, "t": 8, "b": 8},
-        xaxis={"title": "seconds", "gridcolor": "#282c34", "fixedrange": True},
-    )
-    mo.vstack(
-        [
-            mo.md(
-                """
-                ## At a glance
+def whole_site_chart(
+    CAUSES,
+    Counter,
+    KINDS,
+    compared,
+    data,
+    defaultdict,
+    html,
+    main_causes,
+    mo,
+    section,
+    squares,
+):
+    # Names of everything that differs, by the block that it's drawn in.
+    def _block(page):
+        if not page.startswith("autoapi/"):
+            return section(page)
+        package = ".".join(page.removeprefix("autoapi/").split("/")[:2])
+        return package.removesuffix(".index.html")
 
-                ### Time to build the site
+    _sizes = Counter()
+    for _page, _objects in data["compared"].items():
+        _sizes[_block(_page)] += _objects if _page.startswith("autoapi/") else 1
+    _marks = defaultdict(list)
+    for (_page, _name), _cause in main_causes.items():
+        _marks[_block(_page)].append((_cause, _name or _page))
 
-                Both builds include the API reference, and were measured once on the same laptop on December 26.
-                While writing, an edited page now appears in the browser after about 3 seconds. We had no live
-                preview before.
-                """
-            ),
-            mo.ui.plotly(_chart, **BLANK),
+    _kinds = list(KINDS)
+
+    def _draw(block):
+        marks = sorted(_marks[block], key=lambda m: (_kinds.index(CAUSES[m[0]][0]), m))
+        items = [
+            (f"is-{CAUSES[c][0]}", f"{name}: {CAUSES[c][1].lower()}")
+            for c, name in marks
         ]
+        size = _sizes[block]
+        same = (size - len(items)) / size
+        items += [("is-same", "")] * (size - len(items))
+        per_row = max(10, round((size * 1.7) ** 0.5))
+        label = f"{block}: {same:.0%} of {size} are identical"
+        return f"<figure><figcaption><b>{html.escape(block)}</b> {size:,}</figcaption>{squares(items, per_row, label)}</figure>"
+
+    _pages = [b for b in _sizes if not b.startswith("pudl")]
+    _code = [b for b, _ in _sizes.most_common() if b.startswith("pudl")]
+    _total = sum(compared.values())
+    _by_kind = Counter(CAUSES[c][0] for c in main_causes.values())
+    _busiest, _n = Counter(
+        _block(k[0]) for k, c in main_causes.items() if CAUSES[c][0] == "better"
+    ).most_common(1)[0]
+    _legend = "".join(
+        f'<span><i class="is-{k}"></i>{label} <b>{n:,}</b></span>'
+        for k, label, n in (
+            ("same", "Identical", _total - len(main_causes)),
+            ("worse", "Worse", _by_kind["worse"]),
+            ("better", "Better", _by_kind["better"]),
+            ("form", "Just different", _by_kind["edited"] + _by_kind["form"]),
+        )
     )
-
-
-@app.cell(hide_code=True)
-def sections_chart(BLANK, bar_chart, compared, differing, go, mo):
-    _names = sorted(compared, key=lambda s: differing[s] / compared[s])
-    _same = [compared[s] - differing[s] for s in _names]
-    _differ = [differing[s] for s in _names]
-    _unit = ["docstrings" if s == "Python API" else "pages" for s in _names]
-    _gap = {"line": {"color": "#181b20", "width": 2}}
-    _chart = bar_chart(
-        [
-            go.Bar(
-                name=name,
-                y=_names,
-                x=[100 * v / compared[s] for v, s in zip(values, _names, strict=True)],
-                customdata=list(
-                    zip(values, [compared[s] for s in _names], _unit, strict=True)
-                ),
-                orientation="h",
-                marker={"color": color, **_gap},
-                text=[
-                    f"{v:,} {u}" if 100 * v / compared[s] > 18 else ""
-                    for v, s, u in zip(values, _names, _unit, strict=True)
-                ],
-                textposition="inside",
-                insidetextanchor="middle",
-                textfont={"color": "#ffffff"},
-                hovertemplate="%{y}<br>%{customdata[0]:,} of %{customdata[1]:,} %{customdata[2]} (%{x:.0f}%)<extra>"
-                + name
-                + "</extra>",
-            )
-            for name, values, color in (
-                ("Identical", _same, "#4b5464"),
-                ("Different", _differ, "#3b8fd9"),
-            )
-        ],
-        height=290,
-        xaxis={
-            "ticksuffix": "%",
-            "range": [0, 100],
-            "gridcolor": "#282c34",
-            "fixedrange": True,
-        },
-    )
-    mo.vstack(
-        [
-            mo.md(
-                """
-                ### How much of the site is the same
-
-                A page or docstring only counts as identical if all of its words, punctuation, code, tables,
-                images and links are. One changed comma makes it different.
-                """
-            ),
-            mo.ui.plotly(_chart, **BLANK),
-        ]
+    mo.Html(
+        f"""
+        <div class="units">
+        <h2>{1 - len(main_causes) / _total:.0%} of the docs came through without a single change</h2>
+        <p>Each square is one of {_total - compared["Python API"]} pages, or one of {compared["Python API"]:,} docstrings. Point at a colored square to see its name and what differs.
+        Of the {_by_kind["better"]} that got better, {_n} are in <code>{_busiest}</code>.</p>
+        <div class="legend">{_legend}</div>
+        <h3>Pages</h3><div class="blocks">{"".join(map(_draw, _pages))}</div>
+        <h3>Docstrings, by package</h3><div class="blocks">{"".join(map(_draw, _code))}</div>
+        </div>
+        """
     )
 
 
 @app.cell(hide_code=True)
-def causes_chart(BLANK, CAUSES, KINDS, affected, bar_chart, go, mo):
-    _order = [
-        c
-        for k in KINDS
-        for c in sorted(
-            (c for c in CAUSES if CAUSES[c][0] == k), key=lambda c: -affected[c]
-        )
-    ]
-    _chart = bar_chart(
-        [
-            go.Bar(
-                name=label,
-                y=[CAUSES[c][1] for c in _order if CAUSES[c][0] == kind],
-                x=[affected[c] for c in _order if CAUSES[c][0] == kind],
-                orientation="h",
-                marker={"color": color, "cornerradius": 4},
-                text=[affected[c] for c in _order if CAUSES[c][0] == kind],
-                textposition="outside",
-                cliponaxis=False,
-                hovertemplate="%{y}<br>%{x} pages or docstrings<extra></extra>",
-            )
-            for kind, (label, color) in KINDS.items()
-        ],
-        height=620,
-        yaxis={
-            "categoryorder": "array",
-            "categoryarray": [CAUSES[c][1] for c in reversed(_order)],
-            "automargin": True,
-            "fixedrange": True,
-        },
-        xaxis={
-            "gridcolor": "#282c34",
-            "fixedrange": True,
-        },
-    )
-    mo.vstack(
-        [
-            mo.md(
-                """
-                ### Why the rest is different
+def causes_chart(CAUSES, Counter, KINDS, html, main_causes, mo, squares):
+    _counts = Counter(main_causes.values())
+    _by_kind = Counter(CAUSES[c][0] for c in main_causes.values())
+    _names = {}
+    for (_page, _name), _cause in sorted(main_causes.items()):
+        _names.setdefault(_cause, []).append(_name or _page)
 
-                Many pages differ for more than one reason, so these add up to more than the number of pages.
-                Only the first group is something readers lose.
-                Open the causes further down for explanations and examples.
-                """
-            ),
-            mo.ui.plotly(_chart, **BLANK),
-        ]
+    # Every row has the same scale, and never wraps, so that lengths can be compared.
+    def _row(cause, kind):
+        n, name = _counts[cause], CAUSES[cause][1]
+        marks = [(f"is-{kind}", item) for item in _names[cause]]
+        bar = squares(marks, n, f"{name}: {n}", pitch=5, height=12)
+        return f'<div class="row"><span>{html.escape(name)}</span>{bar}<b>{n}</b></div>'
+
+    _body = ""
+    for _kind, _label in KINDS.items():
+        _rows = "".join(
+            _row(c, _kind) for c, _ in _counts.most_common() if CAUSES[c][0] == _kind
+        )
+        _body += f'<section><h3><i class="is-{_kind}"></i>{_label} <b>{_by_kind[_kind]}</b></h3>{_rows}</section>'
+    mo.Html(
+        f"""
+        <div class="units">
+        <h2>Of the {len(main_causes)} that differ, {_by_kind["worse"]} got worse, and {_by_kind["better"]} got better</h2>
+        <p>The same marks as above, sorted by why they differ. Each is counted once: as worse if any part of it is, or else as better if any part of it is.
+        What counts as better or worse is our own judgment. There are examples of each cause below.</p>
+        {_body}
+        </div>
+        """
+    )
+
+
+@app.cell(hide_code=True)
+def build_time_chart(mo):
+    _rows = "".join(
+        f'<div class="row"><span>{name}</span><div class="bar" style="width: {seconds / 194 * 600:.0f}px"></div><b>{label}</b></div>'
+        for name, seconds, label in (
+            ("Sphinx", 194, "3 min 14 s"),
+            ("Zensical", 42, "42 s"),
+        )
+    )
+    mo.Html(
+        f"""
+        <div class="units">
+        <h2>The site builds in less than a quarter of the time</h2>
+        <p>Both builds include the API reference, and were measured once, on the same laptop, on December 26.
+        While writing, an edited page now appears in the browser after about 3 seconds. We had no live preview before.</p>
+        <section>{_rows}</section>
+        </div>
+        """
     )
 
 
@@ -378,7 +338,7 @@ def diff_markup(CAUSES, KINDS, html, re):
 
     def tag(cause):
         kind, name, _ = CAUSES[cause]
-        return f'<span class="tag is-{kind}" title="{KINDS[kind][0]}">{name}</span>'
+        return f'<span class="tag is-{kind}" title="{KINDS[kind]}">{name}</span>'
 
     def details(label, note, body, css="", tags=()):
         return (
@@ -448,7 +408,7 @@ def differences_by_cause(
         )
 
     _parts = []
-    for _kind, (_label, _) in KINDS.items():
+    for _kind, _label in KINDS.items():
         _causes = sorted(
             (c for c in CAUSES if CAUSES[c][0] == _kind and affected[c]),
             key=lambda c: -affected[c],
@@ -636,11 +596,10 @@ def every_difference(
 @app.cell(hide_code=True)
 def whats_left(code, details, follow_ups, mo):
     _stages = {
-        "merge": ("Before merging", "is-edited", ""),
-        "decide": ("Questions for the team", "is-worse", ""),
+        "merge": ("Before merging", ""),
+        "decide": ("Questions for the team", ""),
         "later": (
             "Technical debt",
-            "is-form",
             "None of these block the merge. Each could become an issue.",
         ),
     }
@@ -649,7 +608,7 @@ def whats_left(code, details, follow_ups, mo):
             "## What's left to do\n\nOpen an item to see why it matters, and when it would be done."
         )
     ]
-    for _stage, (_label, _css, _note) in _stages.items():
+    for _stage, (_label, _note) in _stages.items():
         _items = [i for i in follow_ups if i["stage"] == _stage]
         _parts.append(mo.md(f"### {_label} ({len(_items)})\n\n{_note}"))
         _parts.append(
@@ -660,7 +619,6 @@ def whats_left(code, details, follow_ups, mo):
                         code(i["title"]),
                         "",
                         f"<p>{code(i['why'])}</p><p><b>Done when:</b> {code(i['done'])}</p>",
-                        _css,
                     )
                     for i in _items
                 )
@@ -688,6 +646,21 @@ def method(mo):
 
     **The causes** are assigned by rules, based on the words that differ. They were checked by reading examples,
     so a few differences may be in the wrong group.
+
+    **Ideas for the charts** came from these projects:
+
+    - [Homeland Security presence in Minnesota](https://www.startribune.com/how-ice-numbers-compare-to-twin-cities-largest-police-forces/601562617?utm_source=gift),
+      Minnesota Star Tribune ([found here](https://www.dataviz-inspiration.com/pie)): one mark for each real thing.
+    - [How Apple's supply chain evolves](https://www.cw.com.tw/graphics/how-apples-supply-chain-evolves/),
+      CommonWealth Magazine ([found here](https://www.dataviz-inspiration.com/circularPacking)): a few highlights on gray, in groups.
+    - [The Disappearing Days of Silence](https://public.tableau.com/app/profile/mariia.pushakrova/viz/TheDisappearingDaysofSilence/Dashboard),
+      Mariia Pushkarova ([found here](https://www.dataviz-inspiration.com/heatmap)): many small grids, side by side.
+    - [More Texas students complete journey through college](https://www.texastribune.org/2025/12/18/texas-college-completion-income-gap/),
+      Texas Tribune ([found here](https://www.dataviz-inspiration.com/sankey)): the same marks, sorted again by outcome.
+    - [Shareholder Report](https://www.visualcinnamon.com/portfolio/adyen-report-2019/),
+      Nadieh Bremer ([found here](https://www.dataviz-inspiration.com)): grids in order of size, each with its count.
+
+    References found via [dataviz-inspiration.com](https://www.dataviz-inspiration.com) (Yan Holtz, CC BY 4.0).
 
     To update the report, run `build.sh`, next to this notebook. What's left to do is listed in `follow_ups.toml`.
     """)
