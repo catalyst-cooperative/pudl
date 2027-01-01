@@ -59,9 +59,15 @@ done = "The contributor has an address that works, or none."
 [[item]]
 stage = "later"
 title = "Fix docstring links that resolve to the wrong place"
-why = """This is the only thing we know of that got worse for readers: 28 links go to the wrong object, and 16 became plain code. \
+why = """This is the main thing that got worse for readers: 28 links go to the wrong object, and 16 became plain code. \
 With `scoped_crossrefs`, Zensical looks up a name near the docstring first, so a table name can lead to the Python function that makes the table, and `dagster.IOManager` is looked for in `pudl.dagster`."""
 done = "`scoped_crossrefs` is off, and the conversion writes the full name of every Python object it links to. In a test without it, 23 of the 28 links went to the right place again. The other 5 need full names, and so do 316 short names that work today."
+
+[[item]]
+stage = "later"
+title = "Restore the old addresses of six headings"
+why = "Links from elsewhere to these headings open the right page, but don't scroll to them. Three are on the pages for PUDL citations, Census PEP and SEC 10-K. The other three are sponsor levels on the home page, which come from `README.md`, where GitHub would show a heading's ID as text."
+done = "The first three headings have their old IDs. For the sponsor levels, we've decided whether anyone links to them."
 
 [[item]]
 stage = "later"
