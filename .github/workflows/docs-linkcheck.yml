@@ -36,14 +36,14 @@ jobs:
       - name: Make input, output and dagster dirs
         run: mkdir -p ${{ env.PUDL_OUTPUT }} ${{ env.PUDL_INPUT }} ${{ env.DAGSTER_HOME }}
 
-      - name: Check documentation links with Sphinx
+      - name: Check documentation links
         run: |
-          pixi run docs-linkcheck
+          pixi run docs-linkcheck --output linkcheck.md --format markdown
 
       - name: Upload linkcheck report
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: docs-linkcheck-report
-          path: docs/_build/linkcheck/output.txt
+          path: linkcheck.md
           if-no-files-found: warn

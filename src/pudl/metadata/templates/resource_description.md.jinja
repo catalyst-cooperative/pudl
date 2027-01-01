@@ -1,32 +1,25 @@
-{{ descriptions.summary.description|safe }}
+{{ descriptions.summary.description }}
 
 {% if descriptions.availability.type == "True" %}
-Most-recent data:
-{{ descriptions.availability.description|safe|indent(2, first=true) }}
+**Most-recent data:** {{ descriptions.availability.description }}
+
 {% endif %}
+**Processing:** {{ descriptions.layer.description }}
 
-Processing:
-{{ descriptions.layer.description|safe|indent(2, first=true) }}
+**Source:** {{ descriptions.source.description }}
 
-Source:
-{{ descriptions.source.description|safe|indent(2, first=true) }}
+**Primary key:** {{ descriptions.primary_key.description }}
+{% if descriptions.usage_warnings %}
 
-Primary key:
-{{ descriptions.primary_key.description|safe|indent(2, first=true) }}
-
-{% if descriptions.usage_warnings|length > 0 %}
-Usage Warnings
-^^^^^^^^^^^^^^
+### Usage Warnings
 
 {% for uw in descriptions.usage_warnings %}
-* {{ uw.description|safe }}
+- {{ uw.description }}
 {% endfor %}
 {% endif %}
-
 {% if descriptions.details.type == "True" %}
 
-Additional Details
-^^^^^^^^^^^^^^^^^^
+### Additional Details
 
-{{ descriptions.details.description|safe|indent(2, first=true) }}
+{{ descriptions.details.description }}
 {% endif %}

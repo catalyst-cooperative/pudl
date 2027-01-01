@@ -1,47 +1,150 @@
-.wy-table-responsive table td {
-    white-space: normal;
+/* The tables at the top of the data source pages have no header row. */
+.md-typeset table:not([class]) th:empty {
+  display: none;
 }
 
-html[data-theme="light"] {
-
-    color-announcement-background: yellow;
-    color-announcement-text: red;
+/* Long table and module names have to fit in the narrow navigation columns. */
+.md-nav__link .md-ellipsis,
+.md-nav__link .md-ellipsis .md-typeset {
+  overflow-wrap: anywhere;
+}
+.md-typeset h2 {
+  overflow-wrap: anywhere;
 }
 
-html[data-theme="dark"] {
-
-    color-announcement-background: yellow;
-    color-announcement-text: red;
+/* In the data dictionary, only list the tables on the right, since every table has the
+same subsections. The theme turns these links into absolute URLs in the browser. */
+.md-nav--secondary:has([href$="#access-methods"]) .md-nav__item .md-nav {
+  display: none;
 }
 
-.bd-sidebar-primary {
-    max-width: 300px;
+/* Colors: the warm purples of Firefox, https://protocol.mozilla.org/docs/fundamentals/color
+The header is dark enough for white text in both modes, and links have a contrast of at
+least 4.5:1 with the page. */
+:root {
+  --pudl-header: #722291;
+  --md-primary-fg-color: #952bb9;
+  --md-primary-fg-color--light: #b833e1;
+  --md-primary-fg-color--dark: #722291;
+  --md-primary-bg-color: #fff;
+  --md-accent-fg-color: #b833e1;
+  --md-accent-fg-color--transparent: #b833e11a;
+}
+[data-md-color-scheme="default"] {
+  --md-typeset-a-color: #952bb9;
+}
+[data-md-color-scheme="slate"] {
+  --pudl-header: #4e1a69;
+  --md-primary-fg-color: #e39bf5;
+  --md-accent-fg-color: #f770ff;
+  --md-accent-fg-color--transparent: #f770ff1a;
+  --md-typeset-a-color: #e39bf5;
+}
+.md-header,
+.md-tabs {
+  color: #fff;
+  background-color: var(--pudl-header);
+}
+.md-tabs__item--active {
+  border-bottom-color: #fff;
+}
+.md-tabs__link {
+  opacity: 0.85;
+}
+.md-header .md-search__button {
+  color: #fff;
+  background-color: #ffffff26;
+}
+.md-header .md-search__button:hover {
+  background-color: #ffffff40;
+}
+.md-header .md-search__button::before {
+  background-color: #fff;
+}
+.md-header .md-search__button::after {
+  background-color: #ffffff26;
 }
 
-.page-toc li, #pudl-data-dictionary h2 {
-    overflow-wrap: break-word;
-    width: 100%;
+/* Social links at the top right. On narrow screens they're in the navigation drawer. */
+.md-header__source {
+  width: auto;
 }
-
-#pudl-data-dictionary dl {
-  display: grid;
-  grid-gap: 4px 16px;
-  grid-template-columns: max-content;
-}
-#pudl-data-dictionary dt {
-  font-weight: bold;
-  text-align: right;
-}
-#pudl-data-dictionary dd {
+.md-header .md-social {
+  display: flex;
+  align-items: center;
+  height: 2.4rem;
+  padding: 0;
   margin: 0;
-  grid-column-start: 2;
-}
-#pudl-data-dictionary dd p {
-  margin: 0; padding: 0;
 }
 
-/* Remove the gap between the two adjacent toctrees on data.rst. */
-.toctree-wrapper ul {
-    margin-top: 0;
-    margin-bottom: 0;
+.md-header .md-social__link {
+  display: grid;
+  place-items: center;
+}
+
+/* The version menu, from version-switcher.js. */
+.md-version__current {
+  top: -0.05rem;
+  padding: 0 0.5rem;
+  font-size: 0.65rem;
+  line-height: 1.3rem;
+  background-color: #ffffff26;
+  border: 0.05rem solid #ffffff80;
+  border-radius: 0.4rem;
+}
+.md-version__current:hover {
+  background-color: #ffffff40;
+}
+.md-version__list {
+  top: 1.9rem;
+}
+
+/* Mermaid diagrams that open full screen, from diagram-zoom.js. */
+.diagram__open,
+.diagram-zoom__toolbar button {
+  padding: 0.2rem 0.6rem;
+  font-size: 0.65rem;
+  color: #fff;
+  cursor: pointer;
+  background-color: var(--pudl-header);
+  border-radius: 0.2rem;
+}
+.diagram__open {
+  display: block;
+  margin-left: auto;
+}
+.diagram-zoom {
+  width: 96vw;
+  max-width: none;
+  height: 94vh;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  color: var(--md-default-fg-color);
+  background-color: var(--md-default-bg-color);
+  border: 0;
+  border-radius: 0.4rem;
+}
+.diagram-zoom::backdrop {
+  background-color: #000a;
+}
+.diagram-zoom__toolbar {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
+  display: flex;
+  gap: 0.3rem;
+}
+.diagram-zoom__canvas {
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.diagram-zoom__canvas:active {
+  cursor: grabbing;
+}
+.diagram-zoom .mermaid {
+  margin: 0;
+  transform-origin: 0 0;
 }

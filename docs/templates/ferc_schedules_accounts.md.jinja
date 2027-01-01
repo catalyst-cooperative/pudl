@@ -1,31 +1,26 @@
-.. _ferc{{ form }}-schedules-accounts:
-
-===============================================================================
-{{ title }}
-===============================================================================
+# {{ title }} { #ferc{{ form }}-schedules-accounts }
 
 This page lists the schedules{% if charts %} and chart of accounts{% endif %} of FERC
 Form {{ form }}, and where the data for each is found in the raw data. It is generated
-from the compiled ``ferc{{ form }}_schedules.json``
-{%- if charts %} and ``ferc{{ form }}_accounts.json``{% endif %} files when the
-documentation is built. See :ref:`access-ferc-metadata` to download them, and
-:doc:`/data_sources/ferc{{ form }}` for more about the form.
+from the compiled `ferc{{ form }}_schedules.json`
+{%- if charts %} and `ferc{{ form }}_accounts.json`{% endif %} files when the
+documentation is built. See
+[FERC charts of accounts and schedule indexes](../data_access.md#access-ferc-metadata) to
+download them, and [{{ form_title }}](../data_sources/ferc{{ form }}.md) for more about
+the form.
 
 Every schedule{% if charts %} and account{% endif %} has its own link target, so it
-can be linked to directly. The anchors are ``#ferc{{ form }}-schedule-<page>``
-{%- if charts %} and ``#ferc{{ form }}-account-<account>``{% endif %}, with any dots or
+can be linked to directly. The anchors are `#ferc{{ form }}-schedule-<page>`
+{%- if charts %} and `#ferc{{ form }}-account-<account>`{% endif %}, with any dots or
 underscores in the number written as hyphens.
 
-.. _ferc{{ form }}-schedules:
-
-Schedules
----------
+## Schedules { #ferc{{ form }}-schedules }
 
 {% if form == "714" %}
 The form names its schedules by part and number.
 {% elif form == "60" %}
 The form names most of its schedules with Roman numerals, which are described on
-:doc:`/data_sources/ferc60`.
+[{{ form_title }}](../data_sources/ferc60.md).
 {% else %}
 Schedules are identified by the page number of the blank form on which they begin, as
 in the form's own list of schedules.
@@ -35,92 +30,56 @@ The form has {{ schedule_count - dropped_count }} schedules.
 Also listed are {{ dropped_count }} schedules that FERC has dropped, since the older raw
 data has them. FERC has reused some of their names and pages. The link target of a
 dropped schedule ends with the final year FERC required it, as in
-``#ferc{{ form }}-schedule-<page>-<year>``.
+`#ferc{{ form }}-schedule-<page>-<year>`.
 {% endif %}
 
 {% for s in schedules %}
-.. _{{ s.label }}:
-
-{{ s.heading }}
+### {{ s.heading }} { #{{ s.anchor }} }
 
 {{ s.description }}
 
 {% if s.page %}
-:Page: {{ s.page }}
+**Page:** {{ s.page }}
+
 {% endif %}
 {% if s.pudl_tables %}
-:PUDL tables:
-   {{ s.pudl_tables | indent(3) }}
+**PUDL tables:** {{ s.pudl_tables }}
+
 {% endif %}
 {% if s.derived_pudl_tables %}
-:PUDL tables combining other schedules:
-   {{ s.derived_pudl_tables | indent(3) }}
+**PUDL tables combining other schedules:** {{ s.derived_pudl_tables }}
+
 {% endif %}
+{% if s.raw_references %}
+??? note "Raw tables and accounts"
 
-{% if s.xbrl_tables or s.dbf_tables or s.accounts or s.other_form_accounts %}
-.. dropdown:: Raw tables and accounts
-   :animate: fade-in
+{% for label, references in s.raw_references.items() %}
+    **{{ label }}:** {{ references }}
 
-   {% if s.xbrl_tables %}
-   :Raw XBRL tables:
-      {{ s.xbrl_tables | indent(6) }}
-
-   {% endif %}
-   {% if s.dbf_tables %}
-   :Raw DBF tables:
-      {{ s.dbf_tables | indent(6) }}
-
-   {% endif %}
-   {% if s.accounts %}
-   :Accounts:
-      {{ s.accounts | indent(6) }}
-
-   {% endif %}
-   {% for label, refs in s.other_form_accounts.items() %}
-   :{{ label }}:
-      {{ refs | indent(6) }}
-
-   {% endfor %}
+{% endfor %}
 {% endif %}
 {% endfor %}
 {% if charts %}
-.. _ferc{{ form }}-accounts:
-
-Chart of accounts
------------------
+## Chart of accounts { #ferc{{ form }}-accounts }
 
 The chart has {{ account_count }} accounts, in the order of the regulation.
 Accounts the regulation implies but doesn't list on their own are included so that
 every sub-account has a parent.
 
 {% for chart in charts %}
-{{ chart.heading }}
+### {{ chart.title }}
 
 {% if chart.cite %}
 Defined in {{ chart.cite }}.
 
 {% endif %}
-.. dropdown:: Show the {{ chart.count }} accounts
-   :animate: fade-in
+??? note "Show the {{ chart.count }} accounts"
 
-   .. list-table::
-      :header-rows: 1
-      :widths: 10 35 20 20 15
-
-      * - Account
-        - Description
-        - Section
-        - Group
-        - Details
-      {% for row in chart.rows %}
-      * - .. _{{ row.label }}:
-
-          {{ row.account }}
-        - {{ row.description }}
-        - {{ row.section }}
-        - {{ row.group }}
-        - {{ row.details }}
-      {% endfor %}
+    | Account | Description | Section | Group | Details |
+    | --- | --- | --- | --- | --- |
+{% for row in chart.rows %}
+    | <a id="{{ row.anchor }}"></a>{{ row.account }} | {{ row.description }} | {{ row.section }} | {{ row.group }} | {{ row.details }} |
+{% endfor %}
 
 {% endfor %}
 {% endif %}

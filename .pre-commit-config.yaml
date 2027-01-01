@@ -4,9 +4,6 @@ repos:
   - repo: https://github.com/pre-commit/pygrep-hooks
     rev: v1.10.0
     hooks:
-      - id: rst-backticks # Find single rather than double backticks
-      - id: rst-directive-colons # Missing double-colons after directives
-      - id: rst-inline-touching-normal # Inline code should never touch normal text
       - id: python-use-type-annotations # Use annotations not old-style type comments
       - id: python-check-blanket-noqa # Require noqa comments to specify an error code.
       - id: python-check-blanket-type-ignore # Require type: ignore to specify a code.
@@ -51,6 +48,16 @@ repos:
       - id: prettier
         types_or: [yaml]
 
+  - repo: https://github.com/hukkin/mdformat
+    rev: 1.0.0
+    hooks:
+      - id: mdformat
+        files: ^(docs/(?!pudl/).*|README|CONTRIBUTING)\.md$
+        additional_dependencies:
+          - mdformat-gfm
+          - mdformat-mkdocs>=5.3 # Understands admonitions, tabs and snippets
+          - mdformat-pyproject # Reads [tool.mdformat] in pyproject.toml
+
   - repo: https://github.com/ComPWA/taplo-pre-commit
     rev: v0.9.3
     hooks:
@@ -92,12 +99,12 @@ repos:
     hooks:
       - id: hadolint
 
-  # Check for errors in restructuredtext (.rst) files under the doc hierarchy
-  - repo: https://github.com/PyCQA/doc8
-    rev: v2.0.0
+  # Check the Markdown files that make up the documentation
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: v0.25.0
     hooks:
-      - id: doc8
-        args: [--config, pyproject.toml]
+      - id: markdownlint-cli2
+        files: ^(docs/(?!pudl/).*|README|CONTRIBUTING)\.md$
 
   # Check Github Actions
   - repo: https://github.com/rhysd/actionlint

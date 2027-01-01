@@ -1,4 +1,4 @@
-"""Unit tests for :mod:`pudl.deploy.s3_transfer`."""
+"""Unit tests for `pudl.deploy.s3_transfer`."""
 
 from pathlib import Path
 

@@ -2,47 +2,47 @@
 
 import pytest
 
-from pudl.docs.ferc import cfr_url, form_page_context, rst_escape
+from pudl.docs.ferc import cfr_url, form_page_context
 from pudl.metadata.ferc import FERC_FORMS, load_compiled_metadata
 from pudl.metadata.resources import RESOURCE_METADATA
 
-PUDL_REF_NAMES = {name: name for name in RESOURCE_METADATA}
+PUDL_TABLES = set(RESOURCE_METADATA)
 
 
 @pytest.mark.parametrize("form", FERC_FORMS)
-def test_form_page_context_labels_are_unique(form):
+def test_form_page_context_anchors_are_unique(form):
     """Every schedule and account gets exactly one link target."""
-    context = form_page_context(form, PUDL_REF_NAMES)
-    schedule_labels = [s["label"] for s in context["schedules"]]
-    account_labels = [r["label"] for c in context["charts"] for r in c["rows"]]
-    assert len(schedule_labels) == context["schedule_count"] > 0
-    assert len(schedule_labels) == len(set(schedule_labels))
-    assert len(account_labels) == context["account_count"]
-    assert len(account_labels) == len(set(account_labels))
-    assert all(label.startswith(f"ferc{form}-") for label in schedule_labels)
+    context = form_page_context(form, PUDL_TABLES)
+    schedule_anchors = [s["anchor"] for s in context["schedules"]]
+    account_anchors = [r["anchor"] for c in context["charts"] for r in c["rows"]]
+    assert len(schedule_anchors) == context["schedule_count"] > 0
+    assert len(schedule_anchors) == len(set(schedule_anchors))
+    assert len(account_anchors) == context["account_count"]
+    assert len(account_anchors) == len(set(account_anchors))
+    assert all(anchor.startswith(f"ferc{form}-") for anchor in schedule_anchors)
 
 
 @pytest.mark.parametrize("form", FERC_FORMS)
 def test_form_page_context_has_accounts_only_where_charted(form):
     """Form 714 has no chart of accounts, so its page has no accounts section."""
-    context = form_page_context(form, PUDL_REF_NAMES)
+    context = form_page_context(form, PUDL_TABLES)
     assert bool(context["charts"]) == bool(
         load_compiled_metadata(f"ferc{form}", "accounts")
     )
 
 
-def test_reused_pages_have_their_own_labels_and_titles():
+def test_reused_pages_have_their_own_anchors_and_titles():
     """A dropped schedule is distinguished from the current one on the same page."""
     schedules = {
-        s["label"]: s["heading"].splitlines()[0]
-        for s in form_page_context("1", PUDL_REF_NAMES)["schedules"]
+        s["anchor"]: s["heading"]
+        for s in form_page_context("1", PUDL_TABLES)["schedules"]
     }
     assert "dropped" not in schedules["ferc1-schedule-429"]
     assert schedules["ferc1-schedule-429-2001"].endswith("(dropped after 2001)")
 
 
 @pytest.mark.parametrize(
-    ("form", "label", "title", "page"),
+    ("form", "anchor", "title", "page"),
     [
         ("1", "ferc1-schedule-204", "Schedule 204: ", None),
         ("60", "ferc60-schedule-101", "Schedule I: ", "101"),
@@ -51,25 +51,19 @@ def test_reused_pages_have_their_own_labels_and_titles():
         ("714", "ferc714-schedule-list", "List of Schedules", None),
     ],
 )
-def test_schedules_use_the_names_on_the_form(form, label, title, page):
+def test_schedules_use_the_names_on_the_form(form, anchor, title, page):
     """Titles use the form's own names, and pages are given where they differ."""
     schedules = {
-        s["label"]: s for s in form_page_context(form, PUDL_REF_NAMES)["schedules"]
+        s["anchor"]: s for s in form_page_context(form, PUDL_TABLES)["schedules"]
     }
-    assert schedules[label]["heading"].startswith(title)
-    assert schedules[label]["page"] == page
+    assert schedules[anchor]["heading"].startswith(title)
+    assert schedules[anchor]["page"] == page
 
 
 def test_form_page_context_rejects_unknown_pudl_tables():
     """A schedule that cites a renamed PUDL table fails instead of linking nowhere."""
     with pytest.raises(ValueError, match="unknown tables"):
-        form_page_context("1", {})
-
-
-def test_rst_escape():
-    """Markup characters are escaped and whitespace is collapsed."""
-    assert rst_escape("a *b*  `c`\n| d_") == r"a \*b\* \`c\` \| d\_"
-    assert rst_escape(None) == ""
+        form_page_context("1", set())
 
 
 def test_cfr_url():

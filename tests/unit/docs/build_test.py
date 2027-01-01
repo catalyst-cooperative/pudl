@@ -1,4 +1,4 @@
-"""Unit tests for the generated-file registry in :mod:`pudl.docs.build`."""
+"""Unit tests for the generated-file registry in `pudl.docs.build`."""
 
 from pudl import PUDL_DOCS_PATH
 from pudl.docs import build
@@ -8,7 +8,7 @@ from pudl.docs.data_sources import INCLUDED_SOURCES
 def test_every_included_source_has_a_template():
     """Each data source page needs a child template to render from."""
     for name in INCLUDED_SOURCES:
-        assert (PUDL_DOCS_PATH / "templates" / f"{name}_child.rst.jinja").is_file()
+        assert (PUDL_DOCS_PATH / "templates" / f"{name}_child.md.jinja").is_file()
 
 
 def test_generated_files_are_under_docs_dir(tmp_path):
@@ -19,21 +19,17 @@ def test_generated_files_are_under_docs_dir(tmp_path):
 
 
 def test_remove_generated_files(tmp_path):
-    """Generated files and the CSV dir go away; hand-written files stay."""
+    """Generated files go away; hand-written files stay."""
     generated = build.generated_files(tmp_path)
     for path in generated:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("generated")
-    csv_dir = tmp_path / build.CODES_CSV_SUBDIR
-    csv_dir.mkdir(parents=True)
-    (csv_dir / "codes.csv").write_text("a,b")
-    keeper = tmp_path / "data_sources" / "index.rst"
+    keeper = tmp_path / "data_sources" / "index.md"
     keeper.write_text("hand-written")
 
     build.remove_generated_files(tmp_path)
 
     assert not any(p.exists() for p in generated)
-    assert not csv_dir.exists()
     assert keeper.read_text() == "hand-written"
 
 

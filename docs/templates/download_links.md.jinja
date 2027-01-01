@@ -1,0 +1,3 @@
+{% for path in download_paths %}
+- [{{ path.stem.replace("_", " ").title() }} ({{ path.suffix.replace(".", "").upper() }})]({{ path | string | urlencode }})
+{% endfor %}

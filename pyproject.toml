@@ -78,7 +78,6 @@ dagster-dg-cli = ">=1.13"
 dagster-webserver = ">=1.13"
 dbt-core = ">=1.12"
 dbt-duckdb = ">=1.12"
-doc8 = ">=2"
 email-validator = ">=1.0.3"
 frictionless = ">=5,<6"
 fsspec = ">=2026"
@@ -122,9 +121,9 @@ prek = ">=0.6"
 prettier = ">=3.8,<4"
 proj = ">=9.8.1"
 pyarrow = ">=24"
+pybtex = ">=0.25"
 pydantic = ">=2.14"
 pydantic-settings = ">=2.16"
-pydata-sphinx-theme = ">=0.25"
 pygraphviz = ">=1"
 pytest = ">=9"
 pytest-console-scripts = ">=1.4"
@@ -145,15 +144,6 @@ s3fs = ">=2026"
 scikit-learn = ">=1.10"
 scipy = ">=1.18"
 shapely = ">=2.1.1"
-sphinx = ">=9"
-sphinx-autoapi = ">=3.8"
-sphinx-design = ">=0.7.0"
-sphinx-issues = ">=5"
-sphinx-llm = ">=1.1"
-sphinx-reredirects = ">=1"
-sphinxcontrib-bibtex = ">=2.6"
-sphinxcontrib-googleanalytics = ">=0.6"
-sphinxcontrib-mermaid = ">=2.0"
 splink = ">=5"
 sqlalchemy = ">=2.1"
 sqlite = ">=3.53"
@@ -166,6 +156,9 @@ urllib3 = ">=2.7"
 usaddress = ">=0.5.16,<0.6"
 uv = ">=0.13"
 xlsxwriter = ">=3.2"
+zensical = ">=0.1.7"
+mkdocstrings-python = ">=2"
+lychee = ">=0.24" # First version that reads [tool.lychee]
 
 [tool.pixi.pypi-dependencies]
 # Install the local package in editable mode. Assume dependencies are specified either
@@ -283,18 +276,28 @@ PYTHONWARNINGS = "ignore::FutureWarning:google.api_core._python_package_support,
 # Documentation tasks
 [tool.pixi.tasks.docs-clean]
 cmd = """
-rm -rf docs/_build docs/autoapi && \
+rm -rf site && \
 python -c 'from pudl.docs.build import remove_generated_files; remove_generated_files()'
 """
-description = "Remove all generated documentation files"
+description = "Remove the built documentation and all generated pages"
+
+[tool.pixi.tasks.docs-generate]
+cmd = "python -m pudl.docs.build"
+description = "Write the documentation pages that are generated from metadata"
 
 [tool.pixi.tasks.docs-build]
 cmd = """
-doc8 --quiet docs/ README.md && \
-python -m sphinx --jobs auto --quiet -W -b html docs docs/_build/html
+python -m pudl.docs.build && \
+zensical build --clean --strict && \
+python -m pudl.docs.legacy_urls
 """
 depends-on = ["docs-clean"]
-description = "Build PUDL docs using Sphinx"
+description = "Build the PUDL docs into the site directory"
+
+[tool.pixi.tasks.docs-serve]
+cmd = "zensical serve"
+depends-on = ["docs-generate"]
+description = "Preview the PUDL docs locally, updating them as files change"
 
 [tool.pixi.tasks.toml-format]
 cmd = "taplo fmt"
@@ -310,18 +313,17 @@ description = "Validate TOML files with Taplo"
 
 [tool.pixi.tasks.docs-check]
 cmd = """
-doc8 docs/ README.md && \
-PUDL_DOCS_DISABLE_INTERSPHINX=1 coverage run --append -m sphinx --jobs auto -W -b dummy docs docs/_build/dummy
+coverage run --append -m pudl.docs.build && \
+zensical build --clean --strict && \
+coverage run --append -m pudl.docs.legacy_urls
 """
 depends-on = ["docs-clean"]
-description = "Run a fast validation-only Sphinx docs check"
+description = "Check that the PUDL docs build without errors, for CI"
 
 [tool.pixi.tasks.docs-linkcheck]
-cmd = """
-sphinx-build --jobs auto -W -b linkcheck docs docs/_build/linkcheck
-"""
-depends-on = ["docs-clean"]
-description = "Check external links in the PUDL docs using Sphinx linkcheck"
+cmd = "lychee 'docs/**/*.md' README.md CONTRIBUTING.md"
+depends-on = ["docs-generate"]
+description = "Check the links to other websites in the PUDL docs"
 
 # Testing tasks
 [tool.pixi.tasks.coverage-erase]
@@ -595,10 +597,6 @@ docstring-quotes = "double"
 inline-quotes = "double"
 multiline-quotes = "double"
 
-[tool.doc8]
-max-line-length = 88
-ignore-path = ["docs/ferc/form1", "docs/_build", "docs/data_sources/phmsagas"]
-
 [tool.pytest]
 minversion = "9.0"
 testpaths = ["./"]
@@ -674,6 +672,42 @@ defs_module = "pudl.dagster"
 code_location_target_module = "pudl.definitions"
 registry_modules = ["pudl.dagster"]
 
+# Links between our own pages are checked by Zensical when it builds the docs. This checks
+# the links to other websites: https://lychee.cli.rs/guides/config/
+[tool.lychee]
+scheme = ["http", "https"]
+max_concurrency = 16
+timeout = 30
+max_retries = 2
+# Sites that refuse automated requests or limit how many they accept.
+accept = ["200..=299", "403", "429"]
+
+exclude = [
+    # Generated for every table in the data dictionary.
+    "^https://data\\.catalyst\\.coop/preview/",
+    "^https://s3\\.us-west-2\\.amazonaws\\.com/pudl\\.catalyst\\.coop/",
+    "^https://github\\.com/catalyst-cooperative/pudl/issues/new",
+    # The release notes link to more issues than GitHub will let us check.
+    "^https://github\\.com/[^/]+/[^/]+/(issues|pull)/\\d+",
+    # Only reachable when the program they belong to is running.
+    "^https?://(localhost|127\\.0\\.0\\.1)",
+]
+
+# Read by the mdformat pre-commit hook, through the mdformat-pyproject plugin.
+[tool.mdformat]
+# Number ordered lists consecutively, rather than numbering every item 1.
+number = true
+
+[tool.mdformat.plugin.mkdocs]
+# Without this mdformat escapes the brackets of cross-references like
+# [`Package`][pudl.metadata.classes.Package], because it finds no definition of the label.
+# Zensical resolves them, and the strict docs build fails on any that don't exist.
+ignore_missing_references = true
+
+[tool.mdformat.plugin.tables]
+# Don't pad cells to line up the columns, which makes for very long lines and big diffs.
+compact_tables = true
+
 [tool.typos.default]
 # Ignore spellchecking all lines with # spellchecker:ignore
 extend-ignore-re = ["(?Rm)^.*(#|//)\\s*spellchecker:ignore$"]
@@ -731,7 +765,7 @@ extend-exclude = [
 
 [tool.pyrefly]
 project-includes = ["**/*.py*", "**/*.ipynb"]
-project-excludes = ["devtools/**", "notebooks/**", "docs/_build/**"]
+project-excludes = ["devtools/**", "notebooks/**", "site/**"]
 python-version = "3.14"
 python-platform = "linux"
 python-interpreter-path = ".pixi/envs/dev/bin/python3"

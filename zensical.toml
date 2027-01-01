@@ -1,0 +1,333 @@
+# Configuration for the PUDL documentation: https://zensical.org/docs/setup/basics/
+#
+# Some of the pages listed under `nav` are generated from PUDL's metadata by
+# `pudl.docs.build` before Zensical runs. Use `pixi run docs-build`, or `docs-serve` for a
+# live preview, rather than running Zensical directly.
+
+[project]
+site_name = "PUDL"
+site_description = "The Public Utility Data Liberation Project (PUDL) cleans, integrates, and standardizes some of the most widely used public energy data in the US."
+site_author = "Catalyst Cooperative"
+site_url = "https://docs.catalyst.coop/pudl/en/latest/"
+repo_url = "https://github.com/catalyst-cooperative/pudl"
+repo_name = "catalyst-cooperative/pudl"
+copyright = "&copy; 2016-2026 Catalyst Cooperative, CC-BY-4.0"
+docs_dir = "docs"
+site_dir = "site"
+# Publish page.html rather than page/index.html, which keeps the URLs we have always had.
+use_directory_urls = false
+exclude_docs = """
+/templates/
+/overrides/
+/pudl/
+.gitignore
+latest_redirect.html
+*.bib
+"""
+extra_css = ["_static/custom.css"]
+extra_javascript = ["_static/version-switcher.js", "_static/diagram-zoom.js"]
+
+nav = [
+    { "Home" = "index.md" },
+    { "Data" = [
+        "data.md",
+        { "PUDL Data Viewer" = "https://data.catalyst.coop" },
+        { "PUDL Data Dictionary" = "data_dictionaries/pudl_db.md" },
+        { "Data Access" = "data_access.md" },
+        { "PUDL Data Sources" = [
+            "data_sources/index.md",
+            "data_sources/censusdp1tract.md",
+            "data_sources/censuspep.md",
+            "data_sources/eiaapi.md",
+            "data_sources/eia176.md",
+            "data_sources/eia191.md",
+            "data_sources/eia860.md",
+            "data_sources/eia861.md",
+            "data_sources/eia923.md",
+            "data_sources/eia930.md",
+            "data_sources/eiaaeo.md",
+            "data_sources/epacamd_eia.md",
+            "data_sources/epacems.md",
+            "data_sources/epamats.md",
+            "data_sources/raw_ferc_data.md",
+            "data_sources/ferc1.md",
+            "data_sources/ferc2.md",
+            "data_sources/ferc6.md",
+            "data_sources/ferc60.md",
+            "data_sources/ferc714.md",
+            "data_sources/ferceqr.md",
+            "data_sources/ferccid.md",
+            "data_sources/gridpathratoolkit.md",
+            "data_sources/nrelatb.md",
+            "data_sources/phmsagas.md",
+            "data_sources/pudl.md",
+            "data_sources/rus12.md",
+            "data_sources/rus7.md",
+            "data_sources/sec10k.md",
+            "data_sources/vcerare.md",
+            "data_sources/future_data.md",
+        ] },
+        { "Other Data Dictionaries" = [
+            "data_dictionaries/index.md",
+            "data_dictionaries/ferc1_db.md",
+            "data_dictionaries/ferc1_schedules_accounts.md",
+            "data_dictionaries/ferc2_schedules_accounts.md",
+            "data_dictionaries/ferc6_schedules_accounts.md",
+            "data_dictionaries/ferc60_schedules_accounts.md",
+            "data_dictionaries/ferc714_schedules_accounts.md",
+            "data_dictionaries/codes_and_labels.md",
+            "data_dictionaries/usage_warnings.md",
+        ] },
+        { "Methodology" = [
+            "methodology/index.md",
+            "methodology/entity_resolution.md",
+            "methodology/timeseries_imputation.md",
+            "methodology/sec10k_modeling.md",
+            "methodology/operational_characteristics.md",
+        ] },
+        { "Citations & Media" = [
+            "citations_media/index.md",
+            "citations_media/how_to_cite_pudl.md",
+            "citations_media/pudl_citations.md",
+            "citations_media/pudl_mentions.md",
+            "citations_media/catalyst_publications.md",
+            "citations_media/cooperative_mentions.md",
+            "citations_media/further_reading.md",
+        ] },
+        { "Licensing" = "LICENSE.md" },
+    ] },
+    { "Development" = [
+        "code.md",
+        { "Developer Guide" = [
+            "dev/index.md",
+            "dev/dev_setup.md",
+            "dev/run_the_etl.md",
+            "dev/troubleshooting_dagster.md",
+            "dev/project_management.md",
+            "dev/testing.md",
+            "dev/data_validation_quickstart.md",
+            "dev/data_validation_reference.md",
+            "dev/metadata.md",
+            "dev/build_docs.md",
+            "dev/pudl_diff.md",
+            "dev/datastore.md",
+            "dev/clone_ferc1.md",
+            "dev/existing_data_updates.md",
+            "dev/run_a_release.md",
+            "dev/pudl_id_mapping.md",
+            "dev/naming_conventions.md",
+            "dev/llm_best_practices.md",
+            "dev/data_guidelines.md",
+            "dev/nightly_data_builds.md",
+            "dev/ferceqr_data_builds.md",
+            "dev/infrastructure_as_code.md",
+            "dev/managing_external_contributions.md",
+        ] },
+        { "Contributing" = "CONTRIBUTING.md" },
+        { "Code of Conduct" = "code_of_conduct.md" },
+    ] },
+    "API Reference",
+    { "Release Notes" = "release_notes.md" },
+]
+
+[project.theme]
+language = "en"
+logo = "_static/catalyst_logo-200x200.png"
+favicon = "_static/favicon.ico"
+# Replacements for parts of the theme's templates.
+custom_dir = "docs/overrides"
+features = [
+    "content.code.annotate",
+    "content.code.copy",
+    "content.code.select",
+    "content.tooltips",
+    "navigation.footer",
+    "navigation.indexes",
+    "navigation.instant",
+    "navigation.path",
+    "navigation.prune",
+    "navigation.tabs",
+    "navigation.top",
+    "navigation.tracking",
+    "search.highlight",
+    "toc.follow",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "custom" # The colors are set in _static/custom.css
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
+[project.extra.analytics]
+provider = "google"
+property = "G-EXWBBTVMWK"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/catalyst-cooperative/pudl"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/mastodon"
+link = "https://mastodon.energy/@CatalystCoop"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/bluesky"
+link = "https://bsky.app/profile/catalyst.coop"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/linkedin"
+link = "https://www.linkedin.com/company/catalyst-cooperative/"
+
+[[project.extra.social]]
+icon = "fontawesome/solid/donate"
+link = "https://opencollective.com/pudl"
+name = "Support us on Open Collective"
+
+########################################################################################
+# Plugins
+########################################################################################
+
+# Write a page for every module under src/pudl from its docstrings. They go where the
+# "API Reference" entry is in `nav`.
+[project.plugins.api-autonav]
+modules = ["src/pudl"]
+nav_section_title = "API Reference"
+api_root_uri = "autoapi"
+nav_item_prefix = ""
+
+# Links like [`Package`][pudl.metadata.classes.Package] point at a documented object, in
+# PUDL or in any of these inventories. A name that isn't found fails the strict build.
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["src"]
+inventories = [
+    "https://arrow.apache.org/docs/objects.inv",
+    "https://docs.dagster.io/objects.inv",
+    "https://docs.pola.rs/api/python/stable/objects.inv",
+    "https://docs.pytest.org/en/latest/objects.inv",
+    "https://docs.python.org/3/objects.inv",
+    "https://docs.scipy.org/doc/scipy/objects.inv",
+    "https://docs.sqlalchemy.org/en/latest/objects.inv",
+    "https://duckdb.org/docs/lts/clients/python/reference/objects.inv",
+    "https://geopandas.org/en/stable/objects.inv",
+    "https://hypothesis.readthedocs.io/en/latest/objects.inv",
+    "https://networkx.org/documentation/stable/objects.inv",
+    "https://numpy.org/doc/stable/objects.inv",
+    "https://pandas.pydata.org/pandas-docs/stable/objects.inv",
+    "https://pandera.readthedocs.io/en/stable/objects.inv",
+    "https://pydantic.dev/docs/validation/latest/objects.inv",
+    "https://scikit-learn.org/stable/objects.inv",
+]
+
+[project.plugins.mkdocstrings.handlers.python.options]
+docstring_style = "google"
+# Document everything but dunder methods, whether or not it has a docstring.
+filters = ["!^__.*__$"]
+show_if_no_docstring = true
+show_root_heading = true
+show_root_full_path = true
+show_source = true
+# Let docstrings refer to objects by a name relative to their own scope.
+relative_crossrefs = true
+scoped_crossrefs = true
+# Types are optional in PUDL, so only report docstrings that contradict the code.
+# Our functions return one thing, which can take several lines to describe.
+docstring_options = { warn_missing_types = false, returns_multiple_items = false }
+
+# Links to objects would otherwise show their whole signature or value in a tooltip. For
+# constants like FIELD_METADATA that's more than a megabyte of HTML in every link.
+[project.plugins.autorefs]
+link_titles = false
+
+# Publish a Markdown copy of every page for AI agents, indexed by llms.txt.
+[project.plugins.llmstxt]
+markdown_description = """
+The Public Utility Data Liberation Project (PUDL) cleans, integrates, and standardizes
+some of the most widely used public energy data in the US. Every page listed here is a
+Markdown copy of the HTML page with the same name.
+"""
+
+[project.plugins.llmstxt.sections]
+"Using PUDL data" = [
+    { "index.md" = "Overview of PUDL and how its data is processed" },
+    { "data.md" = "Where to find each kind of information about the data" },
+    { "data_access.md" = "How to query and download PUDL data" },
+    { "data_dictionaries/pudl_db.md" = "Descriptions of every PUDL table and column" },
+    "methodology/*.md",
+]
+"Data sources" = ["data_sources/*.md"]
+"Other data dictionaries" = [
+    "data_dictionaries/index.md",
+    "data_dictionaries/ferc*.md",
+    "data_dictionaries/codes_and_labels.md",
+    "data_dictionaries/usage_warnings.md",
+]
+"About the project" = ["release_notes.md", "LICENSE.md", "citations_media/*.md"]
+"Contributing" = [
+    "code.md",
+    "CONTRIBUTING.md",
+    "code_of_conduct.md",
+    "dev/*.md",
+]
+"API reference" = ["autoapi/*.md"]
+
+# Embeds the hand-maintained CSV in data_dictionaries/ferc1_db.md.
+[project.plugins.table-reader]
+data_path = "docs/data_dictionaries"
+
+# Old page -> new page. Links to an #anchor on the old page are carried over.
+[project.plugins.redirects.redirect_maps]
+"data_dictionary.md" = "data_dictionaries/pudl_db.md"
+"data_sources/wip_future.md" = "data_sources/future_data.md"
+"data_sources/other_data.md" = "data_sources/raw_ferc_data.md"
+"bibliography.md" = "citations_media/index.md"
+"cite.md" = "citations_media/how_to_cite_pudl.md"
+
+########################################################################################
+# Markdown extensions. Listing any of these replaces Zensical's default set.
+########################################################################################
+[project.markdown_extensions.admonition]
+[project.markdown_extensions.attr_list]
+[project.markdown_extensions.def_list]
+[project.markdown_extensions.footnotes]
+[project.markdown_extensions.md_in_html]
+[project.markdown_extensions.tables]
+[project.markdown_extensions.toc]
+permalink = true
+[project.markdown_extensions.pymdownx.betterem]
+[project.markdown_extensions.pymdownx.details]
+[project.markdown_extensions.pymdownx.emoji]
+emoji_generator = "zensical.extensions.emoji.to_svg"
+emoji_index = "zensical.extensions.emoji.twemoji"
+[project.markdown_extensions.pymdownx.highlight]
+anchor_linenums = true
+line_spans = "__span"
+pygments_lang_class = true
+[project.markdown_extensions.pymdownx.inlinehilite]
+# Shorthand for GitHub links: #123 for issues, !123 for pull requests, @user for people.
+[project.markdown_extensions.pymdownx.magiclink]
+repo_url_shorthand = true
+social_url_shorthand = true
+user = "catalyst-cooperative"
+repo = "pudl"
+# Includes parts of README.md and other files with `--8<-- "file"`.
+[project.markdown_extensions.pymdownx.snippets]
+base_path = ["."]
+check_paths = true
+[project.markdown_extensions.pymdownx.superfences]
+custom_fences = [{ name = "mermaid", class = "mermaid" }]
+[project.markdown_extensions.pymdownx.tabbed]
+alternate_style = true
+combine_header_slug = true
+[project.markdown_extensions.pymdownx.tasklist]
+custom_checkbox = true

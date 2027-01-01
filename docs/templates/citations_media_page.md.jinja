@@ -1,13 +1,12 @@
-===============================================================================
-{{ title }}
-===============================================================================
-{{ description }}
-{% for section in sections %}
-{{ section.heading }}
-{{ section.heading_underline }}
-.. bibliography:: /{{ bibfile }}
-    :list: enumerated
+# {{ title }}
 
-{% for key in section.citation_keys %}    {{ key }}
+{{ description }}
+
+{% for section in sections %}
+## {{ section.heading }}
+
+{% for citation in section.citations %}
+{{ loop.index }}. {{ citation }}
 {% endfor %}
+
 {% endfor %}

@@ -1,5 +1,5 @@
 include = ["**/*.toml"]
-exclude = [".pixi/**", "build/**", "dist/**", "docs/_build/**", "site/**"]
+exclude = [".pixi/**", "build/**", "dist/**", "site/**"]
 
 [formatting]
 align_entries = false

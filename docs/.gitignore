@@ -1,1 +1,14 @@
-_build
+# Pages written by pudl.docs.build
+/citations_media/catalyst_publications.md
+/citations_media/cooperative_mentions.md
+/citations_media/further_reading.md
+/citations_media/pudl_citations.md
+/citations_media/pudl_mentions.md
+/data_dictionaries/codes_and_labels.md
+/data_dictionaries/ferc*_schedules_accounts.md
+/data_dictionaries/pudl_db.md
+/data_dictionaries/usage_warnings.md
+/data_sources/*.md
+!/data_sources/future_data.md
+!/data_sources/index.md
+!/data_sources/raw_ferc_data.md

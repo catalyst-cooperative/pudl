@@ -1,4 +1,4 @@
-"""Unit tests for ``builds/ferceqr_cleanup_staging.py``."""
+"""Unit tests for `builds/ferceqr_cleanup_staging.py`."""
 
 import importlib.util
 from pathlib import Path
@@ -15,7 +15,7 @@ _spec.loader.exec_module(cleanup)
 
 @pytest.fixture
 def config_file(tmp_path):
-    """Write a deployment config pointing at ``<tmp>/dist/ferceqr`` and return it."""
+    """Write a deployment config pointing at `<tmp>/dist/ferceqr` and return it."""
     path = tmp_path / "targets.yml"
     path.write_text(
         yaml.safe_dump(

@@ -64,8 +64,8 @@ jobs:
               - '!.github/instructions/**'
               - '!.github/AGENTS.md'
               - '!AGENTS.md'
-              - '!README.rst'
-              - '!CONTRIBUTING.rst'
+              - '!README.md'
+              - '!CONTRIBUTING.md'
               - '!LICENSE.txt'
               - '!CITATION.cff'
               - '!.zenodo.json'
@@ -116,7 +116,7 @@ jobs:
       - name: Make input, output and dagster dirs
         run: mkdir -p ${{ env.PUDL_OUTPUT }} ${{ env.PUDL_INPUT}} ${{ env.DAGSTER_HOME }}
 
-      - name: Lint and check PUDL documentation with Sphinx
+      - name: Lint and check PUDL documentation
         run: |
           pixi run docs-check
 

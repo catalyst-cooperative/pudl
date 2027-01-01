@@ -1,0 +1,26 @@
+# Configuration for markdownlint-cli2: https://github.com/DavidAnson/markdownlint-cli2
+---
+# Line length isn't enforced. Links often can't be wrapped.
+MD013: false
+# Allow inline HTML, e.g. sized images in README.md, which GitHub also has to render.
+MD033: false
+# Python-Markdown, which Zensical uses, needs nested list content indented by 4 spaces.
+MD007:
+  indent: 4
+# Release notes repeat the same subheadings under every version.
+MD024:
+  siblings_only: true
+# Admonitions and tabs are indented 4 spaces, which looks like an indented code block.
+MD046: false
+# Pages can start with an anchor before the title.
+MD041: false
+# Cross-reference labels are resolved by Zensical, and checked by the strict build.
+MD052: false
+# Many old release notes and prose lines use emphasis as a run-in heading.
+MD036: false
+# Console examples show the prompt without output.
+MD014: false
+# The width of table columns in the source doesn't matter.
+MD060: false
+# Short link text like "here" is fine in context.
+MD059: false

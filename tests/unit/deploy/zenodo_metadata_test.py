@@ -18,31 +18,24 @@ _FIXTURE_RELEASE_NOTES_HTML = """\
 <!DOCTYPE html>
 <html>
 <body>
-<div class="body">
-<section id="pudl-release-notes">
-<h1>PUDL Release Notes<a class="headerlink" href="#pudl-release-notes">#</a></h1>
-<section id="v2026-8-0-2026-08-07">
-<span id="release-v2026-8-0"></span><h2>v2026.8.0 (2026-08-07)\
-<a class="headerlink" href="#v2026-8-0-2026-08-07">#</a></h2>
-<p>This is a test release. See <a class="reference internal" \
-href="data_sources/eia860.html"><span class="doc">EIA-860</span></a> and \
-<a class="reference external" href="https://github.com/catalyst-cooperative/pudl/pull/1">\
-#1</a>.</p>
-<section id="new-data">
-<h3>New Data<a class="headerlink" href="#new-data">#</a></h3>
-<ul class="simple">
-<li><p>Added a thing. See <a class="reference internal" href="#some-anchor">\
-elsewhere on this page</a>.</p></li>
+<article class="md-content__inner md-typeset">
+<h1 id="pudl-release-notes">PUDL Release Notes\
+<a class="headerlink" href="#pudl-release-notes">&para;</a></h1>
+<p><a id="release-v2026-8-0"></a></p>
+<h2 id="v2026-8-0-2026-08-07">v2026.8.0 (2026-08-07)\
+<a class="headerlink" href="#v2026-8-0-2026-08-07">&para;</a></h2>
+<p>This is a test release. See <a href="data_sources/eia860.html">EIA-860</a> and \
+<a class="magiclink" href="https://github.com/catalyst-cooperative/pudl/pull/1">\
+!1</a>.</p>
+<h3 id="new-data">New Data<a class="headerlink" href="#new-data">&para;</a></h3>
+<ul>
+<li>Added a thing. See <a href="#some-anchor">elsewhere on this page</a>.</li>
 </ul>
-</section>
-</section>
-<section id="v2026-7-2-2026-07-14">
-<span id="release-v2026-7-2"></span><h2>v2026.7.2 (2026-07-14)\
-<a class="headerlink" href="#v2026-7-2-2026-07-14">#</a></h2>
+<p><a id="release-v2026-7-2"></a></p>
+<h2 id="v2026-7-2-2026-07-14">v2026.7.2 (2026-07-14)\
+<a class="headerlink" href="#v2026-7-2-2026-07-14">&para;</a></h2>
 <p>An older test release.</p>
-</section>
-</section>
-</div>
+</article>
 </body>
 </html>
 """
@@ -99,12 +92,13 @@ def test_render_release_notes_html(docs_html_dir):
     assert "v2026.7.2" not in html
     assert "test release." in html
 
-    # Sphinx's <section> wrappers and headerlink permalinks are stripped.
-    assert "<section" not in html
-    assert "headerlink" not in html
-    assert "#</a>" not in html
+    assert "release-v2026-7-2" not in html
 
-    # Headings are shifted up a level (Sphinx numbers the version heading <h2>,
+    # The permalinks on headings are stripped.
+    assert "headerlink" not in html
+    assert "¶" not in html
+
+    # Headings are shifted up a level (the version heading is an <h2>,
     # since <h1> is reserved for the page's own "PUDL Release Notes" title) so the
     # version heading becomes the top-level <h1> in this standalone fragment.
     assert "<h1>v2026.8.0 (2026-08-07)</h1>" in html
@@ -183,10 +177,10 @@ def test_build_related_resources(github_archive_doi_url):
     ids=["match", "mismatch", "unresolvable"],
 )
 def test_verify_git_tag_checked_out(mocker, run_git_side_effect, expected_error):
-    """Pin down the comparison logic downstream of ``run_git``.
+    """Pin down the comparison logic downstream of `run_git`.
 
     Real-git behavior is covered in tests/integration/deploy/; here we just fake
-    ``run_git``'s output for each of the three outcomes.
+    `run_git`'s output for each of the three outcomes.
     """
     mocker.patch("pudl.deploy.zenodo_metadata.run_git", side_effect=run_git_side_effect)
 

@@ -1,23 +1,23 @@
 """Prepare the compiled FERC metadata for rendering in the documentation.
 
 The data dictionary pages for each FERC form are generated from the compiled
-``schedules.json`` and ``accounts.json`` files at docs build time, so the JSON files
-remain the only copy of the metadata. This module turns the records into the RST
+`schedules.json` and `accounts.json` files at docs build time, so the JSON files
+remain the only copy of the metadata. This module turns the records into the Markdown
 fragments and anchors the page template needs. Every schedule and account gets its own
-label, e.g. ``ferc1-schedule-204`` and ``ferc1-account-101.1``, so it can be linked
-individually. Sphinx writes the dots and underscores in a label as hyphens in the HTML
-anchor (``#ferc1-account-101-1``).
+anchor, e.g. `ferc1-schedule-204` and `ferc1-account-101-1`, so it can be linked
+individually.
 """
 
 import re
-from collections.abc import Mapping
+from collections.abc import Collection
 from pathlib import Path
 from typing import Any
 
 import pudl.logging_helpers
 from pudl import PUDL_DOCS_PATH
-from pudl.docs.templates import get_environment
-from pudl.metadata.classes import all_resources
+from pudl.docs.markdown import anchor, escape
+from pudl.docs.templates import write_page
+from pudl.metadata.classes import DataSource, all_resources
 from pudl.metadata.ferc import FERC_FORMS, load_compiled_metadata
 
 logger = pudl.logging_helpers.get_logger(__name__)
@@ -44,27 +44,27 @@ CHART_TITLES = {
 """Display titles for the charts of accounts, which are keyed by snake case names."""
 
 
-def account_label(form: str, account: str) -> str:
-    """Return the label of an account's anchor."""
-    return f"ferc{form}-account-{account}"
+def account_anchor(form: str, account: str) -> str:
+    """Return the ID of an account's row in its form's chart of accounts."""
+    return anchor(f"ferc{form}-account-{account}")
 
 
-def schedule_label(form: str, rec: dict) -> str:
-    """Return the label of a schedule's anchor.
+def schedule_anchor(form: str, rec: dict) -> str:
+    """Return the ID of a schedule's section.
 
-    The label uses the page the schedule starts on. FERC reuses the pages of schedules it
-    drops, so a dropped schedule's label also has its final report year. Form 714's list
+    The ID uses the page the schedule starts on. FERC reuses the pages of schedules it
+    drops, so a dropped schedule's ID also has its final report year. Form 714's list
     of schedules is the only schedule with no page.
     """
     label = f"ferc{form}-schedule-{rec['page'] or 'list'}"
     if rec["final_report_year"]:
         label += f"-{rec['final_report_year']}"
-    return label
+    return anchor(label)
 
 
 def schedule_title(rec: dict) -> str:
     """Return a schedule's title, with the name or page number the form gives it."""
-    title = rst_escape(rec["title"])
+    title = escape(rec["title"])
     if name := rec["schedule"]:
         # Form 714's names already contain the word (Part II - Schedule 1).
         title = f"{name if 'Schedule' in name else f'Schedule {name}'}: {title}"
@@ -75,20 +75,8 @@ def schedule_title(rec: dict) -> str:
     return title
 
 
-def rst_escape(text: str | None) -> str:
-    """Escape RST inline markup characters and collapse whitespace."""
-    if not text:
-        return ""
-    return re.sub(r"([\\*`|_])", r"\\\1", " ".join(text.split()))
-
-
-def heading(text: str, char: str) -> str:
-    """Return an RST heading with an underline as long as its text."""
-    return f"{text}\n{char * len(text)}"
-
-
 def cfr_url(cite: str) -> str | None:
-    """Return the eCFR URL for a citation like ``18 CFR Part 101`` or ``18 CFR 367.1010``."""
+    """Return the eCFR URL for a citation like `18 CFR Part 101` or `18 CFR 367.1010`."""
     if match := re.fullmatch(r"18 CFR Part (\d+)", cite):
         return f"{ECFR_URL}/part-{match[1]}"
     if match := re.fullmatch(r"18 CFR (\d+\.\d+)", cite):
@@ -97,31 +85,33 @@ def cfr_url(cite: str) -> str | None:
 
 
 def _link(text: str, url: str) -> str:
-    return f"`{text} <{url}>`__"
+    return f"[{escape(text)}]({url})"
 
 
-def _ref(text: str, label: str) -> str:
-    return f":ref:`{text} <{label}>`"
+def _form_link(text: str, form: str, form_anchor: str) -> str:
+    return _link(text, f"ferc{form}_schedules_accounts.md#{form_anchor}")
 
 
 def _cite_link(cite: str) -> str:
     url = cfr_url(cite)
-    return _link(cite, url) if url else rst_escape(cite)
+    return _link(cite, url) if url else escape(cite)
 
 
 def _account_details(form: str, rec: dict, show_cite: bool) -> str:
-    """Summarize the flags of an account record as one RST line."""
+    """Summarize the flags of an account record as one line of Markdown."""
     notes = []
     if rec.get("uses_form"):
         other = rec["uses_form"]
         notes.append(
-            f"Defined by the {_ref(f'Form {other} chart', f'ferc{other}-accounts')}"
+            "Defined by the "
+            + _form_link(f"Form {other} chart", other, f"ferc{other}-accounts")
         )
     if rec["implied"]:
         notes.append("Not listed on its own in the CFR")
     if rec["parent"]:
         notes.append(
-            f"Sub-account of {_ref(rec['parent'], account_label(form, rec['parent']))}"
+            "Sub-account of "
+            + _form_link(rec["parent"], form, account_anchor(form, rec["parent"]))
         )
     if rec["reserved"]:
         notes.append("Reserved")
@@ -147,17 +137,17 @@ def _charts(form: str, accounts: list[dict]) -> list[dict[str, Any]]:
         title = CHART_TITLES.get(key, key.replace("_", " ").capitalize())
         out.append(
             {
-                "heading": heading(title, "^"),
+                "title": title,
                 "count": len(recs),
                 # One citation per chart is stated once; otherwise list it per account.
                 "cite": _cite_link(cites[0]) if len(cites) == 1 else None,
                 "rows": [
                     {
-                        "label": account_label(form, rec["account"]),
-                        "account": rst_escape(rec["account"]),
-                        "description": rst_escape(rec["description"]) or "—",
-                        "section": rst_escape(rec["section"]) or "—",
-                        "group": rst_escape(rec["group"]) or "—",
+                        "anchor": account_anchor(form, rec["account"]),
+                        "account": escape(rec["account"]),
+                        "description": escape(rec["description"]) or "—",
+                        "section": escape(rec["section"]) or "—",
+                        "group": escape(rec["group"]) or "—",
                         "details": _account_details(form, rec, show_cite=len(cites) > 1)
                         or "—",
                     }
@@ -172,19 +162,21 @@ def _account_refs(form: str, accounts: list[str], known: set[str]) -> str:
     missing = sorted(set(accounts) - known)
     if missing:
         raise ValueError(f"Form {form} refers to accounts not in its chart: {missing}")
-    return ", ".join(_ref(acct, account_label(form, acct)) for acct in accounts)
+    return ", ".join(
+        _form_link(acct, form, account_anchor(form, acct)) for acct in accounts
+    )
 
 
 def _schedules(
     form: str,
     schedules: list[dict],
     accounts: dict[str, set[str]],
-    pudl_ref_names: Mapping[str, str],
+    known_tables: Collection[str],
 ) -> list[dict[str, Any]]:
     out = []
     for rec in schedules:
         pudl_tables = {*rec["pudl_tables"], *rec["derived_pudl_tables"]}
-        unknown = sorted(pudl_tables - set(pudl_ref_names))
+        unknown = sorted(pudl_tables - set(known_tables))
         if unknown:
             raise ValueError(f"{schedule_title(rec)} has unknown tables: {unknown}")
         other = {
@@ -193,48 +185,43 @@ def _schedules(
             )
             for other_form, accts in rec["other_form_accounts"].items()
         }
+        # Names of the raw tables and accounts that a schedule is made of, by kind.
+        raw_references = {
+            "Raw XBRL tables": ", ".join(
+                f"[`{name}`]({PREVIEW_URL}/ferc{form}_xbrl/{name})"
+                for name in rec["xbrl_tables"]
+            ),
+            "Raw DBF tables": ", ".join(
+                f"[`{name}`]({PREVIEW_URL}/ferc{form}_dbf/{name})"
+                for name in rec["dbf_tables"]
+            ),
+            "Accounts": _account_refs(form, rec["ferc_accounts"], accounts[form]),
+        } | {f"Form {other_form} accounts": refs for other_form, refs in other.items()}
         out.append(
             {
-                "label": schedule_label(form, rec),
-                "heading": heading(schedule_title(rec), "^"),
+                "anchor": schedule_anchor(form, rec),
+                "heading": schedule_title(rec),
                 # Forms 1, 2 and 6 name their schedules by page, so don't repeat it.
                 "page": rec["page"]
                 if rec["schedule"] and rec["schedule"] != rec["page"]
                 else None,
-                "description": rst_escape(rec["description"]),
-                "pudl_tables": ",\n".join(
-                    _ref(name, pudl_ref_names[name]) for name in rec["pudl_tables"]
+                "description": escape(rec["description"]),
+                "pudl_tables": ", ".join(f"`{name}`" for name in rec["pudl_tables"]),
+                "derived_pudl_tables": ", ".join(
+                    f"`{name}`" for name in rec["derived_pudl_tables"]
                 ),
-                "derived_pudl_tables": ",\n".join(
-                    _ref(name, pudl_ref_names[name])
-                    for name in rec["derived_pudl_tables"]
-                ),
-                "xbrl_tables": ",\n".join(
-                    _link(name, f"{PREVIEW_URL}/ferc{form}_xbrl/{name}")
-                    for name in rec["xbrl_tables"]
-                ),
-                "dbf_tables": ",\n".join(
-                    _link(name, f"{PREVIEW_URL}/ferc{form}_dbf/{name}")
-                    for name in rec["dbf_tables"]
-                ),
-                "accounts": _account_refs(form, rec["ferc_accounts"], accounts[form])
-                if rec["ferc_accounts"]
-                else "",
-                "other_form_accounts": {
-                    f"Form {other_form} accounts": refs
-                    for other_form, refs in other.items()
-                },
+                "raw_references": {k: v for k, v in raw_references.items() if v},
             }
         )
     return out
 
 
-def form_page_context(form: str, pudl_ref_names: Mapping[str, str]) -> dict[str, Any]:
+def form_page_context(form: str, pudl_tables: Collection[str]) -> dict[str, Any]:
     """Build the template context for one FERC form's schedules and accounts page.
 
     Args:
-        form: The form number, e.g. ``"1"`` or ``"714"``.
-        pudl_ref_names: Map from PUDL table name to its Sphinx reference label.
+        form: The form number, e.g. `"1"` or `"714"`.
+        pudl_tables: Names of all the PUDL tables.
 
     Raises:
         ValueError: If a schedule refers to a PUDL table or account that doesn't exist,
@@ -254,7 +241,8 @@ def form_page_context(form: str, pudl_ref_names: Mapping[str, str]) -> dict[str,
     return {
         "form": form,
         "title": f"FERC Form {form} Schedules and Accounts",
-        "schedules": _schedules(form, schedules, known, pudl_ref_names),
+        "form_title": DataSource.from_id(source).title,
+        "schedules": _schedules(form, schedules, known, pudl_tables),
         "schedule_count": len(schedules),
         "dropped_count": sum(1 for rec in schedules if rec["final_report_year"]),
         "charts": _charts(form, accounts),
@@ -269,31 +257,32 @@ def ferc_page_paths(docs_dir: Path = PUDL_DOCS_PATH) -> list[Path]:
         docs_dir: The documentation source directory.
 
     Returns:
-        One path per form in :data:`pudl.metadata.ferc.FERC_FORMS`, in the same order.
+        One path per form in [`pudl.metadata.ferc.FERC_FORMS`][], in the same order.
         The files need not exist yet.
     """
     return [
-        docs_dir / "data_dictionaries" / f"ferc{form}_schedules_accounts.rst"
+        docs_dir / "data_dictionaries" / f"ferc{form}_schedules_accounts.md"
         for form in FERC_FORMS
     ]
 
 
-def ferc_schedules_accounts_to_rst(docs_dir: Path = PUDL_DOCS_PATH) -> None:
+def ferc_schedules_accounts_to_md(docs_dir: Path = PUDL_DOCS_PATH) -> None:
     """Write a page of schedules and accounts for every FERC form.
 
     Args:
         docs_dir: The documentation source directory. It must contain the
-            ``ferc_schedules_accounts.rst.jinja`` template and an existing
-            ``data_dictionaries/`` output directory.
+            `ferc_schedules_accounts.md.jinja` template and an existing
+            `data_dictionaries/` output directory.
 
     Raises:
         ValueError: If a schedule refers to a table or account that doesn't exist.
     """
-    logger.info("Exporting FERC schedule and account metadata to RST.")
-    # The template produces RST, not HTML, so escaping would corrupt it.
-    env = get_environment(docs_dir / "templates", autoescape=False, trim_blocks=True)
-    template = env.get_template("ferc_schedules_accounts.rst.jinja")
-    pudl_ref_names = {res.name: res.sphinx_ref_name for res in all_resources()}
+    logger.info("Exporting FERC schedule and account metadata to Markdown.")
+    pudl_tables = {res.name for res in all_resources()}
     for form, path in zip(FERC_FORMS, ferc_page_paths(docs_dir), strict=True):
-        context = form_page_context(form, pudl_ref_names)
-        path.write_text(template.render(**context), encoding="utf-8")
+        write_page(
+            path,
+            "ferc_schedules_accounts.md.jinja",
+            docs_dir=docs_dir,
+            **form_page_context(form, pudl_tables),
+        )

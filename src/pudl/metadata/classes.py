@@ -119,7 +119,7 @@ def _format_for_sql(x: Any, identifier: bool = False) -> str:  # noqa: C901
 
     Args:
         x: Value to format.
-        identifier: Whether ``x`` represents an identifier
+        identifier: Whether `x` represents an identifier
             (e.g. table, column) name.
 
     Examples:
@@ -175,13 +175,16 @@ def _format_for_sql(x: Any, identifier: bool = False) -> str:  # noqa: C901
 def _get_jinja_environment() -> jinja2.Environment:
     """Return a Jinja environment for the templates packaged with this module.
 
-    These are the templates, in ``pudl/metadata/templates``, used to assemble
-    table descriptions. The documentation templates live in ``docs/templates`` and
-    are loaded by :mod:`pudl.docs`.
+    These are the templates, in `pudl/metadata/templates`, used to assemble
+    table descriptions. The documentation templates live in `docs/templates` and
+    are loaded by [`pudl.docs`][].
     """
     return jinja2.Environment(
         loader=jinja2.FileSystemLoader(Path(__file__).parent.resolve() / "templates"),
-        autoescape=True,
+        # The descriptions are Markdown rather than HTML, so escaping would corrupt them.
+        autoescape=False,  # noqa: S701
+        trim_blocks=True,
+        lstrip_blocks=True,
     )
 
 
@@ -191,7 +194,7 @@ def _get_jinja_environment() -> jinja2.Environment:
 String = Annotated[
     str, StringConstraints(min_length=1, strict=True, pattern=r"^\S+(\s+\S+)*$")
 ]
-"""Non-empty :class:`str` with no trailing or leading whitespace."""
+"""Non-empty [`str`][] with no trailing or leading whitespace."""
 
 SnakeCase = Annotated[
     str,
@@ -199,23 +202,23 @@ SnakeCase = Annotated[
         min_length=1, strict=True, pattern=r"^[a-z_][a-z0-9_]*(_[a-z0-9]+)*$"
     ),
 ]
-"""Snake-case variable name :class:`str` (e.g. 'pudl', 'entity_eia860')."""
+"""Snake-case variable name [`str`][] (e.g. 'pudl', 'entity_eia860')."""
 
 PositiveInt = Annotated[int, pydantic.Field(ge=0, strict=True)]
-"""Positive :class:`int`."""
+"""Positive [`int`][]."""
 
 PositiveFloat = Annotated[float, pydantic.Field(ge=0, strict=True)]
-"""Positive :class:`float`."""
+"""Positive [`float`][]."""
 
 
 T = TypeVar("T")
 StrictList = Annotated[list[T], pydantic.Field(min_length=1)]
 
 
-"""Non-empty :class:`list`.
+"""Non-empty [`list`][].
 
-Allows :class:`list`, :class:`tuple`, :class:`set`, :class:`frozenset`,
-:class:`collections.deque`, or generators and casts to a :class:`list`.
+Allows [`list`][], [`tuple`][], [`set`][], [`frozenset`][],
+[`collections.deque`][], or generators and casts to a [`list`][].
 """
 
 
@@ -345,7 +348,7 @@ class FieldConstraints(PudlMeta):
         """Whether checking these constraints requires reading actual field values.
 
         Every constraint field is assumed to require a content read (true of all
-        constraint types to date), so this checks all of ``model_fields`` rather
+        constraint types to date), so this checks all of `model_fields` rather
         than a hand-maintained list — a newly added constraint field is covered
         automatically instead of being silently skipped.
         """
@@ -414,30 +417,30 @@ class Encoder(PudlMeta):
     """A class that allows us to standardize reported categorical codes.
 
     Often the original data we are integrating uses short codes to indicate a
-    categorical value, like ``ST`` in place of "steam turbine" or ``LIG`` in place of
+    categorical value, like `ST` in place of "steam turbine" or `LIG` in place of
     "lignite coal". Many of these coded fields contain non-standard codes due to
     data-entry errors. The codes have also evolved over the years.
 
     In order to allow easy comparison of records across all years and tables, we define
     a standard set of codes, a mapping from non-standard codes to standard codes (where
     possible), and a set of known but unfixable codes which will be ignored and replaced
-    with NA values. These definitions can be found in :mod:`pudl.metadata.codes` and we
+    with NA values. These definitions can be found in [`pudl.metadata.codes`][] and we
     refer to these as coding tables.
 
     In our metadata structures, each coding table is defined just like any other DB
-    table, with the addition of an associated ``Encoder`` object defining the standard,
+    table, with the addition of an associated `Encoder` object defining the standard,
     fixable, and ignored codes.
 
-    In addition, a :class:`Package` class that has been instantiated using the
-    :meth:`Package.from_resource_ids` method will associate an ``Encoder`` object with any
+    In addition, a [`Package`][] class that has been instantiated using the
+    [`Package.from_resource_ids`][] method will associate an `Encoder` object with any
     column that has a foreign key constraint referring to a coding table (This
     column-level encoder is same as the encoder associated with the referenced table).
-    This ``Encoder`` can be used to standardize the codes found within the column.
+    This `Encoder` can be used to standardize the codes found within the column.
 
-    :class:`Field` and :class:`Resource` objects have ``encode()`` methods that will
+    [`Field`][] and [`Resource`][] objects have `encode()` methods that will
     use the column-level encoders to recode the original values, either for a single
     column or for all coded columns within a Resource, given either a corresponding
-    :class:`pandas.Series` or :class:`pandas.DataFrame` containing actual values.
+    [`pandas.Series`][] or [`pandas.DataFrame`][] containing actual values.
 
     If any unrecognized values are encountered, an exception will be raised, alerting
     us that a new code has been identified, and needs to be classified as fixable or
@@ -447,11 +450,11 @@ class Encoder(PudlMeta):
     df: pd.DataFrame
     """A table associating short codes with long descriptions and other information.
 
-    Each coding table contains at least a ``code`` column containing the standard codes
-    and a ``description`` column with a human readable explanation of what the code
+    Each coding table contains at least a `code` column containing the standard codes
+    and a `description` column with a human readable explanation of what the code
     stands for. Additional metadata pertaining to the codes and their categories may
     also appear in this dataframe, which will be loaded into the PUDL DB as a static
-    table. The ``code`` column is a natural primary key and must contain no duplicate
+    table. The `code` column is a natural primary key and must contain no duplicate
     values.
     """
 
@@ -589,7 +592,7 @@ class Encoder(PudlMeta):
 
     @classmethod
     def from_id(cls, x: str) -> Encoder:
-        """Construct an Encoder based on ``Resource.name`` of a coding table."""
+        """Construct an Encoder based on `Resource.name` of a coding table."""
         return cls(**cls.dict_from_id(x))
 
     @classmethod
@@ -710,11 +713,11 @@ class Field(PudlMeta):
         """Return polars data type.
 
         Enum-constrained string fields are stored as unconstrained
-        :class:`pl.Categorical` rather than :class:`pl.Enum`. Polars embeds a fixed,
-        ordered category list from an ``Enum`` column directly in the Parquet field
+        `pl.Categorical` rather than `pl.Enum`. Polars embeds a fixed,
+        ordered category list from an `Enum` column directly in the Parquet field
         metadata, which permanently pins the physical dtype: any later attempt to scan
-        that file with a different schema or even slightly different ``Enum`` fails
-        instead of being coerced. ``Categorical`` round-trips through Parquet fine.
+        that file with a different schema or even slightly different `Enum` fails
+        instead of being coerced. `Categorical` round-trips through Parquet fine.
         """
         if self.constraints.enum:
             return pl.Categorical()
@@ -848,9 +851,9 @@ class Field(PudlMeta):
     def _to_sql_duckdb(self, check_values: bool = True) -> sa.Column:
         """Return equivalent SQL column for the DuckDB dialect.
 
-        Unlike :meth:`_to_sql_sqlite`, there is no ``check_types`` block here at
-        all: DuckDB is statically typed, so a column declared e.g. ``BIGINT``
-        structurally can't hold a string value. The ``TYPEOF``/``DATETIME``/``GLOB``
+        Unlike [`_to_sql_sqlite`][], there is no `check_types` block here at
+        all: DuckDB is statically typed, so a column declared e.g. `BIGINT`
+        structurally can't hold a string value. The `TYPEOF`/`DATETIME`/`GLOB`
         checks built for SQLite exist specifically to compensate for SQLite's
         dynamic typing, and have no analog under DuckDB's native column types.
         """
@@ -925,10 +928,10 @@ class Field(PudlMeta):
     def to_frictionless(self) -> frictionless.Field:  # noqa: C901
         """Convert to a Frictionless Field.
 
-        Builds a typed frictionless Field via ``Field.from_descriptor()`` so that the
-        ``type`` (and any non-default constraints) appear in the serialised descriptor.
-        PUDL's ``geometry`` type has no frictionless equivalent and falls back to
-        ``"string"`` with a custom ``"geometry_format": "wkt"`` annotation.
+        Builds a typed frictionless Field via `Field.from_descriptor()` so that the
+        `type` (and any non-default constraints) appear in the serialised descriptor.
+        PUDL's `geometry` type has no frictionless equivalent and falls back to
+        `"string"` with a custom `"geometry_format": "wkt"` annotation.
         """
         # frictionless 5.x has no geometry type; the nearest equivalent is geojson but
         # PUDL stores geometry as WKT, so fall back to string with an annotation.
@@ -1064,7 +1067,7 @@ class Schema(PudlMeta):
     """Primary-key column to chunk primary-key uniqueness checks by, if any.
 
     A date/datetime column is always chunked by calendar year; any other column is
-    chunked by exact distinct value. See ``Resource._chunk_filters``.
+    chunked by exact distinct value. See `Resource._chunk_filters`.
     """
 
     _check_unique = field_validator("missing_values", "primary_key", "foreign_keys")(
@@ -1216,7 +1219,7 @@ class Contributor(PudlMeta):
     def __hash__(self):
         """Implements simple hash method.
 
-        Allows use of ``set()`` on a list of Contributor
+        Allows use of `set()` on a list of Contributor
         """
         return hash(str(self))
 
@@ -1291,7 +1294,7 @@ class DataSource(PudlMeta):
     def add_datastore_metadata(self, datastore: Datastore | None = None) -> None:
         """Get source file metadata from the datastore.
 
-        Sources without a Zenodo archive of raw inputs (e.g. ``pudl``) are skipped.
+        Sources without a Zenodo archive of raw inputs (e.g. `pudl`) are skipped.
         """
         if self.name not in ZenodoDoiSettings.model_fields:
             return
@@ -1303,10 +1306,10 @@ class DataSource(PudlMeta):
     def to_frictionless(self) -> dict:
         """Serialize to a frictionless data source descriptor.
 
-        The frictionless spec defines ``title``, ``path``, and ``email`` as
-        standard source fields.  PUDL-specific fields (``name``,
-        ``description``, ``keywords``, ``concept_doi``, ``license_raw``,
-        ``license_pudl``, ``contributors``) are included as extensions and
+        The frictionless spec defines `title`, `path`, and `email` as
+        standard source fields.  PUDL-specific fields (`name`,
+        `description`, `keywords`, `concept_doi`, `license_raw`,
+        `license_pudl`, `contributors`) are included as extensions and
         are preserved by the frictionless library.
         """
         source: dict = {"name": self.name}
@@ -1351,7 +1354,7 @@ class ResourceHarvest(PudlMeta):
     harvest: StrictBool = False
     """Whether to harvest from dataframes based on field names.
 
-    If ``False``, the dataframe with the same name is used and the process is limited to
+    If `False`, the dataframe with the same name is used and the process is limited to
     dropping unwanted fields.
     """
 
@@ -1362,17 +1365,17 @@ class ResourceHarvest(PudlMeta):
 class PudlResourceDescriptor(PudlMeta):
     """The form we expect the RESOURCE_METADATA elements to take.
 
-    This differs from :class:`Resource` and :class:`Schema`, etc., in that we represent
-    many complex types (:class:`Field`, :class:`DataSource`, etc.) with string IDs that
+    This differs from [`Resource`][] and [`Schema`][], etc., in that we represent
+    many complex types ([`Field`][], [`DataSource`][], etc.) with string IDs that
     we then turn into instances of those types with lookups. We also use
-    ``foreign_key_rules`` to generate the actual ``foreign_key`` relationships that are
-    represented in a :class:`Schema`.
+    `foreign_key_rules` to generate the actual `foreign_key` relationships that are
+    represented in a [`Schema`][].
 
     This is all very useful in that we can describe the resources more concisely!
 
-    TODO: In the future, we could convert from a :class:`PudlResourceDescriptor` to
-    various standard formats, such as a Frictionless resource or a :mod:`pandera`
-    schema. This would require some of the logic currently in :class:`Resource` to move
+    TODO: In the future, we could convert from a [`PudlResourceDescriptor`][] to
+    various standard formats, such as a Frictionless resource or a `pandera`
+    schema. This would require some of the logic currently in [`Resource`][] to move
     into this class.
     """
 
@@ -1421,7 +1424,7 @@ class PudlResourceDescriptor(PudlMeta):
         """Container to hold description configuration information.
 
         All of these parameters have reasonable defaults for most resources if left
-        unset.  You must specify :attr:`PudlResourceDescriptor.description` as a
+        unset.  You must specify [`PudlResourceDescriptor.description`][] as a
         dictionary, but you do not have to put anything in it so long as the resource id
         follows the standard pattern.
         """
@@ -1444,10 +1447,10 @@ class PudlResourceDescriptor(PudlMeta):
             | None
         ) = None
         """If this resource has
-        :attr:`~PudlResourceDescriptor.PudlDescriptionComponents.table_type_code`
+        [`table_type_code`][PudlResourceDescriptor.PudlDescriptionComponents.table_type_code]
         timeseries, indicates the temporal resolution, otherwise None.  If
-        :attr:`~PudlResourceDescriptor.PudlDescriptionComponents.table_type_code` is
-        timeseries and this value is None or otherwise left unset, will be filled in
+        [`table_type_code`][PudlResourceDescriptor.PudlDescriptionComponents.table_type_code]
+        is timeseries and this value is None or otherwise left unset, will be filled in
         with a default resolution parsed from the resource id string."""
 
         layer_code: (
@@ -1459,16 +1462,16 @@ class PudlResourceDescriptor(PudlMeta):
 
         source_code: str | None = None
         """Indicates the source we wish to display for this resource; distinct from
-        :attr:`PudlResourceDescriptor.source_ids` because here we want the majority
+        [`PudlResourceDescriptor.source_ids`][] because here we want the majority
         source (or grouped source if truly mixed) and not a complete list of all sources
         used for this resource.  If set, should be a known data source shortcode like
         "eia923" or one of the grouped shortcodes from
-        :data:`~pudl.metadata.descriptions.source_descriptions`.  If None or otherwise
+        `source_descriptions`.  If None or otherwise
         left unset, will be filled in with a default source parsed from the resource id
         string."""
 
         usage_warnings: list[str | dict] | None = None
-        """List of string keys (for common warnings; see :mod:`warnings`) and dicts (for
+        """List of string keys (for common warnings; see [`warnings`][]) and dicts (for
         custom warnings) stating necessary precautions for using this resource.
 
         Usage Warnings are a way for us to quickly and skim-ably tell users about
@@ -1480,22 +1483,22 @@ class PudlResourceDescriptor(PudlMeta):
 
         Reserve this field for severe and/or frequent problems an unfamiliar user may
         encounter, and list lighter or edge-case problems in
-        :attr:`~PudlResourceDescriptor.PudlDescriptionComponents.additional_details_text`.
+        [`additional_details_text`][PudlResourceDescriptor.PudlDescriptionComponents.additional_details_text].
 
         The list can contain two kinds of entries:
 
         * a string, which should match one of the keys in
-          :data:`~pudl.metadata.warnings.USAGE_WARNINGS`
+          [`USAGE_WARNINGS`][pudl.metadata.warnings.USAGE_WARNINGS]
         * a dict, which should contain two keys:
 
-          * "type" - a short code for the warning, which doesn't need to be unique and
-            will only appear in preview & debugging tooling, not to users
-          * "description" - the one-to-two-sentence summary of a warning used only on
-            this particular resource
+            * "type" - a short code for the warning, which doesn't need to be unique and
+              will only appear in preview & debugging tooling, not to users
+            * "description" - the one-to-two-sentence summary of a warning used only on
+              this particular resource
 
         The system will automatically detect and include the following warnings based on
         the resource id string and schema information (see
-        :meth:`~pudl.metadata.descriptions.ResourceDescriptionBuilder._assemble_usage_warnings`):
+        `_assemble_usage_warnings`):
 
         * multiple_inputs
         * ferc_is_hard
@@ -1510,7 +1513,7 @@ class PudlResourceDescriptor(PudlMeta):
         """Partition offset of most recent data available from that claimed by the data
         source.
 
-        Only permitted when ``availability_text`` is None or otherwise unset.
+        Only permitted when `availability_text` is None or otherwise unset.
         Useful in cases where a particular resource both has no natural date column
         for row count partitioning, and is updated on a slower cadence than its
         source. For example, EIA 923 has yearly partitions, but while the
@@ -1523,7 +1526,7 @@ class PudlResourceDescriptor(PudlMeta):
         filled in with the most recent partition listed in the row counts file
         for this resource. If this is None/unset **and** the row counts
         partition is null, then will be filled in with the most recent partition
-        listed for the data source, optionally offset by ``availability_offset``
+        listed for the data source, optionally offset by `availability_offset`
         partitions.
 
         Generally only set when a discontinued table does not use temporal partitioning
@@ -1536,16 +1539,17 @@ class PudlResourceDescriptor(PudlMeta):
         If filled, should support whichever of the following scenarios is most
         appropriate for this resource:
 
-        * the :attr:`~PudlResourceDescriptor.PudlDescriptionComponents.table_type_code`
+        * the
+          [`table_type_code`][PudlResourceDescriptor.PudlDescriptionComponents.table_type_code]
           is set or can be automatically detected: this value should complete the
-          sentence corresponding to
-          :data:`~pudl.metadata.descriptions.table_type_fragments` for this resource's
-          :attr:`~PudlResourceDescriptor.PudlDescriptionComponents.table_type_code`
-        * the :attr:`~PudlResourceDescriptor.PudlDescriptionComponents.table_type_code`
+          sentence corresponding to `table_type_fragments` for this resource's
+          [`table_type_code`][PudlResourceDescriptor.PudlDescriptionComponents.table_type_code]
+        * the
+          [`table_type_code`][PudlResourceDescriptor.PudlDescriptionComponents.table_type_code]
           is None/unset *and* the resource is not named according to a standard table
-          type listed in :data:`~pudl.metadata.descriptions.table_type_fragments`: this
-          value should be a complete sentence summarizing the contents of this resource
-          at a similar level of detail.
+          type listed in `table_type_fragments`: this value should be a complete
+          sentence summarizing the contents of this resource at a similar level of
+          detail.
 
         """
         additional_layer_text: str | None = None
@@ -1558,7 +1562,7 @@ class PudlResourceDescriptor(PudlMeta):
         """A brief refinement on the source data for this table, such as indicating the
         Schedule or other section number.  If None or otherwise left unset, will be left
         blank.  If set, should make sense when displayed directly after the title of a
-        datasource (see :data:`~pudl.metadata.descriptions.source_descriptions`);
+        datasource (see `source_descriptions`);
         parentheticals work best here."""
 
         additional_primary_key_text: str | None = None
@@ -1569,7 +1573,7 @@ class PudlResourceDescriptor(PudlMeta):
 
         This is generally not set when there is a primary key for the table.  If a
         primary key is available,
-        :attr:`~PudlResourceDescriptor.PudlDescriptionComponents.additional_primary_key_text`
+        [`additional_primary_key_text`][PudlResourceDescriptor.PudlDescriptionComponents.additional_primary_key_text]
         will appear after the comma-delimited list of primary key columns."""
 
         additional_details_text: str | None = None
@@ -1577,7 +1581,7 @@ class PudlResourceDescriptor(PudlMeta):
         including guidelines and recommendations for best results.  If None or otherwise
         left unset, will be left blank; hides the Additional Details section entirely.
 
-        Q3 2025 Migration Mode variance: if :attr:`PudlResourceDescriptor.description`
+        Q3 2025 Migration Mode variance: if [`PudlResourceDescriptor.description`][]
         is a string, it gets moved here so you can see the old description content in
         the Additional Details section of the preview.
 
@@ -1659,7 +1663,7 @@ class Resource(PudlMeta):
         True
 
         Alternatively, aggregate by primary key
-        (the default when :attr:`harvest`. ``harvest=True``)
+        (the default when [`harvest`][]. `harvest=True`)
         and report aggregation errors.
 
         >>> df, report = resource.harvest_dfs(dfs)
@@ -1690,7 +1694,7 @@ class Resource(PudlMeta):
         Name: x, dtype: object
 
         Limit harvesting to the input dataframe of the same name
-        by setting :attr:`harvest`. ``harvest=False``.
+        by setting [`harvest`][]. `harvest=False`.
 
         >>> resource.harvest.harvest = False
         >>> df, _ = resource.harvest_dfs(dfs, aggregate_kwargs={'raised': False})
@@ -1703,8 +1707,8 @@ class Resource(PudlMeta):
         a    2  2
 
         Harvesting can also handle conversion to longer time periods.
-        Period harvesting requires primary key fields with a ``datetime`` data type,
-        except for ``year`` fields which can be integer.
+        Period harvesting requires primary key fields with a `datetime` data type,
+        except for `year` fields which can be integer.
 
         >>> fields = [{'name': 'report_year', 'type': 'year', 'description': 'Report year'}]
         >>> resource = Resource(**{
@@ -1751,22 +1755,6 @@ class Resource(PudlMeta):
         _check_unique
     )
 
-    @property
-    def sphinx_ref_name(self):
-        """Get legal Sphinx ref name.
-
-        Sphinx throws an error when creating a cross ref target for
-        a resource that has a preceding underscore. It is
-        also possible for resources to have identical names
-        when the preceding underscore is removed. This function
-        adds a preceding 'i' to cross ref targets for resources
-        with preceding underscores. The 'i' will not be rendered
-        in the docs, only in the .rst files the hyperlinks.
-        """
-        if self.name.startswith("_"):
-            return f"i{self.name}"
-        return self.name
-
     @field_validator("schema")
     @classmethod
     def _check_harvest_primary_key(cls, value, info: ValidationInfo):
@@ -1789,18 +1777,18 @@ class Resource(PudlMeta):
     ) -> dict:
         """Partially constructs a Resource-shaped dict from a PudlResourceDescriptor.
 
-        * ``schema.fields``
+        * `schema.fields`
 
-          * Field names are expanded (:meth:`Field.from_id`).
-          * Field attributes are replaced with any specific to the
-            ``resource.group`` and ``field.name``.
+            * Field names are expanded ([`Field.from_id`][]).
+            * Field attributes are replaced with any specific to the
+              `resource.group` and `field.name`.
 
-        * ``sources``: Source ids are expanded (:meth:`Source.from_id`).
-        * ``licenses``: License ids are expanded (:meth:`License.from_id`).
-        * ``contributors``: Contributor ids are fetched by source ids,
-          then expanded (:meth:`Contributor.from_id`).
-        * ``keywords``: Keywords are fetched by source ids.
-        * ``schema.foreign_keys``: Foreign keys are fetched by resource name.
+        * `sources`: Source ids are expanded (`Source.from_id`).
+        * `licenses`: License ids are expanded ([`License.from_id`][]).
+        * `contributors`: Contributor ids are fetched by source ids,
+          then expanded ([`Contributor.from_id`][]).
+        * `keywords`: Keywords are fetched by source ids.
+        * `schema.foreign_keys`: Foreign keys are fetched by resource name.
 
         **Does not compute** resource description text and field encoders.
         """
@@ -1865,14 +1853,14 @@ class Resource(PudlMeta):
 
         * `schema.fields`
 
-          * Field names are expanded (:meth:`Field.from_id`).
-          * Field attributes are replaced with any specific to the
-            `resource.group` and `field.name`.
+            * Field names are expanded ([`Field.from_id`][]).
+            * Field attributes are replaced with any specific to the
+              `resource.group` and `field.name`.
 
-        * `sources`: Source ids are expanded (:meth:`Source.from_id`).
-        * `licenses`: License ids are expanded (:meth:`License.from_id`).
+        * `sources`: Source ids are expanded (`Source.from_id`).
+        * `licenses`: License ids are expanded ([`License.from_id`][]).
         * `contributors`: Contributor ids are fetched by source ids,
-          then expanded (:meth:`Contributor.from_id`).
+          then expanded ([`Contributor.from_id`][]).
         * `keywords`: Keywords are fetched by source ids.
         * `schema.foreign_keys`: Foreign keys are fetched by resource name.
         * `description`: Full description text block is rendered from its component parts.
@@ -1943,21 +1931,21 @@ class Resource(PudlMeta):
 
         Args:
             metadata: SQLAlchemy metadata to attach the table to.
-            dialect: passed through to each field's :meth:`Field.to_sql`.
-            check_types: passed through to each field's :meth:`Field.to_sql`.
-                Ignored under the ``duckdb`` dialect (see :meth:`Field._to_sql_duckdb`).
-            check_values: passed through to each field's :meth:`Field.to_sql`.
+            dialect: passed through to each field's [`Field.to_sql`][].
+            check_types: passed through to each field's [`Field.to_sql`][].
+                Ignored under the `duckdb` dialect (see [`Field._to_sql_duckdb`][]).
+            check_values: passed through to each field's [`Field.to_sql`][].
             include_foreign_keys: if False, omit foreign key constraints entirely.
                 DuckDB enforces these at insert time by validating against the
                 referenced table while SQLite does not.
 
-        The table itself gets a ``comment`` of :attr:`description`, mirroring the
-        per-column comments each field already gets from :meth:`Field.to_sql`.
+        The table itself gets a `comment` of [`description`][], mirroring the
+        per-column comments each field already gets from [`Field.to_sql`][].
         SQLite's dialect has no table (or column) comment support at all
-        (``supports_comments`` is False), so ``create_all()`` silently drops it
+        (`supports_comments` is False), so `create_all()` silently drops it
         there -- same as it already does for column comments. DuckDB does support
         table comments, so they're written for real and visible via
-        ``duckdb_tables()``/``information_schema``.
+        `duckdb_tables()`/`information_schema`.
         """
         if metadata is None:
             metadata = sa.MetaData()
@@ -1982,9 +1970,9 @@ class Resource(PudlMeta):
     def to_frictionless(self) -> frictionless.Resource:
         """Convert to a Frictionless Resource.
 
-        Each of the resource's ``sources`` has the short ``name`` of the data source
-        (``ferc1``) and its ``title``. The ``name`` is the same field the package-level
-        ``sources`` use, so it is the key to join on; the full provenance record is
+        Each of the resource's `sources` has the short `name` of the data source
+        (`ferc1`) and its `title`. The `name` is the same field the package-level
+        `sources` use, so it is the key to join on; the full provenance record is
         written once, at the package level.
 
         A table with no primary key or foreign keys omits those properties from its
@@ -2052,7 +2040,7 @@ class Resource(PudlMeta):
     def match_primary_key(self, names: Iterable[str]) -> dict[str, str] | None:
         """Match primary key fields to input field names.
 
-        An exact match is required unless :attr:`harvest` .`harvest=True`,
+        An exact match is required unless [`harvest`][] .`harvest=True`,
         in which case periodic names may also match a basename with a smaller period.
 
         Args:
@@ -2063,15 +2051,15 @@ class Resource(PudlMeta):
             ValueError: Multiple field names match primary key field.
 
         Returns:
-            The name matching each primary key field (if any) as a :class:`dict`,
-            or ``None`` if not all primary key fields have a match.
+            The name matching each primary key field (if any) as a [`dict`][],
+            or `None` if not all primary key fields have a match.
 
         Examples:
             >>> fields = [{'name': 'x_year', 'type': 'year', 'description': 'Year'}]
             >>> schema = {'fields': fields, 'primary_key': ['x_year']}
             >>> resource = Resource(name='r', schema=schema, description='R')
 
-            By default, when :attr:`harvest` .`harvest=False`,
+            By default, when [`harvest`][] .`harvest=False`,
             exact matches are required.
 
             >>> resource.harvest.harvest
@@ -2081,7 +2069,7 @@ class Resource(PudlMeta):
             >>> resource.match_primary_key(['x_year', 'x_month'])
             {'x_year': 'x_year'}
 
-            When :attr:`harvest` .`harvest=True`,
+            When [`harvest`][] .`harvest=True`,
             in the absence of an exact match,
             periodic names may also match a basename with a smaller period.
 
@@ -2135,8 +2123,8 @@ class Resource(PudlMeta):
         * All columns are cast to their specified pandas dtypes.
         * Primary key columns must be present and non-null.
         * Periodic primary key fields are snapped to the start of the desired period.
-        * If the primary key fields could not be matched to columns in ``df``
-          (:meth:`match_primary_key`) or if ``df=None``, an empty dataframe is returned.
+        * If the primary key fields could not be matched to columns in `df`
+          ([`match_primary_key`][]) or if `df=None`, an empty dataframe is returned.
 
         Args:
             df: Dataframe to format.
@@ -2221,16 +2209,16 @@ class Resource(PudlMeta):
         """Validate this resource's primary key for uniqueness and non-nullness.
 
         Primary keys are validated to be unique and non-null. Returns every violation
-        found as a list of :class:`pandera.errors.SchemaError` (empty list if none).
-        Callers that want a hard failure (e.g. :meth:`enforce_schema` and
-        :func:`pudl.helpers.get_parquet_table`) should check the returned list and raise
+        found as a list of [`pandera.errors.SchemaError`][] (empty list if none).
+        Callers that want a hard failure (e.g. [`enforce_schema`][] and
+        [`pudl.helpers.get_parquet_table`][]) should check the returned list and raise
         themselves; a Dagster asset check instead combines it with other schema/content
         errors into one report rather than stopping at whichever is found first.
 
         For tables large enough that checking uniqueness in a single pass is
-        impractical, the check is chunked by ``self.schema.pk_check_chunk_field`` when
+        impractical, the check is chunked by `self.schema.pk_check_chunk_field` when
         set -- by calendar year if it's a date/datetime column, by exact distinct value
-        otherwise (see ``_chunk_filters``). Only meaningful for a Polars ``LazyFrame``;
+        otherwise (see `_chunk_filters`). Only meaningful for a Polars `LazyFrame`;
         ignored for pandas/geopandas, which are already fully loaded into memory.
 
         Args:
@@ -2238,7 +2226,7 @@ class Resource(PudlMeta):
                 defined in this resource's schema.
 
         Returns:
-            List of :class:`pandera.errors.SchemaError` for each primary key violation
+            List of [`pandera.errors.SchemaError`][] for each primary key violation
             found (empty if none).
         """
         if not self.schema.primary_key:
@@ -2260,7 +2248,7 @@ class Resource(PudlMeta):
             df: DataFrame to check.
 
         Returns:
-            List of :class:`pandera.errors.SchemaError` for each primary key violation
+            List of [`pandera.errors.SchemaError`][] for each primary key violation
             found (empty if none).
         """
         pk = self.schema.primary_key
@@ -2301,17 +2289,17 @@ class Resource(PudlMeta):
     def _check_primary_key_polars(self, lf: pl.LazyFrame) -> list[SchemaError]:
         """Validate LazyFrame primary-key is unique and non-null.
 
-        Uses a single group-by/count/filter reduction, run with ``engine="streaming"``,
+        Uses a single group-by/count/filter reduction, run with `engine="streaming"`,
         to minimize memory usage. For tables large enough that checking uniqueness in
         a single pass is impractical, the check is chunked by
-        ``self.schema.pk_check_chunk_field`` when set -- by calendar year if it's a
+        `self.schema.pk_check_chunk_field` when set -- by calendar year if it's a
         date/datetime column, by exact distinct value otherwise.
 
         Args:
             lf: LazyFrame to check.
 
         Returns:
-            List of :class:`pandera.errors.SchemaError` for each primary key violation
+            List of [`pandera.errors.SchemaError`][] for each primary key violation
             found (empty if none).
         """
         pk = self.schema.primary_key
@@ -2350,9 +2338,9 @@ class Resource(PudlMeta):
     def _find_duplicate_primary_keys(
         lf: pl.LazyFrame, primary_key: list[str]
     ) -> pl.DataFrame:
-        """Return the primary-key combinations that appear more than once in ``lf``.
+        """Return the primary-key combinations that appear more than once in `lf`.
 
-        Uses a single group-by/count/filter reduction, run with ``engine="streaming"``
+        Uses a single group-by/count/filter reduction, run with `engine="streaming"`
         to minimize memory usage. For comparison, on the largest quarter of EQR
         transaction data (228M rows) this method uses ~33GB of memory and takes ~3.4s,
         versus ~109GB and 152s for pandera's built-in check on the same data.
@@ -2362,7 +2350,7 @@ class Resource(PudlMeta):
             primary_key: List of column names to check for uniqueness.
 
         Returns:
-            DataFrame of primary-key combinations that appear more than once in ``lf``.
+            DataFrame of primary-key combinations that appear more than once in `lf`.
         """
         return (
             lf.group_by(primary_key)
@@ -2373,15 +2361,15 @@ class Resource(PudlMeta):
 
     @staticmethod
     def _chunk_filters(lf: pl.LazyFrame, pk_check_chunk_field: str) -> list[pl.Expr]:
-        """Build filter expressions that partition ``lf`` by ``pk_check_chunk_field``.
+        """Build filter expressions that partition `lf` by `pk_check_chunk_field`.
 
-        Every filter is a literal comparison directly against ``pk_check_chunk_field``'s
+        Every filter is a literal comparison directly against `pk_check_chunk_field`'s
         own stored values -- always a one-calendar-year range for date/datetime
         columns (chunking is annual only; no other granularity is supported), an
         equality comparison against each distinct value otherwise -- never a derived
         expression. This matters for two reasons:
 
-        1. Correctness: since ``pk_check_chunk_field`` is required to be part of the
+        1. Correctness: since `pk_check_chunk_field` is required to be part of the
            primary key, two rows sharing a composite key necessarily share the
            same value of it, so a boundary drawn directly on that column's own
            value can never split a duplicate pair across chunks. Deriving the
@@ -2483,39 +2471,40 @@ class Resource(PudlMeta):
 
         The dataframe is grouped by primary key fields
         and aggregated with the aggregate function of each field
-        (:attr:`schema_`. ``fields[*].harvest.aggregate``).
+        ([`schema_`][pudl.metadata.classes.PudlResourceDescriptor.schema_].
+        `fields[*].harvest.aggregate`).
 
         The report is formatted as follows:
 
-        * ``valid`` (bool): Whether resource is valid.
-        * ``stats`` (dict): Error statistics for resource fields.
-        * ``fields`` (dict):
+        * `valid` (bool): Whether resource is valid.
+        * `stats` (dict): Error statistics for resource fields.
+        * `fields` (dict):
 
-          * ``<field_name>`` (str)
+            * `<field_name>` (str)
 
-            * ``valid`` (bool): Whether field is valid.
-            * ``stats`` (dict): Error statistics for field groups.
-            * ``errors`` (:class:`pandas.Series`): Error values indexed by primary key.
+            * `valid` (bool): Whether field is valid.
+            * `stats` (dict): Error statistics for field groups.
+            * `errors` ([`pandas.Series`][]): Error values indexed by primary key.
 
           * ...
 
-        Each ``stats`` (dict) contains the following:
+        Each `stats` (dict) contains the following:
 
-        * ``all`` (int): Number of entities (field or field group).
-        * ``invalid`` (int): Invalid number of entities.
-        * ``tolerance`` (float): Fraction of invalid entities below which
+        * `all` (int): Number of entities (field or field group).
+        * `invalid` (int): Invalid number of entities.
+        * `tolerance` (float): Fraction of invalid entities below which
           parent entity is considered valid.
-        * ``actual`` (float): Actual fraction of invalid entities.
+        * `actual` (float): Actual fraction of invalid entities.
 
         Args:
             df: Dataframe to aggregate. It is assumed to have column names and
-              data types matching the resource fields.
+                data types matching the resource fields.
             raised: Whether aggregation errors are raised or
-               replaced with :obj:`np.nan` and returned in an error report.
-            error: A function with signature ``f(x, e) -> Any``,
-              where ``x`` are the original field values as a :class:`pandas.Series`
-              and ``e`` is the original error.
-              If provided, the returned value is reported instead of ``e``.
+                replaced with `np.nan` and returned in an error report.
+            error: A function with signature `f(x, e) -> Any`,
+                where `x` are the original field values as a [`pandas.Series`][]
+                and `e` is the original error.
+                If provided, the returned value is reported instead of `e`.
 
         Raises:
             ValueError: A primary key is required for aggregating.
@@ -2547,11 +2536,11 @@ class Resource(PudlMeta):
         """Build report from aggregation errors.
 
         Args:
-            df: Harvested dataframe (see :meth:`harvest_dfs`).
-            errors: Aggregation errors (see :func:`groupby_aggregate`).
+            df: Harvested dataframe (see [`harvest_dfs`][]).
+            errors: Aggregation errors (see [`groupby_aggregate`][]).
 
         Returns:
-            Aggregation report, as described in :meth:`aggregate_df`.
+            Aggregation report, as described in [`aggregate_df`][].
         """
         nrows, ncols = df.reset_index().shape
         freports = {}
@@ -2590,27 +2579,27 @@ class Resource(PudlMeta):
     ) -> tuple[pd.DataFrame, dict]:
         """Harvest from named dataframes.
 
-        For standard resources (:attr:`harvest`. ``harvest=False``), the columns
+        For standard resources ([`harvest`][]. `harvest=False`), the columns
         matching all primary key fields and any data fields are extracted from
         the input dataframe of the same name.
 
-        For harvested resources (:attr:`harvest`. ``harvest=True``), the columns
+        For harvested resources ([`harvest`][]. `harvest=True`), the columns
         matching all primary key fields and any data fields are extracted from
         each compatible input dataframe, and concatenated into a single
         dataframe.  Periodic key fields (e.g. 'report_month') are matched to any
         column of the same name with an equal or smaller period (e.g.
         'report_day') and snapped to the start of the desired period.
 
-        If ``aggregate=False``, rows are indexed by the name of the input dataframe.
-        If ``aggregate=True``, rows are indexed by primary key fields.
+        If `aggregate=False`, rows are indexed by the name of the input dataframe.
+        If `aggregate=True`, rows are indexed by primary key fields.
 
         Args:
             dfs: Dataframes to harvest.
             aggregate: Whether to aggregate the harvested rows by their primary key.
-                By default, this is ``True`` if ``self.harvest.harvest=True`` and
-                ``False`` otherwise.
-            aggregate_kwargs: Optional arguments to :meth:`aggregate_df`.
-            format_kwargs: Optional arguments to :meth:`format_df`.
+                By default, this is `True` if `self.harvest.harvest=True` and
+                `False` otherwise.
+            aggregate_kwargs: Optional arguments to [`aggregate_df`][].
+            format_kwargs: Optional arguments to [`format_df`][].
 
         Returns:
             A dataframe harvested from the dataframes, with column names and
@@ -2725,9 +2714,9 @@ class Package(PudlMeta):
     def _compile_from_resources(resources: list[Resource]) -> dict[str, list[Any]]:
         """Compile deduplicated contributors, licenses, keywords, and sources from resources.
 
-        Returns a dict with keys ``contributors``, ``licenses``, ``keywords``, and
-        ``sources``, each containing a deduplicated list of values drawn from
-        ``resources`` in order of first appearance.
+        Returns a dict with keys `contributors`, `licenses`, `keywords`, and
+        `sources`, each containing a deduplicated list of values drawn from
+        `resources` in order of first appearance.
         """
         keys = ("keywords", "contributors", "sources", "licenses")
         return {key: _unique(*[getattr(r, key) for r in resources]) for key in keys}
@@ -2775,7 +2764,7 @@ class Package(PudlMeta):
         """Construct a collection of Resources from PUDL identifiers (`resource.name`).
 
         Identify any fields that have foreign key relationships referencing the
-        coding tables defined in :mod:`pudl.metadata.codes` and if so, associate the
+        coding tables defined in [`pudl.metadata.codes`][] and if so, associate the
         coding table's encoder with those columns for later use cleaning them up.
 
         The result is cached, since we so often need to generate the metadata for
@@ -2796,10 +2785,10 @@ class Package(PudlMeta):
             version: Version string for the package.
             name: Name of the datapackage.
             extra_source_ids: Data source IDs (keys of
-                :py:const:`pudl.metadata.sources.SOURCES`) to list in the package
-                level ``sources`` in addition to those compiled from the resources,
+                [`pudl.metadata.sources.SOURCES`][]) to list in the package
+                level `sources` in addition to those compiled from the resources,
                 e.g. sources that are part of PUDL but have no tables yet. Needs to
-                be a tuple so that it is hashable for ``lru_cache``.
+                be a tuple so that it is hashable for `lru_cache`.
         """
         extra_sources = Package._extra_source_dicts(extra_source_ids)
         if isinstance(excluded_etl_groups, str) or isinstance(included_etl_groups, str):
@@ -2894,11 +2883,11 @@ class Package(PudlMeta):
         """Return equivalent SQL MetaData.
 
         Args:
-            dialect: passed through to each resource's :meth:`Resource.to_sql`.
-            check_types: passed through to each resource's :meth:`Resource.to_sql`.
-            check_values: passed through to each resource's :meth:`Resource.to_sql`.
+            dialect: passed through to each resource's [`Resource.to_sql`][].
+            check_types: passed through to each resource's [`Resource.to_sql`][].
+            check_values: passed through to each resource's [`Resource.to_sql`][].
             include_foreign_keys: passed through to each resource's
-                :meth:`Resource.to_sql`.
+                [`Resource.to_sql`][].
         """
         metadata = sa.MetaData(
             naming_convention={
@@ -2996,11 +2985,11 @@ class Package(PudlMeta):
 
         The datapackage describes every resource in this package. Its contributors,
         licenses and keywords are compiled from just those resources, so a package like
-        ``ferceqr``, which is distributed separately from the rest of PUDL, gets an
+        `ferceqr`, which is distributed separately from the rest of PUDL, gets an
         independent descriptor that lists only what it uses. Its sources are
-        :attr:`sources`: those compiled from the resources plus any listed explicitly
-        when the package was built (see ``extra_source_ids`` in
-        :meth:`from_resource_ids`).
+        [`sources`][]: those compiled from the resources plus any listed explicitly
+        when the package was built (see `extra_source_ids` in
+        [`from_resource_ids`][]).
         """
         pudl_resources = list(self.resources)
         compiled = self._compile_from_resources(pudl_resources)
@@ -3057,8 +3046,8 @@ PUDL_SOURCES_WITHOUT_TABLES: tuple[str, ...] = (
 )
 """Data sources that are part of PUDL but have no tables in the PUDL package (yet).
 
-They are listed explicitly in the package level ``sources`` so that downstream
-consumers of the metadata still learn about them. ``ferceqr`` is deliberately absent:
+They are listed explicitly in the package level `sources` so that downstream
+consumers of the metadata still learn about them. `ferceqr` is deliberately absent:
 it is distributed as its own package.
 """
 
@@ -3081,7 +3070,7 @@ PUDL_PACKAGE = Package.from_resource_ids(
 
 This needs to happen after the definition of the Package class above, and it is used in
 some of the class definitions below, but having it defined in the middle of this module
-is kind of obscure, so it is imported in the __init__.py for this subpackage and then
+is kind of obscure, so it is imported in the `__init__.py` for this subpackage and then
 imported in other modules from that more prominent location.
 """
 
@@ -3093,12 +3082,12 @@ DATAPACKAGES: dict[str, Package] = {
 
 This is the single source of truth for which packages exist. Code that needs to see
 all of the tables, rather than the tables of one particular package, should go through
-this registry (or :func:`all_resources` / :func:`find_resource`) instead of naming
+this registry (or [`all_resources`][] / [`find_resource`][]) instead of naming
 individual packages, so that adding a package cannot leave a consumer behind.
 
 A resource may appear in more than one package. Nothing here assumes the packages are
 disjoint: lookups return the first match in registry order, and listings are
-deduplicated by resource name. A resource's definition comes from ``RESOURCE_METADATA``
+deduplicated by resource name. A resource's definition comes from `RESOURCE_METADATA`
 and does not depend on the package that contains it.
 """
 

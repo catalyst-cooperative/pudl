@@ -5,10 +5,7 @@
 **/*.parquet
 **/*.*.swp
 **/__pycache__/*
-docs/data_dictionaries/pudl_db.rst
-docs/data_dictionaries/usage_warnings.rst
-docs/autoapi/*
-docs/docs/
+/site/
 .ipynb_checkpoints/
 .cache/
 .ruff_cache/

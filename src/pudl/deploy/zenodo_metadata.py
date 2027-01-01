@@ -5,17 +5,17 @@ keywords, version, and description. This module assembles that metadata
 programmatically from files already checked into the repo, instead of hand-editing it
 in the Zenodo web UI:
 
-* Creators and keywords come from ``.zenodo.json`` (the same file GitHub's own Zenodo
+* Creators and keywords come from `.zenodo.json` (the same file GitHub's own Zenodo
   integration uses to archive the repository itself), so there's a single canonical
   place to update either list.
-* The description body is extracted from the built Sphinx docs
-  (``docs/_build/html/release_notes.html``) rather than re-implemented with a
-  standalone RST-to-HTML converter, since the release notes use Sphinx-specific roles
-  (``:pr:``, ``:issue:``, ``:user:``, ``:doc:``, autoapi cross-references) that only
-  Sphinx itself can resolve correctly.
+* The description body is extracted from the built documentation
+  (`site/release_notes.html`) rather than by converting the Markdown again, since the
+  release notes contain links to issues, users, other pages and Python objects that are
+  only resolved when the documentation is built.
 """
 
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -59,7 +59,7 @@ on LinkedIn</a></li>
 <li>Play with our data and notebooks \
 <a href="https://www.kaggle.com/catalystcooperative">on Kaggle</a></li>
 <li>Combine our data with ML models \
-<a href="https://huggingface.co/catalystcooperative">on HuggingFace</a></li>
+<a href="https://huggingface.co/catalyst-cooperative">on HuggingFace</a></li>
 <li>Learn more about us on our website: \
 <a href="https://catalyst.coop">https://catalyst.coop</a></li>
 <li>Subscribe to our announcements list for \
@@ -68,14 +68,14 @@ on LinkedIn</a></li>
 
 
 def load_zenodo_json(path: Path) -> tuple[list[dict], list[str]]:
-    """Read creators and keywords out of ``.zenodo.json``.
+    """Read creators and keywords out of `.zenodo.json`.
 
     Args:
-        path: Path to the repo's ``.zenodo.json`` file.
+        path: Path to the repo's `.zenodo.json` file.
 
     Returns:
-        A ``(creators, keywords)`` tuple. ``creators`` entries are already in the
-        shape the Zenodo deposit API expects (``name``, ``affiliation``, ``orcid``).
+        A `(creators, keywords)` tuple. `creators` entries are already in the
+        shape the Zenodo deposit API expects (`name`, `affiliation`, `orcid`).
     """
     data = json.loads(path.read_text(encoding="utf-8"))
     return data["creators"], data["keywords"]
@@ -84,14 +84,14 @@ def load_zenodo_json(path: Path) -> tuple[list[dict], list[str]]:
 def get_data_license_id() -> str:
     """Get the Zenodo license ID for the PUDL data release.
 
-    ``pudl.metadata.sources.SOURCES["pudl"]["license_pudl"]`` is the authoritative
+    `pudl.metadata.sources.SOURCES["pudl"]["license_pudl"]` is the authoritative
     record of what license PUDL's own outputs (as opposed to the raw inputs we
     archive, which can carry their own separate licenses) are released under. This
-    looks up which ``pudl.metadata.constants.LICENSES`` key that entry corresponds to,
-    since that key (e.g. ``"cc-by-4.0"``) is the ID Zenodo's API expects.
+    looks up which `pudl.metadata.constants.LICENSES` key that entry corresponds to,
+    since that key (e.g. `"cc-by-4.0"`) is the ID Zenodo's API expects.
 
     Returns:
-        The Zenodo license ID, e.g. ``"cc-by-4.0"``.
+        The Zenodo license ID, e.g. `"cc-by-4.0"`.
     """
     license_pudl = SOURCES["pudl"]["license_pudl"]
     for license_id, license_info in LICENSES.items():
@@ -104,7 +104,7 @@ def get_data_license_id() -> str:
 
 
 def get_latest_release_tag(repo_root: Path) -> str:
-    """Get the most recently released PUDL version tag reachable from ``HEAD``.
+    """Get the most recently released PUDL version tag reachable from `HEAD`.
 
     Used as a stand-in release tag for sandbox test runs, which aren't publishing a
     real new version and so have no real release tag of their own to look up release
@@ -114,7 +114,7 @@ def get_latest_release_tag(repo_root: Path) -> str:
         repo_root: Path to the repo's working tree.
 
     Returns:
-        The most recent reachable release tag, e.g. ``"v2026.8.0"``.
+        The most recent reachable release tag, e.g. `"v2026.8.0"`.
     """
     return run_git(
         ["describe", "--tags", "--abbrev=0", "--match", "v20*"], cwd=repo_root
@@ -122,7 +122,7 @@ def get_latest_release_tag(repo_root: Path) -> str:
 
 
 def verify_git_tag_checked_out(tag: str, repo_root: Path) -> None:
-    """Raise if the working tree at ``repo_root`` isn't exactly the given git tag.
+    """Raise if the working tree at `repo_root` isn't exactly the given git tag.
 
     Release notes, creators, and keywords are all read live from the working tree
     rather than from Zenodo or any other tag-pinned source, so producing metadata for
@@ -131,12 +131,12 @@ def verify_git_tag_checked_out(tag: str, repo_root: Path) -> None:
     notes text, a different author/keyword list, etc.
 
     Args:
-        tag: The expected git tag, e.g. ``"v2026.8.0"``.
+        tag: The expected git tag, e.g. `"v2026.8.0"`.
         repo_root: Path to the repo's working tree to check.
 
     Raises:
-        ValueError: If ``tag`` can't be resolved, or doesn't point at the working
-            tree's current ``HEAD``.
+        ValueError: If `tag` can't be resolved, or doesn't point at the working
+            tree's current `HEAD`.
     """
     try:
         tag_commit = run_git(["rev-parse", f"{tag}^{{commit}}"], cwd=repo_root).strip()
@@ -161,21 +161,18 @@ def verify_git_tag_checked_out(tag: str, repo_root: Path) -> None:
 def render_release_notes_html(docs_html_dir: Path, version_tag: str) -> str:
     """Extract one version's section out of the built release notes HTML.
 
-    Sphinx wraps every heading in a ``<section>`` and appends a ``headerlink``
-    permalink anchor to each heading; both are stripped here so the output matches
-    the flat ``<h1>/<h2>/<h3>`` shape used in the Zenodo description. Sphinx numbers
-    these headings starting from ``<h2>`` (the version heading), since ``<h1>`` is
-    reserved for the page's own "PUDL Release Notes" title; since the description is
-    its own standalone document rather than a subsection of that page, every heading
-    is bumped up one level so the version heading becomes the top-level ``<h1>``.
-    Relative links (to other docs pages, or same-page anchors) are rewritten to
-    absolute URLs under the versioned docs site, since the description lives outside
-    the docs site.
+    The section starts at the version's `<h2>` heading, and ends before the next one.
+    The permalink on each heading is removed. The `<h1>` of the page is its "PUDL
+    Release Notes" title, but the description is a standalone document rather than a
+    part of that page, so every heading is bumped up one level and the version heading
+    becomes the top-level `<h1>`. Relative links (to other docs pages, or same-page
+    anchors) are rewritten to absolute URLs under the versioned docs site, since the
+    description lives outside the docs site.
 
     Args:
-        docs_html_dir: Path to a built Sphinx HTML output directory (i.e.
-            ``docs/_build/html``), produced by ``pixi run docs-build``.
-        version_tag: The release version tag, e.g. ``"v2026.8.0"``.
+        docs_html_dir: Path to the built documentation, produced by
+            `pixi run docs-build`.
+        version_tag: The release version tag, e.g. `"v2026.8.0"`.
 
     Returns:
         An HTML fragment containing just that version's release notes.
@@ -187,21 +184,24 @@ def render_release_notes_html(docs_html_dir: Path, version_tag: str) -> str:
     soup = BeautifulSoup(release_notes_path.read_text(encoding="utf-8"), "lxml")
     anchor_id = f"release-{version_tag.replace('.', '-')}"
     anchor = soup.find(id=anchor_id)
-    if anchor is None:
+    version_heading = anchor.find_next("h2") if anchor is not None else None
+    if version_heading is None:
         raise ValueError(
             f"Could not find a release notes section for {version_tag!r} (looked "
             f"for id={anchor_id!r}) in {release_notes_path}"
         )
-    section = anchor.find_parent("section")
-    if section is None:
-        raise ValueError(
-            f"Anchor {anchor_id!r} in {release_notes_path} isn't inside a <section>"
-        )
 
-    section = section.extract()
-    anchor.decompose()
+    section = soup.new_tag("div")
+    for element in [version_heading, *version_heading.find_next_siblings()]:
+        if element.name == "h2" and element is not version_heading:
+            break
+        section.append(element.extract())
+
     for headerlink in section.find_all("a", class_="headerlink"):
         headerlink.decompose()
+    # The next version's anchor comes before its heading, so it's in this section.
+    for next_anchor in section.find_all("a", id=re.compile("^release-")):
+        (next_anchor.find_parent("p") or next_anchor).decompose()
 
     docs_base = f"{DOCS_BASE_URL}/{version_tag}"
     for link in section.find_all("a", href=True):
@@ -216,14 +216,11 @@ def render_release_notes_html(docs_html_dir: Path, version_tag: str) -> str:
             else f"{docs_base}/{href}"
         )
 
-    for nested_section in section.find_all("section"):
-        nested_section.unwrap()
-
     for level in range(2, 7):
         for heading in section.find_all(f"h{level}"):
             heading.name = f"h{level - 1}"
+            del heading["id"]
 
-    # strip the Sphinx <section> wrappers and return just the inner HTML fragments
     return "".join(str(child) for child in section.contents).strip()
 
 
@@ -235,17 +232,17 @@ def build_related_resources(
     The same three release-specific URLs (versioned docs, GitHub release tag, and the
     GitHub-repo Zenodo software archive) are surfaced twice: once as human-readable
     links in the description footer, and once as structured Zenodo
-    ``related_identifiers`` entries so DataCite/OpenAIRE can index the relationships.
+    `related_identifiers` entries so DataCite/OpenAIRE can index the relationships.
 
     Args:
-        version_tag: The release version tag, e.g. ``"v2026.8.0"``.
+        version_tag: The release version tag, e.g. `"v2026.8.0"`.
         github_archive_doi_url: Resolvable DOI URL of the GitHub-repo Zenodo software
-            archive for this release (e.g. ``https://doi.org/10.5281/zenodo.XXXXX``),
-            or ``None`` on the sandbox server, where GitHub's Zenodo integration never
+            archive for this release (e.g. `https://doi.org/10.5281/zenodo.XXXXX`),
+            or `None` on the sandbox server, where GitHub's Zenodo integration never
             publishes.
 
     Returns:
-        A ``(footer_html, related_identifiers)`` tuple.
+        A `(footer_html, related_identifiers)` tuple.
     """
     docs_url = f"{DOCS_BASE_URL}/{version_tag}/"
     data_dictionary_url = f"{docs_url}data_dictionaries/pudl_db.html"

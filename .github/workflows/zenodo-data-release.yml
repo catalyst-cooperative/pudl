@@ -41,9 +41,6 @@ env:
   PUDL_OUTPUT: /home/runner/pudl-work/output/
   PUDL_INPUT: /home/runner/pudl-work/input/
   DAGSTER_HOME: /home/runner/pudl-work/dagster_home/
-  # Avoid flaky external network dependencies when building docs just to extract the
-  # release notes -- we don't need cross-project reference resolution for that.
-  PUDL_DOCS_DISABLE_INTERSPHINX: "1"
 
 jobs:
   zenodo-data-release:

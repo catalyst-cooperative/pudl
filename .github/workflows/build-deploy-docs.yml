@@ -8,7 +8,15 @@ on:
       - stable
     tags:
       - "v20*"
+  # To publish a preview of any branch: gh workflow run build-deploy-docs.yml
+  # --ref BRANCH -f preview=true. It goes to its own directory, so it doesn't affect the
+  # published versions, and it isn't listed in the version menu.
   workflow_dispatch:
+    inputs:
+      preview:
+        description: "Publish a preview at /pudl/en/zensical-preview/"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -24,7 +32,7 @@ jobs:
     defaults:
       run:
         shell: bash -l {0}
-    if: contains('refs/heads/main refs/heads/stable refs/heads/nightly', github.ref) || contains(github.ref, 'refs/tags/v20')
+    if: contains('refs/heads/main refs/heads/stable refs/heads/nightly', github.ref) || contains(github.ref, 'refs/tags/v20') || inputs.preview == true
     steps:
       - uses: actions/checkout@v7
         with:
@@ -42,12 +50,31 @@ jobs:
 
       - name: Compute version for switcher and destination directory
         run: |
-          PUDL_VERSION_MATCH=${{ case(github.ref == 'refs/heads/main', 'latest', github.ref) }}
+          PUDL_VERSION_MATCH=${{ case(inputs.preview == true, 'zensical-preview', github.ref == 'refs/heads/main', 'latest', github.ref) }}
           echo PUDL_VERSION_MATCH=${PUDL_VERSION_MATCH##*/} > "$GITHUB_ENV"
 
-      - name: Lint and build PUDL documentation with Sphinx
+      # Links that Zensical makes absolute have to stay within the preview, and visits to
+      # it shouldn't be counted in our web statistics.
+      - name: Configure the preview
+        if: ${{ inputs.preview == true }}
+        run: |
+          set -e
+          sed -i 's|/pudl/en/latest/"$|/pudl/en/zensical-preview/"|' zensical.toml
+          sed -i '/^\[project.extra.analytics\]$/,/^$/d' zensical.toml
+          grep -q '^site_url = ".*/en/zensical-preview/"$' zensical.toml
+          ! grep -q analytics zensical.toml
+
+      - name: Build PUDL documentation
         run: |
           pixi run docs-build
+
+      - name: Keep the preview out of search engines
+        if: ${{ inputs.preview == true }}
+        run: |
+          set -e
+          find site -name '*.html' -exec \
+            sed -i 's|<head>|<head><meta name="robots" content="noindex">|' {} +
+          test -z "$(find site -name '*.html' -exec grep -L 'content="noindex"' {} +)"
 
       - name: Deploy to GitHub Pages at the appropriate version path
         if: ${{ env.PUDL_VERSION_MATCH != '' }}
@@ -55,8 +82,7 @@ jobs:
         with:
           publish_branch: gh-pages
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: docs/_build/html
+          publish_dir: site
           destination_dir: en/${{ env.PUDL_VERSION_MATCH }}
           user_name: "pudlbot"
           user_email: "pudl@catalyst.coop"
-          exclude_assets: ".github,.doctrees,.buildinfo"

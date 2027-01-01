@@ -54,9 +54,9 @@ def test_download_build_outputs_copies_raw_files(tmp_path):
 def test_prepare_outputs_for_distribution(tmp_path):
     """Test complete output preparation workflow.
 
-    Operates directly on ``output_dir`` -- ``prepare_outputs_for_distribution``
-    assumes ``download_build_outputs`` has already populated it and no longer does
-    any downloading itself. ``build_path`` is only used to derive the build ID, so
+    Operates directly on `output_dir` -- `prepare_outputs_for_distribution`
+    assumes `download_build_outputs` has already populated it and no longer does
+    any downloading itself. `build_path` is only used to derive the build ID, so
     it doesn't need to exist on disk.
     """
     output_dir = tmp_path / "output"
@@ -149,7 +149,7 @@ def test_prepare_outputs_for_distribution(tmp_path):
 
     # Build/deploy logs and the "success" sentinel must never be distributed. Logs
     # live alongside the real outputs under builds.catalyst.coop (so a
-    # ``fs.get(..., recursive=True)`` pulls them down too), but they can contain
+    # `fs.get(..., recursive=True)` pulls them down too), but they can contain
     # stack traces or other details we don't want to expose publicly. The
     # "success" sentinel is internal build-completion plumbing with no meaning
     # for consumers of the distributed outputs.
@@ -215,18 +215,18 @@ def test_upload_outputs_nightly(tmp_path):
 def test_upload_outputs_runs_targets_concurrently(tmp_path):
     """The 4 (suffix x destination) uploads should run concurrently, not serially.
 
-    A ``threading.Barrier(4, timeout=5)`` is a rendezvous point: each thread that
-    calls ``barrier.wait()`` blocks until exactly 4 threads have called it, at
+    A `threading.Barrier(4, timeout=5)` is a rendezvous point: each thread that
+    calls `barrier.wait()` blocks until exactly 4 threads have called it, at
     which point all 4 are released at (approximately) the same instant. Here, the
-    mocked ``put()`` calls ``barrier.wait()`` instead of actually uploading, so the
+    mocked `put()` calls `barrier.wait()` instead of actually uploading, so the
     test only passes if all 4 uploads are genuinely in flight at once, each
     blocked on the same barrier.
 
-    If ``upload_outputs`` actually ran uploads one at a time, only 1 of the 4
+    If `upload_outputs` actually ran uploads one at a time, only 1 of the 4
     required threads would ever reach the barrier at any given moment -- the other
-    3 wouldn't have started yet -- so ``wait()`` would never see its 4th caller and
+    3 wouldn't have started yet -- so `wait()` would never see its 4th caller and
     would block until the 5 second timeout elapses, raising
-    ``threading.BrokenBarrierError`` and failing the test. This makes the test a
+    `threading.BrokenBarrierError` and failing the test. This makes the test a
     deterministic proof of real concurrency (it fails fast and reliably if the
     implementation is secretly serial) rather than a flaky wall-clock timing
     comparison (e.g. asserting total elapsed time is less than N seconds), which
@@ -264,9 +264,9 @@ def test_upload_outputs_skips_clearing_immutable_suffix(tmp_path):
     """A suffix listed as immutable should never be cleared before upload.
 
     The permanent path must not exist yet (see
-    ``test_upload_outputs_raises_if_permanent_path_already_exists`` for the case
-    where it does), so ``exists()`` is mocked to return ``False`` only for that
-    path -- the rolling "stable" path returns ``True`` and should still be cleared.
+    `test_upload_outputs_raises_if_permanent_path_already_exists` for the case
+    where it does), so `exists()` is mocked to return `False` only for that
+    path -- the rolling "stable" path returns `True` and should still be cleared.
     """
     source_dir = tmp_path / "output"
     source_dir.mkdir()
@@ -349,7 +349,7 @@ def test_clear_deployment_path_skips_nonexistent_path():
 
 
 def test_upload_outputs_gcs_only_skips_s3(tmp_path):
-    """With ``upload_to_s3=False`` no S3 client is created and nothing hits S3."""
+    """With `upload_to_s3=False` no S3 client is created and nothing hits S3."""
     source_dir = tmp_path / "output"
     source_dir.mkdir()
     (source_dir / "table1.parquet").write_text("p1")
@@ -399,7 +399,7 @@ def test_deployment_plan_upload_target_defaults(git_tag, expected_gcs, expected_
 
 
 def test_deployment_plan_upload_target_overrides():
-    """Explicit ``deploy_to_*`` flags override the per-deploy-type defaults."""
+    """Explicit `deploy_to_*` flags override the per-deploy-type defaults."""
     plan = DeploymentPlan(
         git_tag="branch-2026-07-05-0600-abc123456-my-branch",
         environment="staging",
@@ -571,7 +571,7 @@ def test_trigger_zenodo_release_dispatches_expected_inputs(
 
     Nightly/branch releases have no real release tag of their own (they're just
     sandbox smoke tests of the Zenodo machinery), so they fall back to the most
-    recently published version instead -- mocked here via ``get_latest_release_tag``
+    recently published version instead -- mocked here via `get_latest_release_tag`
     rather than actually resolving git tags in the real repo.
     """
     with (
@@ -802,7 +802,7 @@ def test_deployment_plan_rejects_branch_deploy_to_production():
 def test_deployment_plan_rejects_unrecognized_tag():
     """A git_tag that doesn't match any known deploy-type pattern should raise.
 
-    ``deploy_type`` is derived from ``git_tag`` (see ``get_deployment_type_from_tag``)
+    `deploy_type` is derived from `git_tag` (see `get_deployment_type_from_tag`)
     and accessed during validation, so an unparseable tag fails fast at construction
     time rather than later when some property happens to be accessed.
     """

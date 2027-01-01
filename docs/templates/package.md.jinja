@@ -1,17 +1,19 @@
-===============================================================================
-PUDL Data Dictionary
-===============================================================================
+# PUDL Data Dictionary
 
 The PUDL data dictionary provides detailed metadata for the tables in the PUDL database.
 This includes table descriptions, field names, field descriptions, and field datatypes.
 
-.. note::
-    You can find this data at the `PUDL Data
-    Viewer <https://data.catalyst.coop>`__ if you want interactive search, filtering,
-    and CSV export.
+!!! note
+
+    You can find this data at the [PUDL Data Viewer](https://data.catalyst.coop) if you
+    want interactive search, filtering, and CSV export.
 
 {% for resource in package.get_sorted_resources() %}
-.. _{{ resource.sphinx_ref_name }}:
+<a id="{{ resource.name }}"></a>
+{% if resource.name.startswith("_") %}
+<a id="{{ resource.name | anchor }}"></a>
+{% endif %}
 
-{% include 'resource.rst.jinja' %}
+{% include 'resource.md.jinja' %}
+
 {% endfor %}

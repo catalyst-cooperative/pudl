@@ -64,7 +64,7 @@ Other important directories:
   interactively
 - `tests/validate/` — data validation tests (foreign key checks, dbt) against pipeline
   outputs; do not run interactively
-- `docs/` — Sphinx documentation source (reStructuredText)
+- `docs/` — Documentation source (Markdown), built with Zensical
 - `src/pudl/package_data/settings/` — packaged Dagster run config YAML files
   (`dg_fast.yml`, `dg_full.yml`, `dg_pytest.yml`, `dg_nightly.yml`)
 
@@ -151,8 +151,8 @@ pixi run dg dev                   # start webserver and daemons
 pixi run dg check defs --verbose  # sanity-check that all defs load
 
 # Documentation build
-pixi run docs-check  # faster, disables intersphinx, no rendered output
-pixi run docs-build  # slower, requires network, produces HTML in docs/_build/html
+pixi run docs-build  # strict build from scratch, writes the site to site/
+pixi run docs-serve  # live preview at http://localhost:8000
 ```
 
 ## Preferred CLI tools
@@ -366,6 +366,11 @@ internal variables are optional; add them only when the type is non-obvious.
 Enforcement is currently light and experimental, so err on the side of annotating
 rather than skipping.
 
+**Docstrings**: use the Google style, with Markdown for any markup. Put code in single
+backticks, and link to other objects like this: ``[`Resource`][pudl.metadata.classes.Resource]``.
+Never use reStructuredText roles or directives. Comments aren't rendered, so they don't
+need links.
+
 **Type error suppression**: suppress `pyrefly` errors with
 `# type: ignore[specific-code]`, using pyrefly's own error codes (e.g.
 `missing-argument`, `unresolved-attribute` — see the `pyrefly` entry in Preferred
@@ -442,19 +447,20 @@ in that area** rather than guessing at conventions.
 
 | File | When to read it |
 | ---- | --------------- |
-| `docs/dev/naming_conventions.rst` | Before naming any asset, table, column, variable, or code identifier — covers layer prefixes (`raw_`/`core_`/`out_`), table-type suffixes (`_assn`, `_ent`, `_scd`, etc.), and column-name patterns for IDs, codes, units, and flags |
-| `docs/dev/metadata.rst` | Before adding or modifying a table, column, or data source — explains how Resources (tables) and Fields (columns) are defined, validated with Pandera, and wired into the frictionless datapackage |
-| `docs/dev/data_guidelines.rst` | Before designing a new transformation — establishes what changes to raw data are acceptable, tidy-data requirements, unit conventions, and time-series completeness expectations |
-| `docs/dev/existing_data_updates.rst` | When integrating a new year or version of an existing data source — step-by-step workflow covering file maps, extraction, transformation, schema updates, ID mapping, and validation |
-| `docs/dev/datastore.rst` | When working with raw input data, the `pudl_datastore` CLI, or Zenodo DOI references in `zenodo_dois.yml` |
-| `docs/dev/clone_ferc1.rst` | Before touching FERC extraction or the `ferc_to_sqlite` job — explains the DBF→SQLite and XBRL→SQLite conversion pipeline and the raw FERC asset group |
-| `docs/dev/pudl_id_mapping.rst` | When working with cross-dataset entity resolution (`plant_id_pudl`, `utility_id_pudl`) or the manual ID mapping spreadsheet |
-| `docs/methodology/entity_resolution.rst` | When working with `pudl.glue` or entity/SCD tables — explains how PUDL reconciles inconsistent plant and utility identities across EIA and FERC reporting |
+| `docs/dev/naming_conventions.md` | Before naming any asset, table, column, variable, or code identifier — covers layer prefixes (`raw_`/`core_`/`out_`), table-type suffixes (`_assn`, `_ent`, `_scd`, etc.), and column-name patterns for IDs, codes, units, and flags |
+| `docs/dev/metadata.md` | Before adding or modifying a table, column, or data source — explains how Resources (tables) and Fields (columns) are defined, validated with Pandera, and wired into the frictionless datapackage |
+| `docs/dev/data_guidelines.md` | Before designing a new transformation — establishes what changes to raw data are acceptable, tidy-data requirements, unit conventions, and time-series completeness expectations |
+| `docs/dev/existing_data_updates.md` | When integrating a new year or version of an existing data source — step-by-step workflow covering file maps, extraction, transformation, schema updates, ID mapping, and validation |
+| `docs/dev/datastore.md` | When working with raw input data, the `pudl_datastore` CLI, or Zenodo DOI references in `zenodo_dois.yml` |
+| `docs/dev/clone_ferc1.md` | Before touching FERC extraction or the `ferc_to_sqlite` job — explains the DBF→SQLite and XBRL→SQLite conversion pipeline and the raw FERC asset group |
+| `docs/dev/pudl_id_mapping.md` | When working with cross-dataset entity resolution (`plant_id_pudl`, `utility_id_pudl`) or the manual ID mapping spreadsheet |
+| `docs/methodology/entity_resolution.md` | When working with `pudl.glue` or entity/SCD tables — explains how PUDL reconciles inconsistent plant and utility identities across EIA and FERC reporting |
 
 ## Documentation and release notes
 
-Docs are built with Sphinx from reStructuredText source in `docs/`. Significant
-user-visible or developer-visible changes must be summarized in `docs/release_notes.rst`
+Docs are built with Zensical from Markdown source in `docs/`, and configured in
+`zensical.toml`. See `docs/dev/build_docs.md` for how to write links. Significant
+user-visible or developer-visible changes must be summarized in `docs/release_notes.md`
 with references to the PR and any related issue numbers. Add release notes after
 the feature on a branch is complete and prior to marking a PR as ready for review.
 
@@ -474,19 +480,11 @@ directly:
   datapackages (`all_resources()`).
 - The Jinja templates for both live under `docs/templates/`.
 
-These generated files appear under `docs/` during the build and are cleaned up
-automatically when it completes. Do not edit them — edit the templates or the metadata
-instead. When searching for documentation source files, ignore `docs/_build/` entirely.
-
-If `pixi run docs-build` or `pixi run docs-check` fails with an error in a generated
-file (e.g. an RST formatting error with a line number), re-run with
-`PUDL_DOCS_KEEP_GENERATED_FILES=1` to prevent automatic cleanup and inspect the file:
-
-```bash
-PUDL_DOCS_KEEP_GENERATED_FILES=1 pixi run docs-check
-```
-
-After debugging, remove the generated files with `pixi run docs-clean`.
+These files are written to `docs/` before the build and ignored by Git. They stay there
+afterwards, so inspect them if the build reports an error in one, but do not edit them
+-- edit the templates or the metadata instead. Run `pixi run docs-generate` to update
+them, or `pixi run docs-clean` to remove them. When searching for documentation source
+files, ignore `site/` entirely.
 
 ## Contribution workflow
 
@@ -529,7 +527,7 @@ Before marking a PR as ready for review:
 - [ ] No new pyrefly errors introduced: `pixi run pyrefly-check`
 - [ ] Docs check passes with no errors or warnings: `pixi run docs-check`
 - [ ] If public or contributor-facing behavior changed: release notes entry has been
-      added to `docs/release_notes.rst` with the issue number and PR number
+      added to `docs/release_notes.md` with the issue number and PR number
 - [ ] The PR description includes a summary of the change, the motivation, and any
       relevant context to direct reviewer attention
 - [ ] PR is marked as closing the appropriate issue on GitHub, if applicable
@@ -565,5 +563,5 @@ pixi run --frozen dg check defs --verbose
 Prefer already-installed binaries (`dg`, `rg`, `ruff`, `pyrefly`, `jq`) before invoking
 commands that may trigger package resolution or updates.
 
-When running `pixi run docs-build` in a sandbox environment, set
-`PUDL_DOCS_DISABLE_INTERSPHINX=1` to avoid the need for external network connectivity.
+`pixi run docs-build` needs network access, to look up the documentation of the other
+projects that our docstrings link to.

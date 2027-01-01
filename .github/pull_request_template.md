@@ -16,8 +16,8 @@ Closes #XXXX
 
 Make sure to update relevant aspects of the documentation:
 
-- [ ] Update `docs/release_notes.rst`
-- [ ] Update relevant Data Source jinja templates (see `docs/data_sources/templates`).
+- [ ] Update `docs/release_notes.md`
+- [ ] Update relevant Data Source jinja templates (see `docs/templates`).
 - [ ] Update relevant table or source description metadata (see `src/metadata`).
 - [ ] Review and update any other aspects of the documentation that might be affected by this PR.
 

@@ -1,92 +1,90 @@
-===============================================================================
-Building the Documentation
-===============================================================================
-We use `Sphinx <https://www.sphinx-doc.org/>`__ to build our documentation, and
-publish it to `GitHub Pages <https://docs.catalyst.coop/pudl>`__ via the
-``build-deploy-docs`` GitHub Action.
+# Building the Documentation
 
-Sphinx is tightly integrated with the Python programming language and needs
-to be able to import and parse the source code to do its job. Thus, it also
-needs to be able to create an appropriate python environment. This process is
-controlled by ``docs/conf.py``.
+Our documentation is written in Markdown. We use [Zensical](https://zensical.org) to
+build it, and publish it to [GitHub Pages](https://docs.catalyst.coop/pudl) via the
+`build-deploy-docs` GitHub Action. The site is configured in `zensical.toml`.
 
-If you are editing the documentation and need to regenerate the outputs as
-you go to see your changes reflected locally, use the ``pixi`` tasks. The
-default task removes previously generated outputs and regenerates everything
-from scratch:
+To see your changes as you edit the documentation, start a local server that rebuilds
+the site and reloads the page whenever you save a file:
 
-.. code-block:: console
+```console
+$ pixi run docs-serve
+```
 
-    $ pixi run docs-build
+To build the whole site from scratch, exactly as it will be published, use `docs-build`.
+It takes less than a minute, and writes the site to the `site` directory in the root of
+the repository. It fails if there are any broken links between our own pages, or to a
+Python object that doesn't exist:
 
-For CI or local validation-only checks where you don't need rendered HTML,
-use the faster ``docs-check`` task:
+```console
+$ pixi run docs-build
+```
 
-.. code-block:: console
+The `docs-check` task does the same thing for our CI, and also measures the test
+coverage of the code that generates pages.
 
-    $ pixi run docs-check
+To check the links to other websites, use `docs-linkcheck`:
 
-To check external links in the documentation, use ``docs-linkcheck``:
+```console
+$ pixi run docs-linkcheck
+```
 
-.. code-block:: console
+It takes several minutes, because some sites limit how quickly we can check them. Links
+that it should skip are listed under `[tool.lychee]` in `pyproject.toml`.
 
-    $ pixi run docs-linkcheck
+## Pages that are generated
 
-You can alter docs-build behavior by setting environment variables when running
-the command:
+Some of the pages don't exist in the repository, because they're generated from other
+sources before the site is built:
 
-.. code-block:: console
+- The [PUDL Data Dictionary](../data_dictionaries/pudl_db.md), the pages about each of
+    our data sources, the FERC schedules and accounts, the code tables, the usage
+    warnings, and the lists of citations are written by [`pudl.docs`][] using the
+    templates in `docs/templates` and the metadata in [`pudl.metadata`][]. To change one
+    of these pages, edit its template or the metadata.
+- The API reference is written by Zensical, using the docstrings in our source code. New
+    modules are included automatically.
 
-    $ PUDL_DOCS_KEEP_GENERATED_FILES=1 pixi run docs-build
-    $ PUDL_DOCS_DISABLE_INTERSPHINX=1 pixi run docs-build
+All of the `docs` tasks generate the pages first. They stay in `docs` after the build so
+that you can inspect them, but Git ignores them. While `docs-serve` is running, you can
+update them by running this command in another terminal:
 
-The ``docs-check`` task also runs ``docs-clean`` first. This is intentional: our Sphinx
-configuration generates intermediate RST, CSV, and AutoAPI files, and starting from a
-clean state avoids validating against stale artifacts from an earlier partial or failed
-build.
+```console
+$ pixi run docs-generate
+```
 
-The ``docs-check`` task also always disables intersphinx, since the task is intended for
-fast validation rather than fully rendered external-link resolution.
+Remove the site and all of the generated pages with `docs-clean`:
 
-By default:
+```console
+$ pixi run docs-clean
+```
 
-    * Generated RST / CSV files are cleaned up at the end of the build.
-    * Intersphinx is enabled, and Sphinx will attempt to fetch external inventories.
+## Writing documentation
 
-Setting ``PUDL_DOCS_KEEP_GENERATED_FILES`` keeps generated files after the build, which
-is useful when debugging generated documentation.
+We use [the Markdown that Zensical
+supports](https://zensical.org/docs/authoring/markdown/), which includes
+[admonitions](https://zensical.org/docs/authoring/admonitions/), [content
+tabs](https://zensical.org/docs/authoring/content-tabs/) and [Mermaid
+diagrams](https://zensical.org/docs/authoring/diagrams/). Our pre-commit hooks format the
+pages, and check them for common mistakes. A few things are specific to PUDL:
 
-Setting ``PUDL_DOCS_DISABLE_INTERSPHINX`` disables intersphinx inventory lookups, which
-can make builds more resilient when external documentation sites are temporarily
-unavailable.
+- Link to another page using the relative path to its Markdown file, such as
+    `[Testing PUDL](testing.md#running-the-tests)`.
+- Link to a Python object with its full import path: `` [`pudl.helpers`][] `` or
+    `` [`Resource`][pudl.metadata.classes.Resource] ``. This also works for the other
+    projects listed under `inventories` in `zensical.toml`. In a docstring, you can leave
+    out the part of the path that's the same as where you're writing.
+- Link to a table by its name: `` [`core_eia860__scd_ownership`][] ``. In our metadata and
+    templates, put the name in backticks and it will become a link.
+- Refer to issues as `#1234`, to pull requests as `!1234`, and to GitHub users as
+    `@username`.
+- Descriptions of tables and columns are also Markdown, but they're read in many places
+    other than our documentation. Use complete URLs for any links that they contain.
+- If you move or rename a page, add its old address to `redirects` in `zensical.toml`.
+    Addresses that changed when we stopped using Sphinx are handled separately, by
+    `pudl.docs.legacy_urls`.
 
-If you're just working on a single page and don't care about the entire set of documents
-being regenerated and linked together, you can call Sphinx directly:
+## Documentation for AI agents
 
-.. code-block:: console
-
-    $ sphinx-build -b html docs docs/_build/html
-
-This will only update any files that have been changed since the last time the
-documentation was generated.
-
-To view the documentation that's been output as HTML, you'll need to open the
-``docs/_build/html/index.html`` file within the PUDL repository with a web
-browser. You may also be able to set up automatic previewing of the rendered
-documentation in your text editor with appropriate plugins.
-
-.. note::
-
-    Some of the documentation files are dynamically generated. We use the
-    sphinx-apidoc utility to generate RST files from the docstrings embedded
-    in our source code, so you should never edit the files under ``docs/api``.
-    If you create a new module, the corresponding documentation file will also
-    need to be checked in to version control.
-
-    Similarly the :doc:`../data_dictionaries/pudl_db` is generated dynamically
-    by :mod:`pudl.docs`, which Sphinx calls during the docs build.
-
-    ``pixi run docs-build`` will build and then delete all generated files via
-    :func:`pudl.docs.build.remove_generated_files`. If you want to
-    preserve them for a one-off build, set
-    ``PUDL_DOCS_KEEP_GENERATED_FILES=1`` in the environment when running docs-build.
+The site includes a Markdown copy of every page, at the same address with `.md` instead
+of `.html`. They're listed in [llms.txt](https://docs.catalyst.coop/pudl/en/latest/llms.txt).
