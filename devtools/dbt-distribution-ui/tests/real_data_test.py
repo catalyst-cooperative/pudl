@@ -27,7 +27,7 @@ SIZES = [1000, 100, 10, 2, 1.5, 1.1]
 
 @pytest.fixture(scope="module")
 def notebooks(tmp_path_factory):
-    """Copies of the notebooks that read the real tests."""
+    """Copies of the notebooks that read the real tests, but have their own unsaved edits."""
     directory = tmp_path_factory.mktemp("real") / "notebooks"
     copy_notebooks(directory, PUDL_DBT_PATH)
     return directory

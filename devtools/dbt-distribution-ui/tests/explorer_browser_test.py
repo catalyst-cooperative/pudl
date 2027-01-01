@@ -1,9 +1,18 @@
 """Use the notebook for exploring tests in a browser."""
 
 import json
+import urllib.parse
 
 import pytest
-from conftest import COLUMN, TABLE, TABLE_WITHOUT_YEARS
+from conftest import (
+    COLUMN,
+    GROUPED_TEST,
+    TABLE,
+    TABLE_WITHOUT_YEARS,
+    is_up,
+    use_modules_from,
+    wait_for,
+)
 
 # The tables of ridgelines, from top to bottom
 PARTS, MISTAKES = range(2)
@@ -188,6 +197,32 @@ def test_links(explorer):
     explorer.open(url, table="gone")
     explorer.wait("!!document.querySelector('#filter')")
     assert explorer.js(BREADCRUMBS)
+
+
+def test_links_when_editing(project, page, mocker):
+    """All links open the same session, which has to notice that the address is different."""
+    with use_modules_from(project.notebooks):
+        import explorer_server  # noqa: PLC0415
+
+        start = mocker.spy(explorer_server.subprocess, "Popen")
+        links = [
+            explorer_server.get_explorer_link(
+                TABLE, COLUMN, "energy_source_code", GROUPED_TEST, category, mode="edit"
+            )
+            for category in ("NG", "BIT", "WC")
+        ]
+    try:
+        wait_for(lambda: is_up(links[0].split("?")[0]), "the explorer", 60)
+        for link, category in zip(links, ("NG", "BIT", "WC"), strict=True):
+            page.open(link)
+            page.wait(f"({BREADCRUMBS}).includes(' > {category}')", 60)
+        # It looks like an app at first.
+        assert page.js("document.querySelectorAll('.cm-editor').length") == 0
+        # The password doesn't stay in the address.
+        address = urllib.parse.urlsplit(page.js("location.href"))
+        assert "access_token" not in urllib.parse.parse_qs(address.query)
+    finally:
+        start.spy_return.kill()
 
 
 GET_RANGE = """

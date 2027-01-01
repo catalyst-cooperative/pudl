@@ -1,7 +1,7 @@
 """What the notebooks' tests have in common. See README.md for how to run them.
 
-Nothing here can change the real dbt project. The notebooks run from copies in a temporary
-directory, which only know about a small dbt project next to them.
+Nothing here can change the real dbt project or the real unsaved edits. The notebooks run from
+copies in a temporary directory, which only know about a small dbt project next to them.
 """
 
 import base64
@@ -30,6 +30,7 @@ from websockets.sync.client import connect
 NOTEBOOKS = Path(__file__).parent.parent
 ROOT = NOTEBOOKS.parent.parent
 STYLESHEET = "src/pudl/viz/notebook.css"
+EDITOR = "dbt-distribution-ui.py"
 EXPLORER = "explore-quantile-tests.py"
 # What the notebooks need, and the Python modules that they import
 FILES = [path for path in NOTEBOOKS.iterdir() if path.suffix in (".py", ".js", ".css")]
@@ -162,6 +163,7 @@ class Project:
         self.dbt = root / "dbt"
         self.output = root / "output"
         self.notebooks = root / "notebooks"
+        self.drafts = self.notebooks / "drafts.json"
         self.environment = {
             "PUDL_INPUT": str(root / "input"),
             "PUDL_OUTPUT": str(self.output),
@@ -218,6 +220,18 @@ class Project:
         """Undo everything that a test may have changed."""
         self.git("reset", "--quiet", "--hard")
         self.git("clean", "--quiet", "--force", "-d")
+        self.drafts.unlink(missing_ok=True)
+
+    def read_test(self, column: str = COLUMN) -> dict:
+        """Read a saved test from its schema file."""
+        path = self.dbt / f"schema_inputs/pudl/eia923/{TABLE}/schema.human.yml"
+        ((table,),) = (
+            source["tables"] for source in yaml.safe_load(path.read_text())["sources"]
+        )
+        (data_test,) = next(
+            c["data_tests"] for c in table["columns"] if c["name"] == column
+        )
+        return data_test["expect_quantile_constraints"]
 
 
 def copy_notebooks(directory: Path, dbt: Path) -> None:
@@ -228,6 +242,9 @@ def copy_notebooks(directory: Path, dbt: Path) -> None:
         "from pudl import PUDL_DBT_PATH\n": (
             f'PUDL_DBT_PATH = __import__("pathlib").Path({str(dbt)!r})\n'
         ),
+        # Always use a random port, in case someone is using the notebooks, or tests are
+        # running in parallel.
+        "FAVORITE_PORT = 2728\n": "FAVORITE_PORT = 0\n",
         # The path is relative to the notebook.
         f'css_file="../../{STYLESHEET}"': f'css_file="{ROOT / STYLESHEET}"',
     }
@@ -239,7 +256,9 @@ def copy_notebooks(directory: Path, dbt: Path) -> None:
             text = text.replace(old, new)
         assert not re.search(r"import.*PUDL_(DBT|ROOT)_PATH", text), path
         (directory / path.name).write_text(text)
-    assert list(n_changes.values()) == [2, 1], "The notebooks do this differently now."
+    assert list(n_changes.values()) == [3, 1, 2], (
+        "The notebooks do this differently now."
+    )
 
 
 @pytest.fixture(scope="session")
@@ -591,7 +610,7 @@ def _servers(_project, tmp_path_factory) -> Iterator[dict[str, str]]:
     log = tmp_path_factory.mktemp("servers") / "log.txt"
     processes, urls = [], {}
     with log.open("w") as output:
-        for name in (EXPLORER,):
+        for name in (EDITOR, EXPLORER):
             port = find_port()
             options = ["--headless", "--no-token", "--host", "127.0.0.1"]
             process = subprocess.Popen(
@@ -616,5 +635,14 @@ def explorer(project, _servers, page) -> Page:
     """The notebook for exploring tests, open in a browser."""
     page.open(_servers[EXPLORER])
     page.wait("!!document.querySelector('#filter')", 60)
+    page.settle()
+    return page
+
+
+@pytest.fixture
+def editor(project, _servers, page) -> Page:
+    """The notebook for editing tests, open in a browser."""
+    page.open(_servers[EDITOR])
+    page.wait("findAll('.quantile-charts .chart').length > 0", 60)
     page.settle()
     return page

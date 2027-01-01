@@ -5,10 +5,10 @@ import sys
 from pathlib import Path
 
 import pytest
-from conftest import EXPLORER, NOTEBOOKS
+from conftest import EDITOR, EXPLORER, NOTEBOOKS
 
 
-@pytest.mark.parametrize("name", [EXPLORER])
+@pytest.mark.parametrize("name", [EDITOR, EXPLORER])
 @pytest.mark.parametrize(
     "command",
     [
