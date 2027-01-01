@@ -141,3 +141,29 @@ sources:
                     HCl emissions are rarely reported under MATS; ~99.4% of rows
                     are null in the current data.
           - name: hcl_mass_measurement_code
+          - name: hg_input_rate_lb_per_tbtu
+            data_tests:
+              - expect_quantile_constraints:
+                  name: core_epamats__hourly_emissions__hg_input_rate_lb_per_tbtu__primary_fuel_type__quantiles
+                  description: |-
+                    No test for mixed Coal, Pipeline Natural Gas and no test for pure Pipeline Natural Gas
+                    -- not significant sources of Hg and very few records.
+                  arguments:
+                    weight_column: heat_content_mmbtu
+                    row_condition: hg_input_rate_lb_per_tbtu>0.0
+                    group_by: primary_fuel_type
+                    constraints:
+                      Coal:
+                        - quantile: 0.5
+                          min_value: 0.3
+                          max_value: 0.8
+                        - quantile: 0.95
+                          max_value: 2.5
+                      Petroleum Coke:
+                        - quantile: 0.05
+                          min_value: 0.02
+                        - quantile: 0.5
+                          min_value: 0.25
+                          max_value: 0.37
+                        - quantile: 0.95
+                          max_value: 0.64

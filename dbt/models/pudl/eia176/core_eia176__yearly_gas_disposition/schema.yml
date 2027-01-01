@@ -20,6 +20,18 @@ sources:
                   arguments:
                     min_value: 0.8
                     max_value: 1.2
+              - expect_quantile_constraints:
+                  name: core_eia176__yearly_gas_disposition__delivered_gas_heat_content_mmbtu_per_mcf__total_disposition_mcf__quantiles
+                  arguments:
+                    weight_column: total_disposition_mcf
+                    constraints:
+                      - quantile: 0.05
+                        min_value: 0.993
+                      - quantile: 0.5
+                        min_value: 1.022
+                        max_value: 1.038
+                      - quantile: 0.95
+                        max_value: 1.088
           - name: operational_consumption_facility_space_heat_mcf
             data_tests:
               - dbt_expectations.expect_column_values_to_be_between:
