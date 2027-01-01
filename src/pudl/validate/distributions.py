@@ -82,7 +82,7 @@ def weighted_distribution(
             records are in one category, which is null.
         row_condition: SQL expression selecting the records to include.
         split_by: SQL expression that divides each category into parts, like
-            ``year(report_date)``, for use with :mod:`pudl.validate.quantile_review`.
+            ``year(report_date)``, for use with :mod:`pudl.validate.distribution_summaries`.
         significant_digits: Round the values, to get far fewer rows from huge tables.
 
     Returns:
@@ -201,3 +201,20 @@ def evaluate_quantile_constraints(
             "passes": pl.Boolean,
         },
     )
+
+
+def weighted_histogram(
+    distribution: pl.DataFrame, bin_edges: Sequence[float] | np.ndarray
+) -> np.ndarray:
+    """Calculate the share of a category's total weight that falls in each bin.
+
+    Values outside of the bins still count towards the total, so the shares only add up
+    to 1 if the bins include all of the data.
+    """
+    counts, _ = np.histogram(
+        distribution["value"].to_numpy(),
+        bins=np.asarray(bin_edges),
+        weights=distribution["weight"].to_numpy(),
+    )
+    total = distribution["weight"].sum()
+    return counts / total if total else counts

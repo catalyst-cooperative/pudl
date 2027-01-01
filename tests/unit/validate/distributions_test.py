@@ -205,6 +205,31 @@ def test_evaluate_quantile_constraints(fuel_parquet):
     assert results["passes"].to_list() == [True, False, False]
 
 
+def test_weighted_histogram(fuel_parquet):
+    """Values outside of the bins still count towards the total weight."""
+    relation = dist.dbt_relation("fuel", Path(), fuel_parquet)
+    distribution = dist.weighted_distribution(relation, "heat", "units", "fuel")
+    bit = dist.select_category(distribution, "BIT")
+    assert dist.weighted_histogram(bit, [19, 21, 23, 25]) == pytest.approx(
+        [0.3, 0, 0.7]
+    )
+    assert dist.weighted_histogram(bit, [19, 21]) == pytest.approx([0.3])
+
+
+@pytest.mark.parametrize(
+    "value,expected", [(0, 0), (-12345.6, -12350), (0.0123, 0.012)]
+)
+def test_significant_digits(tmp_path, value, expected):
+    """Values of any size can be rounded."""
+    path = tmp_path / "table.parquet"
+    pl.DataFrame({"x": [value]}, schema={"x": pl.Float64}).write_parquet(path)
+    digits = 4 if value < 0 else 2
+    result = dist.weighted_distribution(
+        f"read_parquet('{path}')", "x", significant_digits=digits
+    )
+    assert result["value"].to_list() == [expected]
+
+
 def test_read_column_types(fuel_parquet):
     """Get the names and types that DuckDB uses."""
     types = dist.read_column_types(f"read_parquet('{fuel_parquet}')")
