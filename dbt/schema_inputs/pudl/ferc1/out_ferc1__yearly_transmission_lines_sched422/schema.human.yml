@@ -7,3 +7,22 @@ sources:
           - check_row_counts_per_partition:
               arguments:
                 partition_expr: report_year
+        columns:
+          - name: operating_voltage_kv
+            data_tests:
+              - dbt_utils.expression_is_true:
+                  arguments:
+                    expression: IN (34.5, 46, 69, 115, 138, 161, 230, 345, 500, 765)
+                  config:
+                    enabled: "{{ target.name == 'etl-full' }}"
+                    error_if: "!= 99224"
+                    warn_if: "!= 99224"
+          - name: designed_voltage_kv
+            data_tests:
+              - dbt_utils.expression_is_true:
+                  arguments:
+                    expression: IN (34.5, 46, 69, 115, 138, 161, 230, 345, 500, 765)
+                  config:
+                    enabled: "{{ target.name == 'etl-full' }}"
+                    error_if: "!= 133114"
+                    warn_if: "!= 133114"
