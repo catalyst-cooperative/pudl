@@ -3,7 +3,9 @@
 {{ description }}
 
 {% for section in sections %}
-## {{ section.heading }}
+{# Links to the old site use this ID #}
+## {{ section.heading }}{% if section.heading == "Master's Thesis" %} { #master-s-thesis }{% endif %}
+
 
 {% for citation in section.citations %}
 {{ loop.index }}. {{ citation }}

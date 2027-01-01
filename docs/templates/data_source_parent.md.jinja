@@ -1,4 +1,10 @@
-# {{ source.title }}
+{# Headings whose usual IDs would differ from the ones that links to the old site use #}
+{% set ids = {
+    "censuspep": "population-estimates-program-39-s-pep-federal-information-processing-series-fips-codes",
+    "sec10k": "u-s-securities-and-exchange-commission-sec-form-10-k",
+} %}
+# {{ source.title }}{% if source.name in ids %} { #{{ ids[source.name] }} }{% endif %}
+
 
 | | |
 | --- | --- |
