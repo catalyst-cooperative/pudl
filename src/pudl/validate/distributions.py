@@ -12,7 +12,7 @@ import jinja2
 import numpy as np
 import polars as pl
 
-from pudl.validate.quantile_tests import QuantileConstraint
+from pudl.validate.quantile_tests import QuantileConstraint, QuantileTest
 from pudl.workspace.setup import PudlPaths
 
 
@@ -201,6 +201,24 @@ def evaluate_quantile_constraints(
             "passes": pl.Boolean,
         },
     )
+
+
+def check_quantile_test(
+    test: QuantileTest, dbt_root: Path, parquet_path: Path | None = None
+) -> pl.DataFrame:
+    """Read the data for a test, and check whether its constraints are satisfied.
+
+    Returns:
+        The output of :func:`evaluate_quantile_constraints`.
+    """
+    distribution = weighted_distribution(
+        dbt_relation(test.table, dbt_root, parquet_path),
+        test.column,
+        test.weight_column,
+        test.group_by,
+        test.row_condition,
+    )
+    return evaluate_quantile_constraints(distribution, test.constraints)
 
 
 def _rounding_step(distribution: pl.DataFrame, max_step: float) -> float | None:
