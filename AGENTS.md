@@ -51,6 +51,8 @@ Key directories under `src/pudl/`:
 - `settings.py` — Pydantic settings models for all datasets and ETL configuration
 - `validate/` — data validation helpers that need to be accessible outside Dagster
   (dbt runner, quality checks, foreign key and continuity checks)
+- `viz/` — the colors, fonts, Plotly charts, and stylesheet that our marimo notebooks
+  share; it can't depend on marimo, which isn't available on every platform
 - `definitions.py` — stable `dg`-compatible entry point; re-exports `defs` from
   `pudl.dagster`
 

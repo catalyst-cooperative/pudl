@@ -108,6 +108,17 @@ def test_persistent_peaks():
     ]
 
 
+def test_smooth_parts():
+    """Each part has its own curve, whose area is its share of the weight in the bins."""
+    data = make_distribution([("a", "2021", 5, 1), ("a", "2020", 2, 3)])
+    curves = ds.smooth_parts(data, range(-20, 31), sigma=2)
+    assert curves["part"].unique(maintain_order=True).to_list() == ["2020", "2021"]
+    for part, value in (("2020", 2), ("2021", 5)):
+        curve = curves.filter(pl.col("part") == part)
+        assert curve["share"].sum() == pytest.approx(1)
+        assert curve.sort("share")["value"].to_list()[-1] == value + 0.5
+
+
 def test_common_values():
     """List the values with the most weight, but not the rare ones."""
     rows = [("a", 1, 5, 60), ("a", 2, 5, 10), ("a", 1, 7, 29), ("a", 1, 9, 1)]

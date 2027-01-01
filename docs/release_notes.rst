@@ -112,6 +112,9 @@ Developer Experience
 * Added the ``generate-quantile-constraints`` agent skill, for choosing which columns
   need quantile tests, and writing and checking their constraints. See issue
   :issue:`5945` and PR :pr:`5948`.
+* Added :mod:`pudl.viz`, which has the colors, fonts, charts and dark theme for our
+  marimo notebooks. Plotly is now a normal dependency. See issue :issue:`5967` and PR
+  :pr:`5972`.
 
 .. _release-v2026.12.0:
 
