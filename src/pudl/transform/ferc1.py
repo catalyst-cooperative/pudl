@@ -6132,15 +6132,14 @@ class DepreciationFactorsTransformer(Ferc1AbstractTableTransformer):
     has_unique_record_ids: bool = False
 
     def transform_main(self, df):
-        """Convert $1000s to $s & standardize life cols after standard transform_main."""
-        df = (
-            super()
-            .transform_main(df)
-            .assign(depreciable_plant_base=lambda x: x.depreciable_plant_base / 1000)
-            .pipe(convert_pnynmndtnhnmns_to_years, "service_life_avg")
-            .pipe(convert_pnynmndtnhnmns_to_years, "remaining_life_avg")
+        """Convert DBF plant bases to dollars and standardize service lives."""
+        df = super().transform_main(df)
+        # Only rescale DBF; leave XBRL values as reported.
+        dbf = df.report_year.isin(Ferc1DataConfig().dbf_years)
+        df.loc[dbf, "depreciable_plant_base"] *= 1000
+        return df.pipe(convert_pnynmndtnhnmns_to_years, "service_life_avg").pipe(
+            convert_pnynmndtnhnmns_to_years, "remaining_life_avg"
         )
-        return df
 
 
 class DepreciationChangesTableTransformer(Ferc1AbstractTableTransformer):

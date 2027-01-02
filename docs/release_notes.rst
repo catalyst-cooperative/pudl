@@ -53,6 +53,9 @@ New Data Tests & Validations
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
+* Corrected the unit conversion for ``depreciable_plant_base`` in
+  :ref:`core_ferc1__yearly_depreciation_factors_sched336` and its output table:
+  multiply DBF values by 1,000 and retain XBRL values as reported. See :issue:`5956`.
 * Converted RUS Form 7 service interruption durations from hours to minutes for
   2006 and 2007 in :ref:`core_rus7__yearly_service_interruptions` and
   :ref:`out_rus7__yearly_service_interruptions`. See :issue:`5924`.
