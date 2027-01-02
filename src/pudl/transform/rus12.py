@@ -158,6 +158,9 @@ def _core_rus12__yearly_renewable_plants(raw_rus12__renewable_plants):
 
     # TODO: Make primary_renewable_fuel_type look like renewable fuels from other sources.
 
+    # Capacity factor is reported as a percentage; convert it to a fraction.
+    df["capacity_factor"] = df.capacity_factor / 100
+
     return df
 
 
