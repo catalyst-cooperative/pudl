@@ -5234,12 +5234,13 @@ FIELD_METADATA: dict[str, dict[str, Any]] = {
             "The name of the owner or operator of natural gas pipeline that connects directly to this facility or that connects to a lateral pipeline owned by this facility."
         ),
     },
-    "natural_gas_pump_price_dollars_per_mcf": {
+    "natural_gas_pump_price_dollars_per_gge": {
         "type": "number",
         "description": (
-            "Price of natural gas at public fueling stations operated by the company."
+            "Price of natural gas at public fueling stations operated by the company, "
+            "per gasoline gallon equivalent."
         ),
-        "unit": "USD / Mcf",
+        "unit": "USD / GGE",
     },
     "natural_gas_storage": {
         "type": "boolean",
