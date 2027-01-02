@@ -6711,11 +6711,11 @@ class SalesByRateSchedulesTableTransformer(Ferc1AbstractTableTransformer):
                 & df.report_year.between(2022, 2025)
             )
             | (df.utility_id_ferc1_xbrl.eq("C000537") & df.report_year.eq(2022))
-        )
+        ).fillna(False)
         values_in_dollars_per_mwh = (
             df.utility_id_ferc1_xbrl.eq("C000622")
             & df.report_year.between(2021, 2025)
-        )
+        ).fillna(False)
 
         df.loc[values_in_cents_per_kwh, "revenue_per_kwh"] /= 100
         df.loc[values_in_dollars_per_mwh, "revenue_per_kwh"] /= 1000
