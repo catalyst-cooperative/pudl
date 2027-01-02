@@ -16,6 +16,7 @@ from pudl.settings import Ferc1DataConfig
 from pudl.transform.ferc1 import (
     AddColumnsWithUniformValues,
     AddColumnWithUniformValue,
+    DepreciationFactorsTransformer,
     DropDuplicateRowsDbf,
     Ferc1AbstractTableTransformer,
     Ferc1TableTransformParams,
@@ -1418,6 +1419,41 @@ def test_filter_for_freshest_data_xbrl(df):
     hypothesis.note(f"The freshest data:\n{deduped}")
     hypothesis.note(f"Paired by context:\n{paired_by_context}")
     assert (paired_by_context._merge == "both").all()
+
+
+def test_depreciable_plant_base_units(mocker):
+    """Only DBF reports thousands of dollars, including at the format boundary."""
+    mocker.patch.object(
+        Ferc1AbstractTableTransformer,
+        "transform_main",
+        side_effect=lambda df: df.copy(),
+    )
+    df = pd.DataFrame(
+        {
+            "report_year": [2020, 2021, 2019, 2022],
+            "depreciable_plant_base": [55_649_000.0, 58_417_960_000.0, np.nan, 0.0],
+            "service_life_avg": ["10", "p10y6m1d", "8", "p8y"],
+            "remaining_life_avg": ["5", "p5y6m1d", "4", "p4y"],
+        }
+    )
+    out = DepreciationFactorsTransformer().transform_main(df)
+    expected = pd.Series(
+        [55_649_000_000.0, 58_417_960_000.0, np.nan, 0.0],
+        name="depreciable_plant_base",
+    )
+    pd.testing.assert_series_equal(out.depreciable_plant_base, expected)
+    pd.testing.assert_series_equal(
+        out.service_life_avg,
+        pd.Series(
+            [10.0, 10.5 + 1 / 365, 8.0, 8.0], name="service_life_avg", dtype="Float64"
+        ),
+    )
+    pd.testing.assert_series_equal(
+        out.remaining_life_avg,
+        pd.Series(
+            [5.0, 5.5 + 1 / 365, 4.0, 4.0], name="remaining_life_avg", dtype="Float64"
+        ),
+    )
 
 
 def test_convert_pnynmndtnhnmns_to_years():
