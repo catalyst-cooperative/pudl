@@ -1109,12 +1109,18 @@ class HourlyPlanningAreaDemand:
 
     @staticmethod
     def construct_utc_datetime(df: pd.DataFrame) -> pd.DataFrame:
-        """Construct datetime_utc column."""
-        # Construct UTC datetime
+        """Convert each source to UTC interval starts before detecting duplicates."""
+        # CSV hour numbers were zero-based in melt_hourx_columns_csv. XBRL still
+        # labels interval ends. Detect the source before cross-filling its native
+        # IDs: both sources can have UTC timestamps on January 1 of the same year.
         logger.info("Converting local time + offset code to UTC + timezone.")
-        df["datetime_utc"] = df["report_date"] - df["utc_offset"]
-        df = df.drop(columns=["utc_offset"])
-        return df
+        xbrl = df["respondent_id_ferc714_xbrl"].notna()
+        assert (xbrl ^ df["respondent_id_ferc714_csv"].notna()).all(), (
+            "Each record must have exactly one native respondent ID before filling."
+        )
+        utc = df["report_date"] - df["utc_offset"]
+        df["datetime_utc"] = utc.mask(xbrl, utc - pd.Timedelta(hours=1))
+        return df.drop(columns=["utc_offset"])
 
     @staticmethod
     def ensure_non_duplicated_datetimes(df):

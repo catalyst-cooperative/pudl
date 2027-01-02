@@ -3,6 +3,7 @@
 import re
 
 import duckdb
+import pandas as pd
 from dagster import AssetOut, Output, asset, multi_asset
 
 import pudl.logging_helpers
@@ -16,6 +17,20 @@ from pudl.helpers import (
 from pudl.metadata.enums import GENERATION_ENERGY_SOURCES_EIA930
 
 logger = pudl.logging_helpers.get_logger(__name__)
+
+
+def _balance_hour_starts(table: duckdb.DuckDBPyRelation) -> duckdb.DuckDBPyRelation:
+    """Convert EIA's raw hour endings before splitting the two balance outputs."""
+    return table.select(
+        "* REPLACE (CAST(datetime_utc AS TIMESTAMP) - INTERVAL 1 HOUR AS datetime_utc)"
+    )
+
+
+def _hour_starts(df: pd.DataFrame) -> pd.DataFrame:
+    """Label raw interchange and subregion intervals by their UTC start."""
+    return df.assign(
+        datetime_utc=pd.to_datetime(df["datetime_utc"]) - pd.Timedelta("1h")
+    )
 
 
 def _transform_netgen_by_source(
@@ -125,6 +140,7 @@ def core_eia930__hourly_operations_assets(
         conn,
     ):
         conn.sql("SET memory_limit = '16GB';")
+        tbl = _balance_hour_starts(tbl)
         netgen_parquet = _transform_netgen_by_source(tbl, conn)
         operations = _transform_hourly_operations(tbl, conn)
 
@@ -151,19 +167,23 @@ def core_eia930__hourly_subregion_demand(
 ):
     """Produce a normalized table of hourly electricity demand by BA subregion."""
     raw_eia930__subregion_df = df_from_parquet(raw_eia930__subregion)
-    return raw_eia930__subregion_df.assign(
-        balancing_authority_subregion_code_eia=lambda df: df[
-            "balancing_authority_subregion_code_eia"
-        ].str.upper()
-    ).loc[
-        :,
-        [
-            "datetime_utc",
-            "balancing_authority_code_eia",
-            "balancing_authority_subregion_code_eia",
-            "demand_reported_mwh",
-        ],
-    ]
+    return (
+        _hour_starts(raw_eia930__subregion_df)
+        .assign(
+            balancing_authority_subregion_code_eia=lambda df: df[
+                "balancing_authority_subregion_code_eia"
+            ].str.upper()
+        )
+        .loc[
+            :,
+            [
+                "datetime_utc",
+                "balancing_authority_code_eia",
+                "balancing_authority_subregion_code_eia",
+                "demand_reported_mwh",
+            ],
+        ]
+    )
 
 
 @asset(
@@ -175,7 +195,7 @@ def core_eia930__hourly_interchange(
 ):
     """Produce a normalized table of hourly interchange by balancing authority."""
     raw_eia930__interchange_df = df_from_parquet(raw_eia930__interchange)
-    return raw_eia930__interchange_df.loc[
+    return _hour_starts(raw_eia930__interchange_df).loc[
         :,
         [
             "datetime_utc",

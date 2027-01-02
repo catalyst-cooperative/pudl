@@ -268,7 +268,7 @@ Example:
    datetime_utc timestamps. The Form 714 includes sparse documentation for
    respondents for how to interpret timestamps - the form asks respondents to
    provide 24 instances of hourly demand for each day. The form is labeled with
-   hour 1-24. There is no indication if hour 1 begins at midnight.
+   hour 1-24. Hour 1 begins at midnight and ends at 01:00 local time.
 
    The XBRL data contained several formats of timestamps. Most records
    corresponding to hour 1 of the Form have a timestamp with hour 1 as T1. About
