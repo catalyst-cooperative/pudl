@@ -63,6 +63,8 @@ def _get_pudl_package_unit_strings() -> list[str]:
         "short_ton / MMBtu",
         "megaVAr",
         "MVAr",
+        "GGE",
+        "USD / GGE",
     ],
 )
 def test_valid_unit_strings(unit_string: str) -> None:
