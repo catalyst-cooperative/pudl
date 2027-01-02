@@ -1,7 +1,7 @@
 """PUDL unit registry built on top of Pint's default registry.
 
 Extends Pint with energy-industry units (MMBtu, Mcf, MMcf, TBtu), reactive
-power (VAr), and a currency dimension (USD). All PUDL
+power (VAr), a currency dimension (USD), and gasoline gallon equivalents (GGE). All PUDL
 code that needs to parse or validate unit strings should import
 PUDL_UNIT_REGISTRY from here rather than constructing a bare UnitRegistry.
 
@@ -27,6 +27,10 @@ PUDL_UNIT_DEFINITIONS: list[str] = [
     # Currency — a custom dimension so that compound units like USD / MWh are
     # parseable. Exchange-rate conversions are outside Pint's scope.
     "USD = [currency]",
+    # Gasoline gallon equivalent, the unit EIA-176 uses for natural gas vehicle
+    # fuel prices. A custom dimension like USD, so USD / GGE parses without
+    # picking one energy or mass conversion for it.
+    "GGE = [gasoline_gallon_equivalent] = gasoline_gallon_equivalent",
 ]
 
 PUDL_UNIT_REGISTRY: pint.UnitRegistry = pint.UnitRegistry()

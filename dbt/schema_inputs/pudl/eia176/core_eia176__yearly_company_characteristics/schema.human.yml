@@ -10,7 +10,7 @@ sources:
                 row_conditions:
                   alternative_fleet_size: report_year >= 2005
                   has_alternative_fuel_fleet: report_year >= 2005
-                  natural_gas_pump_price_dollars_per_mcf: report_year BETWEEN 2014 AND 2016
+                  natural_gas_pump_price_dollars_per_gge: report_year BETWEEN 2014 AND 2016
           - check_row_counts_per_partition:
               arguments:
                 partition_expr: "report_year"
@@ -32,7 +32,7 @@ sources:
                 Alternative fuel fleet size should not be reported when the alternative fuel fleet flag
                 is explicitly false.
         columns:
-          - name: natural_gas_pump_price_dollars_per_mcf
+          - name: natural_gas_pump_price_dollars_per_gge
             data_tests:
               - dbt_expectations.expect_column_values_to_be_between:
                   arguments:
