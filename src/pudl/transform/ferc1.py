@@ -6691,9 +6691,7 @@ class SalesByRateSchedulesTableTransformer(Ferc1AbstractTableTransformer):
             .pipe(self.convert_xbrl_revenue_per_kwh_to_dollars)
         )
 
-    def convert_xbrl_revenue_per_kwh_to_dollars(
-        self, df: pd.DataFrame
-    ) -> pd.DataFrame:
+    def convert_xbrl_revenue_per_kwh_to_dollars(self, df: pd.DataFrame) -> pd.DataFrame:
         """Convert known Schedule 304 XBRL values to USD/kWh.
 
         Cleco Power (C000447) and Southwestern Electric Power (C000537) reported
@@ -6713,8 +6711,7 @@ class SalesByRateSchedulesTableTransformer(Ferc1AbstractTableTransformer):
             | (df.utility_id_ferc1_xbrl.eq("C000537") & df.report_year.eq(2022))
         ).fillna(False)
         values_in_dollars_per_mwh = (
-            df.utility_id_ferc1_xbrl.eq("C000622")
-            & df.report_year.between(2021, 2025)
+            df.utility_id_ferc1_xbrl.eq("C000622") & df.report_year.between(2021, 2025)
         ).fillna(False)
 
         df.loc[values_in_cents_per_kwh, "revenue_per_kwh"] /= 100
