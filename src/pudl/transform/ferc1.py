@@ -6688,7 +6688,38 @@ class SalesByRateSchedulesTableTransformer(Ferc1AbstractTableTransformer):
             .pipe(self.wide_to_tidy, source_ferc1=SourceFerc1.XBRL)
             .pipe(self.assign_record_id, source_ferc1=SourceFerc1.XBRL)
             .pipe(self.assign_utility_id_ferc1, source_ferc1=SourceFerc1.XBRL)
+            .pipe(self.convert_xbrl_revenue_per_kwh_to_dollars)
         )
+
+    def convert_xbrl_revenue_per_kwh_to_dollars(
+        self, df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Convert known Schedule 304 XBRL values to USD/kWh.
+
+        Cleco Power (C000447) and Southwestern Electric Power (C000537) reported
+        the affected values in cents/kWh. Ohio Valley Electric (C000622) reported
+        the affected values in dollars/MWh. These filer-year-specific corrections
+        avoid inferring units from ``dollar_value / sales_mwh``, which does not
+        consistently match Cleco's reported ``revenue_per_kwh`` values.
+
+        The FERC XBRL identifiers are used instead of PUDL-assigned utility IDs,
+        which are not guaranteed to remain stable.
+        """
+        values_in_cents_per_kwh = (
+            (
+                df.utility_id_ferc1_xbrl.eq("C000447")
+                & df.report_year.between(2022, 2025)
+            )
+            | (df.utility_id_ferc1_xbrl.eq("C000537") & df.report_year.eq(2022))
+        )
+        values_in_dollars_per_mwh = (
+            df.utility_id_ferc1_xbrl.eq("C000622")
+            & df.report_year.between(2021, 2025)
+        )
+
+        df.loc[values_in_cents_per_kwh, "revenue_per_kwh"] /= 100
+        df.loc[values_in_dollars_per_mwh, "revenue_per_kwh"] /= 1000
+        return df
 
 
 class OtherRegulatoryLiabilitiesTableTransformer(Ferc1AbstractTableTransformer):

@@ -53,6 +53,10 @@ New Data Tests & Validations
 
 Bug Fixes & Data Cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^
+* Converted FERC Form 1 Schedule 304 ``revenue_per_kwh`` to USD/kWh for
+  Cleco Power (2022-2025) and Southwestern Electric Power (2022), which reported
+  cents/kWh, and Ohio Valley Electric (2021-2025), which reported dollars/MWh.
+  See :issue:`5959`.
 * Converted RUS Form 7 service interruption durations from hours to minutes for
   2006 and 2007 in :ref:`core_rus7__yearly_service_interruptions` and
   :ref:`out_rus7__yearly_service_interruptions`. See :issue:`5924`.

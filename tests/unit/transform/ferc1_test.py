@@ -23,6 +23,7 @@ from pudl.transform.ferc1 import (
     GroupMetricTolerances,
     MetricTolerances,
     ReconcileTableCalculations,
+    SalesByRateSchedulesTableTransformer,
     TableIdFerc1,
     UnstackBalancesToReportYearInstantXbrl,
     WideToTidy,
@@ -1436,3 +1437,35 @@ def test_convert_pnynmndtnhnmns_to_years():
             (3 / 12 + 15 / 365),
         ]
     )
+
+
+def test_sales_by_rate_schedules_xbrl_revenue_per_kwh_units():
+    """Convert the known XBRL unit exceptions without changing other years."""
+    df = pd.DataFrame(
+        [
+            # Cleco Power: cents/kWh from 2022 through 2025.
+            ("C000447", 2021, 7.99, 7.99),
+            ("C000447", 2022, 7.99, 0.0799),
+            ("C000447", 2025, 10.31, 0.1031),
+            # Southwestern Electric Power: cents/kWh in 2022 only.
+            ("C000537", 2021, 10.8075, 10.8075),
+            ("C000537", 2022, 10.8075, 0.108075),
+            ("C000537", 2023, 10.8075, 10.8075),
+            # Ohio Valley Electric: dollars/MWh from 2021 through 2025.
+            ("C000622", 2020, 46.433, 46.433),
+            ("C000622", 2021, 46.433, 0.046433),
+            ("C000622", 2025, 56.22, 0.05622),
+            # An unrelated filer is unchanged.
+            ("C000999", 2022, 5.0, 5.0),
+        ],
+        columns=[
+            "utility_id_ferc1_xbrl",
+            "report_year",
+            "revenue_per_kwh",
+            "expected",
+        ],
+    )
+
+    transformer = SalesByRateSchedulesTableTransformer()
+    out = transformer.convert_xbrl_revenue_per_kwh_to_dollars(df)
+    assert out.revenue_per_kwh.to_numpy() == pytest.approx(out.expected.to_numpy())
