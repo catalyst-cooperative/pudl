@@ -137,9 +137,9 @@ TABLE_DESCRIPTIONS = {
             {
                 "type": "custom",
                 "description": (
-                    "Known unit inconsistencies in revenue_per_kwh have been corrected for "
-                    "1994-1997 and for specific utilities and years after 2020. Other unit "
-                    "discrepancies may remain."
+                    "Known post-2020 unit inconsistencies in revenue_per_kwh have been "
+                    "corrected for specific utilities and years. Other unit discrepancies "
+                    "may remain."
                 ),
             },
         ],
@@ -191,11 +191,10 @@ subtotals or totals that don't add up.
 
 Another important note is the possibility of unit discrepancies in the
 revenue_per_kwh column, which does not specify reporting units. Known
-inconsistencies include values reported in cents/kWh in 1994-1997, values
-reported in cents/kWh by Cleco Power in 2022-2025 and Southwestern Electric
-Power in 2022, and values reported in dollars/MWh by Ohio Valley Electric in
-2021-2025. These known cases have been converted to USD/kWh. Other unit
-inconsistencies may remain."""
+post-2020 inconsistencies include values reported in cents/kWh by Cleco Power
+in 2022-2025 and Southwestern Electric Power in 2022, and values reported
+in dollars/MWh by Ohio Valley Electric in 2021-2025. These known cases have
+been converted to USD/kWh. Other unit inconsistencies may remain."""
         ),
     },
     "yearly_steam_plants_fuel_sched402": {
