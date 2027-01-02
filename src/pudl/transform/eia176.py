@@ -1379,11 +1379,9 @@ def core_eia176__yearly_company_characteristics(
     # reported cents (roughly 97-288) instead of dollars. Zeros mean not reported, and
     # values above 300 (e.g. 2016 or 1,144,825) are not prices.
     price = df["natural_gas_pump_price_dollars_per_gge"]
-    df["natural_gas_pump_price_dollars_per_gge"] = (
-        price.mask(price.between(96, 300, inclusive="both"), price / 100).mask(
-            (price <= 0) | (price > 300)
-        )
-    )
+    df["natural_gas_pump_price_dollars_per_gge"] = price.mask(
+        price.between(96, 300, inclusive="both"), price / 100
+    ).mask((price <= 0) | (price > 300))
     # Only reported 2005-2015; however, alternative fuel fleet size should only be reported if there
     # is an alternative fuel fleet -  where alternative fuel fleet value is reported but
     # boolean not filled, map to True.
